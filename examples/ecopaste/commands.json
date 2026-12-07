@@ -255,7 +255,7 @@
       "has": "pnpm tauri dev",
       "what": "Starts the native desktop development application and runs pnpm dev through the Tauri hook.",
       "in_daodan": "not measured",
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Native desktop application",
       "port": 1420,
       "port_in": "src-tauri/tauri.conf.json:38",
@@ -293,7 +293,11 @@
       "also_in": [
         "src-tauri/tauri.conf.json:37"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "eco-paste",
+        "EcoPaste"
+      ]
     },
     {
       "kind": "builds",
@@ -480,7 +484,8 @@
             "at": "CONTRIBUTING.md:70"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -540,7 +545,8 @@
       },
       "also_in": [
         ".github/workflows/pr-check.yml:117"
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "kind": "builds",

@@ -23,7 +23,10 @@
         "setuptools",
         "urllib3",
         "pytest"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Python HTTP library: request functions, sessions with cookies and authentication, and a urllib3 transport adapter."
     }
   ],
   "module_edges": [],

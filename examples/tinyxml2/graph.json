@@ -9,24 +9,117 @@
       "manifest": "CMakeLists.txt",
       "lockfile": null,
       "build_tools": [
-        {"tool": "cmake", "manifest": "CMakeLists.txt", "targets": ["tinyxml2", "xmltest"]},
-        {"tool": "meson", "manifest": "meson.build", "targets": ["tinyxml2", "xmltest"], "declared_in": ["meson_options.txt:22"]},
-        {"tool": "make", "manifest": "Makefile", "targets": ["libtinyxml2.a", "xmltest"]}
+        {
+          "tool": "cmake",
+          "manifest": "CMakeLists.txt",
+          "targets": [
+            "tinyxml2",
+            "xmltest"
+          ]
+        },
+        {
+          "tool": "meson",
+          "manifest": "meson.build",
+          "targets": [
+            "tinyxml2",
+            "xmltest"
+          ],
+          "declared_in": [
+            "meson_options.txt:22"
+          ]
+        },
+        {
+          "tool": "make",
+          "manifest": "Makefile",
+          "targets": [
+            "libtinyxml2.a",
+            "xmltest"
+          ]
+        }
       ],
-      "targets": ["tinyxml2", "libtinyxml2.a", "xmltest"],
-      "languages": ["cpp", "cmake", "meson", "makefile", "python"],
+      "targets": [
+        "tinyxml2",
+        "libtinyxml2.a",
+        "xmltest"
+      ],
+      "languages": [
+        "cpp",
+        "cmake",
+        "meson",
+        "makefile",
+        "python"
+      ],
       "toolchains": [
-        {"tool": "cmake", "version": "3.15", "declared_in": "CMakeLists.txt:1"},
-        {"tool": "cmake", "version": "3.15 and 3.x (CI matrix)", "declared_in": ".github/workflows/test.yml:10"},
-        {"tool": "meson", "version": ">= 0.49.0", "declared_in": "meson.build:26"},
-        {"tool": "make", "version": null, "declared_in": "Makefile:1"},
-        {"tool": "ninja", "version": null, "declared_in": ".github/workflows/test.yml:36"},
-        {"tool": "msvc", "version": null, "declared_in": ".github/workflows/test.yml:15"},
-        {"tool": "gcc", "version": null, "declared_in": "Makefile:31"},
-        {"tool": "python", "version": "3", "declared_in": "setversion.py:1"}
+        {
+          "tool": "cmake",
+          "version": "3.15",
+          "declared_in": "CMakeLists.txt:1"
+        },
+        {
+          "tool": "cmake",
+          "version": "3.15 and 3.x (CI matrix)",
+          "declared_in": ".github/workflows/test.yml:10"
+        },
+        {
+          "tool": "meson",
+          "version": ">= 0.49.0",
+          "declared_in": "meson.build:26"
+        },
+        {
+          "tool": "make",
+          "version": null,
+          "declared_in": "Makefile:1"
+        },
+        {
+          "tool": "ninja",
+          "version": null,
+          "declared_in": ".github/workflows/test.yml:36"
+        },
+        {
+          "tool": "msvc",
+          "version": null,
+          "declared_in": ".github/workflows/test.yml:15"
+        },
+        {
+          "tool": "gcc",
+          "version": null,
+          "declared_in": "Makefile:31"
+        },
+        {
+          "tool": "python",
+          "version": "3",
+          "declared_in": "setversion.py:1"
+        }
       ],
-      "technologies": ["cpp", "cmake", "meson", "gnu-make", "ctest", "pkg-config", "ninja", "msvc", "gcc", "github-actions", "doxygen", "jekyll", "github-pages", "python"],
-      "test": {"command": "ctest --output-on-failure", "declared_in": "CMakeLists.txt:49", "runner": "ctest", "source": "ci", "also": ["meson test -C builddir", "make test"]}
+      "technologies": [
+        "cpp",
+        "cmake",
+        "meson",
+        "gnu-make",
+        "ctest",
+        "pkg-config",
+        "ninja",
+        "msvc",
+        "gcc",
+        "github-actions",
+        "doxygen",
+        "jekyll",
+        "github-pages",
+        "python"
+      ],
+      "test": {
+        "command": "ctest --output-on-failure",
+        "declared_in": "CMakeLists.txt:49",
+        "runner": "ctest",
+        "source": "ci",
+        "also": [
+          "meson test -C builddir",
+          "make test"
+        ]
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "TinyXML-2, a small C++ XML parser that builds a DOM which programs read, modify and save, built with CMake, Meson or Make."
     },
     {
       "name": "tinyxml2-test",
@@ -34,14 +127,40 @@
       "tool": "cmake",
       "manifest": "test/CMakeLists.txt",
       "lockfile": null,
-      "targets": ["xmltest"],
-      "languages": ["cpp", "cmake"],
-      "toolchains": [
-        {"tool": "cmake", "version": "3.15", "declared_in": "test/CMakeLists.txt:1"},
-        {"tool": "ninja", "version": null, "declared_in": ".github/workflows/test.yml:91"}
+      "targets": [
+        "xmltest"
       ],
-      "technologies": ["cpp", "cmake", "ctest", "ninja"],
-      "test": {"command": "ctest --output-on-failure", "declared_in": "test/CMakeLists.txt:11", "runner": "ctest", "source": "ci"}
+      "languages": [
+        "cpp",
+        "cmake"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.15",
+          "declared_in": "test/CMakeLists.txt:1"
+        },
+        {
+          "tool": "ninja",
+          "version": null,
+          "declared_in": ".github/workflows/test.yml:91"
+        }
+      ],
+      "technologies": [
+        "cpp",
+        "cmake",
+        "ctest",
+        "ninja"
+      ],
+      "test": {
+        "command": "ctest --output-on-failure",
+        "declared_in": "test/CMakeLists.txt:11",
+        "runner": "ctest",
+        "source": "ci"
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Downstream CMake project that finds the installed tinyxml2 package and runs xmltest against it."
     }
   ],
   "module_edges": [
@@ -62,14 +181,23 @@
     {
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/test.yml:1"],
-      "used_by": [".github/workflows/test.yml"]
+      "declared_in": [
+        ".github/workflows/test.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml"
+      ]
     },
     {
       "registry": "github.pages",
       "type": "servizio o API",
-      "declared_in": ["docs/_config.yml:1", "readme.md:13"],
-      "used_by": ["docs/_config.yml"]
+      "declared_in": [
+        "docs/_config.yml:1",
+        "readme.md:13"
+      ],
+      "used_by": [
+        "docs/_config.yml"
+      ]
     }
   ],
   "entry_points": {
@@ -94,20 +222,90 @@
       }
     ],
     "public_api": [
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLDocument", "at": "tinyxml2.h:1719", "how": "exported document facade: LoadFile, SaveFile, Parse, Print, Accept, NewElement/NewText/NewComment/NewDeclaration/NewUnknown, DeleteNode, DeepCopy, Clear"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLPrinter", "at": "tinyxml2.h:2240", "how": "exported XMLVisitor and streaming serializer to FILE*, stdout, or memory buffer (CStr)"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLNode", "at": "tinyxml2.h:670", "how": "exported DOM tree base node class"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLElement", "at": "tinyxml2.h:1266", "how": "exported element class with typed attribute and text queries and mutators"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLAttribute", "at": "tinyxml2.h:1142", "how": "exported attribute name/value class with typed getters and setters"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLText", "at": "tinyxml2.h:993", "how": "exported text and CDATA node class"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLComment", "at": "tinyxml2.h:1033", "how": "exported XML comment node class"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLDeclaration", "at": "tinyxml2.h:1072", "how": "exported XML declaration node class"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLUnknown", "at": "tinyxml2.h:1107", "how": "exported unknown/DOCTYPE node class"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLVisitor", "at": "tinyxml2.h:477", "how": "exported hierarchical visitor interface for DOM traversal"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLHandle", "at": "tinyxml2.h:2055", "how": "exported null-safe DOM navigation wrapper"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLConstHandle", "at": "tinyxml2.h:2136", "how": "exported const null-safe DOM navigation wrapper"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::XMLUtil", "at": "tinyxml2.h:547", "how": "exported UTF-8, BOM, entity, and scalar conversion utilities"},
-      {"module": "tinyxml2", "symbol": "tinyxml2.h::StrPair", "at": "tinyxml2.h:133", "how": "exported internal string-slice wrapper marked TINYXML2_LIB"}
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLDocument",
+        "at": "tinyxml2.h:1719",
+        "how": "exported document facade: LoadFile, SaveFile, Parse, Print, Accept, NewElement/NewText/NewComment/NewDeclaration/NewUnknown, DeleteNode, DeepCopy, Clear"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLPrinter",
+        "at": "tinyxml2.h:2240",
+        "how": "exported XMLVisitor and streaming serializer to FILE*, stdout, or memory buffer (CStr)"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLNode",
+        "at": "tinyxml2.h:670",
+        "how": "exported DOM tree base node class"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLElement",
+        "at": "tinyxml2.h:1266",
+        "how": "exported element class with typed attribute and text queries and mutators"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLAttribute",
+        "at": "tinyxml2.h:1142",
+        "how": "exported attribute name/value class with typed getters and setters"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLText",
+        "at": "tinyxml2.h:993",
+        "how": "exported text and CDATA node class"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLComment",
+        "at": "tinyxml2.h:1033",
+        "how": "exported XML comment node class"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLDeclaration",
+        "at": "tinyxml2.h:1072",
+        "how": "exported XML declaration node class"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLUnknown",
+        "at": "tinyxml2.h:1107",
+        "how": "exported unknown/DOCTYPE node class"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLVisitor",
+        "at": "tinyxml2.h:477",
+        "how": "exported hierarchical visitor interface for DOM traversal"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLHandle",
+        "at": "tinyxml2.h:2055",
+        "how": "exported null-safe DOM navigation wrapper"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLConstHandle",
+        "at": "tinyxml2.h:2136",
+        "how": "exported const null-safe DOM navigation wrapper"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::XMLUtil",
+        "at": "tinyxml2.h:547",
+        "how": "exported UTF-8, BOM, entity, and scalar conversion utilities"
+      },
+      {
+        "module": "tinyxml2",
+        "symbol": "tinyxml2.h::StrPair",
+        "at": "tinyxml2.h:133",
+        "how": "exported internal string-slice wrapper marked TINYXML2_LIB"
+      }
     ],
     "test": [
       {
@@ -148,7 +346,11 @@
         "module": null,
         "at": ".github/workflows/test.yml:1",
         "name": "Test",
-        "triggers": ["push", "pull_request", "workflow_dispatch"],
+        "triggers": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
         "how": "GitHub Actions matrix across windows-2019, macos-latest, and ubuntu-20.04 with CMake 3.15 and 3.x using Ninja"
       }
     ]
@@ -180,7 +382,11 @@
     "files/xml-documents": {
       "node_type": "filesystem",
       "kind": "caller-specified XML files on the host filesystem, opened via fopen/fopen_s for binary reads (LoadFile) or text/binary writes (SaveFile, XMLPrinter)",
-      "declared_in": ["tinyxml2.cpp:2344", "tinyxml2.cpp:2417", "tinyxml2.cpp:2580"],
+      "declared_in": [
+        "tinyxml2.cpp:2344",
+        "tinyxml2.cpp:2417",
+        "tinyxml2.cpp:2580"
+      ],
       "writes": [
         "tinyxml2.cpp::XMLDocument::SaveFile",
         "tinyxml2.cpp::XMLPrinter::Print",
@@ -214,45 +420,265 @@
     "files/test-output": {
       "node_type": "filesystem",
       "kind": "output files written and reloaded by xmltest under resources/out/ (pretty.xml, compact.xml, dreamout.xml, utf8testout.xml, printer.xml, printer_1.xml, textfile.txt, test7.xml, bomtest.xml)",
-      "declared_in": ["resources/out/readme.txt", ".gitignore:5"],
-      "writes": ["xmltest.cpp::main"],
-      "reads": ["xmltest.cpp::main"]
+      "declared_in": [
+        "resources/out/readme.txt",
+        ".gitignore:5"
+      ],
+      "writes": [
+        "xmltest.cpp::main"
+      ],
+      "reads": [
+        "xmltest.cpp::main"
+      ]
     },
     "files/version-metadata": {
       "node_type": "filesystem",
       "kind": "source and build metadata files rewritten in-place by setversion.py (tinyxml2.h, dox, CMakeLists.txt, meson.build)",
-      "declared_in": ["setversion.py:69", "setversion.py:107", "setversion.py:123", "setversion.py:133"],
-      "writes": ["setversion.py::fileProcess"],
-      "reads": ["setversion.py::fileProcess"]
+      "declared_in": [
+        "setversion.py:69",
+        "setversion.py:107",
+        "setversion.py:123",
+        "setversion.py:133"
+      ],
+      "writes": [
+        "setversion.py::fileProcess"
+      ],
+      "reads": [
+        "setversion.py::fileProcess"
+      ]
     },
     "files/doxygen-html": {
       "node_type": "filesystem",
       "kind": "checked-in Doxygen static HTML documentation under docs/ configured by dox and docs/_config.yml",
-      "declared_in": ["dox:1082", "docs/_config.yml:1"],
+      "declared_in": [
+        "dox:1082",
+        "docs/_config.yml:1"
+      ],
       "writes": [],
       "reads": []
     }
   },
   "config": [
-    {"key": "BUILD_SHARED_LIBS", "kind": "CMake build option", "declared_in": ["CMakeLists.txt:12", "CMakeLists.txt:32", "CMakeLists.txt:88"], "reads": ["cmake/tinyxml2-config.cmake:45", ".github/workflows/test.yml:52", ".github/workflows/test.yml:70"]},
-    {"key": "tinyxml2_SHARED_LIBS", "kind": "CMake override variable", "declared_in": ["CMakeLists.txt:11"], "reads": ["CMakeLists.txt:12", "cmake/tinyxml2-config.cmake:41", ".github/workflows/test.yml:92"]},
-    {"key": "tinyxml2_BUILD_TESTING", "kind": "CMake option (defaults to BUILD_TESTING)", "declared_in": ["CMakeLists.txt:5"], "reads": ["CMakeLists.txt:45"]},
-    {"key": "tinyxml2_INSTALL_PKGCONFIG", "kind": "CMake option", "value": true, "declared_in": ["CMakeLists.txt:67"], "reads": ["CMakeLists.txt:126"]},
-    {"key": "tinyxml2_INSTALL_PKGCONFIGDIR", "kind": "CMake cache path", "declared_in": ["CMakeLists.txt:69"], "reads": ["CMakeLists.txt:131"]},
-    {"key": "tinyxml2_INSTALL_CMAKEDIR", "kind": "CMake cache string", "declared_in": ["CMakeLists.txt:72"], "reads": ["CMakeLists.txt:96", "CMakeLists.txt:112"]},
-    {"key": "tests", "kind": "Meson boolean option", "value": true, "declared_in": ["meson_options.txt:22"], "reads": ["meson.build:64"]},
-    {"key": "TINYXML2_DEBUG", "kind": "compile-time preprocessor macro", "declared_in": ["tinyxml2.h:55", "CMakeLists.txt:31", "meson.build:41"], "reads": ["tinyxml2.h:80", "tinyxml2.h:403", "tinyxml2.cpp:2231", "tinyxml2.cpp:2247", "xmltest.cpp:302", "xmltest.cpp:2740", "xmltest.cpp:2754"]},
-    {"key": "TINYXML2_EXPORT", "kind": "compile-time MSVC export macro", "declared_in": ["CMakeLists.txt:40", "meson.build:37"], "reads": ["tinyxml2.h:65"]},
-    {"key": "TINYXML2_IMPORT", "kind": "compile-time MSVC import macro", "declared_in": ["CMakeLists.txt:32"], "reads": ["tinyxml2.h:67"]},
-    {"key": "_FILE_OFFSET_BITS", "kind": "compile-time large-file macro", "value": 64, "declared_in": ["CMakeLists.txt:34", "Makefile:13"], "reads": []},
-    {"key": "_CRT_SECURE_NO_WARNINGS", "kind": "compile-time MSVC warning suppression macro", "declared_in": ["CMakeLists.txt:33", "meson.build:33", "xmltest.cpp:3"], "reads": []},
-    {"key": "TIXMLASSERT", "kind": "overridable assertion macro", "declared_in": ["tinyxml2.h:79"], "reads": ["tinyxml2.h:153", "tinyxml2.cpp:2312", "xmltest.cpp:313"]},
-    {"key": "TINYXML2_MAX_ELEMENT_DEPTH", "kind": "compile-time nesting limit constant", "value": 500, "declared_in": ["tinyxml2.h:112"], "reads": ["tinyxml2.cpp:2569"]},
-    {"key": "CXX", "kind": "compiler environment variable", "declared_in": [".github/workflows/test.yml:29"], "reads": [".github/workflows/test.yml:43", "Makefile:28"]},
-    {"key": "CC", "kind": "compiler environment variable", "declared_in": [".github/workflows/test.yml:30"], "reads": [".github/workflows/test.yml:43"]},
-    {"key": "PATH", "kind": "CTest runtime library search path for installed shared DLL", "declared_in": ["test/CMakeLists.txt:20"], "reads": ["test/CMakeLists.txt:20"]},
-    {"key": "prefix", "kind": "Makefile install prefix", "value": "/usr/local", "declared_in": ["Makefile:19"], "reads": ["Makefile:20", "Makefile:21", "Makefile:22", "Makefile:60"]},
-    {"key": "DESTDIR", "kind": "Makefile staging directory variable", "declared_in": ["Makefile:60"], "reads": ["Makefile:60", "Makefile:67", "Makefile:68", "Makefile:69", "Makefile:73"]}
+    {
+      "key": "BUILD_SHARED_LIBS",
+      "kind": "CMake build option",
+      "declared_in": [
+        "CMakeLists.txt:12",
+        "CMakeLists.txt:32",
+        "CMakeLists.txt:88"
+      ],
+      "reads": [
+        "cmake/tinyxml2-config.cmake:45",
+        ".github/workflows/test.yml:52",
+        ".github/workflows/test.yml:70"
+      ]
+    },
+    {
+      "key": "tinyxml2_SHARED_LIBS",
+      "kind": "CMake override variable",
+      "declared_in": [
+        "CMakeLists.txt:11"
+      ],
+      "reads": [
+        "CMakeLists.txt:12",
+        "cmake/tinyxml2-config.cmake:41",
+        ".github/workflows/test.yml:92"
+      ]
+    },
+    {
+      "key": "tinyxml2_BUILD_TESTING",
+      "kind": "CMake option (defaults to BUILD_TESTING)",
+      "declared_in": [
+        "CMakeLists.txt:5"
+      ],
+      "reads": [
+        "CMakeLists.txt:45"
+      ]
+    },
+    {
+      "key": "tinyxml2_INSTALL_PKGCONFIG",
+      "kind": "CMake option",
+      "value": true,
+      "declared_in": [
+        "CMakeLists.txt:67"
+      ],
+      "reads": [
+        "CMakeLists.txt:126"
+      ]
+    },
+    {
+      "key": "tinyxml2_INSTALL_PKGCONFIGDIR",
+      "kind": "CMake cache path",
+      "declared_in": [
+        "CMakeLists.txt:69"
+      ],
+      "reads": [
+        "CMakeLists.txt:131"
+      ]
+    },
+    {
+      "key": "tinyxml2_INSTALL_CMAKEDIR",
+      "kind": "CMake cache string",
+      "declared_in": [
+        "CMakeLists.txt:72"
+      ],
+      "reads": [
+        "CMakeLists.txt:96",
+        "CMakeLists.txt:112"
+      ]
+    },
+    {
+      "key": "tests",
+      "kind": "Meson boolean option",
+      "value": true,
+      "declared_in": [
+        "meson_options.txt:22"
+      ],
+      "reads": [
+        "meson.build:64"
+      ]
+    },
+    {
+      "key": "TINYXML2_DEBUG",
+      "kind": "compile-time preprocessor macro",
+      "declared_in": [
+        "tinyxml2.h:55",
+        "CMakeLists.txt:31",
+        "meson.build:41"
+      ],
+      "reads": [
+        "tinyxml2.h:80",
+        "tinyxml2.h:403",
+        "tinyxml2.cpp:2231",
+        "tinyxml2.cpp:2247",
+        "xmltest.cpp:302",
+        "xmltest.cpp:2740",
+        "xmltest.cpp:2754"
+      ]
+    },
+    {
+      "key": "TINYXML2_EXPORT",
+      "kind": "compile-time MSVC export macro",
+      "declared_in": [
+        "CMakeLists.txt:40",
+        "meson.build:37"
+      ],
+      "reads": [
+        "tinyxml2.h:65"
+      ]
+    },
+    {
+      "key": "TINYXML2_IMPORT",
+      "kind": "compile-time MSVC import macro",
+      "declared_in": [
+        "CMakeLists.txt:32"
+      ],
+      "reads": [
+        "tinyxml2.h:67"
+      ]
+    },
+    {
+      "key": "_FILE_OFFSET_BITS",
+      "kind": "compile-time large-file macro",
+      "value": 64,
+      "declared_in": [
+        "CMakeLists.txt:34",
+        "Makefile:13"
+      ],
+      "reads": []
+    },
+    {
+      "key": "_CRT_SECURE_NO_WARNINGS",
+      "kind": "compile-time MSVC warning suppression macro",
+      "declared_in": [
+        "CMakeLists.txt:33",
+        "meson.build:33",
+        "xmltest.cpp:3"
+      ],
+      "reads": []
+    },
+    {
+      "key": "TIXMLASSERT",
+      "kind": "overridable assertion macro",
+      "declared_in": [
+        "tinyxml2.h:79"
+      ],
+      "reads": [
+        "tinyxml2.h:153",
+        "tinyxml2.cpp:2312",
+        "xmltest.cpp:313"
+      ]
+    },
+    {
+      "key": "TINYXML2_MAX_ELEMENT_DEPTH",
+      "kind": "compile-time nesting limit constant",
+      "value": 500,
+      "declared_in": [
+        "tinyxml2.h:112"
+      ],
+      "reads": [
+        "tinyxml2.cpp:2569"
+      ]
+    },
+    {
+      "key": "CXX",
+      "kind": "compiler environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:43",
+        "Makefile:28"
+      ]
+    },
+    {
+      "key": "CC",
+      "kind": "compiler environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:43"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "CTest runtime library search path for installed shared DLL",
+      "declared_in": [
+        "test/CMakeLists.txt:20"
+      ],
+      "reads": [
+        "test/CMakeLists.txt:20"
+      ]
+    },
+    {
+      "key": "prefix",
+      "kind": "Makefile install prefix",
+      "value": "/usr/local",
+      "declared_in": [
+        "Makefile:19"
+      ],
+      "reads": [
+        "Makefile:20",
+        "Makefile:21",
+        "Makefile:22",
+        "Makefile:60"
+      ]
+    },
+    {
+      "key": "DESTDIR",
+      "kind": "Makefile staging directory variable",
+      "declared_in": [
+        "Makefile:60"
+      ],
+      "reads": [
+        "Makefile:60",
+        "Makefile:67",
+        "Makefile:68",
+        "Makefile:69",
+        "Makefile:73"
+      ]
+    }
   ],
   "gaps": [
     {

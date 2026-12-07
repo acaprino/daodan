@@ -263,8 +263,8 @@
         "declared_in": "load-gen/Dockerfile"
       },
       "test": null,
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "Locust load generator that plays shoppers against the web front end, run headless from its container entrypoint."
     },
     {
@@ -397,7 +397,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Helm chart that deploys the published images of the shop's services to Kubernetes or OpenShift."
     }
   ],

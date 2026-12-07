@@ -1559,40 +1559,6 @@
     },
     {
       "kind": "builds",
-      "unit": "org.pdfsam:pdfsam-docs",
-      "root": ".",
-      "argv": [
-        "mvn",
-        "-pl",
-        "pdfsam-docs",
-        "package"
-      ],
-      "source": "convention",
-      "declared_in": "pom.xml:221",
-      "has": "<module>pdfsam-docs</module>",
-      "what": "Packages the documentation module (packaging pom); it has no tests and no start.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "org.pdfsam:pdfsam-test",
-      "root": ".",
-      "argv": [
-        "mvn",
-        "-pl",
-        "pdfsam-test",
-        "package"
-      ],
-      "source": "convention",
-      "declared_in": "pom.xml:220",
-      "has": "<module>pdfsam-test</module>",
-      "what": "Compiles and packages the test utilities jar; it has no tests of its own.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
       "unit": "org.pdfsam:pdfsam-themes",
       "root": ".",
       "argv": [
@@ -1980,45 +1946,15 @@
     },
     {
       "class": "no_tests",
-      "unit": "org.pdfsam:pdfsam-parent",
-      "what": "Aggregator root POM has no test files of its own",
-      "why": "pom.xml has packaging pom and delegates test execution to its 20 child modules."
-    },
-    {
-      "class": "no_tests",
-      "unit": "org.pdfsam:pdfsam-docs",
-      "what": "pdfsam-docs has no tests",
-      "why": "Documentation, IDE style configs, graphics, and HTML news template module with no Java code."
-    },
-    {
-      "class": "no_tests",
-      "unit": "org.pdfsam:pdfsam-test",
-      "what": "pdfsam-test has no tests of its own",
-      "why": "Shared JUnit 5/JavaFX test helper library consumed as a test dependency by other modules."
-    },
-    {
-      "class": "no_tests",
       "unit": "org.pdfsam:pdfsam-themes",
       "what": "pdfsam-themes has no tests",
       "why": "pdfsam-themes/src/test contains only resources/tinylog-test.properties and no Java test classes."
-    },
-    {
-      "class": "no_tests",
-      "unit": "AddLine",
-      "what": "AddLine C# WiX custom action has no tests",
-      "why": "No test project or test files exist under pdfsam-basic/src/msi/CA/AddLine/."
     },
     {
       "class": "no_ui_tests",
       "unit": "org.pdfsam:pdfsam-alternate-mix",
       "what": "Alternate Mix tool module has no TestFX UI tests",
       "why": "Unlike the other seven tool modules, pdfsam-tools/pdfsam-alternate-mix/pom.xml declares no TestFX dependencies and its 3 tests are non-TestFX JUnit/ArchUnit tests."
-    },
-    {
-      "class": "not_started",
-      "unit": "org.pdfsam:pdfsam-parent",
-      "what": "All 21 modules other than org.pdfsam:pdfsam-basic are not started directly",
-      "why": "org.pdfsam:pdfsam-parent and pdfsam-docs are POM modules, AddLine is an MSI custom-action DLL, and the remaining 18 Maven JAR modules are libraries/SPI plugins loaded into the org.pdfsam:pdfsam-basic desktop process."
     },
     {
       "class": "no_debug",

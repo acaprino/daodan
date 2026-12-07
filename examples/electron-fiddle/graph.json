@@ -18,7 +18,7 @@
     "typescript"
    ],
    "runnable": false,
-   "type": null,
+   "type": "workspace",
    "description": "Yarn workspace root: the scripts, lint and test configuration of the two packages."
   },
   {

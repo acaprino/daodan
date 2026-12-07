@@ -26,7 +26,10 @@
         "Bubbles",
         "Glamour",
         "Lip Gloss"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Command-line tool of interactive prompts, pickers, spinners and text formatting for shell scripts, built on Bubble Tea and Lip Gloss."
     }
   ],
   "module_edges": [],

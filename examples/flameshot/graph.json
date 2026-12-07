@@ -123,7 +123,10 @@
         "declared_in": "tests/action_options.sh:1",
         "runner": "sh",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "desktop",
+      "description": "Flameshot, a Qt desktop screenshot and annotation application with a tray daemon and command line subcommands."
     },
     {
       "name": "flameshot-cli",
@@ -153,7 +156,10 @@
         "declared_in": "README.md:165",
         "port": null
       },
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "cli",
+      "description": "Windows console wrapper around flameshot.exe that runs its command line and prints its output to the console."
     },
     {
       "name": null,
@@ -184,7 +190,10 @@
         "declared_in": "docs/dev/Makefile:1",
         "port": 8080
       },
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "docs",
+      "description": "MkDocs and Doxygen developer documentation site of Flameshot."
     }
   ],
   "module_edges": [

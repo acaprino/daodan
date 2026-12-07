@@ -18,7 +18,10 @@
         "MSBuild",
         "Roslyn",
         "MSIX"
-      ]
+      ],
+      "runnable": true,
+      "type": "windows",
+      "description": "WinUI 3 gallery app that shows the WinUI controls, styles and samples with their XAML and C# code."
     },
     {
       "name": "WinUIGallery.SourceGenerator",
@@ -31,7 +34,10 @@
       ],
       "technologies": [
         "Roslyn"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Roslyn source generator that turns the gallery's control metadata into navigation code at build time."
     },
     {
       "name": "CatalogExporter",
@@ -45,7 +51,10 @@
       "technologies": [
         ".NET 10",
         "Roslyn"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Console tool that generates and checks the committed machine-readable sample index catalog/windows-samples.json."
     },
     {
       "name": "WinUIGallery.CatalogExporter.Tests",
@@ -58,7 +67,10 @@
       ],
       "technologies": [
         "MSTest"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "MSTest suite that checks the catalog exporter and that the committed sample index is current and conforms to its contract."
     },
     {
       "name": "WinUIGallery.UnitTests",
@@ -72,7 +84,10 @@
       "technologies": [
         "MSTest",
         "WinUI"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "MSTest unit tests of the WinUI Gallery app."
     },
     {
       "name": "WinUIGallery.UITests",
@@ -87,7 +102,10 @@
         "MSTest",
         "Appium",
         "Windows Application Driver"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "MSTest UI tests that drive the packaged gallery app through Appium and WinAppDriver."
     }
   ],
   "module_edges": [

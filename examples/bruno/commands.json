@@ -1752,18 +1752,6 @@
       "why": "TypeScript type-definition package compiled via tsc."
     },
     {
-      "class": "no_tests",
-      "unit": "@usebruno/tests",
-      "what": "No unit test suite for packages/bruno-tests",
-      "why": "Serves as the local HTTP/GraphQL/WS/gRPC test server and fixture collection for CLI and Playwright suites."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@usebruno/docs",
-      "what": "No tests or source code in packages/bruno-docs",
-      "why": "Stub package outside npm workspaces."
-    },
-    {
       "class": "no_debug",
       "unit": "@usebruno/app",
       "what": "No dedicated debug script declared outside packages/bruno-electron",

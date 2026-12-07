@@ -144,7 +144,7 @@
       "unit": "com.example.application:flowcrmtutorial",
       "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
         "test"
       ],
       "runner": "junit-jupiter",
@@ -249,13 +249,13 @@
       "unit": "com.example.application:flowcrmtutorial",
       "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
         "package"
       ],
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "pom.xml:181",
-      "has": "<id>package-for-production</id>",
+      "declared_in": "pom.xml:10",
+      "has": "<packaging>jar</packaging>",
       "configured_in": "pom.xml:177",
       "needs": {
         "tools": [

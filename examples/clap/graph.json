@@ -321,7 +321,7 @@
         "lazy_static"
       ],
       "runnable": false,
-      "type": null,
+      "type": "benchmark",
       "description": "Divan benchmarks for clap, over an empty library."
     }
   ],

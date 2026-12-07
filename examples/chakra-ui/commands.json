@@ -1028,13 +1028,14 @@
       ],
       "runner": "vitest",
       "scope": "unit",
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "packages/cli/vitest.config.ts:6",
       "has": "\"**/__tests__/**/*.test.{ts,tsx}\"",
       "what": "Runs the CLI tests in node with the package's own Vitest configuration.",
       "note": "the package has no test script: the command is Vitest's own for its configuration; without CI it starts in watch mode",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "evidence": "packages/cli/__tests__/io.test.ts:47"
     },
     {
       "kind": "tests",
@@ -1826,28 +1827,6 @@
     },
     {
       "kind": "debug",
-      "unit": "@chakra-ui/www",
-      "interface": "Documentation site",
-      "root": "apps/www",
-      "argv": [
-        "next",
-        "dev"
-      ],
-      "env": {
-        "NODE_OPTIONS": "--inspect"
-      },
-      "surface": "web",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "apps/www/package.json:6"
-      ],
-      "why": "Next.js documents server-side debugging by starting next dev with NODE_OPTIONS=--inspect; the start entry is next dev",
-      "what": "Starts the docs site with the Node inspector open.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
       "unit": "@chakra-ui/react-mcp",
       "interface": "MCP HTTP endpoints",
       "root": "apps/mcp",
@@ -2374,30 +2353,6 @@
       "why": "they need a Chakra UI Pro API key, an account of a third party; the site, the docs API and the other commands need no login"
     },
     {
-      "class": "not_started",
-      "unit": "@chakra-ui/react",
-      "what": "the component library",
-      "why": "a library imported by apps; Storybook, the docs site and the sandboxes render it"
-    },
-    {
-      "class": "not_started",
-      "unit": "@chakra-ui/charts",
-      "what": "the charts library",
-      "why": "a library imported by the compositions and the docs site"
-    },
-    {
-      "class": "not_started",
-      "unit": "@chakra-ui/panda-preset",
-      "what": "the Panda preset",
-      "why": "a preset loaded by Panda CSS in a consumer (sandbox/panda-preset)"
-    },
-    {
-      "class": "not_started",
-      "unit": "@chakra-ui/compositions",
-      "what": "the example and snippet registry",
-      "why": "source files imported by the docs site, Storybook and the registry scripts; it has no start script"
-    },
-    {
       "class": "no_tests",
       "unit": "@chakra-ui/charts",
       "what": "no test file",
@@ -2405,183 +2360,9 @@
     },
     {
       "class": "no_tests",
-      "unit": "@chakra-ui/panda-preset",
-      "what": "no test file",
-      "why": "no *test.ts(x) under packages/panda-preset"
-    },
-    {
-      "class": "no_tests",
-      "unit": "@chakra-ui/www",
-      "what": "no test file",
-      "why": "the docs site has no tests; check:illustrations is a script check, not a test runner"
-    },
-    {
-      "class": "no_tests",
-      "unit": "@chakra-ui/compositions",
-      "what": "no test file",
-      "why": "no *test.ts(x) under apps/compositions"
-    },
-    {
-      "class": "no_tests",
       "unit": "@chakra-ui/react-mcp",
       "what": "no test file",
       "why": "no *test.ts(x) under apps/mcp"
-    },
-    {
-      "class": "no_tests",
-      "unit": "storybook-ts",
-      "what": "test script is a placeholder",
-      "why": "sandbox/storybook-ts/package.json:7 echoes an error and exits 1"
-    },
-    {
-      "class": "no_tests",
-      "unit": "sandbox-iframe",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "next-app-streaming",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "next-app",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "next-pages",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "panda-preset",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "react-router-ts",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "remix-ts",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "shadow-dom",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "tanstack-router-ts",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "vite-jsx",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "vite-ts",
-      "what": "no test file",
-      "why": "a demo app"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "chakra-ui",
-      "what": "Storybook, Documentation site and the twelve sandbox interfaces",
-      "why": "no browser test runner (Playwright, Cypress, Storybook test runner) is configured; the root tests render components in jsdom only"
-    },
-    {
-      "class": "no_debug",
-      "unit": "chakra-ui",
-      "what": "Storybook",
-      "why": "no debug configuration (.vscode has no launch.json); the stories run in the browser"
-    },
-    {
-      "class": "no_debug",
-      "unit": "sandbox-iframe",
-      "what": "no debug configuration",
-      "why": "browser demo; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "next-app-streaming",
-      "what": "no debug configuration",
-      "why": "demo app; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "next-app",
-      "what": "no debug configuration",
-      "why": "demo app; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "next-pages",
-      "what": "no debug configuration",
-      "why": "demo app; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "panda-preset",
-      "what": "no debug configuration",
-      "why": "browser demo; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "react-router-ts",
-      "what": "no debug configuration",
-      "why": "demo app; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "remix-ts",
-      "what": "no debug configuration",
-      "why": "demo app; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "shadow-dom",
-      "what": "no debug configuration",
-      "why": "browser demo; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "storybook-ts",
-      "what": "no debug configuration",
-      "why": "browser demo; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "tanstack-router-ts",
-      "what": "no debug configuration",
-      "why": "browser demo; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "vite-jsx",
-      "what": "no debug configuration",
-      "why": "browser demo; no launch configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "vite-ts",
-      "what": "no debug configuration",
-      "why": "browser demo; no launch configuration"
     },
     {
       "class": "port_not_declared",

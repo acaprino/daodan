@@ -46,7 +46,10 @@
         "netlify",
         "github actions"
       ],
-      "note": "the private root of the pnpm workspace: Turbo scripts that forward to the members, the repository scripts under scripts/ with their node:test specs, and the shared configuration under resources/"
+      "note": "the private root of the pnpm workspace: Turbo scripts that forward to the members, the repository scripts under scripts/ with their node:test specs, and the shared configuration under resources/",
+      "runnable": false,
+      "type": "workspace",
+      "description": "Private root of the pnpm and Turbo workspace: scripts that build, test, lint and release the packages, with the Netlify build of the demo site."
     },
     {
       "name": "cm6-graphql",
@@ -65,7 +68,10 @@
         "@marijn/buildtool",
         "vitest",
         "typescript"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "GraphQL language support for CodeMirror 6: a Lezer grammar with highlighting, linting and completion."
     },
     {
       "name": "codemirror-graphql",
@@ -83,7 +89,10 @@
         "vitest",
         "jsdom",
         "typescript"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "GraphQL mode and helpers for CodeMirror 5 and 6: hinting, linting, info and jump to definition."
     },
     {
       "name": "graphiql-e2e",
@@ -106,7 +115,10 @@
         "start-server-and-test",
         "concurrently",
         "typescript"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "The GraphiQL demo page built with Vite and its Cypress end-to-end and accessibility suite against GraphiQL."
     },
     {
       "name": "@graphiql/plugin-code-exporter",
@@ -123,7 +135,10 @@
         "react",
         "vite",
         "graphiql-code-exporter"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "GraphiQL plugin that exports the current operation as code snippets."
     },
     {
       "name": "@graphiql/plugin-collections",
@@ -144,7 +159,10 @@
         "zod",
         "vitest",
         "jsdom"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "First-party GraphiQL plugin that keeps collections of saved operations."
     },
     {
       "name": "@graphiql/plugin-doc-explorer",
@@ -165,7 +183,10 @@
         "storybook",
         "vitest",
         "jsdom"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "GraphiQL plugin that browses the schema documentation."
     },
     {
       "name": "@graphiql/plugin-history",
@@ -184,7 +205,10 @@
         "zustand",
         "vitest",
         "jsdom"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "GraphiQL plugin that lists and restores past operations."
     },
     {
       "name": "@graphiql/plugin-query-builder",
@@ -203,7 +227,10 @@
         "storybook",
         "vitest",
         "jsdom"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "First-party GraphiQL plugin with a visual query builder."
     },
     {
       "name": "@graphiql/react",
@@ -232,7 +259,10 @@
         "vitest",
         "playwright",
         "jsdom"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React SDK of GraphiQL: editors, stores, providers and UI components to build GraphiQL-like IDEs."
     },
     {
       "name": "@graphiql/toolkit",
@@ -250,7 +280,10 @@
         "graphql-ws",
         "vitest",
         "jsdom"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Utilities of GraphiQL: fetchers over HTTP, multipart and graphql-ws, and storage helpers."
     },
     {
       "name": "graphiql",
@@ -268,7 +301,10 @@
         "vite",
         "vitest",
         "jsdom"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "GraphiQL, the in-browser GraphQL IDE as a React component."
     },
     {
       "name": "graphql-language-service-cli",
@@ -285,7 +321,10 @@
         "yargs",
         "vitest",
         "typescript"
-      ]
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "The graphql-lsp command line: starts the GraphQL language server and runs validation, autocompletion and outline from the terminal."
     },
     {
       "name": "graphql-language-service-server",
@@ -308,7 +347,10 @@
         "dotenv",
         "vitest",
         "msw"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The GraphQL language server process logic over the Language Server Protocol, used by the CLI and the VS Code extension."
     },
     {
       "name": "graphql-language-service",
@@ -325,7 +367,10 @@
         "graphql",
         "vitest",
         "benchmark"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Runtime independent GraphQL language service: parser, autocompletion, diagnostics and hover."
     },
     {
       "name": "monaco-graphql",
@@ -342,7 +387,10 @@
         "web workers",
         "minimatch",
         "vitest"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "GraphQL language mode for the Monaco editor, with a web worker running the language service."
     },
     {
       "name": "vscode-graphql-execution",
@@ -370,7 +418,10 @@
         "esbuild",
         "vsce",
         "ovsx"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "VS Code extension that executes GraphQL operations embedded in source code."
     },
     {
       "name": "vscode-graphql-syntax",
@@ -394,7 +445,10 @@
         "vscode-textmate",
         "vitest",
         "vsce"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "VS Code extension with TextMate grammars for GraphQL files and GraphQL embedded in other languages."
     },
     {
       "name": "vscode-graphql",
@@ -420,7 +474,10 @@
         "esbuild",
         "vsce",
         "ovsx"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "VS Code extension that runs the GraphQL language server for completion, validation, definitions and hover."
     },
     {
       "name": "netlify-function",
@@ -437,7 +494,10 @@
         "graphql-helix",
         "graphql"
       ],
-      "note": "imports the test schema of packages/graphiql-e2e/test by relative path and the types of @netlify/functions, which no manifest declares"
+      "note": "imports the test schema of packages/graphiql-e2e/test by relative path and the types of @netlify/functions, which no manifest declares",
+      "runnable": false,
+      "type": "example",
+      "description": "Netlify function that serves the test GraphQL schema to the hosted GraphiQL demo."
     },
     {
       "name": "test-server",
@@ -455,7 +515,10 @@
         "graphql-ws",
         "ws",
         "graphql"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Express GraphQL server with the test schema over HTTP and WebSocket, used by the end-to-end suite."
     },
     {
       "name": "example-cm6-graphql-legacy-parcel",
@@ -473,7 +536,10 @@
         "codemirror 6",
         "codemirror-graphql"
       ],
-      "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install"
+      "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install",
+      "runnable": false,
+      "type": "example",
+      "description": "Parcel example of codemirror-graphql with CodeMirror 6 through the legacy mode."
     },
     {
       "name": "example-cm6-graphql-parcel",
@@ -491,7 +557,10 @@
         "codemirror 6",
         "cm6-graphql"
       ],
-      "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install"
+      "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install",
+      "runnable": false,
+      "type": "example",
+      "description": "Parcel example of the cm6-graphql CodeMirror 6 extension."
     },
     {
       "name": "example-graphiql-cdn",
@@ -509,7 +578,10 @@
         "react",
         "graphiql"
       ],
-      "note": "outside the workspace; its packages come from esm.sh through the import map of index.html"
+      "note": "outside the workspace; its packages come from esm.sh through the import map of index.html",
+      "runnable": false,
+      "type": "example",
+      "description": "Static HTML example that loads GraphiQL from a CDN with import maps."
     },
     {
       "name": "example-graphiql-nextjs",
@@ -534,7 +606,10 @@
         "graphiql",
         "graphql-ws"
       ],
-      "note": "outside the workspace; its README installs it with npm install"
+      "note": "outside the workspace; its README installs it with npm install",
+      "runnable": false,
+      "type": "example",
+      "description": "Next.js example that renders GraphiQL."
     },
     {
       "name": "example-graphiql-vite-react-router",
@@ -552,7 +627,10 @@
         "vite",
         "react",
         "graphiql"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "React Router and Vite example that renders GraphiQL."
     },
     {
       "name": "example-graphiql-vite",
@@ -569,7 +647,10 @@
         "vite",
         "react",
         "graphiql"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite example that renders GraphiQL."
     },
     {
       "name": "example-graphiql-webpack",
@@ -590,7 +671,10 @@
         "react-hot-loader",
         "workbox",
         "graphiql"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Webpack example that renders GraphiQL with plugins."
     },
     {
       "name": "example-monaco-graphql-nextjs",
@@ -614,7 +698,10 @@
         "react",
         "monaco-editor",
         "monaco-graphql"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Next.js example of monaco-graphql."
     },
     {
       "name": "example-monaco-graphql-react-vite",
@@ -634,7 +721,10 @@
         "monaco-editor",
         "monaco-graphql"
       ],
-      "note": "src/editor.tsx, src/constants.ts and src/globals.css are symbolic links into examples/monaco-graphql-nextjs/src"
+      "note": "src/editor.tsx, src/constants.ts and src/globals.css are symbolic links into examples/monaco-graphql-nextjs/src",
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React example of monaco-graphql."
     },
     {
       "name": "example-monaco-graphql-webpack",
@@ -654,7 +744,10 @@
         "monaco-editor",
         "monaco-graphql",
         "fork-ts-checker"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Webpack example of monaco-graphql that queries the GitHub GraphQL API."
     }
   ],
   "module_edges": [

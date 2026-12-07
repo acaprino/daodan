@@ -106,7 +106,7 @@
         "Microsoft.NET.Test.Sdk"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "NUnit test project for the launcher, its core libraries and several bundled plugins."
     },
     {

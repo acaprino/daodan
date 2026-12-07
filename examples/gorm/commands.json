@@ -262,7 +262,10 @@
           }
         ]
       },
-      "note": "The integration test initialization migrates a dedicated fixture database. Without a dialect selection it opens local SQLite."
+      "note": "The integration test initialization migrates a dedicated fixture database. Without a dialect selection it opens local SQLite.",
+      "targets": [
+        "gorm.io/gorm"
+      ]
     },
     {
       "kind": "tests",
@@ -828,12 +831,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "gorm.io/gorm",
-      "what": "The Go ORM library has no standalone startup command.",
-      "why": "Calling projects initialize GORM with their own dialect and connection."
-    },
     {
       "class": "not_established",
       "unit": "gorm.io/gorm",

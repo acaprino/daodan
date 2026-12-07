@@ -242,46 +242,6 @@
       "unit": "Lively",
       "root": ".",
       "argv": [
-        "Lively.exe"
-      ],
-      "source": "convention",
-      "grade": "dichiarato",
-      "what": "Start an installed desktop distribution with its matching player plugins and WinUI frontend.",
-      "in_daodan": "not measured",
-      "declared_in": "src/installer/Script_x64.iss:8",
-      "has": "#define MyAppExeName \"Lively.exe\"",
-      "needs": {
-        "devices": [
-          {
-            "name": "Interactive Windows desktop session",
-            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
-          }
-        ],
-        "tools": [
-          {
-            "name": "Windows desktop .NET runtime for a framework-dependent core build",
-            "at": "src/Lively/Lively/Lively.csproj:5"
-          }
-        ],
-        "files": [
-          {
-            "name": "Staged WinUI executable in the core plugins UI directory",
-            "at": "src/Lively/Lively/Services/RunnerService.cs:42"
-          },
-          {
-            "name": "Staged compatible wallpaper player binaries and any required runtime",
-            "at": "src/Lively/Lively/Lively.csproj:29"
-          }
-        ]
-      },
-      "surface": "desktop",
-      "interface": "WinUI desktop app"
-    },
-    {
-      "kind": "starts",
-      "unit": "Lively",
-      "root": ".",
-      "argv": [
         "Lively.exe",
         "--showApp",
         "true"
@@ -319,52 +279,160 @@
           }
         ]
       },
-      "surface": "desktop",
+      "surface": "windows",
       "interface": "WinUI desktop app"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Common.Services",
+      "root": "src/Lively/Lively.Common.Services",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the library; it has no test project.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Common",
+      "root": "src/Lively/Lively.Common",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the library; it has no test project.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Gallery.Client",
+      "root": "src/Lively/Lively.Gallery.Client",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the library; it has no test project.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Grpc.Client",
+      "root": "src/Lively/Lively.Grpc.Client",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the library; it has no test project.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Grpc.Common",
+      "root": "src/Lively/Lively.Grpc.Common",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the library; it has no test project.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.ML",
+      "root": "src/Lively/Lively.ML",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.ML/Lively.ML.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the library; it has no test project.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Models",
+      "root": "src/Lively/Lively.Models",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the library; it has no test project.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.UI.WinUI",
+      "root": "src/Lively/Lively.UI.WinUI",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "surface": "windows",
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:3",
+      "has": "<OutputType>WinExe</OutputType>",
+      "what": "Runs the WinUI front end from source; it connects to a running Lively core.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": "Lively.Utility.Commandline",
-      "root": ".",
+      "root": "src/Lively/Lively.Utility.Commandline",
       "argv": [
-        "Lively.Utility.Commandline.exe",
-        "--help"
+        "dotnet",
+        "run"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Show the CLI helper’s wallpaper and application control verbs.",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "src/Lively/Lively.Utility.Commandline/Program.cs:15",
-        "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj:4"
-      ],
-      "why": "The entry point uses CommandLineParser with declared verbs. This is a proposed invocation of the ordinary parser help action."
+      "source": "convention",
+      "declared_in": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "what": "Runs the command-line utility from source; it sends its command to a running Lively core.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
-      "unit": "Lively.Utility.ConsoleDemo",
-      "root": ".",
+      "unit": "Lively",
+      "root": "src/Lively/Lively",
       "argv": [
-        "Lively.Utility.ConsoleDemo.exe"
+        "dotnet",
+        "run"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Start the developer IPC console demo to inspect running wallpapers, display information and settings.",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "src/Lively/Lively.Utility.ConsoleDemo/Program.cs:11",
-        "src/Lively/Lively.Utility.ConsoleDemo/Program.cs:26",
-        "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:39"
-      ],
-      "why": "The solution builds a console example with a selectable inspection menu. A running core is required for IPC calls.",
-      "needs": {
-        "services": [
-          {
-            "name": "Locally running Lively core named pipe",
-            "at": "src/Lively/Lively/App.xaml.cs:275"
-          }
-        ]
-      }
+      "source": "convention",
+      "declared_in": "src/Lively/Lively/Lively.csproj:4",
+      "has": "<OutputType>WinExe</OutputType>",
+      "surface": "windows",
+      "what": "Runs the Lively desktop core from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],
@@ -394,11 +462,6 @@
   ],
   "gaps": [
     {
-      "class": "no_tests",
-      "what": "Pinned checkout automated test command",
-      "why": "There is no checked-in unit test project or test workflow for the solution. The interactive console demo is an IPC example."
-    },
-    {
       "class": "no_debug",
       "what": "Standalone debugger CLI command",
       "why": "The core exposes a debug window through its local commands service. The pinned checkout does not declare a separate debug launcher for the solution."
@@ -407,6 +470,96 @@
       "class": "not_established",
       "what": "Direct MSIX build from an unstaged checkout",
       "why": "MSIX mode needs the prepared core output and a release-specific profile in addition to the SDK and package tooling."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively",
+      "what": "No tests for Lively.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.UI.WinUI",
+      "what": "No tests for Lively.UI.WinUI.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.Utility.Commandline",
+      "what": "No tests for Lively.Utility.Commandline.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.Utility.Screensaver",
+      "what": "No tests for Lively.Utility.Screensaver.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.Utility.Watchdog",
+      "what": "No tests for Lively.Utility.Watchdog.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.Player.CefSharp",
+      "what": "No tests for Lively.Player.CefSharp.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.Player.Vlc",
+      "what": "No tests for Lively.Player.Vlc.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.Player.WebView2",
+      "what": "No tests for Lively.Player.WebView2.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Lively.Player.Wmf",
+      "what": "No tests for Lively.Player.Wmf.",
+      "why": "The solution has no test project and no test file or test script exists in the repository."
+    },
+    {
+      "class": "not_started",
+      "unit": "Lively.Player.CefSharp",
+      "what": "No standalone start for Lively.Player.CefSharp.",
+      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
+    },
+    {
+      "class": "not_started",
+      "unit": "Lively.Player.Vlc",
+      "what": "No standalone start for Lively.Player.Vlc.",
+      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
+    },
+    {
+      "class": "not_started",
+      "unit": "Lively.Player.WebView2",
+      "what": "No standalone start for Lively.Player.WebView2.",
+      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
+    },
+    {
+      "class": "not_started",
+      "unit": "Lively.Player.Wmf",
+      "what": "No standalone start for Lively.Player.Wmf.",
+      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
+    },
+    {
+      "class": "not_started",
+      "unit": "Lively.Utility.Watchdog",
+      "what": "No standalone start for the watchdog.",
+      "why": "The core starts it with its own process id as the only argument (Program.cs:26); its legacy .NET Framework project has no dotnet run and no file declares a start."
+    },
+    {
+      "class": "not_started",
+      "unit": "Lively.Utility.Screensaver",
+      "what": "No standalone start for the screensaver launcher.",
+      "why": "Windows starts it as a screensaver with /s, /p or /c and it forwards the request to an installed Lively (Program.cs:29-46); no file declares a development start."
     }
   ]
 }

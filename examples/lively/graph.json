@@ -18,7 +18,10 @@
         "naudio",
         "mathnet.numerics"
       ],
-      "target_framework": "net9.0;net472"
+      "target_framework": "net9.0;net472",
+      "runnable": false,
+      "type": "library",
+      "description": "Shared services: GitHub updater, hardware usage, HTTP download, NAudio audio visualizer and now-playing."
     },
     {
       "name": "Lively.Common",
@@ -37,7 +40,10 @@
         "newtonsoft.json",
         "commandlineparser"
       ],
-      "target_framework": "netstandard2.0"
+      "target_framework": "netstandard2.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Common helpers, constants, file types, command-line arguments and extensions shared by Lively's processes."
     },
     {
       "name": "Lively.Gallery.Client",
@@ -54,7 +60,10 @@
         "nuget",
         "http"
       ],
-      "target_framework": "net8.0"
+      "target_framework": "net8.0",
+      "runnable": false,
+      "type": "library",
+      "description": "HTTP client of the Lively wallpaper gallery API with token storage and search queries."
     },
     {
       "name": "Lively.Grpc.Client",
@@ -71,7 +80,10 @@
         "nuget",
         "grpc"
       ],
-      "target_framework": "netstandard2.0"
+      "target_framework": "netstandard2.0",
+      "runnable": false,
+      "type": "library",
+      "description": "gRPC clients the front ends use to talk to the core over named pipes: commands, displays, settings and updates."
     },
     {
       "name": "Lively.Grpc.Common",
@@ -90,7 +102,10 @@
         "grpc",
         "protobuf"
       ],
-      "target_framework": "netstandard2.0"
+      "target_framework": "netstandard2.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Protobuf definitions and generated gRPC code shared by the core and its clients."
     },
     {
       "name": "Lively.ML",
@@ -107,7 +122,10 @@
         "nuget",
         "onnxruntime"
       ],
-      "target_framework": "net8.0"
+      "target_framework": "net8.0",
+      "runnable": false,
+      "type": "library",
+      "description": "ONNX Runtime depth estimation used to create depth wallpapers from images."
     },
     {
       "name": "Lively.Models",
@@ -125,7 +143,10 @@
         "communitytoolkit.mvvm",
         "newtonsoft.json"
       ],
-      "target_framework": "netstandard2.0"
+      "target_framework": "netstandard2.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Data models of wallpapers, displays, settings, gallery and application rules."
     },
     {
       "name": "Lively.Player.CefSharp",
@@ -143,7 +164,10 @@
         "winforms",
         "cefsharp"
       ],
-      "target_framework": "v4.7.2"
+      "target_framework": "v4.7.2",
+      "runnable": true,
+      "type": "windows",
+      "description": "WinForms process that renders web wallpapers with CefSharp (Chromium), launched by the core."
     },
     {
       "name": "Lively.Player.Vlc",
@@ -161,7 +185,10 @@
         "winforms",
         "libvlcsharp"
       ],
-      "target_framework": "v4.7.2"
+      "target_framework": "v4.7.2",
+      "runnable": true,
+      "type": "windows",
+      "description": "WinForms process that plays video wallpapers with LibVLCSharp, launched by the core."
     },
     {
       "name": "Lively.Player.WebView2",
@@ -179,7 +206,10 @@
         "winforms",
         "webview2"
       ],
-      "target_framework": "v4.7.2"
+      "target_framework": "v4.7.2",
+      "runnable": true,
+      "type": "windows",
+      "description": "WinForms process that renders web wallpapers with WebView2, launched by the core."
     },
     {
       "name": "Lively.Player.Wmf",
@@ -196,7 +226,10 @@
         "nuget",
         "wpf"
       ],
-      "target_framework": "v4.7.2"
+      "target_framework": "v4.7.2",
+      "runnable": true,
+      "type": "windows",
+      "description": "WPF process that plays video wallpapers with Windows Media Foundation, launched by the core."
     },
     {
       "name": "Lively.UI.WinUI",
@@ -216,7 +249,10 @@
         "grpc",
         "nlog"
       ],
-      "target_framework": "net9.0-windows10.0.22621.0"
+      "target_framework": "net9.0-windows10.0.22621.0",
+      "runnable": true,
+      "type": "windows",
+      "description": "WinUI front end of Lively: wallpaper library, gallery and settings, talking to the core over gRPC."
     },
     {
       "name": "Lively.Utility.Commandline",
@@ -232,7 +268,10 @@
         "dotnet",
         "nuget"
       ],
-      "target_framework": "net8.0"
+      "target_framework": "net8.0",
+      "runnable": true,
+      "type": "cli",
+      "description": "Command-line tool that sends commands to the running Lively core."
     },
     {
       "name": "Lively.Utility.ConsoleDemo",
@@ -248,7 +287,10 @@
         "dotnet",
         "nuget"
       ],
-      "target_framework": "net8.0"
+      "target_framework": "net8.0",
+      "runnable": false,
+      "type": "example",
+      "description": "Console demo of a client of the core's gRPC interface."
     },
     {
       "name": "Lively.Utility.Screensaver",
@@ -265,7 +307,10 @@
         "nuget",
         "net framework"
       ],
-      "target_framework": "v4.7.2"
+      "target_framework": "v4.7.2",
+      "runnable": true,
+      "type": "cli",
+      "description": "Windows screensaver launcher that forwards show, preview and configure requests to Lively."
     },
     {
       "name": "Lively.Utility.Watchdog",
@@ -282,7 +327,10 @@
         "nuget",
         "net framework"
       ],
-      "target_framework": "v4.7.2"
+      "target_framework": "v4.7.2",
+      "runnable": true,
+      "type": "worker",
+      "description": "Watchdog process that kills application wallpapers when the Lively core is terminated."
     },
     {
       "name": "Lively",
@@ -302,7 +350,10 @@
         "grpc",
         "nlog"
       ],
-      "target_framework": "net9.0-windows10.0.18362.0"
+      "target_framework": "net9.0-windows10.0.18362.0",
+      "runnable": true,
+      "type": "windows",
+      "description": "Resident WPF core of Lively: sets wallpapers behind the desktop, runs the players and serves the gRPC interface."
     }
   ],
   "module_edges": [

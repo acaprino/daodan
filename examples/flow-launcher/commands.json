@@ -301,7 +301,20 @@
           "declared_in": ".github/workflows/dotnet.yml:50"
         }
       ],
-      "note": "The same suite also includes unit coverage."
+      "note": "The same suite also includes unit coverage.",
+      "targets": [
+        "Flow.Launcher",
+        "Flow.Launcher.Core",
+        "Flow.Launcher.Infrastructure",
+        "Flow.Launcher.Plugin",
+        "Flow.Launcher.Plugin.Calculator",
+        "Flow.Launcher.Plugin.Explorer",
+        "Flow.Launcher.Plugin.PluginsManager",
+        "Flow.Launcher.Plugin.Program",
+        "Flow.Launcher.Plugin.Shell",
+        "Flow.Launcher.Plugin.Url",
+        "Flow.Launcher.Plugin.WebSearch"
+      ]
     },
     {
       "kind": "tests",
@@ -336,7 +349,20 @@
           }
         ]
       },
-      "note": "The AppVeyor file leaves service initialization to the runner environment."
+      "note": "The AppVeyor file leaves service initialization to the runner environment.",
+      "targets": [
+        "Flow.Launcher",
+        "Flow.Launcher.Core",
+        "Flow.Launcher.Infrastructure",
+        "Flow.Launcher.Plugin",
+        "Flow.Launcher.Plugin.Calculator",
+        "Flow.Launcher.Plugin.Explorer",
+        "Flow.Launcher.Plugin.PluginsManager",
+        "Flow.Launcher.Plugin.Program",
+        "Flow.Launcher.Plugin.Shell",
+        "Flow.Launcher.Plugin.Url",
+        "Flow.Launcher.Plugin.WebSearch"
+      ]
     },
     {
       "kind": "builds",
@@ -763,51 +789,6 @@
       }
     },
     {
-      "kind": "builds",
-      "unit": "Flow.Launcher.Core",
-      "root": "Flow.Launcher.Core",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
-      "source": "convention",
-      "declared_in": "Flow.Launcher.Core/Flow.Launcher.Core.csproj:6",
-      "has": "<OutputType>Library</OutputType>",
-      "what": "Compiles the core library; it has no test files of its own.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "Flow.Launcher.Infrastructure",
-      "root": "Flow.Launcher.Infrastructure",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
-      "source": "convention",
-      "declared_in": "Flow.Launcher.Infrastructure/Flow.Launcher.Infrastructure.csproj:5",
-      "has": "<OutputType>Library</OutputType>",
-      "what": "Compiles the infrastructure library; it has no test files of its own.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "Flow.Launcher.Plugin",
-      "root": "Flow.Launcher.Plugin",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
-      "source": "convention",
-      "declared_in": "Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj:6",
-      "has": "<OutputType>Library</OutputType>",
-      "what": "Compiles the plugin SDK library; it has no test files of its own.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "starts",
       "unit": "Flow.Launcher",
       "root": "Flow.Launcher",
@@ -864,12 +845,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "Flow.Launcher.Core",
-      "what": "Only the WPF launcher starts as a separate desktop app.",
-      "why": "The core, infrastructure, plugin SDK and bundled plugin projects build as libraries; the NUnit project runs via dotnet test."
-    },
-    {
       "class": "outside_repository",
       "unit": "Flow.Launcher",
       "what": "Third-party plugin runtime installation varies by plugin.",
@@ -886,12 +861,6 @@
       "unit": "Flow.Launcher",
       "what": "No sign-in for the local launcher.",
       "why": "The mapped flows use desktop settings and public update endpoints. External plugins can implement their own integrations."
-    },
-    {
-      "class": "no_tests",
-      "unit": "Flow.Launcher",
-      "what": "No tests inside the Flow.Launcher project.",
-      "why": "No test file under Flow.Launcher; the solution's NUnit tests live in the separate Flow.Launcher.Test project."
     }
   ]
 }

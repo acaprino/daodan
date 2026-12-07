@@ -8,14 +8,23 @@
       "kind": "prepares",
       "unit": "mRemoteNG",
       "root": ".",
-      "argv": ["dotnet", "tool", "install", "--global", "dotnet-t4"],
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "dotnet-t4"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/Build_mR-NB.yml:120",
       "has": "dotnet tool install --global dotnet-t4",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": ".github/workflows/Build_mR-NB.yml:79"}
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/Build_mR-NB.yml:79"
+          }
         ]
       },
       "what": "Installs the global dotnet-t4 CLI tool required to transform AssemblyInfo.tt.",
@@ -43,17 +52,32 @@
       "before": [
         {
           "root": ".",
-          "argv": ["dotnet", "tool", "install", "--global", "dotnet-t4"],
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "dotnet-t4"
+          ],
           "declared_in": ".github/workflows/Build_mR-NB.yml:120"
         }
       ],
       "needs": {
         "files": [
-          {"name": "mRemoteNG/Properties/AssemblyInfo.tt", "at": ".github/workflows/Build_mR-NB.yml:123"},
-          {"name": "mRemoteNG/libs/Microsoft.VisualStudio.Interop.dll", "at": ".github/workflows/Build_mR-NB.yml:124"}
+          {
+            "name": "mRemoteNG/Properties/AssemblyInfo.tt",
+            "at": ".github/workflows/Build_mR-NB.yml:123"
+          },
+          {
+            "name": "mRemoteNG/libs/Microsoft.VisualStudio.Interop.dll",
+            "at": ".github/workflows/Build_mR-NB.yml:124"
+          }
         ],
         "tools": [
-          {"name": "t4", "at": ".github/workflows/Build_mR-NB.yml:120"}
+          {
+            "name": "t4",
+            "at": ".github/workflows/Build_mR-NB.yml:120"
+          }
         ]
       },
       "what": "Transforms AssemblyInfo.tt into AssemblyInfo.cs with the target platform metadata.",
@@ -77,7 +101,10 @@
       "has": "dotnet restore $projectPath -p:Configuration=Release",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": ".github/workflows/Build_mR-NB.yml:79"}
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/Build_mR-NB.yml:79"
+          }
         ]
       },
       "what": "Restores NuGet packages for the framework-dependent Release configuration of mRemoteNG.",
@@ -104,7 +131,10 @@
       "has": "dotnet restore $projectPath -p:Configuration=\"Release Self-Contained\"",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": ".github/workflows/Build_mR-NB.yml:79"}
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/Build_mR-NB.yml:79"
+          }
         ]
       },
       "what": "Restores NuGet and runtime packs for the self-contained ReadyToRun Release build of mRemoteNG.",
@@ -133,7 +163,9 @@
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.plugins.md:30",
-      "also_in": ["README.md:108"],
+      "also_in": [
+        "README.md:108"
+      ],
       "has": "mRp.Contracts.dll .\\mRemoteNG\\bin\\x64\\Release\\Assemblies\\",
       "what": "Copies the shared plugin contracts DLL into Assemblies\\ and the four built mRp.*.dll plugin assemblies into Plugins\\ (lines 30-34).",
       "note": "Followed by four Copy-Item commands (README.plugins.md:31-34) copying mRp.PortScan.dll, mRp.SshTransfer.dll, mRp.AWS.dll, and mRp.MultiAddress.dll into mRemoteNG\\bin\\x64\\Release\\Plugins\\.",
@@ -160,22 +192,43 @@
       "before": [
         {
           "root": ".",
-          "argv": ["t4", "$ttFile", "-P", "platformType=${{ matrix.platform }}", "-r:\"$interopDll\""],
+          "argv": [
+            "t4",
+            "$ttFile",
+            "-P",
+            "platformType=${{ matrix.platform }}",
+            "-r:\"$interopDll\""
+          ],
           "declared_in": ".github/workflows/Build_mR-NB.yml:130"
         },
         {
           "root": ".",
-          "argv": ["dotnet", "restore", "$projectPath", "-p:Configuration=Release", "-p:Platform=${{ matrix.platform }}"],
+          "argv": [
+            "dotnet",
+            "restore",
+            "$projectPath",
+            "-p:Configuration=Release",
+            "-p:Platform=${{ matrix.platform }}"
+          ],
           "declared_in": ".github/workflows/Build_mR-NB.yml:150"
         }
       ],
       "needs": {
         "env": [
-          {"name": "MSBUILD_EXE", "at": ".github/workflows/Build_mR-NB.yml:157"}
+          {
+            "name": "MSBUILD_EXE",
+            "at": ".github/workflows/Build_mR-NB.yml:157"
+          }
         ],
         "tools": [
-          {"name": "dotnet", "at": ".github/workflows/Build_mR-NB.yml:79"},
-          {"name": "msbuild", "at": ".github/workflows/Build_mR-NB.yml:84"}
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/Build_mR-NB.yml:79"
+          },
+          {
+            "name": "msbuild",
+            "at": ".github/workflows/Build_mR-NB.yml:84"
+          }
         ]
       },
       "what": "Builds the framework-dependent Release binary of mRemoteNG on Windows with Visual Studio 2026 MSBuild.",
@@ -205,22 +258,46 @@
       "before": [
         {
           "root": ".",
-          "argv": ["t4", "$ttFile", "-P", "platformType=${{ matrix.platform }}", "-r:\"$interopDll\""],
+          "argv": [
+            "t4",
+            "$ttFile",
+            "-P",
+            "platformType=${{ matrix.platform }}",
+            "-r:\"$interopDll\""
+          ],
           "declared_in": ".github/workflows/Build_mR-NB.yml:130"
         },
         {
           "root": ".",
-          "argv": ["dotnet", "restore", "$projectPath", "-p:Configuration=\"Release Self-Contained\"", "-p:Platform=${{ matrix.platform }}", "-p:SelfContained=true", "-p:RuntimeIdentifier=win-${{ matrix.arch }}", "-p:PublishReadyToRun=true"],
+          "argv": [
+            "dotnet",
+            "restore",
+            "$projectPath",
+            "-p:Configuration=\"Release Self-Contained\"",
+            "-p:Platform=${{ matrix.platform }}",
+            "-p:SelfContained=true",
+            "-p:RuntimeIdentifier=win-${{ matrix.arch }}",
+            "-p:PublishReadyToRun=true"
+          ],
           "declared_in": ".github/workflows/Build_mR-NB.yml:148"
         }
       ],
       "needs": {
         "env": [
-          {"name": "MSBUILD_EXE", "at": ".github/workflows/Build_mR-NB.yml:163"}
+          {
+            "name": "MSBUILD_EXE",
+            "at": ".github/workflows/Build_mR-NB.yml:163"
+          }
         ],
         "tools": [
-          {"name": "dotnet", "at": ".github/workflows/Build_mR-NB.yml:79"},
-          {"name": "msbuild", "at": ".github/workflows/Build_mR-NB.yml:84"}
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/Build_mR-NB.yml:79"
+          },
+          {
+            "name": "msbuild",
+            "at": ".github/workflows/Build_mR-NB.yml:84"
+          }
         ]
       },
       "what": "Builds and publishes the self-contained portable Release layout of mRemoteNG for x64 or ARM64.",
@@ -246,8 +323,14 @@
       "has": "MSBuild.exe\" mRemoteNG.sln /p:Configuration=Debug /p:Platform=x64",
       "needs": {
         "tools": [
-          {"name": "Visual Studio 2026 MSBuild", "at": "README.md:81"},
-          {"name": "dotnet 11 SDK", "at": "README.md:81"}
+          {
+            "name": "Visual Studio 2026 MSBuild",
+            "at": "README.md:81"
+          },
+          {
+            "name": "dotnet 11 SDK",
+            "at": "README.md:81"
+          }
         ]
       },
       "what": "Builds the main mRemoteNG.sln solution (app, ExternalConnectors, PluginContracts, ObjectListView, tests, CustomActions, Installer) locally on Windows.",
@@ -273,7 +356,10 @@
       "has": "dotnet build mRemoteNG.Plugins.sln -c Release -p:Platform=x64",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": "README.md:81"}
+          {
+            "name": "dotnet",
+            "at": "README.md:81"
+          }
         ]
       },
       "what": "Builds the plugin contracts, all four runtime plugins, and both plugin test projects from mRemoteNG.Plugins.sln.",
@@ -299,7 +385,10 @@
       "has": "MSBuild.exe\" mRemoteNG.Plugins.sln /p:Configuration=Release /p:Platform=x64",
       "needs": {
         "tools": [
-          {"name": "Visual Studio 2026 MSBuild", "at": "README.plugins.md:7"}
+          {
+            "name": "Visual Studio 2026 MSBuild",
+            "at": "README.plugins.md:7"
+          }
         ]
       },
       "what": "Builds mRemoteNG.Plugins.sln with Visual Studio 2026 MSBuild on Windows.",
@@ -343,7 +432,12 @@
       "kind": "builds",
       "unit": "Installer",
       "root": ".",
-      "argv": ["msbuild", "mRemoteNGInstaller/Installer/Installer.wixproj", "/p:Configuration=Release", "/p:Platform=x64"],
+      "argv": [
+        "msbuild",
+        "mRemoteNGInstaller/Installer/Installer.wixproj",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:1",
@@ -355,7 +449,12 @@
       "kind": "builds",
       "unit": "ExternalConnectors",
       "root": ".",
-      "argv": ["dotnet", "build", "ExternalConnectors/ExternalConnectors.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "build",
+        "ExternalConnectors/ExternalConnectors.csproj",
+        "-p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ExternalConnectors/ExternalConnectors.csproj:1",
@@ -367,7 +466,12 @@
       "kind": "builds",
       "unit": "mRemoteNG.PluginContracts",
       "root": ".",
-      "argv": ["dotnet", "build", "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "build",
+        "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj",
+        "-p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj:1",
@@ -379,7 +483,11 @@
       "kind": "builds",
       "unit": "ObjectListView.NetCore",
       "root": ".",
-      "argv": ["dotnet", "build", "ObjectListView/ObjectListView.NetCore.csproj"],
+      "argv": [
+        "dotnet",
+        "build",
+        "ObjectListView/ObjectListView.NetCore.csproj"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ObjectListView/ObjectListView.NetCore.csproj:1",
@@ -391,7 +499,11 @@
       "kind": "builds",
       "unit": "CustomActions",
       "root": ".",
-      "argv": ["msbuild", "mRemoteNGInstaller/CustomActions/CustomActions.csproj", "/p:Platform=x64"],
+      "argv": [
+        "msbuild",
+        "mRemoteNGInstaller/CustomActions/CustomActions.csproj",
+        "/p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "mRemoteNGInstaller/CustomActions/CustomActions.csproj:3",
@@ -403,7 +515,12 @@
       "kind": "builds",
       "unit": "mRemoteNG.Plugins.PortScan",
       "root": ".",
-      "argv": ["dotnet", "build", "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "build",
+        "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj",
+        "-p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj:1",
@@ -415,7 +532,12 @@
       "kind": "builds",
       "unit": "mRemoteNG.Plugins.AWS",
       "root": ".",
-      "argv": ["dotnet", "build", "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "build",
+        "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj",
+        "-p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:1",
@@ -427,7 +549,12 @@
       "kind": "builds",
       "unit": "mRemoteNG.Plugins.SshTransfer",
       "root": ".",
-      "argv": ["dotnet", "build", "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "build",
+        "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj",
+        "-p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj:1",
@@ -439,7 +566,12 @@
       "kind": "builds",
       "unit": "mRemoteNG.Plugins.MultiAddress",
       "root": ".",
-      "argv": ["dotnet", "build", "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "build",
+        "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj",
+        "-p:Platform=x64"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj:1",
@@ -451,7 +583,12 @@
       "kind": "tests",
       "unit": "mRemoteNGTests",
       "root": ".",
-      "argv": ["dotnet", "test", "mRemoteNGTests/mRemoteNGTests.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "test",
+        "mRemoteNGTests/mRemoteNGTests.csproj",
+        "-p:Platform=x64"
+      ],
       "runner": "dotnet test (NUnit)",
       "scope": "unit",
       "source": "convention",
@@ -461,13 +598,22 @@
       "evidence": "mRemoteNGTests/App/ProgramRootTests.cs:9",
       "what": "Runs the main NUnit unit and integration test suite (187 test files, 1,585 test/case attributes) against mRemoteNG.",
       "note": "Requires mRemoteNG to be built first with Visual Studio MSBuild so Interop.MSTSCLib.dll exists in mRemoteNG/bin/x64/$(Configuration)/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "mRemoteNG",
+        "ExternalConnectors"
+      ]
     },
     {
       "kind": "tests",
       "unit": "mRemoteNGSpecs",
       "root": ".",
-      "argv": ["dotnet", "test", "mRemoteNGSpecs/mRemoteNGSpecs.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "test",
+        "mRemoteNGSpecs/mRemoteNGSpecs.csproj",
+        "-p:Platform=x64"
+      ],
       "runner": "dotnet test (SpecFlow.NUnit)",
       "scope": "integration",
       "source": "convention",
@@ -477,13 +623,21 @@
       "evidence": "mRemoteNGSpecs/Features/CredentialRepository.feature:1",
       "what": "Runs the 5 SpecFlow/NUnit BDD scenarios for CredentialRepository and CredentialRepositoryList.",
       "note": "Not included in mRemoteNG.sln or mRemoteNG.Plugins.sln; must be invoked directly by project path.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "mRemoteNG"
+      ]
     },
     {
       "kind": "tests",
       "unit": "mRemoteNG.Plugins.PortScan.Tests",
       "root": ".",
-      "argv": ["dotnet", "test", "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "test",
+        "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj",
+        "-p:Platform=x64"
+      ],
       "runner": "dotnet test (NUnit)",
       "scope": "unit",
       "source": "convention",
@@ -492,13 +646,21 @@
       "has": "<PackageReference Include=\"NUnit\" />",
       "evidence": "mRemoteNG.Plugins.PortScan.Tests/PortScanServiceTests.cs:11",
       "what": "Runs the NUnit test suite (4 test files, 52 test/case attributes) for the Port Scan plugin.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "mRemoteNG.Plugins.PortScan"
+      ]
     },
     {
       "kind": "tests",
       "unit": "mRemoteNG.Plugins.MultiAddress.Tests",
       "root": ".",
-      "argv": ["dotnet", "test", "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj", "-p:Platform=x64"],
+      "argv": [
+        "dotnet",
+        "test",
+        "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj",
+        "-p:Platform=x64"
+      ],
       "runner": "dotnet test (NUnit)",
       "scope": "unit",
       "source": "convention",
@@ -507,7 +669,10 @@
       "has": "<PackageReference Include=\"NUnit\" />",
       "evidence": "mRemoteNG.Plugins.MultiAddress.Tests/MultiAddressPluginTests.cs:14",
       "what": "Runs the NUnit test suite (1 test file, 17 test attributes) for the Multi-Address plugin.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "mRemoteNG.Plugins.MultiAddress"
+      ]
     },
     {
       "kind": "starts",
@@ -515,23 +680,35 @@
       "interface": "Main Workspace",
       "surface": "windows",
       "root": ".",
-      "argv": ["mRemoteNG/bin/x64/Debug/mRemoteNG.exe", "--skip-runtime-checks"],
+      "argv": [
+        "mRemoteNG/bin/x64/Debug/mRemoteNG.exe",
+        "--skip-runtime-checks"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "before": [
         {
           "root": ".",
-          "argv": ["msbuild", "mRemoteNG.sln", "/p:Configuration=Debug", "/p:Platform=x64"],
+          "argv": [
+            "&",
+            "\"$env:ProgramFiles(x86)\\Microsoft Visual Studio\\2026\\Enterprise\\MSBuild\\Current\\Bin\\MSBuild.exe\"",
+            "mRemoteNG.sln",
+            "/p:Configuration=Debug",
+            "/p:Platform=x64"
+          ],
           "declared_in": "README.md:88"
         }
       ],
       "rests_on": [
+        "README.md:81",
+        "README.md:88",
         "mRemoteNG/mRemoteNG.csproj:10",
         "mRemoteNG/mRemoteNG.csproj:43",
+        "mRemoteNG/mRemoteNG.csproj:117",
         "mRemoteNG/App/ProgramRoot.cs:38",
         "mRemoteNG/App/ProgramRoot.cs:146"
       ],
-      "why": "mRemoteNG is a Windows WinExe whose Debug|x64 build writes mRemoteNG/bin/x64/Debug/mRemoteNG.exe; --skip-runtime-checks bypasses the VC++ Redistributable check on dev hosts.",
+      "why": "The app builds only with Visual Studio MSBuild (README.md:81, COM reference at mRemoteNG.csproj:117), whose Debug|x64 output is mRemoteNG/bin/x64/Debug/mRemoteNG.exe; --skip-runtime-checks bypasses the VC++ Redistributable check on dev hosts.",
       "what": "Starts the mRemoteNG Windows desktop application and opens the main DockPanelSuite workspace.",
       "note": "Also hosts the docked Connection Tree Window, Connection Sessions Panel, Connection Config Panel, Options Window, Active Directory Import Window, External Tools Window, Update Window, Notifications and Error Window, and Export and Password Dialogs.",
       "in_daodan": "not measured"
@@ -542,23 +719,45 @@
       "whole_system": true,
       "surface": "windows",
       "root": ".",
-      "argv": ["mRemoteNG/bin/x64/Release/mRemoteNG.exe", "--skip-runtime-checks"],
+      "argv": [
+        "mRemoteNG/bin/x64/Release/mRemoteNG.exe",
+        "--skip-runtime-checks"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "before": [
         {
           "root": ".",
-          "argv": ["msbuild", "mRemoteNG.sln", "/p:Configuration=Release", "/p:Platform=x64"],
-          "declared_in": "README.md:88"
+          "argv": [
+            "&",
+            "\"$env:MSBUILD_EXE\"",
+            "\"$Env:GITHUB_WORKSPACE\\mRemoteNG\\mRemoteNG.csproj\"",
+            "/p:Configuration=\"Release\"",
+            "/p:Platform=${{ matrix.platform }}",
+            "/p:MSBuildEnableWorkloadResolver=false",
+            "/verbosity:minimal"
+          ],
+          "declared_in": ".github/workflows/Build_mR-NB.yml:157"
         },
         {
           "root": ".",
-          "argv": ["dotnet", "build", "mRemoteNG.Plugins.sln", "-c", "Release", "-p:Platform=x64"],
+          "argv": [
+            "dotnet",
+            "build",
+            "mRemoteNG.Plugins.sln",
+            "-c",
+            "Release",
+            "-p:Platform=x64"
+          ],
           "declared_in": "README.md:100"
         },
         {
           "root": ".",
-          "argv": ["Copy-Item", ".\\mRemoteNG.PluginContracts\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.Contracts.dll", ".\\mRemoteNG\\bin\\x64\\Release\\Assemblies\\"],
+          "argv": [
+            "Copy-Item",
+            ".\\mRemoteNG.PluginContracts\\bin\\x64\\Release\\net11.0-windows10.0.26100.0\\mRp.Contracts.dll",
+            ".\\mRemoteNG\\bin\\x64\\Release\\Assemblies\\"
+          ],
           "declared_in": "README.plugins.md:30"
         }
       ],
@@ -577,8 +776,14 @@
     {
       "name": "MREMOTENG_SKIP_RUNTIME_CHECKS",
       "secret": false,
-      "units": ["mRemoteNG", "mRemoteNGTests"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "mRemoteNG",
+        "mRemoteNGTests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": [
         "mRemoteNG/App/ProgramRoot.cs:152",
         "mRemoteNGTests/App/ProgramRootTests.cs:16"
@@ -592,8 +797,14 @@
     {
       "name": "COMSPEC",
       "secret": false,
-      "units": ["mRemoteNG", "mRemoteNGTests"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "mRemoteNG",
+        "mRemoteNGTests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": [
         "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:73",
         "mRemoteNGTests/Tools/ExternalToolsArgumentParserTests.cs:99"
@@ -607,8 +818,13 @@
     {
       "name": "PATH",
       "secret": false,
-      "units": ["mRemoteNG"],
-      "used_for": ["starts", "builds"],
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
       "read_in": [
         "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs:187",
         "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:214",
@@ -618,29 +834,47 @@
       "feature": "locating AnyDesk, Windows Terminal, op.exe, and dotnet global tools",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/Build_mR-NB.yml:122", "how": "reference"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/Build_mR-NB.yml:122",
+          "how": "reference"
+        }
       ],
       "what": "OS executable search path inspected to find AnyDesk, Windows Terminal, and dotnet-t4."
     },
     {
       "name": "PLATFORM",
       "secret": false,
-      "units": ["mRemoteNG"],
-      "used_for": ["prepares"],
-      "read_in": ["mRemoteNG/Properties/AssemblyInfo.ttinclude:42"],
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mRemoteNG/Properties/AssemblyInfo.ttinclude:42"
+      ],
       "required": false,
       "feature": "T4 AssemblyInfo platform metadata fallback during CI build",
       "default_in": "mRemoteNG/Properties/AssemblyInfo.ttinclude:43",
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/Build_mR-NB.yml:132", "how": "variable"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/Build_mR-NB.yml:132",
+          "how": "variable"
+        }
       ],
       "what": "Target build architecture (x64 or ARM64) read as fallback by AssemblyInfo.ttinclude and passed into the CI dotnet-t4 transform step."
     },
     {
       "name": "MSBUILD_EXE",
       "secret": false,
-      "units": ["mRemoteNG"],
-      "used_for": ["builds"],
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/Build_mR-NB.yml:157",
         ".github/workflows/Build_mR-NB.yml:163"
@@ -649,15 +883,24 @@
       "feature": "CI-resolved Visual Studio MSBuild path exported by step (03b) of Build_mR-NB.yml",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/Build_mR-NB.yml:110", "how": "variable"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/Build_mR-NB.yml:110",
+          "how": "variable"
+        }
       ],
       "what": "Resolved path to Visual Studio 2026 MSBuild.exe exported by the CI setup step."
     },
     {
       "name": "APPVEYOR_BUILD_FOLDER",
       "secret": false,
-      "units": ["Installer"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         "mRemoteNGInstaller/Installer/Installer.wixproj:35",
         "Tools/postbuild_installer.ps1:43"
@@ -671,9 +914,15 @@
     {
       "name": "cert_decrypt_pwd",
       "secret": true,
-      "units": ["Installer"],
-      "used_for": ["release"],
-      "read_in": ["Tools/sign_binaries.ps1:41"],
+      "units": [
+        "Installer"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/sign_binaries.ps1:41"
+      ],
       "required": false,
       "feature": "decrypts the encrypted code-signing certificate file on AppVeyor",
       "default_in": null,
@@ -683,22 +932,38 @@
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "units": ["mRemoteNG"],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/Build_mR-NB.yml:398"],
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/Build_mR-NB.yml:398"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/Build_mR-NB.yml:398", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/Build_mR-NB.yml:398",
+          "how": "secret"
+        }
       ],
       "what": "GitHub Actions token authorizing creation of nightly releases and upload of ZIP assets."
     },
     {
       "name": "ACCESS_TOKEN",
       "secret": true,
-      "units": ["mRemoteNG"],
-      "used_for": ["release"],
-      "read_in": ["Tools/github_functions.ps1:11"],
+      "units": [
+        "mRemoteNG"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Tools/github_functions.ps1:11"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -708,12 +973,20 @@
       "name": "CLIENT_ID",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/post_2_Reddit.yml:21"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post_2_Reddit.yml:21"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/post_2_Reddit.yml:13", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_2_Reddit.yml:13",
+          "how": "secret"
+        }
       ],
       "what": "Reddit OAuth2 application client ID used by post_2_Reddit.yml."
     },
@@ -721,12 +994,20 @@
       "name": "CLIENT_SECRET",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/post_2_Reddit.yml:21"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post_2_Reddit.yml:21"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/post_2_Reddit.yml:14", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_2_Reddit.yml:14",
+          "how": "secret"
+        }
       ],
       "what": "Reddit OAuth2 application client secret used by post_2_Reddit.yml."
     },
@@ -734,12 +1015,20 @@
       "name": "USERNAME",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/post_2_Reddit.yml:27"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post_2_Reddit.yml:27"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/post_2_Reddit.yml:15", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_2_Reddit.yml:15",
+          "how": "secret"
+        }
       ],
       "what": "Reddit account username used by post_2_Reddit.yml."
     },
@@ -747,12 +1036,20 @@
       "name": "PASSWORD",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/post_2_Reddit.yml:28"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post_2_Reddit.yml:28"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/post_2_Reddit.yml:16", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_2_Reddit.yml:16",
+          "how": "secret"
+        }
       ],
       "what": "Reddit account password used for OAuth2 password grant in post_2_Reddit.yml."
     },
@@ -760,12 +1057,20 @@
       "name": "SUBREDDIT",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/post_2_Reddit.yml:41"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post_2_Reddit.yml:41"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/post_2_Reddit.yml:17", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_2_Reddit.yml:17",
+          "how": "secret"
+        }
       ],
       "what": "Target subreddit name posted to by post_2_Reddit.yml."
     }
@@ -851,90 +1156,6 @@
   ],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "ExternalConnectors",
-      "what": "ExternalConnectors is a class library",
-      "why": "OutputType is Library (ExternalConnectors/ExternalConnectors.csproj:6) loaded in-process by mRemoteNG and mRemoteNG.Plugins.AWS."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNG.PluginContracts",
-      "what": "mRemoteNG.PluginContracts is a shared contract library",
-      "why": "Builds mRp.Contracts.dll defining plugin interfaces; it has no standalone executable entry point."
-    },
-    {
-      "class": "not_started",
-      "unit": "ObjectListView.NetCore",
-      "what": "ObjectListView.NetCore is a vendored WinForms control library",
-      "why": "Builds ObjectListView.dll referenced by mRemoteNG; it is not started standalone."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNGTests",
-      "what": "mRemoteNGTests is a test library",
-      "why": "Executed via dotnet test / NUnit, not started as a service or app."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNGSpecs",
-      "what": "mRemoteNGSpecs is a SpecFlow test library",
-      "why": "Executed via dotnet test / SpecFlow.NUnit, not started standalone."
-    },
-    {
-      "class": "not_started",
-      "unit": "CustomActions",
-      "what": "CustomActions is a WiX DTF MSI custom action library",
-      "why": "Invoked by Windows Installer during MSI execution, not started directly."
-    },
-    {
-      "class": "not_started",
-      "unit": "Installer",
-      "what": "Installer builds an MSI installer package",
-      "why": "WiX Toolset v7 project producing an MSI installed via msiexec, not a running app process."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNG.Plugins.PortScan",
-      "what": "mRemoteNG.Plugins.PortScan is a dynamically loaded plugin library",
-      "why": "Loaded from Plugins/mRp.PortScan.dll by mRemoteNG at runtime; cannot start standalone."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNG.Plugins.AWS",
-      "what": "mRemoteNG.Plugins.AWS is a dynamically loaded plugin library",
-      "why": "Loaded from Plugins/mRp.AWS.dll by mRemoteNG at runtime; cannot start standalone."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNG.Plugins.SshTransfer",
-      "what": "mRemoteNG.Plugins.SshTransfer is a dynamically loaded plugin library",
-      "why": "Loaded from Plugins/mRp.SshTransfer.dll by mRemoteNG at runtime; cannot start standalone."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNG.Plugins.MultiAddress",
-      "what": "mRemoteNG.Plugins.MultiAddress is a dynamically loaded plugin library",
-      "why": "Loaded from Plugins/mRp.MultiAddress.dll by mRemoteNG at runtime; cannot start standalone."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNG.Plugins.PortScan.Tests",
-      "what": "mRemoteNG.Plugins.PortScan.Tests is a test library",
-      "why": "Executed via dotnet test / NUnit, not started standalone."
-    },
-    {
-      "class": "not_started",
-      "unit": "mRemoteNG.Plugins.MultiAddress.Tests",
-      "what": "mRemoteNG.Plugins.MultiAddress.Tests is a test library",
-      "why": "Executed via dotnet test / NUnit, not started standalone."
-    },
-    {
-      "class": "no_tests",
-      "unit": "ExternalConnectors",
-      "what": "No dedicated test project for ExternalConnectors",
-      "why": "Only a single test file under mRemoteNGTests/ExternalConnectors/ exists; ExternalConnectors has no standalone test runner."
-    },
-    {
       "class": "no_tests",
       "unit": "mRemoteNG.PluginContracts",
       "what": "No tests for mRemoteNG.PluginContracts",
@@ -951,12 +1172,6 @@
       "unit": "CustomActions",
       "what": "No tests for WiX CustomActions",
       "why": "No test project references mRemoteNGInstaller/CustomActions/CustomActions.csproj."
-    },
-    {
-      "class": "no_tests",
-      "unit": "Installer",
-      "what": "No automated tests for WiX Installer",
-      "why": "No MSI installation test suite exists in the repository."
     },
     {
       "class": "no_tests",

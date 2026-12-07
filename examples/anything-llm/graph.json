@@ -58,7 +58,7 @@
         "source": "project"
       },
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Root package of AnythingLLM: the scripts that set up, start, test and lint the server, the frontend and the collector, with the Jest tests run from here."
     },
     {
@@ -236,7 +236,7 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Helm chart that deploys the AnythingLLM container on Kubernetes."
     },
     {
@@ -260,7 +260,7 @@
         "digitalocean"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Terraform configuration that creates a DigitalOcean droplet running the AnythingLLM container."
     }
   ],

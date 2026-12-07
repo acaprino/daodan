@@ -63,7 +63,7 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Maven aggregator and parent POM of PDFsam Basic: lists the 20 modules and holds the shared build, dependency and release configuration."
     },
     {
@@ -464,7 +464,7 @@
         "commons-lang3"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Test utilities of PDFsam Basic: JUnit 5 extensions for the JavaFX thread and EventStudio, and test tools."
     },
     {
@@ -898,8 +898,8 @@
         "wix"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "C# custom action of the WiX MSI installer of PDFsam Basic, built as a library the installer loads."
+      "type": "tooling",
+      "description": "C# custom action of the WiX MSI installer of PDFsam Basic, a release helper built as a library the installer loads."
     }
   ],
   "module_edges": [

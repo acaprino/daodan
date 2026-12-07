@@ -663,12 +663,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "customtkinter",
-      "what": "No root CLI or desktop executable",
-      "why": "setup.cfg declares packages with no console-script entry point. Desktop startup is via Python examples or the documented run_showroom function."
-    },
-    {
       "class": "no_debug",
       "unit": "customtkinter",
       "what": "No debugger workflow is declared",

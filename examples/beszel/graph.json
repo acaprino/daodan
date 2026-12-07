@@ -2,255 +2,2130 @@
   "schema": "daodan/real-graph-expected/v1",
   "case": "beszel",
   "modules": [
-    {"name": "github.com/henrygd/beszel", "root": ".", "tool": "go", "manifest": "go.mod", "lockfile": "go.sum", "languages": ["go"], "toolchains": [{"tool": "go", "version": "1.27.3", "declared_in": "go.mod:3"}, {"tool": "go", "version": "stable", "declared_in": ".github/workflows/release.yml"}], "technologies": ["pocketbase", "sqlite", "cobra", "gliderlabs-ssh", "cbor", "shoutrrr", "mcp-go-sdk", "goreleaser", "docker"], "start": {"command": "go run -tags development . serve --http 0.0.0.0:8090", "declared_in": "Makefile:121", "port": 8090}, "test": {"command": "go test -tags='testing no_ui' ./...", "declared_in": "Makefile:55", "runner": "go test", "source": "project"}},
-    {"name": "beszel", "root": "internal/site", "tool": "bun", "manifest": "internal/site/package.json", "lockfile": "internal/site/bun.lock", "languages": ["typescript", "css"], "toolchains": [], "technologies": ["react", "vite", "tailwindcss", "lingui", "radix-ui", "tanstack-table", "recharts", "nanostores", "pocketbase-js-sdk", "biome", "bun"], "start": {"command": "bun run dev --host 0.0.0.0", "declared_in": "Makefile:110", "port": 5173}, "test": {"command": "bun test", "declared_in": "internal/site/package.json:2", "runner": "bun:test", "source": "convention"}},
-    {"name": "beszel_lhm", "root": "agent/lhm", "tool": "dotnet", "manifest": "agent/lhm/beszel_lhm.csproj", "lockfile": null, "languages": ["csharp"], "toolchains": [{"tool": "dotnet", "version": "net48", "declared_in": "agent/lhm/beszel_lhm.csproj"}, {"tool": "dotnet", "version": "9.0.x", "declared_in": ".github/workflows/release.yml"}], "technologies": ["librehardwaremonitor"]},
-    {"name": "beszel-agent", "root": "supplemental/helm/beszel-agent", "tool": "helm", "manifest": "supplemental/helm/beszel-agent/Chart.yaml", "lockfile": null, "languages": ["yaml"], "toolchains": [], "technologies": ["helm", "kubernetes"]},
-    {"name": "beszel-hub", "root": "supplemental/helm/beszel-hub", "tool": "helm", "manifest": "supplemental/helm/beszel-hub/Chart.yaml", "lockfile": null, "languages": ["yaml"], "toolchains": [], "technologies": ["helm", "kubernetes"]}
+    {
+      "name": "github.com/henrygd/beszel",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.27.3",
+          "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "stable",
+          "declared_in": ".github/workflows/release.yml"
+        }
+      ],
+      "technologies": [
+        "pocketbase",
+        "sqlite",
+        "cobra",
+        "gliderlabs-ssh",
+        "cbor",
+        "shoutrrr",
+        "mcp-go-sdk",
+        "goreleaser",
+        "docker"
+      ],
+      "start": {
+        "command": "go run -tags development . serve --http 0.0.0.0:8090",
+        "declared_in": "Makefile:121",
+        "port": 8090
+      },
+      "test": {
+        "command": "go test -tags='testing no_ui' ./...",
+        "declared_in": "Makefile:55",
+        "runner": "go test",
+        "source": "project"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Go module of Beszel: the PocketBase hub that serves the monitoring dashboard and API, and the monitoring agent that reports system and container metrics."
+    },
+    {
+      "name": "beszel",
+      "root": "internal/site",
+      "tool": "bun",
+      "manifest": "internal/site/package.json",
+      "lockfile": "internal/site/bun.lock",
+      "languages": [
+        "typescript",
+        "css"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "react",
+        "vite",
+        "tailwindcss",
+        "lingui",
+        "radix-ui",
+        "tanstack-table",
+        "recharts",
+        "nanostores",
+        "pocketbase-js-sdk",
+        "biome",
+        "bun"
+      ],
+      "start": {
+        "command": "bun run dev --host 0.0.0.0",
+        "declared_in": "Makefile:110",
+        "port": 5173
+      },
+      "test": {
+        "command": "bun test",
+        "declared_in": "internal/site/package.json:2",
+        "runner": "bun:test",
+        "source": "convention"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React, Vite and Tailwind single-page dashboard of the Beszel hub, embedded into the hub binary."
+    },
+    {
+      "name": "beszel_lhm",
+      "root": "agent/lhm",
+      "tool": "dotnet",
+      "manifest": "agent/lhm/beszel_lhm.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net48",
+          "declared_in": "agent/lhm/beszel_lhm.csproj"
+        },
+        {
+          "tool": "dotnet",
+          "version": "9.0.x",
+          "declared_in": ".github/workflows/release.yml"
+        }
+      ],
+      "technologies": [
+        "librehardwaremonitor"
+      ],
+      "runnable": true,
+      "type": "worker",
+      "description": "Windows .NET helper that reads hardware sensors with LibreHardwareMonitor, run by the Windows agent as a child process."
+    },
+    {
+      "name": "beszel-agent",
+      "root": "supplemental/helm/beszel-agent",
+      "tool": "helm",
+      "manifest": "supplemental/helm/beszel-agent/Chart.yaml",
+      "lockfile": null,
+      "languages": [
+        "yaml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "helm",
+        "kubernetes"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Helm chart that deploys the Beszel agent on Kubernetes."
+    },
+    {
+      "name": "beszel-hub",
+      "root": "supplemental/helm/beszel-hub",
+      "tool": "helm",
+      "manifest": "supplemental/helm/beszel-hub/Chart.yaml",
+      "lockfile": null,
+      "languages": [
+        "yaml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "helm",
+        "kubernetes"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Helm chart that deploys the Beszel hub on Kubernetes."
+    }
   ],
   "module_edges": [
-    {"from": "beszel", "to": "github.com/henrygd/beszel", "kind": "embedded-assets", "via": "the built internal/site/dist is embedded into the hub binary and served by the Web UI server", "declared_in": ["internal/site/embed.go:9", "internal/hub/server_production.go:28"]},
-    {"from": "beszel_lhm", "to": "github.com/henrygd/beszel", "kind": "embedded-binary", "via": "the net48 Release output is embedded into the Windows agent and run as a helper process", "declared_in": ["agent/sensors_windows.go:45", "agent/sensors_windows.go:161"]},
-    {"from": "beszel-hub", "to": "github.com/henrygd/beszel", "kind": "deploys-image", "via": "the chart runs the henrygd/beszel image built from internal/dockerfile_hub", "declared_in": ["supplemental/helm/beszel-hub/values.yaml:9"]},
-    {"from": "beszel-agent", "to": "github.com/henrygd/beszel", "kind": "deploys-image", "via": "the chart runs the henrygd/beszel-agent image built from internal/dockerfile_agent", "declared_in": ["supplemental/helm/beszel-agent/values.yaml:11"]},
-    {"from": "beszel", "to": "github.com/henrygd/beszel", "kind": "http-api", "via": "the dashboard calls /api/beszel/* and the PocketBase collection API through the pocketbase JS SDK", "declared_in": ["internal/site/src/main.tsx:48", "internal/site/src/lib/api.ts:60"]}
+    {
+      "from": "beszel",
+      "to": "github.com/henrygd/beszel",
+      "kind": "embedded-assets",
+      "via": "the built internal/site/dist is embedded into the hub binary and served by the Web UI server",
+      "declared_in": [
+        "internal/site/embed.go:9",
+        "internal/hub/server_production.go:28"
+      ]
+    },
+    {
+      "from": "beszel_lhm",
+      "to": "github.com/henrygd/beszel",
+      "kind": "embedded-binary",
+      "via": "the net48 Release output is embedded into the Windows agent and run as a helper process",
+      "declared_in": [
+        "agent/sensors_windows.go:45",
+        "agent/sensors_windows.go:161"
+      ]
+    },
+    {
+      "from": "beszel-hub",
+      "to": "github.com/henrygd/beszel",
+      "kind": "deploys-image",
+      "via": "the chart runs the henrygd/beszel image built from internal/dockerfile_hub",
+      "declared_in": [
+        "supplemental/helm/beszel-hub/values.yaml:9"
+      ]
+    },
+    {
+      "from": "beszel-agent",
+      "to": "github.com/henrygd/beszel",
+      "kind": "deploys-image",
+      "via": "the chart runs the henrygd/beszel-agent image built from internal/dockerfile_agent",
+      "declared_in": [
+        "supplemental/helm/beszel-agent/values.yaml:11"
+      ]
+    },
+    {
+      "from": "beszel",
+      "to": "github.com/henrygd/beszel",
+      "kind": "http-api",
+      "via": "the dashboard calls /api/beszel/* and the PocketBase collection API through the pocketbase JS SDK",
+      "declared_in": [
+        "internal/site/src/main.tsx:48",
+        "internal/site/src/lib/api.ts:60"
+      ]
+    }
   ],
   "externals": [
-    {"registry": "sqlite", "type": "database", "declared_in": ["go.mod:87", "internal/migrations/0_collections_snapshot_0_20_0.go:645"], "used_by": ["internal/hub/systems/system.go:356", "internal/records/records.go:181"]},
-    {"registry": "github", "type": "servizio o API", "declared_in": ["internal/ghupdate/ghupdate.go:404"], "used_by": ["internal/ghupdate/ghupdate.go::FetchLatestRelease", "internal/hub/api.go:268"]},
-    {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/release.yml:45", ".github/workflows/docker-images.yml:135", ".github/workflows/helm-charts.yml:109", ".github/workflows/vulncheck.yml:28"], "used_by": []},
-    {"registry": "docker", "type": "servizio o API", "declared_in": ["agent/docker.go:870"], "used_by": ["agent/docker.go:143", "agent/docker.go:893"]},
-    {"registry": "podman", "type": "servizio o API", "declared_in": ["agent/docker.go:870"], "used_by": ["agent/docker.go:143"]},
-    {"registry": "docker-hub", "type": "servizio o API", "declared_in": ["agent/docker_registry.go:146", ".github/workflows/docker-images.yml:116"], "used_by": ["agent/docker_registry.go:139"]},
-    {"name": "GitHub Container Registry", "type": "servizio o API", "declared_in": [".github/workflows/docker-images.yml:110", "agent/docker_registry.go:182", ".github/workflows/helm-charts.yml:18"], "used_by": ["agent/docker_registry.go:182"]},
-    {"name": "SMTP mail server", "type": "servizio o API", "declared_in": ["internal/alerts/alerts.go:288"], "used_by": ["internal/alerts/alerts.go:288"]},
-    {"name": "Notification services via Shoutrrr", "type": "servizio o API", "declared_in": ["go.mod:19"], "used_by": ["internal/alerts/alerts.go:252", "internal/alerts/alerts_api.go:159"]},
-    {"name": "Proxmox VE API", "type": "servizio o API", "declared_in": ["agent/pve/client.go:21", "agent/pve/client.go:64"], "used_by": ["agent/pve/client.go:141", "agent/proxmox.go:280"]},
-    {"name": "OAuth2 provider", "type": "autenticazione", "declared_in": ["internal/site/src/components/login/auth-form.tsx:167", "internal/hub/hub.go:117"], "used_by": ["internal/site/src/components/login/auth-form.tsx:186"]},
-    {"name": "Heartbeat monitoring endpoint", "type": "servizio o API", "declared_in": ["internal/hub/heartbeat/heartbeat.go:80"], "used_by": ["internal/hub/heartbeat/heartbeat.go:180"]},
-    {"name": "Probed network targets", "type": "servizio o API", "declared_in": ["agent/network_monitor_probe.go:72"], "used_by": ["agent/network_monitor_probe.go:77"]}
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "go.mod:87",
+        "internal/migrations/0_collections_snapshot_0_20_0.go:645"
+      ],
+      "used_by": [
+        "internal/hub/systems/system.go:356",
+        "internal/records/records.go:181"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/ghupdate/ghupdate.go:404"
+      ],
+      "used_by": [
+        "internal/ghupdate/ghupdate.go::FetchLatestRelease",
+        "internal/hub/api.go:268"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:45",
+        ".github/workflows/docker-images.yml:135",
+        ".github/workflows/helm-charts.yml:109",
+        ".github/workflows/vulncheck.yml:28"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "docker",
+      "type": "servizio o API",
+      "declared_in": [
+        "agent/docker.go:870"
+      ],
+      "used_by": [
+        "agent/docker.go:143",
+        "agent/docker.go:893"
+      ]
+    },
+    {
+      "registry": "podman",
+      "type": "servizio o API",
+      "declared_in": [
+        "agent/docker.go:870"
+      ],
+      "used_by": [
+        "agent/docker.go:143"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        "agent/docker_registry.go:146",
+        ".github/workflows/docker-images.yml:116"
+      ],
+      "used_by": [
+        "agent/docker_registry.go:139"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/docker-images.yml:110",
+        "agent/docker_registry.go:182",
+        ".github/workflows/helm-charts.yml:18"
+      ],
+      "used_by": [
+        "agent/docker_registry.go:182"
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/alerts/alerts.go:288"
+      ],
+      "used_by": [
+        "internal/alerts/alerts.go:288"
+      ]
+    },
+    {
+      "name": "Notification services via Shoutrrr",
+      "type": "servizio o API",
+      "declared_in": [
+        "go.mod:19"
+      ],
+      "used_by": [
+        "internal/alerts/alerts.go:252",
+        "internal/alerts/alerts_api.go:159"
+      ]
+    },
+    {
+      "name": "Proxmox VE API",
+      "type": "servizio o API",
+      "declared_in": [
+        "agent/pve/client.go:21",
+        "agent/pve/client.go:64"
+      ],
+      "used_by": [
+        "agent/pve/client.go:141",
+        "agent/proxmox.go:280"
+      ]
+    },
+    {
+      "name": "OAuth2 provider",
+      "type": "autenticazione",
+      "declared_in": [
+        "internal/site/src/components/login/auth-form.tsx:167",
+        "internal/hub/hub.go:117"
+      ],
+      "used_by": [
+        "internal/site/src/components/login/auth-form.tsx:186"
+      ]
+    },
+    {
+      "name": "Heartbeat monitoring endpoint",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/hub/heartbeat/heartbeat.go:80"
+      ],
+      "used_by": [
+        "internal/hub/heartbeat/heartbeat.go:180"
+      ]
+    },
+    {
+      "name": "Probed network targets",
+      "type": "servizio o API",
+      "declared_in": [
+        "agent/network_monitor_probe.go:72"
+      ],
+      "used_by": [
+        "agent/network_monitor_probe.go:77"
+      ]
+    }
   ],
   "entry_points": {
     "route": [
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/create-user", "literal": "\"/create-user\"", "handler": "internal/users/users.go::CreateFirstUser", "at": "internal/hub/api.go:183", "auth": "none, registered only while the users collection is empty"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/first-run", "literal": "\"/first-run\"", "handler": "internal/hub/api.go:186", "at": "internal/hub/api.go:186", "auth": "none"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/info", "literal": "\"/info\"", "handler": "internal/hub/api.go::getInfo", "at": "internal/hub/api.go:191", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/getkey", "literal": "\"/getkey\"", "handler": "internal/hub/api.go::getInfo", "at": "internal/hub/api.go:192", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/update", "literal": "\"/update\"", "handler": "internal/hub/api.go::getUpdate", "at": "internal/hub/api.go:196", "auth": "RequireAuth, only with CHECK_UPDATES=true"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/test-notification", "literal": "\"/test-notification\"", "handler": "internal/alerts/alerts_api.go::SendTestNotification", "at": "internal/hub/api.go:199", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/heartbeat-status", "literal": "\"/heartbeat-status\"", "handler": "internal/hub/api.go::getHeartbeatStatus", "at": "internal/hub/api.go:201", "auth": "RequireAuth + requireAdminRole"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/test-heartbeat", "literal": "\"/test-heartbeat\"", "handler": "internal/hub/api.go::testHeartbeat", "at": "internal/hub/api.go:202", "auth": "RequireAuth + requireAdminRole"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/config-yaml", "literal": "\"/config-yaml\"", "handler": "internal/hub/config/config.go::GetYamlConfig", "at": "internal/hub/api.go:204", "auth": "RequireAuth + requireAdminRole"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/agent-connect", "literal": "\"/agent-connect\"", "handler": "internal/hub/agent_connect.go::handleAgentConnect", "at": "internal/hub/api.go:206", "auth": "X-Token header checked against fingerprints or the universal token"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/universal-token", "literal": "\"/universal-token\"", "handler": "internal/hub/api.go::handleUniversalToken", "at": "internal/hub/api.go:208", "auth": "RequireAuth + excludeReadOnlyRole"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/universal-token", "literal": "\"/universal-token\"", "handler": "internal/hub/api.go::handleUniversalToken", "at": "internal/hub/api.go:209", "auth": "RequireAuth + excludeReadOnlyRole"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/api-keys", "literal": "\"/api-keys\"", "handler": "internal/hub/api_keys.go::createApiKey", "at": "internal/hub/api.go:211", "auth": "RequireAuth + requireSessionToken"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/api-keys/revoke", "literal": "\"/api-keys/revoke\"", "handler": "internal/hub/api_keys.go::revokeApiKeys", "at": "internal/hub/api.go:212", "auth": "RequireAuth + requireSessionToken"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/user-alerts", "literal": "\"/user-alerts\"", "handler": "internal/alerts/alerts_api.go::UpsertUserAlerts", "at": "internal/hub/api.go:214", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "DELETE", "path": "/api/beszel/user-alerts", "literal": "\"/user-alerts\"", "handler": "internal/alerts/alerts_api.go::DeleteUserAlerts", "at": "internal/hub/api.go:215", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/smart/refresh", "literal": "\"/smart/refresh\"", "handler": "internal/hub/api.go::refreshSmartData", "at": "internal/hub/api.go:217", "auth": "RequireAuth + excludeReadOnlyRole"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/api/beszel/zfs/refresh", "literal": "\"/zfs/refresh\"", "handler": "internal/hub/api.go::refreshZfsData", "at": "internal/hub/api.go:219", "auth": "RequireAuth + excludeReadOnlyRole"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/systemd/info", "literal": "\"/systemd/info\"", "handler": "internal/hub/api.go::getSystemdInfo", "at": "internal/hub/api.go:221", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/systemd/logs", "literal": "\"/systemd/logs\"", "handler": "internal/hub/api.go::getSystemdLogs", "at": "internal/hub/api.go:223", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/package-updates", "literal": "\"/package-updates\"", "handler": "internal/hub/api.go::getPackageUpdates", "at": "internal/hub/api.go:225", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/proxmox/guest", "literal": "\"/proxmox/guest\"", "handler": "internal/hub/api.go::getProxmoxGuest", "at": "internal/hub/api.go:227", "auth": "RequireAuth"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/containers/logs", "literal": "\"/containers/logs\"", "handler": "internal/hub/api.go::getContainerLogs", "at": "internal/hub/api.go:231", "auth": "RequireAuth, unless CONTAINER_DETAILS=false"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/containers/info", "literal": "\"/containers/info\"", "handler": "internal/hub/api.go::getContainerInfo", "at": "internal/hub/api.go:233", "auth": "RequireAuth, unless CONTAINER_DETAILS=false"},
-      {"module": "github.com/henrygd/beszel", "method": "POST", "path": "/mcp", "literal": "\"/mcp\"", "handler": "internal/hub/mcp/mcp.go:59", "at": "internal/hub/mcp/mcp.go:59", "auth": "requireAuth (API key or session token), registered for POST, GET and DELETE when MCP=true"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/mcp", "literal": "\"/mcp\"", "handler": "internal/hub/mcp/mcp.go:59", "at": "internal/hub/mcp/mcp.go:59", "auth": "requireAuth (API key or session token), when MCP=true"},
-      {"module": "github.com/henrygd/beszel", "method": "DELETE", "path": "/mcp", "literal": "\"/mcp\"", "handler": "internal/hub/mcp/mcp.go:59", "at": "internal/hub/mcp/mcp.go:59", "auth": "requireAuth (API key or session token), when MCP=true"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/agent-connect", "literal": "agentConnectPath", "handler": "internal/hub/agent_connect.go::handleAgentConnect", "at": "internal/hub/agent_server.go:47", "auth": "X-Token header; separate listener started only when AGENT_LISTEN is set"},
-      {"module": "github.com/henrygd/beszel", "method": "GET", "path": "/{path...}", "handler": "internal/hub/server_production.go:28", "at": "internal/hub/server_production.go:28", "auth": "none; serves the embedded dashboard and index.html for app routes"}
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/create-user",
+        "literal": "\"/create-user\"",
+        "handler": "internal/users/users.go::CreateFirstUser",
+        "at": "internal/hub/api.go:183",
+        "auth": "none, registered only while the users collection is empty"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/first-run",
+        "literal": "\"/first-run\"",
+        "handler": "internal/hub/api.go:186",
+        "at": "internal/hub/api.go:186",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/info",
+        "literal": "\"/info\"",
+        "handler": "internal/hub/api.go::getInfo",
+        "at": "internal/hub/api.go:191",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/getkey",
+        "literal": "\"/getkey\"",
+        "handler": "internal/hub/api.go::getInfo",
+        "at": "internal/hub/api.go:192",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/update",
+        "literal": "\"/update\"",
+        "handler": "internal/hub/api.go::getUpdate",
+        "at": "internal/hub/api.go:196",
+        "auth": "RequireAuth, only with CHECK_UPDATES=true"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/test-notification",
+        "literal": "\"/test-notification\"",
+        "handler": "internal/alerts/alerts_api.go::SendTestNotification",
+        "at": "internal/hub/api.go:199",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/heartbeat-status",
+        "literal": "\"/heartbeat-status\"",
+        "handler": "internal/hub/api.go::getHeartbeatStatus",
+        "at": "internal/hub/api.go:201",
+        "auth": "RequireAuth + requireAdminRole"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/test-heartbeat",
+        "literal": "\"/test-heartbeat\"",
+        "handler": "internal/hub/api.go::testHeartbeat",
+        "at": "internal/hub/api.go:202",
+        "auth": "RequireAuth + requireAdminRole"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/config-yaml",
+        "literal": "\"/config-yaml\"",
+        "handler": "internal/hub/config/config.go::GetYamlConfig",
+        "at": "internal/hub/api.go:204",
+        "auth": "RequireAuth + requireAdminRole"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/agent-connect",
+        "literal": "\"/agent-connect\"",
+        "handler": "internal/hub/agent_connect.go::handleAgentConnect",
+        "at": "internal/hub/api.go:206",
+        "auth": "X-Token header checked against fingerprints or the universal token"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/universal-token",
+        "literal": "\"/universal-token\"",
+        "handler": "internal/hub/api.go::handleUniversalToken",
+        "at": "internal/hub/api.go:208",
+        "auth": "RequireAuth + excludeReadOnlyRole"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/universal-token",
+        "literal": "\"/universal-token\"",
+        "handler": "internal/hub/api.go::handleUniversalToken",
+        "at": "internal/hub/api.go:209",
+        "auth": "RequireAuth + excludeReadOnlyRole"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/api-keys",
+        "literal": "\"/api-keys\"",
+        "handler": "internal/hub/api_keys.go::createApiKey",
+        "at": "internal/hub/api.go:211",
+        "auth": "RequireAuth + requireSessionToken"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/api-keys/revoke",
+        "literal": "\"/api-keys/revoke\"",
+        "handler": "internal/hub/api_keys.go::revokeApiKeys",
+        "at": "internal/hub/api.go:212",
+        "auth": "RequireAuth + requireSessionToken"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/user-alerts",
+        "literal": "\"/user-alerts\"",
+        "handler": "internal/alerts/alerts_api.go::UpsertUserAlerts",
+        "at": "internal/hub/api.go:214",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "DELETE",
+        "path": "/api/beszel/user-alerts",
+        "literal": "\"/user-alerts\"",
+        "handler": "internal/alerts/alerts_api.go::DeleteUserAlerts",
+        "at": "internal/hub/api.go:215",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/smart/refresh",
+        "literal": "\"/smart/refresh\"",
+        "handler": "internal/hub/api.go::refreshSmartData",
+        "at": "internal/hub/api.go:217",
+        "auth": "RequireAuth + excludeReadOnlyRole"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/api/beszel/zfs/refresh",
+        "literal": "\"/zfs/refresh\"",
+        "handler": "internal/hub/api.go::refreshZfsData",
+        "at": "internal/hub/api.go:219",
+        "auth": "RequireAuth + excludeReadOnlyRole"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/systemd/info",
+        "literal": "\"/systemd/info\"",
+        "handler": "internal/hub/api.go::getSystemdInfo",
+        "at": "internal/hub/api.go:221",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/systemd/logs",
+        "literal": "\"/systemd/logs\"",
+        "handler": "internal/hub/api.go::getSystemdLogs",
+        "at": "internal/hub/api.go:223",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/package-updates",
+        "literal": "\"/package-updates\"",
+        "handler": "internal/hub/api.go::getPackageUpdates",
+        "at": "internal/hub/api.go:225",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/proxmox/guest",
+        "literal": "\"/proxmox/guest\"",
+        "handler": "internal/hub/api.go::getProxmoxGuest",
+        "at": "internal/hub/api.go:227",
+        "auth": "RequireAuth"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/containers/logs",
+        "literal": "\"/containers/logs\"",
+        "handler": "internal/hub/api.go::getContainerLogs",
+        "at": "internal/hub/api.go:231",
+        "auth": "RequireAuth, unless CONTAINER_DETAILS=false"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/containers/info",
+        "literal": "\"/containers/info\"",
+        "handler": "internal/hub/api.go::getContainerInfo",
+        "at": "internal/hub/api.go:233",
+        "auth": "RequireAuth, unless CONTAINER_DETAILS=false"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "POST",
+        "path": "/mcp",
+        "literal": "\"/mcp\"",
+        "handler": "internal/hub/mcp/mcp.go:59",
+        "at": "internal/hub/mcp/mcp.go:59",
+        "auth": "requireAuth (API key or session token), registered for POST, GET and DELETE when MCP=true"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/mcp",
+        "literal": "\"/mcp\"",
+        "handler": "internal/hub/mcp/mcp.go:59",
+        "at": "internal/hub/mcp/mcp.go:59",
+        "auth": "requireAuth (API key or session token), when MCP=true"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "DELETE",
+        "path": "/mcp",
+        "literal": "\"/mcp\"",
+        "handler": "internal/hub/mcp/mcp.go:59",
+        "at": "internal/hub/mcp/mcp.go:59",
+        "auth": "requireAuth (API key or session token), when MCP=true"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/api/beszel/agent-connect",
+        "literal": "agentConnectPath",
+        "handler": "internal/hub/agent_connect.go::handleAgentConnect",
+        "at": "internal/hub/agent_server.go:47",
+        "auth": "X-Token header; separate listener started only when AGENT_LISTEN is set"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "method": "GET",
+        "path": "/{path...}",
+        "handler": "internal/hub/server_production.go:28",
+        "at": "internal/hub/server_production.go:28",
+        "auth": "none; serves the embedded dashboard and index.html for app routes"
+      }
     ],
     "page": [
-      {"module": "beszel", "template": "internal/site/src/components/routes/home.tsx", "title": "All systems", "rendered_by": "internal/site/src/main.tsx:78", "at": "internal/site/src/components/router.tsx:4", "route": "/"},
-      {"module": "beszel", "template": "internal/site/src/components/routes/containers.tsx", "title": "Containers", "rendered_by": "internal/site/src/main.tsx:82", "at": "internal/site/src/components/router.tsx:5", "route": "/containers"},
-      {"module": "beszel", "template": "internal/site/src/components/routes/proxmox.tsx", "title": "Proxmox", "rendered_by": "internal/site/src/main.tsx:84", "at": "internal/site/src/components/router.tsx:6", "route": "/proxmox"},
-      {"module": "beszel", "template": "internal/site/src/components/routes/smart.tsx", "title": "S.M.A.R.T.", "rendered_by": "internal/site/src/main.tsx:86", "at": "internal/site/src/components/router.tsx:7", "route": "/smart"},
-      {"module": "beszel", "template": "internal/site/src/components/routes/monitors.tsx", "title": "Network monitors", "rendered_by": "internal/site/src/main.tsx:88", "at": "internal/site/src/components/router.tsx:8", "route": "/monitors"},
-      {"module": "beszel", "template": "internal/site/src/components/routes/system.tsx", "title": "System detail", "rendered_by": "internal/site/src/main.tsx:80", "at": "internal/site/src/components/router.tsx:9", "route": "/system/:id"},
-      {"module": "beszel", "template": "internal/site/src/components/routes/settings/layout.tsx", "title": "Settings (general, notifications, config, tokens, alert-history, heartbeat, api-keys)", "rendered_by": "internal/site/src/main.tsx:90", "at": "internal/site/src/components/router.tsx:10", "route": "/settings/:name?"},
-      {"module": "beszel", "template": "internal/site/src/components/login/forgot-pass-form.tsx", "title": "Forgot password", "rendered_by": "internal/site/src/components/login/login.tsx:86", "at": "internal/site/src/components/router.tsx:11", "route": "/forgot-password"},
-      {"module": "beszel", "template": "internal/site/src/components/login/otp-forms.tsx", "title": "One-time password request", "rendered_by": "internal/site/src/components/login/login.tsx:88", "at": "internal/site/src/components/router.tsx:12", "route": "/request-otp"},
-      {"module": "beszel", "template": "internal/site/src/components/login/login.tsx", "title": "Login or first-run account creation", "rendered_by": "internal/site/src/main.tsx:108", "at": "internal/site/src/main.tsx:108", "route": "any route without a valid session"}
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/routes/home.tsx",
+        "title": "All systems",
+        "rendered_by": "internal/site/src/main.tsx:78",
+        "at": "internal/site/src/components/router.tsx:4",
+        "route": "/"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/routes/containers.tsx",
+        "title": "Containers",
+        "rendered_by": "internal/site/src/main.tsx:82",
+        "at": "internal/site/src/components/router.tsx:5",
+        "route": "/containers"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/routes/proxmox.tsx",
+        "title": "Proxmox",
+        "rendered_by": "internal/site/src/main.tsx:84",
+        "at": "internal/site/src/components/router.tsx:6",
+        "route": "/proxmox"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/routes/smart.tsx",
+        "title": "S.M.A.R.T.",
+        "rendered_by": "internal/site/src/main.tsx:86",
+        "at": "internal/site/src/components/router.tsx:7",
+        "route": "/smart"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/routes/monitors.tsx",
+        "title": "Network monitors",
+        "rendered_by": "internal/site/src/main.tsx:88",
+        "at": "internal/site/src/components/router.tsx:8",
+        "route": "/monitors"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/routes/system.tsx",
+        "title": "System detail",
+        "rendered_by": "internal/site/src/main.tsx:80",
+        "at": "internal/site/src/components/router.tsx:9",
+        "route": "/system/:id"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/routes/settings/layout.tsx",
+        "title": "Settings (general, notifications, config, tokens, alert-history, heartbeat, api-keys)",
+        "rendered_by": "internal/site/src/main.tsx:90",
+        "at": "internal/site/src/components/router.tsx:10",
+        "route": "/settings/:name?"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/login/forgot-pass-form.tsx",
+        "title": "Forgot password",
+        "rendered_by": "internal/site/src/components/login/login.tsx:86",
+        "at": "internal/site/src/components/router.tsx:11",
+        "route": "/forgot-password"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/login/otp-forms.tsx",
+        "title": "One-time password request",
+        "rendered_by": "internal/site/src/components/login/login.tsx:88",
+        "at": "internal/site/src/components/router.tsx:12",
+        "route": "/request-otp"
+      },
+      {
+        "module": "beszel",
+        "template": "internal/site/src/components/login/login.tsx",
+        "title": "Login or first-run account creation",
+        "rendered_by": "internal/site/src/main.tsx:108",
+        "at": "internal/site/src/main.tsx:108",
+        "route": "any route without a valid session"
+      }
     ],
     "main": [
-      {"module": "github.com/henrygd/beszel", "symbol": "internal/cmd/hub/hub.go::main", "at": "internal/cmd/hub/hub.go:20", "how": "hub binary: PocketBase serve with the Beszel hub, plus update and health subcommands"},
-      {"module": "github.com/henrygd/beszel", "symbol": "internal/cmd/agent/agent.go::main", "at": "internal/cmd/agent/agent.go:216", "how": "agent binary: SSH server or WebSocket client, plus health, fingerprint and update subcommands"},
-      {"module": "github.com/henrygd/beszel", "symbol": "agent/tools/fetchsmartctl/main.go::main", "at": "agent/tools/fetchsmartctl/main.go:21", "how": "go:generate helper that downloads smartctl for Windows builds"}
+      {
+        "module": "github.com/henrygd/beszel",
+        "symbol": "internal/cmd/hub/hub.go::main",
+        "at": "internal/cmd/hub/hub.go:20",
+        "how": "hub binary: PocketBase serve with the Beszel hub, plus update and health subcommands"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "symbol": "internal/cmd/agent/agent.go::main",
+        "at": "internal/cmd/agent/agent.go:216",
+        "how": "agent binary: SSH server or WebSocket client, plus health, fingerprint and update subcommands"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "symbol": "agent/tools/fetchsmartctl/main.go::main",
+        "at": "agent/tools/fetchsmartctl/main.go:21",
+        "how": "go:generate helper that downloads smartctl for Windows builds"
+      }
     ],
     "cli": [
-      {"module": "github.com/henrygd/beszel", "name": "update", "symbol": "internal/hub/update.go::Update", "at": "internal/cmd/hub/hub.go:62"},
-      {"module": "github.com/henrygd/beszel", "name": "health", "symbol": "internal/cmd/hub/hub.go", "at": "internal/cmd/hub/hub.go:91"},
-      {"module": "github.com/henrygd/beszel", "name": "health", "symbol": "internal/cmd/agent/agent.go", "at": "internal/cmd/agent/agent.go:65"},
-      {"module": "github.com/henrygd/beszel", "name": "fingerprint", "symbol": "internal/cmd/agent/agent.go", "at": "internal/cmd/agent/agent.go:72"},
-      {"module": "github.com/henrygd/beszel", "name": "update", "symbol": "agent/update.go::Update", "at": "internal/cmd/agent/agent.go:132"}
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "update",
+        "symbol": "internal/hub/update.go::Update",
+        "at": "internal/cmd/hub/hub.go:62"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "health",
+        "symbol": "internal/cmd/hub/hub.go",
+        "at": "internal/cmd/hub/hub.go:91"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "health",
+        "symbol": "internal/cmd/agent/agent.go",
+        "at": "internal/cmd/agent/agent.go:65"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "fingerprint",
+        "symbol": "internal/cmd/agent/agent.go",
+        "at": "internal/cmd/agent/agent.go:72"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "name": "update",
+        "symbol": "agent/update.go::Update",
+        "at": "internal/cmd/agent/agent.go:132"
+      }
     ],
     "scheduled": [
-      {"module": "github.com/henrygd/beszel", "what": "delete old records (8 * * * *)", "symbol": "internal/records/records_deletion.go::DeleteOldRecords", "at": "internal/hub/hub.go:154"},
-      {"module": "github.com/henrygd/beszel", "what": "create longer records (*/10 * * * *)", "symbol": "internal/records/records.go::CreateLongerRecords", "at": "internal/hub/hub.go:156"},
-      {"module": "github.com/henrygd/beszel", "what": "heartbeat ping every HEARTBEAT_INTERVAL", "symbol": "internal/hub/heartbeat/heartbeat.go::Start", "at": "internal/hub/heartbeat/heartbeat.go:114"},
-      {"module": "github.com/henrygd/beszel", "what": "per-system data fetch ticker", "symbol": "internal/hub/systems/system.go::StartUpdater", "at": "internal/hub/systems/system.go:139"}
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "delete old records (8 * * * *)",
+        "symbol": "internal/records/records_deletion.go::DeleteOldRecords",
+        "at": "internal/hub/hub.go:154"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "create longer records (*/10 * * * *)",
+        "symbol": "internal/records/records.go::CreateLongerRecords",
+        "at": "internal/hub/hub.go:156"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "heartbeat ping every HEARTBEAT_INTERVAL",
+        "symbol": "internal/hub/heartbeat/heartbeat.go::Start",
+        "at": "internal/hub/heartbeat/heartbeat.go:114"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "per-system data fetch ticker",
+        "symbol": "internal/hub/systems/system.go::StartUpdater",
+        "at": "internal/hub/systems/system.go:139"
+      }
     ],
     "event": [
-      {"module": "github.com/henrygd/beszel", "what": "systems record create, update and delete hooks", "symbol": "internal/hub/systems/system_manager.go::bindEventHooks", "at": "internal/hub/systems/system_manager.go:137"},
-      {"module": "github.com/henrygd/beszel", "what": "fingerprint token rotated", "symbol": "internal/hub/systems/system_manager.go::onTokenRotated", "at": "internal/hub/systems/system_manager.go:142"},
-      {"module": "github.com/henrygd/beszel", "what": "realtime subscribe request starting live metrics", "symbol": "internal/hub/systems/system_manager.go::bindEventHooks", "at": "internal/hub/systems/system_manager.go:143"},
-      {"module": "github.com/henrygd/beszel", "what": "alerts record hooks refreshing the alert cache", "symbol": "internal/alerts/alerts.go::bindEvents", "at": "internal/alerts/alerts.go:123"},
-      {"module": "github.com/henrygd/beszel", "what": "network_monitors record created", "symbol": "internal/hub/network_monitors.go::bindNetworkMonitorsEvents", "at": "internal/hub/network_monitors.go:60"},
-      {"module": "github.com/henrygd/beszel", "what": "OAuth2 sign-in assigns the default role", "symbol": "internal/users/users.go::InitializeOAuthUserRole", "at": "internal/hub/hub.go:117"},
-      {"module": "github.com/henrygd/beszel", "what": "users record created assigns the role", "symbol": "internal/users/users.go::InitializeUserRole", "at": "internal/hub/hub.go:118"},
-      {"module": "github.com/henrygd/beszel", "what": "auth email hooks (verification, reset, email change, OTP, auth alert)", "symbol": "internal/email/email.go::BindAuthEmails", "at": "internal/email/email.go:82"}
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "systems record create, update and delete hooks",
+        "symbol": "internal/hub/systems/system_manager.go::bindEventHooks",
+        "at": "internal/hub/systems/system_manager.go:137"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "fingerprint token rotated",
+        "symbol": "internal/hub/systems/system_manager.go::onTokenRotated",
+        "at": "internal/hub/systems/system_manager.go:142"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "realtime subscribe request starting live metrics",
+        "symbol": "internal/hub/systems/system_manager.go::bindEventHooks",
+        "at": "internal/hub/systems/system_manager.go:143"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "alerts record hooks refreshing the alert cache",
+        "symbol": "internal/alerts/alerts.go::bindEvents",
+        "at": "internal/alerts/alerts.go:123"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "network_monitors record created",
+        "symbol": "internal/hub/network_monitors.go::bindNetworkMonitorsEvents",
+        "at": "internal/hub/network_monitors.go:60"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "OAuth2 sign-in assigns the default role",
+        "symbol": "internal/users/users.go::InitializeOAuthUserRole",
+        "at": "internal/hub/hub.go:117"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "users record created assigns the role",
+        "symbol": "internal/users/users.go::InitializeUserRole",
+        "at": "internal/hub/hub.go:118"
+      },
+      {
+        "module": "github.com/henrygd/beszel",
+        "what": "auth email hooks (verification, reset, email change, OTP, auth alert)",
+        "symbol": "internal/email/email.go::BindAuthEmails",
+        "at": "internal/email/email.go:82"
+      }
     ],
     "test": [
-      {"module": "github.com/henrygd/beszel", "at": "Makefile:55", "runner": "go test", "scope": "unit", "what": "go test with the testing build tag over every package; *_test.go files across agent and internal"},
-      {"module": "beszel", "at": "internal/site/tests/utils.test.ts:1", "runner": "bun:test", "scope": "unit", "what": "10 bun:test files in internal/site/tests and internal/site/src/lib; package.json declares no test script"}
+      {
+        "module": "github.com/henrygd/beszel",
+        "at": "Makefile:55",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "go test with the testing build tag over every package; *_test.go files across agent and internal"
+      },
+      {
+        "module": "beszel",
+        "at": "internal/site/tests/utils.test.ts:1",
+        "runner": "bun:test",
+        "scope": "unit",
+        "what": "10 bun:test files in internal/site/tests and internal/site/src/lib; package.json declares no test script"
+      }
     ]
   },
   "routes": [
-    {"caller": "internal/site/src/components/login/auth-form.tsx:108", "module": "beszel", "method": "POST", "path": "/api/beszel/create-user", "handler": "internal/users/users.go::CreateFirstUser"},
-    {"caller": "internal/site/src/components/login/load-login.ts:64", "module": "beszel", "method": "GET", "path": "/api/beszel/first-run", "handler": "internal/hub/api.go:186"},
-    {"caller": "internal/site/src/main.tsx:48", "module": "beszel", "method": "GET", "path": "/api/beszel/info", "handler": "internal/hub/api.go::getInfo"},
-    {"caller": "internal/site/src/main.tsx:52", "module": "beszel", "method": "GET", "path": "/api/beszel/update", "handler": "internal/hub/api.go::getUpdate"},
-    {"caller": "internal/site/src/components/routes/settings/notifications.tsx:193", "module": "beszel", "method": "POST", "path": "/api/beszel/test-notification", "handler": "internal/alerts/alerts_api.go::SendTestNotification"},
-    {"caller": "internal/site/src/components/routes/settings/heartbeat.tsx:38", "module": "beszel", "method": "GET", "path": "/api/beszel/heartbeat-status", "handler": "internal/hub/api.go::getHeartbeatStatus"},
-    {"caller": "internal/site/src/components/routes/settings/heartbeat.tsx:54", "module": "beszel", "method": "POST", "path": "/api/beszel/test-heartbeat", "handler": "internal/hub/api.go::testHeartbeat"},
-    {"caller": "internal/site/src/components/routes/settings/config-yaml.tsx:24", "module": "beszel", "method": "GET", "path": "/api/beszel/config-yaml", "handler": "internal/hub/config/config.go::GetYamlConfig"},
-    {"caller": "agent/client.go:221", "module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/beszel/agent-connect", "handler": "internal/hub/agent_connect.go::handleAgentConnect"},
-    {"caller": "internal/site/src/components/routes/settings/tokens-fingerprints.tsx:147", "module": "beszel", "method": "POST", "path": "/api/beszel/universal-token", "handler": "internal/hub/api.go::handleUniversalToken"},
-    {"caller": "internal/site/src/components/routes/settings/api-keys.tsx:75", "module": "beszel", "method": "POST", "path": "/api/beszel/api-keys", "handler": "internal/hub/api_keys.go::createApiKey"},
-    {"caller": "internal/site/src/components/routes/settings/api-keys.tsx:159", "module": "beszel", "method": "POST", "path": "/api/beszel/api-keys/revoke", "handler": "internal/hub/api_keys.go::revokeApiKeys"},
-    {"caller": "internal/site/src/components/alerts/alerts-sheet.tsx:65", "module": "beszel", "method": "POST", "path": "/api/beszel/user-alerts", "handler": "internal/alerts/alerts_api.go::UpsertUserAlerts"},
-    {"caller": "internal/site/src/components/alerts/alerts-sheet.tsx:82", "module": "beszel", "method": "DELETE", "path": "/api/beszel/user-alerts", "handler": "internal/alerts/alerts_api.go::DeleteUserAlerts"},
-    {"caller": "internal/site/src/components/routes/system/smart-table.tsx:384", "module": "beszel", "method": "POST", "path": "/api/beszel/smart/refresh", "handler": "internal/hub/api.go::refreshSmartData"},
-    {"caller": "internal/site/src/components/routes/system/storage-pools-table.tsx:519", "module": "beszel", "method": "POST", "path": "/api/beszel/zfs/refresh", "handler": "internal/hub/api.go::refreshZfsData"},
-    {"caller": "internal/site/src/components/systemd-table/systemd-table.tsx:310", "module": "beszel", "method": "GET", "path": "/api/beszel/systemd/info", "handler": "internal/hub/api.go::getSystemdInfo"},
-    {"caller": "internal/site/src/components/systemd-table/systemd-table.tsx:40", "module": "beszel", "method": "GET", "path": "/api/beszel/systemd/logs", "handler": "internal/hub/api.go::getSystemdLogs"},
-    {"caller": "internal/site/src/components/routes/system/package-updates-table.tsx:187", "module": "beszel", "method": "GET", "path": "/api/beszel/package-updates", "handler": "internal/hub/api.go::getPackageUpdates"},
-    {"caller": "internal/site/src/components/proxmox-table/guest-sheet.tsx:67", "module": "beszel", "method": "GET", "path": "/api/beszel/proxmox/guest", "handler": "internal/hub/api.go::getProxmoxGuest"},
-    {"caller": "internal/site/src/components/containers-table/containers-table.tsx:273", "module": "beszel", "method": "GET", "path": "/api/beszel/containers/logs", "handler": "internal/hub/api.go::getContainerLogs"},
-    {"caller": "internal/site/src/components/containers-table/containers-table.tsx:295", "module": "beszel", "method": "GET", "path": "/api/beszel/containers/info", "handler": "internal/hub/api.go::getContainerInfo"},
-    {"caller": "internal/cmd/hub/hub.go:110", "module": "github.com/henrygd/beszel", "method": "GET", "path": "/api/health", "handler": null}
+    {
+      "caller": "internal/site/src/components/login/auth-form.tsx:108",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/create-user",
+      "handler": "internal/users/users.go::CreateFirstUser"
+    },
+    {
+      "caller": "internal/site/src/components/login/load-login.ts:64",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/first-run",
+      "handler": "internal/hub/api.go:186"
+    },
+    {
+      "caller": "internal/site/src/main.tsx:48",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/info",
+      "handler": "internal/hub/api.go::getInfo"
+    },
+    {
+      "caller": "internal/site/src/main.tsx:52",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/update",
+      "handler": "internal/hub/api.go::getUpdate"
+    },
+    {
+      "caller": "internal/site/src/components/routes/settings/notifications.tsx:193",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/test-notification",
+      "handler": "internal/alerts/alerts_api.go::SendTestNotification"
+    },
+    {
+      "caller": "internal/site/src/components/routes/settings/heartbeat.tsx:38",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/heartbeat-status",
+      "handler": "internal/hub/api.go::getHeartbeatStatus"
+    },
+    {
+      "caller": "internal/site/src/components/routes/settings/heartbeat.tsx:54",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/test-heartbeat",
+      "handler": "internal/hub/api.go::testHeartbeat"
+    },
+    {
+      "caller": "internal/site/src/components/routes/settings/config-yaml.tsx:24",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/config-yaml",
+      "handler": "internal/hub/config/config.go::GetYamlConfig"
+    },
+    {
+      "caller": "agent/client.go:221",
+      "module": "github.com/henrygd/beszel",
+      "method": "GET",
+      "path": "/api/beszel/agent-connect",
+      "handler": "internal/hub/agent_connect.go::handleAgentConnect"
+    },
+    {
+      "caller": "internal/site/src/components/routes/settings/tokens-fingerprints.tsx:147",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/universal-token",
+      "handler": "internal/hub/api.go::handleUniversalToken"
+    },
+    {
+      "caller": "internal/site/src/components/routes/settings/api-keys.tsx:75",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/api-keys",
+      "handler": "internal/hub/api_keys.go::createApiKey"
+    },
+    {
+      "caller": "internal/site/src/components/routes/settings/api-keys.tsx:159",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/api-keys/revoke",
+      "handler": "internal/hub/api_keys.go::revokeApiKeys"
+    },
+    {
+      "caller": "internal/site/src/components/alerts/alerts-sheet.tsx:65",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/user-alerts",
+      "handler": "internal/alerts/alerts_api.go::UpsertUserAlerts"
+    },
+    {
+      "caller": "internal/site/src/components/alerts/alerts-sheet.tsx:82",
+      "module": "beszel",
+      "method": "DELETE",
+      "path": "/api/beszel/user-alerts",
+      "handler": "internal/alerts/alerts_api.go::DeleteUserAlerts"
+    },
+    {
+      "caller": "internal/site/src/components/routes/system/smart-table.tsx:384",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/smart/refresh",
+      "handler": "internal/hub/api.go::refreshSmartData"
+    },
+    {
+      "caller": "internal/site/src/components/routes/system/storage-pools-table.tsx:519",
+      "module": "beszel",
+      "method": "POST",
+      "path": "/api/beszel/zfs/refresh",
+      "handler": "internal/hub/api.go::refreshZfsData"
+    },
+    {
+      "caller": "internal/site/src/components/systemd-table/systemd-table.tsx:310",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/systemd/info",
+      "handler": "internal/hub/api.go::getSystemdInfo"
+    },
+    {
+      "caller": "internal/site/src/components/systemd-table/systemd-table.tsx:40",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/systemd/logs",
+      "handler": "internal/hub/api.go::getSystemdLogs"
+    },
+    {
+      "caller": "internal/site/src/components/routes/system/package-updates-table.tsx:187",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/package-updates",
+      "handler": "internal/hub/api.go::getPackageUpdates"
+    },
+    {
+      "caller": "internal/site/src/components/proxmox-table/guest-sheet.tsx:67",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/proxmox/guest",
+      "handler": "internal/hub/api.go::getProxmoxGuest"
+    },
+    {
+      "caller": "internal/site/src/components/containers-table/containers-table.tsx:273",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/containers/logs",
+      "handler": "internal/hub/api.go::getContainerLogs"
+    },
+    {
+      "caller": "internal/site/src/components/containers-table/containers-table.tsx:295",
+      "module": "beszel",
+      "method": "GET",
+      "path": "/api/beszel/containers/info",
+      "handler": "internal/hub/api.go::getContainerInfo"
+    },
+    {
+      "caller": "internal/cmd/hub/hub.go:110",
+      "module": "github.com/henrygd/beszel",
+      "method": "GET",
+      "path": "/api/health",
+      "handler": null
+    }
   ],
   "external_calls": [
-    {"caller": "internal/alerts/alerts.go:288", "to": "SMTP mail server", "what": "alert email through the PocketBase mail client"},
-    {"caller": "internal/alerts/alerts.go:256", "to": "Notification services via Shoutrrr", "what": "alert message to each configured Shoutrrr URL", "used_by": ["internal/alerts/alerts_api.go:159"]},
-    {"caller": "internal/ghupdate/ghupdate.go:404", "to": "github", "method": "GET", "what": "latest release lookup on api.github.com (gh.beszel.dev mirror with --china-mirrors)", "used_by": ["internal/ghupdate/ghupdate.go:132", "internal/hub/api.go:268"]},
-    {"caller": "internal/ghupdate/ghupdate.go:167", "to": "github", "method": "GET", "what": "download of the release archive for the OS and architecture"},
-    {"caller": "internal/hub/heartbeat/heartbeat.go:180", "to": "Heartbeat monitoring endpoint", "what": "POST JSON summary or GET/HEAD ping to HEARTBEAT_URL"},
-    {"caller": "agent/docker.go:143", "to": "docker", "method": "GET", "what": "container list over the Docker or Podman socket", "used_by": ["agent/docker.go:893"]},
-    {"caller": "agent/docker_registry.go:158", "to": "docker-hub", "what": "registry token and manifest digest for the image update check"},
-    {"caller": "agent/docker_registry.go:182", "to": "GitHub Container Registry", "method": "GET", "what": "registry token for ghcr.io images"},
-    {"caller": "agent/pve/client.go:141", "to": "Proxmox VE API", "what": "cluster resources and guest status with the PVE API token", "used_by": ["agent/pve/client.go:187", "agent/pve/client.go:209"]},
-    {"caller": "agent/network_monitor_probe.go:77", "to": "Probed network targets", "what": "HTTP probe; ICMP, TCP and DNS probes from the same switch"},
-    {"caller": "internal/site/src/components/login/auth-form.tsx:186", "to": "OAuth2 provider", "what": "browser redirect to the provider authorize URL"}
+    {
+      "caller": "internal/alerts/alerts.go:288",
+      "to": "SMTP mail server",
+      "what": "alert email through the PocketBase mail client"
+    },
+    {
+      "caller": "internal/alerts/alerts.go:256",
+      "to": "Notification services via Shoutrrr",
+      "what": "alert message to each configured Shoutrrr URL",
+      "used_by": [
+        "internal/alerts/alerts_api.go:159"
+      ]
+    },
+    {
+      "caller": "internal/ghupdate/ghupdate.go:404",
+      "to": "github",
+      "method": "GET",
+      "what": "latest release lookup on api.github.com (gh.beszel.dev mirror with --china-mirrors)",
+      "used_by": [
+        "internal/ghupdate/ghupdate.go:132",
+        "internal/hub/api.go:268"
+      ]
+    },
+    {
+      "caller": "internal/ghupdate/ghupdate.go:167",
+      "to": "github",
+      "method": "GET",
+      "what": "download of the release archive for the OS and architecture"
+    },
+    {
+      "caller": "internal/hub/heartbeat/heartbeat.go:180",
+      "to": "Heartbeat monitoring endpoint",
+      "what": "POST JSON summary or GET/HEAD ping to HEARTBEAT_URL"
+    },
+    {
+      "caller": "agent/docker.go:143",
+      "to": "docker",
+      "method": "GET",
+      "what": "container list over the Docker or Podman socket",
+      "used_by": [
+        "agent/docker.go:893"
+      ]
+    },
+    {
+      "caller": "agent/docker_registry.go:158",
+      "to": "docker-hub",
+      "what": "registry token and manifest digest for the image update check"
+    },
+    {
+      "caller": "agent/docker_registry.go:182",
+      "to": "GitHub Container Registry",
+      "method": "GET",
+      "what": "registry token for ghcr.io images"
+    },
+    {
+      "caller": "agent/pve/client.go:141",
+      "to": "Proxmox VE API",
+      "what": "cluster resources and guest status with the PVE API token",
+      "used_by": [
+        "agent/pve/client.go:187",
+        "agent/pve/client.go:209"
+      ]
+    },
+    {
+      "caller": "agent/network_monitor_probe.go:77",
+      "to": "Probed network targets",
+      "what": "HTTP probe; ICMP, TCP and DNS probes from the same switch"
+    },
+    {
+      "caller": "internal/site/src/components/login/auth-form.tsx:186",
+      "to": "OAuth2 provider",
+      "what": "browser redirect to the provider authorize URL"
+    }
   ],
   "stores": {
-    "sqlite/systems": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:645", "internal/hub/collections.go:74"], "writes": ["internal/hub/systems/system.go:356", "internal/hub/systems/system.go:712", "internal/hub/agent_connect.go:290", "internal/hub/config/config.go:135", "internal/site/src/components/add-system.tsx:104", "internal/site/src/components/system-actions-button.tsx:56"], "reads": ["internal/site/src/lib/systemsManager.ts:70", "internal/hub/heartbeat/heartbeat.go:206", "internal/hub/mcp/mcp.go:150"]},
-    "sqlite/system_stats": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:482"], "writes": ["internal/hub/systems/system.go:283", "internal/records/records.go:181", "internal/records/records_deletion.go:66"], "reads": ["internal/records/records.go:96", "internal/site/src/components/routes/system/use-system-data.ts:270"]},
-    "sqlite/container_stats": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:310"], "writes": ["internal/hub/systems/system.go:302", "internal/records/records.go:181", "internal/records/records_deletion.go:66"], "reads": ["internal/records/records.go:96", "internal/site/src/components/routes/system/use-system-data.ts:271"]},
-    "sqlite/containers": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:915"], "writes": ["internal/hub/systems/system.go:643", "internal/records/records_deletion.go:118"], "reads": ["internal/site/src/components/containers-table/containers-table.tsx:71"]},
-    "sqlite/alerts": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:19", "internal/hub/collections.go:136"], "writes": ["internal/alerts/alerts_api.go:39", "internal/alerts/alerts_system.go:436", "internal/alerts/alerts_status.go:145"], "reads": ["internal/alerts/alerts_cache.go:147", "internal/site/src/lib/alerts.ts:174"]},
-    "sqlite/alerts_history": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:178"], "writes": ["internal/alerts/alerts_history.go:84", "internal/records/records_deletion.go:55"], "reads": ["internal/alerts/alerts_history.go:60", "internal/site/src/components/routes/settings/alerts-history-data-table.tsx:79"]},
-    "sqlite/user_settings": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:572"], "writes": ["internal/site/src/lib/api.ts:60", "internal/site/src/lib/api.ts:101"], "reads": ["internal/alerts/alerts.go:228", "internal/site/src/lib/api.ts:59"]},
-    "sqlite/users": {"node_type": "entità", "kind": "PocketBase auth collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:776", "internal/migrations/initial-settings.go:49"], "writes": ["internal/users/users.go:135", "internal/migrations/initial-settings.go:53"], "reads": ["internal/hub/api.go:182", "internal/site/src/components/login/auth-form.tsx:114"]},
-    "sqlite/fingerprints": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:400"], "writes": ["internal/hub/agent_connect.go:300", "internal/hub/config/config.go:277", "internal/site/src/components/add-system.tsx:108", "internal/site/src/components/routes/settings/tokens-fingerprints.tsx:386"], "reads": ["internal/hub/agent_connect.go:163", "internal/site/src/components/routes/settings/tokens-fingerprints.tsx:73"]},
-    "sqlite/systemd_services": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:1213"], "writes": ["internal/hub/systems/system.go:458", "internal/records/records_deletion.go:104"], "reads": ["internal/site/src/components/systemd-table/systemd-table.tsx:77"]},
-    "sqlite/quiet_hours": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:1306", "internal/hub/collections.go:163"], "writes": ["internal/site/src/components/routes/settings/quiet-hours.tsx:377", "internal/site/src/components/routes/settings/quiet-hours.tsx:375", "internal/site/src/components/routes/settings/quiet-hours.tsx:90", "internal/records/records_deletion.go:140"], "reads": ["internal/alerts/alerts.go:167", "internal/site/src/components/routes/settings/quiet-hours.tsx:68"]},
-    "sqlite/smart_devices": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:1501"], "writes": ["internal/hub/systems/system_smart.go:153", "internal/site/src/components/routes/system/smart-table.tsx:398"], "reads": ["internal/site/src/components/routes/system/smart-table.tsx:341"]},
-    "sqlite/system_details": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:1678"], "writes": ["internal/hub/systems/system.go:401"], "reads": ["internal/site/src/components/routes/system/use-system-data.ts:147", "internal/hub/mcp/tools.go:352"]},
-    "sqlite/universal_tokens": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:1747"], "writes": ["internal/hub/api.go:347"], "reads": ["internal/hub/agent_connect.go:71", "internal/hub/api.go:325"]},
-    "sqlite/zfs_pools": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:1941"], "writes": ["internal/hub/systems/system_zfs.go:160"], "reads": ["internal/site/src/components/routes/system/storage-pools-table.tsx:477"]},
-    "sqlite/network_monitors": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:2141"], "writes": ["internal/site/src/components/network-monitors-table/monitor-dialog.tsx:845", "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:223", "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:195", "internal/hub/network_monitors.go:224"], "reads": ["internal/hub/systems/system_manager.go:383", "internal/site/src/lib/use-network-monitors.ts:138"]},
-    "sqlite/network_monitor_stats": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/0_collections_snapshot_0_20_0.go:2298"], "writes": ["internal/hub/systems/system.go:566", "internal/records/records.go:242"], "reads": ["internal/records/records.go:102", "internal/site/src/lib/use-network-monitors.ts:72"]},
-    "sqlite/pve_stats": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/1795826022_proxmox.go:30"], "writes": ["internal/hub/systems/system_proxmox.go:38", "internal/records/records.go:181", "internal/records/records_deletion.go:66"], "reads": ["internal/records/records.go:96", "internal/site/src/components/routes/system/use-system-data.ts:274"]},
-    "sqlite/pve_guests": {"node_type": "entità", "kind": "PocketBase collection", "declared_in": ["internal/migrations/1795826022_proxmox.go:43"], "writes": ["internal/hub/systems/system_proxmox.go:55", "internal/records/records_deletion.go:130"], "reads": ["internal/site/src/components/proxmox-table/proxmox-table.tsx:49"]},
-    "file/beszel_data/id_ed25519": {"node_type": "entità", "kind": "SSH private key file in the hub data directory", "declared_in": ["internal/hub/hub.go:174"], "writes": ["internal/hub/hub.go:202"], "reads": ["internal/hub/hub.go:177"]},
-    "file/beszel_data/config.yml": {"node_type": "entità", "kind": "YAML file of systems in the hub data directory", "declared_in": ["internal/hub/config/config.go:34"], "writes": [], "reads": ["internal/hub/config/config.go:35"]},
-    "file/agent_data/fingerprint": {"node_type": "entità", "kind": "agent fingerprint file in the agent data directory", "declared_in": ["agent/data_dir.go:21"], "writes": ["agent/fingerprint.go:79"], "reads": ["agent/fingerprint.go:66"]}
+    "sqlite/systems": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:645",
+        "internal/hub/collections.go:74"
+      ],
+      "writes": [
+        "internal/hub/systems/system.go:356",
+        "internal/hub/systems/system.go:712",
+        "internal/hub/agent_connect.go:290",
+        "internal/hub/config/config.go:135",
+        "internal/site/src/components/add-system.tsx:104",
+        "internal/site/src/components/system-actions-button.tsx:56"
+      ],
+      "reads": [
+        "internal/site/src/lib/systemsManager.ts:70",
+        "internal/hub/heartbeat/heartbeat.go:206",
+        "internal/hub/mcp/mcp.go:150"
+      ]
+    },
+    "sqlite/system_stats": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:482"
+      ],
+      "writes": [
+        "internal/hub/systems/system.go:283",
+        "internal/records/records.go:181",
+        "internal/records/records_deletion.go:66"
+      ],
+      "reads": [
+        "internal/records/records.go:96",
+        "internal/site/src/components/routes/system/use-system-data.ts:270"
+      ]
+    },
+    "sqlite/container_stats": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:310"
+      ],
+      "writes": [
+        "internal/hub/systems/system.go:302",
+        "internal/records/records.go:181",
+        "internal/records/records_deletion.go:66"
+      ],
+      "reads": [
+        "internal/records/records.go:96",
+        "internal/site/src/components/routes/system/use-system-data.ts:271"
+      ]
+    },
+    "sqlite/containers": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:915"
+      ],
+      "writes": [
+        "internal/hub/systems/system.go:643",
+        "internal/records/records_deletion.go:118"
+      ],
+      "reads": [
+        "internal/site/src/components/containers-table/containers-table.tsx:71"
+      ]
+    },
+    "sqlite/alerts": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:19",
+        "internal/hub/collections.go:136"
+      ],
+      "writes": [
+        "internal/alerts/alerts_api.go:39",
+        "internal/alerts/alerts_system.go:436",
+        "internal/alerts/alerts_status.go:145"
+      ],
+      "reads": [
+        "internal/alerts/alerts_cache.go:147",
+        "internal/site/src/lib/alerts.ts:174"
+      ]
+    },
+    "sqlite/alerts_history": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:178"
+      ],
+      "writes": [
+        "internal/alerts/alerts_history.go:84",
+        "internal/records/records_deletion.go:55"
+      ],
+      "reads": [
+        "internal/alerts/alerts_history.go:60",
+        "internal/site/src/components/routes/settings/alerts-history-data-table.tsx:79"
+      ]
+    },
+    "sqlite/user_settings": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:572"
+      ],
+      "writes": [
+        "internal/site/src/lib/api.ts:60",
+        "internal/site/src/lib/api.ts:101"
+      ],
+      "reads": [
+        "internal/alerts/alerts.go:228",
+        "internal/site/src/lib/api.ts:59"
+      ]
+    },
+    "sqlite/users": {
+      "node_type": "entità",
+      "kind": "PocketBase auth collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:776",
+        "internal/migrations/initial-settings.go:49"
+      ],
+      "writes": [
+        "internal/users/users.go:135",
+        "internal/migrations/initial-settings.go:53"
+      ],
+      "reads": [
+        "internal/hub/api.go:182",
+        "internal/site/src/components/login/auth-form.tsx:114"
+      ]
+    },
+    "sqlite/fingerprints": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:400"
+      ],
+      "writes": [
+        "internal/hub/agent_connect.go:300",
+        "internal/hub/config/config.go:277",
+        "internal/site/src/components/add-system.tsx:108",
+        "internal/site/src/components/routes/settings/tokens-fingerprints.tsx:386"
+      ],
+      "reads": [
+        "internal/hub/agent_connect.go:163",
+        "internal/site/src/components/routes/settings/tokens-fingerprints.tsx:73"
+      ]
+    },
+    "sqlite/systemd_services": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:1213"
+      ],
+      "writes": [
+        "internal/hub/systems/system.go:458",
+        "internal/records/records_deletion.go:104"
+      ],
+      "reads": [
+        "internal/site/src/components/systemd-table/systemd-table.tsx:77"
+      ]
+    },
+    "sqlite/quiet_hours": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:1306",
+        "internal/hub/collections.go:163"
+      ],
+      "writes": [
+        "internal/site/src/components/routes/settings/quiet-hours.tsx:377",
+        "internal/site/src/components/routes/settings/quiet-hours.tsx:375",
+        "internal/site/src/components/routes/settings/quiet-hours.tsx:90",
+        "internal/records/records_deletion.go:140"
+      ],
+      "reads": [
+        "internal/alerts/alerts.go:167",
+        "internal/site/src/components/routes/settings/quiet-hours.tsx:68"
+      ]
+    },
+    "sqlite/smart_devices": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:1501"
+      ],
+      "writes": [
+        "internal/hub/systems/system_smart.go:153",
+        "internal/site/src/components/routes/system/smart-table.tsx:398"
+      ],
+      "reads": [
+        "internal/site/src/components/routes/system/smart-table.tsx:341"
+      ]
+    },
+    "sqlite/system_details": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:1678"
+      ],
+      "writes": [
+        "internal/hub/systems/system.go:401"
+      ],
+      "reads": [
+        "internal/site/src/components/routes/system/use-system-data.ts:147",
+        "internal/hub/mcp/tools.go:352"
+      ]
+    },
+    "sqlite/universal_tokens": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:1747"
+      ],
+      "writes": [
+        "internal/hub/api.go:347"
+      ],
+      "reads": [
+        "internal/hub/agent_connect.go:71",
+        "internal/hub/api.go:325"
+      ]
+    },
+    "sqlite/zfs_pools": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:1941"
+      ],
+      "writes": [
+        "internal/hub/systems/system_zfs.go:160"
+      ],
+      "reads": [
+        "internal/site/src/components/routes/system/storage-pools-table.tsx:477"
+      ]
+    },
+    "sqlite/network_monitors": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:2141"
+      ],
+      "writes": [
+        "internal/site/src/components/network-monitors-table/monitor-dialog.tsx:845",
+        "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:223",
+        "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:195",
+        "internal/hub/network_monitors.go:224"
+      ],
+      "reads": [
+        "internal/hub/systems/system_manager.go:383",
+        "internal/site/src/lib/use-network-monitors.ts:138"
+      ]
+    },
+    "sqlite/network_monitor_stats": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/0_collections_snapshot_0_20_0.go:2298"
+      ],
+      "writes": [
+        "internal/hub/systems/system.go:566",
+        "internal/records/records.go:242"
+      ],
+      "reads": [
+        "internal/records/records.go:102",
+        "internal/site/src/lib/use-network-monitors.ts:72"
+      ]
+    },
+    "sqlite/pve_stats": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/1795826022_proxmox.go:30"
+      ],
+      "writes": [
+        "internal/hub/systems/system_proxmox.go:38",
+        "internal/records/records.go:181",
+        "internal/records/records_deletion.go:66"
+      ],
+      "reads": [
+        "internal/records/records.go:96",
+        "internal/site/src/components/routes/system/use-system-data.ts:274"
+      ]
+    },
+    "sqlite/pve_guests": {
+      "node_type": "entità",
+      "kind": "PocketBase collection",
+      "declared_in": [
+        "internal/migrations/1795826022_proxmox.go:43"
+      ],
+      "writes": [
+        "internal/hub/systems/system_proxmox.go:55",
+        "internal/records/records_deletion.go:130"
+      ],
+      "reads": [
+        "internal/site/src/components/proxmox-table/proxmox-table.tsx:49"
+      ]
+    },
+    "file/beszel_data/id_ed25519": {
+      "node_type": "entità",
+      "kind": "SSH private key file in the hub data directory",
+      "declared_in": [
+        "internal/hub/hub.go:174"
+      ],
+      "writes": [
+        "internal/hub/hub.go:202"
+      ],
+      "reads": [
+        "internal/hub/hub.go:177"
+      ]
+    },
+    "file/beszel_data/config.yml": {
+      "node_type": "entità",
+      "kind": "YAML file of systems in the hub data directory",
+      "declared_in": [
+        "internal/hub/config/config.go:34"
+      ],
+      "writes": [],
+      "reads": [
+        "internal/hub/config/config.go:35"
+      ]
+    },
+    "file/agent_data/fingerprint": {
+      "node_type": "entità",
+      "kind": "agent fingerprint file in the agent data directory",
+      "declared_in": [
+        "agent/data_dir.go:21"
+      ],
+      "writes": [
+        "agent/fingerprint.go:79"
+      ],
+      "reads": [
+        "agent/fingerprint.go:66"
+      ]
+    }
   },
   "config": [
-    {"key": "ENV", "declared_in": ["Makefile:115"], "reads": ["internal/cmd/hub/hub.go:51"]},
-    {"key": "AGENT_LISTEN", "declared_in": ["internal/hub/agent_server.go:58"], "reads": ["internal/hub/agent_server.go:58"]},
-    {"key": "APP_URL", "declared_in": ["supplemental/docker/same-system/docker-compose.yml:10"], "reads": ["internal/hub/hub.go:140"]},
-    {"key": "AUTO_LOGIN", "declared_in": ["internal/hub/api.go:88"], "reads": ["internal/hub/api.go:88", "internal/hub/server.go:70"]},
-    {"key": "CHECK_UPDATES", "declared_in": ["internal/hub/api.go:194"], "reads": ["internal/hub/api.go:194", "internal/hub/api.go:256"]},
-    {"key": "CONTAINER_DETAILS", "declared_in": ["internal/hub/api.go:229"], "reads": ["internal/hub/api.go:229"]},
-    {"key": "CSP", "declared_in": ["internal/hub/server_production.go:26"], "reads": ["internal/hub/server_production.go:26"]},
-    {"key": "DISABLE_PASSWORD_AUTH", "declared_in": ["internal/hub/collections.go:28"], "reads": ["internal/hub/collections.go:28"]},
-    {"key": "DISABLE_SSH", "declared_in": ["internal/hub/systems/system.go:77", "agent/server.go:52"], "reads": ["internal/hub/systems/system.go:77", "agent/server.go:52", "agent/connection_manager.go:177", "agent/connection_manager.go:391"]},
-    {"key": "HEARTBEAT_URL", "declared_in": ["internal/hub/heartbeat/heartbeat.go:80"], "reads": ["internal/hub/heartbeat/heartbeat.go:80"]},
-    {"key": "HEARTBEAT_INTERVAL", "declared_in": ["internal/hub/heartbeat/heartbeat.go:87"], "reads": ["internal/hub/heartbeat/heartbeat.go:87"]},
-    {"key": "HEARTBEAT_METHOD", "declared_in": ["internal/hub/heartbeat/heartbeat.go:94"], "reads": ["internal/hub/heartbeat/heartbeat.go:94"]},
-    {"key": "MCP", "declared_in": ["internal/hub/mcp/mcp.go:28"], "reads": ["internal/hub/mcp/mcp.go:28"]},
-    {"key": "MFA_OTP", "declared_in": ["internal/hub/collections.go:40"], "reads": ["internal/hub/collections.go:40"]},
-    {"key": "OAUTH_DEFAULT_USER_ROLE", "declared_in": ["internal/users/users.go:31"], "reads": ["internal/users/users.go:31"]},
-    {"key": "OAUTH_DISABLE_POPUP", "declared_in": ["internal/hub/server.go:67"], "reads": ["internal/hub/server.go:67"]},
-    {"key": "SHARE_ALL_SYSTEMS", "declared_in": ["internal/hub/collections.go:56"], "reads": ["internal/hub/collections.go:56", "internal/alerts/alerts_api.go:142", "internal/hub/mcp/mcp.go:140", "internal/hub/systems/system.go:675", "internal/hub/systems/system_realtime.go:235"]},
-    {"key": "SYNC_SYSTEM_NAMES", "declared_in": ["internal/hub/systems/system.go:330"], "reads": ["internal/hub/systems/system.go:330"]},
-    {"key": "TRUSTED_AUTH_HEADER", "declared_in": ["internal/hub/api.go:94"], "reads": ["internal/hub/api.go:94", "internal/hub/server.go:71"]},
-    {"key": "TRUSTED_PROXY_IPS", "declared_in": ["internal/hub/api.go:114"], "reads": ["internal/hub/api.go:114"]},
-    {"key": "USER_CREATION", "declared_in": ["internal/hub/collections.go:32"], "reads": ["internal/hub/collections.go:32"]},
-    {"key": "USER_EMAIL", "declared_in": ["internal/migrations/initial-settings.go:30"], "reads": ["internal/migrations/initial-settings.go:30"]},
-    {"key": "USER_PASSWORD", "declared_in": ["internal/migrations/initial-settings.go:31"], "reads": ["internal/migrations/initial-settings.go:31"]},
-    {"key": "HUB_URL", "declared_in": ["supplemental/docker/agent/docker-compose.yml:20", "supplemental/docker/same-system/docker-compose.yml:33", "supplemental/helm/beszel-agent/values.yaml:160"], "reads": ["agent/client.go:78"]},
-    {"key": "TOKEN", "declared_in": ["supplemental/docker/agent/docker-compose.yml:21", "supplemental/docker/same-system/docker-compose.yml:34", "supplemental/helm/beszel-agent/values.yaml:164"], "reads": ["agent/client.go:115"]},
-    {"key": "TOKEN_FILE", "declared_in": ["agent/client.go:120"], "reads": ["agent/client.go:120"]},
-    {"key": "KEY", "declared_in": ["supplemental/docker/agent/docker-compose.yml:19", "supplemental/docker/same-system/docker-compose.yml:35", "supplemental/helm/beszel-agent/values.yaml:162"], "reads": ["internal/cmd/agent/agent.go:155"]},
-    {"key": "KEY_FILE", "declared_in": ["internal/cmd/agent/agent.go:160"], "reads": ["internal/cmd/agent/agent.go:160"]},
-    {"key": "LISTEN", "declared_in": ["supplemental/docker/agent/docker-compose.yml:18", "supplemental/docker/same-system/docker-compose.yml:32"], "reads": ["agent/server.go:263"]},
-    {"key": "PORT", "declared_in": ["supplemental/helm/beszel-agent/values.yaml:158"], "reads": ["agent/server.go:267"]},
-    {"key": "NETWORK", "declared_in": ["agent/server.go:283"], "reads": ["agent/server.go:283"]},
-    {"key": "SYSTEM_NAME", "declared_in": ["supplemental/helm/beszel-agent/values.yaml:166"], "reads": ["agent/client.go:381"]},
-    {"key": "HUB_HEADERS", "declared_in": ["agent/client.go:183"], "reads": ["agent/client.go:183"]},
-    {"key": "CA_CERT_FILE", "declared_in": ["agent/client.go:155"], "reads": ["agent/client.go:155"]},
-    {"key": "BESZEL_AGENT_ALL_PROXY", "declared_in": ["agent/client.go:224"], "reads": ["agent/client.go:224"]},
-    {"key": "EXIT_ON_DNS_ERROR", "declared_in": ["agent/connection_manager.go:428"], "reads": ["agent/connection_manager.go:428"]},
-    {"key": "DATA_DIR", "declared_in": ["agent/data_dir.go:21"], "reads": ["agent/data_dir.go:21"]},
-    {"key": "LOG_LEVEL", "declared_in": ["agent/agent.go:107"], "reads": ["agent/agent.go:107"]},
-    {"key": "MEM_CALC", "declared_in": ["agent/agent.go:88"], "reads": ["agent/agent.go:88"]},
-    {"key": "USE_CGROUP", "declared_in": ["agent/agent.go:90"], "reads": ["agent/agent.go:90"]},
-    {"key": "DISK_USAGE_CACHE", "declared_in": ["agent/agent.go:97"], "reads": ["agent/agent.go:97"]},
-    {"key": "SMART_INTERVAL", "declared_in": ["agent/agent.go:133"], "reads": ["agent/agent.go:133"]},
-    {"key": "ZFS_INTERVAL", "declared_in": ["agent/agent.go:154"], "reads": ["agent/agent.go:154"]},
-    {"key": "DOCKER_HOST", "declared_in": ["agent/docker.go:657"], "reads": ["agent/docker.go:657"]},
-    {"key": "DOCKER_TIMEOUT", "declared_in": ["agent/docker.go:693"], "reads": ["agent/docker.go:693"]},
-    {"key": "DOCKER_IMAGE_CHECK", "declared_in": ["agent/docker.go:708"], "reads": ["agent/docker.go:708"]},
-    {"key": "EXCLUDE_CONTAINERS", "declared_in": ["agent/docker.go:712"], "reads": ["agent/docker.go:712"]},
-    {"key": "CONTAINER_NAME_LABEL", "declared_in": ["agent/docker.go:724"], "reads": ["agent/docker.go:724"]},
-    {"key": "FILESYSTEM", "declared_in": ["agent/disk.go:377"], "reads": ["agent/disk.go:377"]},
-    {"key": "EXTRA_FILESYSTEMS", "declared_in": ["agent/disk.go:421"], "reads": ["agent/disk.go:421"]},
-    {"key": "NICS", "declared_in": ["agent/network.go:97"], "reads": ["agent/network.go:97"]},
-    {"key": "PRIMARY_SENSOR", "declared_in": ["agent/sensors.go:49"], "reads": ["agent/sensors.go:49"]},
-    {"key": "SYS_SENSORS", "declared_in": ["agent/sensors.go:50"], "reads": ["agent/sensors.go:50"]},
-    {"key": "SENSORS", "declared_in": ["agent/sensors.go:51"], "reads": ["agent/sensors.go:51"]},
-    {"key": "SENSORS_TIMEOUT", "declared_in": ["agent/sensors.go:53"], "reads": ["agent/sensors.go:53"]},
-    {"key": "FAN_SENSORS", "declared_in": ["agent/sensors.go:59"], "reads": ["agent/sensors.go:59"]},
-    {"key": "HOST_SYS", "declared_in": ["agent/sensors.go:334"], "reads": ["agent/sensors.go:334"]},
-    {"key": "SKIP_GPU", "declared_in": ["agent/gpu.go:855"], "reads": ["agent/gpu.go:855", "agent/sensors.go:54"]},
-    {"key": "NVML", "declared_in": ["agent/gpu.go:785"], "reads": ["agent/gpu.go:785"]},
-    {"key": "AMD_SYSFS", "declared_in": ["agent/gpu.go:793"], "reads": ["agent/gpu.go:793"]},
-    {"key": "GPU_COLLECTOR", "declared_in": ["agent/gpu.go:870"], "reads": ["agent/gpu.go:870"]},
-    {"key": "INTEL_GPU_DEVICE", "declared_in": ["agent/gpu_intel.go:59"], "reads": ["agent/gpu_intel.go:59"]},
-    {"key": "LHM", "declared_in": ["agent/sensors_windows.go:51"], "reads": ["agent/sensors_windows.go:51"]},
-    {"key": "SMART_DEVICES", "declared_in": ["agent/smart.go:160"], "reads": ["agent/smart.go:160"]},
-    {"key": "SMART_DEVICES_SEPARATOR", "declared_in": ["agent/smart.go:324"], "reads": ["agent/smart.go:324"]},
-    {"key": "EXCLUDE_SMART", "declared_in": ["agent/smart.go:497"], "reads": ["agent/smart.go:497"]},
-    {"key": "SKIP_SYSTEMD", "declared_in": ["agent/systemd.go:101"], "reads": ["agent/systemd.go:101"]},
-    {"key": "SKIP_SYSTEMD_LOGS", "declared_in": ["agent/systemd.go:43"], "reads": ["agent/systemd.go:43"]},
-    {"key": "SERVICE_PATTERNS", "declared_in": ["agent/systemd.go:452"], "reads": ["agent/systemd.go:452"]},
-    {"key": "SKIP_WIFI", "declared_in": ["agent/wifi/wifi.go:29"], "reads": ["agent/wifi/wifi.go:29"]},
-    {"key": "PACKAGE_UPDATES_INTERVAL", "declared_in": ["agent/package_updates.go:79"], "reads": ["agent/package_updates.go:79"]},
-    {"key": "PROXMOX_TOKEN", "declared_in": ["agent/proxmox.go:97"], "reads": ["agent/proxmox.go:97"]},
-    {"key": "PROXMOX_URL", "declared_in": ["agent/proxmox.go:101"], "reads": ["agent/proxmox.go:101"]},
-    {"key": "PROXMOX_INSECURE_TLS", "declared_in": ["agent/proxmox.go:103"], "reads": ["agent/proxmox.go:103"]},
-    {"key": "PROXMOX_NODE", "declared_in": ["agent/proxmox.go:111"], "reads": ["agent/proxmox.go:111"]}
+    {
+      "key": "ENV",
+      "declared_in": [
+        "Makefile:115"
+      ],
+      "reads": [
+        "internal/cmd/hub/hub.go:51"
+      ]
+    },
+    {
+      "key": "AGENT_LISTEN",
+      "declared_in": [
+        "internal/hub/agent_server.go:58"
+      ],
+      "reads": [
+        "internal/hub/agent_server.go:58"
+      ]
+    },
+    {
+      "key": "APP_URL",
+      "declared_in": [
+        "supplemental/docker/same-system/docker-compose.yml:10"
+      ],
+      "reads": [
+        "internal/hub/hub.go:140"
+      ]
+    },
+    {
+      "key": "AUTO_LOGIN",
+      "declared_in": [
+        "internal/hub/api.go:88"
+      ],
+      "reads": [
+        "internal/hub/api.go:88",
+        "internal/hub/server.go:70"
+      ]
+    },
+    {
+      "key": "CHECK_UPDATES",
+      "declared_in": [
+        "internal/hub/api.go:194"
+      ],
+      "reads": [
+        "internal/hub/api.go:194",
+        "internal/hub/api.go:256"
+      ]
+    },
+    {
+      "key": "CONTAINER_DETAILS",
+      "declared_in": [
+        "internal/hub/api.go:229"
+      ],
+      "reads": [
+        "internal/hub/api.go:229"
+      ]
+    },
+    {
+      "key": "CSP",
+      "declared_in": [
+        "internal/hub/server_production.go:26"
+      ],
+      "reads": [
+        "internal/hub/server_production.go:26"
+      ]
+    },
+    {
+      "key": "DISABLE_PASSWORD_AUTH",
+      "declared_in": [
+        "internal/hub/collections.go:28"
+      ],
+      "reads": [
+        "internal/hub/collections.go:28"
+      ]
+    },
+    {
+      "key": "DISABLE_SSH",
+      "declared_in": [
+        "internal/hub/systems/system.go:77",
+        "agent/server.go:52"
+      ],
+      "reads": [
+        "internal/hub/systems/system.go:77",
+        "agent/server.go:52",
+        "agent/connection_manager.go:177",
+        "agent/connection_manager.go:391"
+      ]
+    },
+    {
+      "key": "HEARTBEAT_URL",
+      "declared_in": [
+        "internal/hub/heartbeat/heartbeat.go:80"
+      ],
+      "reads": [
+        "internal/hub/heartbeat/heartbeat.go:80"
+      ]
+    },
+    {
+      "key": "HEARTBEAT_INTERVAL",
+      "declared_in": [
+        "internal/hub/heartbeat/heartbeat.go:87"
+      ],
+      "reads": [
+        "internal/hub/heartbeat/heartbeat.go:87"
+      ]
+    },
+    {
+      "key": "HEARTBEAT_METHOD",
+      "declared_in": [
+        "internal/hub/heartbeat/heartbeat.go:94"
+      ],
+      "reads": [
+        "internal/hub/heartbeat/heartbeat.go:94"
+      ]
+    },
+    {
+      "key": "MCP",
+      "declared_in": [
+        "internal/hub/mcp/mcp.go:28"
+      ],
+      "reads": [
+        "internal/hub/mcp/mcp.go:28"
+      ]
+    },
+    {
+      "key": "MFA_OTP",
+      "declared_in": [
+        "internal/hub/collections.go:40"
+      ],
+      "reads": [
+        "internal/hub/collections.go:40"
+      ]
+    },
+    {
+      "key": "OAUTH_DEFAULT_USER_ROLE",
+      "declared_in": [
+        "internal/users/users.go:31"
+      ],
+      "reads": [
+        "internal/users/users.go:31"
+      ]
+    },
+    {
+      "key": "OAUTH_DISABLE_POPUP",
+      "declared_in": [
+        "internal/hub/server.go:67"
+      ],
+      "reads": [
+        "internal/hub/server.go:67"
+      ]
+    },
+    {
+      "key": "SHARE_ALL_SYSTEMS",
+      "declared_in": [
+        "internal/hub/collections.go:56"
+      ],
+      "reads": [
+        "internal/hub/collections.go:56",
+        "internal/alerts/alerts_api.go:142",
+        "internal/hub/mcp/mcp.go:140",
+        "internal/hub/systems/system.go:675",
+        "internal/hub/systems/system_realtime.go:235"
+      ]
+    },
+    {
+      "key": "SYNC_SYSTEM_NAMES",
+      "declared_in": [
+        "internal/hub/systems/system.go:330"
+      ],
+      "reads": [
+        "internal/hub/systems/system.go:330"
+      ]
+    },
+    {
+      "key": "TRUSTED_AUTH_HEADER",
+      "declared_in": [
+        "internal/hub/api.go:94"
+      ],
+      "reads": [
+        "internal/hub/api.go:94",
+        "internal/hub/server.go:71"
+      ]
+    },
+    {
+      "key": "TRUSTED_PROXY_IPS",
+      "declared_in": [
+        "internal/hub/api.go:114"
+      ],
+      "reads": [
+        "internal/hub/api.go:114"
+      ]
+    },
+    {
+      "key": "USER_CREATION",
+      "declared_in": [
+        "internal/hub/collections.go:32"
+      ],
+      "reads": [
+        "internal/hub/collections.go:32"
+      ]
+    },
+    {
+      "key": "USER_EMAIL",
+      "declared_in": [
+        "internal/migrations/initial-settings.go:30"
+      ],
+      "reads": [
+        "internal/migrations/initial-settings.go:30"
+      ]
+    },
+    {
+      "key": "USER_PASSWORD",
+      "declared_in": [
+        "internal/migrations/initial-settings.go:31"
+      ],
+      "reads": [
+        "internal/migrations/initial-settings.go:31"
+      ]
+    },
+    {
+      "key": "HUB_URL",
+      "declared_in": [
+        "supplemental/docker/agent/docker-compose.yml:20",
+        "supplemental/docker/same-system/docker-compose.yml:33",
+        "supplemental/helm/beszel-agent/values.yaml:160"
+      ],
+      "reads": [
+        "agent/client.go:78"
+      ]
+    },
+    {
+      "key": "TOKEN",
+      "declared_in": [
+        "supplemental/docker/agent/docker-compose.yml:21",
+        "supplemental/docker/same-system/docker-compose.yml:34",
+        "supplemental/helm/beszel-agent/values.yaml:164"
+      ],
+      "reads": [
+        "agent/client.go:115"
+      ]
+    },
+    {
+      "key": "TOKEN_FILE",
+      "declared_in": [
+        "agent/client.go:120"
+      ],
+      "reads": [
+        "agent/client.go:120"
+      ]
+    },
+    {
+      "key": "KEY",
+      "declared_in": [
+        "supplemental/docker/agent/docker-compose.yml:19",
+        "supplemental/docker/same-system/docker-compose.yml:35",
+        "supplemental/helm/beszel-agent/values.yaml:162"
+      ],
+      "reads": [
+        "internal/cmd/agent/agent.go:155"
+      ]
+    },
+    {
+      "key": "KEY_FILE",
+      "declared_in": [
+        "internal/cmd/agent/agent.go:160"
+      ],
+      "reads": [
+        "internal/cmd/agent/agent.go:160"
+      ]
+    },
+    {
+      "key": "LISTEN",
+      "declared_in": [
+        "supplemental/docker/agent/docker-compose.yml:18",
+        "supplemental/docker/same-system/docker-compose.yml:32"
+      ],
+      "reads": [
+        "agent/server.go:263"
+      ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "supplemental/helm/beszel-agent/values.yaml:158"
+      ],
+      "reads": [
+        "agent/server.go:267"
+      ]
+    },
+    {
+      "key": "NETWORK",
+      "declared_in": [
+        "agent/server.go:283"
+      ],
+      "reads": [
+        "agent/server.go:283"
+      ]
+    },
+    {
+      "key": "SYSTEM_NAME",
+      "declared_in": [
+        "supplemental/helm/beszel-agent/values.yaml:166"
+      ],
+      "reads": [
+        "agent/client.go:381"
+      ]
+    },
+    {
+      "key": "HUB_HEADERS",
+      "declared_in": [
+        "agent/client.go:183"
+      ],
+      "reads": [
+        "agent/client.go:183"
+      ]
+    },
+    {
+      "key": "CA_CERT_FILE",
+      "declared_in": [
+        "agent/client.go:155"
+      ],
+      "reads": [
+        "agent/client.go:155"
+      ]
+    },
+    {
+      "key": "BESZEL_AGENT_ALL_PROXY",
+      "declared_in": [
+        "agent/client.go:224"
+      ],
+      "reads": [
+        "agent/client.go:224"
+      ]
+    },
+    {
+      "key": "EXIT_ON_DNS_ERROR",
+      "declared_in": [
+        "agent/connection_manager.go:428"
+      ],
+      "reads": [
+        "agent/connection_manager.go:428"
+      ]
+    },
+    {
+      "key": "DATA_DIR",
+      "declared_in": [
+        "agent/data_dir.go:21"
+      ],
+      "reads": [
+        "agent/data_dir.go:21"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "declared_in": [
+        "agent/agent.go:107"
+      ],
+      "reads": [
+        "agent/agent.go:107"
+      ]
+    },
+    {
+      "key": "MEM_CALC",
+      "declared_in": [
+        "agent/agent.go:88"
+      ],
+      "reads": [
+        "agent/agent.go:88"
+      ]
+    },
+    {
+      "key": "USE_CGROUP",
+      "declared_in": [
+        "agent/agent.go:90"
+      ],
+      "reads": [
+        "agent/agent.go:90"
+      ]
+    },
+    {
+      "key": "DISK_USAGE_CACHE",
+      "declared_in": [
+        "agent/agent.go:97"
+      ],
+      "reads": [
+        "agent/agent.go:97"
+      ]
+    },
+    {
+      "key": "SMART_INTERVAL",
+      "declared_in": [
+        "agent/agent.go:133"
+      ],
+      "reads": [
+        "agent/agent.go:133"
+      ]
+    },
+    {
+      "key": "ZFS_INTERVAL",
+      "declared_in": [
+        "agent/agent.go:154"
+      ],
+      "reads": [
+        "agent/agent.go:154"
+      ]
+    },
+    {
+      "key": "DOCKER_HOST",
+      "declared_in": [
+        "agent/docker.go:657"
+      ],
+      "reads": [
+        "agent/docker.go:657"
+      ]
+    },
+    {
+      "key": "DOCKER_TIMEOUT",
+      "declared_in": [
+        "agent/docker.go:693"
+      ],
+      "reads": [
+        "agent/docker.go:693"
+      ]
+    },
+    {
+      "key": "DOCKER_IMAGE_CHECK",
+      "declared_in": [
+        "agent/docker.go:708"
+      ],
+      "reads": [
+        "agent/docker.go:708"
+      ]
+    },
+    {
+      "key": "EXCLUDE_CONTAINERS",
+      "declared_in": [
+        "agent/docker.go:712"
+      ],
+      "reads": [
+        "agent/docker.go:712"
+      ]
+    },
+    {
+      "key": "CONTAINER_NAME_LABEL",
+      "declared_in": [
+        "agent/docker.go:724"
+      ],
+      "reads": [
+        "agent/docker.go:724"
+      ]
+    },
+    {
+      "key": "FILESYSTEM",
+      "declared_in": [
+        "agent/disk.go:377"
+      ],
+      "reads": [
+        "agent/disk.go:377"
+      ]
+    },
+    {
+      "key": "EXTRA_FILESYSTEMS",
+      "declared_in": [
+        "agent/disk.go:421"
+      ],
+      "reads": [
+        "agent/disk.go:421"
+      ]
+    },
+    {
+      "key": "NICS",
+      "declared_in": [
+        "agent/network.go:97"
+      ],
+      "reads": [
+        "agent/network.go:97"
+      ]
+    },
+    {
+      "key": "PRIMARY_SENSOR",
+      "declared_in": [
+        "agent/sensors.go:49"
+      ],
+      "reads": [
+        "agent/sensors.go:49"
+      ]
+    },
+    {
+      "key": "SYS_SENSORS",
+      "declared_in": [
+        "agent/sensors.go:50"
+      ],
+      "reads": [
+        "agent/sensors.go:50"
+      ]
+    },
+    {
+      "key": "SENSORS",
+      "declared_in": [
+        "agent/sensors.go:51"
+      ],
+      "reads": [
+        "agent/sensors.go:51"
+      ]
+    },
+    {
+      "key": "SENSORS_TIMEOUT",
+      "declared_in": [
+        "agent/sensors.go:53"
+      ],
+      "reads": [
+        "agent/sensors.go:53"
+      ]
+    },
+    {
+      "key": "FAN_SENSORS",
+      "declared_in": [
+        "agent/sensors.go:59"
+      ],
+      "reads": [
+        "agent/sensors.go:59"
+      ]
+    },
+    {
+      "key": "HOST_SYS",
+      "declared_in": [
+        "agent/sensors.go:334"
+      ],
+      "reads": [
+        "agent/sensors.go:334"
+      ]
+    },
+    {
+      "key": "SKIP_GPU",
+      "declared_in": [
+        "agent/gpu.go:855"
+      ],
+      "reads": [
+        "agent/gpu.go:855",
+        "agent/sensors.go:54"
+      ]
+    },
+    {
+      "key": "NVML",
+      "declared_in": [
+        "agent/gpu.go:785"
+      ],
+      "reads": [
+        "agent/gpu.go:785"
+      ]
+    },
+    {
+      "key": "AMD_SYSFS",
+      "declared_in": [
+        "agent/gpu.go:793"
+      ],
+      "reads": [
+        "agent/gpu.go:793"
+      ]
+    },
+    {
+      "key": "GPU_COLLECTOR",
+      "declared_in": [
+        "agent/gpu.go:870"
+      ],
+      "reads": [
+        "agent/gpu.go:870"
+      ]
+    },
+    {
+      "key": "INTEL_GPU_DEVICE",
+      "declared_in": [
+        "agent/gpu_intel.go:59"
+      ],
+      "reads": [
+        "agent/gpu_intel.go:59"
+      ]
+    },
+    {
+      "key": "LHM",
+      "declared_in": [
+        "agent/sensors_windows.go:51"
+      ],
+      "reads": [
+        "agent/sensors_windows.go:51"
+      ]
+    },
+    {
+      "key": "SMART_DEVICES",
+      "declared_in": [
+        "agent/smart.go:160"
+      ],
+      "reads": [
+        "agent/smart.go:160"
+      ]
+    },
+    {
+      "key": "SMART_DEVICES_SEPARATOR",
+      "declared_in": [
+        "agent/smart.go:324"
+      ],
+      "reads": [
+        "agent/smart.go:324"
+      ]
+    },
+    {
+      "key": "EXCLUDE_SMART",
+      "declared_in": [
+        "agent/smart.go:497"
+      ],
+      "reads": [
+        "agent/smart.go:497"
+      ]
+    },
+    {
+      "key": "SKIP_SYSTEMD",
+      "declared_in": [
+        "agent/systemd.go:101"
+      ],
+      "reads": [
+        "agent/systemd.go:101"
+      ]
+    },
+    {
+      "key": "SKIP_SYSTEMD_LOGS",
+      "declared_in": [
+        "agent/systemd.go:43"
+      ],
+      "reads": [
+        "agent/systemd.go:43"
+      ]
+    },
+    {
+      "key": "SERVICE_PATTERNS",
+      "declared_in": [
+        "agent/systemd.go:452"
+      ],
+      "reads": [
+        "agent/systemd.go:452"
+      ]
+    },
+    {
+      "key": "SKIP_WIFI",
+      "declared_in": [
+        "agent/wifi/wifi.go:29"
+      ],
+      "reads": [
+        "agent/wifi/wifi.go:29"
+      ]
+    },
+    {
+      "key": "PACKAGE_UPDATES_INTERVAL",
+      "declared_in": [
+        "agent/package_updates.go:79"
+      ],
+      "reads": [
+        "agent/package_updates.go:79"
+      ]
+    },
+    {
+      "key": "PROXMOX_TOKEN",
+      "declared_in": [
+        "agent/proxmox.go:97"
+      ],
+      "reads": [
+        "agent/proxmox.go:97"
+      ]
+    },
+    {
+      "key": "PROXMOX_URL",
+      "declared_in": [
+        "agent/proxmox.go:101"
+      ],
+      "reads": [
+        "agent/proxmox.go:101"
+      ]
+    },
+    {
+      "key": "PROXMOX_INSECURE_TLS",
+      "declared_in": [
+        "agent/proxmox.go:103"
+      ],
+      "reads": [
+        "agent/proxmox.go:103"
+      ]
+    },
+    {
+      "key": "PROXMOX_NODE",
+      "declared_in": [
+        "agent/proxmox.go:111"
+      ],
+      "reads": [
+        "agent/proxmox.go:111"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "The PocketBase collection REST and realtime API (/api/collections/{name}/records, /api/realtime, auth endpoints) and the PocketBase admin UI under /_/ are not enumerated as routes; the dashboard reaches them through the pocketbase JS SDK (pb.collection(...))", "class": "large_surface_not_enumerated"},
-    {"what": "Hub to agent requests (GetData, CheckFingerprint, container, SMART, systemd, ZFS, network monitor, package update and Proxmox requests) travel as CBOR messages over WebSocket or SSH and are dispatched by agent/handlers.go:53-63, not as HTTP routes", "class": "websocket_rpc"},
-    {"what": "GET /api/beszel/getkey (kept for integrations), /mcp (external AI agents) and the separate AGENT_LISTEN listener have no caller inside the repository", "class": "no_caller_in_repository"},
-    {"what": "/api/beszel/create-user, /api/beszel/update, /api/beszel/containers/* and /mcp are registered only under runtime conditions (no users yet, CHECK_UPDATES=true, CONTAINER_DETAILS not false, MCP=true)", "class": "conditional_route"},
-    {"what": "In development builds (tag development) the hub reverse-proxies the dashboard to localhost:5173 (internal/hub/server_development.go:51) instead of serving the embedded dist", "class": "build_tag_variant"}
+    {
+      "what": "The PocketBase collection REST and realtime API (/api/collections/{name}/records, /api/realtime, auth endpoints) and the PocketBase admin UI under /_/ are not enumerated as routes; the dashboard reaches them through the pocketbase JS SDK (pb.collection(...))",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "Hub to agent requests (GetData, CheckFingerprint, container, SMART, systemd, ZFS, network monitor, package update and Proxmox requests) travel as CBOR messages over WebSocket or SSH and are dispatched by agent/handlers.go:53-63, not as HTTP routes",
+      "class": "websocket_rpc"
+    },
+    {
+      "what": "GET /api/beszel/getkey (kept for integrations), /mcp (external AI agents) and the separate AGENT_LISTEN listener have no caller inside the repository",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "/api/beszel/create-user, /api/beszel/update, /api/beszel/containers/* and /mcp are registered only under runtime conditions (no users yet, CHECK_UPDATES=true, CONTAINER_DETAILS not false, MCP=true)",
+      "class": "conditional_route"
+    },
+    {
+      "what": "In development builds (tag development) the hub reverse-proxies the dashboard to localhost:5173 (internal/hub/server_development.go:51) instead of serving the embedded dist",
+      "class": "build_tag_variant"
+    }
   ]
 }

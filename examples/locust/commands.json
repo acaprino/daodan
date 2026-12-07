@@ -833,7 +833,10 @@
       "declared_in": "Makefile:22",
       "has": "yarn webui:install && yarn webui:build",
       "what": "Installs and builds the Web UI bundle via Makefile frontend_build target.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -852,7 +855,10 @@
       "declared_in": "package.json:8",
       "has": "\"webui:build\": \"cd locust/webui && yarn build\"",
       "what": "Root package.json wrapper building the Web UI SPA and HTML report bundles.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -875,7 +881,10 @@
         ]
       },
       "what": "Builds the Web UI SPA and HTML report bundles in the Dockerfile webui-builder stage.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -894,7 +903,10 @@
       "declared_in": "package.json:9",
       "has": "\"webui:build:lib\": \"cd locust/webui && yarn build:lib\"",
       "what": "Root package.json wrapper building the locust-ui ES library bundle.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -1100,7 +1112,10 @@
       "has": "\"webui:test\": \"cd locust/webui && yarn test\"",
       "configured_in": "locust/webui/vitest.config.ts:5",
       "what": "Root package.json wrapper invoking the Web UI Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "starts",
@@ -1231,7 +1246,10 @@
       "declared_in": "package.json:7",
       "has": "\"webui:dev\": \"cd locust/webui && yarn dev\"",
       "what": "Root package.json wrapper starting the Vite Web UI development server on port 4000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "starts",
@@ -3065,34 +3083,10 @@
       "why": "Clean, lint, format, type-check, and version scripts (rimraf dist, eslint, prettier, tsc, yarn version) are outside the five command kinds."
     },
     {
-      "class": "no_tests",
-      "unit": "examples/azure",
-      "what": "examples/azure has no test suite",
-      "why": "Contains only Azure Load Testing YAML templates and a requirements.txt."
-    },
-    {
-      "class": "not_started",
-      "unit": "examples/azure",
-      "what": "examples/azure is not a locally started service",
-      "why": "Contains cloud deployment YAML configs for Azure Load Testing."
-    },
-    {
       "class": "no_debug",
       "unit": "examples/azure",
       "what": "examples/azure has no debug configuration",
       "why": "Configuration-only Azure Load Testing example."
-    },
-    {
-      "class": "no_tests",
-      "unit": "examples/terraform/aws",
-      "what": "examples/terraform/aws has no tests",
-      "why": "Sample Terraform module for provisioning distributed Locust on AWS."
-    },
-    {
-      "class": "not_started",
-      "unit": "examples/terraform/aws",
-      "what": "examples/terraform/aws is infrastructure code, not a local service",
-      "why": "Terraform manifests provision remote AWS instances."
     },
     {
       "class": "no_debug",

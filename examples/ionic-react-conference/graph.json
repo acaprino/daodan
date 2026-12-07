@@ -19,7 +19,10 @@
     "vitest",
     "playwright",
     "capacitor"
-   ]
+   ],
+   "runnable": true,
+   "type": "web",
+   "description": "Ionic React conference app built with Vite: schedule, speakers, map and session details from static data, with local preferences."
   },
   {
    "name": "Android Gradle root",
@@ -33,7 +36,10 @@
    "technologies": [
     "gradle",
     "android-gradle-plugin"
-   ]
+   ],
+   "runnable": false,
+   "type": "workspace",
+   "description": "Root Gradle project of the Capacitor Android shell that includes the :app subproject."
   },
   {
    "name": ":app",
@@ -49,7 +55,10 @@
    "technologies": [
     "android",
     "capacitor"
-   ]
+   ],
+   "runnable": true,
+   "type": "android",
+   "description": "Capacitor Android shell that runs the conference web app in a native WebView."
   },
   {
    "name": "App",
@@ -64,7 +73,10 @@
     "ios",
     "xcode",
     "capacitor"
-   ]
+   ],
+   "runnable": true,
+   "type": "ios",
+   "description": "Capacitor iOS shell that runs the conference web app in a native WKWebView."
   },
   {
    "name": "CapApp-SPM",
@@ -78,7 +90,10 @@
    "technologies": [
     "swift",
     "swift-package-manager"
-   ]
+   ],
+   "runnable": false,
+   "type": "config",
+   "description": "Swift package managed by the Capacitor CLI that declares the iOS shell's Capacitor plugin dependencies, with a one-line placeholder source."
   }
  ],
  "module_edges": [

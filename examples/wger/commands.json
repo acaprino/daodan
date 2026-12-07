@@ -4041,24 +4041,6 @@
       "why": "the tests use Django's test client; there is no Selenium, Playwright or Cypress in the manifests"
     },
     {
-      "class": "no_tests",
-      "unit": ".",
-      "what": "the npm module of package.json has no tests",
-      "why": "its only script compiles the style sheet and there is no test file"
-    },
-    {
-      "class": "not_started",
-      "unit": ".",
-      "what": "the npm module of package.json is not started",
-      "why": "it only lists the libraries and compiles a style sheet that Django serves"
-    },
-    {
-      "class": "no_debug",
-      "unit": ".",
-      "what": "the npm module of package.json has nothing to debug",
-      "why": "it is not started"
-    },
-    {
       "class": "other_kind",
       "unit": "wger",
       "what": "uv run ruff check --output-format=github and ruff format --check (.github/workflows/ruff.yml:34 and 37), ruff check --fix --exit-zero and ruff format (formatter.yml:36 and 39), uv sync --only-group dev for them, makemigrations --check --dry-run and coverage lcov (ci.yml:58 and 65), docker buildx imagetools (docker.yml:176 and 181), makemessages (AGENTS.md:93), uv run generate_authors_api.py (extras/authors/README.md:17), filter-fixtures.py and dumpdata (extras/open-food-facts/README.md:47 to 49)",

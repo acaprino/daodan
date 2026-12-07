@@ -361,12 +361,9 @@
     {
       "kind": "tests",
       "unit": "kotaemon",
-      "root": ".",
+      "root": "libs/kotaemon",
       "argv": [
-        "bash",
-        "-e",
-        "-c",
-        "source .venv/bin/activate\ncd libs/kotaemon\npytest"
+        "pytest"
       ],
       "declared_in": ".github/workflows/unit-test.yaml:114",
       "has": "pytest",
@@ -401,7 +398,45 @@
       "also_in": [
         ".github/workflows/unit-test.yaml:111",
         ".github/workflows/unit-test.yaml:113"
-      ]
+      ],
+      "scope": "unit"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "kotaemon",
+        "promptui",
+        "run",
+        "<path/to/config/file.yml>"
+      ],
+      "surface": "web",
+      "source": "project",
+      "declared_in": "docs/development/utilities.md:141",
+      "has": "$ kotaemon promptui run",
+      "what": "Runs the package's kotaemon console script to spin up the Gradio prompt-engineering UI for an exported pipeline config.",
+      "port": 7860,
+      "port_in": "libs/kotaemon/kotaemon/cli.py:119",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ktem",
+      "root": "libs/ktem",
+      "argv": [
+        "pytest"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "pyproject.toml:50",
+      "has": "\"pytest\",",
+      "evidence": "libs/ktem/ktem_tests/test_conversation.py:51",
+      "what": "Runs the pytest tests in ktem_tests of the ktem package.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -479,16 +514,16 @@
       "why": "The README describes Python and Docker startup. CI invokes pytest for the core package."
     },
     {
-      "class": "not_started",
-      "unit": "ktem",
-      "what": "The Gradio package is bootstrapped by root app.py.",
-      "why": "The package defines the UI components rather than a separate development process."
-    },
-    {
       "class": "outside_repository",
       "unit": null,
       "what": "Optional external model and SSO accounts are configured separately.",
       "why": "The native launch may start before providers are configured. The command inventory represents the documented default web startup."
+    },
+    {
+      "class": "no_tests",
+      "unit": "kotaemon-app",
+      "what": "Root app has no tests of its own",
+      "why": "No test file at the root beside app.py; CI runs pytest only in libs/kotaemon."
     }
   ]
 }

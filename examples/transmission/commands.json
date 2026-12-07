@@ -9,14 +9,30 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["git", "submodule", "update", "--init", "--recursive"],
+      "argv": [
+        "git",
+        "submodule",
+        "update",
+        "--init",
+        "--recursive"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": "appveyor.yml:57",
       "has": "git submodule update --init --recursive",
       "needs": {
-        "files": [{ "name": ".gitmodules", "at": ".gitmodules" }],
-        "tools": [{ "name": "git", "at": "appveyor.yml:57" }]
+        "files": [
+          {
+            "name": ".gitmodules",
+            "at": ".gitmodules"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": "appveyor.yml:57"
+          }
+        ]
       },
       "what": "Initializes and checks out all 17 third-party Git submodules required for CMake and Xcode builds.",
       "in_daodan": "not measured"
@@ -26,15 +42,31 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["git", "submodule", "update", "--init", "--recursive"],
+      "argv": [
+        "git",
+        "submodule",
+        "update",
+        "--init",
+        "--recursive"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:71",
       "has": "$ git submodule update --init --recursive",
       "needs": {
-        "files": [{ "name": ".gitmodules", "at": ".gitmodules" }],
-        "tools": [{ "name": "git", "at": "README.md:71" }]
+        "files": [
+          {
+            "name": ".gitmodules",
+            "at": ".gitmodules"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": "README.md:71"
+          }
+        ]
       },
       "what": "Documented submodule initialization command for building Transmission from Git.",
       "in_daodan": "not measured"
@@ -44,7 +76,12 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["cmake", "-B", "build", "-DCMAKE_BUILD_TYPE=RelWithDebInfo"],
+      "argv": [
+        "cmake",
+        "-B",
+        "build",
+        "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -52,8 +89,18 @@
       "has": "$ cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo",
       "configured_in": "CMakeLists.txt:1",
       "needs": {
-        "files": [{ "name": "CMakeLists.txt", "at": "CMakeLists.txt:1" }],
-        "tools": [{ "name": "cmake", "at": "CMakeLists.txt:1" }]
+        "files": [
+          {
+            "name": "CMakeLists.txt",
+            "at": "CMakeLists.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:1"
+          }
+        ]
       },
       "what": "Configures the CMake build tree in RelWithDebInfo mode for all enabled Transmission targets.",
       "in_daodan": "not measured"
@@ -63,7 +110,13 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["cmake", "--build", "obj", "--config", "RelWithDebInfo"],
+      "argv": [
+        "cmake",
+        "--build",
+        "obj",
+        "--config",
+        "RelWithDebInfo"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:553",
@@ -76,10 +129,25 @@
         ".github/workflows/actions.yml:1286"
       ],
       "before": [
-        { "root": ".", "argv": ["cmake", "-S", ".", "-B", "obj"], "declared_in": ".github/workflows/actions.yml:527" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "obj"
+          ],
+          "declared_in": ".github/workflows/actions.yml:527"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "cmake", "at": ".github/workflows/actions.yml:527" }]
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/actions.yml:527"
+          }
+        ]
       },
       "what": "Builds all enabled CMake targets (libtransmission, daemon, utils, Qt, GTK, macOS, tests) in CI.",
       "in_daodan": "not measured"
@@ -89,17 +157,35 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["cmake", "--build", "."],
+      "argv": [
+        "cmake",
+        "--build",
+        "."
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:41",
       "has": "$ cmake --build .",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DCMAKE_BUILD_TYPE=RelWithDebInfo"], "declared_in": "README.md:39" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+          ],
+          "declared_in": "README.md:39"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "cmake", "at": "CMakeLists.txt:1" }]
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:1"
+          }
+        ]
       },
       "what": "Builds all configured Transmission targets inside the build/ directory.",
       "note": "README runs cd build before cmake --build .",
@@ -109,34 +195,84 @@
       "kind": "builds",
       "unit": "transmission",
       "root": ".",
-      "argv": ["cmake", "--build", "obj", "--config", "Debug", "--target", "transmission"],
+      "argv": [
+        "cmake",
+        "--build",
+        "obj",
+        "--config",
+        "Debug",
+        "--target",
+        "transmission"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:289",
       "has": "cmake --build obj --config Debug --target transmission",
       "before": [
-        { "root": ".", "argv": ["cmake", "-S", ".", "-B", "obj"], "declared_in": ".github/workflows/actions.yml:271" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "obj"
+          ],
+          "declared_in": ".github/workflows/actions.yml:271"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "cmake", "at": ".github/workflows/actions.yml:271" }]
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/actions.yml:271"
+          }
+        ]
       },
       "what": "Builds the static libtransmission core library target in Debug mode.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "MadlerCrcany",
+        "wildmat"
+      ]
     },
     {
       "kind": "builds",
       "unit": "transmission-app",
       "root": ".",
-      "argv": ["cmake", "--build", "obj", "--config", "Debug", "--target", "transmission-app"],
+      "argv": [
+        "cmake",
+        "--build",
+        "obj",
+        "--config",
+        "Debug",
+        "--target",
+        "transmission-app"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:293",
       "has": "cmake --build obj --config Debug --target transmission-app",
       "before": [
-        { "root": ".", "argv": ["cmake", "-S", ".", "-B", "obj"], "declared_in": ".github/workflows/actions.yml:271" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "obj"
+          ],
+          "declared_in": ".github/workflows/actions.yml:271"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "cmake", "at": ".github/workflows/actions.yml:271" }]
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/actions.yml:271"
+          }
+        ]
       },
       "what": "Builds the static libtransmission-app shared GUI helper library target.",
       "in_daodan": "not measured"
@@ -146,17 +282,42 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["cmake", "--build", "obj", "--config", "Debug", "--target", "all-tests"],
+      "argv": [
+        "cmake",
+        "--build",
+        "obj",
+        "--config",
+        "Debug",
+        "--target",
+        "all-tests"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:178",
       "has": "run: cmake --build obj --config Debug --target all-tests",
-      "also_in": [".github/workflows/actions.yml:230"],
+      "also_in": [
+        ".github/workflows/actions.yml:230"
+      ],
       "before": [
-        { "root": ".", "argv": ["cmake", "-S", ".", "-B", "obj"], "declared_in": ".github/workflows/actions.yml:152" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "obj"
+          ],
+          "declared_in": ".github/workflows/actions.yml:152"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "cmake", "at": ".github/workflows/actions.yml:152" }]
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/actions.yml:152"
+          }
+        ]
       },
       "what": "Builds the all-tests aggregate target (libtransmission-test, libtransmission-app-test, qt-tests, transmission-show).",
       "in_daodan": "not measured"
@@ -166,7 +327,19 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["pwsh", "-File", "release/windows/main.ps1", "-Mode", "Build", "-BuildArch", "$env:TR_ARCH", "-CCachePart", "App", "-UseQtVersion", "$Env:QT_VERSION"],
+      "argv": [
+        "pwsh",
+        "-File",
+        "release/windows/main.ps1",
+        "-Mode",
+        "Build",
+        "-BuildArch",
+        "$env:TR_ARCH",
+        "-CCachePart",
+        "App",
+        "-UseQtVersion",
+        "$Env:QT_VERSION"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
@@ -174,15 +347,41 @@
       "has": "Join-Path $Env:APPVEYOR_BUILD_FOLDER release windows main.ps1",
       "needs": {
         "env": [
-          { "name": "TR_ARCH", "at": "appveyor.yml:87" },
-          { "name": "QT_VERSION", "at": "appveyor.yml:89" },
-          { "name": "APPVEYOR_BUILD_FOLDER", "at": "appveyor.yml:85" },
-          { "name": "APPVEYOR_REPO_BRANCH", "at": "appveyor.yml:90" },
-          { "name": "APPVEYOR_REPO_TAG", "at": "appveyor.yml:90" },
-          { "name": "CCACHE_DIR", "at": "appveyor.yml:79" },
-          { "name": "CCACHE_MAXSIZE", "at": "appveyor.yml:80" }
+          {
+            "name": "TR_ARCH",
+            "at": "appveyor.yml:87"
+          },
+          {
+            "name": "QT_VERSION",
+            "at": "appveyor.yml:89"
+          },
+          {
+            "name": "APPVEYOR_BUILD_FOLDER",
+            "at": "appveyor.yml:85"
+          },
+          {
+            "name": "APPVEYOR_REPO_BRANCH",
+            "at": "appveyor.yml:90"
+          },
+          {
+            "name": "APPVEYOR_REPO_TAG",
+            "at": "appveyor.yml:90"
+          },
+          {
+            "name": "CCACHE_DIR",
+            "at": "appveyor.yml:79"
+          },
+          {
+            "name": "CCACHE_MAXSIZE",
+            "at": "appveyor.yml:80"
+          }
         ],
-        "tools": [{ "name": "pwsh", "at": "appveyor.yml:71" }]
+        "tools": [
+          {
+            "name": "pwsh",
+            "at": "appveyor.yml:71"
+          }
+        ]
       },
       "what": "Builds Windows x86/x64 Transmission binaries and Qt 5/6 MSI packages on AppVeyor CI.",
       "in_daodan": "not measured"
@@ -191,18 +390,40 @@
       "kind": "builds",
       "unit": "libtransmission-test",
       "root": ".",
-      "argv": ["cmake", "--build", "obj", "--config", "Debug", "--target", "libtransmission-test"],
+      "argv": [
+        "cmake",
+        "--build",
+        "obj",
+        "--config",
+        "Debug",
+        "--target",
+        "libtransmission-test"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:455",
       "has": "cmake --build obj --config Debug --target libtransmission-test",
       "needs": {
         "env": [
-          { "name": "VCVARSALL", "at": ".github/workflows/actions.yml:455" },
-          { "name": "VC_ARCH", "at": ".github/workflows/actions.yml:455" },
-          { "name": "DEPS_PREFIX", "at": ".github/workflows/actions.yml:440" }
+          {
+            "name": "VCVARSALL",
+            "at": ".github/workflows/actions.yml:455"
+          },
+          {
+            "name": "VC_ARCH",
+            "at": ".github/workflows/actions.yml:455"
+          },
+          {
+            "name": "DEPS_PREFIX",
+            "at": ".github/workflows/actions.yml:440"
+          }
         ],
-        "tools": [{ "name": "cmake", "at": ".github/workflows/actions.yml:445" }]
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/actions.yml:445"
+          }
+        ]
       },
       "what": "Builds the libtransmission-test GoogleTest executable on Windows CI.",
       "in_daodan": "not measured"
@@ -212,7 +433,14 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["ctest", "--test-dir", "$build_dir", "-j", "$parallel", "--output-on-failure"],
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "$build_dir",
+        "-j",
+        "$parallel",
+        "--output-on-failure"
+      ],
       "shell": true,
       "runner": "ctest",
       "scope": "unit",
@@ -221,16 +449,45 @@
       "declared_in": ".github/actions/run-tests/action.yml:130",
       "has": "ctest \"${args[@]}\"",
       "before": [
-        { "root": ".", "argv": ["cmake", "--build", "obj", "--config", "Debug", "--target", "all-tests"], "declared_in": ".github/workflows/actions.yml:178" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "obj",
+            "--config",
+            "Debug",
+            "--target",
+            "all-tests"
+          ],
+          "declared_in": ".github/workflows/actions.yml:178"
+        }
       ],
       "needs": {
         "env": [
-          { "name": "CTEST_OUTPUT_ON_FAILURE", "at": ".github/actions/set-test-env/action.yml:45" },
-          { "name": "QT_QPA_PLATFORM", "at": ".github/actions/set-test-env/action.yml:46" },
-          { "name": "GTEST_OUTPUT", "at": ".github/workflows/actions.yml:15" },
-          { "name": "RUNNER_TEMP", "at": ".github/actions/run-tests/action.yml:122" }
+          {
+            "name": "CTEST_OUTPUT_ON_FAILURE",
+            "at": ".github/actions/set-test-env/action.yml:45"
+          },
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": ".github/actions/set-test-env/action.yml:46"
+          },
+          {
+            "name": "GTEST_OUTPUT",
+            "at": ".github/workflows/actions.yml:15"
+          },
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/actions/run-tests/action.yml:122"
+          }
         ],
-        "tools": [{ "name": "ctest", "at": ".github/actions/run-tests/action.yml:130" }]
+        "tools": [
+          {
+            "name": "ctest",
+            "at": ".github/actions/run-tests/action.yml:130"
+          }
+        ]
       },
       "what": "Runs the full CTest suite (GoogleTest LT.*, LTA.*, QtTest QT.*, and transmission-show golden tests) in CI.",
       "in_daodan": "not measured"
@@ -240,9 +497,22 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["cmake", "-E", "chdir", "obj", "ctest", "-j", "`getconf NPROCESSORS_ONLN`", "--build-config", "RelWithDebInfo", "--output-on-failure"],
+      "argv": [
+        "cmake",
+        "-E",
+        "chdir",
+        "obj",
+        "ctest",
+        "-j",
+        "`getconf NPROCESSORS_ONLN`",
+        "--build-config",
+        "RelWithDebInfo",
+        "--output-on-failure"
+      ],
       "shell": true,
-      "env": { "QT_QPA_PLATFORM": "offscreen" },
+      "env": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
       "runner": "ctest",
       "scope": "unit",
       "source": "ci",
@@ -255,8 +525,18 @@
         ".github/workflows/actions.yml:1723"
       ],
       "needs": {
-        "env": [{ "name": "QT_QPA_PLATFORM", "at": ".github/workflows/actions.yml:1374" }],
-        "tools": [{ "name": "ctest", "at": ".github/workflows/actions.yml:1374" }]
+        "env": [
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": ".github/workflows/actions.yml:1374"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ctest",
+            "at": ".github/workflows/actions.yml:1374"
+          }
+        ]
       },
       "what": "Runs CTest offscreen across FreeBSD, OpenBSD, NetBSD, and DragonFlyBSD CI VM jobs.",
       "in_daodan": "not measured"
@@ -266,7 +546,15 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["pwsh", "-File", "release/windows/main.ps1", "-Mode", "Test", "-BuildArch", "$env:TR_ARCH"],
+      "argv": [
+        "pwsh",
+        "-File",
+        "release/windows/main.ps1",
+        "-Mode",
+        "Test",
+        "-BuildArch",
+        "$env:TR_ARCH"
+      ],
       "shell": true,
       "runner": "ctest",
       "scope": "unit",
@@ -276,10 +564,21 @@
       "has": "Join-Path $Env:APPVEYOR_BUILD_FOLDER release windows main.ps1",
       "needs": {
         "env": [
-          { "name": "TR_ARCH", "at": "appveyor.yml:103" },
-          { "name": "APPVEYOR_BUILD_FOLDER", "at": "appveyor.yml:101" }
+          {
+            "name": "TR_ARCH",
+            "at": "appveyor.yml:103"
+          },
+          {
+            "name": "APPVEYOR_BUILD_FOLDER",
+            "at": "appveyor.yml:101"
+          }
         ],
-        "tools": [{ "name": "pwsh", "at": "appveyor.yml:97" }]
+        "tools": [
+          {
+            "name": "pwsh",
+            "at": "appveyor.yml:97"
+          }
+        ]
       },
       "what": "Runs the Windows test suite through release/windows/main.ps1 on AppVeyor CI.",
       "in_daodan": "not measured"
@@ -288,125 +587,293 @@
       "kind": "tests",
       "unit": "libtransmission-test",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "-R", "^LT\\.", "--output-on-failure"],
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "-R",
+        "^LT\\.",
+        "--output-on-failure"
+      ],
       "runner": "googletest",
       "scope": "unit",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["tests/libtransmission/CMakeLists.txt:101", "CMakeLists.txt:936"],
+      "rests_on": [
+        "tests/libtransmission/CMakeLists.txt:101",
+        "CMakeLists.txt:936"
+      ],
       "why": "tests/libtransmission/CMakeLists.txt registers all libtransmission GoogleTest tests with the LT. CTest prefix.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_TESTS=ON"], "declared_in": "CMakeLists.txt:81" },
-        { "root": ".", "argv": ["cmake", "--build", "build", "--target", "libtransmission-test"], "declared_in": "tests/libtransmission/CMakeLists.txt:3" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_TESTS=ON"
+          ],
+          "declared_in": "CMakeLists.txt:81"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--target",
+            "libtransmission-test"
+          ],
+          "declared_in": "tests/libtransmission/CMakeLists.txt:3"
+        }
       ],
       "what": "Runs only the libtransmission core GoogleTest unit test suite via CTest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "transmission"
+      ]
     },
     {
       "kind": "tests",
       "unit": "libtransmission-app-test",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "-R", "^LTA\\.", "--output-on-failure"],
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "-R",
+        "^LTA\\.",
+        "--output-on-failure"
+      ],
       "runner": "googletest",
       "scope": "unit",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["tests/libtransmission-app/CMakeLists.txt:21", "CMakeLists.txt:936"],
+      "rests_on": [
+        "tests/libtransmission-app/CMakeLists.txt:21",
+        "CMakeLists.txt:936"
+      ],
       "why": "tests/libtransmission-app/CMakeLists.txt registers libtransmission-app GoogleTest tests with the LTA. CTest prefix.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_TESTS=ON"], "declared_in": "CMakeLists.txt:81" },
-        { "root": ".", "argv": ["cmake", "--build", "build", "--target", "libtransmission-app-test"], "declared_in": "tests/libtransmission-app/CMakeLists.txt:3" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_TESTS=ON"
+          ],
+          "declared_in": "CMakeLists.txt:81"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--target",
+            "libtransmission-app-test"
+          ],
+          "declared_in": "tests/libtransmission-app/CMakeLists.txt:3"
+        }
       ],
       "what": "Runs only the libtransmission-app GoogleTest unit test suite via CTest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "transmission-app"
+      ]
     },
     {
       "kind": "tests",
       "unit": "qt-test-filterbar",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "-R", "^QT\\.filterbar$", "--output-on-failure"],
-      "env": { "QT_QPA_PLATFORM": "offscreen" },
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "-R",
+        "^QT\\.filterbar$",
+        "--output-on-failure"
+      ],
+      "env": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
       "runner": "qttest",
       "scope": "unit",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["tests/qt/CMakeLists.txt:16", "tests/qt/CMakeLists.txt:22", "tests/qt/CMakeLists.txt:26"],
+      "rests_on": [
+        "tests/qt/CMakeLists.txt:16",
+        "tests/qt/CMakeLists.txt:22",
+        "tests/qt/CMakeLists.txt:26"
+      ],
       "why": "tests/qt/CMakeLists.txt registers QT.filterbar under CTest with QT_QPA_PLATFORM=offscreen on Unix.",
       "needs": {
-        "env": [{ "name": "QT_QPA_PLATFORM", "at": "tests/qt/CMakeLists.txt:22" }]
+        "env": [
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": "tests/qt/CMakeLists.txt:22"
+          }
+        ]
       },
       "what": "Runs the Qt FilterBar unit test offscreen via CTest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "transmission-qt-lib",
+        "transmission-qt"
+      ]
     },
     {
       "kind": "tests",
       "unit": "qt-test-prefs",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "-R", "^QT\\.prefs$", "--output-on-failure"],
-      "env": { "QT_QPA_PLATFORM": "offscreen" },
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "-R",
+        "^QT\\.prefs$",
+        "--output-on-failure"
+      ],
+      "env": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
       "runner": "qttest",
       "scope": "unit",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["tests/qt/CMakeLists.txt:16", "tests/qt/CMakeLists.txt:22", "tests/qt/CMakeLists.txt:27"],
+      "rests_on": [
+        "tests/qt/CMakeLists.txt:16",
+        "tests/qt/CMakeLists.txt:22",
+        "tests/qt/CMakeLists.txt:27"
+      ],
       "why": "tests/qt/CMakeLists.txt registers QT.prefs under CTest.",
       "needs": {
-        "env": [{ "name": "QT_QPA_PLATFORM", "at": "tests/qt/CMakeLists.txt:22" }]
+        "env": [
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": "tests/qt/CMakeLists.txt:22"
+          }
+        ]
       },
       "what": "Runs the Qt Prefs unit test offscreen via CTest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "transmission-qt-lib",
+        "transmission-qt"
+      ]
     },
     {
       "kind": "tests",
       "unit": "qt-test-rpcclient",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "-R", "^QT\\.rpcclient$", "--output-on-failure"],
-      "env": { "QT_QPA_PLATFORM": "offscreen" },
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "-R",
+        "^QT\\.rpcclient$",
+        "--output-on-failure"
+      ],
+      "env": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
       "runner": "qttest",
       "scope": "unit",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["tests/qt/CMakeLists.txt:16", "tests/qt/CMakeLists.txt:22", "tests/qt/CMakeLists.txt:28"],
+      "rests_on": [
+        "tests/qt/CMakeLists.txt:16",
+        "tests/qt/CMakeLists.txt:22",
+        "tests/qt/CMakeLists.txt:28"
+      ],
       "why": "tests/qt/CMakeLists.txt registers QT.rpcclient under CTest.",
       "needs": {
-        "env": [{ "name": "QT_QPA_PLATFORM", "at": "tests/qt/CMakeLists.txt:22" }]
+        "env": [
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": "tests/qt/CMakeLists.txt:22"
+          }
+        ]
       },
       "what": "Runs the Qt RpcClient unit test offscreen via CTest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "transmission-qt-lib",
+        "transmission-qt"
+      ]
     },
     {
       "kind": "tests",
       "unit": "qt-test-session",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "-R", "^QT\\.session$", "--output-on-failure"],
-      "env": { "QT_QPA_PLATFORM": "offscreen" },
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "-R",
+        "^QT\\.session$",
+        "--output-on-failure"
+      ],
+      "env": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
       "runner": "qttest",
       "scope": "unit",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["tests/qt/CMakeLists.txt:16", "tests/qt/CMakeLists.txt:22", "tests/qt/CMakeLists.txt:29"],
+      "rests_on": [
+        "tests/qt/CMakeLists.txt:16",
+        "tests/qt/CMakeLists.txt:22",
+        "tests/qt/CMakeLists.txt:29"
+      ],
       "why": "tests/qt/CMakeLists.txt registers QT.session under CTest.",
       "needs": {
-        "env": [{ "name": "QT_QPA_PLATFORM", "at": "tests/qt/CMakeLists.txt:22" }]
+        "env": [
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": "tests/qt/CMakeLists.txt:22"
+          }
+        ]
       },
       "what": "Runs the Qt Session unit test offscreen via CTest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "transmission-qt-lib",
+        "transmission-qt"
+      ]
     },
     {
       "kind": "tests",
       "unit": "transmission-show",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "-R", "^transmission-show-", "--output-on-failure"],
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "-R",
+        "^transmission-show-",
+        "--output-on-failure"
+      ],
       "runner": "ctest",
       "scope": "integration",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["tests/utils/CMakeLists.txt:14", "tests/utils/run_transmission_show.cmake:18"],
+      "rests_on": [
+        "tests/utils/CMakeLists.txt:14",
+        "tests/utils/run_transmission_show.cmake:18"
+      ],
       "why": "tests/utils/CMakeLists.txt registers six transmission-show-* golden output CTest cases.",
       "needs": {
         "env": [
-          { "name": "LC_ALL", "at": "tests/utils/run_transmission_show.cmake:18" },
-          { "name": "TZ", "at": "tests/utils/run_transmission_show.cmake:22" }
+          {
+            "name": "LC_ALL",
+            "at": "tests/utils/run_transmission_show.cmake:18"
+          },
+          {
+            "name": "TZ",
+            "at": "tests/utils/run_transmission_show.cmake:22"
+          }
         ]
       },
       "what": "Runs the six transmission-show golden CLI output tests via CTest.",
@@ -416,14 +883,29 @@
       "kind": "prepares",
       "unit": "transmission-web",
       "root": ".",
-      "argv": ["npm", "--prefix", "web", "ci"],
+      "argv": [
+        "npm",
+        "--prefix",
+        "web",
+        "ci"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/webapp.yml:71",
       "has": "npm --prefix web ci",
       "needs": {
-        "files": [{ "name": "web/package-lock.json", "at": "web/package-lock.json" }],
-        "tools": [{ "name": "node", "at": ".github/workflows/webapp.yml:63" }]
+        "files": [
+          {
+            "name": "web/package-lock.json",
+            "at": "web/package-lock.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/webapp.yml:63"
+          }
+        ]
       },
       "what": "Clean-installs Web UI npm dependencies from web/package-lock.json in CI.",
       "in_daodan": "not measured"
@@ -432,14 +914,30 @@
       "kind": "prepares",
       "unit": "transmission-web",
       "root": "web",
-      "argv": ["npm", "ci", "--no-audit", "--no-fund", "--no-progress"],
+      "argv": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund",
+        "--no-progress"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/CMakeLists.txt:70",
       "has": "COMMAND \"${NPM}\" ci --no-audit --no-fund --no-progress",
       "needs": {
-        "files": [{ "name": "web/package-lock.json", "at": "web/package-lock.json" }],
-        "tools": [{ "name": "npm", "at": "CMakeLists.txt:64" }]
+        "files": [
+          {
+            "name": "web/package-lock.json",
+            "at": "web/package-lock.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "npm",
+            "at": "CMakeLists.txt:64"
+          }
+        ]
       },
       "what": "Installs Web UI dependencies during CMake REBUILD_WEB execution.",
       "in_daodan": "not measured"
@@ -448,16 +946,36 @@
       "kind": "builds",
       "unit": "transmission-web",
       "root": ".",
-      "argv": ["npm", "--prefix", "web", "run", "build"],
+      "argv": [
+        "npm",
+        "--prefix",
+        "web",
+        "run",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/webapp.yml:142",
       "has": "npm --prefix web run build",
       "before": [
-        { "root": ".", "argv": ["npm", "--prefix", "web", "ci"], "declared_in": ".github/workflows/webapp.yml:141" }
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "--prefix",
+            "web",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/webapp.yml:141"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "node", "at": ".github/workflows/webapp.yml:130" }]
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/webapp.yml:130"
+          }
+        ]
       },
       "what": "Rebuilds Web UI static assets in GitHub Actions CI.",
       "in_daodan": "not measured"
@@ -466,17 +984,38 @@
       "kind": "builds",
       "unit": "transmission-web",
       "root": "web",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:8",
       "has": "\"build\": \"node esbuild.mjs\"",
-      "also_in": ["web/CMakeLists.txt:71"],
+      "also_in": [
+        "web/CMakeLists.txt:71"
+      ],
       "before": [
-        { "root": "web", "argv": ["npm", "ci", "--no-audit", "--no-fund", "--no-progress"], "declared_in": "web/CMakeLists.txt:70" }
+        {
+          "root": "web",
+          "argv": [
+            "npm",
+            "ci",
+            "--no-audit",
+            "--no-fund",
+            "--no-progress"
+          ],
+          "declared_in": "web/CMakeLists.txt:70"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "node", "at": "web/.nvmrc:1" }]
+        "tools": [
+          {
+            "name": "node",
+            "at": "web/.nvmrc:1"
+          }
+        ]
       },
       "what": "Bundles web/src/main.js and web/assets/css/transmission-app.scss into web/public_html/ via esbuild.",
       "in_daodan": "not measured"
@@ -485,15 +1024,31 @@
       "kind": "builds",
       "unit": "transmission-web",
       "root": "web",
-      "argv": ["npm", "run", "dev"],
-      "env": { "DEV": "true" },
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "env": {
+        "DEV": "true"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:9",
       "has": "\"dev\": \"DEV=true node esbuild.mjs\"",
       "needs": {
-        "env": [{ "name": "DEV", "at": "web/esbuild.mjs:19" }],
-        "tools": [{ "name": "node", "at": "web/.nvmrc:1" }]
+        "env": [
+          {
+            "name": "DEV",
+            "at": "web/esbuild.mjs:19"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "web/.nvmrc:1"
+          }
+        ]
       },
       "what": "Runs esbuild in watch mode to rebuild Web UI static assets on source changes.",
       "in_daodan": "not measured"
@@ -502,18 +1057,37 @@
       "kind": "prepares",
       "unit": "android",
       "root": ".",
-      "argv": ["vcpkg", "install", "openssl", "curl"],
+      "argv": [
+        "vcpkg",
+        "install",
+        "openssl",
+        "curl"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:1161",
       "has": "vcpkg install openssl curl",
       "needs": {
         "env": [
-          { "name": "VCPKG_DEFAULT_TRIPLET", "at": ".github/workflows/actions.yml:1123" },
-          { "name": "ANDROID_NDK_HOME", "at": "cmake/VcpkgAndroid.cmake:26" },
-          { "name": "VCPKG_ROOT", "at": "cmake/VcpkgAndroid.cmake:39" }
+          {
+            "name": "VCPKG_DEFAULT_TRIPLET",
+            "at": ".github/workflows/actions.yml:1123"
+          },
+          {
+            "name": "ANDROID_NDK_HOME",
+            "at": "cmake/VcpkgAndroid.cmake:26"
+          },
+          {
+            "name": "VCPKG_ROOT",
+            "at": "cmake/VcpkgAndroid.cmake:39"
+          }
         ],
-        "tools": [{ "name": "vcpkg", "at": ".github/workflows/actions.yml:1155" }]
+        "tools": [
+          {
+            "name": "vcpkg",
+            "at": ".github/workflows/actions.yml:1155"
+          }
+        ]
       },
       "what": "Installs arm64-android OpenSSL and libcurl packages via vcpkg before building the Android library.",
       "in_daodan": "not measured"
@@ -522,24 +1096,58 @@
       "kind": "builds",
       "unit": "android",
       "root": "android",
-      "argv": ["gradle", "build"],
+      "argv": [
+        "gradle",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:1166",
       "has": "gradle build",
       "before": [
-        { "root": ".", "argv": ["sdkmanager", "ndk;27.3.13750724"], "declared_in": ".github/workflows/actions.yml:1152" },
-        { "root": ".", "argv": ["vcpkg", "install", "openssl", "curl"], "declared_in": ".github/workflows/actions.yml:1161" }
+        {
+          "root": ".",
+          "argv": [
+            "sdkmanager",
+            "ndk;27.3.13750724"
+          ],
+          "declared_in": ".github/workflows/actions.yml:1152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "vcpkg",
+            "install",
+            "openssl",
+            "curl"
+          ],
+          "declared_in": ".github/workflows/actions.yml:1161"
+        }
       ],
       "needs": {
         "env": [
-          { "name": "VCPKG_DEFAULT_TRIPLET", "at": ".github/workflows/actions.yml:1123" },
-          { "name": "ANDROID_NDK_HOME", "at": "cmake/VcpkgAndroid.cmake:26" },
-          { "name": "VCPKG_ROOT", "at": "cmake/VcpkgAndroid.cmake:39" }
+          {
+            "name": "VCPKG_DEFAULT_TRIPLET",
+            "at": ".github/workflows/actions.yml:1123"
+          },
+          {
+            "name": "ANDROID_NDK_HOME",
+            "at": "cmake/VcpkgAndroid.cmake:26"
+          },
+          {
+            "name": "VCPKG_ROOT",
+            "at": "cmake/VcpkgAndroid.cmake:39"
+          }
         ],
         "tools": [
-          { "name": "gradle", "at": ".github/workflows/actions.yml:1144" },
-          { "name": "java", "at": ".github/workflows/actions.yml:1138" }
+          {
+            "name": "gradle",
+            "at": ".github/workflows/actions.yml:1144"
+          },
+          {
+            "name": "java",
+            "at": ".github/workflows/actions.yml:1138"
+          }
         ]
       },
       "what": "Builds the Android Gradle AAR library wrapping native libtransmission via CMake externalNativeBuild.",
@@ -549,45 +1157,110 @@
       "kind": "builds",
       "unit": "Transmission",
       "root": ".",
-      "argv": ["xcodebuild", "-project", "src/Transmission.xcodeproj", "-scheme", "Transmission", "-configuration", "Release - Debug", "-derivedDataPath", "pfx", "ONLY_ACTIVE_ARCH=NO", "build"],
+      "argv": [
+        "xcodebuild",
+        "-project",
+        "src/Transmission.xcodeproj",
+        "-scheme",
+        "Transmission",
+        "-configuration",
+        "Release - Debug",
+        "-derivedDataPath",
+        "pfx",
+        "ONLY_ACTIVE_ARCH=NO",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/actions.yml:481",
       "has": "xcodebuild -project src/Transmission.xcodeproj -scheme Transmission -configuration 'Release - Debug'",
       "needs": {
-        "files": [{ "name": "Transmission.xcodeproj/project.pbxproj", "at": "Transmission.xcodeproj/project.pbxproj:2734" }],
-        "tools": [{ "name": "xcodebuild", "at": ".github/workflows/actions.yml:481" }]
+        "files": [
+          {
+            "name": "Transmission.xcodeproj/project.pbxproj",
+            "at": "Transmission.xcodeproj/project.pbxproj:2734"
+          }
+        ],
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": ".github/workflows/actions.yml:481"
+          }
+        ]
       },
       "what": "Builds universal Transmission.app and its embedded QuickLookExtension via Xcode in macOS CI.",
       "note": "CI checks the repository out into src/ and pipes output to xcbeautify; locally pass -project Transmission.xcodeproj.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "QuickLookExtension",
+        "libtransmission"
+      ]
     },
     {
       "kind": "builds",
       "unit": "transmission-mac",
       "root": ".",
-      "argv": ["cmake", "--build", "build", "--target", "transmission-mac"],
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "transmission-mac"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["macosx/CMakeLists.txt:36", "CMakeLists.txt:76"],
+      "rests_on": [
+        "macosx/CMakeLists.txt:36",
+        "CMakeLists.txt:76"
+      ],
       "why": "macosx/CMakeLists.txt defines the transmission-mac MACOSX_BUNDLE executable target.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_MAC=ON"], "declared_in": "CMakeLists.txt:76" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_MAC=ON"
+          ],
+          "declared_in": "CMakeLists.txt:76"
+        }
       ],
       "what": "Builds the macOS desktop application bundle through CMake.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "vdkqueue"
+      ]
     },
     {
       "kind": "builds",
       "unit": "transmission-qt",
       "root": ".",
-      "argv": ["cmake", "--build", "build", "--target", "transmission-qt"],
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "transmission-qt"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["qt/CMakeLists.txt:234", "CMakeLists.txt:75"],
+      "rests_on": [
+        "qt/CMakeLists.txt:234",
+        "CMakeLists.txt:75"
+      ],
       "why": "qt/CMakeLists.txt defines the transmission-qt executable target.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_QT=ON"], "declared_in": "CMakeLists.txt:75" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_QT=ON"
+          ],
+          "declared_in": "CMakeLists.txt:75"
+        }
       ],
       "what": "Builds the Qt desktop client executable through CMake.",
       "in_daodan": "not measured"
@@ -596,13 +1269,31 @@
       "kind": "builds",
       "unit": "transmission-gtk",
       "root": ".",
-      "argv": ["cmake", "--build", "build", "--target", "transmission-gtk"],
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "transmission-gtk"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["gtk/CMakeLists.txt:3", "CMakeLists.txt:74"],
+      "rests_on": [
+        "gtk/CMakeLists.txt:3",
+        "CMakeLists.txt:74"
+      ],
       "why": "gtk/CMakeLists.txt defines the transmission-gtk executable target.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_GTK=ON"], "declared_in": "CMakeLists.txt:74" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_GTK=ON"
+          ],
+          "declared_in": "CMakeLists.txt:74"
+        }
       ],
       "what": "Builds the GTK desktop client executable through CMake.",
       "in_daodan": "not measured"
@@ -611,7 +1302,11 @@
       "kind": "starts",
       "unit": "transmission-daemon",
       "root": ".",
-      "argv": ["transmission-daemon", "-f", "--log-level=error"],
+      "argv": [
+        "transmission-daemon",
+        "-f",
+        "--log-level=error"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "daemon/transmission-daemon.service.in:10",
@@ -619,11 +1314,24 @@
       "port": 9091,
       "port_in": "libtransmission/constants.h:21",
       "ports": [
-        { "service": "RPC and Web UI HTTP server", "port": 9091, "port_in": "libtransmission/constants.h:21" },
-        { "service": "BitTorrent peer wire listener", "port": 51413, "port_in": "libtransmission/constants.h:19" }
+        {
+          "service": "RPC and Web UI HTTP server",
+          "port": 9091,
+          "port_in": "libtransmission/constants.h:21"
+        },
+        {
+          "service": "BitTorrent peer wire listener",
+          "port": 51413,
+          "port_in": "libtransmission/constants.h:19"
+        }
       ],
       "needs": {
-        "commands": [{ "name": "cmake --build build --target transmission-daemon", "at": "daemon/CMakeLists.txt:1" }]
+        "commands": [
+          {
+            "name": "cmake --build build --target transmission-daemon",
+            "at": "daemon/CMakeLists.txt:1"
+          }
+        ]
       },
       "what": "Starts the headless Transmission daemon in the foreground serving the JSON-RPC API and Web UI on port 9091.",
       "in_daodan": "not measured"
@@ -634,8 +1342,13 @@
       "interface": "Web interface",
       "surface": "web",
       "root": ".",
-      "argv": ["./build/daemon/transmission-daemon", "--foreground"],
-      "env": { "TRANSMISSION_WEB_HOME": "web/public_html" },
+      "argv": [
+        "./build/daemon/transmission-daemon",
+        "--foreground"
+      ],
+      "env": {
+        "TRANSMISSION_WEB_HOME": "web/public_html"
+      },
       "port": 9091,
       "port_in": "libtransmission/constants.h:21",
       "source": "proposal",
@@ -648,11 +1361,34 @@
       ],
       "why": "The Web UI is static assets in web/public_html served at /transmission/web/ by transmission-daemon when TRANSMISSION_WEB_HOME points to web/public_html.",
       "before": [
-        { "root": "web", "argv": ["npm", "run", "build"], "declared_in": "web/package.json:8" },
-        { "root": ".", "argv": ["cmake", "--build", "build", "--target", "transmission-daemon"], "declared_in": "daemon/CMakeLists.txt:1" }
+        {
+          "root": "web",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "web/package.json:8"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--target",
+            "transmission-daemon"
+          ],
+          "declared_in": "daemon/CMakeLists.txt:1"
+        }
       ],
       "needs": {
-        "env": [{ "name": "TRANSMISSION_WEB_HOME", "at": "libtransmission/platform.cc:223" }]
+        "env": [
+          {
+            "name": "TRANSMISSION_WEB_HOME",
+            "at": "libtransmission/platform.cc:223"
+          }
+        ]
       },
       "what": "Starts transmission-daemon serving the Web UI at http://localhost:9091/transmission/web/.",
       "in_daodan": "not measured"
@@ -663,14 +1399,38 @@
       "interface": "Qt desktop client",
       "surface": "desktop",
       "root": ".",
-      "argv": ["./build/qt/transmission-qt"],
+      "argv": [
+        "./build/qt/transmission-qt"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["qt/CMakeLists.txt:234", "qt/main.cc:162"],
+      "rests_on": [
+        "qt/CMakeLists.txt:234",
+        "qt/main.cc:162"
+      ],
       "why": "qt/CMakeLists.txt builds the transmission-qt desktop executable.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_QT=ON"], "declared_in": "CMakeLists.txt:75" },
-        { "root": ".", "argv": ["cmake", "--build", "build", "--target", "transmission-qt"], "declared_in": "qt/CMakeLists.txt:234" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_QT=ON"
+          ],
+          "declared_in": "CMakeLists.txt:75"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--target",
+            "transmission-qt"
+          ],
+          "declared_in": "qt/CMakeLists.txt:234"
+        }
       ],
       "what": "Launches the native Qt desktop BitTorrent client.",
       "note": "Native desktop GUI; optional embedded HTTP RPC server on port 9091 is disabled by default (libtransmission/session-settings.h:298).",
@@ -682,14 +1442,38 @@
       "interface": "GTK desktop client",
       "surface": "desktop",
       "root": ".",
-      "argv": ["./build/gtk/transmission-gtk"],
+      "argv": [
+        "./build/gtk/transmission-gtk"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["gtk/CMakeLists.txt:3", "gtk/main.cc:69"],
+      "rests_on": [
+        "gtk/CMakeLists.txt:3",
+        "gtk/main.cc:69"
+      ],
       "why": "gtk/CMakeLists.txt builds the transmission-gtk desktop executable.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_GTK=ON"], "declared_in": "CMakeLists.txt:74" },
-        { "root": ".", "argv": ["cmake", "--build", "build", "--target", "transmission-gtk"], "declared_in": "gtk/CMakeLists.txt:3" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_GTK=ON"
+          ],
+          "declared_in": "CMakeLists.txt:74"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--target",
+            "transmission-gtk"
+          ],
+          "declared_in": "gtk/CMakeLists.txt:3"
+        }
       ],
       "what": "Launches the native GTK desktop BitTorrent client.",
       "note": "Native desktop GUI; optional embedded HTTP RPC server on port 9091 is disabled by default (libtransmission/session-settings.h:298).",
@@ -701,14 +1485,40 @@
       "interface": "macOS desktop client",
       "surface": "desktop",
       "root": ".",
-      "argv": ["open", "build/macosx/Transmission.app"],
+      "argv": [
+        "open",
+        "build/macosx/Transmission.app"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["macosx/CMakeLists.txt:36", "macosx/CMakeLists.txt:430", "macosx/main.mm:15"],
+      "rests_on": [
+        "macosx/CMakeLists.txt:36",
+        "macosx/CMakeLists.txt:430",
+        "macosx/main.mm:15"
+      ],
       "why": "macosx/CMakeLists.txt builds Transmission.app as a macOS application bundle.",
       "before": [
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DENABLE_MAC=ON"], "declared_in": "CMakeLists.txt:76" },
-        { "root": ".", "argv": ["cmake", "--build", "build", "--target", "transmission-mac"], "declared_in": "macosx/CMakeLists.txt:36" }
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DENABLE_MAC=ON"
+          ],
+          "declared_in": "CMakeLists.txt:76"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--target",
+            "transmission-mac"
+          ],
+          "declared_in": "macosx/CMakeLists.txt:36"
+        }
       ],
       "what": "Launches the native macOS Transmission.app desktop client.",
       "note": "Native desktop GUI; optional embedded HTTP RPC server on port 9091 is disabled by default (macosx/Defaults.plist:133).",
@@ -720,10 +1530,16 @@
       "interface": "macOS desktop client",
       "surface": "desktop",
       "root": ".",
-      "argv": ["open", "build/Release/Transmission.app"],
+      "argv": [
+        "open",
+        "build/Release/Transmission.app"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["Transmission.xcodeproj/project.pbxproj:2734", "Transmission.xcodeproj/project.pbxproj:2753"],
+      "rests_on": [
+        "Transmission.xcodeproj/project.pbxproj:2734",
+        "Transmission.xcodeproj/project.pbxproj:2753"
+      ],
       "why": "Transmission.xcodeproj produces Transmission.app as the native macOS application bundle.",
       "what": "Launches the Xcode-built Transmission.app desktop client on macOS.",
       "note": "Native desktop GUI; optional embedded HTTP RPC server on port 9091 is disabled by default (macosx/Defaults.plist:133).",
@@ -733,10 +1549,18 @@
       "kind": "starts",
       "unit": "transmission-remote",
       "root": ".",
-      "argv": ["./build/utils/transmission-remote", "localhost:9091", "--list"],
+      "argv": [
+        "./build/utils/transmission-remote",
+        "localhost:9091",
+        "--list"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["utils/CMakeLists.txt:1", "utils/remote.cc:3623", "utils/remote.cc:3630"],
+      "rests_on": [
+        "utils/CMakeLists.txt:1",
+        "utils/remote.cc:3623",
+        "utils/remote.cc:3630"
+      ],
       "why": "utils/CMakeLists.txt builds transmission-remote which connects to localhost:9091 by default.",
       "what": "Runs the transmission-remote CLI client to list torrents on a running daemon.",
       "in_daodan": "not measured"
@@ -745,10 +1569,16 @@
       "kind": "starts",
       "unit": "transmission-create",
       "root": ".",
-      "argv": ["./build/utils/transmission-create", "--help"],
+      "argv": [
+        "./build/utils/transmission-create",
+        "--help"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["utils/CMakeLists.txt:1", "utils/create.cc:143"],
+      "rests_on": [
+        "utils/CMakeLists.txt:1",
+        "utils/create.cc:143"
+      ],
       "why": "utils/CMakeLists.txt builds the transmission-create CLI utility.",
       "what": "Invokes transmission-create to create a .torrent file from local files.",
       "in_daodan": "not measured"
@@ -757,10 +1587,16 @@
       "kind": "starts",
       "unit": "transmission-edit",
       "root": ".",
-      "argv": ["./build/utils/transmission-edit", "--help"],
+      "argv": [
+        "./build/utils/transmission-edit",
+        "--help"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["utils/CMakeLists.txt:1", "utils/edit.cc:352"],
+      "rests_on": [
+        "utils/CMakeLists.txt:1",
+        "utils/edit.cc:352"
+      ],
       "why": "utils/CMakeLists.txt builds the transmission-edit CLI utility.",
       "what": "Invokes transmission-edit to modify tracker URLs inside a .torrent file.",
       "in_daodan": "not measured"
@@ -769,10 +1605,16 @@
       "kind": "starts",
       "unit": "transmission-show",
       "root": ".",
-      "argv": ["./build/utils/transmission-show", "--help"],
+      "argv": [
+        "./build/utils/transmission-show",
+        "--help"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["utils/CMakeLists.txt:1", "utils/show.cc:410"],
+      "rests_on": [
+        "utils/CMakeLists.txt:1",
+        "utils/show.cc:410"
+      ],
       "why": "utils/CMakeLists.txt builds the transmission-show CLI utility.",
       "what": "Invokes transmission-show to inspect and optionally scrape a .torrent file.",
       "in_daodan": "not measured"
@@ -781,10 +1623,17 @@
       "kind": "starts",
       "unit": "transmission-cli",
       "root": ".",
-      "argv": ["./build/cli/transmission-cli", "--help"],
+      "argv": [
+        "./build/cli/transmission-cli",
+        "--help"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["cli/CMakeLists.txt:1", "cli/cli.cc:327", "CMakeLists.txt:80"],
+      "rests_on": [
+        "cli/CMakeLists.txt:1",
+        "cli/cli.cc:327",
+        "CMakeLists.txt:80"
+      ],
       "why": "cli/CMakeLists.txt builds the optional legacy transmission-cli executable when -DENABLE_CLI=ON.",
       "what": "Invokes the deprecated standalone single-torrent transmission-cli client.",
       "in_daodan": "not measured"
@@ -794,13 +1643,26 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["./build/daemon/transmission-daemon", "--foreground"],
-      "env": { "TRANSMISSION_WEB_HOME": "web/public_html" },
+      "argv": [
+        "./build/daemon/transmission-daemon",
+        "--foreground"
+      ],
+      "env": {
+        "TRANSMISSION_WEB_HOME": "web/public_html"
+      },
       "port": 9091,
       "port_in": "libtransmission/constants.h:21",
       "ports": [
-        { "service": "RPC and Web UI HTTP server", "port": 9091, "port_in": "libtransmission/constants.h:21" },
-        { "service": "BitTorrent peer wire listener", "port": 51413, "port_in": "libtransmission/constants.h:19" }
+        {
+          "service": "RPC and Web UI HTTP server",
+          "port": 9091,
+          "port_in": "libtransmission/constants.h:21"
+        },
+        {
+          "service": "BitTorrent peer wire listener",
+          "port": 51413,
+          "port_in": "libtransmission/constants.h:19"
+        }
       ],
       "source": "proposal",
       "grade": "proposto",
@@ -813,12 +1675,44 @@
       ],
       "why": "Running transmission-daemon with TRANSMISSION_WEB_HOME=web/public_html starts the full local BitTorrent engine, JSON-RPC API, and Web UI together.",
       "before": [
-        { "root": ".", "argv": ["git", "submodule", "update", "--init", "--recursive"], "declared_in": "README.md:71" },
-        { "root": ".", "argv": ["cmake", "-B", "build", "-DCMAKE_BUILD_TYPE=RelWithDebInfo"], "declared_in": "README.md:39" },
-        { "root": ".", "argv": ["cmake", "--build", "build"], "declared_in": "README.md:41" }
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:71"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+          ],
+          "declared_in": "README.md:39"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "README.md:41"
+        }
       ],
       "needs": {
-        "env": [{ "name": "TRANSMISSION_WEB_HOME", "at": "libtransmission/platform.cc:223" }]
+        "env": [
+          {
+            "name": "TRANSMISSION_WEB_HOME",
+            "at": "libtransmission/platform.cc:223"
+          }
+        ]
       },
       "what": "Starts the whole Transmission daemon and Web UI locally after building from source.",
       "in_daodan": "not measured"
@@ -828,19 +1722,41 @@
     {
       "name": "TRANSMISSION_HOME",
       "secret": false,
-      "units": ["transmission", "transmission-daemon", "transmission-cli", "transmission-qt", "transmission-gtk", "transmission-mac"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "transmission",
+        "transmission-daemon",
+        "transmission-cli",
+        "transmission-qt",
+        "transmission-gtk",
+        "transmission-mac"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "libtransmission/platform.cc:166",
       "required": false,
       "default_in": "libtransmission/platform.cc:107",
-      "set_in": [{ "where": "docs", "at": "daemon/transmission-daemon.1:145", "how": "empty" }],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "daemon/transmission-daemon.1:145",
+          "how": "empty"
+        }
+      ],
       "what": "Overrides the default Transmission configuration directory holding settings.json, resume/, torrents/, and blocklists/."
     },
     {
       "name": "TRANSMISSION_WEB_HOME",
       "secret": false,
-      "units": ["transmission", "transmission-daemon", "transmission-web"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission",
+        "transmission-daemon",
+        "transmission-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "libtransmission/platform.cc:223",
       "required": false,
       "default_in": "libtransmission/platform.cc:289",
@@ -850,8 +1766,12 @@
     {
       "name": "CLUTCH_HOME",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "libtransmission/platform.cc:218",
       "required": false,
       "default_in": null,
@@ -861,8 +1781,13 @@
     {
       "name": "XDG_CONFIG_HOME",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "libtransmission/platform.cc:107",
       "required": false,
       "default_in": "libtransmission/platform.cc:107",
@@ -872,8 +1797,12 @@
     {
       "name": "XDG_DATA_HOME",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "libtransmission/platform.cc:289",
       "required": false,
       "default_in": "libtransmission/platform.cc:289",
@@ -883,8 +1812,12 @@
     {
       "name": "XDG_DATA_DIRS",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "libtransmission/platform.cc:301",
       "required": false,
       "default_in": "libtransmission/platform.cc:301",
@@ -894,8 +1827,12 @@
     {
       "name": "TR_AUTH",
       "secret": true,
-      "units": ["transmission-remote"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission-remote"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "utils/remote.cc:2642",
       "required": false,
       "feature": "HTTP Basic RPC authentication via --authenv",
@@ -906,9 +1843,18 @@
     {
       "name": "TR_RPC_VERBOSE",
       "secret": false,
-      "units": ["transmission-qt-lib", "transmission-gtk"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["qt/RpcClient.h:108", "gtk/Session.cc:1142"],
+      "units": [
+        "transmission-qt-lib",
+        "transmission-gtk"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "qt/RpcClient.h:108",
+        "gtk/Session.cc:1142"
+      ],
       "required": false,
       "feature": "verbose RPC request logging",
       "default_in": null,
@@ -918,9 +1864,17 @@
     {
       "name": "TR_CURL_VERBOSE",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["libtransmission/web.cc:453", "libtransmission/announcer-http.cc:51"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "libtransmission/web.cc:453",
+        "libtransmission/announcer-http.cc:51"
+      ],
       "required": false,
       "feature": "verbose libcurl HTTP logging",
       "default_in": null,
@@ -930,8 +1884,13 @@
     {
       "name": "TR_CURL_SSL_NO_VERIFY",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "libtransmission/web.cc:454",
       "required": false,
       "feature": "disable libcurl TLS certificate verification",
@@ -942,8 +1901,13 @@
     {
       "name": "TR_CURL_PROXY_SSL_NO_VERIFY",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "libtransmission/web.cc:455",
       "required": false,
       "feature": "disable libcurl HTTPS proxy certificate verification",
@@ -954,8 +1918,12 @@
     {
       "name": "CURL_CA_BUNDLE",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "libtransmission/web.cc:192",
       "required": false,
       "feature": "custom CA certificate bundle for HTTPS requests",
@@ -966,8 +1934,13 @@
     {
       "name": "TR_SAVE_VERSION_FORMAT",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "libtransmission/api-compat.cc:1131",
       "required": false,
       "default_in": "libtransmission/api-compat.cc:1131",
@@ -977,21 +1950,40 @@
     {
       "name": "DEV",
       "secret": false,
-      "units": ["transmission-web"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission-web"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "web/esbuild.mjs:19",
       "required": false,
       "feature": "esbuild watch mode",
       "default_in": null,
-      "set_in": [{ "where": "script", "at": "web/package.json:9", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "web/package.json:9",
+          "how": "literal"
+        }
+      ],
       "what": "Runs esbuild in incremental watch mode instead of a single rebuild."
     },
     {
       "name": "ANDROID_NDK_HOME",
       "secret": false,
-      "units": ["android", "transmission"],
-      "used_for": ["builds", "prepares"],
-      "read_in": ["cmake/VcpkgAndroid.cmake:26", "cmake/VcpkgAndroid.cmake:95"],
+      "units": [
+        "android",
+        "transmission"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "cmake/VcpkgAndroid.cmake:26",
+        "cmake/VcpkgAndroid.cmake:95"
+      ],
       "required": true,
       "feature": "Android NDK cross-compilation via CMake",
       "default_in": null,
@@ -1001,9 +1993,18 @@
     {
       "name": "VCPKG_ROOT",
       "secret": false,
-      "units": ["android", "transmission"],
-      "used_for": ["builds", "prepares"],
-      "read_in": ["cmake/VcpkgAndroid.cmake:39", "cmake/VcpkgAndroid.cmake:96"],
+      "units": [
+        "android",
+        "transmission"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "cmake/VcpkgAndroid.cmake:39",
+        "cmake/VcpkgAndroid.cmake:96"
+      ],
       "required": true,
       "feature": "vcpkg toolchain integration for Android builds",
       "default_in": null,
@@ -1013,19 +2014,37 @@
     {
       "name": "VCPKG_DEFAULT_TRIPLET",
       "secret": false,
-      "units": ["android"],
-      "used_for": ["prepares", "builds"],
+      "units": [
+        "android"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
       "read_in": ".github/workflows/actions.yml:1123",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/workflows/actions.yml:1123", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/actions.yml:1123",
+          "how": "literal"
+        }
+      ],
       "what": "Default vcpkg triplet (arm64-android) used by the Android CI job."
     },
     {
       "name": "QT_QPA_PLATFORM",
       "secret": false,
-      "units": ["qt-test-filterbar", "qt-test-prefs", "qt-test-rpcclient", "qt-test-session"],
-      "used_for": ["tests"],
+      "units": [
+        "qt-test-filterbar",
+        "qt-test-prefs",
+        "qt-test-rpcclient",
+        "qt-test-session"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": [
         "tests/qt/CMakeLists.txt:22",
         ".github/actions/set-test-env/action.yml:46",
@@ -1034,93 +2053,180 @@
       "required": false,
       "default_in": "tests/qt/CMakeLists.txt:22",
       "set_in": [
-        { "where": "ci", "at": ".github/actions/set-test-env/action.yml:46", "how": "literal" },
-        { "where": "ci", "at": ".github/workflows/actions.yml:1374", "how": "literal" }
+        {
+          "where": "ci",
+          "at": ".github/actions/set-test-env/action.yml:46",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/actions.yml:1374",
+          "how": "literal"
+        }
       ],
       "what": "Sets Qt platform plugin to offscreen for headless QtTest execution."
     },
     {
       "name": "CTEST_OUTPUT_ON_FAILURE",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/actions/set-test-env/action.yml:45",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/set-test-env/action.yml:45", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/set-test-env/action.yml:45",
+          "how": "literal"
+        }
+      ],
       "what": "Instructs CTest to print full failing test output automatically."
     },
     {
       "name": "GTEST_OUTPUT",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/actions.yml:15",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/workflows/actions.yml:15", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/actions.yml:15",
+          "how": "literal"
+        }
+      ],
       "what": "Configures GoogleTest XML report output directory in GitHub Actions."
     },
     {
       "name": "ASAN_OPTIONS",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/actions/set-test-env/action.yml:81",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/set-test-env/action.yml:81", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/set-test-env/action.yml:81",
+          "how": "literal"
+        }
+      ],
       "what": "AddressSanitizer runtime options configured for sanitizer CI test runs."
     },
     {
       "name": "UBSAN_OPTIONS",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/actions/set-test-env/action.yml:89",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/set-test-env/action.yml:89", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/set-test-env/action.yml:89",
+          "how": "literal"
+        }
+      ],
       "what": "UndefinedBehaviorSanitizer runtime options configured for sanitizer CI test runs."
     },
     {
       "name": "LSAN_OPTIONS",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/actions/set-test-env/action.yml:97",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/set-test-env/action.yml:97", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/set-test-env/action.yml:97",
+          "how": "literal"
+        }
+      ],
       "what": "LeakSanitizer runtime options configured for sanitizer CI test runs."
     },
     {
       "name": "LC_ALL",
       "secret": false,
-      "units": ["transmission-show"],
-      "used_for": ["tests"],
+      "units": [
+        "transmission-show"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/utils/run_transmission_show.cmake:18",
       "required": false,
       "default_in": "tests/utils/run_transmission_show.cmake:18",
-      "set_in": [{ "where": "script", "at": "tests/utils/run_transmission_show.cmake:18", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/utils/run_transmission_show.cmake:18",
+          "how": "literal"
+        }
+      ],
       "what": "Forces en_US.UTF-8 locale when running transmission-show golden comparison tests."
     },
     {
       "name": "TZ",
       "secret": false,
-      "units": ["transmission-show"],
-      "used_for": ["tests"],
+      "units": [
+        "transmission-show"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/utils/run_transmission_show.cmake:22",
       "required": false,
       "default_in": "tests/utils/run_transmission_show.cmake:22",
-      "set_in": [{ "where": "script", "at": "tests/utils/run_transmission_show.cmake:22", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/utils/run_transmission_show.cmake:22",
+          "how": "literal"
+        }
+      ],
       "what": "Forces UTC timezone for deterministic timestamp formatting in transmission-show tests."
     },
     {
       "name": "JENKINS_URL",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "CMakeLists.txt:205",
       "required": false,
       "default_in": null,
@@ -1130,8 +2236,12 @@
     {
       "name": "GIT_COMMIT",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "CMakeLists.txt:206",
       "required": false,
       "default_in": null,
@@ -1141,8 +2251,12 @@
     {
       "name": "TEAMCITY_PROJECT_NAME",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "CMakeLists.txt:207",
       "required": false,
       "default_in": null,
@@ -1152,8 +2266,12 @@
     {
       "name": "BUILD_VCS_NUMBER",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "CMakeLists.txt:208",
       "required": false,
       "default_in": null,
@@ -1163,8 +2281,12 @@
     {
       "name": "LGTM_SRC",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "CMakeLists.txt:887",
       "required": false,
       "default_in": null,
@@ -1174,8 +2296,12 @@
     {
       "name": "APPVEYOR",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "CMakeLists.txt:887",
       "required": false,
       "default_in": null,
@@ -1185,9 +2311,18 @@
     {
       "name": "DESTDIR",
       "secret": false,
-      "units": ["transmission-mac", "transmission-mac-qlappex"],
-      "used_for": ["builds", "release"],
-      "read_in": ["macosx/CMakeLists.txt:446", "macosx/QuickLookExtension/CMakeLists.txt:118"],
+      "units": [
+        "transmission-mac",
+        "transmission-mac-qlappex"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "macosx/CMakeLists.txt:446",
+        "macosx/QuickLookExtension/CMakeLists.txt:118"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1197,7 +2332,9 @@
       "name": "TR_SKIP_HOOKS",
       "secret": false,
       "units": [],
-      "used_for": ["prepares"],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": "extras/pre-commit:3",
       "required": false,
       "default_in": null,
@@ -1208,30 +2345,58 @@
       "name": "TR_ARCH",
       "secret": false,
       "units": [],
-      "used_for": ["builds", "tests", "release"],
-      "read_in": ["appveyor.yml:41", "appveyor.yml:103"],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        "appveyor.yml:41",
+        "appveyor.yml:103"
+      ],
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": "appveyor.yml:15", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:15",
+          "how": "literal"
+        }
+      ],
       "what": "Target Windows CPU architecture (x86 or x64) in the AppVeyor CI matrix."
     },
     {
       "name": "QT_VERSION",
       "secret": false,
       "units": [],
-      "used_for": ["builds", "tests"],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
       "read_in": "appveyor.yml:89",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": "appveyor.yml:16", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:16",
+          "how": "literal"
+        }
+      ],
       "what": "Target Qt major version (5 or 6) in the AppVeyor Windows CI matrix."
     },
     {
       "name": "APPVEYOR_BUILD_FOLDER",
       "secret": false,
       "units": [],
-      "used_for": ["builds", "tests"],
-      "read_in": ["appveyor.yml:85", "appveyor.yml:101"],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "appveyor.yml:85",
+        "appveyor.yml:101"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1241,8 +2406,14 @@
       "name": "APPVEYOR_REPO_BRANCH",
       "secret": false,
       "units": [],
-      "used_for": ["builds", "release"],
-      "read_in": ["appveyor.yml:46", "appveyor.yml:90"],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "appveyor.yml:46",
+        "appveyor.yml:90"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1252,8 +2423,14 @@
       "name": "APPVEYOR_REPO_TAG",
       "secret": false,
       "units": [],
-      "used_for": ["builds", "release"],
-      "read_in": ["appveyor.yml:90", "appveyor.yml:119"],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "appveyor.yml:90",
+        "appveyor.yml:119"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1263,65 +2440,107 @@
       "name": "CCACHE_DIR",
       "secret": false,
       "units": [],
-      "used_for": ["builds"],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "appveyor.yml:79",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": "appveyor.yml:79", "how": "reference" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:79",
+          "how": "reference"
+        }
+      ],
       "what": "Directory used by ccache in AppVeyor Windows builds."
     },
     {
       "name": "CCACHE_MAXSIZE",
       "secret": false,
       "units": [],
-      "used_for": ["builds"],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "appveyor.yml:80",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": "appveyor.yml:80", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:80",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum ccache cache size configured in AppVeyor Windows builds."
     },
     {
       "name": "AWS_ACCESS_KEY_ID",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": "appveyor.yml:4",
       "required": false,
       "feature": "AppVeyor Windows artifact deployment to S3",
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": "appveyor.yml:4", "how": "secret" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:4",
+          "how": "secret"
+        }
+      ],
       "what": "AppVeyor encrypted AWS access key ID used when deploying Windows build artifacts."
     },
     {
       "name": "AWS_SECRET_ACCESS_KEY",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": "appveyor.yml:6",
       "required": false,
       "feature": "AppVeyor Windows artifact deployment to S3",
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": "appveyor.yml:6", "how": "secret" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:6",
+          "how": "secret"
+        }
+      ],
       "what": "AppVeyor encrypted AWS secret access key used when deploying Windows build artifacts."
     },
     {
       "name": "AWS_S3_BUCKET_NAME",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": "appveyor.yml:8",
       "required": false,
       "feature": "AppVeyor Windows artifact deployment to S3",
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": "appveyor.yml:8", "how": "secret" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:8",
+          "how": "secret"
+        }
+      ],
       "what": "AppVeyor encrypted target S3 bucket name for Windows release artifacts."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/update-copyright.yml:19",
         ".github/workflows/update-copyright.yml:25",
@@ -1331,14 +2550,24 @@
       "required": false,
       "feature": "automated annual copyright year PR workflow",
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/workflows/update-copyright.yml:19", "how": "secret" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-copyright.yml:19",
+          "how": "secret"
+        }
+      ],
       "what": "GitHub Actions token passed to action-update-license-year to open copyright update pull requests."
     },
     {
       "name": "GITHUB_BASE_REF",
       "secret": false,
-      "units": ["transmission-web"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission-web"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/webapp.yml:46",
         ".github/workflows/webapp.yml:105"
@@ -1351,61 +2580,113 @@
     {
       "name": "ASAN_SYMBOLIZER_PATH",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/actions/set-test-env/action.yml:60",
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/set-test-env/action.yml:60", "how": "reference" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/set-test-env/action.yml:60",
+          "how": "reference"
+        }
+      ],
       "what": "Path to llvm-symbolizer exported by the set-test-env GitHub Action for sanitizer stack traces."
     },
     {
       "name": "DEPS_PREFIX",
       "secret": false,
-      "units": ["transmission", "libtransmission-test"],
-      "used_for": ["prepares", "builds"],
+      "units": [
+        "transmission",
+        "libtransmission-test"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/actions.yml:440",
         ".github/workflows/actions.yml:703"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/prepare-deps-win32/action.yml:16", "how": "literal" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-deps-win32/action.yml:16",
+          "how": "literal"
+        }
+      ],
       "what": "Prefix directory holding prebuilt Windows third-party CMake dependencies in GitHub Actions."
     },
     {
       "name": "VCVARSALL",
       "secret": false,
-      "units": ["transmission", "transmission-app", "libtransmission-test"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission",
+        "transmission-app",
+        "libtransmission-test"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/actions.yml:445",
         ".github/workflows/actions.yml:455"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/setup-vs-env-win32/action.yml:38", "how": "reference" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-vs-env-win32/action.yml:38",
+          "how": "reference"
+        }
+      ],
       "what": "Path to Visual Studio vcvarsall.bat discovered by setup-vs-env-win32 for Windows MSVC CI jobs."
     },
     {
       "name": "VC_ARCH",
       "secret": false,
-      "units": ["transmission", "transmission-app", "libtransmission-test"],
-      "used_for": ["builds"],
+      "units": [
+        "transmission",
+        "transmission-app",
+        "libtransmission-test"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/actions.yml:445",
         ".github/workflows/actions.yml:455"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/actions/setup-vs-env-win32/action.yml:39", "how": "reference" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-vs-env-win32/action.yml:39",
+          "how": "reference"
+        }
+      ],
       "what": "Target MSVC architecture passed to vcvarsall.bat in Windows GitHub Actions jobs."
     },
     {
       "name": "RUNNER_TEMP",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/actions/run-tests/action.yml:122",
       "required": false,
       "default_in": null,
@@ -1415,8 +2696,13 @@
     {
       "name": "TMPDIR",
       "secret": false,
-      "units": ["libtransmission-test", "libtransmission-app-test"],
-      "used_for": ["tests"],
+      "units": [
+        "libtransmission-test",
+        "libtransmission-app-test"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": [
         ".github/workflows/actions.yml:557",
         ".github/workflows/actions.yml:651",
@@ -1425,14 +2711,24 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [{ "where": "ci", "at": ".github/workflows/actions.yml:557", "how": "reference" }],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/actions.yml:557",
+          "how": "reference"
+        }
+      ],
       "what": "Temporary directory overridden in CI test steps to keep Unix socket paths within length limits."
     },
     {
       "name": "TR_SHOW_MENU_ICONS",
       "secret": false,
-      "units": ["transmission-qt-lib"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission-qt-lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "qt/NativeIcon.cc:520",
       "required": false,
       "feature": "force Qt menu icons on GNOME desktops",
@@ -1443,8 +2739,12 @@
     {
       "name": "XDG_CURRENT_DESKTOP",
       "secret": false,
-      "units": ["transmission-qt-lib"],
-      "used_for": ["starts"],
+      "units": [
+        "transmission-qt-lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "qt/NativeIcon.cc:521",
       "required": false,
       "default_in": null,
@@ -1454,8 +2754,13 @@
     {
       "name": "HOME",
       "secret": false,
-      "units": ["transmission"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "libtransmission/platform.cc:77",
       "required": false,
       "default_in": null,
@@ -1491,7 +2796,9 @@
       "checked_at": "libtransmission/rpc-server.cc:512",
       "account": {
         "from": "none",
-        "env": ["TR_AUTH"]
+        "env": [
+          "TR_AUTH"
+        ]
       },
       "needed_for": [
         "CLI remote daemon administration",
@@ -1501,66 +2808,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "transmission",
-      "what": "libtransmission is a static library and is not started directly",
-      "why": "Embedded by transmission-daemon, transmission-qt, transmission-gtk, transmission-mac, CLI tools, and tests."
-    },
-    {
-      "class": "not_started",
-      "unit": "transmission-app",
-      "what": "libtransmission-app is a static helper library and is not started directly",
-      "why": "Linked into transmission-qt-lib, transmission-gtk, and libtransmission-app-test."
-    },
-    {
-      "class": "not_started",
-      "unit": "transmission-qt-lib",
-      "what": "transmission-qt-lib is a static library and is not started directly",
-      "why": "Linked into the transmission-qt executable and the four qt-test-* binaries."
-    },
-    {
-      "class": "not_started",
-      "unit": "vdkqueue",
-      "what": "vdkqueue is a static Objective-C++ library and is not started directly",
-      "why": "Linked into transmission-mac."
-    },
-    {
-      "class": "not_started",
-      "unit": "transmission-mac-qlappex",
-      "what": "QuickLookExtension is a macOS Finder plugin bundle and is not started standalone",
-      "why": "Hosted on demand by macOS Finder QuickLook inside Transmission.app/Contents/PlugIns/."
-    },
-    {
-      "class": "not_started",
-      "unit": "QuickLookExtension",
-      "what": "Xcode QuickLookExtension target is a macOS Finder plugin bundle and is not started standalone",
-      "why": "Embedded inside Transmission.app and invoked by macOS QuickLook."
-    },
-    {
-      "class": "not_started",
-      "unit": "android",
-      "what": "android is an Android library (com.android.library) with no launcher activity",
-      "why": "Built as an AAR library for host Android apps rather than a standalone APK."
-    },
-    {
-      "class": "not_started",
-      "unit": "MadlerCrcany",
-      "what": "MadlerCrcany is a vendored C static library and is not started directly",
-      "why": "Linked into libtransmission."
-    },
-    {
-      "class": "not_started",
-      "unit": "wildmat",
-      "what": "wildmat is a vendored C static library and is not started directly",
-      "why": "Linked into libtransmission."
-    },
-    {
-      "class": "not_started",
-      "unit": "libtransmission",
-      "what": "Xcode libtransmission target is a static library and is not started directly",
-      "why": "Linked into Xcode targets Transmission, QuickLookExtension, and macOS CLI tools."
-    },
     {
       "class": "no_tests",
       "unit": "transmission-web",
@@ -1662,6 +2909,30 @@
       "unit": null,
       "what": "Repository declares formatting (./code_style.sh, CMake format/check-format targets), static analysis (clang-tidy CI jobs, .github/workflows/codeql.yml), copyright update (.github/workflows/update-copyright.yml), translation check (release/find-broken-translations.py), source tarball (package_source), and Windows MSI packaging (pack-msi)",
       "why": "Formatting, linting, security scanning, and release packaging commands are outside the five core command kinds."
+    },
+    {
+      "class": "no_tests",
+      "unit": "transmission-mac-qlappex",
+      "what": "The QuickLook extension has no test target",
+      "why": "tests/CMakeLists.txt adds only libtransmission, libtransmission-app, utils and qt test directories."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Transmission",
+      "what": "The Xcode Transmission app has no test target",
+      "why": "Transmission.xcodeproj declares no XCTest or UI test target."
+    },
+    {
+      "class": "no_tests",
+      "unit": "transmissioncli",
+      "what": "The Xcode transmissioncli tool has no test target",
+      "why": "Transmission.xcodeproj declares no test target for it."
+    },
+    {
+      "class": "not_started",
+      "unit": "transmissioncli",
+      "what": "No file builds or runs the Xcode transmissioncli target",
+      "why": "The only xcodebuild in CI builds the Transmission scheme, whose target does not depend on transmissioncli; its CMake counterpart is transmission-cli."
     }
   ]
 }

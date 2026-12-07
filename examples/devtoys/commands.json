@@ -84,7 +84,13 @@
         ]
       },
       "what": "Executes the xUnit test suite inside NUKE's RunTests target after compiling generators and the OS solution.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "DevToys.Api",
+        "DevToys.Blazor",
+        "DevToys.Core",
+        "DevToys.CLI"
+      ]
     },
     {
       "kind": "tests",
@@ -110,7 +116,13 @@
         ]
       },
       "what": "Runs the DevToys.UnitTests xUnit test project directly using the standard .NET CLI convention.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "DevToys.Api",
+        "DevToys.Blazor",
+        "DevToys.Core",
+        "DevToys.CLI"
+      ]
     },
     {
       "kind": "starts",
@@ -123,7 +135,7 @@
         "--project",
         "src/app/dev/platforms/desktop/DevToys.Windows"
       ],
-      "surface": "desktop",
+      "surface": "windows",
       "port": null,
       "source": "project",
       "grade": "dichiarato",
@@ -230,82 +242,6 @@
       },
       "what": "Starts the Linux GTK4 and WebKitGTK DevToys desktop application.",
       "note": "Desktop GUI shell without a network listening port; requires GTK4 and WebKitGTK 6.0 system libraries.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "DevToys.CLI",
-      "interface": "CLI application",
-      "root": ".",
-      "argv": [
-        "dotnet",
-        "run",
-        "--project",
-        "src/app/dev/platforms/desktop/DevToys.CLI/DevToys.CLI.csproj"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "src/app/dev/platforms/desktop/DevToys.CLI/DevToys.CLI.csproj:4",
-        "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:46",
-        "src/app/dev/platforms/desktop/DevToys.CLI/Properties/launchSettings.json:3"
-      ],
-      "why": "DevToys.CLI is an executable .NET console project with a VS Code build/debug task but no declared run task.",
-      "what": "Runs the DevToys command-line runner with discovered MEF ICommandLineTool plugins.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Blazor WebView UI",
-      "root": ".",
-      "argv": [
-        "dotnet",
-        "run",
-        "--project",
-        "src/app/dev/platforms/desktop/DevToys.Linux"
-      ],
-      "surface": "desktop",
-      "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bash",
-            "init.sh"
-          ],
-          "declared_in": "CONTRIBUTING.md:107"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "dotnet",
-            "build",
-            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
-          ],
-          "declared_in": "src/build/Build.cs:76"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "dotnet",
-            "build",
-            "src/DevToys-Linux.sln"
-          ],
-          "declared_in": ".vscode/tasks.json:71"
-        }
-      ],
-      "rests_on": [
-        ".vscode/tasks.json:89",
-        "src/app/dev/platforms/desktop/DevToys.Linux/MainWindow.cs:66",
-        "src/build/Build.cs:68"
-      ],
-      "why": "No single root script starts the complete GUI workspace; launching the OS-specific desktop shell (DevToys.Linux on Linux, DevToys.Windows on Windows, DevToys.MacOS on macOS) boots the embedded Blazor WebView UI and Core runtime engine together.",
-      "what": "Bootstraps dependencies, compiles generators and the Linux solution, and launches the complete DevToys desktop workspace.",
-      "note": "Replace init.sh / DevToys-Linux.sln / DevToys.Linux with init.ps1 / DevToys-Windows.sln / DevToys.Windows on Windows or DevToys-MacOS.sln / DevToys.MacOS on macOS.",
       "in_daodan": "not measured"
     },
     {
@@ -1027,7 +963,7 @@
       "interface": "Windows desktop shell",
       "root": ".",
       "argv": [],
-      "surface": "desktop",
+      "surface": "windows",
       "launcher": {
         "tool": "vscode",
         "name": "DevToys Windows",
@@ -1107,6 +1043,30 @@
       "declared_in": ".vscode/launch.json:46",
       "has": "\"name\": \"DevToys Linux\"",
       "what": "Launches DevToys.Linux under the VS Code .NET debugger with WebKitGTK inspector enabled in Debug.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "DevToys.CLI",
+      "interface": "CLI application",
+      "root": "src/app/dev/platforms/desktop/DevToys.CLI",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "src/app/dev/platforms/desktop/DevToys.CLI/DevToys.CLI.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "what": "Runs the DevToys command line from source with the .NET CLI.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -1336,60 +1296,6 @@
       "why": "It is a local offline desktop and CLI developer tool host with no backend server or user identity layer."
     },
     {
-      "class": "not_started",
-      "unit": "DevToys.Api",
-      "what": "DevToys.Api is an extension SDK class library and is not started directly.",
-      "why": "Compiled as a NuGet library referenced by host applications and plugins."
-    },
-    {
-      "class": "not_started",
-      "unit": "DevToys.Core",
-      "what": "DevToys.Core is a shared runtime library and is not started directly.",
-      "why": "Loaded by desktop hosts and DevToys.CLI."
-    },
-    {
-      "class": "not_started",
-      "unit": "DevToys.Localization",
-      "what": "DevToys.Localization is a resource library and is not started directly.",
-      "why": "Provides localized .resx string tables to host applications."
-    },
-    {
-      "class": "not_started",
-      "unit": "DevToys.Business",
-      "what": "DevToys.Business is a ViewModel library and is not started directly.",
-      "why": "Hosted inside DevToys.Blazor and the desktop shells."
-    },
-    {
-      "class": "not_started",
-      "unit": "DevToys.Blazor",
-      "what": "DevToys.Blazor is a Razor Class Library and cannot be started standalone.",
-      "why": "It is rendered inside WebView2, WKWebView, or WebKitGTK by DevToys.Windows, DevToys.MacOS, or DevToys.Linux."
-    },
-    {
-      "class": "not_started",
-      "unit": "devtoys",
-      "what": "The npm package at src/app/dev/DevToys.Blazor/package.json is a build-time Gulp/Sass/Rollup pipeline and is not started.",
-      "why": "It only compiles JavaScript and Sass assets for DevToys.Blazor."
-    },
-    {
-      "class": "not_started",
-      "unit": "DevToys.UnitTests",
-      "what": "DevToys.UnitTests is an xUnit test assembly and is not started as a service.",
-      "why": "Executed via dotnet test or NUKE RunTests."
-    },
-    {
-      "class": "not_started",
-      "unit": "ResxHelperGenerator",
-      "what": "ResxHelperGenerator is a compile-time Roslyn source generator and is not started.",
-      "why": "Loaded by the C# compiler as an analyzer DLL for DevToys.Localization."
-    },
-    {
-      "class": "no_tests",
-      "unit": "devtoys",
-      "what": "src/app/dev/DevToys.Blazor/package.json declares only npm's default failing placeholder test script.",
-      "why": "Line 7 is `echo \"Error: no test specified\" && exit 1`; no JavaScript test suite exists."
-    },
-    {
       "class": "no_tests",
       "unit": "DevToys.Windows",
       "what": "DevToys.Windows has no unit or UI tests of its own.",
@@ -1414,22 +1320,10 @@
       "why": "Only DevToys.UnitTests exists under src/app/tests."
     },
     {
-      "class": "no_tests",
-      "unit": "_build",
-      "what": "_build NUKE automation project has no test suite.",
-      "why": "Only DevToys.UnitTests exists in the repository."
-    },
-    {
       "class": "no_ui_tests",
       "unit": "DevToys.Blazor",
       "what": "None of the desktop GUI shells or Blazor WebView UI have automated UI/E2E tests.",
       "why": "DevToys.UnitTests contains only headless xUnit tests (no Playwright, Appium, or WinAppDriver)."
-    },
-    {
-      "class": "no_debug",
-      "unit": "_build",
-      "what": "No VS Code debug launch configuration is declared for _build.",
-      "why": ".vscode/launch.json declares launch entries only for DevToys.CLI, DevToys.Windows, DevToys.MacOS (arm64/x64), and DevToys.Linux."
     },
     {
       "class": "other_kind",

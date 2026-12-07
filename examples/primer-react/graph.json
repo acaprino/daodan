@@ -19,7 +19,7 @@
         "playwright"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts."
     },
     {
@@ -36,8 +36,8 @@
         "react",
         "vite"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite example app that uses @primer/react, the template of the CodeSandbox example."
     },
     {
@@ -54,8 +54,8 @@
         "next.js",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Next.js example app that uses @primer/react."
     },
     {
@@ -72,8 +72,8 @@
         "next.js",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Next.js example app that shows theming with @primer/react and a color preference cookie."
     },
     {
@@ -104,8 +104,8 @@
       "technologies": [
         "npm"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "docs",
       "description": "Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary)."
     },
     {
@@ -141,7 +141,7 @@
         "npm"
       ],
       "runnable": false,
-      "type": "plugin",
+      "type": "tooling",
       "description": "PostCSS preset with the plugins and mixins used for Primer."
     },
     {
@@ -178,7 +178,7 @@
         "npm"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "tooling",
       "description": "Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react."
     },
     {
@@ -194,7 +194,7 @@
         "npm"
       ],
       "runnable": false,
-      "type": "plugin",
+      "type": "tooling",
       "description": "Rolldown plugin that emits the generated CSS beside transformed CSS Modules, used in the build of @primer/react."
     },
     {
@@ -210,7 +210,7 @@
         "npm"
       ],
       "runnable": false,
-      "type": "plugin",
+      "type": "tooling",
       "description": "Rolldown plugin that keeps module directives such as 'use client' in the built files."
     },
     {
@@ -247,7 +247,7 @@
         "npm"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Shared Vitest configuration, setup and flaky-test reporter of the workspace."
     }
   ],

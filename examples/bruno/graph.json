@@ -40,7 +40,7 @@
         "source": "project"
       },
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "npm workspace root: the scripts, lint and Playwright end-to-end configuration of the Bruno packages."
     },
     {
@@ -554,8 +554,8 @@
         "port": 8081
       },
       "test": null,
-      "runnable": true,
-      "type": "service",
+      "runnable": false,
+      "type": "test",
       "description": "Local test servers (HTTP, GraphQL, WebSocket, gRPC) and fixture collections used to test the Bruno CLI and app."
     },
     {
@@ -595,7 +595,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Placeholder package for generating hosted HTML documentation of a collection: only a manifest and a readme."
     }
   ],

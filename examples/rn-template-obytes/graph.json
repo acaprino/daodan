@@ -87,7 +87,10 @@
         "declared_in": ".github/workflows/test.yml:36",
         "runner": "jest",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "android",
+      "description": "The Obytes Expo React Native starter app for Android, iOS and web: Expo Router screens, authentication, TanStack Query and Form, Zustand with MMKV storage and Uniwind styling."
     },
     {
       "name": "create-obytes-app",
@@ -111,7 +114,10 @@
       "start": {
         "command": "node .",
         "declared_in": "cli/package.json:12"
-      }
+      },
+      "runnable": true,
+      "type": "cli",
+      "description": "The create-obytes-app command line, published to npm: clones the template and sets up a new project from it."
     },
     {
       "name": "ossified-orbit",
@@ -142,7 +148,10 @@
       "start": {
         "command": "astro dev",
         "declared_in": "docs/package.json:6"
-      }
+      },
+      "runnable": false,
+      "type": "docs",
+      "description": "The template's documentation site, built with Astro Starlight."
     }
   ],
   "module_edges": [

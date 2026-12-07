@@ -14,7 +14,10 @@
       "technologies": [
         "pnpm",
         "Turborepo"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "pnpm and Turborepo workspace root that builds, lints and tests the package and the playground."
     },
     {
       "name": "playground",
@@ -28,7 +31,10 @@
       "technologies": [
         "Next.js",
         "Playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Next.js playground that renders the Radix Themes components and their variants for development and the Playwright visual regression suite."
     },
     {
       "name": "@radix-ui/themes",
@@ -43,7 +49,10 @@
         "React",
         "esbuild",
         "PostCSS"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React component library with its CSS themes, tokens and layout utilities, built with esbuild and PostCSS."
     }
   ],
   "module_edges": [

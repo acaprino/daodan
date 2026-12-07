@@ -49,7 +49,7 @@
         "syn"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "plugin",
       "description": "Derive macros for the settings of the Neovide GUI."
     }
   ],

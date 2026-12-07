@@ -16,24 +16,29 @@
       "argv": [
         "sudo",
         "apt",
-        "update",
-        "||",
-        "true;",
-        "sudo",
-        "apt",
         "install",
         "-y",
         "libgtk-4-dev",
         "libasound2-dev",
         "-y"
       ],
-      "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/quality.yml:20",
       "has": "libgtk-4-dev libasound2-dev",
       "what": "Installs GTK4 and ALSA development libraries on Ubuntu for compiling czkawka_gui and Krokiet audio support.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/quality.yml:20"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -41,11 +46,6 @@
       "whole_system": true,
       "root": ".",
       "argv": [
-        "sudo",
-        "apt",
-        "update",
-        "||",
-        "true;",
         "sudo",
         "apt",
         "install",
@@ -57,13 +57,23 @@
         "libxkbcommon-x11-0",
         "-y"
       ],
-      "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/linux.yml:265",
       "has": "libasound2-dev xvfb imagemagick",
       "what": "Installs virtual X11 display, software OpenGL/Vulkan drivers, ImageMagick, and ALSA headers for workspace and Krokiet E2E tests.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/linux.yml:265"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -78,22 +88,27 @@
       "argv": [
         "sudo",
         "apt",
-        "update",
-        "||",
-        "true;",
-        "sudo",
-        "apt",
         "install",
         "ffmpeg",
         "-y"
       ],
-      "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/linux.yml:297",
       "has": "apt install ffmpeg -y",
       "what": "Installs ffmpeg and ffprobe required for video similarity, broken video checks, and video optimizer tools.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/linux.yml:297"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -450,7 +465,7 @@
     },
     {
       "kind": "tests",
-      "unit": "czkawka_cli",
+      "unit": "ci_tester",
       "root": ".",
       "argv": [
         "ci_tester/target/release/ci_tester",
@@ -509,11 +524,14 @@
         ]
       },
       "what": "Runs the CI CLI regression suite against the test-profile czkawka_cli binary.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "czkawka_cli"
+      ]
     },
     {
       "kind": "tests",
-      "unit": "czkawka_cli",
+      "unit": "ci_tester",
       "root": ".",
       "argv": [
         "ci_tester/target/release/ci_tester",
@@ -567,7 +585,10 @@
         ]
       },
       "what": "Runs the local CLI regression test suite against the release czkawka_cli binary via just itests.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "czkawka_cli"
+      ]
     },
     {
       "kind": "tests",
@@ -619,7 +640,7 @@
     },
     {
       "kind": "tests",
-      "unit": "krokiet",
+      "unit": "e2e",
       "interface": "Krokiet GUI",
       "surface": "desktop",
       "root": "e2e",
@@ -666,11 +687,14 @@
         ]
       },
       "what": "Runs the Xvfb GUI end-to-end test suite (window sizing, renderers, CLI scan) against Krokiet in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "krokiet"
+      ]
     },
     {
       "kind": "tests",
-      "unit": "krokiet",
+      "unit": "e2e",
       "interface": "Krokiet GUI",
       "surface": "desktop",
       "root": "e2e",
@@ -721,7 +745,10 @@
         ]
       },
       "what": "Runs the local Krokiet GUI E2E test suite against the all-backends fast_release build via just e2e.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "krokiet"
+      ]
     },
     {
       "kind": "tests",
@@ -1315,31 +1342,6 @@
     },
     {
       "kind": "starts",
-      "unit": "krokiet",
-      "interface": "Krokiet GUI",
-      "surface": "desktop",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--bin",
-        "krokiet"
-      ],
-      "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "krokiet/Cargo.toml:2",
-        "krokiet/Cargo.toml:65",
-        "krokiet/src/main.rs:110",
-        "justfile:43"
-      ],
-      "why": "justfile:43 defines the generic recipe `cargo run --bin {{args}}` and krokiet enables default renderers (winit_femtovg, winit_software) in krokiet/Cargo.toml:65.",
-      "what": "Starts Krokiet desktop GUI with its default Slint renderer features.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
       "unit": "czkawka_gui",
       "interface": "Czkawka GTK GUI",
       "surface": "desktop",
@@ -1525,105 +1527,6 @@
         ]
       },
       "what": "Builds an AddressSanitizer-instrumented debug APK of Cedinia, launches it via adb, and streams symbolized ndk-stack logcat output.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "ci_tester",
-      "root": ".",
-      "argv": [
-        "ci_tester/target/release/ci_tester",
-        "target/release/czkawka_cli"
-      ],
-      "source": "project",
-      "declared_in": "justfile:37",
-      "has": "ci_tester/target/release/ci_tester target/release/czkawka_cli",
-      "what": "Runs the built regression runner against the release czkawka_cli binary (the itests recipe).",
-      "note": "The recipe builds both binaries first and sets RUST_BACKTRACE=1.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "e2e",
-      "root": "e2e",
-      "argv": [
-        "cargo",
-        "run",
-        "--release",
-        "--",
-        "../target/fast_release/krokiet"
-      ],
-      "source": "project",
-      "declared_in": "justfile:23",
-      "has": "cd e2e && cargo run --release -- ../target/fast_release/krokiet",
-      "what": "Runs the end-to-end runner from source against the built Krokiet binary (the e2e recipe).",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "test_image_perf",
-      "root": "misc/test_image_perf",
-      "argv": [
-        "sudo",
-        "./target/release/test_image_perf",
-        "{{arg}}"
-      ],
-      "source": "project",
-      "declared_in": "justfile:329",
-      "has": "sudo ./target/release/test_image_perf",
-      "what": "Runs the built image benchmark on the folder given as argument (the test_resize recipe).",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "test_compilation_speed_size",
-      "root": ".",
-      "argv": [
-        "test_compilation_speed_size",
-        "misc/test_compilation_speed_size/krokiet.json"
-      ],
-      "source": "project",
-      "declared_in": "justfile:595",
-      "has": "test_compilation_speed_size misc/test_compilation_speed_size/krokiet.json",
-      "what": "Runs the installed tool on the Krokiet configuration (the check_compilations recipe).",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "test_read_perf",
-      "root": "misc/test_read_perf",
-      "argv": [
-        "cargo",
-        "run"
-      ],
-      "source": "convention",
-      "declared_in": "misc/test_read_perf/Cargo.toml:2",
-      "has": "name = \"test_read_perf\"",
-      "what": "Runs the binary crate from source.",
-      "note": "main asks to be run as root (misc/test_read_perf/src/main.rs:34).",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "test",
-      "root": ".",
-      "argv": [
-        "uv",
-        "run",
-        "misc/ai_translate/validate_translations.py",
-        "czkawka_core/i18n"
-      ],
-      "source": "project",
-      "declared_in": "justfile:628",
-      "has": "uv run misc/ai_translate/validate_translations.py czkawka_core/i18n",
-      "what": "Runs the translation validation script on the core's translations (the validate_translations recipe).",
-      "note": "The other scripts are run the same way: uv run misc/change_version.py (justfile:357), uv run misc/ai_translate/translate.py (justfile:622).",
-      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -2372,84 +2275,6 @@
       "why": "Krokiet, Czkawka GTK GUI, Cedinia, and Czkawka CLI are strictly local offline filesystem tools with no authentication"
     },
     {
-      "class": "not_started",
-      "unit": "czkawka_core",
-      "what": "czkawka_core is not started on its own",
-      "why": "library crate linked into czkawka_cli, czkawka_gui, krokiet, and cedinia"
-    },
-    {
-      "class": "not_started",
-      "unit": "add_icon_exe",
-      "what": "misc/add_icon_exe is not started",
-      "why": "helper crate manifest with no Rust source files in the checkout"
-    },
-    {
-      "class": "not_started",
-      "unit": ":",
-      "what": "cedinia/android root Gradle project is not started",
-      "why": "Gradle wrapper build root configuring the Android Gradle Plugin for :app"
-    },
-    {
-      "class": "not_started",
-      "unit": ":app",
-      "what": "cedinia/android/app is not started directly",
-      "why": "Gradle packaging module that wraps prebuilt libcedinia.so into an AAB/APK; app launch is declared on cedinia"
-    },
-    {
-      "class": "no_tests",
-      "unit": "ci_tester",
-      "what": "ci_tester has no unit tests of its own",
-      "why": "no #[test] functions in ci_tester/src; it serves as the regression test runner for czkawka_cli"
-    },
-    {
-      "class": "no_tests",
-      "unit": "e2e",
-      "what": "e2e has no unit tests of its own",
-      "why": "no #[test] functions in e2e/src; it serves as the E2E test runner for krokiet"
-    },
-    {
-      "class": "no_tests",
-      "unit": "add_icon_exe",
-      "what": "misc/add_icon_exe has no tests",
-      "why": "no src/ or test files exist in misc/add_icon_exe"
-    },
-    {
-      "class": "no_tests",
-      "unit": "test_compilation_speed_size",
-      "what": "misc/test_compilation_speed_size has no tests",
-      "why": "no #[test] functions in misc/test_compilation_speed_size/src"
-    },
-    {
-      "class": "no_tests",
-      "unit": "test_image_perf",
-      "what": "misc/test_image_perf has no tests",
-      "why": "no #[test] functions in misc/test_image_perf/src"
-    },
-    {
-      "class": "no_tests",
-      "unit": "test_read_perf",
-      "what": "misc/test_read_perf has no tests",
-      "why": "no #[test] functions in misc/test_read_perf/src"
-    },
-    {
-      "class": "no_tests",
-      "unit": ":",
-      "what": "cedinia/android has no Gradle tests",
-      "why": "only declares the Android Gradle Plugin for packaging"
-    },
-    {
-      "class": "no_tests",
-      "unit": ":app",
-      "what": "cedinia/android/app has no Android instrumentation or unit tests",
-      "why": "no src/test or src/androidTest directories under cedinia/android/app"
-    },
-    {
-      "class": "no_tests",
-      "unit": "test",
-      "what": "misc Python tooling project has no test suite",
-      "why": "no pytest or unittest files exist under misc/"
-    },
-    {
       "class": "no_ui_tests",
       "unit": "czkawka_gui",
       "what": "Czkawka GTK GUI has no automated UI tests",
@@ -2496,12 +2321,6 @@
       "unit": null,
       "what": "formatting, linting, benchmarking, profiling, screenshot capture, and release scripts (cargo fmt, cargo clippy, just fix, just clip, just bench, just samply, just heaptrack, just val, just runs, just screens, just translate, just validate_translations, just pack_translations, just change-version, misc/run_checks.sh, misc/cargo/PublishCore.sh, misc/cargo/PublishOther.sh, misc/flathub.sh, misc/pack_all_backends.sh, misc/pack_macos_dmg.sh)",
       "why": "code quality, profiling, localization, and release automation commands outside the five command kinds"
-    },
-    {
-      "class": "not_established",
-      "unit": "add_icon_exe",
-      "what": "how misc/add_icon_exe is built or invoked",
-      "why": "misc/add_icon_exe/Cargo.toml exists without any src/ files or references in CI workflows (Windows CI downloads electron/rcedit instead)"
     }
   ]
 }

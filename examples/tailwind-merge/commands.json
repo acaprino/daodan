@@ -38,7 +38,14 @@
       "whole_system": true,
       "runner": "vitest",
       "scope": "integration",
-      "note": "Distinct from the built export and tarball checks."
+      "note": "Distinct from the built export and tarball checks.",
+      "targets": [
+        "@tailwind-merge/configurator",
+        "@tailwind-merge/next",
+        "@tailwind-merge/plugin-core",
+        "tailwind-merge",
+        "@tailwind-merge/vite"
+      ]
     },
     {
       "kind": "builds",
@@ -205,16 +212,94 @@
         }
       ],
       "note": "The test invokes pnpm pack and extracts the artifact into a temporary consumer layout."
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/configurator/package.json:14",
+      "has": "\"test\": \"vitest --no-watch\"",
+      "what": "Runs the Vitest suite of @tailwind-merge/configurator.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/next/package.json:41",
+      "has": "\"test\": \"vitest --no-watch\"",
+      "what": "Runs the Vitest suite of @tailwind-merge/next.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/plugin-core/package.json:14",
+      "has": "\"test\": \"vitest --no-watch\"",
+      "what": "Runs the Vitest suite of @tailwind-merge/plugin-core.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/tailwind-merge/package.json:62",
+      "has": "\"test\": \"vitest --no-watch\"",
+      "what": "Runs the Vitest suite of tailwind-merge.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/vite/package.json:48",
+      "has": "\"test\": \"vitest --no-watch\"",
+      "what": "Runs the Vitest suite of @tailwind-merge/vite.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],
   "logins": [],
-  "gaps": [
-    {
-      "class": "not_started",
-      "unit": "tailwind-merge",
-      "what": "No standalone server or app launch.",
-      "why": "The merger is imported by applications. The Vite and Next.js integrations run in their consuming build systems."
-    }
-  ]
+  "gaps": []
 }

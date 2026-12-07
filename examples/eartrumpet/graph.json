@@ -21,7 +21,10 @@
     "Newtonsoft.Json",
     "XamlAnimatedGif",
     "GitVersionTask"
-   ]
+   ],
+   "runnable": true,
+   "type": "windows",
+   "description": "WPF tray app for Windows that controls the volume of each audio device and application through Core Audio."
   },
   {
    "name": "EarTrumpet.ColorTool",
@@ -36,7 +39,10 @@
    "technologies": [
     "wpf",
     ".NET Framework"
-   ]
+   ],
+   "runnable": false,
+   "type": "tooling",
+   "description": "Developer WPF tool that lists the system and theme colors EarTrumpet draws with, searchable by name."
   },
   {
    "name": "EarTrumpet.Package",
@@ -51,7 +57,10 @@
     "msbuild",
     "desktop-bridge",
     "windows-sdk"
-   ]
+   ],
+   "runnable": false,
+   "type": "config",
+   "description": "Desktop Bridge packaging project: the appx manifest, assets and startup task that package EarTrumpet for the Store and AppInstaller."
   }
  ],
  "module_edges": [

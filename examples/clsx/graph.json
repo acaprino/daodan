@@ -27,7 +27,10 @@
         "terser",
         "typescript",
         "uvu"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Tiny utility library that builds className strings conditionally, with a full and a lite entry."
     },
     {
       "name": null,
@@ -44,7 +47,10 @@
         "javascript",
         "node",
         "npm"
-      ]
+      ],
+      "runnable": false,
+      "type": "benchmark",
+      "description": "Benchmark.js script that compares the local clsx builds with published clsx and classnames versions."
     }
   ],
   "module_edges": [

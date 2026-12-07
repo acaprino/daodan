@@ -262,7 +262,10 @@
       ],
       "what": "Runs the app on a connected Android device, phone, tablet or TV.",
       "note": "The words do not name the target: Flutter takes the connected device, or the one of its own -d option.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        ":app"
+      ]
     },
     {
       "kind": "starts",
@@ -323,7 +326,10 @@
       ],
       "what": "Runs the app on Windows.",
       "note": "The words do not name the target: Flutter takes the host, or the one of its own -d option. The CMake install step wants the sparse package, which is not tracked.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "app/windows"
+      ]
     },
     {
       "kind": "starts",
@@ -376,7 +382,10 @@
       ],
       "what": "Runs the app on Linux.",
       "note": "Target: Linux. The words do not name it: Flutter takes the host, or the one of its own -d option.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "app/linux"
+      ]
     },
     {
       "kind": "starts",
@@ -429,7 +438,10 @@
       ],
       "what": "Runs the app on macOS.",
       "note": "Target: macOS. The words do not name it: Flutter takes the host, or the one of its own -d option.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "app/macos"
+      ]
     },
     {
       "kind": "starts",
@@ -481,7 +493,11 @@
       ],
       "what": "Runs the app on an iPhone, an iPad or a simulator.",
       "note": "Target: iOS, for which the list of surfaces has no word. Flutter takes the connected device, or the one of its own -d option.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "app/ios"
+      ],
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -523,12 +539,13 @@
       ],
       "what": "Runs the app with the pinned Flutter version.",
       "note": "Every target, as the other starts of the app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "android"
     },
     {
       "kind": "starts",
       "unit": "server",
-      "root": "/",
+      "root": ".",
       "argv": [
         "/server"
       ],
@@ -591,7 +608,8 @@
       "evidence": "cli/src/main.rs:67",
       "what": "Starts the terminal client in the interactive mode.",
       "note": "It writes its configuration, its identity and its pairings in the configuration folder of the user.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "starts",
@@ -615,7 +633,8 @@
       "port": 53317,
       "port_in": "cli/src/storage/config.rs:34",
       "what": "Opens the device list and sends the files of the command to the chosen device.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "starts",
@@ -4092,42 +4111,6 @@
   ],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "_localsend_workspace",
-      "what": "The root of the pub workspace starts, tests and builds nothing.",
-      "why": "It is a virtual root with three members."
-    },
-    {
-      "class": "no_tests",
-      "unit": "_localsend_workspace",
-      "what": "No tests of its own.",
-      "why": "It is a virtual root."
-    },
-    {
-      "class": "no_debug",
-      "unit": "_localsend_workspace",
-      "what": "Nothing to debug.",
-      "why": "It is a virtual root."
-    },
-    {
-      "class": "not_started",
-      "unit": ".",
-      "what": "The root of the Cargo workspace starts nothing.",
-      "why": "It is a virtual root with four members."
-    },
-    {
-      "class": "no_tests",
-      "unit": ".",
-      "what": "No tests of its own.",
-      "why": "It is a virtual root; CI tests two members and checks two others."
-    },
-    {
-      "class": "no_debug",
-      "unit": ".",
-      "what": "Nothing to debug.",
-      "why": "It is a virtual root."
-    },
-    {
       "class": "no_debug",
       "unit": "localsend_app",
       "what": "No debug configuration is tracked.",
@@ -4140,21 +4123,9 @@
       "why": "No integration_test folder and no driver; the two widget tests mount single dialogs without a device."
     },
     {
-      "class": "not_started",
-      "unit": "localsend_isolates",
-      "what": "It is not started by itself.",
-      "why": "It is a library: the app starts its isolates."
-    },
-    {
       "class": "no_debug",
       "unit": "localsend_isolates",
       "what": "No debug command.",
-      "why": "It is a library."
-    },
-    {
-      "class": "not_started",
-      "unit": "typed_isolates",
-      "what": "It is not started.",
       "why": "It is a library."
     },
     {
@@ -4170,58 +4141,10 @@
       "why": "It is a library."
     },
     {
-      "class": "not_started",
-      "unit": "packages/localsend_isolates/rust_builder",
-      "what": "It is not started.",
-      "why": "It is the Flutter plugin that builds the Rust library during the build of the app."
-    },
-    {
-      "class": "no_tests",
-      "unit": "packages/localsend_isolates/rust_builder",
-      "what": "It declares flutter_test and has no tests.",
-      "why": "No test folder."
-    },
-    {
-      "class": "no_debug",
-      "unit": "packages/localsend_isolates/rust_builder",
-      "what": "No debug command.",
-      "why": "It is build machinery."
-    },
-    {
-      "class": "not_started",
-      "unit": "build_tool",
-      "what": "It is not started by a person.",
-      "why": "It is the vendored Cargokit tool the native builds call."
-    },
-    {
-      "class": "no_tests",
-      "unit": "build_tool",
-      "what": "It declares the test package and has no tests in this copy.",
-      "why": "The vendored copy has no test folder."
-    },
-    {
-      "class": "no_debug",
-      "unit": "build_tool",
-      "what": "No debug command.",
-      "why": "It is vendored build machinery."
-    },
-    {
-      "class": "not_started",
-      "unit": "localsend",
-      "what": "It is not started.",
-      "why": "It is a library."
-    },
-    {
       "class": "no_debug",
       "unit": "localsend",
       "what": "No debug command.",
       "why": "It is a library."
-    },
-    {
-      "class": "not_started",
-      "unit": "packages/localsend_isolates/rust",
-      "what": "It is not started.",
-      "why": "It is a library loaded by the app."
     },
     {
       "class": "no_tests",
@@ -4260,30 +4183,6 @@
       "why": "The integration tests call the routes over HTTP and open no page."
     },
     {
-      "class": "not_started",
-      "unit": "app/android",
-      "what": "The Gradle build is not started by itself.",
-      "why": "Flutter starts it."
-    },
-    {
-      "class": "no_tests",
-      "unit": "app/android",
-      "what": "It has no tests.",
-      "why": "It only includes the app project."
-    },
-    {
-      "class": "no_debug",
-      "unit": "app/android",
-      "what": "No debug command.",
-      "why": "None is declared."
-    },
-    {
-      "class": "not_started",
-      "unit": ":app",
-      "what": "The Android project is not started by itself.",
-      "why": "Flutter starts it with the app."
-    },
-    {
       "class": "no_tests",
       "unit": ":app",
       "what": "It has no tests.",
@@ -4302,30 +4201,6 @@
       "why": "The wrapper script and its jar are not tracked, only their properties: Flutter runs Gradle by itself."
     },
     {
-      "class": "not_started",
-      "unit": "packages/localsend_isolates/rust_builder/android",
-      "what": "It is not started.",
-      "why": "It is the Android library of the plugin."
-    },
-    {
-      "class": "no_tests",
-      "unit": "packages/localsend_isolates/rust_builder/android",
-      "what": "It has no tests.",
-      "why": "It only builds the Rust library."
-    },
-    {
-      "class": "no_debug",
-      "unit": "packages/localsend_isolates/rust_builder/android",
-      "what": "No debug command.",
-      "why": "It is build machinery."
-    },
-    {
-      "class": "not_started",
-      "unit": "app/ios",
-      "what": "The Xcode project is not started by itself.",
-      "why": "Flutter starts it with the app."
-    },
-    {
       "class": "no_tests",
       "unit": "app/ios",
       "what": "It has no tests.",
@@ -4338,12 +4213,6 @@
       "why": "None is declared beyond the Xcode schemes Flutter uses."
     },
     {
-      "class": "not_started",
-      "unit": "app/macos",
-      "what": "The Xcode project is not started by itself.",
-      "why": "Flutter starts it with the app."
-    },
-    {
       "class": "no_tests",
       "unit": "app/macos",
       "what": "It has no tests.",
@@ -4354,12 +4223,6 @@
       "unit": "app/macos",
       "what": "No debug command.",
       "why": "None is declared beyond the Xcode schemes Flutter uses."
-    },
-    {
-      "class": "not_started",
-      "unit": "app/linux",
-      "what": "The CMake project is not started by itself.",
-      "why": "Flutter starts it with the app."
     },
     {
       "class": "no_tests",
@@ -4372,12 +4235,6 @@
       "unit": "app/linux",
       "what": "No debug command.",
       "why": "None is declared."
-    },
-    {
-      "class": "not_started",
-      "unit": "app/windows",
-      "what": "The CMake project is not started by itself.",
-      "why": "Flutter starts it with the app."
     },
     {
       "class": "no_tests",
@@ -4432,12 +4289,6 @@
       "unit": "localsend_app",
       "what": "Whether APP_PASSWORD, assigned in support/scripts/compile_mac_dmg.sh:42 and support/scripts/compile_mac_cli.sh:29, holds a real value or a placeholder.",
       "why": "The lines were left masked; the address beside them is an example address."
-    },
-    {
-      "class": "not_established",
-      "unit": "localsend_app",
-      "what": "Two starts of the app have no surface: the one on iOS and the one with fvm.",
-      "why": "The list has web, webview, desktop, android and windows only, no word for iOS; the fvm command is one documented line for every target."
     },
     {
       "class": "not_established",

@@ -60,7 +60,7 @@
           "declared_in": "CONTRIBUTING.md:45"
         }
       ],
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Responsively desktop app",
       "interactive": true,
       "port": 1212,
@@ -203,7 +203,7 @@
       ],
       "runner": "Playwright",
       "scope": "ui",
-      "surface": "desktop"
+      "surface": "webview"
     },
     {
       "unit": "Responsively-App",
@@ -220,7 +220,7 @@
       "root": "desktop-app",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "surface": "desktop",
+      "surface": "webview",
       "before": [
         {
           "root": "desktop-app",

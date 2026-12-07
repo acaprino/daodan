@@ -119,90 +119,6 @@
           }
         ]
       }
-    },
-    {
-      "kind": "starts",
-      "unit": "indicatif",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--example",
-        "single"
-      ],
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:2",
-        "examples/single.rs:6"
-      ],
-      "why": "The checkout has a Cargo example binary at this path.",
-      "what": "Runs the single progress display example.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "indicatif",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--example",
-        "multi"
-      ],
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:2",
-        "examples/multi.rs:8"
-      ],
-      "why": "The checkout has a Cargo example binary at this path.",
-      "what": "Runs the multi progress display example.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "indicatif",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--example",
-        "tokio"
-      ],
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:2",
-        "examples/tokio.rs:7"
-      ],
-      "why": "The checkout has a Cargo example binary at this path.",
-      "what": "Runs the tokio progress display example.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "indicatif",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--example",
-        "long-spinner"
-      ],
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:2",
-        "examples/long-spinner.rs:1"
-      ],
-      "why": "The checkout has a Cargo example binary at this path.",
-      "what": "Runs the long-spinner progress display example.",
-      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -222,12 +138,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "indicatif",
-      "what": "The library has no standalone entry point.",
-      "why": "Runnable examples use Cargo's example convention."
-    },
     {
       "class": "no_debug",
       "unit": "indicatif",

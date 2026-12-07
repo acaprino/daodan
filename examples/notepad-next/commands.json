@@ -1036,30 +1036,6 @@
       "why": "thirdparty/uchardet/test/CMakeLists.txt:44 has add_test, but thirdparty/uchardet/CMakeLists.txt only builds the library and never adds the test folder"
     },
     {
-      "class": "not_started",
-      "unit": "lua",
-      "what": "the vendored Lua library is not started",
-      "why": "static library target (add_library(lua STATIC ...) in thirdparty/lua/CMakeLists.txt:67) linked into NotepadNext"
-    },
-    {
-      "class": "not_started",
-      "unit": "scintilla",
-      "what": "the vendored Scintilla library is not started",
-      "why": "static library target (add_library(scintilla STATIC ...) in thirdparty/scintilla/CMakeLists.txt:51) linked into NotepadNext and lexilla"
-    },
-    {
-      "class": "not_started",
-      "unit": "lexilla",
-      "what": "the vendored Lexilla library is not started",
-      "why": "static library target (add_library(lexilla STATIC ...) in thirdparty/lexilla/CMakeLists.txt:19) linked into NotepadNext"
-    },
-    {
-      "class": "not_started",
-      "unit": "uchardet",
-      "what": "the vendored uchardet library is not started",
-      "why": "static library target (add_library(uchardet STATIC ...) in thirdparty/uchardet/CMakeLists.txt:6) linked into NotepadNext"
-    },
-    {
       "class": "no_debug",
       "unit": "NotepadNext",
       "what": "no debug command",

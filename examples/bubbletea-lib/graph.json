@@ -26,7 +26,10 @@
         "go",
         "go-colorful",
         "ultraviolet"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Bubble Tea, a Go framework for terminal user interfaces based on The Elm Architecture."
     },
     {
       "name": "examples",
@@ -55,7 +58,10 @@
         "harmonica",
         "ksuid",
         "lipgloss"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Go module of example terminal apps built with Bubble Tea."
     },
     {
       "name": "tutorial",
@@ -81,7 +87,10 @@
       "technologies": [
         "bubbletea",
         "go"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Go module of the two tutorial apps of the Bubble Tea README."
     }
   ],
   "module_edges": [

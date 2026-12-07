@@ -134,8 +134,8 @@
         "command": "go test -shuffle=on -v",
         "declared_in": ".github/workflows/pipeline.yml"
       },
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "tooling",
       "description": "Code generator of the plugin development kit: reads annotated Go interfaces and writes the host and capability wrappers for Go and Rust plugins."
     },
     {
@@ -241,7 +241,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Example Go plugin: a real-time cryptocurrency price ticker on the Coinbase WebSocket API."
     },
     {
@@ -266,7 +266,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Minimal example Go plugin."
     },
     {
@@ -291,7 +291,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Example Go plugin that fetches artist metadata from Wikidata, DBpedia and Wikipedia."
     },
     {
@@ -316,7 +316,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Example Rust plugin: Discord Rich Presence integration."
     },
     {
@@ -341,7 +341,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Example Rust plugin that periodically logs library details and finds the largest files."
     },
     {
@@ -366,7 +366,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Example Rust plugin that sends HTTP webhooks on scrobble events."
     },
     {
@@ -385,7 +385,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Example Python plugin that gets album cover art from the Cover Art Archive."
     },
     {
@@ -404,7 +404,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Example Python plugin that periodically logs the tracks being played, through the Scheduler and SubsonicAPI host services."
     },
     {
@@ -529,7 +529,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the Rust PDK Stream type and the generated Rust stream host functions."
     },
     {
@@ -554,7 +554,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin that implements only some metadata methods."
     },
     {
@@ -579,7 +579,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test artwork plugin for the integration tests of the plugin host."
     },
     {
@@ -604,7 +604,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test cache plugin for the integration tests of the plugin host."
     },
     {
@@ -629,7 +629,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the integration tests of the config service."
     },
     {
@@ -654,7 +654,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test key-value store plugin for the integration tests of the plugin host."
     },
     {
@@ -679,7 +679,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test library plugin for the integration tests of the plugin host."
     },
     {
@@ -704,7 +704,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test lyrics plugin for the integration tests of the plugin host."
     },
     {
@@ -729,7 +729,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the integration tests of the Matcher capability."
     },
     {
@@ -754,7 +754,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test metadata agent plugin for the integration tests of the plugin host."
     },
     {
@@ -779,7 +779,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test scheduler plugin for the integration tests of the plugin host."
     },
     {
@@ -804,7 +804,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the integration tests of the scrobble retriever."
     },
     {
@@ -829,7 +829,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test scrobbler plugin for the integration tests of the plugin host."
     },
     {
@@ -854,7 +854,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the integration tests of sonic similarity."
     },
     {
@@ -879,7 +879,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the storage host function."
     },
     {
@@ -904,7 +904,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the stream host functions and call time limits."
     },
     {
@@ -929,7 +929,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the SubsonicAPI host function."
     },
     {
@@ -954,7 +954,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test plugin for the integration tests of the task queue."
     },
     {
@@ -979,7 +979,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test users plugin for the integration tests of the plugin host."
     },
     {
@@ -1004,7 +1004,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
+      "type": "test",
       "description": "Test WebSocket plugin for the integration tests of the plugin host."
     }
   ],

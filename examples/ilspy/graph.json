@@ -37,8 +37,8 @@
         "nuget"
       ],
       "target_framework": "net10.0",
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "test",
       "description": "Console program of the Native AOT gate: it decompiles one assembly to a file so the native and the managed build of the decompiler can be compared."
     },
     {
@@ -98,8 +98,8 @@
         "nuget"
       ],
       "target_framework": "net11.0",
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "test",
       "description": "Console host that loads a compiled test assembly in its own load context and runs its entry point, used out of process by the decompiler tests."
     },
     {
@@ -138,7 +138,7 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "NUnit test project of the decompiler engine: pretty, correctness, IL, PDB and type system tests over compiled test cases."
     },
     {
@@ -187,7 +187,7 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "NUnit test project of the ilspycmd command line: argument parsing and the output of its options."
     },
     {
@@ -286,7 +286,7 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Windows-only NUnit test project that compiles WPF XAML fixtures to BAML and checks the BAML decompiler against them."
     },
     {
@@ -311,7 +311,7 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Cross-platform NUnit test project of the BAML decompiler."
     },
     {
@@ -330,8 +330,8 @@
         "WixSharp_wix4"
       ],
       "target_framework": "net472",
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "tooling",
       "description": "WixSharp builder program that produces the ILSpy MSI installers from the published binaries; the project runs it as its post-build step."
     },
     {
@@ -386,7 +386,7 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Windows-only NUnit test project of the ILSpy app: native PDB dumping, process modules, GAC dialog and image lists."
     },
     {
@@ -415,7 +415,7 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Headless Avalonia NUnit test project of the ILSpy desktop app."
     },
     {
@@ -475,8 +475,8 @@
         "Magick.NET-Q8-AnyCPU"
       ],
       "target_framework": "net10.0",
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "test",
       "description": "One-shot console tool that writes the binary resource fixtures (images, icons, .resources) into TestFixtures.Resources/fixtures."
     },
     {
@@ -495,7 +495,7 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Fixture assembly that embeds sample resources of every kind for manual testing of ILSpy's resource nodes."
     },
     {
@@ -517,7 +517,7 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "plugin",
+      "type": "example",
       "description": "Sample ILSpy plugin that exercises the plugin extension points: a language, menu commands, an options page and an about-page addition."
     }
   ],

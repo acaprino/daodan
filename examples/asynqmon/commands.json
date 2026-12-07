@@ -8,17 +8,35 @@
       "kind": "tests",
       "unit": "github.com/hibiken/asynqmon",
       "root": ".",
-      "argv": ["go", "test", "./..."],
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
       "runner": "go test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "go.mod:1",
       "has": "module github.com/hibiken/asynqmon",
-      "evidence": ["cmd/asynqmon/main_test.go:13", "cmd/asynqmon/main_test.go:59", "example_test.go:11"],
+      "evidence": [
+        "cmd/asynqmon/main_test.go:13",
+        "cmd/asynqmon/main_test.go:59",
+        "example_test.go:11"
+      ],
       "needs": {
-        "tools": [{"name": "go", "at": "go.mod:3"}],
-        "files": [{"name": "ui/build", "at": "handler.go:99"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "ui/build",
+            "at": "handler.go:99"
+          }
+        ]
       },
       "what": "Runs the Go tests: flag parsing and Redis connection option tests of cmd/asynqmon, and compiles the package example.",
       "note": "No workflow runs the tests. ExampleHTTPHandler has no Output comment, so it is compiled but not run; the package compiles only with ui/build present because of go:embed, and ui/build is committed.",
@@ -28,7 +46,10 @@
       "kind": "tests",
       "unit": "ui",
       "root": "ui",
-      "argv": ["yarn", "test"],
+      "argv": [
+        "yarn",
+        "test"
+      ],
       "runner": "jest",
       "scope": "unit",
       "interactive": true,
@@ -38,20 +59,32 @@
       "has": "\"test\": \"react-scripts test\"",
       "configured_in": "ui/src/setupTests.ts:5",
       "needs": {
-        "tools": [{"name": "yarn", "at": "Makefile:5"}],
-        "commands": [{"name": "yarn install", "at": "Makefile:5"}]
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "Makefile:5"
+          }
+        ],
+        "commands": [
+          {
+            "name": "yarn install",
+            "at": "Makefile:5"
+          }
+        ]
       },
       "what": "Runs the Create React App Jest runner in watch mode over the console's one test file.",
       "note": "The only test, ui/src/App.test.tsx:5, is the Create React App template that looks for a 'learn react' link App does not render, so it fails as written. ui/yarn.lock:9847 locks react-scripts 4.0.3 while ui/package.json:31 asks for 5.0.1.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "starts",
       "unit": "ui",
       "interface": "Web console",
       "root": "ui",
-      "argv": ["yarn", "start"],
+      "argv": [
+        "yarn",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:38",
@@ -60,10 +93,30 @@
       "port_in": "ui/package.json:38",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "yarn", "at": "Makefile:5"}],
-        "commands": [{"name": "yarn install", "at": "Makefile:5"}],
-        "services": [{"name": "asynqmon API on port 8080", "at": "ui/src/api.ts:10"}],
-        "env": [{"name": "PUBLIC_URL", "at": "ui/package.json:38"}]
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "Makefile:5"
+          }
+        ],
+        "commands": [
+          {
+            "name": "yarn install",
+            "at": "Makefile:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "asynqmon API on port 8080",
+            "at": "ui/src/api.ts:10"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLIC_URL",
+            "at": "ui/package.json:38"
+          }
+        ]
       },
       "what": "Starts the Create React App development server of the console, which calls the API at http://localhost:8080.",
       "note": "The page is not rendered by the Go server, so the /[[ ]] flags of index.html stay unrendered and parseFlags falls back to its defaults; the API answers cross-origin through the CORS handler of the standalone server (cmd/asynqmon/main.go:159).",
@@ -74,7 +127,9 @@
       "unit": "github.com/hibiken/asynqmon",
       "interface": "Web console",
       "root": ".",
-      "argv": ["./asynqmon"],
+      "argv": [
+        "./asynqmon"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "README.md:76",
@@ -85,8 +140,18 @@
       "port_in": "cmd/asynqmon/main.go:62",
       "surface": "web",
       "needs": {
-        "commands": [{"name": "make build", "at": "Makefile:14"}],
-        "services": [{"name": "redis", "at": "cmd/asynqmon/main.go:63"}]
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "cmd/asynqmon/main.go:63"
+          }
+        ]
       },
       "what": "Runs the built asynqmon binary, which serves the embedded console and the API on port 8080 and connects to Redis at 127.0.0.1:6379.",
       "in_daodan": "not measured"
@@ -96,7 +161,9 @@
       "unit": "github.com/hibiken/asynqmon",
       "interface": "Web console",
       "root": ".",
-      "argv": ["/asynqmon"],
+      "argv": [
+        "/asynqmon"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:60",
@@ -105,8 +172,18 @@
       "port_in": "cmd/asynqmon/main.go:62",
       "surface": "web",
       "needs": {
-        "commands": [{"name": "docker build -t asynqmon .", "at": "Makefile:19"}],
-        "services": [{"name": "redis", "at": "cmd/asynqmon/main.go:63"}]
+        "commands": [
+          {
+            "name": "docker build -t asynqmon .",
+            "at": "Makefile:19"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "cmd/asynqmon/main.go:63"
+          }
+        ]
       },
       "what": "Entry point of the container image: the asynqmon binary with the console embedded.",
       "note": "The Dockerfile exposes no port; 8080 is the default of the port flag.",
@@ -117,7 +194,10 @@
       "unit": "github.com/hibiken/asynqmon",
       "interface": "Web console",
       "root": ".",
-      "argv": ["make", "docker"],
+      "argv": [
+        "make",
+        "docker"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:18",
@@ -126,8 +206,22 @@
       "port_in": "Makefile:22",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:18"}, {"name": "docker", "at": "Makefile:19"}],
-        "services": [{"name": "redis", "at": "Makefile:23"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "docker",
+            "at": "Makefile:19"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "Makefile:23"
+          }
+        ]
       },
       "what": "Builds the image and runs it with port 8080 published, connected to a Redis server on the host.",
       "in_daodan": "not measured"
@@ -137,7 +231,17 @@
       "unit": "github.com/hibiken/asynqmon",
       "interface": "Web console",
       "root": ".",
-      "argv": ["docker", "run", "--rm", "--name", "asynqmon", "-p", "8080:8080", "asynqmon", "--redis-addr=host.docker.internal:6379"],
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "asynqmon",
+        "-p",
+        "8080:8080",
+        "asynqmon",
+        "--redis-addr=host.docker.internal:6379"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:20",
@@ -147,9 +251,24 @@
       "port_in": "Makefile:22",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "Makefile:20"}],
-        "commands": [{"name": "docker build -t asynqmon .", "at": "Makefile:19"}],
-        "services": [{"name": "redis", "at": "Makefile:23"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:20"
+          }
+        ],
+        "commands": [
+          {
+            "name": "docker build -t asynqmon .",
+            "at": "Makefile:19"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "Makefile:23"
+          }
+        ]
       },
       "what": "Runs the local asynqmon image with Redis at host.docker.internal:6379.",
       "in_daodan": "not measured"
@@ -160,36 +279,67 @@
       "whole_system": true,
       "interface": "Web console",
       "root": ".",
-      "argv": ["./asynqmon"],
-      "source": "proposal",
-      "grade": "proposto",
+      "argv": [
+        "./asynqmon"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
       "port": 8080,
       "port_in": "cmd/asynqmon/main.go:62",
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:14"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": "Makefile:14"
+        }
       ],
       "needs": {
-        "services": [{"name": "redis", "at": "cmd/asynqmon/main.go:63"}]
+        "services": [
+          {
+            "name": "redis",
+            "at": "cmd/asynqmon/main.go:63"
+          }
+        ]
       },
-      "rests_on": ["Makefile:14", "Makefile:15", "README.md:76", "cmd/asynqmon/main.go:62", "cmd/asynqmon/main.go:63", "handler.go:99"],
-      "why": "No file starts the whole system: make build compiles the console into ui/build and embeds it in the binary, which then serves console and API together; the Redis server holding the Asynq data is external and no file of the repository starts it.",
       "what": "Builds and starts the console and API in one process against a Redis server at 127.0.0.1:6379.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "declared_in": "README.md:76",
+      "has": "./asynqmon"
     },
-
     {
       "kind": "builds",
       "unit": "github.com/hibiken/asynqmon",
-      "targets": ["ui"],
+      "targets": [
+        "ui"
+      ],
       "root": ".",
-      "argv": ["make", "build"],
+      "argv": [
+        "make",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:14",
       "has": "build: assets",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:14"}, {"name": "go", "at": "Makefile:15"}, {"name": "yarn", "at": "Makefile:6"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:14"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:15"
+          },
+          {
+            "name": "yarn",
+            "at": "Makefile:6"
+          }
+        ]
       },
       "what": "Builds the console assets, then the asynqmon release binary with the assets embedded.",
       "in_daodan": "not measured"
@@ -198,14 +348,25 @@
       "kind": "builds",
       "unit": "github.com/hibiken/asynqmon",
       "root": ".",
-      "argv": ["go", "build", "-o", "asynqmon", "./cmd/asynqmon"],
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "asynqmon",
+        "./cmd/asynqmon"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:15",
       "has": "go build -o asynqmon ./cmd/asynqmon",
       "inside": "Makefile",
       "needs": {
-        "tools": [{"name": "go", "at": "Makefile:15"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:15"
+          }
+        ]
       },
       "what": "Compiles cmd/asynqmon into the asynqmon binary.",
       "in_daodan": "not measured"
@@ -214,13 +375,25 @@
       "kind": "builds",
       "unit": "github.com/hibiken/asynqmon",
       "root": ".",
-      "argv": ["make", "api"],
+      "argv": [
+        "make",
+        "api"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:10",
       "has": "api:",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:10"}, {"name": "go", "at": "Makefile:11"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:10"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          }
+        ]
       },
       "what": "Builds the server binary named api without rebuilding the console, for development.",
       "note": "The binary embeds whatever ui/build already holds.",
@@ -230,14 +403,25 @@
       "kind": "builds",
       "unit": "github.com/hibiken/asynqmon",
       "root": ".",
-      "argv": ["go", "build", "-o", "api", "./cmd/asynqmon"],
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "api",
+        "./cmd/asynqmon"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:11",
       "has": "go build -o api ./cmd/asynqmon",
       "inside": "Makefile",
       "needs": {
-        "tools": [{"name": "go", "at": "Makefile:11"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          }
+        ]
       },
       "what": "Compiles cmd/asynqmon into the api binary.",
       "in_daodan": "not measured"
@@ -246,14 +430,31 @@
       "kind": "builds",
       "unit": "ui",
       "root": ".",
-      "argv": ["make", "assets"],
+      "argv": [
+        "make",
+        "assets"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:4",
       "has": "assets:",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:4"}, {"name": "yarn", "at": "Makefile:6"}],
-        "env": [{"name": "NODE_PATH", "at": "Makefile:3"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "yarn",
+            "at": "Makefile:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_PATH",
+            "at": "Makefile:3"
+          }
+        ]
       },
       "what": "Installs the console's packages when NODE_PATH is missing and builds the console into ui/build.",
       "in_daodan": "not measured"
@@ -262,15 +463,30 @@
       "kind": "builds",
       "unit": "ui",
       "root": "ui",
-      "argv": ["yarn", "build", "--modules-folder", "$(NODE_PATH)"],
+      "argv": [
+        "yarn",
+        "build",
+        "--modules-folder",
+        "$(NODE_PATH)"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:6",
       "has": "yarn build --modules-folder $(NODE_PATH)",
       "inside": "Makefile",
       "needs": {
-        "tools": [{"name": "yarn", "at": "Makefile:6"}],
-        "env": [{"name": "NODE_PATH", "at": "Makefile:3"}]
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "Makefile:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_PATH",
+            "at": "Makefile:3"
+          }
+        ]
       },
       "what": "Builds the console with react-scripts using the packages in NODE_PATH.",
       "in_daodan": "not measured"
@@ -279,16 +495,36 @@
       "kind": "builds",
       "unit": "ui",
       "root": "ui",
-      "argv": ["yarn", "build"],
+      "argv": [
+        "yarn",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:39",
       "has": "\"build\": \"react-scripts build\"",
-      "also_in": ["Dockerfile:21"],
+      "also_in": [
+        "Dockerfile:21"
+      ],
       "needs": {
-        "tools": [{"name": "yarn", "at": "Dockerfile:15"}],
-        "commands": [{"name": "yarn install", "at": "Dockerfile:21"}],
-        "env": [{"name": "NODE_OPTIONS", "at": "Dockerfile:12"}]
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "Dockerfile:15"
+          }
+        ],
+        "commands": [
+          {
+            "name": "yarn install",
+            "at": "Dockerfile:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_OPTIONS",
+            "at": "Dockerfile:12"
+          }
+        ]
       },
       "what": "Builds the production bundle of the console into ui/build.",
       "note": "The Dockerfile sets NODE_OPTIONS=--openssl-legacy-provider for this build.",
@@ -298,16 +534,51 @@
       "kind": "builds",
       "unit": "github.com/hibiken/asynqmon",
       "root": ".",
-      "argv": ["go", "build", "-ldflags=\"-s -w\"", "-o", "asynqmon", "./cmd/asynqmon"],
+      "argv": [
+        "go",
+        "build",
+        "-ldflags=\"-s -w\"",
+        "-o",
+        "asynqmon",
+        "./cmd/asynqmon"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:47",
       "has": "go build -ldflags=\"-s -w\" -o asynqmon ./cmd/asynqmon",
       "needs": {
-        "tools": [{"name": "go", "at": "Dockerfile:28"}],
-        "commands": [{"name": "go mod download", "at": "Dockerfile:35"}],
-        "files": [{"name": "ui/build", "at": "Dockerfile:41"}],
-        "env": [{"name": "CGO_ENABLED", "at": "Dockerfile:44"}, {"name": "GOOS", "at": "Dockerfile:44"}, {"name": "GOARCH", "at": "Dockerfile:44"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": "Dockerfile:28"
+          }
+        ],
+        "commands": [
+          {
+            "name": "go mod download",
+            "at": "Dockerfile:35"
+          }
+        ],
+        "files": [
+          {
+            "name": "ui/build",
+            "at": "Dockerfile:41"
+          }
+        ],
+        "env": [
+          {
+            "name": "CGO_ENABLED",
+            "at": "Dockerfile:44"
+          },
+          {
+            "name": "GOOS",
+            "at": "Dockerfile:44"
+          },
+          {
+            "name": "GOARCH",
+            "at": "Dockerfile:44"
+          }
+        ]
       },
       "what": "Builds a static linux/amd64 asynqmon binary in the backend stage of the image.",
       "in_daodan": "not measured"
@@ -315,17 +586,35 @@
     {
       "kind": "builds",
       "unit": "github.com/hibiken/asynqmon",
-      "targets": ["ui"],
+      "targets": [
+        "ui"
+      ],
       "root": ".",
-      "argv": ["docker", "build", "-t", "asynqmon", "."],
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "asynqmon",
+        "."
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:19",
       "has": "docker build -t asynqmon .",
       "inside": "Makefile",
       "needs": {
-        "tools": [{"name": "docker", "at": "Makefile:19"}],
-        "files": [{"name": "Dockerfile", "at": "Dockerfile:6"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:19"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:6"
+          }
+        ]
       },
       "what": "Builds the three-stage image (console, Go binary, scratch runtime) tagged asynqmon.",
       "in_daodan": "not measured"
@@ -333,39 +622,88 @@
     {
       "kind": "builds",
       "unit": "github.com/hibiken/asynqmon",
-      "targets": ["ui"],
+      "targets": [
+        "ui"
+      ],
       "root": ".",
-      "argv": ["make", "build"],
-      "env": {"GOOS": "${{ matrix.goos }}", "GOARCH": "amd64"},
+      "argv": [
+        "make",
+        "build"
+      ],
+      "env": {
+        "GOOS": "${{ matrix.goos }}",
+        "GOARCH": "amd64"
+      },
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:41",
       "has": "GOOS=${{ matrix.goos }} GOARCH=amd64 make build",
       "before": [
-        {"root": ".", "argv": ["cd", "ui", "&&", "rm", "yarn.lock", "&&", "yarn", "install"], "declared_in": ".github/workflows/release.yml:37"}
+        {
+          "root": ".",
+          "argv": [
+            "cd",
+            "ui",
+            "&&",
+            "rm",
+            "yarn.lock",
+            "&&",
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/release.yml:37"
+        }
       ],
       "needs": {
-        "tools": [{"name": "go", "at": ".github/workflows/release.yml:21"}, {"name": "node", "at": ".github/workflows/release.yml:26"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/release.yml:21"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/release.yml:26"
+          }
+        ]
       },
       "what": "Builds the release binary for darwin, linux and windows on a GitHub release.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "prepares",
       "unit": "ui",
       "root": "ui",
-      "argv": ["yarn", "install", "--modules-folder", "$(NODE_PATH)"],
+      "argv": [
+        "yarn",
+        "install",
+        "--modules-folder",
+        "$(NODE_PATH)"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:5",
       "has": "yarn install --modules-folder $(NODE_PATH)",
       "inside": "Makefile",
       "needs": {
-        "tools": [{"name": "yarn", "at": "Makefile:5"}],
-        "files": [{"name": "ui/yarn.lock", "at": "Makefile:5"}],
-        "env": [{"name": "NODE_PATH", "at": "Makefile:3"}]
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "Makefile:5"
+          }
+        ],
+        "files": [
+          {
+            "name": "ui/yarn.lock",
+            "at": "Makefile:5"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_PATH",
+            "at": "Makefile:3"
+          }
+        ]
       },
       "what": "Installs the console's packages into NODE_PATH when that folder does not exist.",
       "in_daodan": "not measured"
@@ -374,13 +712,21 @@
       "kind": "prepares",
       "unit": "ui",
       "root": "ui",
-      "argv": ["yarn", "install"],
+      "argv": [
+        "yarn",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:21",
       "has": "RUN yarn install && yarn build",
       "needs": {
-        "tools": [{"name": "yarn", "at": "Dockerfile:15"}]
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "Dockerfile:15"
+          }
+        ]
       },
       "what": "Installs the console's packages in the frontend stage of the image.",
       "in_daodan": "not measured"
@@ -389,14 +735,28 @@
       "kind": "prepares",
       "unit": "ui",
       "root": ".",
-      "argv": ["cd", "ui", "&&", "rm", "yarn.lock", "&&", "yarn", "install"],
+      "argv": [
+        "cd",
+        "ui",
+        "&&",
+        "rm",
+        "yarn.lock",
+        "&&",
+        "yarn",
+        "install"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:37",
       "has": "cd ui && rm yarn.lock && yarn install",
       "needs": {
-        "tools": [{"name": "node", "at": ".github/workflows/release.yml:26"}]
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/release.yml:26"
+          }
+        ]
       },
       "what": "Deletes the lockfile and installs the console's packages afresh before the release build.",
       "note": "Removing ui/yarn.lock makes the release resolve dependency versions anew from ui/package.json.",
@@ -406,7 +766,13 @@
       "kind": "prepares",
       "unit": "ui",
       "root": ".",
-      "argv": ["apk", "add", "--update", "nodejs", "npm"],
+      "argv": [
+        "apk",
+        "add",
+        "--update",
+        "nodejs",
+        "npm"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:14",
@@ -418,7 +784,14 @@
       "kind": "prepares",
       "unit": "ui",
       "root": ".",
-      "argv": ["npm", "i", "-g", "-s", "--unsafe-perm", "yarn"],
+      "argv": [
+        "npm",
+        "i",
+        "-g",
+        "-s",
+        "--unsafe-perm",
+        "yarn"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:15",
@@ -430,31 +803,53 @@
       "kind": "prepares",
       "unit": "github.com/hibiken/asynqmon",
       "root": ".",
-      "argv": ["go", "mod", "download"],
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:35",
       "has": "RUN go mod download",
       "needs": {
-        "files": [{"name": "go.sum", "at": "Dockerfile:34"}]
+        "files": [
+          {
+            "name": "go.sum",
+            "at": "Dockerfile:34"
+          }
+        ]
       },
       "what": "Downloads the Go module dependencies in the backend stage of the image.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "debug",
       "unit": "github.com/hibiken/asynqmon",
       "root": ".",
-      "argv": ["dlv", "debug", "./cmd/asynqmon"],
+      "argv": [
+        "dlv",
+        "debug",
+        "./cmd/asynqmon"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
       "port_in": "cmd/asynqmon/main.go:62",
       "needs": {
-        "services": [{"name": "redis", "at": "cmd/asynqmon/main.go:63"}]
+        "services": [
+          {
+            "name": "redis",
+            "at": "cmd/asynqmon/main.go:63"
+          }
+        ]
       },
-      "rests_on": ["cmd/asynqmon/main.go:134", "Makefile:15", "go.mod:3", "README.md:76"],
+      "rests_on": [
+        "cmd/asynqmon/main.go:134",
+        "Makefile:15",
+        "go.mod:3",
+        "README.md:76"
+      ],
       "why": "No debug configuration is declared; Delve is the standard Go debugger and builds and runs the same main package that make build compiles.",
       "what": "Runs the standalone server under the Delve debugger.",
       "note": "The console served is the ui/build already in the tree.",
@@ -462,37 +857,493 @@
     }
   ],
   "environment": [
-    {"name": "PORT", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:62", "required": false, "default_in": "cmd/asynqmon/main.go:62", "set_in": [], "what": "Port of the web server, 8080 by default; also the --port flag."},
-    {"name": "REDIS_ADDR", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:63", "required": false, "default_in": "cmd/asynqmon/main.go:63", "set_in": [], "what": "Address of the single Redis server, 127.0.0.1:6379 by default; also --redis-addr."},
-    {"name": "REDIS_DB", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:64", "required": false, "default_in": "cmd/asynqmon/main.go:64", "set_in": [], "what": "Redis database number, 0 by default; also --redis-db."},
-    {"name": "REDIS_PASSWORD", "secret": true, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:65", "required": false, "default_in": "cmd/asynqmon/main.go:65", "set_in": [], "what": "Password for the Redis server or cluster, empty by default; also --redis-password."},
-    {"name": "REDIS_TLS", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:66", "required": false, "feature": "TLS connection to Redis", "default_in": "cmd/asynqmon/main.go:66", "set_in": [], "what": "Server name for TLS validation of the Redis connection; TLS is off when it is empty and insecure TLS is off."},
-    {"name": "REDIS_URL", "secret": true, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:67", "required": false, "default_in": "cmd/asynqmon/main.go:67", "set_in": [], "what": "Redis or redis-sentinel URL parsed by asynq.ParseRedisURI; when set it replaces the address, DB and password settings."},
-    {"name": "REDIS_INSECURE_TLS", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:68", "required": false, "default_in": "cmd/asynqmon/main.go:68", "set_in": [], "what": "Turns on TLS to Redis without certificate host checks, false by default."},
-    {"name": "REDIS_CLUSTER_NODES", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:69", "required": false, "feature": "Redis cluster connection", "default_in": "cmd/asynqmon/main.go:69", "set_in": [], "what": "Comma-separated host:port list of Redis cluster nodes; when set the server connects to a cluster."},
-    {"name": "MAX_PAYLOAD_LENGTH", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:70", "required": false, "default_in": "cmd/asynqmon/main.go:70", "set_in": [], "what": "Maximum number of characters of a task payload shown in the console, 200 by default."},
-    {"name": "MAX_RESULT_LENGTH", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:71", "required": false, "default_in": "cmd/asynqmon/main.go:71", "set_in": [], "what": "Maximum number of characters of a task result shown in the console, 200 by default."},
-    {"name": "ENABLE_METRICS_EXPORTER", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:72", "required": false, "feature": "Prometheus /metrics endpoint", "default_in": "cmd/asynqmon/main.go:72", "set_in": [], "what": "Mounts the Prometheus /metrics endpoint with the Asynq queue metrics, false by default."},
-    {"name": "PROMETHEUS_ADDR", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:73", "required": false, "feature": "Metrics view of the console", "default_in": "cmd/asynqmon/main.go:73", "set_in": [], "what": "Address of the Prometheus server queried by /api/metrics; the Metrics menu entry shows only when it is set."},
-    {"name": "READ_ONLY", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["tests", "starts", "debug"], "read_in": "cmd/asynqmon/main.go:74", "required": false, "default_in": "cmd/asynqmon/main.go:74", "set_in": [], "what": "Restricts the API to GET requests and hides the console's actions, false by default."},
-    {"name": "NODE_ENV", "secret": false, "units": ["ui"], "used_for": ["starts", "builds"], "read_in": "ui/src/api.ts:8", "required": false, "default_in": null, "set_in": [], "what": "Set by react-scripts; in production the API base URL is ROOT_PATH/api, otherwise http://localhost:8080 plus ROOT_PATH/api."},
-    {"name": "PUBLIC_URL", "secret": false, "units": ["ui"], "used_for": ["starts", "builds"], "read_in": "ui/public/index.html:53", "required": false, "default_in": "ui/package.json:62", "set_in": [{"where": "script", "at": "ui/package.json:38", "how": "literal"}], "what": "Root URL of the console written into index.html; the build takes it from the homepage field, the dev server from the start script."},
-    {"name": "NODE_PATH", "secret": false, "units": ["ui"], "used_for": ["builds", "prepares"], "read_in": ["Makefile:5", "Makefile:6"], "required": false, "default_in": "Makefile:3", "set_in": [], "what": "Folder of the console's node_modules used by make assets, ui/node_modules by default."},
-    {"name": "NODE_OPTIONS", "secret": false, "units": ["ui"], "used_for": ["builds"], "read_in": "Dockerfile:21", "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile:12", "how": "literal"}], "what": "Node options for the image's console build, set to the OpenSSL legacy provider."},
-    {"name": "CGO_ENABLED", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["builds"], "read_in": "Dockerfile:47", "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile:44", "how": "literal"}], "what": "Turns cgo off for the static binary of the image."},
-    {"name": "GOOS", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["builds", "release"], "read_in": ["Dockerfile:47", ".github/workflows/release.yml:41"], "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile:44", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:41", "how": "variable"}], "what": "Target operating system of the Go build: linux in the image, each matrix entry in the release."},
-    {"name": "GOARCH", "secret": false, "units": ["github.com/hibiken/asynqmon"], "used_for": ["builds", "release"], "read_in": ["Dockerfile:47", ".github/workflows/release.yml:41"], "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile:44", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:41", "how": "literal"}], "what": "Target architecture of the Go build, amd64."},
-    {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:34", ".github/workflows/release.yml:49"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:34", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release.yml:49", "how": "secret"}], "what": "Token the release workflow uses to read the release and upload its archives."},
-    {"name": "DOCKER_USERNAME", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/docker-image-publish.yml:33", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/docker-image-publish.yml:33", "how": "secret"}], "what": "Docker Hub user for the login before pushing the image."},
-    {"name": "DOCKER_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/docker-image-publish.yml:34", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/docker-image-publish.yml:34", "how": "secret"}], "what": "Docker Hub password or token for the login before pushing the image."}
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:62",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:62",
+      "set_in": [],
+      "what": "Port of the web server, 8080 by default; also the --port flag."
+    },
+    {
+      "name": "REDIS_ADDR",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:63",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:63",
+      "set_in": [],
+      "what": "Address of the single Redis server, 127.0.0.1:6379 by default; also --redis-addr."
+    },
+    {
+      "name": "REDIS_DB",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:64",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:64",
+      "set_in": [],
+      "what": "Redis database number, 0 by default; also --redis-db."
+    },
+    {
+      "name": "REDIS_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:65",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:65",
+      "set_in": [],
+      "what": "Password for the Redis server or cluster, empty by default; also --redis-password."
+    },
+    {
+      "name": "REDIS_TLS",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:66",
+      "required": false,
+      "feature": "TLS connection to Redis",
+      "default_in": "cmd/asynqmon/main.go:66",
+      "set_in": [],
+      "what": "Server name for TLS validation of the Redis connection; TLS is off when it is empty and insecure TLS is off."
+    },
+    {
+      "name": "REDIS_URL",
+      "secret": true,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:67",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:67",
+      "set_in": [],
+      "what": "Redis or redis-sentinel URL parsed by asynq.ParseRedisURI; when set it replaces the address, DB and password settings."
+    },
+    {
+      "name": "REDIS_INSECURE_TLS",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:68",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:68",
+      "set_in": [],
+      "what": "Turns on TLS to Redis without certificate host checks, false by default."
+    },
+    {
+      "name": "REDIS_CLUSTER_NODES",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:69",
+      "required": false,
+      "feature": "Redis cluster connection",
+      "default_in": "cmd/asynqmon/main.go:69",
+      "set_in": [],
+      "what": "Comma-separated host:port list of Redis cluster nodes; when set the server connects to a cluster."
+    },
+    {
+      "name": "MAX_PAYLOAD_LENGTH",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:70",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:70",
+      "set_in": [],
+      "what": "Maximum number of characters of a task payload shown in the console, 200 by default."
+    },
+    {
+      "name": "MAX_RESULT_LENGTH",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:71",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:71",
+      "set_in": [],
+      "what": "Maximum number of characters of a task result shown in the console, 200 by default."
+    },
+    {
+      "name": "ENABLE_METRICS_EXPORTER",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:72",
+      "required": false,
+      "feature": "Prometheus /metrics endpoint",
+      "default_in": "cmd/asynqmon/main.go:72",
+      "set_in": [],
+      "what": "Mounts the Prometheus /metrics endpoint with the Asynq queue metrics, false by default."
+    },
+    {
+      "name": "PROMETHEUS_ADDR",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:73",
+      "required": false,
+      "feature": "Metrics view of the console",
+      "default_in": "cmd/asynqmon/main.go:73",
+      "set_in": [],
+      "what": "Address of the Prometheus server queried by /api/metrics; the Metrics menu entry shows only when it is set."
+    },
+    {
+      "name": "READ_ONLY",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "read_in": "cmd/asynqmon/main.go:74",
+      "required": false,
+      "default_in": "cmd/asynqmon/main.go:74",
+      "set_in": [],
+      "what": "Restricts the API to GET requests and hides the console's actions, false by default."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "ui"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "ui/src/api.ts:8",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by react-scripts; in production the API base URL is ROOT_PATH/api, otherwise http://localhost:8080 plus ROOT_PATH/api."
+    },
+    {
+      "name": "PUBLIC_URL",
+      "secret": false,
+      "units": [
+        "ui"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "ui/public/index.html:53",
+      "required": false,
+      "default_in": "ui/package.json:62",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "ui/package.json:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Root URL of the console written into index.html; the build takes it from the homepage field, the dev server from the start script."
+    },
+    {
+      "name": "NODE_PATH",
+      "secret": false,
+      "units": [
+        "ui"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:5",
+        "Makefile:6"
+      ],
+      "required": false,
+      "default_in": "Makefile:3",
+      "set_in": [],
+      "what": "Folder of the console's node_modules used by make assets, ui/node_modules by default."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "ui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Node options for the image's console build, set to the OpenSSL legacy provider."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:47",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns cgo off for the static binary of the image."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "Dockerfile:47",
+        ".github/workflows/release.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:44",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:41",
+          "how": "variable"
+        }
+      ],
+      "what": "Target operating system of the Go build: linux in the image, each matrix entry in the release."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "github.com/hibiken/asynqmon"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "Dockerfile:47",
+        ".github/workflows/release.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:44",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Target architecture of the Go build, amd64."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:34",
+        ".github/workflows/release.yml:49"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:49",
+          "how": "secret"
+        }
+      ],
+      "what": "Token the release workflow uses to read the release and upload its archives."
+    },
+    {
+      "name": "DOCKER_USERNAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-image-publish.yml:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-image-publish.yml:33",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub user for the login before pushing the image."
+    },
+    {
+      "name": "DOCKER_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-image-publish.yml:34",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-image-publish.yml:34",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub password or token for the login before pushing the image."
+    }
   ],
   "logins": [],
   "gaps": [
-    {"class": "no_login", "unit": null, "what": "The console and the API have no login of any kind.", "why": "handler.go registers no authentication middleware; the only guard is the read-only mode (handler.go:211)."},
-    {"class": "no_ui_tests", "unit": "ui", "what": "The Web console has no browser-driven tests.", "why": "The only test, ui/src/App.test.tsx, renders App in Jest's jsdom; no Playwright, Cypress or similar runner is declared in ui/package.json."},
-    {"class": "no_debug", "unit": "ui", "what": "No debug command for the console.", "why": "No debug configuration is declared; the console runs in the browser, whose developer tools are the way to debug it, and no attach convention applies."},
-    {"class": "other_kind", "unit": "ui", "what": "yarn eject (ui/package.json:41).", "why": "Ejects the Create React App configuration; none of the five kinds."},
-    {"class": "other_kind", "unit": "github.com/hibiken/asynqmon", "what": "Release and analysis steps: the tar archive and its upload to the GitHub release (.github/workflows/release.yml:42, :47), the Docker Hub login, build and push actions (.github/workflows/docker-image-publish.yml:31, :37), and the CodeQL init, autobuild and analyze actions (.github/workflows/codeql-analysis.yml:35, :46, :60).", "why": "Publication and static analysis; the image build of the publish workflow runs inside docker/build-push-action with no command words."},
-    {"class": "not_established", "unit": "github.com/hibiken/asynqmon", "what": "How a Redis server for a local start or a debug session is provided.", "why": "Every start needs Redis (127.0.0.1:6379 by default, cmd/asynqmon/main.go:63; host.docker.internal:6379 in Makefile:23), and no compose file, script or workflow of the repository starts one."}
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "The console and the API have no login of any kind.",
+      "why": "handler.go registers no authentication middleware; the only guard is the read-only mode (handler.go:211)."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "ui",
+      "what": "The Web console has no browser-driven tests.",
+      "why": "The only test, ui/src/App.test.tsx, renders App in Jest's jsdom; no Playwright, Cypress or similar runner is declared in ui/package.json."
+    },
+    {
+      "class": "no_debug",
+      "unit": "ui",
+      "what": "No debug command for the console.",
+      "why": "No debug configuration is declared; the console runs in the browser, whose developer tools are the way to debug it, and no attach convention applies."
+    },
+    {
+      "class": "other_kind",
+      "unit": "ui",
+      "what": "yarn eject (ui/package.json:41).",
+      "why": "Ejects the Create React App configuration; none of the five kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/hibiken/asynqmon",
+      "what": "Release and analysis steps: the tar archive and its upload to the GitHub release (.github/workflows/release.yml:42, :47), the Docker Hub login, build and push actions (.github/workflows/docker-image-publish.yml:31, :37), and the CodeQL init, autobuild and analyze actions (.github/workflows/codeql-analysis.yml:35, :46, :60).",
+      "why": "Publication and static analysis; the image build of the publish workflow runs inside docker/build-push-action with no command words."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/hibiken/asynqmon",
+      "what": "How a Redis server for a local start or a debug session is provided.",
+      "why": "Every start needs Redis (127.0.0.1:6379 by default, cmd/asynqmon/main.go:63; host.docker.internal:6379 in Makefile:23), and no compose file, script or workflow of the repository starts one."
+    }
   ]
 }

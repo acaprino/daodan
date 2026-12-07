@@ -87,7 +87,10 @@
         "declared_in": ".github/workflows/validation.yml:41",
         "runner": "maven-failsafe",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Spring Boot and Vaadin Flow CRM web app of the Vaadin tutorial, listing and editing contacts behind a login, with a dashboard of charts."
     }
   ],
   "module_edges": [],

@@ -42,7 +42,7 @@
         "s6-overlay"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Workspace root: Turborepo and pnpm scripts, Docker and Kubernetes files, development scripts."
     },
     {
@@ -339,8 +339,8 @@
         "tsx",
         "docker-compose"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "Benchmark runner that starts a Karakeep stack in Docker, seeds it and measures its APIs."
     },
     {
@@ -394,7 +394,7 @@
         "aws-sdk"
       ],
       "runnable": false,
-      "type": null,
+      "type": "test",
       "description": "End-to-end API and Playwright web tests run against a Docker Compose stack."
     },
     {
@@ -418,8 +418,8 @@
         "zod-to-openapi",
         "tsx"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "tooling",
       "description": "Script that generates the OpenAPI spec of the REST API from Zod schemas."
     },
     {
@@ -605,7 +605,7 @@
         "pnpm"
       ],
       "runnable": false,
-      "type": null,
+      "type": "tooling",
       "description": "Composite GitHub Actions setup action used by the workflows."
     },
     {
@@ -622,7 +622,7 @@
         "oxlint"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Shared oxlint configurations."
     },
     {
@@ -640,7 +640,7 @@
         "tailwindcss"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Shared Tailwind configuration for the web and native apps."
     },
     {
@@ -657,7 +657,7 @@
         "typescript"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Shared TypeScript configurations."
     },
     {
@@ -681,8 +681,8 @@
         "zod",
         "chalk"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "tooling",
       "description": "Standalone tool to compare tagging performance between AI models."
     },
     {
@@ -706,8 +706,8 @@
         "trpc",
         "docker-compose"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "tooling",
       "description": "Tool that records a seed snapshot of a Karakeep stack and applies it to a development database."
     }
   ],

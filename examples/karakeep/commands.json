@@ -519,7 +519,16 @@
         }
       ],
       "what": "End-to-end suite (32 test files: api, assetdb, docker, web with Playwright, workers): its global setup runs docker compose up of the built web image, a remote sandbox, Meilisearch, Chrome, nginx, Garage S3 and aimock, then tears it down.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@karakeep/web",
+        "@karakeep/api",
+        "@karakeep/trpc",
+        "@karakeep/workers",
+        "@karakeep/plugins",
+        "@karakeep/shared",
+        "@karakeep/sdk"
+      ]
     },
     {
       "kind": "tests",
@@ -563,7 +572,10 @@
         }
       ],
       "what": "Only the Playwright browser tests of the web app (tests/web, 11 files), on the same docker compose stack.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@karakeep/web"
+      ]
     },
     {
       "kind": "tests",
@@ -2229,7 +2241,16 @@
       ],
       "what": "Run the end-to-end tests against the compose stack without rebuilding its images.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@karakeep/web",
+        "@karakeep/api",
+        "@karakeep/trpc",
+        "@karakeep/workers",
+        "@karakeep/plugins",
+        "@karakeep/shared",
+        "@karakeep/sdk"
+      ]
     },
     {
       "kind": "prepares",
@@ -2611,59 +2632,6 @@
       "declared_in": "packages/db/package.json:11",
       "has": "\"generate\": \"drizzle-kit generate\"",
       "what": "Generate a new SQL migration from changes to the Drizzle schema.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "@karakeep/benchmarks",
-      "root": "packages/benchmarks",
-      "argv": [
-        "pnpm",
-        "bench"
-      ],
-      "source": "project",
-      "declared_in": "packages/benchmarks/package.json:8",
-      "has": "\"bench\"",
-      "also_in": [
-        "packages/benchmarks/README.md:8"
-      ],
-      "what": "Runs the benchmark runner (src/index.ts), which starts its own Docker Compose stack, seeds it and measures the APIs.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "@karakeep/seed-snapshot",
-      "root": "tools/seed-snapshot",
-      "argv": [
-        "pnpm",
-        "run",
-        "snapshot"
-      ],
-      "source": "project",
-      "declared_in": "tools/seed-snapshot/package.json:9",
-      "has": "\"snapshot\"",
-      "also_in": [
-        "package.json:16"
-      ],
-      "what": "Runs the snapshot tool (src/index.ts), which records a new seed snapshot from its own Docker Compose stack.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "@karakeep/open-api",
-      "root": "packages/open-api",
-      "argv": [
-        "pnpm",
-        "run",
-        "generate"
-      ],
-      "source": "project",
-      "declared_in": "packages/open-api/package.json:20",
-      "has": "\"generate\"",
-      "what": "Runs the generator's entry (index.ts), which writes karakeep-openapi-spec.json.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
     }
@@ -8035,6 +8003,12 @@
       "why": "Publishing and deployment, outside the five kinds."
     },
     {
+      "class": "other_kind",
+      "unit": "@karakeep/benchmarks",
+      "what": "pnpm bench (packages/benchmarks/package.json:8) and pnpm seed:snapshot (package.json:16) start their own docker compose stacks to measure performance or record a new seed snapshot.",
+      "why": "Benchmark and snapshot recording, not tests of behaviour."
+    },
+    {
       "class": "no_tests",
       "unit": "@karakeep/browser-extension",
       "what": "No test files and no test script.",
@@ -8060,12 +8034,6 @@
     },
     {
       "class": "no_tests",
-      "unit": "@karakeep/open-api",
-      "what": "No test files; CI only checks the generated spec for drift.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under packages/open-api."
-    },
-    {
-      "class": "no_tests",
       "unit": "@karakeep/shared-react",
       "what": "No test files.",
       "why": "git ls-files shows no *.test.* or *.spec.* file under packages/shared-react."
@@ -8075,138 +8043,6 @@
       "unit": "@karakeep/landing",
       "what": "No test files.",
       "why": "git ls-files shows no *.test.* or *.spec.* file under apps/landing."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@karakeep/docs",
-      "what": "No test files.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under docs."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@karakeep/benchmarks",
-      "what": "No test files; it measures performance.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under packages/benchmarks."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@karakeep/compare-models",
-      "what": "No test files.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under tools/compare-models."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@karakeep/seed-snapshot",
-      "what": "No test files.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under tools/seed-snapshot."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@karakeep/github",
-      "what": "No test files; a GitHub Actions setup action.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under tooling/github."
-    },
-    {
-      "class": "no_tests",
-      "unit": "oxlint",
-      "what": "No test files; lint configuration.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under tooling/oxlint."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@karakeep/tailwind-config",
-      "what": "No test files; Tailwind configuration.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under tooling/tailwind."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@karakeep/tsconfig",
-      "what": "No test files; TypeScript configurations.",
-      "why": "git ls-files shows no *.test.* or *.spec.* file under tooling/typescript."
-    },
-    {
-      "class": "no_unit_tests",
-      "unit": "@karakeep/e2e_tests",
-      "what": "Only interface tests: the module holds end-to-end API and Playwright web tests against a running stack.",
-      "why": "Its test files are under packages/e2e_tests/tests, and its setup starts the compose stack (setup/startContainers.ts)."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/api",
-      "what": "Hono REST API library, served by the web app.",
-      "why": "No start or dev script; apps/web mounts it."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/db",
-      "what": "Drizzle schema and migrations library; it is prepared by db:migrate, not started.",
-      "why": "No start or dev script; web and workers import it."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/shared",
-      "what": "Shared library (configuration, types, queues).",
-      "why": "No start or dev script; other modules import it."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/shared-react",
-      "what": "Shared React library.",
-      "why": "No start or dev script; the web, mobile and extension apps import it."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/shared-server",
-      "what": "Shared server library.",
-      "why": "No start or dev script; other modules import it."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/trpc",
-      "what": "tRPC routers library, served by the web app.",
-      "why": "No start or dev script; apps/web and packages/api import it."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/plugins",
-      "what": "Plugin libraries (queue, search, rate limiting) loaded by web and workers.",
-      "why": "No start or dev script; other modules import it."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/sdk",
-      "what": "TypeScript SDK library.",
-      "why": "No start script; it is built and published."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/e2e_tests",
-      "what": "End-to-end test suite.",
-      "why": "It only has test scripts; its compose stack is started by the tests."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/github",
-      "what": "GitHub Actions setup action.",
-      "why": "Used by the workflows, not started."
-    },
-    {
-      "class": "not_started",
-      "unit": "oxlint",
-      "what": "Lint configuration.",
-      "why": "Configuration only."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/tailwind-config",
-      "what": "Tailwind configuration.",
-      "why": "Configuration only."
-    },
-    {
-      "class": "not_started",
-      "unit": "@karakeep/tsconfig",
-      "what": "TypeScript configurations.",
-      "why": "Configuration only."
     },
     {
       "class": "port_not_declared",
@@ -8267,12 +8103,6 @@
       "unit": "@karakeep/landing",
       "what": "The Marketing site interface has no tests that drive it.",
       "why": "No test files under apps/landing."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "@karakeep/docs",
-      "what": "The Documentation site interface has no tests that drive it.",
-      "why": "No test files under docs."
     },
     {
       "class": "no_ui_tests",

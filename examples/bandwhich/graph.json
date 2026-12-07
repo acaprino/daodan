@@ -8,10 +8,20 @@
       "tool": "cargo",
       "manifest": "Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
+      "languages": [
+        "rust"
+      ],
       "toolchains": [
-        { "tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:20" },
-        { "tool": "rust-edition", "version": "2021", "declared_in": "Cargo.toml:13" }
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:20"
+        },
+        {
+          "tool": "rust-edition",
+          "version": "2021",
+          "declared_in": "Cargo.toml:13"
+        }
       ],
       "technologies": [
         "rust",
@@ -51,7 +61,10 @@
         "cargo-test",
         "cross",
         "github-actions"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Terminal bandwidth utilization monitor that shows current network use by process, connection and remote host, in a Ratatui interface or a raw text mode."
     }
   ],
   "module_edges": [],
@@ -60,15 +73,24 @@
       "name": "DNS server",
       "type": "servizio o API",
       "url": null,
-      "declared_in": ["src/network/dns/resolver.rs:30", "src/network/dns/resolver.rs:33"],
-      "used_by": ["src/network/dns/resolver.rs::Resolver"]
+      "declared_in": [
+        "src/network/dns/resolver.rs:30",
+        "src/network/dns/resolver.rs:33"
+      ],
+      "used_by": [
+        "src/network/dns/resolver.rs::Resolver"
+      ]
     },
     {
       "name": "Npcap distribution server",
       "type": "servizio o API",
       "url": "https://npcap.com/dist/npcap-sdk-1.13.zip",
-      "declared_in": ["build.rs:54"],
-      "used_by": ["build.rs::download_windows_npcap_sdk"]
+      "declared_in": [
+        "build.rs:54"
+      ],
+      "used_by": [
+        "build.rs::download_windows_npcap_sdk"
+      ]
     },
     {
       "registry": "github",
@@ -79,15 +101,23 @@
         ".github/workflows/release.yaml:150",
         ".github/workflows/require-changelog-for-PRs.yml:20"
       ],
-      "used_by": [".github/workflows/release.yaml", ".github/workflows/require-changelog-for-PRs.yml"]
+      "used_by": [
+        ".github/workflows/release.yaml",
+        ".github/workflows/require-changelog-for-PRs.yml"
+      ]
     },
     {
       "name": "GitHub (packet-builder git dev-dependency)",
       "registry": "github",
       "type": "servizio o API",
       "url": "https://github.com/cyqsimon/packet_builder.git",
-      "declared_in": ["Cargo.toml:63", "Cargo.lock"],
-      "used_by": ["Cargo.toml"]
+      "declared_in": [
+        "Cargo.toml:63",
+        "Cargo.lock"
+      ],
+      "used_by": [
+        "Cargo.toml"
+      ]
     },
     {
       "registry": "github.actions",
@@ -110,15 +140,26 @@
       "registry": "crates-io",
       "type": "servizio o API",
       "url": null,
-      "declared_in": [".github/workflows/publish-crate.yaml:28"],
-      "used_by": [".github/workflows/publish-crate.yaml"]
+      "declared_in": [
+        ".github/workflows/publish-crate.yaml:28"
+      ],
+      "used_by": [
+        ".github/workflows/publish-crate.yaml"
+      ]
     },
     {
       "name": "Terminal",
       "type": "dispositivo",
       "url": null,
-      "declared_in": ["src/main.rs:62", "src/os/shared.rs:53"],
-      "used_by": ["src/main.rs::main", "src/display/ui.rs::Ui", "src/os/shared.rs::TerminalEvents"]
+      "declared_in": [
+        "src/main.rs:62",
+        "src/os/shared.rs:53"
+      ],
+      "used_by": [
+        "src/main.rs::main",
+        "src/display/ui.rs::Ui",
+        "src/os/shared.rs::TerminalEvents"
+      ]
     },
     {
       "name": "Host machine",
@@ -321,43 +362,68 @@
       "kind": "filesystem",
       "path_note": "user-specified path passed via --log-to <LOG_TO>, opened with create_new(true)",
       "declared_in": "src/main.rs:45",
-      "writes": ["src/main.rs:50"],
+      "writes": [
+        "src/main.rs:50"
+      ],
       "reads": []
     },
     "Network utilization buffer": {
       "kind": "memory",
       "path_note": "Arc<Mutex<Utilization>> written by per-interface sniffer threads and cloned/reset every second by display_handler",
       "declared_in": "src/main.rs:124",
-      "writes": ["src/main.rs:296", "src/main.rs:142"],
-      "reads": ["src/main.rs:142"]
+      "writes": [
+        "src/main.rs:296",
+        "src/main.rs:142"
+      ],
+      "reads": [
+        "src/main.rs:142"
+      ]
     },
     "Reverse DNS cache": {
       "kind": "memory",
       "path_note": "Arc<Mutex<IpTable>> inside dns::Client caching resolved IP-to-hostname entries",
       "declared_in": "src/network/dns/client.rs:31",
-      "writes": ["src/network/dns/client.rs:51"],
-      "reads": ["src/network/dns/client.rs:84"]
+      "writes": [
+        "src/network/dns/client.rs:51"
+      ],
+      "reads": [
+        "src/network/dns/client.rs:84"
+      ]
     },
     "UI rolling history": {
       "kind": "memory",
       "path_note": "VecDeque<UtilizationData> of up to RECALL_LENGTH=5 seconds (or cumulative totals with --total-utilization) inside UIState",
       "declared_in": "src/display/ui_state.rs:93",
-      "writes": ["src/display/ui_state.rs:107"],
-      "reads": ["src/display/ui_state.rs:121"]
+      "writes": [
+        "src/display/ui_state.rs:107"
+      ],
+      "reads": [
+        "src/display/ui_state.rs:121"
+      ]
     },
     "Generated man page and completions": {
       "kind": "filesystem",
       "path_note": "shell completion files and bandwhich.1 written by build.rs into BANDWHICH_GEN_DIR (fallback OUT_DIR)",
       "declared_in": "build.rs:21",
-      "writes": ["build.rs:28", "build.rs:34"],
-      "reads": [".github/workflows/release.yaml:137"]
+      "writes": [
+        "build.rs:28",
+        "build.rs:34"
+      ],
+      "reads": [
+        ".github/workflows/release.yaml:137"
+      ]
     },
     "Windows Npcap SDK cache": {
       "kind": "filesystem",
       "path_note": "target/npcap-sdk-1.13.zip cache and extracted OUT_DIR/npcap_sdk/Packet.lib on Windows builds",
       "declared_in": "build.rs:56",
-      "writes": ["build.rs:75", "build.rs:99"],
-      "reads": ["build.rs:58"]
+      "writes": [
+        "build.rs:75",
+        "build.rs:99"
+      ],
+      "reads": [
+        "build.rs:58"
+      ]
     },
     "Insta snapshot baselines": {
       "kind": "filesystem",
@@ -372,9 +438,32 @@
     }
   },
   "config": [
-    { "name": "Cargo features", "at": "Cargo.toml:23", "keys": ["default", "ui_test"] },
-    { "name": "Release profile", "at": "Cargo.toml:81", "keys": ["codegen-units", "opt-level", "lto", "panic", "strip"] },
-    { "name": "Cross environment passthrough", "at": "Cross.toml:1", "keys": ["passthrough"] },
+    {
+      "name": "Cargo features",
+      "at": "Cargo.toml:23",
+      "keys": [
+        "default",
+        "ui_test"
+      ]
+    },
+    {
+      "name": "Release profile",
+      "at": "Cargo.toml:81",
+      "keys": [
+        "codegen-units",
+        "opt-level",
+        "lto",
+        "panic",
+        "strip"
+      ]
+    },
+    {
+      "name": "Cross environment passthrough",
+      "at": "Cross.toml:1",
+      "keys": [
+        "passthrough"
+      ]
+    },
     {
       "name": "CLI options",
       "at": "src/cli.rs:10",
@@ -393,12 +482,30 @@
         "total_utilization"
       ]
     },
-    { "name": "Build-time output directory override", "at": "build.rs:21", "keys": ["BANDWHICH_GEN_DIR"] }
+    {
+      "name": "Build-time output directory override",
+      "at": "build.rs:21",
+      "keys": [
+        "BANDWHICH_GEN_DIR"
+      ]
+    }
   ],
   "gaps": [
-    { "what": "no HTTP routes", "why": "bandwhich is a native terminal utility; its entry points are the CLI, crossterm keyboard/resize events, SIGINT, and libpnet datalink packet streams" },
-    { "what": "UI snapshot tests are excluded by default", "why": "src/tests/cases/mod.rs:3 gates pub mod ui behind #[cfg(feature = \"ui_test\")], which is not enabled in Cargo.toml default features" },
-    { "what": "individual #[test] and #[rstest] functions are counted per module", "why": "54 tests across 4 modules (1 display_bandwidth, 10 macOS/FreeBSD lsof_utils, 13 raw_mode, 30 ui_test)" },
-    { "what": "OS socket-lookup modules are mutually exclusive by target OS", "why": "src/os/mod.rs:1-11 compiles linux.rs on Linux/Android, lsof.rs and lsof_utils.rs on macOS/FreeBSD, and windows.rs on Windows" }
+    {
+      "what": "no HTTP routes",
+      "why": "bandwhich is a native terminal utility; its entry points are the CLI, crossterm keyboard/resize events, SIGINT, and libpnet datalink packet streams"
+    },
+    {
+      "what": "UI snapshot tests are excluded by default",
+      "why": "src/tests/cases/mod.rs:3 gates pub mod ui behind #[cfg(feature = \"ui_test\")], which is not enabled in Cargo.toml default features"
+    },
+    {
+      "what": "individual #[test] and #[rstest] functions are counted per module",
+      "why": "54 tests across 4 modules (1 display_bandwidth, 10 macOS/FreeBSD lsof_utils, 13 raw_mode, 30 ui_test)"
+    },
+    {
+      "what": "OS socket-lookup modules are mutually exclusive by target OS",
+      "why": "src/os/mod.rs:1-11 compiles linux.rs on Linux/Android, lsof.rs and lsof_utils.rs on macOS/FreeBSD, and windows.rs on Windows"
+    }
   ]
 }

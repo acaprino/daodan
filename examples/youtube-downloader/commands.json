@@ -8,20 +8,36 @@
       "kind": "prepares",
       "unit": null,
       "whole_system": true,
-      "targets": ["YoutubeDownloader", "YoutubeDownloader.Core"],
+      "targets": [
+        "YoutubeDownloader",
+        "YoutubeDownloader.Core"
+      ],
       "root": ".",
-      "argv": ["dotnet", "restore", "YoutubeDownloader.slnx"],
+      "argv": [
+        "dotnet",
+        "restore",
+        "YoutubeDownloader.slnx"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "YoutubeDownloader.slnx:1",
       "has": "<Solution>",
       "needs": {
         "files": [
-          {"name": "Directory.Packages.props", "at": "Directory.Packages.props:3"},
-          {"name": "NuGet.config", "at": "NuGet.config:5"}
+          {
+            "name": "Directory.Packages.props",
+            "at": "Directory.Packages.props:3"
+          },
+          {
+            "name": "NuGet.config",
+            "at": "NuGet.config:5"
+          }
         ],
         "tools": [
-          {"name": "dotnet", "at": "global.json:3"}
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          }
         ]
       },
       "what": "Restores NuGet dependencies for both projects in the XML solution using Central Package Management.",
@@ -32,17 +48,25 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [".devcontainer/onCreateCommand.sh"],
+      "argv": [
+        ".devcontainer/onCreateCommand.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".devcontainer/devcontainer.json:24",
       "has": "onCreateCommand",
       "needs": {
         "env": [
-          {"name": "HOME", "at": ".devcontainer/onCreateCommand.sh:7"}
+          {
+            "name": "HOME",
+            "at": ".devcontainer/onCreateCommand.sh:7"
+          }
         ],
         "tools": [
-          {"name": "xfce4", "at": ".devcontainer/devcontainer.json:10"}
+          {
+            "name": "xfce4",
+            "at": ".devcontainer/devcontainer.json:10"
+          }
         ]
       },
       "what": "Writes ~/.vnc/xstartup in the DevContainer so the VNC desktop launches XFCE4 on port 6080.",
@@ -53,19 +77,37 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["dotnet", "build", "-p:CSharpier_Bypass=true", "--configuration", "Release"],
+      "argv": [
+        "dotnet",
+        "build",
+        "-p:CSharpier_Bypass=true",
+        "--configuration",
+        "Release"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yml:37",
       "has": "dotnet build",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": ".github/workflows/main.yml:32"}
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/main.yml:32"
+          }
         ],
         "env": [
-          {"name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "at": ".github/workflows/main.yml:15"},
-          {"name": "DOTNET_NOLOGO", "at": ".github/workflows/main.yml:16"},
-          {"name": "DOTNET_CLI_TELEMETRY_OPTOUT", "at": ".github/workflows/main.yml:17"}
+          {
+            "name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
+            "at": ".github/workflows/main.yml:15"
+          },
+          {
+            "name": "DOTNET_NOLOGO",
+            "at": ".github/workflows/main.yml:16"
+          },
+          {
+            "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
+            "at": ".github/workflows/main.yml:17"
+          }
         ]
       },
       "what": "Builds the entire solution in Release mode while bypassing CSharpier formatting during compilation.",
@@ -97,13 +139,28 @@
       "has": "dotnet publish YoutubeDownloader",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": ".github/workflows/main.yml:79"}
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/main.yml:79"
+          }
         ],
         "env": [
-          {"name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "at": ".github/workflows/main.yml:15"},
-          {"name": "DOTNET_NOLOGO", "at": ".github/workflows/main.yml:16"},
-          {"name": "DOTNET_CLI_TELEMETRY_OPTOUT", "at": ".github/workflows/main.yml:17"},
-          {"name": "ENCRYPTION_SALT", "at": ".github/workflows/main.yml:86"}
+          {
+            "name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
+            "at": ".github/workflows/main.yml:15"
+          },
+          {
+            "name": "DOTNET_NOLOGO",
+            "at": ".github/workflows/main.yml:16"
+          },
+          {
+            "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
+            "at": ".github/workflows/main.yml:17"
+          },
+          {
+            "name": "ENCRYPTION_SALT",
+            "at": ".github/workflows/main.yml:86"
+          }
         ]
       },
       "what": "Publishes self-contained Release binaries of the Avalonia desktop app for each target Windows, Linux, and macOS RID.",
@@ -114,14 +171,20 @@
       "kind": "builds",
       "unit": "YoutubeDownloader",
       "root": "YoutubeDownloader",
-      "argv": ["dotnet", "build"],
+      "argv": [
+        "dotnet",
+        "build"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:1",
       "has": "Microsoft.NET.Sdk",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": "global.json:3"}
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          }
         ]
       },
       "what": "Builds the Avalonia desktop application project and its core library dependency.",
@@ -131,14 +194,20 @@
       "kind": "builds",
       "unit": "YoutubeDownloader.Core",
       "root": "YoutubeDownloader.Core",
-      "argv": ["dotnet", "build"],
+      "argv": [
+        "dotnet",
+        "build"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj:1",
       "has": "Microsoft.NET.Sdk",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": "global.json:3"}
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          }
         ]
       },
       "what": "Builds the YoutubeDownloader.Core class library.",
@@ -149,7 +218,10 @@
       "unit": "YoutubeDownloader",
       "interface": "Desktop app",
       "root": "YoutubeDownloader",
-      "argv": ["dotnet", "run"],
+      "argv": [
+        "dotnet",
+        "run"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:3",
@@ -158,7 +230,10 @@
       "surface": "desktop",
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": "global.json:3"}
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          }
         ]
       },
       "what": "Builds and launches the Avalonia cross-platform desktop GUI application.",
@@ -171,17 +246,33 @@
       "whole_system": true,
       "interface": "Desktop app",
       "root": ".",
-      "argv": ["dotnet", "run", "--project", "YoutubeDownloader"],
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "YoutubeDownloader"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "surface": "desktop",
       "before": [
-        {"root": ".", "argv": ["dotnet", "restore", "YoutubeDownloader.slnx"], "declared_in": "YoutubeDownloader.slnx:1"}
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "YoutubeDownloader.slnx"
+          ],
+          "declared_in": "YoutubeDownloader.slnx:1"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "dotnet", "at": "global.json:3"}
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          }
         ]
       },
       "rests_on": [
@@ -200,8 +291,12 @@
     {
       "name": "YOUTUBEDOWNLOADER_SETTINGS_PATH",
       "secret": false,
-      "units": ["YoutubeDownloader"],
-      "used_for": ["starts"],
+      "units": [
+        "YoutubeDownloader"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "YoutubeDownloader/StartOptions.cs:19",
       "required": false,
       "feature": "custom Settings.dat file or directory path",
@@ -212,8 +307,12 @@
     {
       "name": "YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE",
       "secret": false,
-      "units": ["YoutubeDownloader"],
-      "used_for": ["starts"],
+      "units": [
+        "YoutubeDownloader"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "YoutubeDownloader/StartOptions.cs:26",
       "required": false,
       "feature": "disable Windows auto-updates",
@@ -224,8 +323,12 @@
     {
       "name": "PATH",
       "secret": false,
-      "units": ["YoutubeDownloader.Core"],
-      "used_for": ["starts"],
+      "units": [
+        "YoutubeDownloader.Core"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": [
         "YoutubeDownloader.Core/Downloading/FFmpeg.cs:29",
         "YoutubeDownloader.Core/Downloading/FFmpeg.cs:44",
@@ -240,8 +343,13 @@
     {
       "name": "ENCRYPTION_SALT",
       "secret": true,
-      "units": ["YoutubeDownloader"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "YoutubeDownloader"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/main.yml:86",
         "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:20"
@@ -250,46 +358,77 @@
       "feature": "release-specific PBKDF2 salt for encrypting persisted auth cookies",
       "default_in": "YoutubeDownloader/YoutubeDownloader.csproj:20",
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/main.yml:86", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:86",
+          "how": "secret"
+        }
       ],
       "what": "Passed as MSBuild property -p:EncryptionSalt during CI publish to override the default compile-time cookie encryption salt."
     },
     {
       "name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
       "secret": false,
-      "units": ["YoutubeDownloader", "YoutubeDownloader.Core"],
-      "used_for": ["builds"],
+      "units": [
+        "YoutubeDownloader",
+        "YoutubeDownloader.Core"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": ".github/workflows/main.yml:15",
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/main.yml:15", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:15",
+          "how": "literal"
+        }
       ],
       "what": "Skips .NET SDK first-time welcome experience in CI."
     },
     {
       "name": "DOTNET_NOLOGO",
       "secret": false,
-      "units": ["YoutubeDownloader", "YoutubeDownloader.Core"],
-      "used_for": ["builds"],
+      "units": [
+        "YoutubeDownloader",
+        "YoutubeDownloader.Core"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": ".github/workflows/main.yml:16",
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/main.yml:16", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:16",
+          "how": "literal"
+        }
       ],
       "what": "Suppresses the .NET CLI logo banner in CI."
     },
     {
       "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
       "secret": false,
-      "units": ["YoutubeDownloader", "YoutubeDownloader.Core"],
-      "used_for": ["builds"],
+      "units": [
+        "YoutubeDownloader",
+        "YoutubeDownloader.Core"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": ".github/workflows/main.yml:17",
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/main.yml:17", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:17",
+          "how": "literal"
+        }
       ],
       "what": "Disables .NET CLI telemetry in CI."
     },
@@ -297,7 +436,9 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/main.yml:131",
         ".github/workflows/main.yml:186"
@@ -305,8 +446,16 @@
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/main.yml:131", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/main.yml:186", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:131",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:186",
+          "how": "secret"
+        }
       ],
       "what": "Authenticates gh CLI in CI to create GitHub Releases and upload platform zip assets."
     },
@@ -314,12 +463,18 @@
       "name": "DISCORD_WEBHOOK",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/main.yml:204",
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/main.yml:204", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:204",
+          "how": "secret"
+        }
       ],
       "what": "Discord webhook URL posted to by the notify CI job after a tagged release is deployed."
     },
@@ -327,7 +482,9 @@
       "name": "HOME",
       "secret": false,
       "units": [],
-      "used_for": ["prepares"],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": ".devcontainer/onCreateCommand.sh:7",
       "required": true,
       "default_in": null,
@@ -373,12 +530,6 @@
       "unit": "YoutubeDownloader.Core",
       "what": "No automated tests exist for YoutubeDownloader.Core",
       "why": "No unit or integration test project is present in the repository."
-    },
-    {
-      "class": "not_started",
-      "unit": "YoutubeDownloader.Core",
-      "what": "YoutubeDownloader.Core has no start command",
-      "why": "YoutubeDownloader.Core is a .NET class library referenced by YoutubeDownloader, not an executable."
     },
     {
       "class": "no_debug",

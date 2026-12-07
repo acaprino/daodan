@@ -83,7 +83,7 @@
       "also_in": [
         "Makefile:25"
       ],
-      "runner": "Go testing (go test ./...)",
+      "runner": "go test",
       "needs": {
         "tools": [
           {
@@ -107,7 +107,8 @@
           "root": ".",
           "declared_in": ".github/workflows/test.yml:28"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -124,7 +125,7 @@
       "in_daodan": "not measured",
       "declared_in": "Makefile:25",
       "has": "go test ./...",
-      "runner": "Go testing",
+      "runner": "go test",
       "needs": {
         "tools": [
           {
@@ -132,7 +133,8 @@
             "at": "go.mod:3"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -148,7 +150,7 @@
       "in_daodan": "not measured",
       "declared_in": "Makefile:31",
       "has": "cover:",
-      "runner": "Go testing and go tool cover",
+      "runner": "go test",
       "needs": {
         "tools": [
           {
@@ -160,7 +162,8 @@
             "at": "Makefile:25"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "builds",
@@ -228,97 +231,6 @@
       }
     },
     {
-      "kind": "starts",
-      "unit": "github.com/derailed/k9s",
-      "root": ".",
-      "argv": [
-        "k9s"
-      ],
-      "source": "convention",
-      "grade": "dichiarato",
-      "what": "Open the installed terminal application. The active authorized Kubernetes context determines which resource views can load.",
-      "in_daodan": "not measured",
-      "declared_in": "internal/config/files.go:27",
-      "has": "AppName = \"k9s\"",
-      "also_in": [
-        "main.go:44",
-        "Dockerfile:35"
-      ],
-      "needs": {
-        "devices": [
-          {
-            "name": "Interactive terminal",
-            "at": "internal/ui/app.go:36"
-          }
-        ],
-        "services": [
-          {
-            "name": "Reachable authorized Kubernetes API for a live resource view",
-            "at": "cmd/root.go:147"
-          }
-        ],
-        "files": [
-          {
-            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
-            "at": "internal/client/config.go:100"
-          }
-        ]
-      },
-      "surface": "tui",
-      "interface": "Terminal display"
-    },
-    {
-      "kind": "starts",
-      "unit": "github.com/derailed/k9s",
-      "root": ".",
-      "argv": [
-        "./execs/k9s",
-        "--readonly"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Start the binary produced by Make in the declared read-only interface mode.",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "cmd/root.go:269",
-        "Makefile:4",
-        "Makefile:38"
-      ],
-      "why": "Combine the default native build output with the read-only CLI flag for a local verification launch.",
-      "before": [
-        {
-          "argv": [
-            "make",
-            "build"
-          ],
-          "root": ".",
-          "declared_in": "Makefile:35"
-        }
-      ],
-      "needs": {
-        "devices": [
-          {
-            "name": "Interactive terminal",
-            "at": "internal/ui/app.go:36"
-          }
-        ],
-        "services": [
-          {
-            "name": "Reachable authorized Kubernetes API for a live resource view",
-            "at": "cmd/root.go:147"
-          }
-        ],
-        "files": [
-          {
-            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
-            "at": "internal/client/config.go:100"
-          }
-        ]
-      },
-      "surface": "tui",
-      "interface": "Terminal display"
-    },
-    {
       "kind": "debug",
       "unit": "github.com/derailed/k9s",
       "root": ".",
@@ -332,50 +244,6 @@
       "in_daodan": "not measured",
       "declared_in": "cmd/info.go:21",
       "has": "Use:   \"info\""
-    },
-    {
-      "kind": "debug",
-      "unit": "github.com/derailed/k9s",
-      "root": ".",
-      "argv": [
-        "k9s",
-        "--readonly",
-        "--logLevel",
-        "debug"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Start the installed terminal application with debug detail written to the selected K9s log file.",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "cmd/root.go:215",
-        "cmd/root.go:217",
-        "cmd/root.go:221",
-        "cmd/root.go:269"
-      ],
-      "why": "Cobra exposes both read-only mode and debug logging, which can be combined to inspect startup and refresh behavior.",
-      "needs": {
-        "devices": [
-          {
-            "name": "Interactive terminal",
-            "at": "internal/ui/app.go:36"
-          }
-        ],
-        "services": [
-          {
-            "name": "Reachable authorized Kubernetes API for a live resource view",
-            "at": "cmd/root.go:147"
-          }
-        ],
-        "files": [
-          {
-            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
-            "at": "internal/client/config.go:100"
-          }
-        ]
-      },
-      "surface": "tui",
-      "interface": "Terminal display"
     },
     {
       "kind": "starts",
@@ -414,6 +282,48 @@
       "surface": "tui",
       "interface": "Terminal display",
       "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "./execs/k9s"
+      ],
+      "surface": "tui",
+      "source": "project",
+      "declared_in": "README.md:197",
+      "has": "make build && ./execs/k9s",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": "README.md:197"
+        }
+      ],
+      "what": "Builds the binary from source and starts the terminal UI.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "-l",
+        "debug"
+      ],
+      "surface": "tui",
+      "source": "project",
+      "declared_in": "README.md:360",
+      "has": "k9s -l debug",
+      "what": "Starts K9s with debug logging.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

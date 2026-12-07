@@ -30,11 +30,8 @@
           "declared_in": ".github/workflows/run-tests.yaml:59"
         },
         {
-          "root": ".",
+          "root": "server",
           "argv": [
-            "cd",
-            "server",
-            "&&",
             "yarn",
             "install",
             "--frozen-lockfile"
@@ -42,11 +39,8 @@
           "declared_in": ".github/workflows/run-tests.yaml:63"
         },
         {
-          "root": ".",
+          "root": "collector",
           "argv": [
-            "cd",
-            "collector",
-            "&&",
             "yarn",
             "install",
             "--frozen-lockfile"
@@ -57,8 +51,13 @@
           "root": ".",
           "argv": [
             "yarn",
-            "setup:envs",
-            "&&",
+            "setup:envs"
+          ],
+          "declared_in": ".github/workflows/run-tests.yaml:73"
+        },
+        {
+          "root": ".",
+          "argv": [
             "yarn",
             "prisma:setup"
           ],
@@ -131,16 +130,12 @@
     {
       "kind": "prepares",
       "unit": "anything-llm-server",
-      "root": ".",
+      "root": "server",
       "argv": [
-        "cd",
-        "server",
-        "&&",
         "yarn",
         "install",
         "--frozen-lockfile"
       ],
-      "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/run-tests.yaml:63",
@@ -162,16 +157,12 @@
     {
       "kind": "prepares",
       "unit": "anything-llm-document-collector",
-      "root": ".",
+      "root": "collector",
       "argv": [
-        "cd",
-        "collector",
-        "&&",
         "yarn",
         "install",
         "--frozen-lockfile"
       ],
-      "shell": true,
       "env": {
         "PUPPETEER_SKIP_DOWNLOAD": "true",
         "SHARP_IGNORE_GLOBAL_LIBVIPS": "true"
@@ -207,16 +198,12 @@
     {
       "kind": "prepares",
       "unit": "anything-llm-frontend",
-      "root": ".",
+      "root": "frontend",
       "argv": [
-        "cd",
-        "frontend",
-        "&&",
         "yarn",
         "install",
         "--frozen-lockfile"
       ],
-      "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/lint.yaml:79",
@@ -243,12 +230,8 @@
       "root": ".",
       "argv": [
         "yarn",
-        "setup:envs",
-        "&&",
-        "yarn",
         "prisma:setup"
       ],
-      "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/run-tests.yaml:73",
@@ -264,11 +247,8 @@
           "declared_in": ".github/workflows/run-tests.yaml:59"
         },
         {
-          "root": ".",
+          "root": "server",
           "argv": [
-            "cd",
-            "server",
-            "&&",
             "yarn",
             "install",
             "--frozen-lockfile"
@@ -276,16 +256,21 @@
           "declared_in": ".github/workflows/run-tests.yaml:63"
         },
         {
-          "root": ".",
+          "root": "collector",
           "argv": [
-            "cd",
-            "collector",
-            "&&",
             "yarn",
             "install",
             "--frozen-lockfile"
           ],
           "declared_in": ".github/workflows/run-tests.yaml:67"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "setup:envs"
+          ],
+          "declared_in": ".github/workflows/run-tests.yaml:73"
         }
       ],
       "needs": {
@@ -878,13 +863,8 @@
         "yarn",
         "install",
         "--network-timeout",
-        "100000",
-        "&&",
-        "yarn",
-        "cache",
-        "clean"
+        "100000"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/Dockerfile:148",
@@ -1015,13 +995,8 @@
         "install",
         "--production",
         "--network-timeout",
-        "100000",
-        "&&",
-        "yarn",
-        "cache",
-        "clean"
+        "100000"
       ],
-      "shell": true,
       "env": {
         "PUPPETEER_DOWNLOAD_BASE_URL": "https://storage.googleapis.com/chrome-for-testing-public"
       },
@@ -1076,13 +1051,8 @@
         "install",
         "--production",
         "--network-timeout",
-        "100000",
-        "&&",
-        "yarn",
-        "cache",
-        "clean"
+        "100000"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/Dockerfile:158",
@@ -1318,58 +1288,6 @@
       "has": "cp -R frontend/dist server/public",
       "from_docs": true,
       "what": "Copies the built frontend into the folder the server serves.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "anything-llm",
-      "targets": [
-        "anything-llm-server",
-        "anything-llm-frontend",
-        "anything-llm-document-collector"
-      ],
-      "root": ".",
-      "argv": [
-        "cd",
-        "server",
-        "&&",
-        "yarn",
-        "&&",
-        "cd",
-        "../collector",
-        "&&",
-        "PUPPETEER_DOWNLOAD_BASE_URL=https://storage.googleapis.com/chrome-for-testing-public",
-        "yarn",
-        "&&",
-        "cd",
-        "../frontend",
-        "&&",
-        "yarn",
-        "&&",
-        "cd",
-        "..",
-        "&&",
-        "yarn",
-        "setup:envs",
-        "&&",
-        "yarn",
-        "prisma:setup"
-      ],
-      "shell": true,
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".devcontainer/devcontainer.json:82",
-      "has": "updateContentCommand",
-      "needs": {
-        "env": [
-          {
-            "name": "PUPPETEER_DOWNLOAD_BASE_URL",
-            "at": ".devcontainer/devcontainer.json:82"
-          }
-        ]
-      },
-      "note": "The command ends with an echo that prints the next steps, left out of argv.",
-      "what": "Dev container: installs the dependencies of server, collector and frontend, then creates the env files and the database.",
       "in_daodan": "not measured"
     },
     {
@@ -9585,30 +9503,6 @@
       "unit": "anything-llm-frontend",
       "what": "The Web app has no UI tests.",
       "why": "No Playwright, Cypress or similar runner is configured in the repository."
-    },
-    {
-      "class": "no_tests",
-      "unit": "cloud-deployments/digitalocean/terraform",
-      "what": "The Terraform module has no tests.",
-      "why": "The folder holds main.tf, outputs.tf, user_data.tp1 and DEPLOY.md only."
-    },
-    {
-      "class": "no_debug",
-      "unit": "anything-llm",
-      "what": "The root module has no debug command of its own.",
-      "why": "The VS Code configurations start the server, the collector and the frontend one by one, which are entries of their own modules."
-    },
-    {
-      "class": "no_debug",
-      "unit": "anythingllm",
-      "what": "The Helm chart has no debug command.",
-      "why": "A chart is installed, not run under a debugger."
-    },
-    {
-      "class": "no_debug",
-      "unit": "cloud-deployments/digitalocean/terraform",
-      "what": "The Terraform module has no debug command.",
-      "why": "Nothing in the folder declares one."
     },
     {
       "class": "port_not_declared",

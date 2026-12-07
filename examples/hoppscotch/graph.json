@@ -42,7 +42,7 @@
       ],
       "note": "the virtual root of the pnpm workspace: it holds only the scripts that forward to the members (pnpm -r do-*), the container files and aio_run.mjs",
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Root of the pnpm workspace: the scripts that forward to the members, the container files and the shared configuration."
     },
     {
@@ -323,8 +323,8 @@
         "tauri"
       ],
       "note": "the example app of the plugin copy; the crate of the same name is the module with root .../examples/tauri-app/src-tauri",
-      "runnable": true,
-      "type": "webview",
+      "runnable": false,
+      "type": "example",
       "description": "Svelte page of the example Tauri app of the appload plugin."
     },
     {
@@ -579,9 +579,9 @@
         "blake3",
         "serde"
       ],
-      "runnable": true,
-      "type": "cli",
-      "description": "Command line that packs the built web app into a zip bundle with its manifest, the bundler part of webapp-server."
+      "runnable": false,
+      "type": "tooling",
+      "description": "Internal build helper: a command line that packs the built web app into a zip bundle with its manifest for the desktop app."
     },
     {
       "name": "relay",
@@ -684,8 +684,8 @@
         "tauri-plugin-appload"
       ],
       "note": "the Rust side of the plugin's example app, with no Cargo.lock; same name as the npm module with root .../examples/tauri-app",
-      "runnable": true,
-      "type": "webview",
+      "runnable": false,
+      "type": "example",
       "description": "Rust side of the example Tauri app of the appload plugin."
     },
     {

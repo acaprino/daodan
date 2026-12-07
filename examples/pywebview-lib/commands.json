@@ -344,7 +344,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "tests",
       "unit": "pywebview",
       "interface": "Smoke test dashboard",
       "root": "tests/smoke_test",
@@ -363,8 +363,10 @@
         "tests/smoke_test/README.md:9"
       ],
       "note": "Runs an interactive native webview window with a dedicated Bottle WSGI server bound to an OS-assigned ephemeral loopback port and loads Mocha/Chai from unpkg.com.",
-      "what": "Start the interactive pywebview smoke test dashboard on desktop.",
-      "in_daodan": "not measured"
+      "what": "Runs the smoke test app, which runs most of pywebview's features in a window with Mocha and Chai and reports pass or fail.",
+      "in_daodan": "not measured",
+      "runner": "mocha",
+      "scope": "ui"
     },
     {
       "kind": "builds",
@@ -1030,12 +1032,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "pywebview",
-      "what": "pywebview core Python package is not a standalone running service",
-      "why": "pywebview is a library imported by host Python applications; only its smoke test dashboard (tests/smoke_test/main.py) and standalone examples are started directly."
-    },
-    {
       "class": "no_unit_tests",
       "unit": "pywebview",
       "what": "pywebview has no separate headless pure-unit test command; pytest tests runs the full suite and opens real native webview windows",
@@ -1061,45 +1057,15 @@
     },
     {
       "class": "no_tests",
-      "unit": "docs",
-      "what": "no test suite declared for the VuePress documentation package",
-      "why": "docs/package.json defines only docs:dev and docs:build scripts and no test runner or test files."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "docs",
-      "what": "no automated UI tests for Documentation web pages",
-      "why": "Only link checking during VuePress build (@vuepress/plugin-links-check) is configured; no browser UI test runner exists."
-    },
-    {
-      "class": "no_tests",
       "unit": ":",
       "what": "no Java unit or instrumented tests in interop/android",
       "why": "interop/android contains only lib/src/main/java sources and no test source set; Java behavior is exercised indirectly via the Android pytest APK in tests/android/."
-    },
-    {
-      "class": "not_started",
-      "unit": ":",
-      "what": "interop/android is a compiled Java library (pywebview-android.jar), not a runnable service",
-      "why": "interop/android/build.gradle applies com.android.library and packages classes into webview/lib/pywebview-android.jar for embedding in Android APKs."
     },
     {
       "class": "no_debug",
       "unit": ":",
       "what": "no debug command for interop/android",
       "why": "interop/android is a static Android library JAR without a standalone runtime entry point."
-    },
-    {
-      "class": "no_tests",
-      "unit": "examples/flask_app",
-      "what": "no automated tests in examples/flask_app",
-      "why": "examples/flask_app is a sample skeleton application with no test files or test runner configuration."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "examples/flask_app",
-      "what": "no UI tests for Flask example UI",
-      "why": "No automated browser or webview test targets examples/flask_app/gui/index.html."
     },
     {
       "class": "port_not_declared",

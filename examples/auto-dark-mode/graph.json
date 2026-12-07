@@ -152,7 +152,7 @@
    },
    "test": null,
    "runnable": true,
-   "type": "tui",
+   "type": "cli",
    "description": "Console shell that sends commands to the Auto Dark Mode service, with an interactive command prompt."
   },
   {

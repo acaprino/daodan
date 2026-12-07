@@ -130,19 +130,12 @@
    "root": ".",
    "argv": [
     "pnpm",
-    "run",
-    "cli:build",
-    "&&",
-    "cross-env",
-    "PAKE_CREATE_APP=1",
-    "node",
-    "tests/index.js"
+    "test"
    ],
    "source": "project",
    "grade": "dichiarato",
    "declared_in": "package.json:50",
    "has": "\"test\": \"pnpm run cli:build && cross-env PAKE_CREATE_APP=1 node tests/index.js\"",
-   "shell": true,
    "runner": "node",
    "scope": "integration",
    "needs": {
@@ -271,7 +264,10 @@
    "scope": "ui",
    "note": "named as a gate of the ipc-permission tier in scripts/risk-tier.mjs; run by hand on macOS, no workflow runs it",
    "what": "Checks on a real macOS WebView that only the packaged origins reach the IPC commands and what a download discloses.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "tests",
@@ -310,7 +306,10 @@
    },
    "note": "only the file's header comment writes the command; the other tests/browser/*.mjs files are run the same way",
    "what": "Runs the injected style helper in a Playwright browser.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "tests",
@@ -339,7 +338,10 @@
    },
    "note": "written in the file's header comment; macOS only (tests/blocking/run.mjs:64)",
    "what": "Loads each page of tests/blocking/sites.txt in an offscreen WKWebView with and without the built-in blocking and fails a page that loses its content.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "tests",

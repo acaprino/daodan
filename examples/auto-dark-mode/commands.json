@@ -462,7 +462,6 @@
    "source": "convention",
    "declared_in": "AutoDarkModeShell/AutoDarkModeShell.csproj:4",
    "has": "<OutputType>Exe</OutputType>",
-   "surface": "tui",
    "interactive": true,
    "needs": {
     "tools": [
@@ -560,7 +559,6 @@
     "type": "Project",
     "profile": "AutoDarkModeShell"
    },
-   "surface": "tui",
    "what": "Visual Studio launch profile that builds and debugs AutoDarkModeShell.",
    "grade": "dichiarato",
    "in_daodan": "not measured"
@@ -783,27 +781,9 @@
   },
   {
    "class": "no_ui_tests",
-   "unit": "AutoDarkModeShell",
-   "what": "Command shell has no interface tests",
-   "why": "No UI automation (WinAppDriver, FlaUI, Playwright) or test project exists in the repository."
-  },
-  {
-   "class": "no_ui_tests",
    "unit": "adm-downloader-rs",
    "what": "Installer downloader has no interface tests",
    "why": "No UI automation (WinAppDriver, FlaUI, Playwright) or test project exists in the repository."
-  },
-  {
-   "class": "not_started",
-   "unit": "AutoDarkModeLib",
-   "what": "AutoDarkModeLib is not started",
-   "why": "A class library used by the app and the service."
-  },
-  {
-   "class": "not_started",
-   "unit": "AutoDarkModeComms",
-   "what": "AutoDarkModeComms is not started",
-   "why": "A class library with the pipe client."
   },
   {
    "class": "not_started",

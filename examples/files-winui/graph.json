@@ -15,7 +15,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Roslyn source generators and analyzers that the compiler loads to generate code for the Files projects."
   },
   {
    "name": "Files.Storage",
@@ -30,7 +33,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Storage abstractions and implementations (local, FTP, archives) used by the Files app."
   },
   {
    "name": "Files.Shared",
@@ -45,7 +51,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Shared helpers, extensions and services used across the Files projects."
   },
   {
    "name": "Files.App.BackgroundTasks",
@@ -60,7 +69,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Windows Runtime component with the background tasks Windows runs for the Files app."
   },
   {
    "name": "Files.App.Controls",
@@ -75,7 +87,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "WinUI controls of the Files app: breadcrumb bar, omnibar, sidebar, toolbar, themed icons and storage controls."
   },
   {
    "name": "Files.App.Launcher",
@@ -90,7 +105,10 @@
    "technologies": [
     "msbuild",
     "C++"
-   ]
+   ],
+   "runnable": true,
+   "type": "cli",
+   "description": "Native launcher that Windows runs to open folders in Files instead of File Explorer."
   },
   {
    "name": "Files.App.OpenDialog",
@@ -105,7 +123,10 @@
    "technologies": [
     "msbuild",
     "C++"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (64-bit)."
   },
   {
    "name": "Files.App.OpenDialog.Win32",
@@ -120,7 +141,10 @@
    "technologies": [
     "msbuild",
     "C++"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (32-bit)."
   },
   {
    "name": "Files.App.SaveDialog",
@@ -135,7 +159,10 @@
    "technologies": [
     "msbuild",
     "C++"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (64-bit)."
   },
   {
    "name": "Files.App.SaveDialog.Win32",
@@ -150,7 +177,10 @@
    "technologies": [
     "msbuild",
     "C++"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (32-bit)."
   },
   {
    "name": "Files.App.Server",
@@ -165,7 +195,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Out-of-process Windows Runtime COM server that Windows activates for the Files app."
   },
   {
    "name": "Files.App",
@@ -180,7 +213,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": true,
+   "type": "windows",
+   "description": "The Files file manager, a WinUI 3 desktop app for Windows."
   },
   {
    "name": "Files.App.UITests",
@@ -195,7 +231,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "WinUI showcase app that displays the Files.App.Controls controls page by page."
   },
   {
    "name": "Files.InteractionTests",
@@ -210,7 +249,10 @@
    "technologies": [
     ".NET",
     "msbuild"
-   ]
+   ],
+   "runnable": false,
+   "type": "test",
+   "description": "MSTest interaction tests that drive the packaged Files app through Appium and WinAppDriver."
   }
  ],
  "module_edges": [

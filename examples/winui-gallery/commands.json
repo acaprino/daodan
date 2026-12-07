@@ -172,7 +172,10 @@
             "at": "README.md:66"
           }
         ]
-      }
+      },
+      "targets": [
+        "WinUIGallery"
+      ]
     },
     {
       "unit": "WinUIGallery.UITests",
@@ -227,6 +230,9 @@
       },
       "also_in": [
         "tests/WinUIGallery.UITests/README.md:64"
+      ],
+      "targets": [
+        "WinUIGallery"
       ]
     },
     {
@@ -432,20 +438,35 @@
           }
         ]
       }
+    },
+    {
+      "kind": "builds",
+      "unit": "WinUIGallery.SourceGenerator",
+      "root": "WinUIGallery.SourceGenerator",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\"",
+      "what": "Builds the Roslyn source generator.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],
   "logins": [],
   "gaps": [
     {
-      "class": "other_kind",
-      "what": "Catalog verification CLI",
-      "why": "The standalone index check is declared at catalog/README.md:34. The CatalogExporter xUnit project separately exercises conformance and drift in Azure."
-    },
-    {
       "class": "outside_repository",
       "what": "Windows UI automation prerequisites",
       "why": "The Windows App Driver and interactive desktop session are provided by the configured runner."
+    },
+    {
+      "class": "other_kind",
+      "what": "Catalog verification CLI",
+      "why": "The standalone index check is declared at catalog/README.md:34. The CatalogExporter MSTest project separately exercises conformance and drift in Azure."
     }
   ]
 }

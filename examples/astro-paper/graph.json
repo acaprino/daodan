@@ -1,292 +1,1518 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "astro-paper",
- "modules": [
-  {
-   "name": "astro-paper-v6",
-   "root": ".",
-   "tool": "pnpm",
-   "manifest": "package.json",
-   "lockfile": "pnpm-lock.yaml",
-   "languages": ["typescript", "astro", "javascript", "css", "markdown", "mdx"],
-   "toolchains": [
-    {"tool": "node", "version": ">=22.23.4", "declared_in": "package.json"},
-    {"tool": "node", "version": "24", "declared_in": ".github/workflows/ci.yml"},
-    {"tool": "pnpm", "version": "11.3.0", "declared_in": ".github/workflows/ci.yml"},
-    {"tool": "node", "version": "lts", "declared_in": "Dockerfile"},
-    {"tool": "pnpm", "version": "latest", "declared_in": "Dockerfile"},
-    {"tool": "node", "version": "24", "declared_in": "compose.yaml"},
-    {"tool": "pnpm", "version": "11.3.0", "declared_in": "compose.yaml"}
-   ],
-   "technologies": ["astro", "mdx", "vite", "tailwind", "tailwindcss-typography", "typescript", "zod", "shiki", "unified", "rehype-callouts", "pagefind", "satori", "sharp", "dayjs", "slugify", "lodash", "svgo", "eslint", "prettier", "commitizen", "pnpm", "nodejs", "docker", "docker-compose", "nginx"],
-   "start": {"command": "astro dev", "declared_in": "package.json", "port": 4321, "port_in": "compose.yaml:5"},
-   "build": {"command": "astro check && astro build && pagefind --site dist && node copy-pagefind.mjs", "declared_in": "package.json"},
-   "test": null,
-   "lint": {"command": "eslint .", "declared_in": "package.json"}
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "name": "Google Fonts",
-   "type": "servizio o API",
-   "declared_in": ["astro.config.ts:73"],
-   "used_by": ["src/layouts/Layout.astro:46", "src/styles/theme.css:10", "src/pages/og.png.ts:9", "src/pages/posts/[...slug]/index.png.ts:31"],
-   "note": "the only binding is the font provider of the Astro configuration; the four users read the font Astro prepared (the Font component, the CSS variable, fontData), none of them names Google"
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "astro-paper",
+  "modules": [
+    {
+      "name": "astro-paper-v6",
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "astro",
+        "javascript",
+        "css",
+        "markdown",
+        "mdx"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=22.23.4",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/ci.yml"
+        },
+        {
+          "tool": "pnpm",
+          "version": "11.3.0",
+          "declared_in": ".github/workflows/ci.yml"
+        },
+        {
+          "tool": "node",
+          "version": "lts",
+          "declared_in": "Dockerfile"
+        },
+        {
+          "tool": "pnpm",
+          "version": "latest",
+          "declared_in": "Dockerfile"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": "compose.yaml"
+        },
+        {
+          "tool": "pnpm",
+          "version": "11.3.0",
+          "declared_in": "compose.yaml"
+        }
+      ],
+      "technologies": [
+        "astro",
+        "mdx",
+        "vite",
+        "tailwind",
+        "tailwindcss-typography",
+        "typescript",
+        "zod",
+        "shiki",
+        "unified",
+        "rehype-callouts",
+        "pagefind",
+        "satori",
+        "sharp",
+        "dayjs",
+        "slugify",
+        "lodash",
+        "svgo",
+        "eslint",
+        "prettier",
+        "commitizen",
+        "pnpm",
+        "nodejs",
+        "docker",
+        "docker-compose",
+        "nginx"
+      ],
+      "start": {
+        "command": "astro dev",
+        "declared_in": "package.json",
+        "port": 4321,
+        "port_in": "compose.yaml:5"
+      },
+      "build": {
+        "command": "astro check && astro build && pagefind --site dist && node copy-pagefind.mjs",
+        "declared_in": "package.json"
+      },
+      "test": null,
+      "lint": {
+        "command": "eslint .",
+        "declared_in": "package.json"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Static Astro blog theme with Markdown posts, tags, Pagefind search and generated OG images."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "declared_in": [
+        "astro.config.ts:73"
+      ],
+      "used_by": [
+        "src/layouts/Layout.astro:46",
+        "src/styles/theme.css:10",
+        "src/pages/og.png.ts:9",
+        "src/pages/posts/[...slug]/index.png.ts:31"
+      ],
+      "note": "the only binding is the font provider of the Astro configuration; the four users read the font Astro prepared (the Font component, the CSS variable, fontData), none of them names Google"
+    },
+    {
+      "name": "Google Search Console",
+      "type": "servizio o API",
+      "declared_in": [
+        "astro.config.ts:82",
+        "src/types/config.ts:20"
+      ],
+      "used_by": [
+        "src/config.ts:21",
+        "src/layouts/Layout.astro:91"
+      ],
+      "note": "no call: the site carries the verification meta tag; the value comes from site.googleVerification or from the variable PUBLIC_GOOGLE_SITE_VERIFICATION"
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml"
+      ],
+      "used_by": []
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/",
+        "kind": "page",
+        "handler": "src/pages/index.astro",
+        "at": "src/pages/index.astro",
+        "prerendered": true
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/404",
+        "kind": "page",
+        "handler": "src/pages/404.astro",
+        "at": "src/pages/404.astro",
+        "prerendered": true
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/about",
+        "kind": "page",
+        "handler": "src/pages/about.astro",
+        "at": "src/pages/about.astro",
+        "prerendered": true
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/search",
+        "kind": "page",
+        "handler": "src/pages/search.astro",
+        "at": "src/pages/search.astro",
+        "prerendered": true,
+        "rewrites_to": "/404",
+        "rewrite_at": "src/pages/search.astro:18"
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/archives",
+        "kind": "page",
+        "handler": "src/pages/archives/index.astro",
+        "at": "src/pages/archives/index.astro",
+        "prerendered": true,
+        "rewrites_to": "/404",
+        "rewrite_at": "src/pages/archives/index.astro:27"
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/posts/[...page]",
+        "kind": "page",
+        "handler": "src/pages/posts/[...page].astro",
+        "at": "src/pages/posts/[...page].astro:15",
+        "literal": "getStaticPaths",
+        "prerendered": true,
+        "static_paths": "src/pages/posts/[...page].astro::getStaticPaths",
+        "params": [
+          "page"
+        ]
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/posts/[...slug]",
+        "kind": "page",
+        "handler": "src/pages/posts/[...slug]/index.astro",
+        "at": "src/pages/posts/[...slug]/index.astro:21",
+        "literal": "getStaticPaths",
+        "prerendered": true,
+        "static_paths": "src/pages/posts/[...slug]/index.astro::getStaticPaths",
+        "params": [
+          "slug"
+        ]
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/tags",
+        "kind": "page",
+        "handler": "src/pages/tags/index.astro",
+        "at": "src/pages/tags/index.astro",
+        "prerendered": true
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/tags/[tag]/[...page]",
+        "kind": "page",
+        "handler": "src/pages/tags/[tag]/[...page].astro",
+        "at": "src/pages/tags/[tag]/[...page].astro:17",
+        "literal": "getStaticPaths",
+        "prerendered": true,
+        "static_paths": "src/pages/tags/[tag]/[...page].astro::getStaticPaths",
+        "params": [
+          "tag",
+          "page"
+        ]
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/og.png",
+        "kind": "endpoint",
+        "handler": "src/pages/og.png.ts::GET",
+        "at": "src/pages/og.png.ts:8",
+        "literal": "GET",
+        "prerendered": true
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/posts/[...slug]/index.png",
+        "kind": "endpoint",
+        "handler": "src/pages/posts/[...slug]/index.png.ts::GET",
+        "at": "src/pages/posts/[...slug]/index.png.ts:26",
+        "literal": "GET",
+        "prerendered": true,
+        "static_paths": "src/pages/posts/[...slug]/index.png.ts::getStaticPaths",
+        "params": [
+          "slug"
+        ]
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/robots.txt",
+        "kind": "endpoint",
+        "handler": "src/pages/robots.txt.ts::GET",
+        "at": "src/pages/robots.txt.ts:10",
+        "literal": "GET",
+        "prerendered": true
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/rss.xml",
+        "kind": "endpoint",
+        "handler": "src/pages/rss.xml.ts::GET",
+        "at": "src/pages/rss.xml.ts:7",
+        "literal": "GET",
+        "prerendered": true
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/sitemap-index.xml",
+        "kind": "written by the integration @astrojs/sitemap",
+        "handler": null,
+        "at": "astro.config.ts:29",
+        "literal": "sitemap("
+      },
+      {
+        "module": "astro-paper-v6",
+        "method": "GET",
+        "path": "/pagefind/*",
+        "kind": "static files written by the build (pagefind, then copy-pagefind.mjs)",
+        "handler": null,
+        "at": "copy-pagefind.mjs:7",
+        "literal": "public/pagefind"
+      }
+    ],
+    "page": [
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/index.astro",
+        "rendered_by": "src/pages/index.astro",
+        "route": "/",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/posts/[...page].astro",
+        "rendered_by": "src/pages/posts/[...page].astro",
+        "route": "/posts/[...page]",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{t.pages.postsTitle} | {config.site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/posts/[...slug]/index.astro",
+        "rendered_by": "src/pages/posts/[...slug]/index.astro",
+        "route": "/posts/[...slug]",
+        "layout": "src/layouts/PostLayout.astro",
+        "title": "{title} | {config.site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/tags/index.astro",
+        "rendered_by": "src/pages/tags/index.astro",
+        "route": "/tags",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{t.pages.tagsTitle} | {config.site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/tags/[tag]/[...page].astro",
+        "rendered_by": "src/pages/tags/[tag]/[...page].astro",
+        "route": "/tags/[tag]/[...page]",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{t.pages.tagTitle}: {tagName} | {config.site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/about.astro",
+        "rendered_by": "src/pages/about.astro",
+        "route": "/about",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{about.data.title} | {config.site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/archives/index.astro",
+        "rendered_by": "src/pages/archives/index.astro",
+        "route": "/archives",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{t.pages.archivesTitle} | {config.site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/search.astro",
+        "rendered_by": "src/pages/search.astro",
+        "route": "/search",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{t.pages.searchTitle} | {config.site.title}"
+      },
+      {
+        "module": "astro-paper-v6",
+        "template": "src/pages/404.astro",
+        "rendered_by": "src/pages/404.astro",
+        "route": "/404",
+        "layout": "src/layouts/Layout.astro",
+        "title": "{t.notFound.title} | {config.site.title}"
+      }
+    ],
+    "action": [
+      {
+        "label": "Skip to content",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:39",
+        "does": "focus and scroll to #main-content (handler at src/components/Header.astro:195)"
+      },
+      {
+        "label": "site title",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:52",
+        "does": "GET /"
+      },
+      {
+        "label": "menu button",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:62",
+        "does": "opens or closes the menu on narrow screens (handler at src/components/Header.astro:179)"
+      },
+      {
+        "label": "Posts",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:79",
+        "does": "GET /posts/[...page]"
+      },
+      {
+        "label": "Tags",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:87",
+        "does": "GET /tags"
+      },
+      {
+        "label": "About",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:95",
+        "does": "GET /about"
+      },
+      {
+        "label": "Archives",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:105",
+        "does": "GET /archives",
+        "when": "features.showArchives"
+      },
+      {
+        "label": "Search",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:129",
+        "does": "GET /search",
+        "when": "features.search is not false"
+      },
+      {
+        "label": "Toggle theme",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:150",
+        "does": "switches light and dark and writes localStorage theme (handler at src/scripts/theme.ts:39)",
+        "when": "features.lightAndDarkMode"
+      },
+      {
+        "label": "Home (breadcrumb)",
+        "in": "src/components/Breadcrumb.astro",
+        "at": "src/components/Breadcrumb.astro:65",
+        "does": "GET /"
+      },
+      {
+        "label": "breadcrumb segment",
+        "in": "src/components/Breadcrumb.astro",
+        "at": "src/components/Breadcrumb.astro:85",
+        "does": "GET /<segment of the current path>: in practice GET /tags from a tag page"
+      },
+      {
+        "label": "RSS Feed",
+        "in": "src/pages/index.astro",
+        "at": "src/pages/index.astro:42",
+        "does": "GET /rss.xml, in a new tab"
+      },
+      {
+        "label": "README",
+        "in": "src/pages/index.astro",
+        "at": "src/pages/index.astro:65",
+        "does": "opens https://github.com/satnaing/astro-paper#readme: a link out, not a route"
+      },
+      {
+        "label": "All Posts",
+        "in": "src/pages/index.astro",
+        "at": "src/pages/index.astro:120",
+        "does": "GET /posts/[...page]"
+      },
+      {
+        "label": "post title (card)",
+        "in": "src/components/Card.astro",
+        "at": "src/components/Card.astro:18",
+        "does": "GET /posts/[...slug]"
+      },
+      {
+        "label": "tag",
+        "in": "src/components/Tag.astro",
+        "at": "src/components/Tag.astro:19",
+        "does": "GET /tags/[tag]/[...page]"
+      },
+      {
+        "label": "Prev",
+        "in": "src/components/Pagination.astro",
+        "at": "src/components/Pagination.astro:27",
+        "does": "GET page.url.prev: the previous page of /posts/[...page] or of /tags/[tag]/[...page]"
+      },
+      {
+        "label": "Next",
+        "in": "src/components/Pagination.astro",
+        "at": "src/components/Pagination.astro:37",
+        "does": "GET page.url.next: the next page of /posts/[...page] or of /tags/[tag]/[...page]"
+      },
+      {
+        "label": "social link",
+        "in": "src/components/Socials.astro",
+        "at": "src/components/Socials.astro:29",
+        "does": "opens the url of each entry of socials (astro-paper.config.ts:31): links out to GitHub, X, LinkedIn and a mailto"
+      },
+      {
+        "label": "Go back home",
+        "in": "src/pages/404.astro",
+        "at": "src/pages/404.astro:26",
+        "does": "GET /"
+      },
+      {
+        "label": "Go back",
+        "in": "src/pages/posts/[...slug]/_components/BackButton.astro",
+        "at": "src/pages/posts/[...slug]/_components/BackButton.astro:17",
+        "does": "GET /, replaced in the browser by the address in sessionStorage backUrl (src/pages/posts/[...slug]/_components/BackButton.astro:35)",
+        "when": "features.showBackButton"
+      },
+      {
+        "label": "Edit page",
+        "in": "src/pages/posts/[...slug]/_components/EditPost.astro",
+        "at": "src/pages/posts/[...slug]/_components/EditPost.astro:25",
+        "does": "opens features.editPost.url followed by the post's file path, in a new tab: a link out to GitHub",
+        "when": "features.editPost.enabled and not hideEditPost"
+      },
+      {
+        "label": "share link",
+        "in": "src/pages/posts/[...slug]/_components/ShareLinks.astro",
+        "at": "src/pages/posts/[...slug]/_components/ShareLinks.astro:40",
+        "does": "opens the url of each entry of shareLinks followed by the page's URL, in a new tab (astro-paper.config.ts:37): links out to WhatsApp, Facebook, X, Telegram, Pinterest and a mailto"
+      },
+      {
+        "label": "Previous Post",
+        "in": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro",
+        "at": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:28",
+        "does": "GET /posts/[...slug]"
+      },
+      {
+        "label": "Next Post",
+        "in": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro",
+        "at": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:42",
+        "does": "GET /posts/[...slug]"
+      },
+      {
+        "label": "table of contents entry",
+        "in": "src/pages/posts/[...slug]/_components/TocList.astro",
+        "at": "src/pages/posts/[...slug]/_components/TocList.astro:13",
+        "does": "scrolls to the heading (#slug) in the same page"
+      },
+      {
+        "label": "Skip table of contents",
+        "in": "src/pages/posts/[...slug]/_components/PostToc.astro",
+        "at": "src/pages/posts/[...slug]/_components/PostToc.astro:19",
+        "does": "jumps to #article"
+      },
+      {
+        "label": "Back to top (side table of contents)",
+        "in": "src/pages/posts/[...slug]/_components/PostToc.astro",
+        "at": "src/pages/posts/[...slug]/_components/PostToc.astro:27",
+        "does": "scrolls to the top (handler at src/pages/posts/[...slug]/_components/PostToc.astro:104)"
+      },
+      {
+        "label": "floating button",
+        "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro",
+        "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:19",
+        "does": "opens the popover with the table of contents, or scrolls to the top where the post has none (handler at src/pages/posts/[...slug]/_components/BackToTopButton.astro:130)"
+      },
+      {
+        "label": "Back to top (popover)",
+        "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro",
+        "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:47",
+        "does": "scrolls to the top and closes the popover (handler at src/pages/posts/[...slug]/_components/BackToTopButton.astro:131)"
+      },
+      {
+        "label": "heading link (#)",
+        "in": "src/pages/posts/[...slug]/index.astro",
+        "at": "src/pages/posts/[...slug]/index.astro:225",
+        "does": "anchor to the heading, added by the inline script"
+      },
+      {
+        "label": "Copy (code block)",
+        "in": "src/pages/posts/[...slug]/index.astro",
+        "at": "src/pages/posts/[...slug]/index.astro:261",
+        "does": "copies the code to the clipboard (src/pages/posts/[...slug]/index.astro:270)"
+      },
+      {
+        "label": "image of the article",
+        "in": "src/pages/posts/[...slug]/index.astro",
+        "at": "src/pages/posts/[...slug]/index.astro:632",
+        "does": "opens the image in a lightbox with zoom and drag"
+      },
+      {
+        "label": "search field (PagefindUI)",
+        "in": "src/pages/search.astro",
+        "at": "src/pages/search.astro:82",
+        "does": "searches the static index, writes the term in the query parameter q and the address in sessionStorage backUrl"
+      }
+    ],
+    "static_paths": [
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/pages/posts/[...page].astro::getStaticPaths",
+        "at": "src/pages/posts/[...page].astro:15",
+        "route": "/posts/[...page]",
+        "gives": "one page of config.posts.perPage posts per path, from the posts that are not drafts, filtered and sorted by getSortedPosts"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/pages/posts/[...slug]/index.astro::getStaticPaths",
+        "at": "src/pages/posts/[...slug]/index.astro:21",
+        "route": "/posts/[...slug]",
+        "gives": "one path per post of getSortedPosts, slug from getPostSlug (the subfolders that do not start with _ and the post id), with the previous and the next post as props"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/pages/posts/[...slug]/index.png.ts::getStaticPaths",
+        "at": "src/pages/posts/[...slug]/index.png.ts:11",
+        "route": "/posts/[...slug]/index.png",
+        "gives": "one path per listed post without an ogImage; none where features.dynamicOgImage is false"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/pages/tags/[tag]/[...page].astro::getStaticPaths",
+        "at": "src/pages/tags/[tag]/[...page].astro:17",
+        "route": "/tags/[tag]/[...page]",
+        "gives": "for each unique tag slug, the pages of its posts"
+      }
+    ],
+    "hook": [
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/utils/rehypeInlineToc.js::inlineTocDeprecation",
+        "at": "src/utils/rehypeInlineToc.js:131",
+        "runs": "astro:config:setup of the project's own integration (astro.config.ts:33): once per astro dev or astro build, reads the post files and warns about a hand-written table of contents heading"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/utils/rehypeInlineToc.js::rehypeInlineToc",
+        "at": "astro.config.ts:49",
+        "runs": "rehype plugin, for every Markdown or MDX file Astro renders"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/utils/rehypeTableWrapper.js::rehypeTableWrapper",
+        "at": "astro.config.ts:51",
+        "runs": "rehype plugin, for every Markdown or MDX file Astro renders"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/utils/transformers/fileName.js::transformerFileName",
+        "at": "astro.config.ts:59",
+        "runs": "Shiki transformer, for every code block"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/content.config.ts::collections",
+        "at": "src/content.config.ts:42",
+        "runs": "content collections: Astro loads and validates every file of src/content/posts and src/content/pages when it syncs, in dev and in build"
+      },
+      {
+        "module": "astro-paper-v6",
+        "symbol": "src/layouts/Layout.astro",
+        "at": "src/layouts/Layout.astro:100",
+        "runs": "inline script in the head of every page, before the first paint: reads localStorage theme and sets data-theme"
+      }
+    ],
+    "event": [
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:after-swap",
+        "in": "src/scripts/theme.ts",
+        "at": "src/scripts/theme.ts:48",
+        "does": "binds the theme button again after a client-side navigation"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:before-swap",
+        "in": "src/scripts/theme.ts",
+        "at": "src/scripts/theme.ts:52",
+        "does": "carries the theme-color meta to the new document"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "change of prefers-color-scheme",
+        "in": "src/scripts/theme.ts",
+        "at": "src/scripts/theme.ts:66",
+        "does": "follows the theme of the operating system and writes it to localStorage theme"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:after-swap",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:222",
+        "does": "binds the menu button again"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:after-swap",
+        "in": "src/components/Header.astro",
+        "at": "src/components/Header.astro:225",
+        "does": "binds the skip link again"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:page-load",
+        "in": "src/components/Main.astro",
+        "at": "src/components/Main.astro:30",
+        "does": "writes the page's address to sessionStorage backUrl"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:page-load",
+        "in": "src/pages/index.astro",
+        "at": "src/pages/index.astro:130",
+        "does": "writes the home address to sessionStorage backUrl"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:after-swap",
+        "in": "src/pages/search.astro",
+        "at": "src/pages/search.astro:114",
+        "does": "starts PagefindUI again unless its form is already there"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:page-load",
+        "in": "src/pages/posts/[...slug]/_components/BackButton.astro",
+        "at": "src/pages/posts/[...slug]/_components/BackButton.astro:39",
+        "does": "reads sessionStorage backUrl into the Go back link"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:page-load",
+        "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro",
+        "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:147",
+        "does": "starts the floating button: scroll progress, popover, back to top"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:before-swap",
+        "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro",
+        "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:148",
+        "does": "removes the listeners of the floating button"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:page-load",
+        "in": "src/pages/posts/[...slug]/_components/PostToc.astro",
+        "at": "src/pages/posts/[...slug]/_components/PostToc.astro:117",
+        "does": "starts the scroll spy of the table of contents"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:before-swap",
+        "in": "src/pages/posts/[...slug]/_components/PostToc.astro",
+        "at": "src/pages/posts/[...slug]/_components/PostToc.astro:118",
+        "does": "removes the listeners of the table of contents"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "script of the post page (is:inline, data-astro-rerun)",
+        "in": "src/pages/posts/[...slug]/index.astro",
+        "at": "src/pages/posts/[...slug]/index.astro:183",
+        "does": "at every visit of a post: progress bar, heading links, copy buttons, image lightbox"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:before-swap",
+        "in": "src/pages/posts/[...slug]/index.astro",
+        "at": "src/pages/posts/[...slug]/index.astro:651",
+        "does": "closes the lightbox before leaving the page"
+      },
+      {
+        "module": "astro-paper-v6",
+        "event": "astro:after-swap",
+        "in": "src/pages/posts/[...slug]/index.astro",
+        "at": "src/pages/posts/[...slug]/index.astro:656",
+        "does": "scrolls the new page to the top"
+      }
+    ],
+    "main": [
+      {
+        "module": "astro-paper-v6",
+        "symbol": "copy-pagefind.mjs",
+        "at": "copy-pagefind.mjs:7",
+        "runs": "node copy-pagefind.mjs, the last step of the build script (package.json:10): copies dist/pagefind to public/pagefind"
+      }
+    ],
+    "ci": [
+      {
+        "module": null,
+        "event": "pull_request (opened, edited, synchronize, reopened) and workflow_call",
+        "at": ".github/workflows/ci.yml:7",
+        "runs": "job build: pnpm install --frozen-lockfile, pnpm run lint, pnpm run format:check, pnpm run build"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": null,
+        "schedule": "weekly",
+        "at": ".github/dependabot.yml:6",
+        "runs": "Dependabot, outside the project: pull requests for the npm packages"
+      },
+      {
+        "module": null,
+        "schedule": "monthly",
+        "at": ".github/dependabot.yml:22",
+        "runs": "Dependabot, outside the project: pull requests for the GitHub Actions"
+      }
+    ],
+    "static": [
+      {
+        "module": "astro-paper-v6",
+        "path": "/favicon.svg",
+        "static": "public/favicon.svg",
+        "used_by": [
+          "src/layouts/Layout.astro:40"
+        ]
+      },
+      {
+        "module": "astro-paper-v6",
+        "path": "/default-og.jpg",
+        "static": "public/default-og.jpg",
+        "used_by": [
+          "src/utils/resolveDefaultOgImagePath.ts:40",
+          "astro-paper.config.ts:10"
+        ]
+      }
+    ],
+    "test": []
   },
-  {
-   "name": "Google Search Console",
-   "type": "servizio o API",
-   "declared_in": ["astro.config.ts:82", "src/types/config.ts:20"],
-   "used_by": ["src/config.ts:21", "src/layouts/Layout.astro:91"],
-   "note": "no call: the site carries the verification meta tag; the value comes from site.googleVerification or from the variable PUBLIC_GOOGLE_SITE_VERIFICATION"
+  "routes": [
+    {
+      "caller": "src/components/Header.astro:52",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/pages/index.astro"
+    },
+    {
+      "caller": "src/components/Breadcrumb.astro:65",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/pages/index.astro"
+    },
+    {
+      "caller": "src/pages/404.astro:26",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/pages/index.astro"
+    },
+    {
+      "caller": "src/pages/posts/[...slug]/_components/BackButton.astro:17",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/pages/index.astro",
+      "note": "the rendered href; the browser replaces it with sessionStorage backUrl"
+    },
+    {
+      "caller": "src/components/Header.astro:79",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...page]",
+      "handler": "src/pages/posts/[...page].astro"
+    },
+    {
+      "caller": "src/pages/index.astro:120",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...page]",
+      "handler": "src/pages/posts/[...page].astro"
+    },
+    {
+      "caller": "src/components/Pagination.astro:27",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...page]",
+      "handler": "src/pages/posts/[...page].astro",
+      "note": "page.url.prev, given by Astro's paginate; mounted at src/pages/posts/[...page].astro:37"
+    },
+    {
+      "caller": "src/components/Pagination.astro:37",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...page]",
+      "handler": "src/pages/posts/[...page].astro",
+      "note": "page.url.next, given by Astro's paginate; mounted at src/pages/posts/[...page].astro:37"
+    },
+    {
+      "caller": "src/components/Header.astro:87",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/tags",
+      "handler": "src/pages/tags/index.astro"
+    },
+    {
+      "caller": "src/components/Breadcrumb.astro:85",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/tags",
+      "handler": "src/pages/tags/index.astro",
+      "note": "the href is a segment of the current path: tags, on a tag page"
+    },
+    {
+      "caller": "src/components/Header.astro:95",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/about",
+      "handler": "src/pages/about.astro"
+    },
+    {
+      "caller": "src/components/Header.astro:105",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/archives",
+      "handler": "src/pages/archives/index.astro"
+    },
+    {
+      "caller": "src/components/Header.astro:129",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/search",
+      "handler": "src/pages/search.astro"
+    },
+    {
+      "caller": "src/components/Card.astro:18",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...slug]",
+      "handler": "src/pages/posts/[...slug]/index.astro",
+      "built_at": "src/utils/getPostPaths.ts:51"
+    },
+    {
+      "caller": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:28",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...slug]",
+      "handler": "src/pages/posts/[...slug]/index.astro",
+      "built_at": "src/utils/getPostPaths.ts:51"
+    },
+    {
+      "caller": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:42",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...slug]",
+      "handler": "src/pages/posts/[...slug]/index.astro",
+      "built_at": "src/utils/getPostPaths.ts:51"
+    },
+    {
+      "caller": "src/pages/rss.xml.ts:16",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...slug]",
+      "handler": "src/pages/posts/[...slug]/index.astro",
+      "built_at": "src/utils/getPostPaths.ts:51",
+      "note": "the link of each item of the feed"
+    },
+    {
+      "caller": "src/components/Tag.astro:19",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/tags/[tag]/[...page]",
+      "handler": "src/pages/tags/[tag]/[...page].astro"
+    },
+    {
+      "caller": "src/components/Pagination.astro:27",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/tags/[tag]/[...page]",
+      "handler": "src/pages/tags/[tag]/[...page].astro",
+      "note": "page.url.prev; mounted at src/pages/tags/[tag]/[...page].astro:54"
+    },
+    {
+      "caller": "src/components/Pagination.astro:37",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/tags/[tag]/[...page]",
+      "handler": "src/pages/tags/[tag]/[...page].astro",
+      "note": "page.url.next; mounted at src/pages/tags/[tag]/[...page].astro:54"
+    },
+    {
+      "caller": "src/pages/index.astro:42",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/rss.xml",
+      "handler": "src/pages/rss.xml.ts::GET"
+    },
+    {
+      "caller": "src/layouts/Layout.astro:78",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/rss.xml",
+      "handler": "src/pages/rss.xml.ts::GET",
+      "note": "link rel=alternate for feed readers, in every page"
+    },
+    {
+      "caller": "src/layouts/Layout.astro:56",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/sitemap-index.xml",
+      "handler": null,
+      "note": "link rel=sitemap in every page"
+    },
+    {
+      "caller": "src/pages/robots.txt.ts:11",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/sitemap-index.xml",
+      "handler": null,
+      "note": "the Sitemap line of robots.txt"
+    },
+    {
+      "caller": "src/utils/resolveDefaultOgImagePath.ts:41",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/og.png",
+      "handler": "src/pages/og.png.ts::GET",
+      "note": "og:image of a page without its own image, only where public/{site.ogImage} is missing; used at src/layouts/Layout.astro:23"
+    },
+    {
+      "caller": "src/pages/posts/[...slug]/index.astro:95",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/posts/[...slug]/index.png",
+      "handler": "src/pages/posts/[...slug]/index.png.ts::GET",
+      "note": "og:image of a post without an ogImage"
+    },
+    {
+      "caller": "src/pages/archives/index.astro:27",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/404",
+      "handler": "src/pages/404.astro",
+      "kind": "rewrite",
+      "note": "Astro.rewrite when features.showArchives is false"
+    },
+    {
+      "caller": "src/pages/search.astro:18",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/404",
+      "handler": "src/pages/404.astro",
+      "kind": "rewrite",
+      "note": "Astro.rewrite when features.search is not pagefind"
+    },
+    {
+      "caller": "src/pages/search.astro:79",
+      "module": "astro-paper-v6",
+      "method": "GET",
+      "path": "/pagefind/*",
+      "handler": null,
+      "built_at": "src/pages/search.astro:25",
+      "note": "PagefindUI loads the index from bundlePath in the browser"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "astro.config.ts:73",
+      "to": "Google Fonts",
+      "what": "Astro's Google font provider resolves the family Google Sans Code (weights 300 to 700, normal and italic, woff and ttf) when astro dev or astro build runs; Astro makes the request, no line of the project does",
+      "when": "dev and build"
+    },
+    {
+      "caller": "src/layouts/Layout.astro:91",
+      "to": "Google Search Console",
+      "what": "no call from the project: every page carries the meta tag google-site-verification when a value is set, and Google reads it from the published page",
+      "direction": "inbound"
+    }
+  ],
+  "stores": {
+    "content/posts": {
+      "node_type": "entità",
+      "kind": "Astro content collection: Markdown and MDX files under src/content/posts, loaded by glob; files and folders that start with _ are left out of the collection or of the path",
+      "holds": "the posts: author, pubDatetime, modDatetime, title, featured, draft, tags, ogImage, description, canonicalURL, hideEditPost, hideToc, timezone, and the body",
+      "declared_in": [
+        "src/content.config.ts:8"
+      ],
+      "writes": [],
+      "reads": [
+        "src/pages/index.astro:21",
+        "src/pages/posts/[...page].astro:16",
+        "src/pages/posts/[...slug]/index.astro:22",
+        "src/pages/posts/[...slug]/index.png.ts:16",
+        "src/pages/tags/index.astro:13",
+        "src/pages/tags/[tag]/[...page].astro:18",
+        "src/pages/archives/index.astro:32",
+        "src/pages/rss.xml.ts:8",
+        "src/utils/rehypeInlineToc.js:144"
+      ]
+    },
+    "content/pages": {
+      "node_type": "entità",
+      "kind": "Astro content collection: Markdown and MDX files under src/content/pages",
+      "holds": "the text pages (today about): title, description, ogImage, canonicalURL, and the body",
+      "declared_in": [
+        "src/content.config.ts:32"
+      ],
+      "writes": [],
+      "reads": [
+        "src/pages/about.astro:10"
+      ]
+    },
+    "localStorage/theme": {
+      "node_type": "entità",
+      "kind": "browser localStorage",
+      "holds": "light or dark, the reader's choice",
+      "writes": [
+        "src/scripts/theme.ts:19"
+      ],
+      "reads": [
+        "src/layouts/Layout.astro:102",
+        "src/scripts/theme.ts:6"
+      ]
+    },
+    "sessionStorage/backUrl": {
+      "node_type": "entità",
+      "kind": "browser sessionStorage",
+      "holds": "the address of the last list page visited (home, posts, tags, archives, about, search with its query), for the Go back link of a post",
+      "writes": [
+        "src/pages/index.astro:135",
+        "src/components/Main.astro:35",
+        "src/pages/search.astro:88"
+      ],
+      "reads": [
+        "src/pages/posts/[...slug]/_components/BackButton.astro:32"
+      ]
+    },
+    "window/__theme": {
+      "node_type": "entità",
+      "kind": "global of the page (window)",
+      "holds": "the theme the inline script chose, so that theme.ts does not detect it again",
+      "writes": [
+        "src/layouts/Layout.astro:111"
+      ],
+      "reads": [
+        "src/scripts/theme.ts:15"
+      ]
+    },
+    "files/dist": {
+      "node_type": "filesystem",
+      "kind": "build output folder, not tracked (.gitignore:2)",
+      "holds": "the generated site: pages, feed, robots.txt, sitemap, images and dist/pagefind",
+      "writes": [
+        "package.json:10"
+      ],
+      "reads": [
+        "package.json:10",
+        "package.json:11",
+        "copy-pagefind.mjs:7",
+        "Dockerfile:16"
+      ]
+    },
+    "files/public/pagefind": {
+      "node_type": "filesystem",
+      "kind": "generated folder, not tracked (.gitignore:27)",
+      "holds": "the static search index of Pagefind, copied from dist/pagefind so that astro dev and the next builds serve it",
+      "writes": [
+        "copy-pagefind.mjs:7"
+      ],
+      "reads": [
+        "src/pages/search.astro:79"
+      ]
+    }
   },
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/ci.yml"], "used_by": []},
-  {"registry": "dependabot", "type": "servizio o API", "declared_in": [".github/dependabot.yml"], "used_by": []}
- ],
- "entry_points": {
-  "route": [
-   {"module": "astro-paper-v6", "method": "GET", "path": "/", "kind": "page", "handler": "src/pages/index.astro", "at": "src/pages/index.astro", "prerendered": true},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/404", "kind": "page", "handler": "src/pages/404.astro", "at": "src/pages/404.astro", "prerendered": true},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/about", "kind": "page", "handler": "src/pages/about.astro", "at": "src/pages/about.astro", "prerendered": true},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/search", "kind": "page", "handler": "src/pages/search.astro", "at": "src/pages/search.astro", "prerendered": true, "rewrites_to": "/404", "rewrite_at": "src/pages/search.astro:18"},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/archives", "kind": "page", "handler": "src/pages/archives/index.astro", "at": "src/pages/archives/index.astro", "prerendered": true, "rewrites_to": "/404", "rewrite_at": "src/pages/archives/index.astro:27"},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/posts/[...page]", "kind": "page", "handler": "src/pages/posts/[...page].astro", "at": "src/pages/posts/[...page].astro:15", "literal": "getStaticPaths", "prerendered": true, "static_paths": "src/pages/posts/[...page].astro::getStaticPaths", "params": ["page"]},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/posts/[...slug]", "kind": "page", "handler": "src/pages/posts/[...slug]/index.astro", "at": "src/pages/posts/[...slug]/index.astro:21", "literal": "getStaticPaths", "prerendered": true, "static_paths": "src/pages/posts/[...slug]/index.astro::getStaticPaths", "params": ["slug"]},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/tags", "kind": "page", "handler": "src/pages/tags/index.astro", "at": "src/pages/tags/index.astro", "prerendered": true},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/tags/[tag]/[...page]", "kind": "page", "handler": "src/pages/tags/[tag]/[...page].astro", "at": "src/pages/tags/[tag]/[...page].astro:17", "literal": "getStaticPaths", "prerendered": true, "static_paths": "src/pages/tags/[tag]/[...page].astro::getStaticPaths", "params": ["tag", "page"]},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/og.png", "kind": "endpoint", "handler": "src/pages/og.png.ts::GET", "at": "src/pages/og.png.ts:8", "literal": "GET", "prerendered": true},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/posts/[...slug]/index.png", "kind": "endpoint", "handler": "src/pages/posts/[...slug]/index.png.ts::GET", "at": "src/pages/posts/[...slug]/index.png.ts:26", "literal": "GET", "prerendered": true, "static_paths": "src/pages/posts/[...slug]/index.png.ts::getStaticPaths", "params": ["slug"]},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/robots.txt", "kind": "endpoint", "handler": "src/pages/robots.txt.ts::GET", "at": "src/pages/robots.txt.ts:10", "literal": "GET", "prerendered": true},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/rss.xml", "kind": "endpoint", "handler": "src/pages/rss.xml.ts::GET", "at": "src/pages/rss.xml.ts:7", "literal": "GET", "prerendered": true},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/sitemap-index.xml", "kind": "written by the integration @astrojs/sitemap", "handler": null, "at": "astro.config.ts:29", "literal": "sitemap("},
-   {"module": "astro-paper-v6", "method": "GET", "path": "/pagefind/*", "kind": "static files written by the build (pagefind, then copy-pagefind.mjs)", "handler": null, "at": "copy-pagefind.mjs:7", "literal": "public/pagefind"}
+  "config": [
+    {
+      "key": "PUBLIC_GOOGLE_SITE_VERIFICATION",
+      "kind": "environment variable, declared in Astro's env schema (public, client, optional)",
+      "value": null,
+      "declared_in": [
+        "astro.config.ts:82"
+      ],
+      "reads": [
+        "src/config.ts:9",
+        "src/config.ts:21"
+      ]
+    },
+    {
+      "key": "site.googleVerification",
+      "kind": "theme configuration, optional and not set; wins over the environment variable",
+      "value": null,
+      "declared_in": [
+        "src/types/config.ts:21"
+      ],
+      "reads": [
+        "src/config.ts:21",
+        "src/layouts/Layout.astro:88"
+      ]
+    },
+    {
+      "key": "site.url",
+      "kind": "theme configuration",
+      "value": "https://astro-paper.pages.dev/",
+      "declared_in": [
+        "astro-paper.config.ts:5"
+      ],
+      "reads": [
+        "astro.config.ts:26",
+        "src/pages/rss.xml.ts:14",
+        "src/pages/og.png.ts:138"
+      ]
+    },
+    {
+      "key": "site.ogImage",
+      "kind": "theme configuration",
+      "value": "default-og.jpg",
+      "declared_in": [
+        "astro-paper.config.ts:10"
+      ],
+      "reads": [
+        "src/utils/resolveDefaultOgImagePath.ts:27"
+      ]
+    },
+    {
+      "key": "site.timezone",
+      "kind": "theme configuration",
+      "value": "Asia/Bangkok",
+      "declared_in": [
+        "astro-paper.config.ts:12"
+      ],
+      "reads": [
+        "src/utils/postFilter.ts:27",
+        "src/components/Datetime.astro:34",
+        "src/pages/archives/index.astro:40"
+      ]
+    },
+    {
+      "key": "posts.perPage",
+      "kind": "theme configuration",
+      "value": 4,
+      "declared_in": [
+        "astro-paper.config.ts:16"
+      ],
+      "reads": [
+        "src/pages/posts/[...page].astro:17",
+        "src/pages/tags/[tag]/[...page].astro:29"
+      ]
+    },
+    {
+      "key": "posts.perIndex",
+      "kind": "theme configuration",
+      "value": 4,
+      "declared_in": [
+        "astro-paper.config.ts:17"
+      ],
+      "reads": [
+        "src/pages/index.astro:111"
+      ]
+    },
+    {
+      "key": "features.lightAndDarkMode",
+      "kind": "theme configuration",
+      "value": true,
+      "declared_in": [
+        "astro-paper.config.ts:20"
+      ],
+      "reads": [
+        "src/components/Header.astro:147"
+      ]
+    },
+    {
+      "key": "features.dynamicOgImage",
+      "kind": "theme configuration",
+      "value": true,
+      "declared_in": [
+        "astro-paper.config.ts:21"
+      ],
+      "reads": [
+        "src/pages/posts/[...slug]/index.png.ts:12",
+        "src/pages/posts/[...slug]/index.png.ts:27",
+        "src/pages/posts/[...slug]/index.astro:90",
+        "src/utils/resolveDefaultOgImagePath.ts:38"
+      ]
+    },
+    {
+      "key": "features.showArchives",
+      "kind": "theme configuration",
+      "value": true,
+      "declared_in": [
+        "astro-paper.config.ts:22"
+      ],
+      "reads": [
+        "astro.config.ts:31",
+        "src/components/Header.astro:102",
+        "src/pages/archives/index.astro:26"
+      ]
+    },
+    {
+      "key": "features.showBackButton",
+      "kind": "theme configuration",
+      "value": true,
+      "declared_in": [
+        "astro-paper.config.ts:23"
+      ],
+      "reads": [
+        "src/pages/posts/[...slug]/_components/BackButton.astro:13",
+        "src/components/Main.astro:14",
+        "src/pages/search.astro:21",
+        "src/pages/posts/[...slug]/index.astro:117"
+      ]
+    },
+    {
+      "key": "features.editPost",
+      "kind": "theme configuration",
+      "value": {
+        "enabled": true,
+        "url": "https://github.com/satnaing/astro-paper/edit/main/"
+      },
+      "declared_in": [
+        "astro-paper.config.ts:24"
+      ],
+      "reads": [
+        "src/pages/posts/[...slug]/_components/EditPost.astro:15",
+        "src/pages/posts/[...slug]/index.astro:133"
+      ]
+    },
+    {
+      "key": "features.search",
+      "kind": "theme configuration",
+      "value": "pagefind",
+      "declared_in": [
+        "astro-paper.config.ts:28"
+      ],
+      "reads": [
+        "src/pages/search.astro:17",
+        "src/components/Header.astro:126"
+      ]
+    },
+    {
+      "key": "features.toc",
+      "kind": "theme configuration",
+      "value": true,
+      "declared_in": [
+        "astro-paper.config.ts:29"
+      ],
+      "reads": [
+        "src/pages/posts/[...slug]/index.astro:80"
+      ]
+    },
+    {
+      "key": "socials",
+      "kind": "theme configuration: links out",
+      "value": [
+        "github",
+        "x",
+        "linkedin",
+        "mail"
+      ],
+      "declared_in": [
+        "astro-paper.config.ts:31"
+      ],
+      "reads": [
+        "src/components/Socials.astro:12",
+        "src/pages/index.astro:72"
+      ]
+    },
+    {
+      "key": "shareLinks",
+      "kind": "theme configuration: links out",
+      "value": [
+        "whatsapp",
+        "facebook",
+        "x",
+        "telegram",
+        "pinterest",
+        "mail"
+      ],
+      "declared_in": [
+        "astro-paper.config.ts:37"
+      ],
+      "reads": [
+        "src/pages/posts/[...slug]/_components/ShareLinks.astro:19"
+      ]
+    },
+    {
+      "key": "fonts[--font-google-sans-code]",
+      "kind": "framework configuration",
+      "value": "Google Sans Code, provider google",
+      "declared_in": [
+        "astro.config.ts:71"
+      ],
+      "reads": [
+        "src/layouts/Layout.astro:47",
+        "src/styles/theme.css:10",
+        "src/pages/og.png.ts:9",
+        "src/pages/posts/[...slug]/index.png.ts:31"
+      ]
+    },
+    {
+      "key": "i18n.locales",
+      "kind": "framework configuration",
+      "value": [
+        "en"
+      ],
+      "declared_in": [
+        "astro.config.ts:36"
+      ],
+      "reads": [
+        "src/i18n/index.ts:22"
+      ]
+    },
+    {
+      "key": "BLOG_PATH",
+      "kind": "literal constant",
+      "value": "src/content/posts",
+      "declared_in": [
+        "src/content.config.ts:6"
+      ],
+      "reads": [
+        "src/content.config.ts:9",
+        "src/utils/getPostPaths.ts:9"
+      ]
+    },
+    {
+      "key": "import.meta.env.BASE_URL",
+      "kind": "Vite built-in, from Astro's base option, which astro.config.ts does not set",
+      "value": null,
+      "declared_in": [],
+      "reads": [
+        "src/utils/withBase.ts:1",
+        "src/pages/index.astro:42",
+        "src/pages/index.astro:133"
+      ]
+    },
+    {
+      "key": "import.meta.env.DEV",
+      "kind": "Vite built-in: true under astro dev",
+      "value": null,
+      "declared_in": [],
+      "reads": [
+        "src/utils/postFilter.ts:25",
+        "src/pages/search.astro:67"
+      ]
+    }
   ],
-  "page": [
-   {"module": "astro-paper-v6", "template": "src/pages/index.astro", "rendered_by": "src/pages/index.astro", "route": "/", "layout": "src/layouts/Layout.astro", "title": "{site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/posts/[...page].astro", "rendered_by": "src/pages/posts/[...page].astro", "route": "/posts/[...page]", "layout": "src/layouts/Layout.astro", "title": "{t.pages.postsTitle} | {config.site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/posts/[...slug]/index.astro", "rendered_by": "src/pages/posts/[...slug]/index.astro", "route": "/posts/[...slug]", "layout": "src/layouts/PostLayout.astro", "title": "{title} | {config.site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/tags/index.astro", "rendered_by": "src/pages/tags/index.astro", "route": "/tags", "layout": "src/layouts/Layout.astro", "title": "{t.pages.tagsTitle} | {config.site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/tags/[tag]/[...page].astro", "rendered_by": "src/pages/tags/[tag]/[...page].astro", "route": "/tags/[tag]/[...page]", "layout": "src/layouts/Layout.astro", "title": "{t.pages.tagTitle}: {tagName} | {config.site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/about.astro", "rendered_by": "src/pages/about.astro", "route": "/about", "layout": "src/layouts/Layout.astro", "title": "{about.data.title} | {config.site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/archives/index.astro", "rendered_by": "src/pages/archives/index.astro", "route": "/archives", "layout": "src/layouts/Layout.astro", "title": "{t.pages.archivesTitle} | {config.site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/search.astro", "rendered_by": "src/pages/search.astro", "route": "/search", "layout": "src/layouts/Layout.astro", "title": "{t.pages.searchTitle} | {config.site.title}"},
-   {"module": "astro-paper-v6", "template": "src/pages/404.astro", "rendered_by": "src/pages/404.astro", "route": "/404", "layout": "src/layouts/Layout.astro", "title": "{t.notFound.title} | {config.site.title}"}
-  ],
-  "action": [
-   {"label": "Skip to content", "in": "src/components/Header.astro", "at": "src/components/Header.astro:39", "does": "focus and scroll to #main-content (handler at src/components/Header.astro:195)"},
-   {"label": "site title", "in": "src/components/Header.astro", "at": "src/components/Header.astro:52", "does": "GET /"},
-   {"label": "menu button", "in": "src/components/Header.astro", "at": "src/components/Header.astro:62", "does": "opens or closes the menu on narrow screens (handler at src/components/Header.astro:179)"},
-   {"label": "Posts", "in": "src/components/Header.astro", "at": "src/components/Header.astro:79", "does": "GET /posts/[...page]"},
-   {"label": "Tags", "in": "src/components/Header.astro", "at": "src/components/Header.astro:87", "does": "GET /tags"},
-   {"label": "About", "in": "src/components/Header.astro", "at": "src/components/Header.astro:95", "does": "GET /about"},
-   {"label": "Archives", "in": "src/components/Header.astro", "at": "src/components/Header.astro:105", "does": "GET /archives", "when": "features.showArchives"},
-   {"label": "Search", "in": "src/components/Header.astro", "at": "src/components/Header.astro:129", "does": "GET /search", "when": "features.search is not false"},
-   {"label": "Toggle theme", "in": "src/components/Header.astro", "at": "src/components/Header.astro:150", "does": "switches light and dark and writes localStorage theme (handler at src/scripts/theme.ts:39)", "when": "features.lightAndDarkMode"},
-   {"label": "Home (breadcrumb)", "in": "src/components/Breadcrumb.astro", "at": "src/components/Breadcrumb.astro:65", "does": "GET /"},
-   {"label": "breadcrumb segment", "in": "src/components/Breadcrumb.astro", "at": "src/components/Breadcrumb.astro:85", "does": "GET /<segment of the current path>: in practice GET /tags from a tag page"},
-   {"label": "RSS Feed", "in": "src/pages/index.astro", "at": "src/pages/index.astro:42", "does": "GET /rss.xml, in a new tab"},
-   {"label": "README", "in": "src/pages/index.astro", "at": "src/pages/index.astro:65", "does": "opens https://github.com/satnaing/astro-paper#readme: a link out, not a route"},
-   {"label": "All Posts", "in": "src/pages/index.astro", "at": "src/pages/index.astro:120", "does": "GET /posts/[...page]"},
-   {"label": "post title (card)", "in": "src/components/Card.astro", "at": "src/components/Card.astro:18", "does": "GET /posts/[...slug]"},
-   {"label": "tag", "in": "src/components/Tag.astro", "at": "src/components/Tag.astro:19", "does": "GET /tags/[tag]/[...page]"},
-   {"label": "Prev", "in": "src/components/Pagination.astro", "at": "src/components/Pagination.astro:27", "does": "GET page.url.prev: the previous page of /posts/[...page] or of /tags/[tag]/[...page]"},
-   {"label": "Next", "in": "src/components/Pagination.astro", "at": "src/components/Pagination.astro:37", "does": "GET page.url.next: the next page of /posts/[...page] or of /tags/[tag]/[...page]"},
-   {"label": "social link", "in": "src/components/Socials.astro", "at": "src/components/Socials.astro:29", "does": "opens the url of each entry of socials (astro-paper.config.ts:31): links out to GitHub, X, LinkedIn and a mailto"},
-   {"label": "Go back home", "in": "src/pages/404.astro", "at": "src/pages/404.astro:26", "does": "GET /"},
-   {"label": "Go back", "in": "src/pages/posts/[...slug]/_components/BackButton.astro", "at": "src/pages/posts/[...slug]/_components/BackButton.astro:17", "does": "GET /, replaced in the browser by the address in sessionStorage backUrl (src/pages/posts/[...slug]/_components/BackButton.astro:35)", "when": "features.showBackButton"},
-   {"label": "Edit page", "in": "src/pages/posts/[...slug]/_components/EditPost.astro", "at": "src/pages/posts/[...slug]/_components/EditPost.astro:25", "does": "opens features.editPost.url followed by the post's file path, in a new tab: a link out to GitHub", "when": "features.editPost.enabled and not hideEditPost"},
-   {"label": "share link", "in": "src/pages/posts/[...slug]/_components/ShareLinks.astro", "at": "src/pages/posts/[...slug]/_components/ShareLinks.astro:40", "does": "opens the url of each entry of shareLinks followed by the page's URL, in a new tab (astro-paper.config.ts:37): links out to WhatsApp, Facebook, X, Telegram, Pinterest and a mailto"},
-   {"label": "Previous Post", "in": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro", "at": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:28", "does": "GET /posts/[...slug]"},
-   {"label": "Next Post", "in": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro", "at": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:42", "does": "GET /posts/[...slug]"},
-   {"label": "table of contents entry", "in": "src/pages/posts/[...slug]/_components/TocList.astro", "at": "src/pages/posts/[...slug]/_components/TocList.astro:13", "does": "scrolls to the heading (#slug) in the same page"},
-   {"label": "Skip table of contents", "in": "src/pages/posts/[...slug]/_components/PostToc.astro", "at": "src/pages/posts/[...slug]/_components/PostToc.astro:19", "does": "jumps to #article"},
-   {"label": "Back to top (side table of contents)", "in": "src/pages/posts/[...slug]/_components/PostToc.astro", "at": "src/pages/posts/[...slug]/_components/PostToc.astro:27", "does": "scrolls to the top (handler at src/pages/posts/[...slug]/_components/PostToc.astro:104)"},
-   {"label": "floating button", "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro", "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:19", "does": "opens the popover with the table of contents, or scrolls to the top where the post has none (handler at src/pages/posts/[...slug]/_components/BackToTopButton.astro:130)"},
-   {"label": "Back to top (popover)", "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro", "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:47", "does": "scrolls to the top and closes the popover (handler at src/pages/posts/[...slug]/_components/BackToTopButton.astro:131)"},
-   {"label": "heading link (#)", "in": "src/pages/posts/[...slug]/index.astro", "at": "src/pages/posts/[...slug]/index.astro:225", "does": "anchor to the heading, added by the inline script"},
-   {"label": "Copy (code block)", "in": "src/pages/posts/[...slug]/index.astro", "at": "src/pages/posts/[...slug]/index.astro:261", "does": "copies the code to the clipboard (src/pages/posts/[...slug]/index.astro:270)"},
-   {"label": "image of the article", "in": "src/pages/posts/[...slug]/index.astro", "at": "src/pages/posts/[...slug]/index.astro:632", "does": "opens the image in a lightbox with zoom and drag"},
-   {"label": "search field (PagefindUI)", "in": "src/pages/search.astro", "at": "src/pages/search.astro:82", "does": "searches the static index, writes the term in the query parameter q and the address in sessionStorage backUrl"}
-  ],
-  "static_paths": [
-   {"module": "astro-paper-v6", "symbol": "src/pages/posts/[...page].astro::getStaticPaths", "at": "src/pages/posts/[...page].astro:15", "route": "/posts/[...page]", "gives": "one page of config.posts.perPage posts per path, from the posts that are not drafts, filtered and sorted by getSortedPosts"},
-   {"module": "astro-paper-v6", "symbol": "src/pages/posts/[...slug]/index.astro::getStaticPaths", "at": "src/pages/posts/[...slug]/index.astro:21", "route": "/posts/[...slug]", "gives": "one path per post of getSortedPosts, slug from getPostSlug (the subfolders that do not start with _ and the post id), with the previous and the next post as props"},
-   {"module": "astro-paper-v6", "symbol": "src/pages/posts/[...slug]/index.png.ts::getStaticPaths", "at": "src/pages/posts/[...slug]/index.png.ts:11", "route": "/posts/[...slug]/index.png", "gives": "one path per listed post without an ogImage; none where features.dynamicOgImage is false"},
-   {"module": "astro-paper-v6", "symbol": "src/pages/tags/[tag]/[...page].astro::getStaticPaths", "at": "src/pages/tags/[tag]/[...page].astro:17", "route": "/tags/[tag]/[...page]", "gives": "for each unique tag slug, the pages of its posts"}
-  ],
-  "hook": [
-   {"module": "astro-paper-v6", "symbol": "src/utils/rehypeInlineToc.js::inlineTocDeprecation", "at": "src/utils/rehypeInlineToc.js:131", "runs": "astro:config:setup of the project's own integration (astro.config.ts:33): once per astro dev or astro build, reads the post files and warns about a hand-written table of contents heading"},
-   {"module": "astro-paper-v6", "symbol": "src/utils/rehypeInlineToc.js::rehypeInlineToc", "at": "astro.config.ts:49", "runs": "rehype plugin, for every Markdown or MDX file Astro renders"},
-   {"module": "astro-paper-v6", "symbol": "src/utils/rehypeTableWrapper.js::rehypeTableWrapper", "at": "astro.config.ts:51", "runs": "rehype plugin, for every Markdown or MDX file Astro renders"},
-   {"module": "astro-paper-v6", "symbol": "src/utils/transformers/fileName.js::transformerFileName", "at": "astro.config.ts:59", "runs": "Shiki transformer, for every code block"},
-   {"module": "astro-paper-v6", "symbol": "src/content.config.ts::collections", "at": "src/content.config.ts:42", "runs": "content collections: Astro loads and validates every file of src/content/posts and src/content/pages when it syncs, in dev and in build"},
-   {"module": "astro-paper-v6", "symbol": "src/layouts/Layout.astro", "at": "src/layouts/Layout.astro:100", "runs": "inline script in the head of every page, before the first paint: reads localStorage theme and sets data-theme"}
-  ],
-  "event": [
-   {"module": "astro-paper-v6", "event": "astro:after-swap", "in": "src/scripts/theme.ts", "at": "src/scripts/theme.ts:48", "does": "binds the theme button again after a client-side navigation"},
-   {"module": "astro-paper-v6", "event": "astro:before-swap", "in": "src/scripts/theme.ts", "at": "src/scripts/theme.ts:52", "does": "carries the theme-color meta to the new document"},
-   {"module": "astro-paper-v6", "event": "change of prefers-color-scheme", "in": "src/scripts/theme.ts", "at": "src/scripts/theme.ts:66", "does": "follows the theme of the operating system and writes it to localStorage theme"},
-   {"module": "astro-paper-v6", "event": "astro:after-swap", "in": "src/components/Header.astro", "at": "src/components/Header.astro:222", "does": "binds the menu button again"},
-   {"module": "astro-paper-v6", "event": "astro:after-swap", "in": "src/components/Header.astro", "at": "src/components/Header.astro:225", "does": "binds the skip link again"},
-   {"module": "astro-paper-v6", "event": "astro:page-load", "in": "src/components/Main.astro", "at": "src/components/Main.astro:30", "does": "writes the page's address to sessionStorage backUrl"},
-   {"module": "astro-paper-v6", "event": "astro:page-load", "in": "src/pages/index.astro", "at": "src/pages/index.astro:130", "does": "writes the home address to sessionStorage backUrl"},
-   {"module": "astro-paper-v6", "event": "astro:after-swap", "in": "src/pages/search.astro", "at": "src/pages/search.astro:114", "does": "starts PagefindUI again unless its form is already there"},
-   {"module": "astro-paper-v6", "event": "astro:page-load", "in": "src/pages/posts/[...slug]/_components/BackButton.astro", "at": "src/pages/posts/[...slug]/_components/BackButton.astro:39", "does": "reads sessionStorage backUrl into the Go back link"},
-   {"module": "astro-paper-v6", "event": "astro:page-load", "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro", "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:147", "does": "starts the floating button: scroll progress, popover, back to top"},
-   {"module": "astro-paper-v6", "event": "astro:before-swap", "in": "src/pages/posts/[...slug]/_components/BackToTopButton.astro", "at": "src/pages/posts/[...slug]/_components/BackToTopButton.astro:148", "does": "removes the listeners of the floating button"},
-   {"module": "astro-paper-v6", "event": "astro:page-load", "in": "src/pages/posts/[...slug]/_components/PostToc.astro", "at": "src/pages/posts/[...slug]/_components/PostToc.astro:117", "does": "starts the scroll spy of the table of contents"},
-   {"module": "astro-paper-v6", "event": "astro:before-swap", "in": "src/pages/posts/[...slug]/_components/PostToc.astro", "at": "src/pages/posts/[...slug]/_components/PostToc.astro:118", "does": "removes the listeners of the table of contents"},
-   {"module": "astro-paper-v6", "event": "script of the post page (is:inline, data-astro-rerun)", "in": "src/pages/posts/[...slug]/index.astro", "at": "src/pages/posts/[...slug]/index.astro:183", "does": "at every visit of a post: progress bar, heading links, copy buttons, image lightbox"},
-   {"module": "astro-paper-v6", "event": "astro:before-swap", "in": "src/pages/posts/[...slug]/index.astro", "at": "src/pages/posts/[...slug]/index.astro:651", "does": "closes the lightbox before leaving the page"},
-   {"module": "astro-paper-v6", "event": "astro:after-swap", "in": "src/pages/posts/[...slug]/index.astro", "at": "src/pages/posts/[...slug]/index.astro:656", "does": "scrolls the new page to the top"}
-  ],
-  "main": [
-   {"module": "astro-paper-v6", "symbol": "copy-pagefind.mjs", "at": "copy-pagefind.mjs:7", "runs": "node copy-pagefind.mjs, the last step of the build script (package.json:10): copies dist/pagefind to public/pagefind"}
-  ],
-  "ci": [
-   {"module": null, "event": "pull_request (opened, edited, synchronize, reopened) and workflow_call", "at": ".github/workflows/ci.yml:7", "runs": "job build: pnpm install --frozen-lockfile, pnpm run lint, pnpm run format:check, pnpm run build"}
-  ],
-  "scheduled": [
-   {"module": null, "schedule": "weekly", "at": ".github/dependabot.yml:6", "runs": "Dependabot, outside the project: pull requests for the npm packages"},
-   {"module": null, "schedule": "monthly", "at": ".github/dependabot.yml:22", "runs": "Dependabot, outside the project: pull requests for the GitHub Actions"}
-  ],
-  "static": [
-   {"module": "astro-paper-v6", "path": "/favicon.svg", "static": "public/favicon.svg", "used_by": ["src/layouts/Layout.astro:40"]},
-   {"module": "astro-paper-v6", "path": "/default-og.jpg", "static": "public/default-og.jpg", "used_by": ["src/utils/resolveDefaultOgImagePath.ts:40", "astro-paper.config.ts:10"]}
-  ],
-  "test": []
- },
- "routes": [
-  {"caller": "src/components/Header.astro:52", "module": "astro-paper-v6", "method": "GET", "path": "/", "handler": "src/pages/index.astro"},
-  {"caller": "src/components/Breadcrumb.astro:65", "module": "astro-paper-v6", "method": "GET", "path": "/", "handler": "src/pages/index.astro"},
-  {"caller": "src/pages/404.astro:26", "module": "astro-paper-v6", "method": "GET", "path": "/", "handler": "src/pages/index.astro"},
-  {"caller": "src/pages/posts/[...slug]/_components/BackButton.astro:17", "module": "astro-paper-v6", "method": "GET", "path": "/", "handler": "src/pages/index.astro", "note": "the rendered href; the browser replaces it with sessionStorage backUrl"},
-  {"caller": "src/components/Header.astro:79", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...page]", "handler": "src/pages/posts/[...page].astro"},
-  {"caller": "src/pages/index.astro:120", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...page]", "handler": "src/pages/posts/[...page].astro"},
-  {"caller": "src/components/Pagination.astro:27", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...page]", "handler": "src/pages/posts/[...page].astro", "note": "page.url.prev, given by Astro's paginate; mounted at src/pages/posts/[...page].astro:37"},
-  {"caller": "src/components/Pagination.astro:37", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...page]", "handler": "src/pages/posts/[...page].astro", "note": "page.url.next, given by Astro's paginate; mounted at src/pages/posts/[...page].astro:37"},
-  {"caller": "src/components/Header.astro:87", "module": "astro-paper-v6", "method": "GET", "path": "/tags", "handler": "src/pages/tags/index.astro"},
-  {"caller": "src/components/Breadcrumb.astro:85", "module": "astro-paper-v6", "method": "GET", "path": "/tags", "handler": "src/pages/tags/index.astro", "note": "the href is a segment of the current path: tags, on a tag page"},
-  {"caller": "src/components/Header.astro:95", "module": "astro-paper-v6", "method": "GET", "path": "/about", "handler": "src/pages/about.astro"},
-  {"caller": "src/components/Header.astro:105", "module": "astro-paper-v6", "method": "GET", "path": "/archives", "handler": "src/pages/archives/index.astro"},
-  {"caller": "src/components/Header.astro:129", "module": "astro-paper-v6", "method": "GET", "path": "/search", "handler": "src/pages/search.astro"},
-  {"caller": "src/components/Card.astro:18", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...slug]", "handler": "src/pages/posts/[...slug]/index.astro", "built_at": "src/utils/getPostPaths.ts:51"},
-  {"caller": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:28", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...slug]", "handler": "src/pages/posts/[...slug]/index.astro", "built_at": "src/utils/getPostPaths.ts:51"},
-  {"caller": "src/pages/posts/[...slug]/_components/AdjacentPostNav.astro:42", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...slug]", "handler": "src/pages/posts/[...slug]/index.astro", "built_at": "src/utils/getPostPaths.ts:51"},
-  {"caller": "src/pages/rss.xml.ts:16", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...slug]", "handler": "src/pages/posts/[...slug]/index.astro", "built_at": "src/utils/getPostPaths.ts:51", "note": "the link of each item of the feed"},
-  {"caller": "src/components/Tag.astro:19", "module": "astro-paper-v6", "method": "GET", "path": "/tags/[tag]/[...page]", "handler": "src/pages/tags/[tag]/[...page].astro"},
-  {"caller": "src/components/Pagination.astro:27", "module": "astro-paper-v6", "method": "GET", "path": "/tags/[tag]/[...page]", "handler": "src/pages/tags/[tag]/[...page].astro", "note": "page.url.prev; mounted at src/pages/tags/[tag]/[...page].astro:54"},
-  {"caller": "src/components/Pagination.astro:37", "module": "astro-paper-v6", "method": "GET", "path": "/tags/[tag]/[...page]", "handler": "src/pages/tags/[tag]/[...page].astro", "note": "page.url.next; mounted at src/pages/tags/[tag]/[...page].astro:54"},
-  {"caller": "src/pages/index.astro:42", "module": "astro-paper-v6", "method": "GET", "path": "/rss.xml", "handler": "src/pages/rss.xml.ts::GET"},
-  {"caller": "src/layouts/Layout.astro:78", "module": "astro-paper-v6", "method": "GET", "path": "/rss.xml", "handler": "src/pages/rss.xml.ts::GET", "note": "link rel=alternate for feed readers, in every page"},
-  {"caller": "src/layouts/Layout.astro:56", "module": "astro-paper-v6", "method": "GET", "path": "/sitemap-index.xml", "handler": null, "note": "link rel=sitemap in every page"},
-  {"caller": "src/pages/robots.txt.ts:11", "module": "astro-paper-v6", "method": "GET", "path": "/sitemap-index.xml", "handler": null, "note": "the Sitemap line of robots.txt"},
-  {"caller": "src/utils/resolveDefaultOgImagePath.ts:41", "module": "astro-paper-v6", "method": "GET", "path": "/og.png", "handler": "src/pages/og.png.ts::GET", "note": "og:image of a page without its own image, only where public/{site.ogImage} is missing; used at src/layouts/Layout.astro:23"},
-  {"caller": "src/pages/posts/[...slug]/index.astro:95", "module": "astro-paper-v6", "method": "GET", "path": "/posts/[...slug]/index.png", "handler": "src/pages/posts/[...slug]/index.png.ts::GET", "note": "og:image of a post without an ogImage"},
-  {"caller": "src/pages/archives/index.astro:27", "module": "astro-paper-v6", "method": "GET", "path": "/404", "handler": "src/pages/404.astro", "kind": "rewrite", "note": "Astro.rewrite when features.showArchives is false"},
-  {"caller": "src/pages/search.astro:18", "module": "astro-paper-v6", "method": "GET", "path": "/404", "handler": "src/pages/404.astro", "kind": "rewrite", "note": "Astro.rewrite when features.search is not pagefind"},
-  {"caller": "src/pages/search.astro:79", "module": "astro-paper-v6", "method": "GET", "path": "/pagefind/*", "handler": null, "built_at": "src/pages/search.astro:25", "note": "PagefindUI loads the index from bundlePath in the browser"}
- ],
- "external_calls": [
-  {"caller": "astro.config.ts:73", "to": "Google Fonts", "what": "Astro's Google font provider resolves the family Google Sans Code (weights 300 to 700, normal and italic, woff and ttf) when astro dev or astro build runs; Astro makes the request, no line of the project does", "when": "dev and build"},
-  {"caller": "src/layouts/Layout.astro:91", "to": "Google Search Console", "what": "no call from the project: every page carries the meta tag google-site-verification when a value is set, and Google reads it from the published page", "direction": "inbound"}
- ],
- "stores": {
-  "content/posts": {
-   "node_type": "entità",
-   "kind": "Astro content collection: Markdown and MDX files under src/content/posts, loaded by glob; files and folders that start with _ are left out of the collection or of the path",
-   "holds": "the posts: author, pubDatetime, modDatetime, title, featured, draft, tags, ogImage, description, canonicalURL, hideEditPost, hideToc, timezone, and the body",
-   "declared_in": ["src/content.config.ts:8"],
-   "writes": [],
-   "reads": ["src/pages/index.astro:21", "src/pages/posts/[...page].astro:16", "src/pages/posts/[...slug]/index.astro:22", "src/pages/posts/[...slug]/index.png.ts:16", "src/pages/tags/index.astro:13", "src/pages/tags/[tag]/[...page].astro:18", "src/pages/archives/index.astro:32", "src/pages/rss.xml.ts:8", "src/utils/rehypeInlineToc.js:144"]
-  },
-  "content/pages": {
-   "node_type": "entità",
-   "kind": "Astro content collection: Markdown and MDX files under src/content/pages",
-   "holds": "the text pages (today about): title, description, ogImage, canonicalURL, and the body",
-   "declared_in": ["src/content.config.ts:32"],
-   "writes": [],
-   "reads": ["src/pages/about.astro:10"]
-  },
-  "localStorage/theme": {
-   "node_type": "entità",
-   "kind": "browser localStorage",
-   "holds": "light or dark, the reader's choice",
-   "writes": ["src/scripts/theme.ts:19"],
-   "reads": ["src/layouts/Layout.astro:102", "src/scripts/theme.ts:6"]
-  },
-  "sessionStorage/backUrl": {
-   "node_type": "entità",
-   "kind": "browser sessionStorage",
-   "holds": "the address of the last list page visited (home, posts, tags, archives, about, search with its query), for the Go back link of a post",
-   "writes": ["src/pages/index.astro:135", "src/components/Main.astro:35", "src/pages/search.astro:88"],
-   "reads": ["src/pages/posts/[...slug]/_components/BackButton.astro:32"]
-  },
-  "window/__theme": {
-   "node_type": "entità",
-   "kind": "global of the page (window)",
-   "holds": "the theme the inline script chose, so that theme.ts does not detect it again",
-   "writes": ["src/layouts/Layout.astro:111"],
-   "reads": ["src/scripts/theme.ts:15"]
-  },
-  "files/dist": {
-   "node_type": "filesystem",
-   "kind": "build output folder, not tracked (.gitignore:2)",
-   "holds": "the generated site: pages, feed, robots.txt, sitemap, images and dist/pagefind",
-   "writes": ["package.json:10"],
-   "reads": ["package.json:10", "package.json:11", "copy-pagefind.mjs:7", "Dockerfile:16"]
-  },
-  "files/public/pagefind": {
-   "node_type": "filesystem",
-   "kind": "generated folder, not tracked (.gitignore:27)",
-   "holds": "the static search index of Pagefind, copied from dist/pagefind so that astro dev and the next builds serve it",
-   "writes": ["copy-pagefind.mjs:7"],
-   "reads": ["src/pages/search.astro:79"]
-  }
- },
- "config": [
-  {"key": "PUBLIC_GOOGLE_SITE_VERIFICATION", "kind": "environment variable, declared in Astro's env schema (public, client, optional)", "value": null, "declared_in": ["astro.config.ts:82"], "reads": ["src/config.ts:9", "src/config.ts:21"]},
-  {"key": "site.googleVerification", "kind": "theme configuration, optional and not set; wins over the environment variable", "value": null, "declared_in": ["src/types/config.ts:21"], "reads": ["src/config.ts:21", "src/layouts/Layout.astro:88"]},
-  {"key": "site.url", "kind": "theme configuration", "value": "https://astro-paper.pages.dev/", "declared_in": ["astro-paper.config.ts:5"], "reads": ["astro.config.ts:26", "src/pages/rss.xml.ts:14", "src/pages/og.png.ts:138"]},
-  {"key": "site.ogImage", "kind": "theme configuration", "value": "default-og.jpg", "declared_in": ["astro-paper.config.ts:10"], "reads": ["src/utils/resolveDefaultOgImagePath.ts:27"]},
-  {"key": "site.timezone", "kind": "theme configuration", "value": "Asia/Bangkok", "declared_in": ["astro-paper.config.ts:12"], "reads": ["src/utils/postFilter.ts:27", "src/components/Datetime.astro:34", "src/pages/archives/index.astro:40"]},
-  {"key": "posts.perPage", "kind": "theme configuration", "value": 4, "declared_in": ["astro-paper.config.ts:16"], "reads": ["src/pages/posts/[...page].astro:17", "src/pages/tags/[tag]/[...page].astro:29"]},
-  {"key": "posts.perIndex", "kind": "theme configuration", "value": 4, "declared_in": ["astro-paper.config.ts:17"], "reads": ["src/pages/index.astro:111"]},
-  {"key": "features.lightAndDarkMode", "kind": "theme configuration", "value": true, "declared_in": ["astro-paper.config.ts:20"], "reads": ["src/components/Header.astro:147"]},
-  {"key": "features.dynamicOgImage", "kind": "theme configuration", "value": true, "declared_in": ["astro-paper.config.ts:21"], "reads": ["src/pages/posts/[...slug]/index.png.ts:12", "src/pages/posts/[...slug]/index.png.ts:27", "src/pages/posts/[...slug]/index.astro:90", "src/utils/resolveDefaultOgImagePath.ts:38"]},
-  {"key": "features.showArchives", "kind": "theme configuration", "value": true, "declared_in": ["astro-paper.config.ts:22"], "reads": ["astro.config.ts:31", "src/components/Header.astro:102", "src/pages/archives/index.astro:26"]},
-  {"key": "features.showBackButton", "kind": "theme configuration", "value": true, "declared_in": ["astro-paper.config.ts:23"], "reads": ["src/pages/posts/[...slug]/_components/BackButton.astro:13", "src/components/Main.astro:14", "src/pages/search.astro:21", "src/pages/posts/[...slug]/index.astro:117"]},
-  {"key": "features.editPost", "kind": "theme configuration", "value": {"enabled": true, "url": "https://github.com/satnaing/astro-paper/edit/main/"}, "declared_in": ["astro-paper.config.ts:24"], "reads": ["src/pages/posts/[...slug]/_components/EditPost.astro:15", "src/pages/posts/[...slug]/index.astro:133"]},
-  {"key": "features.search", "kind": "theme configuration", "value": "pagefind", "declared_in": ["astro-paper.config.ts:28"], "reads": ["src/pages/search.astro:17", "src/components/Header.astro:126"]},
-  {"key": "features.toc", "kind": "theme configuration", "value": true, "declared_in": ["astro-paper.config.ts:29"], "reads": ["src/pages/posts/[...slug]/index.astro:80"]},
-  {"key": "socials", "kind": "theme configuration: links out", "value": ["github", "x", "linkedin", "mail"], "declared_in": ["astro-paper.config.ts:31"], "reads": ["src/components/Socials.astro:12", "src/pages/index.astro:72"]},
-  {"key": "shareLinks", "kind": "theme configuration: links out", "value": ["whatsapp", "facebook", "x", "telegram", "pinterest", "mail"], "declared_in": ["astro-paper.config.ts:37"], "reads": ["src/pages/posts/[...slug]/_components/ShareLinks.astro:19"]},
-  {"key": "fonts[--font-google-sans-code]", "kind": "framework configuration", "value": "Google Sans Code, provider google", "declared_in": ["astro.config.ts:71"], "reads": ["src/layouts/Layout.astro:47", "src/styles/theme.css:10", "src/pages/og.png.ts:9", "src/pages/posts/[...slug]/index.png.ts:31"]},
-  {"key": "i18n.locales", "kind": "framework configuration", "value": ["en"], "declared_in": ["astro.config.ts:36"], "reads": ["src/i18n/index.ts:22"]},
-  {"key": "BLOG_PATH", "kind": "literal constant", "value": "src/content/posts", "declared_in": ["src/content.config.ts:6"], "reads": ["src/content.config.ts:9", "src/utils/getPostPaths.ts:9"]},
-  {"key": "import.meta.env.BASE_URL", "kind": "Vite built-in, from Astro's base option, which astro.config.ts does not set", "value": null, "declared_in": [], "reads": ["src/utils/withBase.ts:1", "src/pages/index.astro:42", "src/pages/index.astro:133"]},
-  {"key": "import.meta.env.DEV", "kind": "Vite built-in: true under astro dev", "value": null, "declared_in": [], "reads": ["src/utils/postFilter.ts:25", "src/pages/search.astro:67"]}
- ],
- "gaps": [
-  {"what": "the routes are files under src/pages: no line of the project writes a path; a page without getStaticPaths has no line that declares its route, so its `at` is the file", "class": "file_based_routing"},
-  {"what": "the site is static: every page and every endpoint (GET in og.png.ts, index.png.ts, robots.txt.ts, rss.xml.ts) runs once in astro build, or on request only under astro dev; in production the routes are files that a static server gives", "class": "build_time"},
-  {"what": "the concrete paths of /posts/[...page], /posts/[...slug], /posts/[...slug]/index.png and /tags/[tag]/[...page] come from getStaticPaths over the content files (slugs from folder names and post ids, tag slugs, page numbers): they are known only by running the build", "class": "dynamic_path"},
-  {"what": "src/pages/posts/[...page].astro and src/pages/posts/[...slug]/index.astro are two rest routes under /posts: which answers a path is Astro's priority and the two lists of static paths", "class": "dynamic_path"},
-  {"what": "the post URL is built by getPostUrl (src/utils/getPostPaths.ts:51) with getRelativeLocaleUrl and the slug; every list link, the feed and the adjacent posts go through it", "class": "wrapper_call"},
-  {"what": "the hrefs of Pagination (page.url.prev, page.url.next), of Breadcrumb (a segment of the current path) and of the Go back link (sessionStorage backUrl) are values known only at build or in the browser", "class": "dynamic_target"},
-  {"what": "/sitemap-index.xml is written by the integration @astrojs/sitemap (astro.config.ts:29) and /pagefind/ by the pagefind command of the build script: neither has a file under src/pages", "class": "generated_route"},
-  {"what": "pages read the content through the virtual module astro:content (getCollection, getEntry, render) and the configuration through astro:env/client and the alias @/config: no call of the project joins the files of src/content to their readers", "class": "framework_data"},
-  {"what": "ClientRouter (src/layouts/Layout.astro:115) turns every link into a client-side navigation: scripts run again on astro:page-load and astro:after-swap, and the search block survives with transition:persist", "class": "framework_behaviour"},
-  {"what": "the share links, the social links, the Edit page link and the README link are addresses of other systems that the browser opens (astro-paper.config.ts:26, 31-44; src/pages/index.astro:65): none is a route of the app nor a call of the program, and none is in externals", "class": "forbidden_link"},
-  {"what": "the fetch of src/pages/og.png.ts:18 and :21 and of src/pages/posts/[...slug]/index.png.ts:40 and :43 takes its address from experimental_getFontFileURL over the site's own URL: a font file that Astro holds, not a route of the project and not a call to Google Fonts", "class": "framework_data"},
-  {"what": "the social icons, the translations and the files of public are found with import.meta.glob and a name from the configuration (src/components/Socials.astro:13, src/pages/posts/[...slug]/_components/ShareLinks.astro:20, src/i18n/index.ts:5, src/utils/resolveDefaultOgImagePath.ts:4): which file is used is a value, not an import", "class": "dynamic_import"},
-  {"what": "the links from the search results to the posts are drawn by PagefindUI (@pagefind/default-ui) from the index: no line of the project writes them", "class": "third_party_ui"},
-  {"what": "src/layouts/Layout.astro:41 links favicon.ico, which is not in public", "class": "note"},
-  {"what": "Vite is configured under the vite key (astro.config.ts:66) and paired with @tailwindcss/vite (package.json:23); @astrojs/mdx, @astrojs/sitemap and @astrojs/rss are Astro integrations and helpers; remark-toc and remark-collapse stay in package.json (package.json:28-29) as deprecated compatibility dependencies and nothing imports them (astro.config.ts:43)", "class": "note"},
-  {"what": "Giscus, GitHub Pages and the other services named in src/content/posts are content of the blog, not configuration; Cloudflare Pages is named only by README.md:95 and by the address of site.url", "class": "note"},
-  {"what": "the images node:lts, nginx:mainline-alpine-slim and ghcr.io/pnpm/pnpm:11.3.0 (Dockerfile:2, Dockerfile:15, compose.yaml:3) come from registries; Nginx is the container that serves the app's own build and its start command is the image's, not the project's", "class": "note"},
-  {"what": ".dockerignore:2 holds the pattern *.astro and the Dockerfile builds from COPY . . (Dockerfile:11): which files the pattern leaves out of the context, and so whether the image builds, was not established", "class": "note"},
-  {"what": "the project has no tests (.github/CONTRIBUTING.md:74)", "class": "no_tests"}
- ]
+  "gaps": [
+    {
+      "what": "the routes are files under src/pages: no line of the project writes a path; a page without getStaticPaths has no line that declares its route, so its `at` is the file",
+      "class": "file_based_routing"
+    },
+    {
+      "what": "the site is static: every page and every endpoint (GET in og.png.ts, index.png.ts, robots.txt.ts, rss.xml.ts) runs once in astro build, or on request only under astro dev; in production the routes are files that a static server gives",
+      "class": "build_time"
+    },
+    {
+      "what": "the concrete paths of /posts/[...page], /posts/[...slug], /posts/[...slug]/index.png and /tags/[tag]/[...page] come from getStaticPaths over the content files (slugs from folder names and post ids, tag slugs, page numbers): they are known only by running the build",
+      "class": "dynamic_path"
+    },
+    {
+      "what": "src/pages/posts/[...page].astro and src/pages/posts/[...slug]/index.astro are two rest routes under /posts: which answers a path is Astro's priority and the two lists of static paths",
+      "class": "dynamic_path"
+    },
+    {
+      "what": "the post URL is built by getPostUrl (src/utils/getPostPaths.ts:51) with getRelativeLocaleUrl and the slug; every list link, the feed and the adjacent posts go through it",
+      "class": "wrapper_call"
+    },
+    {
+      "what": "the hrefs of Pagination (page.url.prev, page.url.next), of Breadcrumb (a segment of the current path) and of the Go back link (sessionStorage backUrl) are values known only at build or in the browser",
+      "class": "dynamic_target"
+    },
+    {
+      "what": "/sitemap-index.xml is written by the integration @astrojs/sitemap (astro.config.ts:29) and /pagefind/ by the pagefind command of the build script: neither has a file under src/pages",
+      "class": "generated_route"
+    },
+    {
+      "what": "pages read the content through the virtual module astro:content (getCollection, getEntry, render) and the configuration through astro:env/client and the alias @/config: no call of the project joins the files of src/content to their readers",
+      "class": "framework_data"
+    },
+    {
+      "what": "ClientRouter (src/layouts/Layout.astro:115) turns every link into a client-side navigation: scripts run again on astro:page-load and astro:after-swap, and the search block survives with transition:persist",
+      "class": "framework_behaviour"
+    },
+    {
+      "what": "the share links, the social links, the Edit page link and the README link are addresses of other systems that the browser opens (astro-paper.config.ts:26, 31-44; src/pages/index.astro:65): none is a route of the app nor a call of the program, and none is in externals",
+      "class": "forbidden_link"
+    },
+    {
+      "what": "the fetch of src/pages/og.png.ts:18 and :21 and of src/pages/posts/[...slug]/index.png.ts:40 and :43 takes its address from experimental_getFontFileURL over the site's own URL: a font file that Astro holds, not a route of the project and not a call to Google Fonts",
+      "class": "framework_data"
+    },
+    {
+      "what": "the social icons, the translations and the files of public are found with import.meta.glob and a name from the configuration (src/components/Socials.astro:13, src/pages/posts/[...slug]/_components/ShareLinks.astro:20, src/i18n/index.ts:5, src/utils/resolveDefaultOgImagePath.ts:4): which file is used is a value, not an import",
+      "class": "dynamic_import"
+    },
+    {
+      "what": "the links from the search results to the posts are drawn by PagefindUI (@pagefind/default-ui) from the index: no line of the project writes them",
+      "class": "third_party_ui"
+    },
+    {
+      "what": "src/layouts/Layout.astro:41 links favicon.ico, which is not in public",
+      "class": "note"
+    },
+    {
+      "what": "Vite is configured under the vite key (astro.config.ts:66) and paired with @tailwindcss/vite (package.json:23); @astrojs/mdx, @astrojs/sitemap and @astrojs/rss are Astro integrations and helpers; remark-toc and remark-collapse stay in package.json (package.json:28-29) as deprecated compatibility dependencies and nothing imports them (astro.config.ts:43)",
+      "class": "note"
+    },
+    {
+      "what": "Giscus, GitHub Pages and the other services named in src/content/posts are content of the blog, not configuration; Cloudflare Pages is named only by README.md:95 and by the address of site.url",
+      "class": "note"
+    },
+    {
+      "what": "the images node:lts, nginx:mainline-alpine-slim and ghcr.io/pnpm/pnpm:11.3.0 (Dockerfile:2, Dockerfile:15, compose.yaml:3) come from registries; Nginx is the container that serves the app's own build and its start command is the image's, not the project's",
+      "class": "note"
+    },
+    {
+      "what": ".dockerignore:2 holds the pattern *.astro and the Dockerfile builds from COPY . . (Dockerfile:11): which files the pattern leaves out of the context, and so whether the image builds, was not established",
+      "class": "note"
+    },
+    {
+      "what": "the project has no tests (.github/CONTRIBUTING.md:74)",
+      "class": "no_tests"
+    }
+  ]
 }

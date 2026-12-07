@@ -45,12 +45,8 @@
    "unit": "ctk-theme-builder",
    "root": ".",
    "argv": [
-    "./build_app.sh",
-    ">",
-    "build_app.log",
-    "2>&1"
+    "./build_app.sh"
    ],
-   "shell": true,
    "source": "project",
    "grade": "dichiarato",
    "declared_in": "theme_builder_setup.py:640",
@@ -136,12 +132,8 @@
    "unit": "ctk-theme-builder",
    "root": ".",
    "argv": [
-    ".\\build_app.bat",
-    ">",
-    "build_app.log",
-    "2>&1"
+    ".\\build_app.bat"
    ],
-   "shell": true,
    "source": "project",
    "grade": "dichiarato",
    "declared_in": "theme_builder_setup.py:627",
@@ -165,43 +157,6 @@
    "has": ".\\.venv\\Scripts\\pip install -r requirements.txt",
    "inside": "build_app.bat",
    "what": "Installs the exported requirements into .venv on Windows.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "ctk-theme-builder",
-   "root": ".",
-   "argv": [
-    "eval",
-    "\"${POETRY}\"",
-    "export",
-    "--format",
-    "requirements.txt",
-    "--without-hashes",
-    "--only",
-    "main",
-    "--output",
-    "\"${REQUIREMENTS_FILE}\""
-   ],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "utils/package.sh:128",
-   "has": "export --format requirements.txt --without-hashes --only main",
-   "inside": "utils/package.sh",
-   "needs": {
-    "tools": [
-     {
-      "name": "poetry",
-      "at": "utils/package.sh:65"
-     },
-     {
-      "name": "poetry-plugin-export",
-      "at": "utils/package.sh:120"
-     }
-    ]
-   },
-   "what": "Regenerates requirements.txt from the Poetry lock data (main group only) during release packaging.",
    "in_daodan": "not measured"
   },
   {
@@ -669,44 +624,6 @@
    "in_daodan": "not measured"
   },
   {
-   "kind": "starts",
-   "unit": null,
-   "whole_system": true,
-   "interface": "Control Panel",
-   "root": ".",
-   "argv": [
-    "poetry",
-    "run",
-    "ctk-theme-builder"
-   ],
-   "interactive": true,
-   "port": null,
-   "surface": "desktop",
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "poetry",
-      "install"
-     ],
-     "declared_in": "docs/release-artefact-guide.md:31"
-    }
-   ],
-   "rests_on": [
-    "pyproject.toml:64",
-    "pyproject.toml:88",
-    "ctk_tb/view/control_panel.py:3043",
-    "ctk_tb/view/control_panel.py:1132",
-    "ctk_tb/view/control_panel.py:1008",
-    "docs/release-artefact-guide.md:31"
-   ],
-   "why": "The Control Panel starts the Preview Panel, QA app and Icon Browser itself, so the console script of [project.scripts] (installed by poetry-core 2, pyproject.toml:88) run in the Poetry environment starts the whole system.",
-   "what": "Starts the whole theme builder from a source checkout.",
-   "in_daodan": "not measured"
-  },
-  {
    "kind": "builds",
    "unit": "ctk-theme-builder",
    "root": ".",
@@ -747,24 +664,6 @@
    "unit": "ctk-theme-builder",
    "root": ".",
    "argv": [
-    "eval",
-    "\"${POETRY}\"",
-    "build"
-   ],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "utils/package.sh:131",
-   "has": "eval \"${POETRY}\" build",
-   "inside": "utils/package.sh",
-   "what": "Builds the wheel and sdist with poetry-core into dist/.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "ctk-theme-builder",
-   "root": ".",
-   "argv": [
     "poetry",
     "build"
    ],
@@ -787,43 +686,6 @@
     ]
    },
    "what": "Builds the wheel and sdist.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "debug",
-   "unit": "ctk-theme-builder",
-   "interface": "Control Panel",
-   "root": ".",
-   "argv": [
-    "python",
-    "-m",
-    "debugpy",
-    "--listen",
-    "5678",
-    "-m",
-    "ctk_tb"
-   ],
-   "interactive": true,
-   "surface": "desktop",
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "poetry",
-      "install"
-     ],
-     "declared_in": "docs/release-artefact-guide.md:31"
-    }
-   ],
-   "rests_on": [
-    "ctk_tb/__main__.py:1",
-    "pyproject.toml:64"
-   ],
-   "why": "debugpy is Python's attach convention and ctk_tb/__main__.py makes the package runnable with -m.",
-   "what": "Starts the Control Panel under debugpy listening on port 5678.",
-   "note": "debugpy is not declared in pyproject.toml; the preview, QA and icon processes spawned by the Control Panel start without the debugger (debug the preview alone with -t THEME).",
    "in_daodan": "not measured"
   }
  ],

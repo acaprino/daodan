@@ -8,20 +8,74 @@
       "tool": "yarn",
       "manifest": "package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "yaml", "toml", "markdown"],
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "yaml",
+        "toml",
+        "markdown"
+      ],
       "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"},
-        {"tool": "dotnet", "version": "10", "declared_in": "mise.toml"},
-        {"tool": "corepack", "version": "latest", "declared_in": "mise.toml"}
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "10",
+          "declared_in": "mise.toml"
+        },
+        {
+          "tool": "corepack",
+          "version": "latest",
+          "declared_in": "mise.toml"
+        }
       ],
       "technologies": [
-        "nodejs", "yarn", "nx", "nx-cloud", "typescript", "jest", "cypress", "eslint", "prettier",
-        "angular", "ngrx", "react", "rsbuild", "webpack", "swc", "emotion", "rxjs", "sass",
-        "netlify", "circleci", "mise", "dotnet"
+        "nodejs",
+        "yarn",
+        "nx",
+        "nx-cloud",
+        "typescript",
+        "jest",
+        "cypress",
+        "eslint",
+        "prettier",
+        "angular",
+        "ngrx",
+        "react",
+        "rsbuild",
+        "webpack",
+        "swc",
+        "emotion",
+        "rxjs",
+        "sass",
+        "netlify",
+        "circleci",
+        "mise",
+        "dotnet"
       ],
-      "start": {"command": "nx serve", "declared_in": "package.json:12", "port": 4200},
-      "test": {"command": "nx test", "declared_in": "package.json:14", "runner": "jest", "source": "project"}
+      "start": {
+        "command": "nx serve",
+        "declared_in": "package.json:12",
+        "port": 4200
+      },
+      "test": {
+        "command": "nx test",
+        "declared_in": "package.json:14",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "workspace",
+      "description": "Nx and Yarn workspace root that groups the store's apps and libraries, with the Nx scripts, Jest and ESLint presets and the Netlify deploy script."
     },
     {
       "name": "@nx-example/products",
@@ -29,14 +83,53 @@
       "tool": "yarn",
       "manifest": "apps/products/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "html", "scss", "javascript", "json"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "html",
+        "scss",
+        "javascript",
+        "json"
       ],
-      "technologies": ["angular", "angular-router", "ngrx", "rxjs", "zone.js", "typescript", "scss", "jest", "jest-preset-angular", "eslint", "nx", "netlify"],
-      "start": {"command": "nx serve products", "declared_in": "apps/products-e2e/cypress.config.ts:8", "port": 4200},
-      "test": {"command": "nx test products", "declared_in": "apps/products/jest.config.ts:16", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "angular",
+        "angular-router",
+        "ngrx",
+        "rxjs",
+        "zone.js",
+        "typescript",
+        "scss",
+        "jest",
+        "jest-preset-angular",
+        "eslint",
+        "nx",
+        "netlify"
+      ],
+      "start": {
+        "command": "nx serve products",
+        "declared_in": "apps/products-e2e/cypress.config.ts:8",
+        "port": 4200
+      },
+      "test": {
+        "command": "nx test products",
+        "declared_in": "apps/products/jest.config.ts:16",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Angular storefront that lists the products and shows their detail pages, with NgRx state."
     },
     {
       "name": "@nx-example/products-e2e",
@@ -44,13 +137,38 @@
       "tool": "yarn",
       "manifest": "apps/products-e2e/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json"
       ],
-      "technologies": ["cypress", "typescript", "eslint", "nx"],
-      "test": {"command": "nx e2e products-e2e", "declared_in": "apps/products-e2e/cypress.config.ts:4", "runner": "cypress", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "cypress",
+        "typescript",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx e2e products-e2e",
+        "declared_in": "apps/products-e2e/cypress.config.ts:4",
+        "runner": "cypress",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Cypress end-to-end suite of the products storefront."
     },
     {
       "name": "@nx-example/cart",
@@ -58,14 +176,52 @@
       "tool": "yarn",
       "manifest": "apps/cart/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "tsx", "html", "javascript", "json"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "tsx",
+        "html",
+        "javascript",
+        "json"
       ],
-      "technologies": ["react", "react-router", "rsbuild", "sass", "typescript", "jest", "swc", "testing-library", "eslint", "nx", "netlify"],
-      "start": {"command": "nx serve cart", "declared_in": "apps/cart-e2e/cypress.config.ts:8", "port": 4201},
-      "test": {"command": "nx test cart", "declared_in": "apps/cart/jest.config.ts:17", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "react",
+        "react-router",
+        "rsbuild",
+        "sass",
+        "typescript",
+        "jest",
+        "swc",
+        "testing-library",
+        "eslint",
+        "nx",
+        "netlify"
+      ],
+      "start": {
+        "command": "nx serve cart",
+        "declared_in": "apps/cart-e2e/cypress.config.ts:8",
+        "port": 4201
+      },
+      "test": {
+        "command": "nx test cart",
+        "declared_in": "apps/cart/jest.config.ts:17",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React shopping-cart app built with Rsbuild that shows the cart page."
     },
     {
       "name": "@nx-example/cart-e2e",
@@ -73,13 +229,38 @@
       "tool": "yarn",
       "manifest": "apps/cart-e2e/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json"
       ],
-      "technologies": ["cypress", "typescript", "eslint", "nx"],
-      "test": {"command": "nx e2e cart-e2e", "declared_in": "apps/cart-e2e/cypress.config.ts:4", "runner": "cypress", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "cypress",
+        "typescript",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx e2e cart-e2e",
+        "declared_in": "apps/cart-e2e/cypress.config.ts:4",
+        "runner": "cypress",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Cypress end-to-end suite of the cart app."
     },
     {
       "name": "ProductsApi",
@@ -87,12 +268,32 @@
       "tool": "dotnet",
       "manifest": "apps/products-api/ProductsApi.csproj",
       "lockfile": null,
-      "languages": ["csharp", "xml"],
-      "toolchains": [
-        {"tool": "dotnet", "version": "10", "declared_in": "mise.toml"},
-        {"tool": "dotnet", "version": "net10.0", "declared_in": "apps/products-api/ProductsApi.csproj"}
+      "languages": [
+        "csharp",
+        "xml"
       ],
-      "technologies": ["dotnet", "aspnet-core", "minimal-api", "openapi", "nx"]
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "10",
+          "declared_in": "mise.toml"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net10.0",
+          "declared_in": "apps/products-api/ProductsApi.csproj"
+        }
+      ],
+      "technologies": [
+        "dotnet",
+        "aspnet-core",
+        "minimal-api",
+        "openapi",
+        "nx"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "ASP.NET Core minimal API that serves the product catalog at /products and emits the OpenAPI document used for TypeScript codegen."
     },
     {
       "name": "@nx-example/cart-cart-page",
@@ -100,13 +301,44 @@
       "tool": "yarn",
       "manifest": "libs/cart/cart-page/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "tsx", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "tsx",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["react", "emotion", "typescript", "jest", "swc", "testing-library", "eslint", "nx"],
-      "test": {"command": "nx test cart-cart-page", "declared_in": "libs/cart/cart-page/jest.config.ts:18", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "react",
+        "emotion",
+        "typescript",
+        "jest",
+        "swc",
+        "testing-library",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx test cart-cart-page",
+        "declared_in": "libs/cart/cart-page/jest.config.ts:18",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "React cart page component used by the cart app."
     },
     {
       "name": "@nx-example/products-home-page",
@@ -114,13 +346,47 @@
       "tool": "yarn",
       "manifest": "libs/products/home-page/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "html", "scss", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "html",
+        "scss",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["angular", "angular-router", "ngrx", "rxjs", "typescript", "scss", "jest", "jest-preset-angular", "eslint", "nx"],
-      "test": {"command": "nx test products-home-page", "declared_in": "libs/products/home-page/jest.config.ts:6", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "angular",
+        "angular-router",
+        "ngrx",
+        "rxjs",
+        "typescript",
+        "scss",
+        "jest",
+        "jest-preset-angular",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx test products-home-page",
+        "declared_in": "libs/products/home-page/jest.config.ts:6",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Angular home page module that lists the products, lazy-loaded by the storefront."
     },
     {
       "name": "@nx-example/products-product-detail-page",
@@ -128,13 +394,47 @@
       "tool": "yarn",
       "manifest": "libs/products/product-detail-page/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "html", "scss", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "html",
+        "scss",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["angular", "angular-router", "ngrx", "rxjs", "typescript", "scss", "jest", "jest-preset-angular", "eslint", "nx"],
-      "test": {"command": "nx test products-product-detail-page", "declared_in": "libs/products/product-detail-page/jest.config.ts:6", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "angular",
+        "angular-router",
+        "ngrx",
+        "rxjs",
+        "typescript",
+        "scss",
+        "jest",
+        "jest-preset-angular",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx test products-product-detail-page",
+        "declared_in": "libs/products/product-detail-page/jest.config.ts:6",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Angular product detail page module, lazy-loaded by the storefront."
     },
     {
       "name": "@nx-example/shared-assets",
@@ -142,12 +442,28 @@
       "tool": "yarn",
       "manifest": "libs/shared/assets/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "json",
+        "markdown"
       ],
-      "technologies": ["nx"]
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "nx"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Shared static images and favicon copied into the apps' builds."
     },
     {
       "name": "@nx-example/shared-cart-state",
@@ -155,13 +471,43 @@
       "tool": "yarn",
       "manifest": "libs/shared/cart/state/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["angular", "ngrx", "react", "typescript", "jest", "jest-preset-angular", "eslint", "nx"],
-      "test": {"command": "nx test shared-cart-state", "declared_in": "libs/shared/cart/state/jest.config.ts:6", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "angular",
+        "ngrx",
+        "react",
+        "typescript",
+        "jest",
+        "jest-preset-angular",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx test shared-cart-state",
+        "declared_in": "libs/shared/cart/state/jest.config.ts:6",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Cart reducer, actions and selectors shared by the Angular and React apps."
     },
     {
       "name": "@nx-example/shared-e2e-utils",
@@ -169,12 +515,33 @@
       "tool": "yarn",
       "manifest": "libs/shared/e2e-utils/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["cypress", "typescript", "eslint", "nx"]
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "cypress",
+        "typescript",
+        "eslint",
+        "nx"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Cypress helpers shared by the end-to-end suites."
     },
     {
       "name": "@nx-example/shared-header",
@@ -182,13 +549,43 @@
       "tool": "yarn",
       "manifest": "libs/shared/header/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "scss", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "scss",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["web-components", "typescript", "scss", "jest", "swc", "eslint", "nx"],
-      "test": {"command": "nx test shared-header", "declared_in": "libs/shared/header/jest.config.ts:17", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "web-components",
+        "typescript",
+        "scss",
+        "jest",
+        "swc",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx test shared-header",
+        "declared_in": "libs/shared/header/jest.config.ts:17",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Header Web Component shared by both apps."
     },
     {
       "name": "@nx-example/shared-jsxify",
@@ -196,12 +593,32 @@
       "tool": "yarn",
       "manifest": "libs/shared/jsxify/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["typescript", "eslint", "nx"]
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "eslint",
+        "nx"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "TypeScript helper type that exposes custom elements to JSX."
     },
     {
       "name": "@nx-example/shared-product-data",
@@ -209,12 +626,32 @@
       "tool": "yarn",
       "manifest": "libs/shared/product/data/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["typescript", "eslint", "nx"]
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "eslint",
+        "nx"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Static product catalog data and mock products used by the state libraries."
     },
     {
       "name": "@nx-example/shared-product-state",
@@ -222,13 +659,43 @@
       "tool": "yarn",
       "manifest": "libs/shared/product/state/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["angular", "ngrx", "react", "typescript", "jest", "jest-preset-angular", "eslint", "nx"],
-      "test": {"command": "nx test shared-product-state", "declared_in": "libs/shared/product/state/jest.config.ts:6", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "angular",
+        "ngrx",
+        "react",
+        "typescript",
+        "jest",
+        "jest-preset-angular",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx test shared-product-state",
+        "declared_in": "libs/shared/product/state/jest.config.ts:6",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Products reducer, actions and selectors shared by the Angular and React code."
     },
     {
       "name": "@nx-example/shared-product-types",
@@ -236,12 +703,33 @@
       "tool": "yarn",
       "manifest": "libs/shared/product/types/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["typescript", "openapi-ts", "eslint", "nx"]
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "openapi-ts",
+        "eslint",
+        "nx"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "TypeScript product types generated from the ProductsApi OpenAPI document."
     },
     {
       "name": "@nx-example/shared-product-ui",
@@ -249,13 +737,41 @@
       "tool": "yarn",
       "manifest": "libs/shared/product/ui/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["typescript", "javascript", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "markdown"
       ],
-      "technologies": ["web-components", "typescript", "jest", "swc", "eslint", "nx"],
-      "test": {"command": "nx test shared-product-ui", "declared_in": "libs/shared/product/ui/jest.config.ts:17", "runner": "jest", "source": "project"}
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "web-components",
+        "typescript",
+        "jest",
+        "swc",
+        "eslint",
+        "nx"
+      ],
+      "test": {
+        "command": "nx test shared-product-ui",
+        "declared_in": "libs/shared/product/ui/jest.config.ts:17",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Product price Web Component shared by the page libraries."
     },
     {
       "name": "@nx-example/shared-styles",
@@ -263,73 +779,281 @@
       "tool": "yarn",
       "manifest": "libs/shared/styles/package.json",
       "lockfile": "yarn.lock",
-      "languages": ["scss", "json", "markdown"],
-      "toolchains": [
-        {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
-        {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json"}
+      "languages": [
+        "scss",
+        "json",
+        "markdown"
       ],
-      "technologies": ["sass", "nx"]
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26.13.0",
+          "declared_in": ".node-version"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.15.0",
+          "declared_in": "package.json"
+        }
+      ],
+      "technologies": [
+        "sass",
+        "nx"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Global SCSS stylesheets bundled into both apps."
     }
   ],
   "module_edges": [
-    {"from": "@nx-example/products", "to": "@nx-example/products-home-page", "kind": "workspace-dependency", "declared_in": "apps/products/package.json:6"},
-    {"from": "@nx-example/products", "to": "@nx-example/products-product-detail-page", "kind": "workspace-dependency", "declared_in": "apps/products/package.json:7"},
-    {"from": "@nx-example/products", "to": "@nx-example/shared-assets", "kind": "workspace-dependency", "declared_in": "apps/products/package.json:8"},
-    {"from": "@nx-example/products", "to": "@nx-example/shared-header", "kind": "workspace-dependency", "declared_in": "apps/products/package.json:9"},
-    {"from": "@nx-example/products", "to": "@nx-example/shared-styles", "kind": "workspace-dependency", "declared_in": "apps/products/package.json:10"},
-    {"from": "@nx-example/products", "to": "@nx-example/shared-assets", "kind": "nx-implicit-dependency", "declared_in": "apps/products/project.json:8"},
-    {"from": "@nx-example/products", "to": "@nx-example/shared-styles", "kind": "nx-implicit-dependency", "declared_in": "apps/products/project.json:8"},
-    {"from": "@nx-example/products-e2e", "to": "@nx-example/shared-e2e-utils", "kind": "workspace-dependency", "declared_in": "apps/products-e2e/package.json:6"},
-    {"from": "@nx-example/products-e2e", "to": "@nx-example/products", "kind": "nx-implicit-dependency", "declared_in": "apps/products-e2e/project.json:8"},
-    {"from": "@nx-example/cart", "to": "@nx-example/cart-cart-page", "kind": "workspace-dependency", "declared_in": "apps/cart/package.json:6"},
-    {"from": "@nx-example/cart", "to": "@nx-example/shared-assets", "kind": "workspace-dependency", "declared_in": "apps/cart/package.json:7"},
-    {"from": "@nx-example/cart", "to": "@nx-example/shared-header", "kind": "workspace-dependency", "declared_in": "apps/cart/package.json:8"},
-    {"from": "@nx-example/cart", "to": "@nx-example/shared-styles", "kind": "workspace-dependency", "declared_in": "apps/cart/package.json:9"},
-    {"from": "@nx-example/cart", "to": "@nx-example/shared-assets", "kind": "nx-implicit-dependency", "declared_in": "apps/cart/project.json:34"},
-    {"from": "@nx-example/cart", "to": "@nx-example/shared-styles", "kind": "nx-implicit-dependency", "declared_in": "apps/cart/project.json:34"},
-    {"from": "@nx-example/cart-e2e", "to": "@nx-example/shared-e2e-utils", "kind": "workspace-dependency", "declared_in": "apps/cart-e2e/package.json:6"},
-    {"from": "@nx-example/cart-e2e", "to": "@nx-example/cart", "kind": "nx-implicit-dependency", "declared_in": "apps/cart-e2e/project.json:8"},
-    {"from": "@nx-example/cart-cart-page", "to": "@nx-example/shared-cart-state", "kind": "workspace-dependency", "declared_in": "libs/cart/cart-page/package.json:14"},
-    {"from": "@nx-example/cart-cart-page", "to": "@nx-example/shared-product-state", "kind": "workspace-dependency", "declared_in": "libs/cart/cart-page/package.json:15"},
-    {"from": "@nx-example/cart-cart-page", "to": "@nx-example/shared-product-ui", "kind": "workspace-dependency", "declared_in": "libs/cart/cart-page/package.json:16"},
-    {"from": "@nx-example/products-home-page", "to": "@nx-example/shared-product-state", "kind": "workspace-dependency", "declared_in": "libs/products/home-page/package.json:14"},
-    {"from": "@nx-example/products-home-page", "to": "@nx-example/shared-product-types", "kind": "workspace-dependency", "declared_in": "libs/products/home-page/package.json:15"},
-    {"from": "@nx-example/products-home-page", "to": "@nx-example/shared-product-ui", "kind": "workspace-dependency", "declared_in": "libs/products/home-page/package.json:16"},
-    {"from": "@nx-example/products-product-detail-page", "to": "@nx-example/shared-product-state", "kind": "workspace-dependency", "declared_in": "libs/products/product-detail-page/package.json:14"},
-    {"from": "@nx-example/products-product-detail-page", "to": "@nx-example/shared-product-ui", "kind": "workspace-dependency", "declared_in": "libs/products/product-detail-page/package.json:15"},
-    {"from": "@nx-example/shared-cart-state", "to": "@nx-example/shared-product-data", "kind": "workspace-dependency", "declared_in": "libs/shared/cart/state/package.json:20"},
-    {"from": "@nx-example/shared-cart-state", "to": "@nx-example/shared-product-state", "kind": "workspace-dependency", "declared_in": "libs/shared/cart/state/package.json:21"},
-    {"from": "@nx-example/shared-header", "to": "@nx-example/shared-jsxify", "kind": "workspace-dependency", "declared_in": "libs/shared/header/package.json:14"},
-    {"from": "@nx-example/shared-product-data", "to": "@nx-example/shared-product-types", "kind": "workspace-dependency", "declared_in": "libs/shared/product/data/package.json:20"},
-    {"from": "@nx-example/shared-product-state", "to": "@nx-example/shared-product-data", "kind": "workspace-dependency", "declared_in": "libs/shared/product/state/package.json:20"},
-    {"from": "@nx-example/shared-product-state", "to": "@nx-example/shared-product-types", "kind": "workspace-dependency", "declared_in": "libs/shared/product/state/package.json:21"},
-    {"from": "@nx-example/shared-product-types", "to": "ProductsApi", "kind": "nx-implicit-dependency", "declared_in": "libs/shared/product/types/package.json:26"},
-    {"from": "@nx-example/shared-product-ui", "to": "@nx-example/shared-jsxify", "kind": "workspace-dependency", "declared_in": "libs/shared/product/ui/package.json:14"}
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/products-home-page",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/products/package.json:6"
+    },
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/products-product-detail-page",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/products/package.json:7"
+    },
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/shared-assets",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/products/package.json:8"
+    },
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/shared-header",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/products/package.json:9"
+    },
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/shared-styles",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/products/package.json:10"
+    },
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/shared-assets",
+      "kind": "nx-implicit-dependency",
+      "declared_in": "apps/products/project.json:8"
+    },
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/shared-styles",
+      "kind": "nx-implicit-dependency",
+      "declared_in": "apps/products/project.json:8"
+    },
+    {
+      "from": "@nx-example/products-e2e",
+      "to": "@nx-example/shared-e2e-utils",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/products-e2e/package.json:6"
+    },
+    {
+      "from": "@nx-example/products-e2e",
+      "to": "@nx-example/products",
+      "kind": "nx-implicit-dependency",
+      "declared_in": "apps/products-e2e/project.json:8"
+    },
+    {
+      "from": "@nx-example/cart",
+      "to": "@nx-example/cart-cart-page",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/cart/package.json:6"
+    },
+    {
+      "from": "@nx-example/cart",
+      "to": "@nx-example/shared-assets",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/cart/package.json:7"
+    },
+    {
+      "from": "@nx-example/cart",
+      "to": "@nx-example/shared-header",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/cart/package.json:8"
+    },
+    {
+      "from": "@nx-example/cart",
+      "to": "@nx-example/shared-styles",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/cart/package.json:9"
+    },
+    {
+      "from": "@nx-example/cart",
+      "to": "@nx-example/shared-assets",
+      "kind": "nx-implicit-dependency",
+      "declared_in": "apps/cart/project.json:34"
+    },
+    {
+      "from": "@nx-example/cart",
+      "to": "@nx-example/shared-styles",
+      "kind": "nx-implicit-dependency",
+      "declared_in": "apps/cart/project.json:34"
+    },
+    {
+      "from": "@nx-example/cart-e2e",
+      "to": "@nx-example/shared-e2e-utils",
+      "kind": "workspace-dependency",
+      "declared_in": "apps/cart-e2e/package.json:6"
+    },
+    {
+      "from": "@nx-example/cart-e2e",
+      "to": "@nx-example/cart",
+      "kind": "nx-implicit-dependency",
+      "declared_in": "apps/cart-e2e/project.json:8"
+    },
+    {
+      "from": "@nx-example/cart-cart-page",
+      "to": "@nx-example/shared-cart-state",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/cart/cart-page/package.json:14"
+    },
+    {
+      "from": "@nx-example/cart-cart-page",
+      "to": "@nx-example/shared-product-state",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/cart/cart-page/package.json:15"
+    },
+    {
+      "from": "@nx-example/cart-cart-page",
+      "to": "@nx-example/shared-product-ui",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/cart/cart-page/package.json:16"
+    },
+    {
+      "from": "@nx-example/products-home-page",
+      "to": "@nx-example/shared-product-state",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/products/home-page/package.json:14"
+    },
+    {
+      "from": "@nx-example/products-home-page",
+      "to": "@nx-example/shared-product-types",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/products/home-page/package.json:15"
+    },
+    {
+      "from": "@nx-example/products-home-page",
+      "to": "@nx-example/shared-product-ui",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/products/home-page/package.json:16"
+    },
+    {
+      "from": "@nx-example/products-product-detail-page",
+      "to": "@nx-example/shared-product-state",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/products/product-detail-page/package.json:14"
+    },
+    {
+      "from": "@nx-example/products-product-detail-page",
+      "to": "@nx-example/shared-product-ui",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/products/product-detail-page/package.json:15"
+    },
+    {
+      "from": "@nx-example/shared-cart-state",
+      "to": "@nx-example/shared-product-data",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/shared/cart/state/package.json:20"
+    },
+    {
+      "from": "@nx-example/shared-cart-state",
+      "to": "@nx-example/shared-product-state",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/shared/cart/state/package.json:21"
+    },
+    {
+      "from": "@nx-example/shared-header",
+      "to": "@nx-example/shared-jsxify",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/shared/header/package.json:14"
+    },
+    {
+      "from": "@nx-example/shared-product-data",
+      "to": "@nx-example/shared-product-types",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/shared/product/data/package.json:20"
+    },
+    {
+      "from": "@nx-example/shared-product-state",
+      "to": "@nx-example/shared-product-data",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/shared/product/state/package.json:20"
+    },
+    {
+      "from": "@nx-example/shared-product-state",
+      "to": "@nx-example/shared-product-types",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/shared/product/state/package.json:21"
+    },
+    {
+      "from": "@nx-example/shared-product-types",
+      "to": "ProductsApi",
+      "kind": "nx-implicit-dependency",
+      "declared_in": "libs/shared/product/types/package.json:26"
+    },
+    {
+      "from": "@nx-example/shared-product-ui",
+      "to": "@nx-example/shared-jsxify",
+      "kind": "workspace-dependency",
+      "declared_in": "libs/shared/product/ui/package.json:14"
+    }
   ],
   "externals": [
     {
       "registry": "netlify",
       "type": "servizio o API",
-      "declared_in": ["package.json:119", "tools/scripts/deploy.ts:3", "apps/products/src/_redirects:1", "apps/cart/src/_redirects:2"],
-      "used_by": ["tools/scripts/deploy.ts", "apps/products/src/_redirects", "apps/cart/src/_redirects"]
+      "declared_in": [
+        "package.json:119",
+        "tools/scripts/deploy.ts:3",
+        "apps/products/src/_redirects:1",
+        "apps/cart/src/_redirects:2"
+      ],
+      "used_by": [
+        "tools/scripts/deploy.ts",
+        "apps/products/src/_redirects",
+        "apps/cart/src/_redirects"
+      ]
     },
     {
       "registry": "nxcloud",
       "type": "servizio o API",
-      "declared_in": ["nx.json:119", ".circleci/config.yml:22", ".nx/workflows/agents.yaml:8"],
-      "used_by": [".circleci/config.yml", ".nx/workflows/agents.yaml", ".nx/workflows/ultracache-config.yaml"]
+      "declared_in": [
+        "nx.json:119",
+        ".circleci/config.yml:22",
+        ".nx/workflows/agents.yaml:8"
+      ],
+      "used_by": [
+        ".circleci/config.yml",
+        ".nx/workflows/agents.yaml",
+        ".nx/workflows/ultracache-config.yaml"
+      ]
     },
     {
       "registry": "circleci",
       "type": "servizio o API",
-      "declared_in": [".circleci/config.yml:1"],
-      "used_by": [".circleci/config.yml"]
+      "declared_in": [
+        ".circleci/config.yml:1"
+      ],
+      "used_by": [
+        ".circleci/config.yml"
+      ]
     },
     {
       "registry": "github",
       "type": "servizio o API",
-      "declared_in": ["libs/shared/header/src/lib/header/header.element.ts:60"],
-      "used_by": ["libs/shared/header/src/lib/header/header.element.ts::HeaderElement"]
+      "declared_in": [
+        "libs/shared/header/src/lib/header/header.element.ts:60"
+      ],
+      "used_by": [
+        "libs/shared/header/src/lib/header/header.element.ts::HeaderElement"
+      ]
     }
   ],
   "entry_points": {
@@ -417,23 +1141,91 @@
       }
     ],
     "test": [
-      {"module": "@nx-example/cart", "runner": "jest", "at": "apps/cart/src/app/app.spec.tsx:1"},
-      {"module": "@nx-example/products", "runner": "jest", "at": "apps/products/src/app/app.component.spec.ts:1"},
-      {"module": "@nx-example/products-e2e", "runner": "cypress", "at": "apps/products-e2e/src/e2e/app.cy.ts:5"},
-      {"module": "@nx-example/cart-e2e", "runner": "cypress", "at": "apps/cart-e2e/src/e2e/app.cy.ts:5"},
-      {"module": "@nx-example/cart-cart-page", "runner": "jest", "at": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.spec.tsx:1"},
-      {"module": "@nx-example/products-home-page", "runner": "jest", "at": "libs/products/home-page/src/lib/home-page/home-page.component.spec.ts:1"},
-      {"module": "@nx-example/products-home-page", "runner": "jest", "at": "libs/products/home-page/src/lib/products-home-page.module.spec.ts:1"},
-      {"module": "@nx-example/products-product-detail-page", "runner": "jest", "at": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.spec.ts:1"},
-      {"module": "@nx-example/products-product-detail-page", "runner": "jest", "at": "libs/products/product-detail-page/src/lib/products-product-detail-page.module.spec.ts:1"},
-      {"module": "@nx-example/shared-cart-state", "runner": "jest", "at": "libs/shared/cart/state/src/lib/+state/cart.reducer.spec.ts:1"},
-      {"module": "@nx-example/shared-cart-state", "runner": "jest", "at": "libs/shared/cart/state/src/lib/+state/cart.selectors.spec.ts:1"},
-      {"module": "@nx-example/shared-cart-state", "runner": "jest", "at": "libs/shared/cart/state/src/lib/shared-cart-state.module.spec.ts:1"},
-      {"module": "@nx-example/shared-header", "runner": "jest", "at": "libs/shared/header/src/lib/header/header.element.spec.ts:1"},
-      {"module": "@nx-example/shared-product-state", "runner": "jest", "at": "libs/shared/product/state/src/lib/+state/products.reducer.spec.ts:1"},
-      {"module": "@nx-example/shared-product-state", "runner": "jest", "at": "libs/shared/product/state/src/lib/+state/products.selectors.spec.ts:1"},
-      {"module": "@nx-example/shared-product-state", "runner": "jest", "at": "libs/shared/product/state/src/lib/shared-product-state.module.spec.ts:1"},
-      {"module": "@nx-example/shared-product-ui", "runner": "jest", "at": "libs/shared/product/ui/src/lib/product-price/product-price.element.spec.ts:1"}
+      {
+        "module": "@nx-example/cart",
+        "runner": "jest",
+        "at": "apps/cart/src/app/app.spec.tsx:1"
+      },
+      {
+        "module": "@nx-example/products",
+        "runner": "jest",
+        "at": "apps/products/src/app/app.component.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/products-e2e",
+        "runner": "cypress",
+        "at": "apps/products-e2e/src/e2e/app.cy.ts:5"
+      },
+      {
+        "module": "@nx-example/cart-e2e",
+        "runner": "cypress",
+        "at": "apps/cart-e2e/src/e2e/app.cy.ts:5"
+      },
+      {
+        "module": "@nx-example/cart-cart-page",
+        "runner": "jest",
+        "at": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.spec.tsx:1"
+      },
+      {
+        "module": "@nx-example/products-home-page",
+        "runner": "jest",
+        "at": "libs/products/home-page/src/lib/home-page/home-page.component.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/products-home-page",
+        "runner": "jest",
+        "at": "libs/products/home-page/src/lib/products-home-page.module.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/products-product-detail-page",
+        "runner": "jest",
+        "at": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/products-product-detail-page",
+        "runner": "jest",
+        "at": "libs/products/product-detail-page/src/lib/products-product-detail-page.module.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-cart-state",
+        "runner": "jest",
+        "at": "libs/shared/cart/state/src/lib/+state/cart.reducer.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-cart-state",
+        "runner": "jest",
+        "at": "libs/shared/cart/state/src/lib/+state/cart.selectors.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-cart-state",
+        "runner": "jest",
+        "at": "libs/shared/cart/state/src/lib/shared-cart-state.module.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-header",
+        "runner": "jest",
+        "at": "libs/shared/header/src/lib/header/header.element.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-product-state",
+        "runner": "jest",
+        "at": "libs/shared/product/state/src/lib/+state/products.reducer.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-product-state",
+        "runner": "jest",
+        "at": "libs/shared/product/state/src/lib/+state/products.selectors.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-product-state",
+        "runner": "jest",
+        "at": "libs/shared/product/state/src/lib/shared-product-state.module.spec.ts:1"
+      },
+      {
+        "module": "@nx-example/shared-product-ui",
+        "runner": "jest",
+        "at": "libs/shared/product/ui/src/lib/product-price/product-price.element.spec.ts:1"
+      }
     ]
   },
   "routes": [
@@ -584,33 +1376,63 @@
   "config": [
     {
       "key": "NETLIFY_AUTH_TOKEN",
-      "declared_in": ["tools/scripts/deploy.ts:6"],
-      "reads": ["tools/scripts/deploy.ts:6"]
+      "declared_in": [
+        "tools/scripts/deploy.ts:6"
+      ],
+      "reads": [
+        "tools/scripts/deploy.ts:6"
+      ]
     },
     {
       "key": "NX_CLOUD_USE_ULTRACACHE",
-      "declared_in": [".circleci/config.yml:16", ".nx/workflows/agents.yaml:22"],
-      "reads": [".circleci/config.yml:16", ".nx/workflows/agents.yaml:22"]
+      "declared_in": [
+        ".circleci/config.yml:16",
+        ".nx/workflows/agents.yaml:22"
+      ],
+      "reads": [
+        ".circleci/config.yml:16",
+        ".nx/workflows/agents.yaml:22"
+      ]
     },
     {
       "key": "NX_BASE",
-      "declared_in": [".circleci/config.yml:38"],
-      "reads": [".circleci/config.yml:43", ".circleci/config.yml:44", ".circleci/config.yml:54"]
+      "declared_in": [
+        ".circleci/config.yml:38"
+      ],
+      "reads": [
+        ".circleci/config.yml:43",
+        ".circleci/config.yml:44",
+        ".circleci/config.yml:54"
+      ]
     },
     {
       "key": "NX_HEAD",
-      "declared_in": [".circleci/config.yml:38"],
-      "reads": [".circleci/config.yml:43", ".circleci/config.yml:44", ".circleci/config.yml:54"]
+      "declared_in": [
+        ".circleci/config.yml:38"
+      ],
+      "reads": [
+        ".circleci/config.yml:43",
+        ".circleci/config.yml:44",
+        ".circleci/config.yml:54"
+      ]
     },
     {
       "key": "MISE_VERSION",
-      "declared_in": [".circleci/config.yml:28"],
-      "reads": [".circleci/config.yml:28"]
+      "declared_in": [
+        ".circleci/config.yml:28"
+      ],
+      "reads": [
+        ".circleci/config.yml:28"
+      ]
     },
     {
       "key": "DISPLAY",
-      "declared_in": [".nx/workflows/agents.yaml:20"],
-      "reads": [".nx/workflows/agents.yaml:20"]
+      "declared_in": [
+        ".nx/workflows/agents.yaml:20"
+      ],
+      "reads": [
+        ".nx/workflows/agents.yaml:20"
+      ]
     }
   ],
   "gaps": [

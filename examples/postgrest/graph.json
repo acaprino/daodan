@@ -8,23 +8,94 @@
       "tool": "cabal",
       "manifest": "postgrest.cabal",
       "lockfile": "cabal.project.freeze",
-      "languages": ["haskell", "sql", "python", "nix", "shell", "yaml"],
+      "languages": [
+        "haskell",
+        "sql",
+        "python",
+        "nix",
+        "shell",
+        "yaml"
+      ],
       "toolchains": [
-        {"tool": "ghc", "version": "9.10.3", "declared_in": "postgrest.cabal"},
-        {"tool": "ghc", "version": "9.10.3", "declared_in": "stack.yaml"},
-        {"tool": "ghc", "version": "ghc9123", "declared_in": "default.nix"},
-        {"tool": "ghc", "version": "9.10.3", "declared_in": ".github/workflows/build.yaml"},
-        {"tool": "ghc", "version": "9.12.3", "declared_in": ".github/workflows/build.yaml"}
+        {
+          "tool": "ghc",
+          "version": "9.10.3",
+          "declared_in": "postgrest.cabal"
+        },
+        {
+          "tool": "ghc",
+          "version": "9.10.3",
+          "declared_in": "stack.yaml"
+        },
+        {
+          "tool": "ghc",
+          "version": "ghc9123",
+          "declared_in": "default.nix"
+        },
+        {
+          "tool": "ghc",
+          "version": "9.10.3",
+          "declared_in": ".github/workflows/build.yaml"
+        },
+        {
+          "tool": "ghc",
+          "version": "9.12.3",
+          "declared_in": ".github/workflows/build.yaml"
+        }
       ],
       "technologies": [
-        "haskell", "ghc", "cabal", "stack", "nix", "warp", "wai", "wai-cors", "hasql", "postgresql-libpq", "jose-jwt-botan",
-        "botan", "swagger2", "prometheus-client", "http-client", "configurator-pg", "optparse-applicative", "hspec",
-        "hspec-wai", "doctest-parallel", "quickcheck", "pytest", "syrupy", "nginx", "postgresql", "orioledb", "vegeta",
-        "hpc", "weeder", "treefmt", "docker", "github-actions", "cachix"
+        "haskell",
+        "ghc",
+        "cabal",
+        "stack",
+        "nix",
+        "warp",
+        "wai",
+        "wai-cors",
+        "hasql",
+        "postgresql-libpq",
+        "jose-jwt-botan",
+        "botan",
+        "swagger2",
+        "prometheus-client",
+        "http-client",
+        "configurator-pg",
+        "optparse-applicative",
+        "hspec",
+        "hspec-wai",
+        "doctest-parallel",
+        "quickcheck",
+        "pytest",
+        "syrupy",
+        "nginx",
+        "postgresql",
+        "orioledb",
+        "vegeta",
+        "hpc",
+        "weeder",
+        "treefmt",
+        "docker",
+        "github-actions",
+        "cachix"
       ],
-      "build": {"command": "cabal v2-build ${devCabalOptions}", "declared_in": "nix/tools/cabalTools.nix:19"},
-      "start": {"command": "cabal v2-run ${devCabalOptions} --verbose=0 -- postgrest", "declared_in": "nix/tools/cabalTools.nix:75", "port": 3000},
-      "test": {"command": "cabal v2-run ${devCabalOptions} test:spec", "declared_in": "nix/tools/tests.nix:33", "runner": "hspec", "source": "project"}
+      "build": {
+        "command": "cabal v2-build ${devCabalOptions}",
+        "declared_in": "nix/tools/cabalTools.nix:19"
+      },
+      "start": {
+        "command": "cabal v2-run ${devCabalOptions} --verbose=0 -- postgrest",
+        "declared_in": "nix/tools/cabalTools.nix:75",
+        "port": 3000
+      },
+      "test": {
+        "command": "cabal v2-run ${devCabalOptions} test:spec",
+        "declared_in": "nix/tools/tests.nix:33",
+        "runner": "hspec",
+        "source": "project"
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "PostgREST server in Haskell that serves a REST API generated from a PostgreSQL schema, with its admin server."
     },
     {
       "name": "hsie",
@@ -32,12 +103,30 @@
       "tool": "nix",
       "manifest": "nix/hsie/default.nix",
       "lockfile": "flake.lock",
-      "languages": ["haskell", "nix"],
+      "languages": [
+        "haskell",
+        "nix"
+      ],
       "toolchains": [],
-      "technologies": ["haskell", "ghc", "ghc-exactprint", "optparse-applicative", "aeson", "cassava", "dot", "nix"],
-      "build": {"command": "ghc -O -Werror -Wall -package ghc Main.hs -o Main", "declared_in": "nix/hsie/default.nix:22"},
+      "technologies": [
+        "haskell",
+        "ghc",
+        "ghc-exactprint",
+        "optparse-applicative",
+        "aeson",
+        "cassava",
+        "dot",
+        "nix"
+      ],
+      "build": {
+        "command": "ghc -O -Werror -Wall -package ghc Main.hs -o Main",
+        "declared_in": "nix/hsie/default.nix:22"
+      },
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "tooling",
+      "description": "Haskell import extractor used by the repository's checks to list and validate module imports and aliases."
     },
     {
       "name": "postgrest-docs",
@@ -45,12 +134,41 @@
       "tool": "pip",
       "manifest": "docs/requirements.txt",
       "lockfile": null,
-      "languages": ["restructuredtext", "python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".readthedocs.yaml"}],
-      "technologies": ["sphinx", "sphinx-rtd-theme", "sphinx-rtd-dark-mode", "sphinx-tabs", "sphinx-copybutton", "sphinxext-opengraph", "sphinx-intl", "plantuml", "read-the-docs"],
-      "build": {"command": "sphinx-build --color -W -a -n . -b html ../.docs-build/html/default", "declared_in": "nix/tools/docs.nix:45"},
-      "start": {"command": "postgrest-docs-serve", "declared_in": "nix/tools/docs.nix:110", "port": null},
-      "test": null
+      "languages": [
+        "restructuredtext",
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".readthedocs.yaml"
+        }
+      ],
+      "technologies": [
+        "sphinx",
+        "sphinx-rtd-theme",
+        "sphinx-rtd-dark-mode",
+        "sphinx-tabs",
+        "sphinx-copybutton",
+        "sphinxext-opengraph",
+        "sphinx-intl",
+        "plantuml",
+        "read-the-docs"
+      ],
+      "build": {
+        "command": "sphinx-build --color -W -a -n . -b html ../.docs-build/html/default",
+        "declared_in": "nix/tools/docs.nix:45"
+      },
+      "start": {
+        "command": "postgrest-docs-serve",
+        "declared_in": "nix/tools/docs.nix:110",
+        "port": null
+      },
+      "test": null,
+      "runnable": false,
+      "type": "docs",
+      "description": "The Sphinx documentation site of PostgREST."
     }
   ],
   "module_edges": [
@@ -60,7 +178,10 @@
       "kind": "tool",
       "at": ".github/workflows/check.yaml:36",
       "via": "hsie parses the Haskell sources of the postgrest package to check import aliases and draw module graphs",
-      "declared_in": [".github/workflows/check.yaml:36", "nix/tools/devTools.nix:133"]
+      "declared_in": [
+        ".github/workflows/check.yaml:36",
+        "nix/tools/devTools.nix:133"
+      ]
     },
     {
       "from": "postgrest-docs",
@@ -68,252 +189,1118 @@
       "kind": "documentation",
       "at": "nix/tools/docs.nix:35",
       "via": "the Sphinx site documents the configuration and API of the postgrest package",
-      "declared_in": ["nix/tools/docs.nix:35", ".readthedocs.yaml:3"]
+      "declared_in": [
+        "nix/tools/docs.nix:35",
+        ".readthedocs.yaml:3"
+      ]
     }
   ],
   "externals": [
     {
       "registry": "postgresql",
       "type": "database",
-      "declared_in": ["src/library/PostgREST/Config.hs:324", "postgrest.cabal:248", "default.nix:70"],
-      "used_by": ["src/library/PostgREST/AppState/Pool.hs::initPool", "src/library/PostgREST/AppState/Reload.hs::retryingListen", "nix/tools/withTools.nix:100"]
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:324",
+        "postgrest.cabal:248",
+        "default.nix:70"
+      ],
+      "used_by": [
+        "src/library/PostgREST/AppState/Pool.hs::initPool",
+        "src/library/PostgREST/AppState/Reload.hs::retryingListen",
+        "nix/tools/withTools.nix:100"
+      ]
     },
     {
       "registry": "prometheus",
       "type": "servizio o API",
-      "declared_in": ["postgrest.cabal:249", "src/library/PostgREST/Admin.hs:67"],
-      "used_by": ["src/library/PostgREST/Metrics.hs::metricsToText", "src/library/PostgREST/Admin.hs::admin"]
+      "declared_in": [
+        "postgrest.cabal:249",
+        "src/library/PostgREST/Admin.hs:67"
+      ],
+      "used_by": [
+        "src/library/PostgREST/Metrics.hs::metricsToText",
+        "src/library/PostgREST/Admin.hs::admin"
+      ]
     },
     {
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/ci.yaml:14", ".github/workflows/test.yaml:104"],
-      "used_by": [".github/workflows/ci.yaml", ".github/workflows/test.yaml", ".github/workflows/build.yaml", ".github/workflows/release.yaml", ".github/workflows/docs.yaml"]
+      "declared_in": [
+        ".github/workflows/ci.yaml:14",
+        ".github/workflows/test.yaml:104"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yaml",
+        ".github/workflows/test.yaml",
+        ".github/workflows/build.yaml",
+        ".github/workflows/release.yaml",
+        ".github/workflows/docs.yaml"
+      ]
     },
     {
       "registry": "github",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/release.yaml:112"],
-      "used_by": [".github/workflows/release.yaml"]
+      "declared_in": [
+        ".github/workflows/release.yaml:112"
+      ],
+      "used_by": [
+        ".github/workflows/release.yaml"
+      ]
     },
     {
       "registry": "docker-hub",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/release.yaml:150"],
-      "used_by": [".github/workflows/release.yaml"]
+      "declared_in": [
+        ".github/workflows/release.yaml:150"
+      ],
+      "used_by": [
+        ".github/workflows/release.yaml"
+      ]
     },
     {
       "name": "GitHub Container Registry",
       "type": "servizio o API",
       "url": "https://ghcr.io",
-      "declared_in": [".github/workflows/release.yaml:205"],
-      "used_by": [".github/workflows/release.yaml"]
+      "declared_in": [
+        ".github/workflows/release.yaml:205"
+      ],
+      "used_by": [
+        ".github/workflows/release.yaml"
+      ]
     },
     {
       "registry": "codecov",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/test.yaml:63"],
-      "used_by": [".github/workflows/test.yaml"]
+      "declared_in": [
+        ".github/workflows/test.yaml:63"
+      ],
+      "used_by": [
+        ".github/workflows/test.yaml"
+      ]
     },
     {
       "name": "Cachix",
       "type": "servizio o API",
       "url": "https://postgrest.cachix.org",
-      "declared_in": ["flake.nix:11", ".github/actions/setup-nix/action.yaml:19", "nix/tools/devTools.nix:63"],
-      "used_by": [".github/actions/setup-nix/action.yaml", "nix/tools/devTools.nix"]
+      "declared_in": [
+        "flake.nix:11",
+        ".github/actions/setup-nix/action.yaml:19",
+        "nix/tools/devTools.nix:63"
+      ],
+      "used_by": [
+        ".github/actions/setup-nix/action.yaml",
+        "nix/tools/devTools.nix"
+      ]
     },
     {
       "registry": "readthedocs",
       "type": "servizio o API",
-      "declared_in": [".readthedocs.yaml:3"],
-      "used_by": ["docs/conf.py"]
+      "declared_in": [
+        ".readthedocs.yaml:3"
+      ],
+      "used_by": [
+        "docs/conf.py"
+      ]
     },
     {
       "name": "Hackage",
       "type": "servizio o API",
       "url": "https://hackage.haskell.org",
-      "declared_in": ["nix/tools/cabalTools.nix:41", "cabal.project.freeze:1"],
-      "used_by": ["nix/tools/cabalTools.nix", ".github/workflows/build.yaml"]
+      "declared_in": [
+        "nix/tools/cabalTools.nix:41",
+        "cabal.project.freeze:1"
+      ],
+      "used_by": [
+        "nix/tools/cabalTools.nix",
+        ".github/workflows/build.yaml"
+      ]
     }
   ],
   "entry_points": {
     "route": [
-      {"module": "postgrest", "method": "GET", "path": "/", "literal": "[] ->", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:179", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "HEAD", "path": "/", "literal": "[] ->", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:179", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "OPTIONS", "path": "/", "literal": "[] ->", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:179"},
-      {"module": "postgrest", "method": "GET", "path": "/{relation}", "literal": "[table]", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:184", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "HEAD", "path": "/{relation}", "literal": "[table]", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:184", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "POST", "path": "/{relation}", "literal": "[table]", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:184", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "PUT", "path": "/{relation}", "literal": "[table]", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:184", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "PATCH", "path": "/{relation}", "literal": "[table]", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:184", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "DELETE", "path": "/{relation}", "literal": "[table]", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:184", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "OPTIONS", "path": "/{relation}", "literal": "[table]", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:184"},
-      {"module": "postgrest", "method": "GET", "path": "/rpc/{function}", "literal": "\"rpc\"", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:185", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "HEAD", "path": "/rpc/{function}", "literal": "\"rpc\"", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:185", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "POST", "path": "/rpc/{function}", "literal": "\"rpc\"", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:185", "auth": "JWT or db-anon-role"},
-      {"module": "postgrest", "method": "OPTIONS", "path": "/rpc/{function}", "literal": "\"rpc\"", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "at": "src/library/PostgREST/ApiRequest.hs:185"},
-      {"module": "postgrest", "method": "ANY", "path": "/live", "literal": "\"live\"", "handler": "src/library/PostgREST/Admin.hs::admin", "at": "src/library/PostgREST/Admin.hs:50", "note": "admin server; the handler matches the path only (Admin.hs:49), any method"},
-      {"module": "postgrest", "method": "ANY", "path": "/ready", "literal": "\"ready\"", "handler": "src/library/PostgREST/Admin.hs::admin", "at": "src/library/PostgREST/Admin.hs:52", "note": "admin server; the handler matches the path only (Admin.hs:49), any method"},
-      {"module": "postgrest", "method": "ANY", "path": "/schema_cache", "literal": "\"schema_cache\"", "handler": "src/library/PostgREST/Admin.hs::admin", "at": "src/library/PostgREST/Admin.hs:62", "note": "admin server; the handler matches the path only (Admin.hs:49), any method"},
-      {"module": "postgrest", "method": "ANY", "path": "/metrics", "literal": "\"metrics\"", "handler": "src/library/PostgREST/Admin.hs::admin", "at": "src/library/PostgREST/Admin.hs:65", "note": "admin server; the handler matches the path only (Admin.hs:49), any method"}
+      {
+        "module": "postgrest",
+        "method": "GET",
+        "path": "/",
+        "literal": "[] ->",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:179",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "HEAD",
+        "path": "/",
+        "literal": "[] ->",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:179",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "OPTIONS",
+        "path": "/",
+        "literal": "[] ->",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:179"
+      },
+      {
+        "module": "postgrest",
+        "method": "GET",
+        "path": "/{relation}",
+        "literal": "[table]",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:184",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "HEAD",
+        "path": "/{relation}",
+        "literal": "[table]",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:184",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "POST",
+        "path": "/{relation}",
+        "literal": "[table]",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:184",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "PUT",
+        "path": "/{relation}",
+        "literal": "[table]",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:184",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "PATCH",
+        "path": "/{relation}",
+        "literal": "[table]",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:184",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "DELETE",
+        "path": "/{relation}",
+        "literal": "[table]",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:184",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "OPTIONS",
+        "path": "/{relation}",
+        "literal": "[table]",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:184"
+      },
+      {
+        "module": "postgrest",
+        "method": "GET",
+        "path": "/rpc/{function}",
+        "literal": "\"rpc\"",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:185",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "HEAD",
+        "path": "/rpc/{function}",
+        "literal": "\"rpc\"",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:185",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "POST",
+        "path": "/rpc/{function}",
+        "literal": "\"rpc\"",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:185",
+        "auth": "JWT or db-anon-role"
+      },
+      {
+        "module": "postgrest",
+        "method": "OPTIONS",
+        "path": "/rpc/{function}",
+        "literal": "\"rpc\"",
+        "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+        "at": "src/library/PostgREST/ApiRequest.hs:185"
+      },
+      {
+        "module": "postgrest",
+        "method": "ANY",
+        "path": "/live",
+        "literal": "\"live\"",
+        "handler": "src/library/PostgREST/Admin.hs::admin",
+        "at": "src/library/PostgREST/Admin.hs:50",
+        "note": "admin server; the handler matches the path only (Admin.hs:49), any method"
+      },
+      {
+        "module": "postgrest",
+        "method": "ANY",
+        "path": "/ready",
+        "literal": "\"ready\"",
+        "handler": "src/library/PostgREST/Admin.hs::admin",
+        "at": "src/library/PostgREST/Admin.hs:52",
+        "note": "admin server; the handler matches the path only (Admin.hs:49), any method"
+      },
+      {
+        "module": "postgrest",
+        "method": "ANY",
+        "path": "/schema_cache",
+        "literal": "\"schema_cache\"",
+        "handler": "src/library/PostgREST/Admin.hs::admin",
+        "at": "src/library/PostgREST/Admin.hs:62",
+        "note": "admin server; the handler matches the path only (Admin.hs:49), any method"
+      },
+      {
+        "module": "postgrest",
+        "method": "ANY",
+        "path": "/metrics",
+        "literal": "\"metrics\"",
+        "handler": "src/library/PostgREST/Admin.hs::admin",
+        "at": "src/library/PostgREST/Admin.hs:65",
+        "note": "admin server; the handler matches the path only (Admin.hs:49), any method"
+      }
     ],
     "main": [
-      {"module": "postgrest", "symbol": "src/executable/Main.hs::main", "at": "src/executable/Main.hs:10", "what": "postgrest executable: raises the open files limit, parses the command line and runs the CLI"},
-      {"module": "postgrest", "symbol": "test/bench/pool/Main.hs::main", "at": "test/bench/pool/Main.hs:20", "what": "loadtest-pool benchmark of the internal hasql pool"},
-      {"module": "hsie", "symbol": "nix/hsie/Main.hs::main", "at": "nix/hsie/Main.hs:114", "what": "Haskell imports explorer used for alias checks and module graphs"}
+      {
+        "module": "postgrest",
+        "symbol": "src/executable/Main.hs::main",
+        "at": "src/executable/Main.hs:10",
+        "what": "postgrest executable: raises the open files limit, parses the command line and runs the CLI"
+      },
+      {
+        "module": "postgrest",
+        "symbol": "test/bench/pool/Main.hs::main",
+        "at": "test/bench/pool/Main.hs:20",
+        "what": "loadtest-pool benchmark of the internal hasql pool"
+      },
+      {
+        "module": "hsie",
+        "symbol": "nix/hsie/Main.hs::main",
+        "at": "nix/hsie/Main.hs:114",
+        "what": "Haskell imports explorer used for alias checks and module graphs"
+      }
     ],
     "cli": [
-      {"module": "postgrest", "name": "--version", "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp", "at": "src/library/PostgREST/CLI.hs:116"},
-      {"module": "postgrest", "name": "--example", "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp", "at": "src/library/PostgREST/CLI.hs:122"},
-      {"module": "postgrest", "name": "--dump-config", "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp", "at": "src/library/PostgREST/CLI.hs:139"},
-      {"module": "postgrest", "name": "--dump-schema", "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp", "at": "src/library/PostgREST/CLI.hs:144"},
-      {"module": "postgrest", "name": "--ready", "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp", "at": "src/library/PostgREST/CLI.hs:149"}
+      {
+        "module": "postgrest",
+        "name": "--version",
+        "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp",
+        "at": "src/library/PostgREST/CLI.hs:116"
+      },
+      {
+        "module": "postgrest",
+        "name": "--example",
+        "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp",
+        "at": "src/library/PostgREST/CLI.hs:122"
+      },
+      {
+        "module": "postgrest",
+        "name": "--dump-config",
+        "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp",
+        "at": "src/library/PostgREST/CLI.hs:139"
+      },
+      {
+        "module": "postgrest",
+        "name": "--dump-schema",
+        "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp",
+        "at": "src/library/PostgREST/CLI.hs:144"
+      },
+      {
+        "module": "postgrest",
+        "name": "--ready",
+        "symbol": "src/library/PostgREST/CLI.hs::readCLIShowHelp",
+        "at": "src/library/PostgREST/CLI.hs:149"
+      }
     ],
     "event": [
-      {"module": "postgrest", "what": "SIGINT and SIGTERM stop the server", "symbol": "src/library/PostgREST/Unix.hs::installSignalHandlers", "at": "src/library/PostgREST/Unix.hs:29"},
-      {"module": "postgrest", "what": "SIGUSR1 reloads the schema cache", "symbol": "src/library/PostgREST/Unix.hs::installSignalHandlers", "at": "src/library/PostgREST/Unix.hs:31"},
-      {"module": "postgrest", "what": "SIGUSR2 reloads the configuration", "symbol": "src/library/PostgREST/Unix.hs::installSignalHandlers", "at": "src/library/PostgREST/Unix.hs:32"},
-      {"module": "postgrest", "what": "NOTIFY on db-channel with an empty payload or 'reload schema' reloads the schema cache", "symbol": "src/library/PostgREST/AppState/Reload.hs::handleNotification", "at": "src/library/PostgREST/AppState/Reload.hs:302"},
-      {"module": "postgrest", "what": "NOTIFY on db-channel with 'reload config' reloads the configuration", "symbol": "src/library/PostgREST/AppState/Reload.hs::handleNotification", "at": "src/library/PostgREST/AppState/Reload.hs:303"}
+      {
+        "module": "postgrest",
+        "what": "SIGINT and SIGTERM stop the server",
+        "symbol": "src/library/PostgREST/Unix.hs::installSignalHandlers",
+        "at": "src/library/PostgREST/Unix.hs:29"
+      },
+      {
+        "module": "postgrest",
+        "what": "SIGUSR1 reloads the schema cache",
+        "symbol": "src/library/PostgREST/Unix.hs::installSignalHandlers",
+        "at": "src/library/PostgREST/Unix.hs:31"
+      },
+      {
+        "module": "postgrest",
+        "what": "SIGUSR2 reloads the configuration",
+        "symbol": "src/library/PostgREST/Unix.hs::installSignalHandlers",
+        "at": "src/library/PostgREST/Unix.hs:32"
+      },
+      {
+        "module": "postgrest",
+        "what": "NOTIFY on db-channel with an empty payload or 'reload schema' reloads the schema cache",
+        "symbol": "src/library/PostgREST/AppState/Reload.hs::handleNotification",
+        "at": "src/library/PostgREST/AppState/Reload.hs:302"
+      },
+      {
+        "module": "postgrest",
+        "what": "NOTIFY on db-channel with 'reload config' reloads the configuration",
+        "symbol": "src/library/PostgREST/AppState/Reload.hs::handleNotification",
+        "at": "src/library/PostgREST/AppState/Reload.hs:303"
+      }
     ],
     "test": [
-      {"module": "postgrest", "at": "test/spec/Main.hs", "runner": "hspec", "scope": "integration", "note": "test-suite spec: hspec-wai requests against the application and a temporary Postgres loaded with test/spec/fixtures"},
-      {"module": "postgrest", "at": "test/observability/Main.hs", "runner": "hspec", "scope": "integration"},
-      {"module": "postgrest", "at": "test/hasql/pool/Main.hs", "runner": "hspec", "scope": "integration"},
-      {"module": "postgrest", "at": "test/hasql/statements/Main.hs", "runner": "hspec", "scope": "unit"},
-      {"module": "postgrest", "at": "test/doc/Main.hs", "runner": "doctest-parallel", "scope": "unit"},
-      {"module": "postgrest", "at": "test/io/test_sanity.py", "runner": "pytest", "scope": "integration", "note": "one of the pytest IO tests under test/io that start the postgrest binary"},
-      {"module": "postgrest", "at": "test/memory/memory-tests.sh", "runner": "bash", "scope": "integration"}
+      {
+        "module": "postgrest",
+        "at": "test/spec/Main.hs",
+        "runner": "hspec",
+        "scope": "integration",
+        "note": "test-suite spec: hspec-wai requests against the application and a temporary Postgres loaded with test/spec/fixtures"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/observability/Main.hs",
+        "runner": "hspec",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/hasql/pool/Main.hs",
+        "runner": "hspec",
+        "scope": "integration"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/hasql/statements/Main.hs",
+        "runner": "hspec",
+        "scope": "unit"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/doc/Main.hs",
+        "runner": "doctest-parallel",
+        "scope": "unit"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/io/test_sanity.py",
+        "runner": "pytest",
+        "scope": "integration",
+        "note": "one of the pytest IO tests under test/io that start the postgrest binary"
+      },
+      {
+        "module": "postgrest",
+        "at": "test/memory/memory-tests.sh",
+        "runner": "bash",
+        "scope": "integration"
+      }
     ]
   },
   "routes": [
-    {"caller": "src/library/PostgREST/Client.hs:67", "module": "postgrest", "method": "GET", "path": "/ready", "handler": "src/library/PostgREST/Admin.hs::admin", "kind": "healthcheck"},
-    {"caller": "test/io/postgrest.py:87", "module": "postgrest", "method": "GET", "path": "/ready", "handler": "src/library/PostgREST/Admin.hs::admin", "kind": "healthcheck"},
-    {"caller": "nix/tools/withTools.nix:215", "module": "postgrest", "method": "GET", "path": "/", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "kind": "healthcheck"},
-    {"caller": "test/memory/memory-tests.sh:36", "module": "postgrest", "method": "HEAD", "path": "/", "handler": "src/library/PostgREST/ApiRequest.hs::getResource", "kind": "healthcheck"},
-    {"caller": "nix/tools/devTools.nix:153", "module": "postgrest", "method": "GET", "path": "/", "handler": "src/library/PostgREST/ApiRequest.hs::getResource"}
+    {
+      "caller": "src/library/PostgREST/Client.hs:67",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/library/PostgREST/Admin.hs::admin",
+      "kind": "healthcheck"
+    },
+    {
+      "caller": "test/io/postgrest.py:87",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/library/PostgREST/Admin.hs::admin",
+      "kind": "healthcheck"
+    },
+    {
+      "caller": "nix/tools/withTools.nix:215",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+      "kind": "healthcheck"
+    },
+    {
+      "caller": "test/memory/memory-tests.sh:36",
+      "module": "postgrest",
+      "method": "HEAD",
+      "path": "/",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource",
+      "kind": "healthcheck"
+    },
+    {
+      "caller": "nix/tools/devTools.nix:153",
+      "module": "postgrest",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/library/PostgREST/ApiRequest.hs::getResource"
+    }
   ],
   "external_calls": [
-    {"caller": "src/library/PostgREST/AppState/Pool.hs:34", "to": "postgresql", "what": "hasql pool of libpq connections built from db-uri"},
-    {"caller": "src/library/PostgREST/AppState/Reload.hs:262", "to": "postgresql", "what": "dedicated LISTEN connection on db-channel"},
-    {"caller": "src/library/PostgREST/CLI.hs:70", "to": "postgresql", "what": "schema cache queries of postgrest --dump-schema"},
-    {"caller": "nix/tools/withTools.nix:100", "to": "postgresql", "what": "temporary Postgres cluster started with pg_ctl for the tests"},
-    {"caller": ".github/workflows/test.yaml:63", "to": "codecov", "what": "uploads coverage/codecov.json"},
-    {"caller": ".github/workflows/release.yaml:112", "to": "github", "what": "creates the GitHub release with the archives of every platform"},
-    {"caller": ".github/workflows/release.yaml:150", "to": "docker-hub", "what": "pushes the multi-architecture images"},
-    {"caller": ".github/workflows/release.yaml:212", "to": "GitHub Container Registry", "what": "pushes the multi-architecture images to ghcr.io"},
-    {"caller": ".github/actions/setup-nix/action.yaml:19", "to": "Cachix", "what": "reads (and on main writes) the postgrest binary cache"},
-    {"caller": "nix/tools/devTools.nix:63", "to": "Cachix", "what": "pushes build artifacts with cachix push postgrest"},
-    {"caller": "nix/tools/cabalTools.nix:45", "to": "Hackage", "what": "cabal v2-update of the package index"},
-    {"caller": ".github/workflows/build.yaml:216", "to": "Hackage", "what": "cabal build --only-dependencies downloads the Haskell dependencies"},
-    {"caller": ".readthedocs.yaml:3", "to": "readthedocs", "what": "Read the Docs builds docs/conf.py"}
+    {
+      "caller": "src/library/PostgREST/AppState/Pool.hs:34",
+      "to": "postgresql",
+      "what": "hasql pool of libpq connections built from db-uri"
+    },
+    {
+      "caller": "src/library/PostgREST/AppState/Reload.hs:262",
+      "to": "postgresql",
+      "what": "dedicated LISTEN connection on db-channel"
+    },
+    {
+      "caller": "src/library/PostgREST/CLI.hs:70",
+      "to": "postgresql",
+      "what": "schema cache queries of postgrest --dump-schema"
+    },
+    {
+      "caller": "nix/tools/withTools.nix:100",
+      "to": "postgresql",
+      "what": "temporary Postgres cluster started with pg_ctl for the tests"
+    },
+    {
+      "caller": ".github/workflows/test.yaml:63",
+      "to": "codecov",
+      "what": "uploads coverage/codecov.json"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:112",
+      "to": "github",
+      "what": "creates the GitHub release with the archives of every platform"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:150",
+      "to": "docker-hub",
+      "what": "pushes the multi-architecture images"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:212",
+      "to": "GitHub Container Registry",
+      "what": "pushes the multi-architecture images to ghcr.io"
+    },
+    {
+      "caller": ".github/actions/setup-nix/action.yaml:19",
+      "to": "Cachix",
+      "what": "reads (and on main writes) the postgrest binary cache"
+    },
+    {
+      "caller": "nix/tools/devTools.nix:63",
+      "to": "Cachix",
+      "what": "pushes build artifacts with cachix push postgrest"
+    },
+    {
+      "caller": "nix/tools/cabalTools.nix:45",
+      "to": "Hackage",
+      "what": "cabal v2-update of the package index"
+    },
+    {
+      "caller": ".github/workflows/build.yaml:216",
+      "to": "Hackage",
+      "what": "cabal build --only-dependencies downloads the Haskell dependencies"
+    },
+    {
+      "caller": ".readthedocs.yaml:3",
+      "to": "readthedocs",
+      "what": "Read the Docs builds docs/conf.py"
+    }
   ],
   "stores": {
     "postgres/db-schemas": {
       "node_type": "entità",
       "kind": "user tables, views and functions of the schemas in db-schemas",
-      "declared_in": ["src/library/PostgREST/Config.hs:319"],
-      "writes": ["src/library/PostgREST/Query/Statements.hs::mainWrite"],
-      "reads": ["src/library/PostgREST/Query/Statements.hs::mainRead", "src/library/PostgREST/Query/Statements.hs::mainCall"]
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:319"
+      ],
+      "writes": [
+        "src/library/PostgREST/Query/Statements.hs::mainWrite"
+      ],
+      "reads": [
+        "src/library/PostgREST/Query/Statements.hs::mainRead",
+        "src/library/PostgREST/Query/Statements.hs::mainCall"
+      ]
     },
     "postgres/pg_catalog": {
       "node_type": "entità",
       "kind": "Postgres system catalog",
-      "declared_in": ["src/library/PostgREST/SchemaCache.hs:418", "src/library/PostgREST/SchemaCache.hs:606"],
+      "declared_in": [
+        "src/library/PostgREST/SchemaCache.hs:418",
+        "src/library/PostgREST/SchemaCache.hs:606"
+      ],
       "writes": [],
-      "reads": ["src/library/PostgREST/SchemaCache.hs::querySchemaCache", "src/library/PostgREST/Catalog/Query.hs::accessibleTables", "src/library/PostgREST/Catalog/Query.hs::accessibleFuncs"]
+      "reads": [
+        "src/library/PostgREST/SchemaCache.hs::querySchemaCache",
+        "src/library/PostgREST/Catalog/Query.hs::accessibleTables",
+        "src/library/PostgREST/Catalog/Query.hs::accessibleFuncs"
+      ]
     },
     "postgres/db-pre-request": {
       "node_type": "entità",
       "kind": "optional database function named in db-pre-request, called at the start of each API transaction",
-      "declared_in": ["src/library/PostgREST/Config.hs:310"],
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:310"
+      ],
       "writes": [],
-      "reads": ["src/library/PostgREST/Query/PreQuery.hs::preReqQuery"]
+      "reads": [
+        "src/library/PostgREST/Query/PreQuery.hs::preReqQuery"
+      ]
     },
     "postgres/pg_db_role_setting": {
       "node_type": "entità",
       "kind": "Postgres role and database settings holding pgrst.* configuration",
-      "declared_in": ["src/library/PostgREST/Config/Database.hs:106"],
+      "declared_in": [
+        "src/library/PostgREST/Config/Database.hs:106"
+      ],
       "writes": [],
-      "reads": ["src/library/PostgREST/Config/Database.hs::queryDbSettings", "src/library/PostgREST/Config/Database.hs::queryRoleSettings"]
+      "reads": [
+        "src/library/PostgREST/Config/Database.hs::queryDbSettings",
+        "src/library/PostgREST/Config/Database.hs::queryRoleSettings"
+      ]
     },
     "postgres/request-gucs": {
       "node_type": "entità",
       "kind": "transaction-local settings (role, request.jwt.claims, request.headers, search_path)",
-      "declared_in": ["src/library/PostgREST/Query/PreQuery.hs:52"],
-      "writes": ["src/library/PostgREST/Query/PreQuery.hs::txVarQuery"],
-      "reads": ["src/library/PostgREST/Query/PreQuery.hs::preReqQuery"]
+      "declared_in": [
+        "src/library/PostgREST/Query/PreQuery.hs:52"
+      ],
+      "writes": [
+        "src/library/PostgREST/Query/PreQuery.hs::txVarQuery"
+      ],
+      "reads": [
+        "src/library/PostgREST/Query/PreQuery.hs::preReqQuery"
+      ]
     },
     "memory/schema-cache": {
       "node_type": "entità",
       "kind": "in-memory IORef",
-      "declared_in": ["src/library/PostgREST/AppState/Types.hs:30"],
-      "writes": ["src/library/PostgREST/AppState/Types.hs::putSchemaCache"],
-      "reads": ["src/library/PostgREST/AppState/Types.hs::getSchemaCache", "src/library/PostgREST/Admin.hs::admin"]
+      "declared_in": [
+        "src/library/PostgREST/AppState/Types.hs:30"
+      ],
+      "writes": [
+        "src/library/PostgREST/AppState/Types.hs::putSchemaCache"
+      ],
+      "reads": [
+        "src/library/PostgREST/AppState/Types.hs::getSchemaCache",
+        "src/library/PostgREST/Admin.hs::admin"
+      ]
     },
     "memory/jwt-cache": {
       "node_type": "entità",
       "kind": "in-memory cache of decoded JWT claims",
-      "declared_in": ["src/library/PostgREST/Auth/JwtCache.hs:87"],
-      "writes": ["src/library/PostgREST/Auth/JwtCache.hs::lookupJwtCache"],
-      "reads": ["src/library/PostgREST/Auth/JwtCache.hs::lookupJwtCache"]
+      "declared_in": [
+        "src/library/PostgREST/Auth/JwtCache.hs:87"
+      ],
+      "writes": [
+        "src/library/PostgREST/Auth/JwtCache.hs::lookupJwtCache"
+      ],
+      "reads": [
+        "src/library/PostgREST/Auth/JwtCache.hs::lookupJwtCache"
+      ]
     }
   },
   "config": [
-    {"key": "PGRST_CLIENT_ERROR_VERBOSITY", "declared_in": ["src/library/PostgREST/Config.hs:287"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "verbose"},
-    {"key": "PGRST_DB_AGGREGATES_ENABLED", "declared_in": ["src/library/PostgREST/Config.hs:288"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "false"},
-    {"key": "PGRST_DB_ANON_ROLE", "declared_in": ["src/library/PostgREST/Config.hs:289", "nix/tools/cabalTools.nix:54"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_DB_CHANNEL", "declared_in": ["src/library/PostgREST/Config.hs:290"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "pgrst"},
-    {"key": "PGRST_DB_CHANNEL_ENABLED", "declared_in": ["src/library/PostgREST/Config.hs:291"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "true"},
-    {"key": "PGRST_DB_EXTRA_SEARCH_PATH", "declared_in": ["src/library/PostgREST/Config.hs:292"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "public"},
-    {"key": "PGRST_DB_HOISTED_TX_SETTINGS", "declared_in": ["src/library/PostgREST/Config.hs:293"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_DB_MAX_ROWS", "declared_in": ["src/library/PostgREST/Config.hs:295"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_DB_PIPELINE_MODE", "declared_in": ["src/library/PostgREST/Config.hs:297"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "true"},
-    {"key": "PGRST_DB_PLAN_ENABLED", "declared_in": ["src/library/PostgREST/Config.hs:298"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "false"},
-    {"key": "PGRST_DB_POOL", "declared_in": ["src/library/PostgREST/Config.hs:299", "nix/tools/cabalTools.nix:55"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "10"},
-    {"key": "PGRST_DB_POOL_ACQUISITION_TIMEOUT", "declared_in": ["src/library/PostgREST/Config.hs:300", "nix/tools/cabalTools.nix:56"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "10"},
-    {"key": "PGRST_DB_POOL_MAX_LIFETIME", "declared_in": ["src/library/PostgREST/Config.hs:301"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "1800"},
-    {"key": "PGRST_DB_POOL_TIMEOUT", "declared_in": ["src/library/PostgREST/Config.hs:304"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "30"},
-    {"key": "PGRST_DB_POOL_AUTOMATIC_RECOVERY", "declared_in": ["src/library/PostgREST/Config.hs:307"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "true"},
-    {"key": "PGRST_DB_PRE_REQUEST", "declared_in": ["src/library/PostgREST/Config.hs:310"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_DB_PREPARED_STATEMENTS", "declared_in": ["src/library/PostgREST/Config.hs:313"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "true"},
-    {"key": "PGRST_DB_ROOT_SPEC", "declared_in": ["src/library/PostgREST/Config.hs:316"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_DB_SCHEMAS", "declared_in": ["src/library/PostgREST/Config.hs:319", "nix/tools/withTools.nix:42"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "public"},
-    {"key": "PGRST_DB_CONFIG", "declared_in": ["src/library/PostgREST/Config.hs:320"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "true"},
-    {"key": "PGRST_DB_PRE_CONFIG", "declared_in": ["src/library/PostgREST/Config.hs:321"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_DB_TX_END", "declared_in": ["src/library/PostgREST/Config.hs:322"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_DB_URI", "declared_in": ["src/library/PostgREST/Config.hs:324", "nix/tools/withTools.nix:134"], "reads": ["src/library/PostgREST/Config.hs:507", "src/library/PostgREST/Config.hs:603"], "value": "postgresql://"},
-    {"key": "PGRST_JWT_AUD", "declared_in": ["src/library/PostgREST/Config.hs:327"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_JWT_ROLE_CLAIM_KEY", "declared_in": ["src/library/PostgREST/Config.hs:328"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_JWT_SECRET", "declared_in": ["src/library/PostgREST/Config.hs:329"], "reads": ["src/library/PostgREST/Config.hs:507", "src/library/PostgREST/Config.hs:554"]},
-    {"key": "PGRST_JWT_SECRET_IS_BASE64", "declared_in": ["src/library/PostgREST/Config.hs:332"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "false"},
-    {"key": "PGRST_JWT_CACHE_MAX_ENTRIES", "declared_in": ["src/library/PostgREST/Config.hs:335"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "1000"},
-    {"key": "PGRST_LOG_LEVEL", "declared_in": ["src/library/PostgREST/Config.hs:336"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "error"},
-    {"key": "PGRST_LOG_QUERY", "declared_in": ["src/library/PostgREST/Config.hs:337"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "false"},
-    {"key": "PGRST_OPENAPI_MODE", "declared_in": ["src/library/PostgREST/Config.hs:338"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "follow-privileges"},
-    {"key": "PGRST_OPENAPI_SECURITY_ACTIVE", "declared_in": ["src/library/PostgREST/Config.hs:339"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "false"},
-    {"key": "PGRST_OPENAPI_SERVER_PROXY_URI", "declared_in": ["src/library/PostgREST/Config.hs:340"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_SERVER_CORS_ALLOWED_ORIGINS", "declared_in": ["src/library/PostgREST/Config.hs:341"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_SERVER_HOST", "declared_in": ["src/library/PostgREST/Config.hs:342"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "!4"},
-    {"key": "PGRST_SERVER_PORT", "declared_in": ["src/library/PostgREST/Config.hs:343"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "3000"},
-    {"key": "PGRST_SERVER_REUSEPORT", "declared_in": ["src/library/PostgREST/Config.hs:344"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "false"},
-    {"key": "PGRST_SERVER_TRACE_HEADER", "declared_in": ["src/library/PostgREST/Config.hs:345"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_SERVER_TIMING_ENABLED", "declared_in": ["src/library/PostgREST/Config.hs:346"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "false"},
-    {"key": "PGRST_SERVER_UNIX_SOCKET", "declared_in": ["src/library/PostgREST/Config.hs:347", "nix/tools/withTools.nix:262"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_SERVER_UNIX_SOCKET_MODE", "declared_in": ["src/library/PostgREST/Config.hs:348"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "660"},
-    {"key": "PGRST_URL_USE_LEGACY_TARGET_NAMES", "declared_in": ["src/library/PostgREST/Config.hs:349"], "reads": ["src/library/PostgREST/Config.hs:507"], "value": "true"},
-    {"key": "PGRST_ADMIN_SERVER_HOST", "declared_in": ["src/library/PostgREST/Config.hs:352"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_ADMIN_SERVER_PORT", "declared_in": ["src/library/PostgREST/Config.hs:355", "nix/tools/cabalTools.nix:58"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_ADMIN_SERVER_UNIX_SOCKET", "declared_in": ["src/library/PostgREST/Config.hs:356"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_ADMIN_SERVER_UNIX_SOCKET_MODE", "declared_in": ["src/library/PostgREST/Config.hs:357"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_INTERNAL_SCHEMA_CACHE_QUERY_SLEEP_BEFORE_QUERIES", "declared_in": ["src/library/PostgREST/Config.hs:360"], "reads": ["src/library/PostgREST/Config.hs:507"]},
-    {"key": "PGRST_INTERNAL_SCHEMA_CACHE_QUERY_SLEEP", "declared_in": ["src/library/PostgREST/Config.hs:361"], "reads": ["src/library/PostgREST/Config.hs:507"]}
+    {
+      "key": "PGRST_CLIENT_ERROR_VERBOSITY",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:287"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "verbose"
+    },
+    {
+      "key": "PGRST_DB_AGGREGATES_ENABLED",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:288"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "false"
+    },
+    {
+      "key": "PGRST_DB_ANON_ROLE",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:289",
+        "nix/tools/cabalTools.nix:54"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_DB_CHANNEL",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:290"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "pgrst"
+    },
+    {
+      "key": "PGRST_DB_CHANNEL_ENABLED",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:291"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "true"
+    },
+    {
+      "key": "PGRST_DB_EXTRA_SEARCH_PATH",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:292"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "public"
+    },
+    {
+      "key": "PGRST_DB_HOISTED_TX_SETTINGS",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:293"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_DB_MAX_ROWS",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:295"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_DB_PIPELINE_MODE",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:297"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "true"
+    },
+    {
+      "key": "PGRST_DB_PLAN_ENABLED",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:298"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "false"
+    },
+    {
+      "key": "PGRST_DB_POOL",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:299",
+        "nix/tools/cabalTools.nix:55"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "10"
+    },
+    {
+      "key": "PGRST_DB_POOL_ACQUISITION_TIMEOUT",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:300",
+        "nix/tools/cabalTools.nix:56"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "10"
+    },
+    {
+      "key": "PGRST_DB_POOL_MAX_LIFETIME",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:301"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "1800"
+    },
+    {
+      "key": "PGRST_DB_POOL_TIMEOUT",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:304"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "30"
+    },
+    {
+      "key": "PGRST_DB_POOL_AUTOMATIC_RECOVERY",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:307"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "true"
+    },
+    {
+      "key": "PGRST_DB_PRE_REQUEST",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:310"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_DB_PREPARED_STATEMENTS",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:313"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "true"
+    },
+    {
+      "key": "PGRST_DB_ROOT_SPEC",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:316"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_DB_SCHEMAS",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:319",
+        "nix/tools/withTools.nix:42"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "public"
+    },
+    {
+      "key": "PGRST_DB_CONFIG",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:320"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "true"
+    },
+    {
+      "key": "PGRST_DB_PRE_CONFIG",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:321"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_DB_TX_END",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:322"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_DB_URI",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:324",
+        "nix/tools/withTools.nix:134"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507",
+        "src/library/PostgREST/Config.hs:603"
+      ],
+      "value": "postgresql://"
+    },
+    {
+      "key": "PGRST_JWT_AUD",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:327"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_JWT_ROLE_CLAIM_KEY",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:328"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_JWT_SECRET",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:329"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507",
+        "src/library/PostgREST/Config.hs:554"
+      ]
+    },
+    {
+      "key": "PGRST_JWT_SECRET_IS_BASE64",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:332"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "false"
+    },
+    {
+      "key": "PGRST_JWT_CACHE_MAX_ENTRIES",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:335"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "1000"
+    },
+    {
+      "key": "PGRST_LOG_LEVEL",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:336"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "error"
+    },
+    {
+      "key": "PGRST_LOG_QUERY",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:337"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "false"
+    },
+    {
+      "key": "PGRST_OPENAPI_MODE",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:338"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "follow-privileges"
+    },
+    {
+      "key": "PGRST_OPENAPI_SECURITY_ACTIVE",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:339"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "false"
+    },
+    {
+      "key": "PGRST_OPENAPI_SERVER_PROXY_URI",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:340"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_SERVER_CORS_ALLOWED_ORIGINS",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:341"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_SERVER_HOST",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:342"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "!4"
+    },
+    {
+      "key": "PGRST_SERVER_PORT",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:343"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "3000"
+    },
+    {
+      "key": "PGRST_SERVER_REUSEPORT",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:344"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "false"
+    },
+    {
+      "key": "PGRST_SERVER_TRACE_HEADER",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:345"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_SERVER_TIMING_ENABLED",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:346"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "false"
+    },
+    {
+      "key": "PGRST_SERVER_UNIX_SOCKET",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:347",
+        "nix/tools/withTools.nix:262"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_SERVER_UNIX_SOCKET_MODE",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:348"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "660"
+    },
+    {
+      "key": "PGRST_URL_USE_LEGACY_TARGET_NAMES",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:349"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ],
+      "value": "true"
+    },
+    {
+      "key": "PGRST_ADMIN_SERVER_HOST",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:352"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_ADMIN_SERVER_PORT",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:355",
+        "nix/tools/cabalTools.nix:58"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_ADMIN_SERVER_UNIX_SOCKET",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:356"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_ADMIN_SERVER_UNIX_SOCKET_MODE",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:357"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_INTERNAL_SCHEMA_CACHE_QUERY_SLEEP_BEFORE_QUERIES",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:360"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    },
+    {
+      "key": "PGRST_INTERNAL_SCHEMA_CACHE_QUERY_SLEEP",
+      "declared_in": [
+        "src/library/PostgREST/Config.hs:361"
+      ],
+      "reads": [
+        "src/library/PostgREST/Config.hs:507"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "The concrete API paths are created at run time from the schema cache: every table or view of db-schemas becomes /{relation} and every function /rpc/{function} (src/library/PostgREST/ApiRequest.hs:177-186), so the routes are modelled as three generic patterns plus the four admin paths", "class": "dynamic_url"},
-    {"what": "Every configuration key is also readable as PGRST_<KEY> with dashes turned into underscores (src/library/PostgREST/Config.hs:513), as a pgrst.<key> database setting (src/library/PostgREST/Config.hs:514) and from the configuration file; the alias keys (max-rows, db-pool-max-idletime, pre-request, root-spec, db-schema, role-claim-key, secret-is-base64) are listed only in commands.json", "class": "note"},
-    {"what": "PGRST_APP_SETTINGS_* variables are open-ended: any suffix becomes an app.settings.* transaction setting (src/library/PostgREST/Config.hs:376)", "class": "note"},
-    {"what": "The admin routes are served only when admin-server-port or admin-server-unix-socket is set, on a second socket (src/library/PostgREST/App.hs:94)", "class": "note"},
-    {"what": "Only one IO test file is listed under entry_points.test: test/io holds the pytest suite with many test_*.py files, fixtures and snapshot files", "class": "not_enumerated"}
+    {
+      "what": "The concrete API paths are created at run time from the schema cache: every table or view of db-schemas becomes /{relation} and every function /rpc/{function} (src/library/PostgREST/ApiRequest.hs:177-186), so the routes are modelled as three generic patterns plus the four admin paths",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "Every configuration key is also readable as PGRST_<KEY> with dashes turned into underscores (src/library/PostgREST/Config.hs:513), as a pgrst.<key> database setting (src/library/PostgREST/Config.hs:514) and from the configuration file; the alias keys (max-rows, db-pool-max-idletime, pre-request, root-spec, db-schema, role-claim-key, secret-is-base64) are listed only in commands.json",
+      "class": "note"
+    },
+    {
+      "what": "PGRST_APP_SETTINGS_* variables are open-ended: any suffix becomes an app.settings.* transaction setting (src/library/PostgREST/Config.hs:376)",
+      "class": "note"
+    },
+    {
+      "what": "The admin routes are served only when admin-server-port or admin-server-unix-socket is set, on a second socket (src/library/PostgREST/App.hs:94)",
+      "class": "note"
+    },
+    {
+      "what": "Only one IO test file is listed under entry_points.test: test/io holds the pytest suite with many test_*.py files, fixtures and snapshot files",
+      "class": "not_enumerated"
+    }
   ]
 }

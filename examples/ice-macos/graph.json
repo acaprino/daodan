@@ -1,448 +1,946 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "ice-macos",
- "modules": [
-  {
-   "name": "Ice",
-   "root": ".",
-   "tool": "xcode",
-   "manifest": "Ice.xcodeproj/project.pbxproj",
-   "lockfile": "Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-   "languages": ["swift", "xml", "json", "yaml", "markdown"],
-   "toolchains": [
-    {"tool": "swift", "version": "5.0", "declared_in": "Ice.xcodeproj/project.pbxproj:331"},
-    {"tool": "xcode", "version": "14.0 (LastUpgradeCheck 1640, objectVersion 70)", "declared_in": "Ice.xcodeproj/project.pbxproj:115"},
-    {"tool": "macos", "version": "14.0", "declared_in": "Ice.xcodeproj/project.pbxproj:236"}
-   ],
-   "technologies": [
-    "swift",
-    "swiftui",
-    "appkit",
-    "cocoa",
-    "combine",
-    "coregraphics",
-    "screencapturekit",
-    "usernotifications",
-    "carbon-hitoolbox",
-    "applicationservices",
-    "oslog",
-    "objective-c-runtime",
-    "xcode",
-    "swiftpm",
-    "sparkle",
-    "axswift",
-    "launchatlogin-modern",
-    "compactslider",
-    "ifrit",
-    "swiftlint",
-    "github-actions",
-    "macos"
-   ],
-   "build": {
-    "command": "xcodebuild -project Ice.xcodeproj -scheme Ice build",
-    "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:5",
-    "source": "convention"
-   },
-   "start": null,
-   "test": null
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "registry": "github.pages",
-   "name": "Github Pages",
-   "type": "servizio o API",
-   "url": "https://jordanbaird.github.io/ice-releases/appcast.xml",
-   "declared_in": ["Ice/Info.plist:6"],
-   "used_by": ["Ice/Updates/UpdatesManager.swift::UpdatesManager"]
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ice-macos",
+  "modules": [
+    {
+      "name": "Ice",
+      "root": ".",
+      "tool": "xcode",
+      "manifest": "Ice.xcodeproj/project.pbxproj",
+      "lockfile": "Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": [
+        "swift",
+        "xml",
+        "json",
+        "yaml",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "Ice.xcodeproj/project.pbxproj:331"
+        },
+        {
+          "tool": "xcode",
+          "version": "14.0 (LastUpgradeCheck 1640, objectVersion 70)",
+          "declared_in": "Ice.xcodeproj/project.pbxproj:115"
+        },
+        {
+          "tool": "macos",
+          "version": "14.0",
+          "declared_in": "Ice.xcodeproj/project.pbxproj:236"
+        }
+      ],
+      "technologies": [
+        "swift",
+        "swiftui",
+        "appkit",
+        "cocoa",
+        "combine",
+        "coregraphics",
+        "screencapturekit",
+        "usernotifications",
+        "carbon-hitoolbox",
+        "applicationservices",
+        "oslog",
+        "objective-c-runtime",
+        "xcode",
+        "swiftpm",
+        "sparkle",
+        "axswift",
+        "launchatlogin-modern",
+        "compactslider",
+        "ifrit",
+        "swiftlint",
+        "github-actions",
+        "macos"
+      ],
+      "build": {
+        "command": "xcodebuild -project Ice.xcodeproj -scheme Ice build",
+        "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:5",
+        "source": "convention"
+      },
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "desktop",
+      "description": "Native macOS SwiftUI/AppKit menu bar manager that hides, shows and rearranges menu bar items."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github.pages",
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "url": "https://jordanbaird.github.io/ice-releases/appcast.xml",
+      "declared_in": [
+        "Ice/Info.plist:6"
+      ],
+      "used_by": [
+        "Ice/Updates/UpdatesManager.swift::UpdatesManager"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "url": "https://github.com/jordanbaird/Ice",
+      "declared_in": [
+        "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:23",
+        "Ice.xcodeproj/project.pbxproj:393"
+      ],
+      "used_by": [
+        "Ice/Settings/SettingsPanes/AboutSettingsPane.swift::AboutSettingsPane",
+        "Ice.xcodeproj/project.pbxproj"
+      ]
+    },
+    {
+      "name": "Ice website",
+      "type": "servizio o API",
+      "url": "https://icemenubar.app/Donate",
+      "declared_in": [
+        "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:32"
+      ],
+      "used_by": [
+        "Ice/Settings/SettingsPanes/AboutSettingsPane.swift::AboutSettingsPane"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/lint.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/lint.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "Ice",
+        "symbol": "Ice/Main/IceApp.swift::IceApp",
+        "at": "Ice/Main/IceApp.swift:9",
+        "kind": "SwiftUI @main App"
+      },
+      {
+        "module": "Ice",
+        "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.applicationWillFinishLaunching",
+        "at": "Ice/Main/AppDelegate.swift:14",
+        "kind": "NSApplicationDelegate"
+      },
+      {
+        "module": "Ice",
+        "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.applicationDidFinishLaunching",
+        "at": "Ice/Main/AppDelegate.swift:27",
+        "kind": "NSApplicationDelegate"
+      },
+      {
+        "module": "Ice",
+        "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.applicationShouldTerminateAfterLastWindowClosed",
+        "at": "Ice/Main/AppDelegate.swift:62",
+        "kind": "NSApplicationDelegate"
+      },
+      {
+        "module": "Ice",
+        "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow",
+        "at": "Ice/Main/AppDelegate.swift:84",
+        "kind": "ObjC menu action"
+      }
+    ],
+    "screen": [
+      {
+        "module": "Ice",
+        "name": "Permissions window",
+        "symbol": "Ice/Permissions/PermissionsWindow.swift::PermissionsWindow",
+        "at": "Ice/Permissions/PermissionsWindow.swift:12",
+        "view": "Ice/Permissions/PermissionsView.swift::PermissionsView"
+      },
+      {
+        "module": "Ice",
+        "name": "Settings window",
+        "symbol": "Ice/Settings/SettingsWindow.swift::SettingsWindow",
+        "at": "Ice/Settings/SettingsWindow.swift:12",
+        "view": "Ice/Settings/SettingsView.swift::SettingsView"
+      },
+      {
+        "module": "Ice",
+        "name": "General",
+        "symbol": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift::GeneralSettingsPane",
+        "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:9"
+      },
+      {
+        "module": "Ice",
+        "name": "Menu Bar Layout",
+        "symbol": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift::MenuBarLayoutSettingsPane",
+        "at": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift:8"
+      },
+      {
+        "module": "Ice",
+        "name": "Menu Bar Appearance",
+        "symbol": "Ice/Settings/SettingsPanes/MenuBarAppearanceSettingsPane.swift::MenuBarAppearanceSettingsPane",
+        "at": "Ice/Settings/SettingsPanes/MenuBarAppearanceSettingsPane.swift:8"
+      },
+      {
+        "module": "Ice",
+        "name": "Hotkeys",
+        "symbol": "Ice/Settings/SettingsPanes/HotkeysSettingsPane.swift::HotkeysSettingsPane",
+        "at": "Ice/Settings/SettingsPanes/HotkeysSettingsPane.swift:8"
+      },
+      {
+        "module": "Ice",
+        "name": "Advanced",
+        "symbol": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift::AdvancedSettingsPane",
+        "at": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift:8"
+      },
+      {
+        "module": "Ice",
+        "name": "About",
+        "symbol": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift::AboutSettingsPane",
+        "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:8"
+      },
+      {
+        "module": "Ice",
+        "name": "Menu bar status items",
+        "symbol": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem",
+        "at": "Ice/MenuBar/ControlItem/ControlItem.swift:101"
+      },
+      {
+        "module": "Ice",
+        "name": "Ice Bar",
+        "symbol": "Ice/UI/IceBar/IceBar.swift::IceBarPanel",
+        "at": "Ice/UI/IceBar/IceBar.swift:11"
+      },
+      {
+        "module": "Ice",
+        "name": "Menu Bar Search",
+        "symbol": "Ice/MenuBar/Search/MenuBarSearchPanel.swift::MenuBarSearchPanel",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:11"
+      },
+      {
+        "module": "Ice",
+        "name": "Menu Bar Overlay",
+        "symbol": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:12"
+      },
+      {
+        "module": "Ice",
+        "name": "Appearance Editor Popover",
+        "symbol": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditorPanel.swift::MenuBarAppearanceEditorPanel",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditorPanel.swift:12"
+      }
+    ],
+    "action": [
+      {
+        "module": "Ice",
+        "label": "Grant Permission",
+        "in": "Ice/Permissions/PermissionsView.swift",
+        "at": "Ice/Permissions/PermissionsView.swift:156",
+        "handler": "Ice/Permissions/Permission.swift::Permission.performRequest"
+      },
+      {
+        "module": "Ice",
+        "label": "Continue / Continue in Limited Mode",
+        "in": "Ice/Permissions/PermissionsView.swift",
+        "at": "Ice/Permissions/PermissionsView.swift:118",
+        "handler": "Ice/Main/AppState.swift::AppState.performSetup"
+      },
+      {
+        "module": "Ice",
+        "label": "Quit (Permissions)",
+        "in": "Ice/Permissions/PermissionsView.swift",
+        "at": "Ice/Permissions/PermissionsView.swift:108",
+        "does": "terminates NSApp"
+      },
+      {
+        "module": "Ice",
+        "label": "Control item click / right-click",
+        "in": "Ice/MenuBar/ControlItem/ControlItem.swift",
+        "at": "Ice/MenuBar/ControlItem/ControlItem.swift:390",
+        "handler": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.performAction"
+      },
+      {
+        "module": "Ice",
+        "label": "Ice Settings…",
+        "in": "Ice/MenuBar/ControlItem/ControlItem.swift",
+        "at": "Ice/MenuBar/ControlItem/ControlItem.swift:428",
+        "handler": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow"
+      },
+      {
+        "module": "Ice",
+        "label": "Search Menu Bar Items",
+        "in": "Ice/MenuBar/ControlItem/ControlItem.swift",
+        "at": "Ice/MenuBar/ControlItem/ControlItem.swift:438",
+        "handler": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.showSearchPanel"
+      },
+      {
+        "module": "Ice",
+        "label": "Show/Hide Section",
+        "in": "Ice/MenuBar/ControlItem/ControlItem.swift",
+        "at": "Ice/MenuBar/ControlItem/ControlItem.swift:465",
+        "handler": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.toggleMenuBarSection"
+      },
+      {
+        "module": "Ice",
+        "label": "Check for Updates…",
+        "in": "Ice/MenuBar/ControlItem/ControlItem.swift",
+        "at": "Ice/MenuBar/ControlItem/ControlItem.swift:497",
+        "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.checkForUpdates"
+      },
+      {
+        "module": "Ice",
+        "label": "Quit Ice (menu)",
+        "in": "Ice/MenuBar/ControlItem/ControlItem.swift",
+        "at": "Ice/MenuBar/ControlItem/ControlItem.swift:507",
+        "does": "terminates NSApp"
+      },
+      {
+        "module": "Ice",
+        "label": "Edit Menu Bar Appearance…",
+        "in": "Ice/MenuBar/MenuBarManager.swift",
+        "at": "Ice/MenuBar/MenuBarManager.swift:333",
+        "handler": "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.showAppearanceEditorPopover"
+      },
+      {
+        "module": "Ice",
+        "label": "Ice Settings… (empty menu bar right-click)",
+        "in": "Ice/MenuBar/MenuBarManager.swift",
+        "at": "Ice/MenuBar/MenuBarManager.swift:343",
+        "handler": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow"
+      },
+      {
+        "module": "Ice",
+        "label": "Launch at Login",
+        "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:88",
+        "does": "toggles macOS login item via LaunchAtLogin-Modern"
+      },
+      {
+        "module": "Ice",
+        "label": "Choose image…",
+        "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:145",
+        "does": "opens fileImporter to read custom Ice icon image bytes"
+      },
+      {
+        "module": "Ice",
+        "label": "Apply spacing",
+        "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:239",
+        "handler": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.applyOffset"
+      },
+      {
+        "module": "Ice",
+        "label": "Reset spacing",
+        "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:251",
+        "handler": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.applyOffset"
+      },
+      {
+        "module": "Ice",
+        "label": "Drag and drop menu bar item",
+        "in": "Ice/UI/LayoutBar/LayoutBarPaddingView.swift",
+        "at": "Ice/UI/LayoutBar/LayoutBarPaddingView.swift:87",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.slowMove"
+      },
+      {
+        "module": "Ice",
+        "label": "Reset appearance",
+        "in": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:93",
+        "does": "resets appearanceManager.configuration to defaultConfiguration"
+      },
+      {
+        "module": "Ice",
+        "label": "Record or clear hotkey",
+        "in": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift",
+        "at": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift:46",
+        "handler": "Ice/UI/HotkeyRecorder/HotkeyRecorderModel.swift::HotkeyRecorderModel.startRecording"
+      },
+      {
+        "module": "Ice",
+        "label": "Grant Permission (Advanced)",
+        "in": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift:159",
+        "handler": "Ice/Permissions/Permission.swift::Permission.performRequest"
+      },
+      {
+        "module": "Ice",
+        "label": "Ice Bar item left/right click",
+        "in": "Ice/UI/IceBar/IceBar.swift",
+        "at": "Ice/UI/IceBar/IceBar.swift:359",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.tempShowItem"
+      },
+      {
+        "module": "Ice",
+        "label": "Select search result item",
+        "in": "Ice/MenuBar/Search/MenuBarSearchPanel.swift",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:304",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.tempShowItem"
+      },
+      {
+        "module": "Ice",
+        "label": "Check for Updates",
+        "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:128",
+        "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.checkForUpdates"
+      },
+      {
+        "module": "Ice",
+        "label": "Acknowledgements",
+        "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:144",
+        "does": "opens bundled Acknowledgements.pdf via NSWorkspace"
+      },
+      {
+        "module": "Ice",
+        "label": "Contribute",
+        "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:147",
+        "does": "opens https://github.com/jordanbaird/Ice"
+      },
+      {
+        "module": "Ice",
+        "label": "Report a Bug",
+        "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:150",
+        "does": "opens https://github.com/jordanbaird/Ice/issues"
+      },
+      {
+        "module": "Ice",
+        "label": "Support Ice",
+        "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:153",
+        "does": "opens https://icemenubar.app/Donate"
+      },
+      {
+        "module": "Ice",
+        "label": "Quit Ice (About)",
+        "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:140",
+        "does": "terminates NSApp"
+      }
+    ],
+    "event": [
+      {
+        "module": "Ice",
+        "kind": "Carbon global hotkey handler",
+        "at": "Ice/Hotkeys/HotkeyRegistry.swift:99",
+        "handler": "Ice/Hotkeys/HotkeyAction.swift::HotkeyAction.perform",
+        "actions": [
+          "ToggleHiddenSection",
+          "ToggleAlwaysHiddenSection",
+          "SearchMenuBarItems",
+          "EnableIceBar",
+          "ShowSectionDividers",
+          "ToggleApplicationMenus"
+        ]
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent mouseDownMonitor",
+        "at": "Ice/Events/EventManager.swift:21",
+        "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnClick"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent mouseUpMonitor",
+        "at": "Ice/Events/EventManager.swift:41",
+        "handler": "Ice/Events/EventManager.swift::EventManager.handleLeftMouseUp"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent mouseDraggedMonitor",
+        "at": "Ice/Events/EventManager.swift:49",
+        "handler": "Ice/Events/EventManager.swift::EventManager.handleLeftMouseDragged"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent mouseMovedMonitor",
+        "at": "Ice/Events/EventManager.swift:57",
+        "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnHover"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent scrollWheelMonitor",
+        "at": "Ice/Events/EventManager.swift:65",
+        "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnScroll"
+      },
+      {
+        "module": "Ice",
+        "kind": "CGEventTap callback",
+        "at": "Ice/Events/EventTap.swift:192",
+        "handler": "Ice/Events/EventTap.swift::EventTap.performCallback"
+      },
+      {
+        "module": "Ice",
+        "kind": "UNUserNotificationCenterDelegate response",
+        "at": "Ice/UserNotifications/UserNotificationManager.swift:62",
+        "handler": "Ice/UserNotifications/UserNotificationManager.swift::UserNotificationManager.userNotificationCenter"
+      },
+      {
+        "module": "Ice",
+        "kind": "SPUUpdaterDelegate schedule callback",
+        "at": "Ice/Updates/UpdatesManager.swift:96",
+        "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.updater"
+      },
+      {
+        "module": "Ice",
+        "kind": "SPUStandardUserDriverDelegate update callback",
+        "at": "Ice/Updates/UpdatesManager.swift:119",
+        "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.standardUserDriverWillHandleShowingUpdate"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace activeSpaceDidChangeNotification",
+        "at": "Ice/Main/AppState.swift:90",
+        "handler": "Ice/Main/AppState.swift::AppState.configureCancellables"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace frontmostApplication KVO",
+        "at": "Ice/MenuBar/MenuBarManager.swift:119",
+        "handler": "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.configureCancellables"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace runningApplications KVO",
+        "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:189",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.cacheItemsIfNeeded"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSApplication didChangeScreenParametersNotification",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift:63",
+        "handler": "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift::MenuBarAppearanceManager.configureOverlayPanels"
+      },
+      {
+        "module": "Ice",
+        "kind": "DistributedNotificationCenter AppleInterfaceThemeChangedNotification",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:115",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.configureCancellables"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "Ice",
+        "every": "1s",
+        "at": "Ice/Permissions/Permission.swift:68",
+        "handler": "Ice/Permissions/Permission.swift::Permission.configureCancellables",
+        "what": "polls Accessibility and Screen Recording permissions"
+      },
+      {
+        "module": "Ice",
+        "every": "3s",
+        "at": "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift:45",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift::MenuBarItemImageCache.updateCache",
+        "what": "refreshes cached menu bar item images"
+      },
+      {
+        "module": "Ice",
+        "every": "5s",
+        "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:176",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.cacheItemsIfNeeded",
+        "what": "refreshes menu bar item list and enforces control item order"
+      },
+      {
+        "module": "Ice",
+        "every": "5s",
+        "at": "Ice/MenuBar/MenuBarManager.swift:144",
+        "handler": "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.updateAverageColorInfo",
+        "what": "samples average color of menu bar while Settings window is visible"
+      },
+      {
+        "module": "Ice",
+        "every": "5s",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:194",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.updateDesktopWallpaper",
+        "what": "refreshes captured wallpaper slice under menu bar"
+      },
+      {
+        "module": "Ice",
+        "every": "10s",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:201",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.updateApplicationMenuFrame",
+        "what": "refreshes active application menu frame for split overlay shape"
+      },
+      {
+        "module": "Ice",
+        "every": "5s",
+        "at": "Ice/UI/IceBar/IceBarColorManager.swift:69",
+        "handler": "Ice/UI/IceBar/IceBarColorManager.swift::IceBarColorManager.updateWindowImage",
+        "what": "refreshes menu bar background color for Ice Bar styling"
+      },
+      {
+        "module": "Ice",
+        "every": "configured rehideInterval (one-shot)",
+        "at": "Ice/MenuBar/MenuBarSection.swift:263",
+        "handler": "Ice/MenuBar/MenuBarSection.swift::MenuBarSection.hide",
+        "what": "rehides section after mouse leaves menu bar in timed strategy"
+      },
+      {
+        "module": "Ice",
+        "every": "configured tempShowInterval (one-shot)",
+        "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1277",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.rehideTempShownItems",
+        "what": "returns temporarily shown items to their original menu bar positions"
+      }
+    ],
+    "ci": [
+      {
+        "module": "Ice",
+        "name": "Lint Swift Files",
+        "at": ".github/workflows/lint.yml:15",
+        "what": "runs norio-nomura/action-swiftlint@3.2.1 with --strict on push to main and pull_request"
+      }
+    ],
+    "build_phase": [
+      {
+        "module": "Ice",
+        "name": "SwiftLint",
+        "at": "Ice.xcodeproj/project.pbxproj:150",
+        "what": "PBXShellScriptBuildPhase running swiftlint if installed during Xcode builds"
+      }
+    ]
   },
-  {
-   "registry": "github",
-   "name": "GitHub",
-   "type": "servizio o API",
-   "url": "https://github.com/jordanbaird/Ice",
-   "declared_in": [
-    "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:23",
-    "Ice.xcodeproj/project.pbxproj:393"
-   ],
-   "used_by": [
-    "Ice/Settings/SettingsPanes/AboutSettingsPane.swift::AboutSettingsPane",
-    "Ice.xcodeproj/project.pbxproj"
-   ]
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "Ice/Updates/UpdatesManager.swift:89",
+      "to": "Github Pages",
+      "url": "https://jordanbaird.github.io/ice-releases/appcast.xml",
+      "what": "Sparkle checks appcast XML feed configured via SUFeedURL in Ice/Info.plist:6",
+      "used_by": [
+        "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:129",
+        "Ice/MenuBar/ControlItem/ControlItem.swift:540",
+        "Ice/UserNotifications/UserNotificationManager.swift:80"
+      ]
+    },
+    {
+      "caller": "Ice/Updates/UpdatesManager.swift:22",
+      "to": "Github Pages",
+      "url": "https://jordanbaird.github.io/ice-releases/appcast.xml",
+      "what": "Sparkle SPUStandardUpdaterController background scheduled update checks against SUFeedURL"
+    },
+    {
+      "caller": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:148",
+      "to": "GitHub",
+      "url": "https://github.com/jordanbaird/Ice",
+      "what": "opens the Ice GitHub repository in the default web browser"
+    },
+    {
+      "caller": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:151",
+      "to": "GitHub",
+      "url": "https://github.com/jordanbaird/Ice/issues",
+      "what": "opens the Ice GitHub issue tracker in the default web browser"
+    },
+    {
+      "caller": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:154",
+      "to": "Ice website",
+      "url": "https://icemenubar.app/Donate",
+      "what": "opens the Ice donation page in the default web browser"
+    },
+    {
+      "caller": "Ice.xcodeproj/project.pbxproj:393",
+      "to": "GitHub",
+      "what": "SwiftPM fetches Sparkle, LaunchAtLogin-Modern, AXSwift, CompactSlider, and Ifrit repositories from GitHub at dependency resolution time"
+    },
+    {
+      "caller": "Ice/Permissions/Permission.swift:83",
+      "to": "macOS System Settings",
+      "url": "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+      "what": "opens macOS Screen Recording privacy settings pane"
+    },
+    {
+      "caller": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:50",
+      "to": "macOS defaults CLI",
+      "what": "spawns /usr/bin/env defaults -currentHost write/delete -globalDomain for NSStatusItemSpacing and NSStatusItemSelectionPadding"
+    }
+  ],
+  "stores": {
+    "userdefaults/general_settings": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard keys (ShowIceIcon, IceIcon, CustomIceIconIsTemplate, UseIceBar, IceBarLocation, ShowOnClick, ShowOnHover, ShowOnScroll, ItemSpacingOffset, AutoRehide, RehideStrategy, RehideInterval)",
+      "declared_in": [
+        "Ice/Utilities/Defaults.swift:143"
+      ],
+      "writes": [
+        "Ice/Settings/SettingsManagers/GeneralSettingsManager.swift::GeneralSettingsManager.configureCancellables"
+      ],
+      "reads": [
+        "Ice/Settings/SettingsManagers/GeneralSettingsManager.swift::GeneralSettingsManager.loadInitialState"
+      ]
+    },
+    "userdefaults/advanced_settings": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard keys (HideApplicationMenus, ShowSectionDividers, EnableAlwaysHiddenSection, CanToggleAlwaysHiddenSection, ShowOnHoverDelay, TempShowInterval, ShowAllSectionsOnUserDrag, ShowContextMenuOnRightClick)",
+      "declared_in": [
+        "Ice/Utilities/Defaults.swift:161"
+      ],
+      "writes": [
+        "Ice/Settings/SettingsManagers/AdvancedSettingsManager.swift::AdvancedSettingsManager.configureCancellables"
+      ],
+      "reads": [
+        "Ice/Settings/SettingsManagers/AdvancedSettingsManager.swift::AdvancedSettingsManager.loadInitialState"
+      ]
+    },
+    "userdefaults/hotkeys": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard dictionary key Hotkeys mapping HotkeyAction raw values to JSON-encoded KeyCombination data",
+      "declared_in": [
+        "Ice/Utilities/Defaults.swift:157"
+      ],
+      "writes": [
+        "Ice/Settings/SettingsManagers/HotkeySettingsManager.swift::HotkeySettingsManager.configureCancellables"
+      ],
+      "reads": [
+        "Ice/Settings/SettingsManagers/HotkeySettingsManager.swift::HotkeySettingsManager.loadInitialState"
+      ]
+    },
+    "userdefaults/menu_bar_appearance_v2": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard JSON blob key MenuBarAppearanceConfigurationV2",
+      "declared_in": [
+        "Ice/Utilities/Defaults.swift:172"
+      ],
+      "writes": [
+        "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift::MenuBarAppearanceManager.configureCancellables",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateAppearanceConfiguration0_11_10"
+      ],
+      "reads": [
+        "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift::MenuBarAppearanceManager.loadInitialState"
+      ]
+    },
+    "userdefaults/status_item_positions": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard AppKit NSStatusItem Preferred Position and Visible keys for SItem, HItem, and AHItem",
+      "declared_in": [
+        "Ice/Utilities/StatusItemDefaults.swift:52"
+      ],
+      "writes": [
+        "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.init",
+        "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.deinit",
+        "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.removeFromMenuBar",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_8_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_1"
+      ],
+      "reads": [
+        "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.init",
+        "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.deinit",
+        "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.removeFromMenuBar",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_8_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_1"
+      ]
+    },
+    "userdefaults/migrations": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard migration flags (hasMigrated0_8_0, hasMigrated0_10_0, hasMigrated0_10_1, hasMigrated0_11_10) and deprecated migration source keys",
+      "declared_in": [
+        "Ice/Utilities/Defaults.swift:181"
+      ],
+      "writes": [
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_8_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_1",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_11_10"
+      ],
+      "reads": [
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_8_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_1",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_11_10"
+      ]
+    },
+    "userdefaults/global_domain": {
+      "node_type": "filesystem",
+      "kind": "macOS NSGlobalDomain and per-host global preferences (_HIHideMenuBar, NSStatusItemSpacing, NSStatusItemSelectionPadding)",
+      "declared_in": [
+        "Ice/Utilities/Defaults.swift:12",
+        "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:14"
+      ],
+      "writes": [
+        "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.setOffset",
+        "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.removeValue"
+      ],
+      "reads": [
+        "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.configureCancellables"
+      ]
+    },
+    "memory/item_cache": {
+      "node_type": "entità",
+      "kind": "In-memory published dictionary of MenuBarItem grouped by MenuBarSection.Name",
+      "declared_in": [
+        "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:98"
+      ],
+      "writes": [
+        "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.uncheckedCacheItems",
+        "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.cacheItemsIfNeeded"
+      ],
+      "reads": [
+        "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift::MenuBarItemImageCache.createImages",
+        "Ice/UI/IceBar/IceBar.swift:248",
+        "Ice/MenuBar/Search/MenuBarSearchPanel.swift:271",
+        "Ice/UI/LayoutBar/LayoutBarContainer.swift:97"
+      ]
+    },
+    "memory/image_cache": {
+      "node_type": "entità",
+      "kind": "In-memory published dictionary mapping MenuBarItemInfo to captured CGImage bitmaps",
+      "declared_in": [
+        "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift:12"
+      ],
+      "writes": [
+        "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift::MenuBarItemImageCache.updateCacheWithoutChecks"
+      ],
+      "reads": [
+        "Ice/UI/IceBar/IceBar.swift:387",
+        "Ice/MenuBar/Search/MenuBarSearchPanel.swift:412",
+        "Ice/UI/LayoutBar/LayoutBarItemView.swift:97"
+      ]
+    },
+    "files/custom_ice_icon": {
+      "node_type": "filesystem",
+      "kind": "User-selected local image file read via SwiftUI fileImporter",
+      "declared_in": [
+        "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:152"
+      ],
+      "writes": [],
+      "reads": [
+        "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:160"
+      ]
+    },
+    "files/acknowledgements_pdf": {
+      "node_type": "filesystem",
+      "kind": "Bundled Acknowledgements.pdf opened by NSWorkspace",
+      "declared_in": [
+        "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:18"
+      ],
+      "writes": [],
+      "reads": [
+        "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:145"
+      ]
+    }
   },
-  {
-   "name": "Ice website",
-   "type": "servizio o API",
-   "url": "https://icemenubar.app/Donate",
-   "declared_in": ["Ice/Settings/SettingsPanes/AboutSettingsPane.swift:32"],
-   "used_by": ["Ice/Settings/SettingsPanes/AboutSettingsPane.swift::AboutSettingsPane"]
-  },
-  {
-   "registry": "github.actions",
-   "name": "Github Actions",
-   "type": "servizio o API",
-   "declared_in": [".github/workflows/lint.yml:17"],
-   "used_by": [".github/workflows/lint.yml"]
-  }
- ],
- "entry_points": {
-  "main": [
-   {"module": "Ice", "symbol": "Ice/Main/IceApp.swift::IceApp", "at": "Ice/Main/IceApp.swift:9", "kind": "SwiftUI @main App"},
-   {"module": "Ice", "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.applicationWillFinishLaunching", "at": "Ice/Main/AppDelegate.swift:14", "kind": "NSApplicationDelegate"},
-   {"module": "Ice", "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.applicationDidFinishLaunching", "at": "Ice/Main/AppDelegate.swift:27", "kind": "NSApplicationDelegate"},
-   {"module": "Ice", "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.applicationShouldTerminateAfterLastWindowClosed", "at": "Ice/Main/AppDelegate.swift:62", "kind": "NSApplicationDelegate"},
-   {"module": "Ice", "symbol": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow", "at": "Ice/Main/AppDelegate.swift:84", "kind": "ObjC menu action"}
+  "config": [
+    {
+      "key": "SUFeedURL",
+      "kind": "Info.plist Sparkle feed URL",
+      "value": "https://jordanbaird.github.io/ice-releases/appcast.xml",
+      "declared_in": [
+        "Ice/Info.plist:5"
+      ],
+      "reads": [],
+      "note": "read internally by Sparkle SPUUpdater"
+    },
+    {
+      "key": "SUPublicEDKey",
+      "kind": "Info.plist Sparkle EdDSA public verification key",
+      "declared_in": [
+        "Ice/Info.plist:7"
+      ],
+      "reads": [],
+      "note": "public signature verification key read internally by Sparkle SPUUpdater; value omitted"
+    },
+    {
+      "key": "com.apple.security.app-sandbox",
+      "kind": "macOS entitlement",
+      "value": false,
+      "declared_in": [
+        "Ice/Ice.entitlements:5"
+      ],
+      "reads": []
+    },
+    {
+      "key": "com.apple.security.files.user-selected.read-only",
+      "kind": "macOS entitlement",
+      "value": true,
+      "declared_in": [
+        "Ice/Ice.entitlements:7"
+      ],
+      "reads": []
+    },
+    {
+      "key": "XCODE_RUNNING_FOR_PREVIEWS",
+      "kind": "environment key (DEBUG builds only)",
+      "declared_in": [
+        "Ice/Main/AppState.swift:70"
+      ],
+      "reads": [
+        "Ice/Main/AppState.swift:71"
+      ],
+      "note": "set by Xcode Canvas when rendering SwiftUI Previews so AppDelegate skips full setup"
+    },
+    {
+      "key": "PRODUCT_BUNDLE_IDENTIFIER",
+      "kind": "Xcode build setting",
+      "value": "com.jordanbaird.Ice",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:328"
+      ],
+      "reads": [
+        "Ice/Utilities/Constants.swift:20",
+        "Ice/Utilities/Logging.swift:15",
+        "Ice/UI/LayoutBar/LayoutBarItemView.swift:231"
+      ]
+    },
+    {
+      "key": "INFOPLIST_KEY_LSUIElement",
+      "kind": "Xcode build setting",
+      "value": true,
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:321"
+      ],
+      "reads": [],
+      "note": "launches Ice as a menu bar agent without a Dock icon until activated"
+    },
+    {
+      "key": "MACOSX_DEPLOYMENT_TARGET",
+      "kind": "Xcode build setting",
+      "value": "14.0",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:236"
+      ],
+      "reads": []
+    }
   ],
-  "screen": [
-   {"module": "Ice", "name": "Permissions window", "symbol": "Ice/Permissions/PermissionsWindow.swift::PermissionsWindow", "at": "Ice/Permissions/PermissionsWindow.swift:12", "view": "Ice/Permissions/PermissionsView.swift::PermissionsView"},
-   {"module": "Ice", "name": "Settings window", "symbol": "Ice/Settings/SettingsWindow.swift::SettingsWindow", "at": "Ice/Settings/SettingsWindow.swift:12", "view": "Ice/Settings/SettingsView.swift::SettingsView"},
-   {"module": "Ice", "name": "General", "symbol": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift::GeneralSettingsPane", "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:9"},
-   {"module": "Ice", "name": "Menu Bar Layout", "symbol": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift::MenuBarLayoutSettingsPane", "at": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift:8"},
-   {"module": "Ice", "name": "Menu Bar Appearance", "symbol": "Ice/Settings/SettingsPanes/MenuBarAppearanceSettingsPane.swift::MenuBarAppearanceSettingsPane", "at": "Ice/Settings/SettingsPanes/MenuBarAppearanceSettingsPane.swift:8"},
-   {"module": "Ice", "name": "Hotkeys", "symbol": "Ice/Settings/SettingsPanes/HotkeysSettingsPane.swift::HotkeysSettingsPane", "at": "Ice/Settings/SettingsPanes/HotkeysSettingsPane.swift:8"},
-   {"module": "Ice", "name": "Advanced", "symbol": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift::AdvancedSettingsPane", "at": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift:8"},
-   {"module": "Ice", "name": "About", "symbol": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift::AboutSettingsPane", "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:8"},
-   {"module": "Ice", "name": "Menu bar status items", "symbol": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem", "at": "Ice/MenuBar/ControlItem/ControlItem.swift:101"},
-   {"module": "Ice", "name": "Ice Bar", "symbol": "Ice/UI/IceBar/IceBar.swift::IceBarPanel", "at": "Ice/UI/IceBar/IceBar.swift:11"},
-   {"module": "Ice", "name": "Menu Bar Search", "symbol": "Ice/MenuBar/Search/MenuBarSearchPanel.swift::MenuBarSearchPanel", "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:11"},
-   {"module": "Ice", "name": "Menu Bar Overlay", "symbol": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel", "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:12"},
-   {"module": "Ice", "name": "Appearance Editor Popover", "symbol": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditorPanel.swift::MenuBarAppearanceEditorPanel", "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditorPanel.swift:12"}
-  ],
-  "action": [
-   {"module": "Ice", "label": "Grant Permission", "in": "Ice/Permissions/PermissionsView.swift", "at": "Ice/Permissions/PermissionsView.swift:156", "handler": "Ice/Permissions/Permission.swift::Permission.performRequest"},
-   {"module": "Ice", "label": "Continue / Continue in Limited Mode", "in": "Ice/Permissions/PermissionsView.swift", "at": "Ice/Permissions/PermissionsView.swift:118", "handler": "Ice/Main/AppState.swift::AppState.performSetup"},
-   {"module": "Ice", "label": "Quit (Permissions)", "in": "Ice/Permissions/PermissionsView.swift", "at": "Ice/Permissions/PermissionsView.swift:108", "does": "terminates NSApp"},
-   {"module": "Ice", "label": "Control item click / right-click", "in": "Ice/MenuBar/ControlItem/ControlItem.swift", "at": "Ice/MenuBar/ControlItem/ControlItem.swift:390", "handler": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.performAction"},
-   {"module": "Ice", "label": "Ice Settings…", "in": "Ice/MenuBar/ControlItem/ControlItem.swift", "at": "Ice/MenuBar/ControlItem/ControlItem.swift:428", "handler": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow"},
-   {"module": "Ice", "label": "Search Menu Bar Items", "in": "Ice/MenuBar/ControlItem/ControlItem.swift", "at": "Ice/MenuBar/ControlItem/ControlItem.swift:438", "handler": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.showSearchPanel"},
-   {"module": "Ice", "label": "Show/Hide Section", "in": "Ice/MenuBar/ControlItem/ControlItem.swift", "at": "Ice/MenuBar/ControlItem/ControlItem.swift:465", "handler": "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.toggleMenuBarSection"},
-   {"module": "Ice", "label": "Check for Updates…", "in": "Ice/MenuBar/ControlItem/ControlItem.swift", "at": "Ice/MenuBar/ControlItem/ControlItem.swift:497", "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.checkForUpdates"},
-   {"module": "Ice", "label": "Quit Ice (menu)", "in": "Ice/MenuBar/ControlItem/ControlItem.swift", "at": "Ice/MenuBar/ControlItem/ControlItem.swift:507", "does": "terminates NSApp"},
-   {"module": "Ice", "label": "Edit Menu Bar Appearance…", "in": "Ice/MenuBar/MenuBarManager.swift", "at": "Ice/MenuBar/MenuBarManager.swift:333", "handler": "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.showAppearanceEditorPopover"},
-   {"module": "Ice", "label": "Ice Settings… (empty menu bar right-click)", "in": "Ice/MenuBar/MenuBarManager.swift", "at": "Ice/MenuBar/MenuBarManager.swift:343", "handler": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow"},
-   {"module": "Ice", "label": "Launch at Login", "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:88", "does": "toggles macOS login item via LaunchAtLogin-Modern"},
-   {"module": "Ice", "label": "Choose image…", "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:145", "does": "opens fileImporter to read custom Ice icon image bytes"},
-   {"module": "Ice", "label": "Apply spacing", "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:239", "handler": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.applyOffset"},
-   {"module": "Ice", "label": "Reset spacing", "in": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:251", "handler": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.applyOffset"},
-   {"module": "Ice", "label": "Drag and drop menu bar item", "in": "Ice/UI/LayoutBar/LayoutBarPaddingView.swift", "at": "Ice/UI/LayoutBar/LayoutBarPaddingView.swift:87", "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.slowMove"},
-   {"module": "Ice", "label": "Reset appearance", "in": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift", "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:93", "does": "resets appearanceManager.configuration to defaultConfiguration"},
-   {"module": "Ice", "label": "Record or clear hotkey", "in": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift", "at": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift:46", "handler": "Ice/UI/HotkeyRecorder/HotkeyRecorderModel.swift::HotkeyRecorderModel.startRecording"},
-   {"module": "Ice", "label": "Grant Permission (Advanced)", "in": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift:159", "handler": "Ice/Permissions/Permission.swift::Permission.performRequest"},
-   {"module": "Ice", "label": "Ice Bar item left/right click", "in": "Ice/UI/IceBar/IceBar.swift", "at": "Ice/UI/IceBar/IceBar.swift:359", "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.tempShowItem"},
-   {"module": "Ice", "label": "Select search result item", "in": "Ice/MenuBar/Search/MenuBarSearchPanel.swift", "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:304", "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.tempShowItem"},
-   {"module": "Ice", "label": "Check for Updates", "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:128", "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.checkForUpdates"},
-   {"module": "Ice", "label": "Acknowledgements", "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:144", "does": "opens bundled Acknowledgements.pdf via NSWorkspace"},
-   {"module": "Ice", "label": "Contribute", "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:147", "does": "opens https://github.com/jordanbaird/Ice"},
-   {"module": "Ice", "label": "Report a Bug", "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:150", "does": "opens https://github.com/jordanbaird/Ice/issues"},
-   {"module": "Ice", "label": "Support Ice", "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:153", "does": "opens https://icemenubar.app/Donate"},
-   {"module": "Ice", "label": "Quit Ice (About)", "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift", "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:140", "does": "terminates NSApp"}
-  ],
-  "event": [
-   {"module": "Ice", "kind": "Carbon global hotkey handler", "at": "Ice/Hotkeys/HotkeyRegistry.swift:99", "handler": "Ice/Hotkeys/HotkeyAction.swift::HotkeyAction.perform", "actions": ["ToggleHiddenSection", "ToggleAlwaysHiddenSection", "SearchMenuBarItems", "EnableIceBar", "ShowSectionDividers", "ToggleApplicationMenus"]},
-   {"module": "Ice", "kind": "NSEvent mouseDownMonitor", "at": "Ice/Events/EventManager.swift:21", "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnClick"},
-   {"module": "Ice", "kind": "NSEvent mouseUpMonitor", "at": "Ice/Events/EventManager.swift:41", "handler": "Ice/Events/EventManager.swift::EventManager.handleLeftMouseUp"},
-   {"module": "Ice", "kind": "NSEvent mouseDraggedMonitor", "at": "Ice/Events/EventManager.swift:49", "handler": "Ice/Events/EventManager.swift::EventManager.handleLeftMouseDragged"},
-   {"module": "Ice", "kind": "NSEvent mouseMovedMonitor", "at": "Ice/Events/EventManager.swift:57", "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnHover"},
-   {"module": "Ice", "kind": "NSEvent scrollWheelMonitor", "at": "Ice/Events/EventManager.swift:65", "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnScroll"},
-   {"module": "Ice", "kind": "CGEventTap callback", "at": "Ice/Events/EventTap.swift:192", "handler": "Ice/Events/EventTap.swift::EventTap.performCallback"},
-   {"module": "Ice", "kind": "UNUserNotificationCenterDelegate response", "at": "Ice/UserNotifications/UserNotificationManager.swift:62", "handler": "Ice/UserNotifications/UserNotificationManager.swift::UserNotificationManager.userNotificationCenter"},
-   {"module": "Ice", "kind": "SPUUpdaterDelegate schedule callback", "at": "Ice/Updates/UpdatesManager.swift:96", "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.updater"},
-   {"module": "Ice", "kind": "SPUStandardUserDriverDelegate update callback", "at": "Ice/Updates/UpdatesManager.swift:119", "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.standardUserDriverWillHandleShowingUpdate"},
-   {"module": "Ice", "kind": "NSWorkspace activeSpaceDidChangeNotification", "at": "Ice/Main/AppState.swift:90", "handler": "Ice/Main/AppState.swift::AppState.configureCancellables"},
-   {"module": "Ice", "kind": "NSWorkspace frontmostApplication KVO", "at": "Ice/MenuBar/MenuBarManager.swift:119", "handler": "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.configureCancellables"},
-   {"module": "Ice", "kind": "NSWorkspace runningApplications KVO", "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:189", "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.cacheItemsIfNeeded"},
-   {"module": "Ice", "kind": "NSApplication didChangeScreenParametersNotification", "at": "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift:63", "handler": "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift::MenuBarAppearanceManager.configureOverlayPanels"},
-   {"module": "Ice", "kind": "DistributedNotificationCenter AppleInterfaceThemeChangedNotification", "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:115", "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.configureCancellables"}
-  ],
-  "scheduled": [
-   {"module": "Ice", "every": "1s", "at": "Ice/Permissions/Permission.swift:68", "handler": "Ice/Permissions/Permission.swift::Permission.configureCancellables", "what": "polls Accessibility and Screen Recording permissions"},
-   {"module": "Ice", "every": "3s", "at": "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift:45", "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift::MenuBarItemImageCache.updateCache", "what": "refreshes cached menu bar item images"},
-   {"module": "Ice", "every": "5s", "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:176", "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.cacheItemsIfNeeded", "what": "refreshes menu bar item list and enforces control item order"},
-   {"module": "Ice", "every": "5s", "at": "Ice/MenuBar/MenuBarManager.swift:144", "handler": "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.updateAverageColorInfo", "what": "samples average color of menu bar while Settings window is visible"},
-   {"module": "Ice", "every": "5s", "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:194", "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.updateDesktopWallpaper", "what": "refreshes captured wallpaper slice under menu bar"},
-   {"module": "Ice", "every": "10s", "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:201", "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.updateApplicationMenuFrame", "what": "refreshes active application menu frame for split overlay shape"},
-   {"module": "Ice", "every": "5s", "at": "Ice/UI/IceBar/IceBarColorManager.swift:69", "handler": "Ice/UI/IceBar/IceBarColorManager.swift::IceBarColorManager.updateWindowImage", "what": "refreshes menu bar background color for Ice Bar styling"},
-   {"module": "Ice", "every": "configured rehideInterval (one-shot)", "at": "Ice/MenuBar/MenuBarSection.swift:263", "handler": "Ice/MenuBar/MenuBarSection.swift::MenuBarSection.hide", "what": "rehides section after mouse leaves menu bar in timed strategy"},
-   {"module": "Ice", "every": "configured tempShowInterval (one-shot)", "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1277", "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.rehideTempShownItems", "what": "returns temporarily shown items to their original menu bar positions"}
-  ],
-  "ci": [
-   {"module": "Ice", "name": "Lint Swift Files", "at": ".github/workflows/lint.yml:15", "what": "runs norio-nomura/action-swiftlint@3.2.1 with --strict on push to main and pull_request"}
-  ],
-  "build_phase": [
-   {"module": "Ice", "name": "SwiftLint", "at": "Ice.xcodeproj/project.pbxproj:150", "what": "PBXShellScriptBuildPhase running swiftlint if installed during Xcode builds"}
+  "gaps": [
+    {
+      "what": "No HTTP server or network routes exist: Ice is a native macOS desktop menu bar utility; routes is empty and interaction enters through AppKit/SwiftUI windows, status items, global NSEvent monitors, Carbon hotkeys, and timers",
+      "class": "note"
+    },
+    {
+      "what": "Ice.xcodeproj/project.pbxproj uses Xcode 16 PBXFileSystemSynchronizedRootGroup (objectVersion 70) so Ice/ source files are compiled implicitly without PBXBuildFile source entries",
+      "class": "note"
+    },
+    {
+      "what": "Private undocumented macOS CoreGraphics Services symbols (CGS*) are bound via @_silgen_name in Ice/Bridging/Shims/Private.swift and GetProcessForPID in Ice/Bridging/Shims/Deprecated.swift",
+      "class": "private_os_api"
+    },
+    {
+      "what": "NSSplitViewItem.canCollapse is swizzled at startup via Objective-C runtime method_exchangeImplementations (Ice/Swizzling/NSSplitViewItem+swizzledCanCollapse.swift:20)",
+      "class": "runtime_swizzling"
+    },
+    {
+      "what": "Sparkle HTTP fetching of SUFeedURL, EdDSA signature verification, and update installation occur inside the external Sparkle package rather than in repository Swift files",
+      "class": "address_in_library"
+    },
+    {
+      "what": "LaunchAtLogin.Toggle() (Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:88) delegates macOS SMAppService login-item registration to LaunchAtLogin-Modern",
+      "class": "framework_callback"
+    },
+    {
+      "what": "MenuBarAppearanceConfigurationV1.swift contains legacy migration helpers that are unused at runtime since MigrationManager.migrateAppearanceConfiguration0_11_10 decodes MenuBarAppearanceConfigurationV1 directly",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "Running and observing Ice dynamically requires macOS 14+, Xcode 16+, and interactive Accessibility and Screen Recording permissions, which cannot run in a Linux container",
+      "class": "platform_unavailable"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {
-   "caller": "Ice/Updates/UpdatesManager.swift:89",
-   "to": "Github Pages",
-   "url": "https://jordanbaird.github.io/ice-releases/appcast.xml",
-   "what": "Sparkle checks appcast XML feed configured via SUFeedURL in Ice/Info.plist:6",
-   "used_by": [
-    "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:129",
-    "Ice/MenuBar/ControlItem/ControlItem.swift:540",
-    "Ice/UserNotifications/UserNotificationManager.swift:80"
-   ]
-  },
-  {
-   "caller": "Ice/Updates/UpdatesManager.swift:22",
-   "to": "Github Pages",
-   "url": "https://jordanbaird.github.io/ice-releases/appcast.xml",
-   "what": "Sparkle SPUStandardUpdaterController background scheduled update checks against SUFeedURL"
-  },
-  {
-   "caller": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:148",
-   "to": "GitHub",
-   "url": "https://github.com/jordanbaird/Ice",
-   "what": "opens the Ice GitHub repository in the default web browser"
-  },
-  {
-   "caller": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:151",
-   "to": "GitHub",
-   "url": "https://github.com/jordanbaird/Ice/issues",
-   "what": "opens the Ice GitHub issue tracker in the default web browser"
-  },
-  {
-   "caller": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:154",
-   "to": "Ice website",
-   "url": "https://icemenubar.app/Donate",
-   "what": "opens the Ice donation page in the default web browser"
-  },
-  {
-   "caller": "Ice.xcodeproj/project.pbxproj:393",
-   "to": "GitHub",
-   "what": "SwiftPM fetches Sparkle, LaunchAtLogin-Modern, AXSwift, CompactSlider, and Ifrit repositories from GitHub at dependency resolution time"
-  },
-  {
-   "caller": "Ice/Permissions/Permission.swift:83",
-   "to": "macOS System Settings",
-   "url": "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
-   "what": "opens macOS Screen Recording privacy settings pane"
-  },
-  {
-   "caller": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:50",
-   "to": "macOS defaults CLI",
-   "what": "spawns /usr/bin/env defaults -currentHost write/delete -globalDomain for NSStatusItemSpacing and NSStatusItemSelectionPadding"
-  }
- ],
- "stores": {
-  "userdefaults/general_settings": {
-   "node_type": "entità",
-   "kind": "macOS UserDefaults.standard keys (ShowIceIcon, IceIcon, CustomIceIconIsTemplate, UseIceBar, IceBarLocation, ShowOnClick, ShowOnHover, ShowOnScroll, ItemSpacingOffset, AutoRehide, RehideStrategy, RehideInterval)",
-   "declared_in": ["Ice/Utilities/Defaults.swift:143"],
-   "writes": ["Ice/Settings/SettingsManagers/GeneralSettingsManager.swift::GeneralSettingsManager.configureCancellables"],
-   "reads": ["Ice/Settings/SettingsManagers/GeneralSettingsManager.swift::GeneralSettingsManager.loadInitialState"]
-  },
-  "userdefaults/advanced_settings": {
-   "node_type": "entità",
-   "kind": "macOS UserDefaults.standard keys (HideApplicationMenus, ShowSectionDividers, EnableAlwaysHiddenSection, CanToggleAlwaysHiddenSection, ShowOnHoverDelay, TempShowInterval, ShowAllSectionsOnUserDrag, ShowContextMenuOnRightClick)",
-   "declared_in": ["Ice/Utilities/Defaults.swift:161"],
-   "writes": ["Ice/Settings/SettingsManagers/AdvancedSettingsManager.swift::AdvancedSettingsManager.configureCancellables"],
-   "reads": ["Ice/Settings/SettingsManagers/AdvancedSettingsManager.swift::AdvancedSettingsManager.loadInitialState"]
-  },
-  "userdefaults/hotkeys": {
-   "node_type": "entità",
-   "kind": "macOS UserDefaults.standard dictionary key Hotkeys mapping HotkeyAction raw values to JSON-encoded KeyCombination data",
-   "declared_in": ["Ice/Utilities/Defaults.swift:157"],
-   "writes": ["Ice/Settings/SettingsManagers/HotkeySettingsManager.swift::HotkeySettingsManager.configureCancellables"],
-   "reads": ["Ice/Settings/SettingsManagers/HotkeySettingsManager.swift::HotkeySettingsManager.loadInitialState"]
-  },
-  "userdefaults/menu_bar_appearance_v2": {
-   "node_type": "entità",
-   "kind": "macOS UserDefaults.standard JSON blob key MenuBarAppearanceConfigurationV2",
-   "declared_in": ["Ice/Utilities/Defaults.swift:172"],
-   "writes": [
-    "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift::MenuBarAppearanceManager.configureCancellables",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateAppearanceConfiguration0_11_10"
-   ],
-   "reads": ["Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift::MenuBarAppearanceManager.loadInitialState"]
-  },
-  "userdefaults/status_item_positions": {
-   "node_type": "entità",
-   "kind": "macOS UserDefaults.standard AppKit NSStatusItem Preferred Position and Visible keys for SItem, HItem, and AHItem",
-   "declared_in": ["Ice/Utilities/StatusItemDefaults.swift:52"],
-   "writes": [
-    "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.init",
-    "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.deinit",
-    "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.removeFromMenuBar",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_8_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_1"
-   ],
-   "reads": [
-    "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.init",
-    "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.deinit",
-    "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.removeFromMenuBar",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_8_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_10_1"
-   ]
-  },
-  "userdefaults/migrations": {
-   "node_type": "entità",
-   "kind": "macOS UserDefaults.standard migration flags (hasMigrated0_8_0, hasMigrated0_10_0, hasMigrated0_10_1, hasMigrated0_11_10) and deprecated migration source keys",
-   "declared_in": ["Ice/Utilities/Defaults.swift:181"],
-   "writes": [
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_8_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_1",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_11_10"
-   ],
-   "reads": [
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_8_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_0",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_1",
-    "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_11_10"
-   ]
-  },
-  "userdefaults/global_domain": {
-   "node_type": "filesystem",
-   "kind": "macOS NSGlobalDomain and per-host global preferences (_HIHideMenuBar, NSStatusItemSpacing, NSStatusItemSelectionPadding)",
-   "declared_in": [
-    "Ice/Utilities/Defaults.swift:12",
-    "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:14"
-   ],
-   "writes": [
-    "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.setOffset",
-    "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.removeValue"
-   ],
-   "reads": ["Ice/MenuBar/MenuBarManager.swift::MenuBarManager.configureCancellables"]
-  },
-  "memory/item_cache": {
-   "node_type": "entità",
-   "kind": "In-memory published dictionary of MenuBarItem grouped by MenuBarSection.Name",
-   "declared_in": ["Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:98"],
-   "writes": [
-    "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.uncheckedCacheItems",
-    "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.cacheItemsIfNeeded"
-   ],
-   "reads": [
-    "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift::MenuBarItemImageCache.createImages",
-    "Ice/UI/IceBar/IceBar.swift:248",
-    "Ice/MenuBar/Search/MenuBarSearchPanel.swift:271",
-    "Ice/UI/LayoutBar/LayoutBarContainer.swift:97"
-   ]
-  },
-  "memory/image_cache": {
-   "node_type": "entità",
-   "kind": "In-memory published dictionary mapping MenuBarItemInfo to captured CGImage bitmaps",
-   "declared_in": ["Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift:12"],
-   "writes": ["Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift::MenuBarItemImageCache.updateCacheWithoutChecks"],
-   "reads": [
-    "Ice/UI/IceBar/IceBar.swift:387",
-    "Ice/MenuBar/Search/MenuBarSearchPanel.swift:412",
-    "Ice/UI/LayoutBar/LayoutBarItemView.swift:97"
-   ]
-  },
-  "files/custom_ice_icon": {
-   "node_type": "filesystem",
-   "kind": "User-selected local image file read via SwiftUI fileImporter",
-   "declared_in": ["Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:152"],
-   "writes": [],
-   "reads": ["Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:160"]
-  },
-  "files/acknowledgements_pdf": {
-   "node_type": "filesystem",
-   "kind": "Bundled Acknowledgements.pdf opened by NSWorkspace",
-   "declared_in": ["Ice/Settings/SettingsPanes/AboutSettingsPane.swift:18"],
-   "writes": [],
-   "reads": ["Ice/Settings/SettingsPanes/AboutSettingsPane.swift:145"]
-  }
- },
- "config": [
-  {
-   "key": "SUFeedURL",
-   "kind": "Info.plist Sparkle feed URL",
-   "value": "https://jordanbaird.github.io/ice-releases/appcast.xml",
-   "declared_in": ["Ice/Info.plist:5"],
-   "reads": [],
-   "note": "read internally by Sparkle SPUUpdater"
-  },
-  {
-   "key": "SUPublicEDKey",
-   "kind": "Info.plist Sparkle EdDSA public verification key",
-   "declared_in": ["Ice/Info.plist:7"],
-   "reads": [],
-   "note": "public signature verification key read internally by Sparkle SPUUpdater; value omitted"
-  },
-  {
-   "key": "com.apple.security.app-sandbox",
-   "kind": "macOS entitlement",
-   "value": false,
-   "declared_in": ["Ice/Ice.entitlements:5"],
-   "reads": []
-  },
-  {
-   "key": "com.apple.security.files.user-selected.read-only",
-   "kind": "macOS entitlement",
-   "value": true,
-   "declared_in": ["Ice/Ice.entitlements:7"],
-   "reads": []
-  },
-  {
-   "key": "XCODE_RUNNING_FOR_PREVIEWS",
-   "kind": "environment key (DEBUG builds only)",
-   "declared_in": ["Ice/Main/AppState.swift:70"],
-   "reads": ["Ice/Main/AppState.swift:71"],
-   "note": "set by Xcode Canvas when rendering SwiftUI Previews so AppDelegate skips full setup"
-  },
-  {
-   "key": "PRODUCT_BUNDLE_IDENTIFIER",
-   "kind": "Xcode build setting",
-   "value": "com.jordanbaird.Ice",
-   "declared_in": ["Ice.xcodeproj/project.pbxproj:328"],
-   "reads": ["Ice/Utilities/Constants.swift:20", "Ice/Utilities/Logging.swift:15", "Ice/UI/LayoutBar/LayoutBarItemView.swift:231"]
-  },
-  {
-   "key": "INFOPLIST_KEY_LSUIElement",
-   "kind": "Xcode build setting",
-   "value": true,
-   "declared_in": ["Ice.xcodeproj/project.pbxproj:321"],
-   "reads": [],
-   "note": "launches Ice as a menu bar agent without a Dock icon until activated"
-  },
-  {
-   "key": "MACOSX_DEPLOYMENT_TARGET",
-   "kind": "Xcode build setting",
-   "value": "14.0",
-   "declared_in": ["Ice.xcodeproj/project.pbxproj:236"],
-   "reads": []
-  }
- ],
- "gaps": [
-  {
-   "what": "No HTTP server or network routes exist: Ice is a native macOS desktop menu bar utility; routes is empty and interaction enters through AppKit/SwiftUI windows, status items, global NSEvent monitors, Carbon hotkeys, and timers",
-   "class": "note"
-  },
-  {
-   "what": "Ice.xcodeproj/project.pbxproj uses Xcode 16 PBXFileSystemSynchronizedRootGroup (objectVersion 70) so Ice/ source files are compiled implicitly without PBXBuildFile source entries",
-   "class": "note"
-  },
-  {
-   "what": "Private undocumented macOS CoreGraphics Services symbols (CGS*) are bound via @_silgen_name in Ice/Bridging/Shims/Private.swift and GetProcessForPID in Ice/Bridging/Shims/Deprecated.swift",
-   "class": "private_os_api"
-  },
-  {
-   "what": "NSSplitViewItem.canCollapse is swizzled at startup via Objective-C runtime method_exchangeImplementations (Ice/Swizzling/NSSplitViewItem+swizzledCanCollapse.swift:20)",
-   "class": "runtime_swizzling"
-  },
-  {
-   "what": "Sparkle HTTP fetching of SUFeedURL, EdDSA signature verification, and update installation occur inside the external Sparkle package rather than in repository Swift files",
-   "class": "address_in_library"
-  },
-  {
-   "what": "LaunchAtLogin.Toggle() (Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:88) delegates macOS SMAppService login-item registration to LaunchAtLogin-Modern",
-   "class": "framework_callback"
-  },
-  {
-   "what": "MenuBarAppearanceConfigurationV1.swift contains legacy migration helpers that are unused at runtime since MigrationManager.migrateAppearanceConfiguration0_11_10 decodes MenuBarAppearanceConfigurationV1 directly",
-   "class": "no_caller_in_repository"
-  },
-  {
-   "what": "Running and observing Ice dynamically requires macOS 14+, Xcode 16+, and interactive Accessibility and Screen Recording permissions, which cannot run in a Linux container",
-   "class": "platform_unavailable"
-  }
- ]
 }

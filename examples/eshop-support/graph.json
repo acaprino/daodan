@@ -36,7 +36,10 @@
         "command": "dotnet run --project src/AppHost",
         "declared_in": "README.md:80",
         "port": 17191
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "The .NET Aspire AppHost that starts the whole system: PostgreSQL, Qdrant, Redis, Ollama, Azurite, the Python inference service, the backend, the identity server and both web UIs."
     },
     {
       "name": "Backend",
@@ -75,7 +78,10 @@
         "command": "dotnet run",
         "declared_in": "src/Backend/Properties/launchSettings.json:25",
         "port": 7223
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "ASP.NET Core minimal API that serves tickets, products, manuals and the AI support assistant."
     },
     {
       "name": "CustomerWebUI",
@@ -108,7 +114,10 @@
         "command": "dotnet run",
         "declared_in": "src/CustomerWebUI/Properties/launchSettings.json:8",
         "port": 7220
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Blazor server-rendered site where customers open and follow support tickets."
     },
     {
       "name": "StaffWebUI",
@@ -147,7 +156,10 @@
         "command": "dotnet run",
         "declared_in": "src/StaffWebUI/Properties/launchSettings.json:8",
         "port": 7273
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Interactive Blazor app where support staff triage tickets with the AI assistant."
     },
     {
       "name": "IdentityServer",
@@ -184,7 +196,10 @@
         "command": "dotnet run",
         "declared_in": "src/IdentityServer/Properties/launchSettings.json:9",
         "port": 7275
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Duende IdentityServer that signs in customers and staff through OpenID Connect."
     },
     {
       "name": "ServiceDefaults",
@@ -214,7 +229,10 @@
         "identitymodel",
         "service-discovery",
         "http-resilience"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared Aspire service defaults, telemetry, AI client setup and typed backend clients."
     },
     {
       "name": "DataIngestor",
@@ -239,7 +257,10 @@
         "semantic-kernel",
         "smart-components",
         "aspire"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Offline pipeline that turns the generated sample data into the seed JSON files the backend imports."
     },
     {
       "name": "Evaluator",
@@ -263,7 +284,10 @@
         "dotnet",
         "azure-openai",
         "microsoft-extensions-ai"
-      ]
+      ],
+      "runnable": false,
+      "type": "benchmark",
+      "description": "Console program that scores the AI assistant's answers against evaluation questions."
     },
     {
       "name": "PythonInference",
@@ -295,7 +319,10 @@
         "command": "python -m uvicorn main:app",
         "declared_in": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:8",
         "port": 62394
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "FastAPI service that runs the classification and embedding models used by the backend."
     },
     {
       "name": "DataGenerator",
@@ -321,7 +348,10 @@
         "microsoft-extensions-ai",
         "markdown2pdf",
         "smart-components"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Console program that generates the fictional sample products, manuals, customers and tickets with an LLM."
     },
     {
       "name": "E2ETest",
@@ -352,7 +382,10 @@
         "declared_in": "test/E2ETest/E2ETest.csproj:10",
         "runner": "xunit",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Playwright end-to-end tests that start the system through the AppHost and drive the staff web UI."
     },
     {
       "name": "EvaluationTests",
@@ -384,7 +417,10 @@
         "declared_in": "test/EvaluationTests/README.md:7",
         "runner": "xunit",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit tests that evaluate the backend assistant's answers with Microsoft.Extensions.AI.Evaluation."
     }
   ],
   "module_edges": [

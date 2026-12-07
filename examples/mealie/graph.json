@@ -238,7 +238,7 @@
         "declared_in": "mise.toml"
       },
       "runnable": false,
-      "type": null,
+      "type": "test",
       "description": "End-to-end Playwright tests that drive the web app of a Mealie container started with Docker Compose."
     }
   ],

@@ -95,7 +95,10 @@
         "declared_in": ".github/workflows/ci.yml:264",
         "runner": "pytest",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Python library that shows HTML content in a native webview window on Windows, macOS, Linux and Android, with a JavaScript to Python bridge and a built-in HTTP server."
     },
     {
       "name": null,
@@ -131,7 +134,10 @@
         "command": "npm run docs:dev",
         "declared_in": "docs/package.json:3",
         "port": 8082
-      }
+      },
+      "runnable": false,
+      "type": "docs",
+      "description": "VuePress documentation site of pywebview."
     },
     {
       "name": ":",
@@ -160,7 +166,10 @@
         "gradle",
         "android-sdk",
         "android-webview"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Java Android library, packed as pywebview-android.jar, that pywebview loads on Android to host its WebView."
     },
     {
       "name": null,
@@ -184,7 +193,10 @@
         "command": "python src/backend/main.py",
         "declared_in": "examples/flask_app/src/backend/main.py:12",
         "port": null
-      }
+      },
+      "runnable": false,
+      "type": "example",
+      "description": "Example application that serves a Flask backend inside a pywebview window."
     }
   ],
   "module_edges": [

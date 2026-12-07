@@ -17,7 +17,10 @@
     "ratatui",
     "crossterm",
     "gpgme"
-   ]
+   ],
+   "runnable": true,
+   "type": "tui",
+   "description": "gpg-tui, a Ratatui terminal interface to list, inspect, import, export, sign and edit GnuPG keys through GPGME, with a second binary that generates shell completions."
   }
  ],
  "module_edges": [],

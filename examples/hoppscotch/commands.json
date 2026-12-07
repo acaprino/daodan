@@ -5204,22 +5204,6 @@
       "what": "Compiles the plugin crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "webapp-bundler",
-      "root": "packages/hoppscotch-desktop/crates/webapp-bundler",
-      "argv": [
-        "cargo",
-        "run"
-      ],
-      "source": "convention",
-      "declared_in": "packages/hoppscotch-desktop/crates/webapp-bundler/Cargo.toml:2",
-      "has": "name = \"webapp-bundler\"",
-      "what": "Runs the bundler's command line from source.",
-      "note": "It ends after writing the bundle; the desktop's prepare-web script runs the release binary with --input, --output and --manifest.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7407,66 +7391,6 @@
   ],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "@hoppscotch/data",
-      "what": "never started on its own",
-      "why": "a library"
-    },
-    {
-      "class": "not_started",
-      "unit": "@hoppscotch/js-sandbox",
-      "what": "never started on its own",
-      "why": "a library"
-    },
-    {
-      "class": "not_started",
-      "unit": "@hoppscotch/kernel",
-      "what": "never started on its own",
-      "why": "a library"
-    },
-    {
-      "class": "not_started",
-      "unit": "@hoppscotch/codemirror-lang-graphql",
-      "what": "never started on its own",
-      "why": "a library"
-    },
-    {
-      "class": "not_started",
-      "unit": "hoppscotch-relay",
-      "what": "never started",
-      "why": "a library crate that no other module uses"
-    },
-    {
-      "class": "not_started",
-      "unit": "relay",
-      "what": "never started",
-      "why": "a library crate, a copy of a git dependency"
-    },
-    {
-      "class": "not_started",
-      "unit": "tauri-plugin-appload",
-      "what": "never started",
-      "why": "a Tauri plugin, a copy of a git dependency"
-    },
-    {
-      "class": "not_started",
-      "unit": "tauri-plugin-relay",
-      "what": "never started",
-      "why": "a Tauri plugin, a copy of a git dependency"
-    },
-    {
-      "class": "not_started",
-      "unit": "@CuriousCorrelation/plugin-appload",
-      "what": "never started",
-      "why": "a library, the JavaScript side of a plugin"
-    },
-    {
-      "class": "not_started",
-      "unit": "@CuriousCorrelation/plugin-relay",
-      "what": "never started",
-      "why": "a library, the JavaScript side of a plugin"
-    },
-    {
       "class": "no_tests",
       "unit": "@hoppscotch/selfhost-web",
       "what": "no test file",
@@ -7511,12 +7435,6 @@
     },
     {
       "class": "no_tests",
-      "unit": "webapp-bundler",
-      "what": "no test",
-      "why": "no #[test] in the crate"
-    },
-    {
-      "class": "no_tests",
       "unit": "tauri-plugin-relay",
       "what": "no test",
       "why": "no #[test] in the crate"
@@ -7532,26 +7450,6 @@
       "unit": "@CuriousCorrelation/plugin-relay",
       "what": "no test file",
       "why": "a pretest script with no test script"
-    },
-    {
-      "class": "no_tests",
-      "unit": "tauri-app",
-      "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
-      "what": "no test file",
-      "why": "an example"
-    },
-    {
-      "class": "no_tests",
-      "unit": "tauri-app",
-      "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
-      "what": "no test",
-      "why": "an example"
-    },
-    {
-      "class": "no_tests",
-      "unit": "hoppscotch-app",
-      "what": "the root module has no tests of its own",
-      "why": "a virtual root: its test script runs those of the members"
     },
     {
       "class": "no_ui_tests",

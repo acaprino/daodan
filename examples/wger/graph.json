@@ -74,7 +74,10 @@
       "lint": {
         "command": "uv run ruff check --output-format=github",
         "declared_in": ".github/workflows/ruff.yml"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "wger, a self-hosted Django web app and REST API to manage workouts, nutrition and body weight, with Celery tasks."
     },
     {
       "name": null,
@@ -113,7 +116,10 @@
       "build": {
         "command": "sass wger/core/static/scss/main.scss wger/core/static/bootstrap-compiled.css",
         "declared_in": "package.json"
-      }
+      },
+      "runnable": false,
+      "type": "config",
+      "description": "npm manifest of the front-end libraries that Django serves, with the script that compiles the Bootstrap style sheet."
     }
   ],
   "module_edges": [

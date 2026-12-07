@@ -86,7 +86,10 @@
     "declared_in": ".github/workflows/python-testing.yml:130",
     "runner": "pytest",
     "source": "ci"
-   }
+   },
+   "runnable": true,
+   "type": "cli",
+   "description": "Python library to parse, compare and bump Semantic Versioning strings, with the pysemver command line."
   }
  ],
  "module_edges": [],

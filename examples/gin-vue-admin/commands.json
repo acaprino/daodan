@@ -1,130 +1,2521 @@
-{"schema": "daodan/real-commands-expected/v1", "case": "gin-vue-admin", "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6", "made": "2026-11-29",
- "commands": [
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "get", "-v", "-t", "-d", "./..."], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:67", "has": "go get -v -t -d ./...", "needs": {"tools": [{"name": "go 1.26.10", "at": ".github/workflows/ci.yaml:57"}]}, "what": "Downloads the Go dependencies, tests included.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "build", "-v", "-race"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:76", "has": "go build -v -race", "before": [{"root": "server", "argv": ["go", "get", "-v", "-t", "-d", "./..."], "declared_in": ".github/workflows/ci.yaml:67"}], "needs": {"tools": [{"name": "go 1.26.10", "at": ".github/workflows/ci.yaml:57"}]}, "what": "Builds the API server with the race detector; the step is named «Test and Build» and runs no test.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "mod", "tidy"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:117", "has": "go mod tidy", "also_in": [".github/workflows/ci.yaml:226"], "needs": {"tools": [{"name": "go 1.26.10", "at": ".github/workflows/ci.yaml:112"}]}, "what": "Aligns and downloads the Go dependencies before a deployment build.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "build"], "env": {"CGO_ENABLED": "0"}, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:117", "has": "CGO_ENABLED=0 go build", "also_in": [".github/workflows/ci.yaml:226"], "before": [{"root": "server", "argv": ["go", "mod", "tidy"], "declared_in": ".github/workflows/ci.yaml:117"}], "needs": {"env": [{"name": "CGO_ENABLED", "at": ".github/workflows/ci.yaml:117"}], "tools": [{"name": "go 1.26.10", "at": ".github/workflows/ci.yaml:112"}]}, "what": "Builds the static API server that the deployment jobs copy to their host.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "gin-vue-admin", "root": ".", "argv": ["npm", "install", "--global", "npm@11.19.1"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:40", "has": "npm install --global npm@11.19.1", "needs": {"tools": [{"name": "node 20.19.0", "at": ".github/workflows/ci.yaml:35"}]}, "what": "Installs the npm version the CI builds with.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "gin-vue-admin", "root": "web", "argv": ["npm", "install"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:44", "has": "npm install", "before": [{"root": ".", "argv": ["npm", "install", "--global", "npm@11.19.1"], "declared_in": ".github/workflows/ci.yaml:40"}], "needs": {"tools": [{"name": "node 20.19.0", "at": ".github/workflows/ci.yaml:35"}]}, "what": "Installs the dependencies of the web app.", "note": "packageManager of web/package.json is pnpm 10.34.8 and no lock file is tracked.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": "web", "argv": ["npm", "run", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:45", "has": "npm run build", "before": [{"root": ".", "argv": ["npm", "install", "--global", "npm@11.19.1"], "declared_in": ".github/workflows/ci.yaml:40"}, {"root": "web", "argv": ["npm", "install"], "declared_in": ".github/workflows/ci.yaml:44"}], "needs": {"tools": [{"name": "node 20.19.0", "at": ".github/workflows/ci.yaml:35"}]}, "what": "Builds the web app.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "gin-vue-admin", "root": "web", "argv": ["yarn", "install"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:110", "has": "yarn install", "also_in": [".github/workflows/ci.yaml:219"], "needs": {"tools": [{"name": "node 20.19.0", "at": ".github/workflows/ci.yaml:105"}]}, "what": "Installs the dependencies of the web app before a deployment build.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": "web", "argv": ["yarn", "run", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:110", "has": "yarn run build", "also_in": [".github/workflows/ci.yaml:219"], "before": [{"root": "web", "argv": ["yarn", "install"], "declared_in": ".github/workflows/ci.yaml:110"}], "needs": {"tools": [{"name": "node 20.19.0", "at": ".github/workflows/ci.yaml:105"}]}, "what": "Builds the web app that the deployment jobs copy to their host.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": null, "whole_system": true, "root": ".", "argv": ["make", "image", "TAGS_OPT=\"latest\""], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:263", "has": "make image TAGS_OPT", "needs": {"tools": [{"name": "docker", "at": "Makefile:60"}]}, "what": "Builds the all-in-one image, in a job of the branch stop-stop-stop.", "note": "The step edits the Makefile with sed just before.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": null, "whole_system": true, "root": ".", "argv": ["make", "images", "TAGS_OPT=\"latest\""], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yaml:268", "has": "make images TAGS_OPT", "before": [{"root": ".", "argv": ["make", "image", "TAGS_OPT=\"latest\""], "declared_in": ".github/workflows/ci.yaml:263"}], "needs": {"tools": [{"name": "docker", "at": "Makefile:64"}]}, "what": "Builds the web, server and source images, in a job of the branch stop-stop-stop.", "note": "The step edits the Dockerfile and the Vite configuration with sed just before.", "in_daodan": "not measured"},
-
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "mod", "tidy"], "source": "project", "grade": "dichiarato", "declared_in": "server/Dockerfile:10", "has": "go mod tidy", "also_in": ["server/main.go:13"], "inside": "server/Dockerfile", "what": "Aligns and downloads the Go dependencies in the image.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "build", "-o", "server", "."], "source": "project", "grade": "dichiarato", "declared_in": "server/Dockerfile:11", "has": "go build -o server .", "inside": "server/Dockerfile", "before": [{"root": "server", "argv": ["go", "env", "-w", "CGO_ENABLED=0"], "declared_in": "server/Dockerfile:8"}, {"root": "server", "argv": ["go", "mod", "tidy"], "declared_in": "server/Dockerfile:10"}], "what": "Builds the API server in the image.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["./server", "-c", "config.docker.yaml"], "source": "project", "grade": "dichiarato", "declared_in": "server/Dockerfile:31", "has": "./server -c config.docker.yaml", "port": 8888, "port_in": "server/Dockerfile:30", "needs": {"files": [{"name": "server/config.docker.yaml", "at": "server/Dockerfile:25"}, {"name": "server/resource", "at": "server/Dockerfile:24"}], "commands": [{"name": "go build -o server .", "at": "server/Dockerfile:11"}]}, "what": "Starts the API server in its image with the configuration of the compose network.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "run", "main.go"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker/entrypoint.sh:12", "has": "go run main.go", "inside": "deploy/docker/entrypoint.sh", "port": 8888, "port_in": "server/config.yaml:78", "needs": {"files": [{"name": "server/config.yaml", "at": "server/core/internal/constant.go:5"}]}, "what": "Starts the API server from its source.", "note": "Without a database in the configuration it starts all the same, and waits for the first-run initialisation; the config path comes from -c, then GVA_CONFIG, then the Gin mode.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "run", "."], "source": "project", "grade": "dichiarato", "declared_in": "README.md:121", "has": "go run .", "from_docs": true, "configured_in": "server/config.yaml:78", "port": 8888, "port_in": "server/config.yaml:78", "before": [{"root": "server", "argv": ["go", "generate"], "declared_in": "README.md:118"}], "needs": {"files": [{"name": "server/config.yaml", "at": "server/core/internal/constant.go:5"}]}, "what": "Starts the API server from its source, as the README says.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": ".", "argv": ["./server"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker/entrypoint.sh:16", "has": "./server &", "inside": "deploy/docker/entrypoint.sh", "port": 8888, "port_in": "server/config.yaml:78", "needs": {"commands": [{"name": "make build-server-local", "at": "Makefile:44"}]}, "what": "Starts the built API server inside the all-in-one image.", "note": "It runs in /usr/share/nginx/html of the image, where the build folder was copied.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "run", "./cmd/mcp", "-config", "./cmd/mcp/config.yaml"], "source": "project", "grade": "dichiarato", "declared_in": "server/core/server.go:43", "has": "go run ./cmd/mcp -config ./cmd/mcp/config.yaml", "from_docs": true, "configured_in": "server/cmd/mcp/config.yaml:5", "port": 8889, "port_in": "server/cmd/mcp/config.yaml:5", "needs": {"files": [{"name": "server/cmd/mcp/config.yaml", "at": "server/cmd/mcp/config.go:67"}], "services": [{"name": "the API server on port 8888", "at": "server/cmd/mcp/config.yaml:7"}]}, "what": "Starts the MCP server, a second program of the module.", "note": "The words are in the banner the API server prints at start; the MCP page starts the same program by building ./cmd/mcp itself.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "generate"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:118", "has": "go generate", "from_docs": true, "configured_in": "server/main.go:11", "what": "Runs the four go:generate lines of main.go, which set the Go proxy and download the dependencies.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "mod", "download"], "source": "project", "grade": "dichiarato", "declared_in": "server/main.go:14", "has": "go mod download", "inside": "server/main.go", "what": "Downloads the Go dependencies, as a go:generate line.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server/plugin/announcement/gen", "argv": ["go", "run", "gen.go"], "source": "project", "grade": "dichiarato", "declared_in": "server/plugin/announcement/gen/gen.go:5", "has": "go run gen.go", "what": "Generates the typed queries of the announcement plugin, as a go:generate line.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": ".", "argv": ["make", "doc"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:67", "has": "doc:", "what": "Generates the Swagger documentation.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["swag", "init"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:68", "has": "swag init", "inside": "Makefile", "needs": {"tools": [{"name": "swag", "at": "README.md:142"}]}, "what": "Writes docs.go, swagger.json and swagger.yaml from the comments of the handlers.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": ".", "argv": ["make", "build-server-local"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:52", "has": "build-server-local:", "what": "Builds the API server on this machine.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "mod", "tidy"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:55", "has": "go mod tidy", "inside": "Makefile", "what": "Aligns and downloads the Go dependencies, in build-server-local.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "build", "-ldflags", "\"-B 0x$(shell head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -X main.Version=${TAGS_OPT}\"", "-v"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:56", "has": "-X main.Version=${TAGS_OPT}", "inside": "Makefile", "before": [{"root": "server", "argv": ["go", "mod", "tidy"], "declared_in": "Makefile:55"}], "needs": {"env": [{"name": "TAGS_OPT", "at": "Makefile:17"}]}, "what": "Builds the API server with a random build id and the version, in build-server-local.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": ".", "argv": ["make", "build-server"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:29", "has": "build-server:", "needs": {"tools": [{"name": "docker", "at": "Makefile:30"}]}, "what": "Builds the API server in a Go container.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": ".", "argv": ["make", "build-image-server"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:37", "has": "build-image-server:", "needs": {"tools": [{"name": "docker", "at": "Makefile:38"}]}, "what": "Builds the image of the API server.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["go", "test", "./..."], "runner": "go test", "scope": "unit", "source": "convention", "grade": "dichiarato", "declared_in": "server/go.mod:1", "has": "module github.com/flipped-aurora/gin-vue-admin/server", "evidence": ["server/utils/validator_test.go", "server/plugin/auto/initialize/router_test.go"], "what": "Runs the Go tests of the module.", "note": "server/mcp/client/client_test.go connects to http://localhost:8888/sse, an address the server no longer offers.", "in_daodan": "not measured"},
-  {"kind": "debug", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": [], "launcher": {"tool": "vscode", "type": "go", "request": "launch", "name": "Backend", "program": "${workspaceFolder:backend}/"}, "source": "project", "grade": "dichiarato", "declared_in": "gin-vue-admin.code-workspace:28", "has": "\"Backend\"", "what": "Starts the API server under the Go debugger of VS Code.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "root": "server", "argv": ["curl", "-X", "POST", "-H", "'Content-Type: application/json'", "-d", "\"{\\\"adminPassword\\\":\\\"$ADMIN_PASSWORD\\\",\\\"dbType\\\":\\\"sqlite\\\",\\\"dbName\\\":\\\"gva\\\",\\\"dbPath\\\":\\\".\\\"}\"", "http://127.0.0.1:8888/init/initdb"], "shell": true, "source": "proposal", "grade": "proposto", "before": [{"root": "server", "argv": ["go", "run", "main.go"], "declared_in": "deploy/docker/entrypoint.sh:12"}], "needs": {"services": [{"name": "the API server on port 8888, with no database in its configuration", "at": "server/api/v1/system/sys_initdb.go:22"}]}, "rests_on": ["server/router/system/sys_initdb.go:12", "server/model/system/request/sys_init.go:9", "server/service/system/sys_initdb.go:116", "server/service/system/sys_initdb_sqlite.go:56", "server/config.yaml:78", "web/src/api/initdb.js:10"], "why": "The database, its tables, the first data and the administrator are created only by this request, which the first-run setup page sends; SQLite needs no other service.", "what": "Creates the database and the administrator, and writes the database into the configuration file.", "note": "$ADMIN_PASSWORD is a placeholder of this command, chosen by the person (at least six characters on the page), not a variable the project reads. The same request with dbType mysql, pgsql or mssql and host, port, userName and password prepares those engines. The page http://127.0.0.1:8080/#/init does the same by hand.", "in_daodan": "not measured"},
-
-  {"kind": "starts", "unit": "gin-vue-admin", "interface": "Admin web app", "root": "web", "argv": ["node", "openDocument.js", "&&", "vite", "--host", "--mode", "development"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "web/package.json:7", "has": "vite --host --mode development", "also_in": ["web/package.json:8"], "surface": "web", "port": 8080, "port_in": "server/core/server.go:45", "before": [{"root": "web", "argv": ["npm", "install"], "declared_in": ".github/workflows/ci.yaml:44"}], "needs": {"services": [{"name": "the API server", "at": "web/vite.config.js:53"}], "env": [{"name": "VITE_CLI_PORT", "at": "web/vite.config.js:47"}, {"name": "VITE_BASE_API", "at": "web/vite.config.js:51"}, {"name": "VITE_BASE_PATH", "at": "web/vite.config.js:53"}, {"name": "VITE_SERVER_PORT", "at": "web/vite.config.js:53"}], "files": [{"name": "web/.env.development", "at": "web/vite.config.js:16"}], "tools": [{"name": "pnpm 10.34.8", "at": "web/package.json:5"}]}, "what": "Starts the dev server of the web app, which serves every screen.", "note": "The scripts dev and serve have the same words. openDocument.js opens the project's site in a browser on Windows and macOS, and Vite opens the app. The port is VITE_CLI_PORT of a file that was not read; the API server's banner says 8080.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "gin-vue-admin", "interface": "Admin web app", "root": "web", "argv": ["npm", "run", "serve"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:134", "has": "npm run serve", "from_docs": true, "also_in": ["web/README.md:12"], "configured_in": "web/package.json:8", "surface": "web", "port": 8080, "port_in": "server/core/server.go:45", "before": [{"root": "web", "argv": ["npm", "install"], "declared_in": "README.md:131"}], "what": "Starts the dev server of the web app, as the README says.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "gin-vue-admin", "interface": "Admin web app", "root": "web", "argv": ["vite", "preview", "--host", "--mode", "development"], "source": "project", "grade": "dichiarato", "declared_in": "web/package.json:11", "has": "vite preview --host --mode development", "surface": "web", "port": null, "needs": {"commands": [{"name": "vite build --mode production", "at": "web/package.json:9"}]}, "what": "Serves the built web app for a look at it.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "gin-vue-admin", "interface": "Admin web app", "root": "web", "argv": ["nginx-debug", "-g", "daemon off;"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker-compose/docker-compose.yaml:27", "has": "'nginx-debug', '-g', 'daemon off;'", "surface": "web", "port": 8080, "port_in": "web/.docker-compose/nginx/conf.d/my.conf:2", "needs": {"services": [{"name": "the API server at 177.7.0.12:8888", "at": "web/.docker-compose/nginx/conf.d/my.conf:20"}]}, "what": "Serves the built web app and the API under /api in the compose container.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "gin-vue-admin", "interface": "Admin web app", "root": "web", "argv": ["yarn", "serve"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker/entrypoint.sh:13", "has": "yarn serve", "inside": "deploy/docker/entrypoint.sh", "surface": "web", "port": 8080, "port_in": "server/core/server.go:45", "what": "Starts the dev server inside the source image.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "gin-vue-admin", "interface": "Admin web app", "root": ".", "argv": ["/usr/sbin/nginx"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker/entrypoint.sh:15", "has": "/usr/sbin/nginx", "inside": "deploy/docker/entrypoint.sh", "surface": "web", "port": 80, "port_in": "web/.docker-compose/nginx/conf.d/nginx.conf:2", "what": "Serves the built web app and the API under /api inside the all-in-one image.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": "web", "argv": ["vite", "build", "--mode", "production"], "source": "project", "grade": "dichiarato", "declared_in": "web/package.json:9", "has": "vite build --mode production", "needs": {"env": [{"name": "VITE_BASE_API", "at": "web/src/utils/request.js:129"}], "files": [{"name": "web/.env.production", "at": "web/vite.config.js:16"}]}, "what": "Builds the web app into web/dist.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": "web", "argv": ["npm", "install", "increase-memory-limit-fixbug", "cross-env", "-g", "&&", "npm", "run", "fix-memory-limit", "&&", "node", "./limit", "&&", "npm", "run", "build"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "web/package.json:10", "has": "increase-memory-limit-fixbug cross-env -g", "what": "Builds the web app after raising Node's memory limit in the installed tools.", "note": "limit.js uses __dirname in a package of type module.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "gin-vue-admin", "root": "web", "argv": ["pnpm", "install", "--prod"], "source": "project", "grade": "dichiarato", "declared_in": "web/Dockerfile:15", "has": "pnpm install --prod", "inside": "web/Dockerfile", "what": "Installs the run-time dependencies in the image.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "gin-vue-admin", "root": "web", "argv": ["pnpm", "install"], "source": "project", "grade": "dichiarato", "declared_in": "web/Dockerfile:19", "has": "pnpm install && pnpm run build", "inside": "web/Dockerfile", "what": "Installs the dependencies in the image.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": "web", "argv": ["pnpm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "web/Dockerfile:19", "has": "pnpm run build", "inside": "web/Dockerfile", "before": [{"root": "web", "argv": ["pnpm", "install"], "declared_in": "web/Dockerfile:19"}], "what": "Builds the web app in the image.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": ".", "argv": ["make", "build-web-local"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:47", "has": "build-web-local:", "what": "Builds the web app on this machine.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "gin-vue-admin", "root": "web", "argv": ["yarn", "install"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:49", "has": "yarn install", "inside": "Makefile", "before": [{"root": "web", "argv": ["yarn", "config", "set", "registry", "http://mirrors.cloud.tencent.com/npm/"], "declared_in": "Makefile:49"}], "what": "Installs the dependencies of the web app, in build-web-local.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": "web", "argv": ["yarn", "build"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:49", "has": "yarn build", "inside": "Makefile", "before": [{"root": "web", "argv": ["yarn", "install"], "declared_in": "Makefile:49"}], "what": "Builds the web app, in build-web-local.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": ".", "argv": ["make", "build-web"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:25", "has": "build-web:", "needs": {"tools": [{"name": "docker", "at": "Makefile:26"}]}, "what": "Builds the web app in a Node container.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "gin-vue-admin", "root": ".", "argv": ["make", "build-image-web"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:33", "has": "build-image-web:", "needs": {"tools": [{"name": "docker", "at": "Makefile:34"}]}, "what": "Builds the image of the web app.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "gin-vue-admin", "root": "web", "argv": ["node", "--test", "src/utils/doc.test.js"], "runner": "node:test", "scope": "unit", "source": "proposal", "grade": "proposto", "rests_on": ["web/src/utils/doc.test.js:2", "web/package.json:14"], "why": "The only test file imports node:test and the package is of type module, so Node's own runner starts it; no script and no CI step does.", "what": "Runs the one test of the web app.", "in_daodan": "not measured"},
-  {"kind": "debug", "unit": "gin-vue-admin", "interface": "Admin web app", "root": "web", "argv": [], "launcher": {"tool": "vscode", "type": "node", "request": "launch", "name": "Frontend", "runtimeExecutable": "npm", "runtimeArgs": ["run-script", "serve"]}, "source": "project", "grade": "dichiarato", "declared_in": "gin-vue-admin.code-workspace:36", "has": "\"Frontend\"", "surface": "web", "what": "Starts the dev server under the Node debugger of VS Code.", "in_daodan": "not measured"},
-
-  {"kind": "starts", "unit": null, "whole_system": true, "root": "deploy/docker-compose", "argv": ["docker", "compose", "up"], "source": "convention", "grade": "dichiarato", "declared_in": "deploy/docker-compose/docker-compose.yaml:16", "has": "services:", "ports": [{"service": "web", "port": 8080, "port_in": "deploy/docker-compose/docker-compose.yaml:24"}, {"service": "server", "port": 8888, "port_in": "deploy/docker-compose/docker-compose.yaml:39"}, {"service": "mysql", "port": 13306, "port_in": "deploy/docker-compose/docker-compose.yaml:58"}, {"service": "redis", "port": 16379, "port_in": "deploy/docker-compose/docker-compose.yaml:80"}], "what": "Starts the web app, the API server, MySQL and Redis together.", "note": "The database still has to be initialised through the first-run setup page; the host there is 177.7.0.13.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": null, "whole_system": true, "root": ".", "argv": ["./entrypoint.sh"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker/Dockerfile:18", "has": "./entrypoint.sh", "port": 80, "port_in": "deploy/docker/Dockerfile:17", "needs": {"commands": [{"name": "make build", "at": "Makefile:59"}]}, "what": "Starts MySQL, Redis, nginx and the API server in the all-in-one image; with the word actions, the sources instead.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": null, "whole_system": true, "root": ".", "argv": ["mysqld", "--initialize-insecure", "--user=mysql", "--datadir=/var/lib/mysql"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker/entrypoint.sh:3", "has": "mysqld --initialize-insecure", "inside": "deploy/docker/entrypoint.sh", "what": "Creates the MySQL data folder of the all-in-one image at its first start.", "note": "The next lines start MySQL and create the database gva with a password written in the script.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": null, "whole_system": true, "root": ".", "argv": ["redis-server"], "source": "project", "grade": "dichiarato", "declared_in": "deploy/docker/entrypoint.sh:10", "has": "redis-server &", "inside": "deploy/docker/entrypoint.sh", "port": null, "what": "Starts Redis in the all-in-one image.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": null, "whole_system": true, "root": ".", "argv": ["make", "build"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:21", "has": "build: build-web build-server", "needs": {"tools": [{"name": "docker", "at": "Makefile:22"}]}, "what": "Builds both parts in containers and gathers them in the build folder.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": null, "whole_system": true, "root": ".", "argv": ["make", "build-local"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:41", "has": "build-local:", "what": "Builds both parts on this machine and gathers them in the build folder.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": null, "whole_system": true, "root": ".", "argv": ["make", "image"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:59", "has": "image: build", "needs": {"tools": [{"name": "docker", "at": "Makefile:60"}]}, "what": "Builds the all-in-one image.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": null, "whole_system": true, "root": ".", "argv": ["make", "images"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:63", "has": "images: build build-image-web build-image-server", "needs": {"tools": [{"name": "docker", "at": "Makefile:64"}]}, "what": "Builds the web, server and all-in-one images.", "in_daodan": "not measured"},
-  {"kind": "debug", "unit": null, "whole_system": true, "root": ".", "argv": [], "launcher": {"tool": "vscode", "type": "compound", "request": "launch", "name": "Both (Backend & Frontend)", "configurations": ["Backend", "Frontend"]}, "source": "project", "grade": "dichiarato", "declared_in": "gin-vue-admin.code-workspace:43", "has": "Both (Backend & Frontend)", "what": "Starts the API server and the dev server together under VS Code.", "in_daodan": "not measured"}
- ],
- "environment": [
-  {"name": "GVA_CONFIG", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["starts"], "read_in": "server/core/viper.go:53", "required": false, "default_in": "server/core/internal/constant.go:5", "set_in": [], "what": "The path of the API server's configuration file, after the -c flag."},
-  {"name": "GIN_MODE", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["starts"], "read_in": "server/core/viper.go:59", "required": false, "default_in": null, "set_in": [], "what": "The mode of Gin, read by the framework: it chooses config.debug.yaml, config.release.yaml or config.test.yaml where one exists."},
-  {"name": "GVA_MCP_CONFIG", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["starts"], "read_in": "server/cmd/mcp/config.go:56", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "server/mcp/standalone_manager.go:174", "how": "reference"}], "what": "The path of the MCP server's configuration file, after the -config flag and before the usual places."},
-  {"name": "GVA_MCP_BIN", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["starts"], "read_in": "server/mcp/standalone_manager.go:306", "required": false, "feature": "a ready MCP program started from the page", "default_in": null, "set_in": [], "what": "The MCP program that the page starts instead of building it."},
-  {"name": "GO111MODULE", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["prepares", "builds"], "read_in": "server/main.go:11", "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "server/Dockerfile:6", "how": "literal"}, {"where": "script", "at": "Makefile:54", "how": "literal"}, {"where": "script", "at": "server/main.go:11", "how": "literal"}], "what": "Go's module mode, set with go env -w."},
-  {"name": "GOPROXY", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["prepares", "builds"], "read_in": "server/main.go:12", "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "server/Dockerfile:7", "how": "literal"}, {"where": "script", "at": "Makefile:54", "how": "literal"}, {"where": "script", "at": "server/main.go:12", "how": "literal"}], "what": "The proxy Go downloads modules from, set with go env -w."},
-  {"name": "CGO_ENABLED", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["builds"], "read_in": ".github/workflows/ci.yaml:117", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:117", "how": "literal"}, {"where": "dockerfile", "at": "server/Dockerfile:8", "how": "literal"}, {"where": "script", "at": "Makefile:55", "how": "literal"}], "what": "Whether Go links C code."},
-  {"name": "TZ", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["starts"], "read_in": "server/Dockerfile:19", "required": false, "default_in": "server/Dockerfile:17", "set_in": [{"where": "dockerfile", "at": "server/Dockerfile:17", "how": "literal"}], "what": "The time zone of the server's image."},
-  {"name": "LANG", "secret": false, "units": [], "used_for": ["starts"], "read_in": "deploy/docker/Dockerfile:3", "required": false, "default_in": "deploy/docker/Dockerfile:3", "set_in": [{"where": "dockerfile", "at": "deploy/docker/Dockerfile:3", "how": "literal"}], "what": "The language of the all-in-one image."},
-  {"name": "VITE_CLI_PORT", "secret": false, "units": ["gin-vue-admin"], "used_for": ["starts"], "read_in": "web/vite.config.js:47", "required": true, "default_in": null, "set_in": [{"where": "env file", "at": "web/.env.development", "how": "literal"}], "what": "The port of the dev server."},
-  {"name": "VITE_SERVER_PORT", "secret": false, "units": ["gin-vue-admin"], "used_for": ["starts"], "read_in": "web/vite.config.js:53", "required": false, "feature": "calls to the API server through the dev server", "default_in": null, "set_in": [{"where": "env file", "at": "web/.env.development", "how": "literal"}], "what": "The port of the API server that the dev server forwards to."},
-  {"name": "VITE_BASE_API", "secret": false, "units": ["gin-vue-admin"], "used_for": ["starts", "builds"], "read_in": "web/src/utils/request.js:129", "required": false, "feature": "calls to the API server", "default_in": null, "set_in": [{"where": "env file", "at": "web/.env.development", "how": "literal"}, {"where": "env file", "at": "web/.env.production", "how": "literal"}], "what": "The prefix of the API's addresses in the web app, which the dev server strips."},
-  {"name": "VITE_BASE_PATH", "secret": false, "units": ["gin-vue-admin"], "used_for": ["starts"], "read_in": "web/vite.config.js:53", "required": false, "feature": "calls to the API server through the dev server", "default_in": null, "set_in": [{"where": "env file", "at": "web/.env.development", "how": "literal"}, {"where": "env file", "at": "web/.env.production", "how": "literal"}], "what": "The scheme and host of the API server that the dev server forwards to."},
-  {"name": "VITE_FILE_API", "secret": false, "units": ["gin-vue-admin"], "used_for": ["starts", "builds"], "read_in": "web/src/utils/image.js:94", "required": false, "feature": "addresses of uploaded files", "default_in": null, "set_in": [{"where": "env file", "at": "web/.env.development", "how": "literal"}, {"where": "env file", "at": "web/.env.production", "how": "literal"}], "what": "The prefix of the addresses of uploaded files."},
-  {"name": "VITE_POSITION", "secret": false, "units": ["gin-vue-admin"], "used_for": ["starts"], "read_in": "web/vite.config.js:81", "required": false, "feature": "Vue developer tools", "default_in": null, "set_in": [{"where": "env file", "at": "web/.env.development", "how": "literal"}], "what": "With the word open, the dev server loads the Vue developer tools."},
-  {"name": "VITE_EDITOR", "secret": false, "units": ["gin-vue-admin"], "used_for": ["starts"], "read_in": "web/vite.config.js:82", "required": false, "feature": "opening a component in an editor", "default_in": null, "set_in": [{"where": "env file", "at": "web/.env.development", "how": "literal"}], "what": "The editor the Vue developer tools open."},
-  {"name": "PNPM_HOME", "secret": false, "units": ["gin-vue-admin"], "used_for": ["prepares", "builds"], "read_in": "web/Dockerfile:7", "required": false, "default_in": "web/Dockerfile:6", "set_in": [{"where": "dockerfile", "at": "web/Dockerfile:6", "how": "literal"}], "what": "The folder of pnpm in the image."},
-  {"name": "TAGS_OPT", "secret": false, "units": ["github.com/flipped-aurora/gin-vue-admin/server"], "used_for": ["builds", "release"], "read_in": "Makefile:56", "required": false, "default_in": "Makefile:17", "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:263", "how": "literal"}], "what": "The tag of the images and the version written in the program."},
-  {"name": "PLUGIN", "secret": false, "units": [], "used_for": ["release"], "read_in": "Makefile:72", "required": false, "default_in": "Makefile:18", "set_in": [], "what": "The plugin that make plugin packs."},
-  {"name": "MYSQL_DATABASE", "secret": false, "units": [], "used_for": ["starts"], "read_in": "deploy/docker-compose/docker-compose.yaml:61", "required": false, "default_in": "deploy/docker-compose/docker-compose.yaml:61", "set_in": [{"where": "compose", "at": "deploy/docker-compose/docker-compose.yaml:61", "how": "literal"}], "what": "The database the MySQL container creates."},
-  {"name": "MYSQL_USER", "secret": false, "units": [], "used_for": ["starts"], "read_in": "deploy/docker-compose/docker-compose.yaml:62", "required": false, "default_in": "deploy/docker-compose/docker-compose.yaml:62", "set_in": [{"where": "compose", "at": "deploy/docker-compose/docker-compose.yaml:62", "how": "literal"}], "what": "The user the MySQL container creates."},
-  {"name": "MYSQL_PASSWORD", "secret": true, "units": [], "used_for": ["starts"], "read_in": "deploy/docker-compose/docker-compose.yaml:63", "required": true, "default_in": "deploy/docker-compose/docker-compose.yaml:63", "set_in": [{"where": "compose", "at": "deploy/docker-compose/docker-compose.yaml:63", "how": "literal"}], "what": "The password of that user."},
-  {"name": "GVA_VERSION", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:145", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:142", "how": "variable"}], "what": "The version that the release job writes in the sources."},
-  {"name": "PROD", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:102", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:96", "how": "secret"}], "what": "The text the test deployment replaces in the production variables of the web app."},
-  {"name": "TESTING", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:102", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:97", "how": "secret"}], "what": "The text the test deployment puts in its place."},
-  {"name": "KEY", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:126", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:120", "how": "secret"}, {"where": "ci", "at": ".github/workflows/ci.yaml:229", "how": "secret"}], "what": "The SSH key of the deployment host."},
-  {"name": "HOST", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:128", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:121", "how": "secret"}, {"where": "ci", "at": ".github/workflows/ci.yaml:230", "how": "secret"}], "what": "The deployment host."},
-  {"name": "USER", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:128", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:122", "how": "secret"}, {"where": "ci", "at": ".github/workflows/ci.yaml:231", "how": "secret"}], "what": "The user of the deployment host."},
-  {"name": "PROT", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:128", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:123", "how": "secret"}, {"where": "ci", "at": ".github/workflows/ci.yaml:232", "how": "secret"}], "what": "The SSH port of the deployment host."},
-  {"name": "MKDIRTEST", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:128", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:124", "how": "secret"}], "what": "The folder of the test site on the deployment host."},
-  {"name": "MKDIR", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:237", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:233", "how": "secret"}], "what": "The folder of the production site on the deployment host."},
-  {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:155", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:155", "how": "secret"}], "what": "The token the release job pushes with."},
-  {"name": "ALIYUN_REGISTRY", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:256", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:256", "how": "secret"}], "what": "The image registry."},
-  {"name": "ALIYUN_DOCKERHUB_USER", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:257", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:257", "how": "secret"}], "what": "The user of the image registry."},
-  {"name": "ALIYUN_DOCKERHUB_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/ci.yaml:258", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yaml:258", "how": "secret"}], "what": "The password of the image registry."}
- ],
- "logins": [
-  {"interface": "Sign in", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "method": "form", "at": "web/src/router/index.js:14", "has": "'/login'", "checked_at": "server/service/system/sys_user.go:55", "account": {"from": "seed", "env": [], "at": "server/source/system/user.go:60", "user": "admin"}, "needed_for": ["Sign-in", "User creation", "Role permission assignment", "Menu editing", "Code generation", "File upload", "System configuration change"], "what": "The administrator created by the first-run initialisation, with the password given there.", "note": "The captcha is asked at every sign-in while captcha.open-captcha of the configuration is 0, as it is in the tracked files; its answer is a picture of digits kept in the server's memory. With a value above 0 it is asked only after that many failures of one address."},
-  {"interface": "Sign in", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "method": "form", "at": "web/src/router/index.js:14", "has": "'/login'", "checked_at": "server/service/system/sys_user.go:55", "account": {"from": "seed", "env": [], "at": "server/source/system/user.go:70", "user": "a303176530"}, "needed_for": ["Sign-in"], "what": "The second user created by the first-run initialisation, with another role and the same password."},
-  {"interface": "Sign in", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "method": "form", "at": "web/src/router/index.js:14", "has": "'/login'", "checked_at": "server/service/system/sys_user.go:55", "account": {"from": "registration", "env": [], "at": "server/service/system/sys_user.go:36"}, "needed_for": ["Sign-in"], "what": "A user an administrator creates on the user management page; no person registers alone."},
-  {"interface": null, "unit": "github.com/flipped-aurora/gin-vue-admin/server", "method": "token", "at": "server/middleware/jwt.go:19", "has": "utils.GetToken(c)", "checked_at": "server/utils/jwt.go:64", "account": {"from": "registration", "env": [], "at": "server/service/system/sys_api_token.go:58"}, "needed_for": ["MCP tool call"], "what": "The header or cookie x-token of every private route: the token of a sign-in, or a long-lived one an administrator issues on the API tokens page."},
-  {"interface": null, "unit": "github.com/flipped-aurora/gin-vue-admin/server", "method": "token", "at": "server/mcp/context.go:15", "has": "WithHTTPRequestContext", "checked_at": "server/middleware/jwt.go:33", "account": {"from": "registration", "env": [], "at": "server/service/system/sys_api_token.go:58"}, "needed_for": ["MCP tool call", "MCP tool try-out"], "what": "The token header of the MCP server, which it does not check itself and forwards to the API server."}
- ],
- "gaps": [
-  {"class": "no_ui_tests", "unit": "gin-vue-admin", "what": "no interface has a test that a browser drives", "why": "the repository holds no browser test and no tool for one; the one test of the web app calls a function"},
-  {"class": "port_not_declared", "unit": "gin-vue-admin", "what": "the port of vite preview", "why": "vite.config.js sets only the port of the dev server"},
-  {"class": "port_not_declared", "unit": null, "what": "the port of redis-server in the all-in-one image", "why": "the script starts it with no port; the configuration of the server names 6379 for a Redis of its own"},
-  {"class": "environment_file", "unit": "gin-vue-admin", "what": "web/.env.development and web/.env.production are tracked files of values: their names were read, their values were not", "why": "the first sets the seven VITE names, the second VITE_BASE_API, VITE_FILE_API and VITE_BASE_PATH; both also set ENV, which no code of the project reads and which is not listed"},
-  {"class": "other_kind", "unit": "gin-vue-admin", "what": "the script fix-memory-limit", "why": "it edits the installed tools to raise Node's memory limit and is called by limit-build"},
-  {"class": "other_kind", "unit": null, "what": "make plugin (Makefile:71), and the release steps of the CI: the sed edits of the sources, the push, the release pull request, the release, the copies over SSH with the restart, the docker login and the docker push", "why": "they pack, release or deploy"},
-  {"class": "outside_repository", "unit": null, "what": "the script restart.sh that the deployment jobs run on the host, the hosts and their folders", "why": "they live on the host and in the secrets of the CI"},
-  {"class": "outside_repository", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "what": "the images, the cluster and the ConfigMap names that the Kubernetes manifests expect, and a config.release.yaml or config.debug.yaml", "why": "the manifests of deploy/kubernetes name them and no command of the project applies them"},
-  {"class": "not_established", "unit": "gin-vue-admin", "what": "web/README.md documents npm run test (line 24) and npm run lint (line 30)", "why": "package.json has no script of either name, so the documented commands do not exist; an ESLint configuration is there with no command that runs it"},
-  {"class": "not_established", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "what": "the first-run initialisation on Oracle", "why": "the page offers it (web/src/view/init/index.vue:82) and the server has no case for it: the request would be handled as MySQL"},
-  {"class": "not_established", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "what": "which Go tests pass without a running server", "why": "nothing was run; server/mcp/client/client_test.go needs an MCP endpoint at localhost:8888/sse and server/utils/ast/ast_test.go a plugin folder that is not in the repository"},
-  {"class": "external_account_required", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "what": "the AI features, the outgoing e-mail and six of the seven object stores", "why": "they need an address of an AI service (autocode.ai-path), a mailbox and the keys of Qiniu, Aliyun, Tencent, AWS, Cloudflare or Huawei in the configuration; MinIO and the local folder need no account of others"},
-  {"class": "secret_in_source", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "what": "server/config.yaml holds credentials of the configuration as text: signing key line 5, e-mail secret 72, MinIO 210 and 211, Aliyun 220 and 221, Tencent 230 and 231, AWS 242 and 243, Cloudflare 253 and 254, Huawei 261 and 262", "why": "the values were not read, so which are real and which are placeholders is not known; the passwords of the databases, Redis and MongoDB and the Qiniu keys are empty there; the first-run initialisation replaces the signing key"},
-  {"class": "secret_in_source", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "what": "server/config.docker.yaml holds the same credentials: signing key line 5, e-mail secret 70, MinIO 200 and 201, Aliyun 210 and 211, Tencent 220 and 221, AWS 232 and 233, Cloudflare 243 and 244, Huawei 251 and 252", "why": "the values were not read"},
-  {"class": "secret_in_source", "unit": null, "what": "deploy/kubernetes/server/gva-server-configmap.yaml holds credentials in a ConfigMap: signing key line 18, e-mail secret 47, Aliyun 116 and 117, Tencent 126 and 127", "why": "the values were not read; the manifest is a ConfigMap, not a Secret"},
-  {"class": "secret_in_source", "unit": null, "what": "deploy/docker-compose/docker-compose.yaml writes the MySQL password at line 63 and again in the health check at line 65", "why": "they are literals of the compose file, for a local MySQL"},
-  {"class": "secret_in_source", "unit": null, "what": "deploy/docker/entrypoint.sh writes the password of the MySQL root user at line 6", "why": "the script creates the database with it inside the image"},
-  {"class": "secret_in_source", "unit": "github.com/flipped-aurora/gin-vue-admin/server", "what": "server/source/system/user.go writes at line 51 the password the two seeded users get when the initialisation carries none", "why": "a fallback in the code; the request always carries one, because the field is required"},
-  {"class": "secret_in_source", "unit": "gin-vue-admin", "what": "web/src/view/init/index.vue writes a default administrator's password in its form, at line 167 and in each branch of changeDB", "why": "the form is filled with it before the person types"},
-  {"class": "secret_in_source", "unit": null, "what": "README.md writes the password of the project's public demo site at line 60", "why": "documentation of a site of the project, not of a local run"}
- ]}
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "gin-vue-admin",
+  "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "get",
+        "-v",
+        "-t",
+        "-d",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:67",
+      "has": "go get -v -t -d ./...",
+      "needs": {
+        "tools": [
+          {
+            "name": "go 1.26.10",
+            "at": ".github/workflows/ci.yaml:57"
+          }
+        ]
+      },
+      "what": "Downloads the Go dependencies, tests included.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "build",
+        "-v",
+        "-race"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:76",
+      "has": "go build -v -race",
+      "before": [
+        {
+          "root": "server",
+          "argv": [
+            "go",
+            "get",
+            "-v",
+            "-t",
+            "-d",
+            "./..."
+          ],
+          "declared_in": ".github/workflows/ci.yaml:67"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go 1.26.10",
+            "at": ".github/workflows/ci.yaml:57"
+          }
+        ]
+      },
+      "what": "Builds the API server with the race detector; the step is named «Test and Build» and runs no test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:117",
+      "has": "go mod tidy",
+      "also_in": [
+        ".github/workflows/ci.yaml:226"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go 1.26.10",
+            "at": ".github/workflows/ci.yaml:112"
+          }
+        ]
+      },
+      "what": "Aligns and downloads the Go dependencies before a deployment build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "env": {
+        "CGO_ENABLED": "0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:117",
+      "has": "CGO_ENABLED=0 go build",
+      "also_in": [
+        ".github/workflows/ci.yaml:226"
+      ],
+      "before": [
+        {
+          "root": "server",
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:117"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CGO_ENABLED",
+            "at": ".github/workflows/ci.yaml:117"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go 1.26.10",
+            "at": ".github/workflows/ci.yaml:112"
+          }
+        ]
+      },
+      "what": "Builds the static API server that the deployment jobs copy to their host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--global",
+        "npm@11.19.1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:40",
+      "has": "npm install --global npm@11.19.1",
+      "needs": {
+        "tools": [
+          {
+            "name": "node 20.19.0",
+            "at": ".github/workflows/ci.yaml:35"
+          }
+        ]
+      },
+      "what": "Installs the npm version the CI builds with.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:44",
+      "has": "npm install",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--global",
+            "npm@11.19.1"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:40"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 20.19.0",
+            "at": ".github/workflows/ci.yaml:35"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the web app.",
+      "note": "packageManager of web/package.json is pnpm 10.34.8 and no lock file is tracked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:45",
+      "has": "npm run build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--global",
+            "npm@11.19.1"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:40"
+        },
+        {
+          "root": "web",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:44"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 20.19.0",
+            "at": ".github/workflows/ci.yaml:35"
+          }
+        ]
+      },
+      "what": "Builds the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "yarn",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:110",
+      "has": "yarn install",
+      "also_in": [
+        ".github/workflows/ci.yaml:219"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 20.19.0",
+            "at": ".github/workflows/ci.yaml:105"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the web app before a deployment build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "yarn",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:110",
+      "has": "yarn run build",
+      "also_in": [
+        ".github/workflows/ci.yaml:219"
+      ],
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:110"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 20.19.0",
+            "at": ".github/workflows/ci.yaml:105"
+          }
+        ]
+      },
+      "what": "Builds the web app that the deployment jobs copy to their host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "image",
+        "TAGS_OPT=\"latest\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:263",
+      "has": "make image TAGS_OPT",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:60"
+          }
+        ]
+      },
+      "what": "Builds the all-in-one image, in a job of the branch stop-stop-stop.",
+      "note": "The step edits the Makefile with sed just before.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "images",
+        "TAGS_OPT=\"latest\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:268",
+      "has": "make images TAGS_OPT",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "image",
+            "TAGS_OPT=\"latest\""
+          ],
+          "declared_in": ".github/workflows/ci.yaml:263"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:64"
+          }
+        ]
+      },
+      "what": "Builds the web, server and source images, in a job of the branch stop-stop-stop.",
+      "note": "The step edits the Dockerfile and the Vite configuration with sed just before.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/Dockerfile:10",
+      "has": "go mod tidy",
+      "also_in": [
+        "server/main.go:13"
+      ],
+      "inside": "server/Dockerfile",
+      "what": "Aligns and downloads the Go dependencies in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "server",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/Dockerfile:11",
+      "has": "go build -o server .",
+      "inside": "server/Dockerfile",
+      "before": [
+        {
+          "root": "server",
+          "argv": [
+            "go",
+            "env",
+            "-w",
+            "CGO_ENABLED=0"
+          ],
+          "declared_in": "server/Dockerfile:8"
+        },
+        {
+          "root": "server",
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "declared_in": "server/Dockerfile:10"
+        }
+      ],
+      "what": "Builds the API server in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "./server",
+        "-c",
+        "config.docker.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/Dockerfile:31",
+      "has": "./server -c config.docker.yaml",
+      "port": 8888,
+      "port_in": "server/Dockerfile:30",
+      "needs": {
+        "files": [
+          {
+            "name": "server/config.docker.yaml",
+            "at": "server/Dockerfile:25"
+          },
+          {
+            "name": "server/resource",
+            "at": "server/Dockerfile:24"
+          }
+        ],
+        "commands": [
+          {
+            "name": "go build -o server .",
+            "at": "server/Dockerfile:11"
+          }
+        ]
+      },
+      "what": "Starts the API server in its image with the configuration of the compose network.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "run",
+        "main.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker/entrypoint.sh:12",
+      "has": "go run main.go",
+      "inside": "deploy/docker/entrypoint.sh",
+      "port": 8888,
+      "port_in": "server/config.yaml:78",
+      "needs": {
+        "files": [
+          {
+            "name": "server/config.yaml",
+            "at": "server/core/internal/constant.go:5"
+          }
+        ]
+      },
+      "what": "Starts the API server from its source.",
+      "note": "Without a database in the configuration it starts all the same, and waits for the first-run initialisation; the config path comes from -c, then GVA_CONFIG, then the Gin mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "run",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:121",
+      "has": "go run .",
+      "from_docs": true,
+      "configured_in": "server/config.yaml:78",
+      "port": 8888,
+      "port_in": "server/config.yaml:78",
+      "before": [
+        {
+          "root": "server",
+          "argv": [
+            "go",
+            "generate"
+          ],
+          "declared_in": "README.md:118"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "server/config.yaml",
+            "at": "server/core/internal/constant.go:5"
+          }
+        ]
+      },
+      "what": "Starts the API server from its source, as the README says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": ".",
+      "argv": [
+        "./server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker/entrypoint.sh:16",
+      "has": "./server &",
+      "inside": "deploy/docker/entrypoint.sh",
+      "port": 8888,
+      "port_in": "server/config.yaml:78",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build-server-local",
+            "at": "Makefile:44"
+          }
+        ]
+      },
+      "what": "Starts the built API server inside the all-in-one image.",
+      "note": "It runs in /usr/share/nginx/html of the image, where the build folder was copied.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/mcp",
+        "-config",
+        "./cmd/mcp/config.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/core/server.go:43",
+      "has": "go run ./cmd/mcp -config ./cmd/mcp/config.yaml",
+      "from_docs": true,
+      "configured_in": "server/cmd/mcp/config.yaml:5",
+      "port": 8889,
+      "port_in": "server/cmd/mcp/config.yaml:5",
+      "needs": {
+        "files": [
+          {
+            "name": "server/cmd/mcp/config.yaml",
+            "at": "server/cmd/mcp/config.go:67"
+          }
+        ],
+        "services": [
+          {
+            "name": "the API server on port 8888",
+            "at": "server/cmd/mcp/config.yaml:7"
+          }
+        ]
+      },
+      "what": "Starts the MCP server, a second program of the module.",
+      "note": "The words are in the banner the API server prints at start; the MCP page starts the same program by building ./cmd/mcp itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:118",
+      "has": "go generate",
+      "from_docs": true,
+      "configured_in": "server/main.go:11",
+      "what": "Runs the four go:generate lines of main.go, which set the Go proxy and download the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/main.go:14",
+      "has": "go mod download",
+      "inside": "server/main.go",
+      "what": "Downloads the Go dependencies, as a go:generate line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server/plugin/announcement/gen",
+      "argv": [
+        "go",
+        "run",
+        "gen.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/plugin/announcement/gen/gen.go:5",
+      "has": "go run gen.go",
+      "what": "Generates the typed queries of the announcement plugin, as a go:generate line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": ".",
+      "argv": [
+        "make",
+        "doc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:67",
+      "has": "doc:",
+      "what": "Generates the Swagger documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "swag",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:68",
+      "has": "swag init",
+      "inside": "Makefile",
+      "needs": {
+        "tools": [
+          {
+            "name": "swag",
+            "at": "README.md:142"
+          }
+        ]
+      },
+      "what": "Writes docs.go, swagger.json and swagger.yaml from the comments of the handlers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-server-local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:52",
+      "has": "build-server-local:",
+      "what": "Builds the API server on this machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:55",
+      "has": "go mod tidy",
+      "inside": "Makefile",
+      "what": "Aligns and downloads the Go dependencies, in build-server-local.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:29",
+      "has": "build-server:",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:30"
+          }
+        ]
+      },
+      "what": "Builds the API server in a Go container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-image-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:37",
+      "has": "build-image-server:",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:38"
+          }
+        ]
+      },
+      "what": "Builds the image of the API server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "server/go.mod:1",
+      "has": "module github.com/flipped-aurora/gin-vue-admin/server",
+      "evidence": [
+        "server/utils/validator_test.go",
+        "server/plugin/auto/initialize/router_test.go"
+      ],
+      "what": "Runs the Go tests of the module.",
+      "note": "server/mcp/client/client_test.go connects to http://localhost:8888/sse, an address the server no longer offers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "go",
+        "request": "launch",
+        "name": "Backend",
+        "program": "${workspaceFolder:backend}/"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gin-vue-admin.code-workspace:28",
+      "has": "\"Backend\"",
+      "what": "Starts the API server under the Go debugger of VS Code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "root": "server",
+      "argv": [
+        "curl",
+        "-X",
+        "POST",
+        "-H",
+        "'Content-Type: application/json'",
+        "-d",
+        "\"{\\\"adminPassword\\\":\\\"$ADMIN_PASSWORD\\\",\\\"dbType\\\":\\\"sqlite\\\",\\\"dbName\\\":\\\"gva\\\",\\\"dbPath\\\":\\\".\\\"}\"",
+        "http://127.0.0.1:8888/init/initdb"
+      ],
+      "shell": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": "server",
+          "argv": [
+            "go",
+            "run",
+            "main.go"
+          ],
+          "declared_in": "deploy/docker/entrypoint.sh:12"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "the API server on port 8888, with no database in its configuration",
+            "at": "server/api/v1/system/sys_initdb.go:22"
+          }
+        ]
+      },
+      "rests_on": [
+        "server/router/system/sys_initdb.go:12",
+        "server/model/system/request/sys_init.go:9",
+        "server/service/system/sys_initdb.go:116",
+        "server/service/system/sys_initdb_sqlite.go:56",
+        "server/config.yaml:78",
+        "web/src/api/initdb.js:10"
+      ],
+      "why": "The database, its tables, the first data and the administrator are created only by this request, which the first-run setup page sends; SQLite needs no other service.",
+      "what": "Creates the database and the administrator, and writes the database into the configuration file.",
+      "note": "$ADMIN_PASSWORD is a placeholder of this command, chosen by the person (at least six characters on the page), not a variable the project reads. The same request with dbType mysql, pgsql or mssql and host, port, userName and password prepares those engines. The page http://127.0.0.1:8080/#/init does the same by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gin-vue-admin",
+      "interface": "Admin web app",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:7",
+      "has": "vite --host --mode development",
+      "also_in": [
+        "web/package.json:8"
+      ],
+      "surface": "web",
+      "port": 8080,
+      "port_in": "server/core/server.go:45",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:44"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "the API server",
+            "at": "web/vite.config.js:53"
+          }
+        ],
+        "env": [
+          {
+            "name": "VITE_CLI_PORT",
+            "at": "web/vite.config.js:47"
+          },
+          {
+            "name": "VITE_BASE_API",
+            "at": "web/vite.config.js:51"
+          },
+          {
+            "name": "VITE_BASE_PATH",
+            "at": "web/vite.config.js:53"
+          },
+          {
+            "name": "VITE_SERVER_PORT",
+            "at": "web/vite.config.js:53"
+          }
+        ],
+        "files": [
+          {
+            "name": "web/.env.development",
+            "at": "web/vite.config.js:16"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pnpm 10.34.8",
+            "at": "web/package.json:5"
+          }
+        ]
+      },
+      "what": "Starts the dev server of the web app, which serves every screen.",
+      "note": "The scripts dev and serve have the same words. openDocument.js opens the project's site in a browser on Windows and macOS, and Vite opens the app. The port is VITE_CLI_PORT of a file that was not read; the API server's banner says 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gin-vue-admin",
+      "interface": "Admin web app",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:134",
+      "has": "npm run serve",
+      "from_docs": true,
+      "also_in": [
+        "web/README.md:12"
+      ],
+      "configured_in": "web/package.json:8",
+      "surface": "web",
+      "port": 8080,
+      "port_in": "server/core/server.go:45",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "README.md:131"
+        }
+      ],
+      "what": "Starts the dev server of the web app, as the README says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gin-vue-admin",
+      "interface": "Admin web app",
+      "root": "web",
+      "argv": [
+        "vite",
+        "preview",
+        "--host",
+        "--mode",
+        "development"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:11",
+      "has": "vite preview --host --mode development",
+      "surface": "web",
+      "port": null,
+      "needs": {
+        "commands": [
+          {
+            "name": "vite build --mode production",
+            "at": "web/package.json:9"
+          }
+        ]
+      },
+      "what": "Serves the built web app for a look at it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gin-vue-admin",
+      "interface": "Admin web app",
+      "root": "web",
+      "argv": [
+        "nginx-debug",
+        "-g",
+        "daemon off;"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker-compose/docker-compose.yaml:27",
+      "has": "'nginx-debug', '-g', 'daemon off;'",
+      "surface": "web",
+      "port": 8080,
+      "port_in": "web/.docker-compose/nginx/conf.d/my.conf:2",
+      "needs": {
+        "services": [
+          {
+            "name": "the API server at 177.7.0.12:8888",
+            "at": "web/.docker-compose/nginx/conf.d/my.conf:20"
+          }
+        ]
+      },
+      "what": "Serves the built web app and the API under /api in the compose container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gin-vue-admin",
+      "interface": "Admin web app",
+      "root": "web",
+      "argv": [
+        "yarn",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker/entrypoint.sh:13",
+      "has": "yarn serve",
+      "inside": "deploy/docker/entrypoint.sh",
+      "surface": "web",
+      "port": 8080,
+      "port_in": "server/core/server.go:45",
+      "what": "Starts the dev server inside the source image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gin-vue-admin",
+      "interface": "Admin web app",
+      "root": ".",
+      "argv": [
+        "/usr/sbin/nginx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker/entrypoint.sh:15",
+      "has": "/usr/sbin/nginx",
+      "inside": "deploy/docker/entrypoint.sh",
+      "surface": "web",
+      "port": 80,
+      "port_in": "web/.docker-compose/nginx/conf.d/nginx.conf:2",
+      "what": "Serves the built web app and the API under /api inside the all-in-one image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "vite",
+        "build",
+        "--mode",
+        "production"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:9",
+      "has": "vite build --mode production",
+      "needs": {
+        "env": [
+          {
+            "name": "VITE_BASE_API",
+            "at": "web/src/utils/request.js:129"
+          }
+        ],
+        "files": [
+          {
+            "name": "web/.env.production",
+            "at": "web/vite.config.js:16"
+          }
+        ]
+      },
+      "what": "Builds the web app into web/dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "limit-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:10",
+      "has": "increase-memory-limit-fixbug cross-env -g",
+      "what": "Builds the web app after raising Node's memory limit in the installed tools.",
+      "note": "limit.js uses __dirname in a package of type module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "install",
+        "--prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/Dockerfile:15",
+      "has": "pnpm install --prod",
+      "inside": "web/Dockerfile",
+      "what": "Installs the run-time dependencies in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/Dockerfile:19",
+      "has": "pnpm install && pnpm run build",
+      "inside": "web/Dockerfile",
+      "what": "Installs the dependencies in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/Dockerfile:19",
+      "has": "pnpm run build",
+      "inside": "web/Dockerfile",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "web/Dockerfile:19"
+        }
+      ],
+      "what": "Builds the web app in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-web-local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "build-web-local:",
+      "what": "Builds the web app on this machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "yarn",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:49",
+      "has": "yarn install",
+      "inside": "Makefile",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "config",
+            "set",
+            "registry",
+            "http://mirrors.cloud.tencent.com/npm/"
+          ],
+          "declared_in": "Makefile:49"
+        }
+      ],
+      "what": "Installs the dependencies of the web app, in build-web-local.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "yarn",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:49",
+      "has": "yarn build",
+      "inside": "Makefile",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "Makefile:49"
+        }
+      ],
+      "what": "Builds the web app, in build-web-local.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "build-web:",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:26"
+          }
+        ]
+      },
+      "what": "Builds the web app in a Node container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gin-vue-admin",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-image-web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:33",
+      "has": "build-image-web:",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:34"
+          }
+        ]
+      },
+      "what": "Builds the image of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "node",
+        "--test",
+        "src/utils/doc.test.js"
+      ],
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "web/src/utils/doc.test.js:2",
+        "web/package.json:14"
+      ],
+      "why": "The only test file imports node:test and the package is of type module, so Node's own runner starts it; no script and no CI step does.",
+      "what": "Runs the one test of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "gin-vue-admin",
+      "interface": "Admin web app",
+      "root": "web",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "node",
+        "request": "launch",
+        "name": "Frontend",
+        "runtimeExecutable": "npm",
+        "runtimeArgs": [
+          "run-script",
+          "serve"
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gin-vue-admin.code-workspace:36",
+      "has": "\"Frontend\"",
+      "surface": "web",
+      "what": "Starts the dev server under the Node debugger of VS Code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "deploy/docker-compose",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker-compose/docker-compose.yaml:16",
+      "has": "services:",
+      "ports": [
+        {
+          "service": "web",
+          "port": 8080,
+          "port_in": "deploy/docker-compose/docker-compose.yaml:24"
+        },
+        {
+          "service": "server",
+          "port": 8888,
+          "port_in": "deploy/docker-compose/docker-compose.yaml:39"
+        },
+        {
+          "service": "mysql",
+          "port": 13306,
+          "port_in": "deploy/docker-compose/docker-compose.yaml:58"
+        },
+        {
+          "service": "redis",
+          "port": 16379,
+          "port_in": "deploy/docker-compose/docker-compose.yaml:80"
+        }
+      ],
+      "what": "Starts the web app, the API server, MySQL and Redis together.",
+      "note": "The database still has to be initialised through the first-run setup page; the host there is 177.7.0.13.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./entrypoint.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker/Dockerfile:18",
+      "has": "./entrypoint.sh",
+      "port": 80,
+      "port_in": "deploy/docker/Dockerfile:17",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:59"
+          }
+        ]
+      },
+      "what": "Starts MySQL, Redis, nginx and the API server in the all-in-one image; with the word actions, the sources instead.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "mysqld",
+        "--initialize-insecure",
+        "--user=mysql",
+        "--datadir=/var/lib/mysql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker/entrypoint.sh:3",
+      "has": "mysqld --initialize-insecure",
+      "inside": "deploy/docker/entrypoint.sh",
+      "what": "Creates the MySQL data folder of the all-in-one image at its first start.",
+      "note": "The next lines start MySQL and create the database gva with a password written in the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "redis-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/docker/entrypoint.sh:10",
+      "has": "redis-server &",
+      "inside": "deploy/docker/entrypoint.sh",
+      "port": null,
+      "what": "Starts Redis in the all-in-one image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "build: build-web build-server",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:22"
+          }
+        ]
+      },
+      "what": "Builds both parts in containers and gathers them in the build folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "build-local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:41",
+      "has": "build-local:",
+      "what": "Builds both parts on this machine and gathers them in the build folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "image"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:59",
+      "has": "image: build",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:60"
+          }
+        ]
+      },
+      "what": "Builds the all-in-one image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "images"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:63",
+      "has": "images: build build-image-web build-image-server",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:64"
+          }
+        ]
+      },
+      "what": "Builds the web, server and all-in-one images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "compound",
+        "request": "launch",
+        "name": "Both (Backend & Frontend)",
+        "configurations": [
+          "Backend",
+          "Frontend"
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gin-vue-admin.code-workspace:43",
+      "has": "Both (Backend & Frontend)",
+      "what": "Starts the API server and the dev server together under VS Code.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GVA_CONFIG",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/core/viper.go:53",
+      "required": false,
+      "default_in": "server/core/internal/constant.go:5",
+      "set_in": [],
+      "what": "The path of the API server's configuration file, after the -c flag."
+    },
+    {
+      "name": "GIN_MODE",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/core/viper.go:59",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The mode of Gin, read by the framework: it chooses config.debug.yaml, config.release.yaml or config.test.yaml where one exists."
+    },
+    {
+      "name": "GVA_MCP_CONFIG",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/cmd/mcp/config.go:56",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "server/mcp/standalone_manager.go:174",
+          "how": "reference"
+        }
+      ],
+      "what": "The path of the MCP server's configuration file, after the -config flag and before the usual places."
+    },
+    {
+      "name": "GVA_MCP_BIN",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/mcp/standalone_manager.go:306",
+      "required": false,
+      "feature": "a ready MCP program started from the page",
+      "default_in": null,
+      "set_in": [],
+      "what": "The MCP program that the page starts instead of building it."
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "server/main.go:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "server/Dockerfile:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:54",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/main.go:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Go's module mode, set with go env -w."
+    },
+    {
+      "name": "GOPROXY",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "server/main.go:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "server/Dockerfile:7",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:54",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/main.go:12",
+          "how": "literal"
+        }
+      ],
+      "what": "The proxy Go downloads modules from, set with go env -w."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/ci.yaml:117",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:117",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "server/Dockerfile:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:55",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether Go links C code."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/Dockerfile:19",
+      "required": false,
+      "default_in": "server/Dockerfile:17",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "server/Dockerfile:17",
+          "how": "literal"
+        }
+      ],
+      "what": "The time zone of the server's image."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/docker/Dockerfile:3",
+      "required": false,
+      "default_in": "deploy/docker/Dockerfile:3",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "deploy/docker/Dockerfile:3",
+          "how": "literal"
+        }
+      ],
+      "what": "The language of the all-in-one image."
+    },
+    {
+      "name": "VITE_CLI_PORT",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "web/vite.config.js:47",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "web/.env.development",
+          "how": "literal"
+        }
+      ],
+      "what": "The port of the dev server."
+    },
+    {
+      "name": "VITE_SERVER_PORT",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "web/vite.config.js:53",
+      "required": false,
+      "feature": "calls to the API server through the dev server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "web/.env.development",
+          "how": "literal"
+        }
+      ],
+      "what": "The port of the API server that the dev server forwards to."
+    },
+    {
+      "name": "VITE_BASE_API",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "web/src/utils/request.js:129",
+      "required": false,
+      "feature": "calls to the API server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "web/.env.development",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "web/.env.production",
+          "how": "literal"
+        }
+      ],
+      "what": "The prefix of the API's addresses in the web app, which the dev server strips."
+    },
+    {
+      "name": "VITE_BASE_PATH",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "web/vite.config.js:53",
+      "required": false,
+      "feature": "calls to the API server through the dev server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "web/.env.development",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "web/.env.production",
+          "how": "literal"
+        }
+      ],
+      "what": "The scheme and host of the API server that the dev server forwards to."
+    },
+    {
+      "name": "VITE_FILE_API",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "web/src/utils/image.js:94",
+      "required": false,
+      "feature": "addresses of uploaded files",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "web/.env.development",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "web/.env.production",
+          "how": "literal"
+        }
+      ],
+      "what": "The prefix of the addresses of uploaded files."
+    },
+    {
+      "name": "VITE_POSITION",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "web/vite.config.js:81",
+      "required": false,
+      "feature": "Vue developer tools",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "web/.env.development",
+          "how": "literal"
+        }
+      ],
+      "what": "With the word open, the dev server loads the Vue developer tools."
+    },
+    {
+      "name": "VITE_EDITOR",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "web/vite.config.js:82",
+      "required": false,
+      "feature": "opening a component in an editor",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "web/.env.development",
+          "how": "literal"
+        }
+      ],
+      "what": "The editor the Vue developer tools open."
+    },
+    {
+      "name": "PNPM_HOME",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "web/Dockerfile:7",
+      "required": false,
+      "default_in": "web/Dockerfile:6",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "web/Dockerfile:6",
+          "how": "literal"
+        }
+      ],
+      "what": "The folder of pnpm in the image."
+    },
+    {
+      "name": "TAGS_OPT",
+      "secret": false,
+      "units": [
+        "github.com/flipped-aurora/gin-vue-admin/server"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "Makefile:56",
+      "required": false,
+      "default_in": "Makefile:17",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:263",
+          "how": "literal"
+        }
+      ],
+      "what": "The tag of the images and the version written in the program."
+    },
+    {
+      "name": "PLUGIN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Makefile:72",
+      "required": false,
+      "default_in": "Makefile:18",
+      "set_in": [],
+      "what": "The plugin that make plugin packs."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/docker-compose/docker-compose.yaml:61",
+      "required": false,
+      "default_in": "deploy/docker-compose/docker-compose.yaml:61",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "deploy/docker-compose/docker-compose.yaml:61",
+          "how": "literal"
+        }
+      ],
+      "what": "The database the MySQL container creates."
+    },
+    {
+      "name": "MYSQL_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/docker-compose/docker-compose.yaml:62",
+      "required": false,
+      "default_in": "deploy/docker-compose/docker-compose.yaml:62",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "deploy/docker-compose/docker-compose.yaml:62",
+          "how": "literal"
+        }
+      ],
+      "what": "The user the MySQL container creates."
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/docker-compose/docker-compose.yaml:63",
+      "required": true,
+      "default_in": "deploy/docker-compose/docker-compose.yaml:63",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "deploy/docker-compose/docker-compose.yaml:63",
+          "how": "literal"
+        }
+      ],
+      "what": "The password of that user."
+    },
+    {
+      "name": "GVA_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:145",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:142",
+          "how": "variable"
+        }
+      ],
+      "what": "The version that the release job writes in the sources."
+    },
+    {
+      "name": "PROD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:102",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:96",
+          "how": "secret"
+        }
+      ],
+      "what": "The text the test deployment replaces in the production variables of the web app."
+    },
+    {
+      "name": "TESTING",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:102",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:97",
+          "how": "secret"
+        }
+      ],
+      "what": "The text the test deployment puts in its place."
+    },
+    {
+      "name": "KEY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:126",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:120",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:229",
+          "how": "secret"
+        }
+      ],
+      "what": "The SSH key of the deployment host."
+    },
+    {
+      "name": "HOST",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:128",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:121",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:230",
+          "how": "secret"
+        }
+      ],
+      "what": "The deployment host."
+    },
+    {
+      "name": "USER",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:128",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:122",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:231",
+          "how": "secret"
+        }
+      ],
+      "what": "The user of the deployment host."
+    },
+    {
+      "name": "PROT",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:128",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:123",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:232",
+          "how": "secret"
+        }
+      ],
+      "what": "The SSH port of the deployment host."
+    },
+    {
+      "name": "MKDIRTEST",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:128",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:124",
+          "how": "secret"
+        }
+      ],
+      "what": "The folder of the test site on the deployment host."
+    },
+    {
+      "name": "MKDIR",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:237",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:233",
+          "how": "secret"
+        }
+      ],
+      "what": "The folder of the production site on the deployment host."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:155",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:155",
+          "how": "secret"
+        }
+      ],
+      "what": "The token the release job pushes with."
+    },
+    {
+      "name": "ALIYUN_REGISTRY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:256",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:256",
+          "how": "secret"
+        }
+      ],
+      "what": "The image registry."
+    },
+    {
+      "name": "ALIYUN_DOCKERHUB_USER",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:257",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:257",
+          "how": "secret"
+        }
+      ],
+      "what": "The user of the image registry."
+    },
+    {
+      "name": "ALIYUN_DOCKERHUB_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yaml:258",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:258",
+          "how": "secret"
+        }
+      ],
+      "what": "The password of the image registry."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Sign in",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "method": "form",
+      "at": "web/src/router/index.js:14",
+      "has": "'/login'",
+      "checked_at": "server/service/system/sys_user.go:55",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "server/source/system/user.go:60",
+        "user": "admin"
+      },
+      "needed_for": [
+        "Sign-in",
+        "User creation",
+        "Role permission assignment",
+        "Menu editing",
+        "Code generation",
+        "File upload",
+        "System configuration change"
+      ],
+      "what": "The administrator created by the first-run initialisation, with the password given there.",
+      "note": "The captcha is asked at every sign-in while captcha.open-captcha of the configuration is 0, as it is in the tracked files; its answer is a picture of digits kept in the server's memory. With a value above 0 it is asked only after that many failures of one address."
+    },
+    {
+      "interface": "Sign in",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "method": "form",
+      "at": "web/src/router/index.js:14",
+      "has": "'/login'",
+      "checked_at": "server/service/system/sys_user.go:55",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "server/source/system/user.go:70",
+        "user": "a303176530"
+      },
+      "needed_for": [
+        "Sign-in"
+      ],
+      "what": "The second user created by the first-run initialisation, with another role and the same password."
+    },
+    {
+      "interface": "Sign in",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "method": "form",
+      "at": "web/src/router/index.js:14",
+      "has": "'/login'",
+      "checked_at": "server/service/system/sys_user.go:55",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "server/service/system/sys_user.go:36"
+      },
+      "needed_for": [
+        "Sign-in"
+      ],
+      "what": "A user an administrator creates on the user management page; no person registers alone."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "method": "token",
+      "at": "server/middleware/jwt.go:19",
+      "has": "utils.GetToken(c)",
+      "checked_at": "server/utils/jwt.go:64",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "server/service/system/sys_api_token.go:58"
+      },
+      "needed_for": [
+        "MCP tool call"
+      ],
+      "what": "The header or cookie x-token of every private route: the token of a sign-in, or a long-lived one an administrator issues on the API tokens page."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "method": "token",
+      "at": "server/mcp/context.go:15",
+      "has": "WithHTTPRequestContext",
+      "checked_at": "server/middleware/jwt.go:33",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "server/service/system/sys_api_token.go:58"
+      },
+      "needed_for": [
+        "MCP tool call",
+        "MCP tool try-out"
+      ],
+      "what": "The token header of the MCP server, which it does not check itself and forwards to the API server."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "gin-vue-admin",
+      "what": "no interface has a test that a browser drives",
+      "why": "the repository holds no browser test and no tool for one; the one test of the web app calls a function"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "gin-vue-admin",
+      "what": "the port of vite preview",
+      "why": "vite.config.js sets only the port of the dev server"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": null,
+      "what": "the port of redis-server in the all-in-one image",
+      "why": "the script starts it with no port; the configuration of the server names 6379 for a Redis of its own"
+    },
+    {
+      "class": "environment_file",
+      "unit": "gin-vue-admin",
+      "what": "web/.env.development and web/.env.production are tracked files of values: their names were read, their values were not",
+      "why": "the first sets the seven VITE names, the second VITE_BASE_API, VITE_FILE_API and VITE_BASE_PATH; both also set ENV, which no code of the project reads and which is not listed"
+    },
+    {
+      "class": "other_kind",
+      "unit": "gin-vue-admin",
+      "what": "the script fix-memory-limit",
+      "why": "it edits the installed tools to raise Node's memory limit and is called by limit-build"
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "make plugin (Makefile:71), and the release steps of the CI: the sed edits of the sources, the push, the release pull request, the release, the copies over SSH with the restart, the docker login and the docker push",
+      "why": "they pack, release or deploy"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "the script restart.sh that the deployment jobs run on the host, the hosts and their folders",
+      "why": "they live on the host and in the secrets of the CI"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "what": "the images, the cluster and the ConfigMap names that the Kubernetes manifests expect, and a config.release.yaml or config.debug.yaml",
+      "why": "the manifests of deploy/kubernetes name them and no command of the project applies them"
+    },
+    {
+      "class": "not_established",
+      "unit": "gin-vue-admin",
+      "what": "web/README.md documents npm run test (line 24) and npm run lint (line 30)",
+      "why": "package.json has no script of either name, so the documented commands do not exist; an ESLint configuration is there with no command that runs it"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "what": "the first-run initialisation on Oracle",
+      "why": "the page offers it (web/src/view/init/index.vue:82) and the server has no case for it: the request would be handled as MySQL"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "what": "which Go tests pass without a running server",
+      "why": "nothing was run; server/mcp/client/client_test.go needs an MCP endpoint at localhost:8888/sse and server/utils/ast/ast_test.go a plugin folder that is not in the repository"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "what": "the AI features, the outgoing e-mail and six of the seven object stores",
+      "why": "they need an address of an AI service (autocode.ai-path), a mailbox and the keys of Qiniu, Aliyun, Tencent, AWS, Cloudflare or Huawei in the configuration; MinIO and the local folder need no account of others"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "what": "server/config.yaml holds credentials of the configuration as text: signing key line 5, e-mail secret 72, MinIO 210 and 211, Aliyun 220 and 221, Tencent 230 and 231, AWS 242 and 243, Cloudflare 253 and 254, Huawei 261 and 262",
+      "why": "the values were not read, so which are real and which are placeholders is not known; the passwords of the databases, Redis and MongoDB and the Qiniu keys are empty there; the first-run initialisation replaces the signing key"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "what": "server/config.docker.yaml holds the same credentials: signing key line 5, e-mail secret 70, MinIO 200 and 201, Aliyun 210 and 211, Tencent 220 and 221, AWS 232 and 233, Cloudflare 243 and 244, Huawei 251 and 252",
+      "why": "the values were not read"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "deploy/kubernetes/server/gva-server-configmap.yaml holds credentials in a ConfigMap: signing key line 18, e-mail secret 47, Aliyun 116 and 117, Tencent 126 and 127",
+      "why": "the values were not read; the manifest is a ConfigMap, not a Secret"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "deploy/docker-compose/docker-compose.yaml writes the MySQL password at line 63 and again in the health check at line 65",
+      "why": "they are literals of the compose file, for a local MySQL"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "deploy/docker/entrypoint.sh writes the password of the MySQL root user at line 6",
+      "why": "the script creates the database with it inside the image"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/flipped-aurora/gin-vue-admin/server",
+      "what": "server/source/system/user.go writes at line 51 the password the two seeded users get when the initialisation carries none",
+      "why": "a fallback in the code; the request always carries one, because the field is required"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "gin-vue-admin",
+      "what": "web/src/view/init/index.vue writes a default administrator's password in its form, at line 167 and in each branch of changeDB",
+      "why": "the form is filled with it before the person types"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "README.md writes the password of the project's public demo site at line 60",
+      "why": "documentation of a site of the project, not of a local run"
+    }
+  ]
+}

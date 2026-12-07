@@ -52,7 +52,7 @@
       ],
       "note": "the private root of the workspace: it forwards build, dev and filter scripts to the members, runs the single Vitest configuration over every *test.ts(x) and hosts Storybook and the release scripts",
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Private root of the pnpm workspace: scripts that forward build and dev to the packages, the single Vitest configuration, the Storybook of the component library and the release scripts."
     },
     {
@@ -173,7 +173,7 @@
         "chakra cli"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "config",
       "description": "Panda CSS preset with the Chakra UI theme, ejected from @chakra-ui/react."
     },
     {
@@ -204,8 +204,8 @@
         "plausible",
         "vercel"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "docs",
       "description": "The Chakra UI documentation site, a Next.js app whose JSON API feeds the CLI and the MCP server."
     },
     {
@@ -229,7 +229,7 @@
         "next-themes"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "example",
       "description": "Registry of component compositions and examples, source files imported by the docs site and the Storybook."
     },
     {
@@ -273,8 +273,8 @@
         "emotion cache",
         "react-frame-component"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite sandbox that renders Chakra UI inside an iframe with its own Emotion cache."
     },
     {
@@ -293,8 +293,8 @@
         "react",
         "emotion cache"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Next.js App Router sandbox of Chakra UI with streamed Emotion styles."
     },
     {
@@ -312,8 +312,8 @@
         "next.js",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Next.js App Router sandbox of Chakra UI."
     },
     {
@@ -331,8 +331,8 @@
         "next.js",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Next.js Pages Router sandbox of Chakra UI."
     },
     {
@@ -354,8 +354,8 @@
         "panda css",
         "postcss"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite sandbox that uses the Chakra UI Panda preset with Panda CSS."
     },
     {
@@ -383,8 +383,8 @@
         "emotion server",
         "docker"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "React Router sandbox of Chakra UI with server rendering."
     },
     {
@@ -404,8 +404,8 @@
         "react",
         "emotion server"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Remix sandbox of Chakra UI with server rendering."
     },
     {
@@ -426,8 +426,8 @@
         "react-shadow",
         "emotion cache"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite sandbox that renders Chakra UI inside a shadow DOM."
     },
     {
@@ -445,8 +445,8 @@
         "storybook",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Storybook sandbox of Chakra UI components."
     },
     {
@@ -466,8 +466,8 @@
         "vite",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "TanStack Router sandbox of Chakra UI on Vite."
     },
     {
@@ -485,8 +485,8 @@
         "vite",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite and React sandbox of Chakra UI in JavaScript."
     },
     {
@@ -505,8 +505,8 @@
         "vite",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite and React sandbox of Chakra UI in TypeScript."
     }
   ],

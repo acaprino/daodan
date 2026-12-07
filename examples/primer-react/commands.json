@@ -1620,7 +1620,8 @@
         "postcss-preset-primer",
         "@primer/react-compiler-check",
         "@primer/vitest-config"
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1670,7 +1671,8 @@
           }
         ]
       },
-      "note": "The React 19 matrix branch runs its setup helper before build."
+      "note": "The React 19 matrix branch runs its setup helper before build.",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1716,7 +1718,8 @@
             "at": "script/setup:10"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1803,7 +1806,8 @@
           }
         ]
       },
-      "runner": "Vitest"
+      "runner": "Vitest",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1851,7 +1855,8 @@
           }
         ]
       },
-      "runner": "Vitest"
+      "runner": "Vitest",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -2250,24 +2255,6 @@
           }
         ]
       }
-    },
-    {
-      "kind": "starts",
-      "unit": "@primer/doc-gen",
-      "root": ".",
-      "argv": [
-        "npx",
-        "doc-gen",
-        "validate",
-        "./packages/react/src/Button"
-      ],
-      "source": "project",
-      "declared_in": "packages/doc-gen/README.md:18",
-      "has": "npx doc-gen validate",
-      "from_docs": true,
-      "what": "Runs the doc-gen binary to validate the docs.json of a component against its TypeScript props.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2380,12 +2367,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "@primer/react",
-      "what": "Standalone library application",
-      "why": "Start Storybook or a checked-in consuming example to view the UI."
-    },
-    {
       "class": "outside_repository",
       "unit": "@primer/react",
       "what": "Full public documentation runtime",
@@ -2401,24 +2382,6 @@
       "class": "other_kind",
       "what": "Standalone format and type diagnostics.",
       "why": "Root and example manifests declare lint or type-check separately from the Vitest and Playwright runner commands."
-    },
-    {
-      "class": "no_tests",
-      "unit": "codesandbox",
-      "what": "The example has no tests.",
-      "why": "No test file under examples/codesandbox and no test script in its manifest."
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-nextjs",
-      "what": "The example has no tests.",
-      "why": "No test file under examples/nextjs and no test script in its manifest."
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-theming",
-      "what": "The example has no tests.",
-      "why": "No test file under examples/theming and no test script in its manifest."
     }
   ]
 }

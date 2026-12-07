@@ -1,416 +1,414 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "got",
- "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
- "made": "2026-12-02",
- "commands": [
-  {
-   "kind": "tests",
-   "unit": "got",
-   "root": ".",
-   "argv": ["npm", "run", "test"],
-   "runner": "node:test",
-   "scope": "integration",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/main.yml:26",
-   "has": "run: npm run test",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:25"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": ".github/workflows/main.yml:22"}
-    ]
-   },
-   "what": "Runs the package's test script (xo, tsc --noEmit, the node:test suite through tsx) on Node.js 26, 24 and 22 in CI.",
-   "note": "The matrix is at .github/workflows/main.yml:14-17 on ubuntu-latest; the job is not fail-fast. npm install runs the prepare script first, so dist/ exists when test/package-build.ts runs.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "got",
-   "root": ".",
-   "argv": ["xo", "&&", "tsc", "--noEmit", "&&", "NODE_OPTIONS='--import=tsx/esm'", "node", "--test", "--test-timeout=60000", "'test/*.ts'"],
-   "shell": true,
-   "env": {"NODE_OPTIONS": "--import=tsx/esm"},
-   "runner": "node:test",
-   "scope": "integration",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:18",
-   "has": "node --test --test-timeout=60000 'test/*.ts'",
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ],
-    "commands": [
-     {"name": "npm install", "at": ".github/workflows/main.yml:25"}
-    ],
-    "env": [
-     {"name": "NODE_OPTIONS", "at": "package.json:18"}
-    ]
-   },
-   "what": "Lints with xo, type-checks source, test and benchmark with tsc, then runs every top-level test file with node --test and the tsx loader.",
-   "note": "The tests start their own local HTTP, HTTPS, HTTP/2 and Unix socket servers (test/helpers); test/package-build.ts needs the built dist/, and test/benchmark-server.ts needs ports 8080 and 8081 free and --experimental-bench, or it skips. The example tests (test/example-*.ts, test/plugin-guide.ts) run the Pagination example and the Instance composition example against local servers.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "got",
-   "root": ".",
-   "argv": ["xo", "&&", "tsc", "--noEmit", "&&", "NODE_OPTIONS='--import=tsx/esm'", "c8", "node", "--test", "--test-timeout=60000", "'test/*.ts'"],
-   "shell": true,
-   "env": {"NODE_OPTIONS": "--import=tsx/esm"},
-   "runner": "node:test",
-   "scope": "integration",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:19",
-   "has": "c8 node --test --test-timeout=60000 'test/*.ts'",
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ],
-    "commands": [
-     {"name": "npm install", "at": ".github/workflows/main.yml:25"}
-    ],
-    "env": [
-     {"name": "NODE_OPTIONS", "at": "package.json:19"}
-    ]
-   },
-   "what": "The same lint, type-check and test run under c8 coverage (npm run test:coverage).",
-   "note": "c8 writes text, html and lcov reports and excludes test/** and dist/** (package.json:101-111). No workflow runs it.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "got",
-   "root": ".",
-   "argv": ["npm", "install"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/main.yml:25",
-   "has": "run: npm install",
-   "needs": {
-    "tools": [
-     {"name": "node", "at": ".github/workflows/main.yml:22"}
-    ],
-    "files": [
-     {"name": ".npmrc", "at": ".npmrc:1"}
-    ]
-   },
-   "what": "Installs the dependencies before the tests in CI; npm then runs the prepare script, which builds dist/.",
-   "note": ".npmrc turns the lockfile off, so versions resolve from the ranges of package.json at each install. The install runs project code: prepare = npm run build = del-cli dist && tsc.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "got",
-   "root": ".",
-   "argv": ["npm", "run", "build"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:22",
-   "has": "\"prepare\": \"npm run build\"",
-   "what": "npm lifecycle script that builds the package after every npm install in the checkout and before npm publish.",
-   "note": "It is what makes dist/ exist for test/package-build.ts and the documentation examples.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "got",
-   "root": ".",
-   "argv": ["del-cli", "dist", "&&", "tsc", "--project", "tsconfig.build.json"],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:21",
-   "has": "del-cli dist && tsc --project tsconfig.build.json",
-   "needs": {
-    "commands": [
-     {"name": "npm install", "at": ".github/workflows/main.yml:25"}
-    ],
-    "files": [
-     {"name": "tsconfig.build.json", "at": "tsconfig.build.json:2"}
-    ]
-   },
-   "what": "Deletes dist and compiles source/ to dist/source (JavaScript and declarations), the files exports and files point at.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "got",
-   "interface": "Benchmark HTTPS server",
-   "root": ".",
-   "argv": ["node", "--import=tsx/esm", "benchmark/server.ts"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "benchmark/index.ts:1",
-   "has": "node --import=tsx/esm benchmark/server.ts",
-   "from_docs": true,
-   "port": 8081,
-   "port_in": "benchmark/server.ts:10",
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ],
-    "commands": [
-     {"name": "npm install", "at": ".github/workflows/main.yml:25"}
-    ]
-   },
-   "what": "Starts the HTTPS server with a self-signed localhost certificate that the benchmark requests.",
-   "note": "Written only in the comment at the top of benchmark/index.ts; test/benchmark-server.ts:54 starts the same file with process.execPath and --import=tsx/esm.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "got",
-   "interface": "Pagination example",
-   "root": ".",
-   "argv": ["node", "documentation/examples/pagination.js"],
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:25"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ]
-   },
-   "rests_on": ["documentation/examples/pagination.js:2", "documentation/examples/pagination.js:49", "package.json:8", "package.json:22", "package.json:65"],
-   "why": "The example is an ESM script with top-level await that imports the built ../../dist/source/index.js and the devDependency @hapi/bourne; npm install builds dist/ through prepare, and nothing in the project names a command for it.",
-   "what": "Lists the first line of up to 50 commits of the last week of sindresorhus/got from the GitHub REST API.",
-   "note": "Needs network access to api.github.com and is subject to its unauthenticated rate limit.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "got",
-   "interface": "Instance composition example",
-   "root": ".",
-   "argv": ["node", "documentation/examples/advanced-creation.js"],
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:25"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ]
-   },
-   "rests_on": ["documentation/examples/advanced-creation.js:3", "documentation/examples/advanced-creation.js:116", "package.json:8", "package.json:22"],
-   "why": "The example is an ESM script with top-level await that imports the built ../../dist/source/index.js, and nothing in the project names a command for it.",
-   "what": "Sends a signed POST to httpbin.org and prints the echoed headers, then shows the 1 MB download limit on an ISO from DigitalOcean Spaces.",
-   "note": "Needs network access to httpbin.org and pop-iso.sfo2.cdn.digitaloceanspaces.com.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "got",
-   "interface": "h2c example",
-   "root": ".",
-   "argv": ["node", "documentation/examples/h2c.js"],
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:25"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ]
-   },
-   "rests_on": ["documentation/examples/h2c.js:2", "documentation/examples/h2c.js:46", "package.json:8", "package.json:22"],
-   "why": "The example is an ESM script that imports the built ../../dist/source/index.js and runs on its own local server, and nothing in the project names a command for it.",
-   "what": "Starts a cleartext HTTP/2 server on an ephemeral port, requests it over an h2c session and prints the headers and body.",
-   "note": "server.listen() without a port: the port is chosen by the operating system and the script closes the server itself.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "got",
-   "interface": "Uppercase headers example",
-   "root": ".",
-   "argv": ["node", "documentation/examples/uppercase-headers.js"],
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:25"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ]
-   },
-   "rests_on": ["documentation/examples/uppercase-headers.js:2", "documentation/examples/uppercase-headers.js:82", "package.json:8", "package.json:22"],
-   "why": "The example is an ESM script that imports the built ../../dist/source/index.js and runs on its own local server, and nothing in the project names a command for it.",
-   "what": "Starts a local HTTP server on an ephemeral port and prints the headers it received with their original case.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "got",
-   "interface": "RunKit example",
-   "root": ".",
-   "argv": ["node", "documentation/examples/runkit-example.js"],
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:25"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:15"}
-    ]
-   },
-   "rests_on": ["documentation/examples/runkit-example.js:1", "documentation/examples/runkit-example.js:5", "package.json:9", "package.json:22"],
-   "why": "The snippet imports got by name, which Node resolves inside the package through its own exports to the built dist/, and nothing in the project names a command for it.",
-   "what": "Prints the current position of the ISS from api.open-notify.org.",
-   "note": "Needs network access to api.open-notify.org over plain HTTP.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {
-   "name": "NODE_OPTIONS",
-   "secret": false,
-   "units": ["got"],
-   "used_for": ["tests"],
-   "read_in": ["package.json:18", "package.json:19"],
-   "required": true,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "package.json:18", "how": "literal"},
-    {"where": "script", "at": "package.json:19", "how": "literal"}
-   ],
-   "what": "Loads the tsx ESM loader so that node --test runs the TypeScript test files."
-  },
-  {
-   "name": "SECRET",
-   "secret": true,
-   "units": ["got"],
-   "used_for": ["tests", "starts"],
-   "read_in": "documentation/examples/advanced-creation.js:93",
-   "required": false,
-   "feature": "request signing in the instance composition example when the context gives no secret",
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/helpers/run-example.ts:24", "how": "literal"}
-   ],
-   "what": "HMAC key with which the instance composition example signs its requests."
-  },
-  {
-   "name": "GITHUB_TOKEN",
-   "secret": true,
-   "units": ["got"],
-   "used_for": ["tests"],
-   "read_in": ["documentation/examples/gh-got.js:23", "test/cache.ts:1108"],
-   "required": false,
-   "feature": "authenticated GitHub API requests of the GitHub client plugin example and of a skipped cache test",
-   "default_in": null,
-   "set_in": [],
-   "what": "GitHub token sent as the authorization header when present; test/plugin-guide.ts:25 rewrites the read in gh-got.js into a literal test token instead of setting the variable."
-  },
-  {
-   "name": "CI",
-   "secret": false,
-   "units": ["got"],
-   "used_for": ["tests"],
-   "read_in": "test/timeout.ts:841",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Widens the timing margin of one timeout test on CI; the benchmark server test removes it for its child processes."
-  },
-  {
-   "name": "TRAVIS_DIST",
-   "secret": false,
-   "units": ["got"],
-   "used_for": ["tests"],
-   "read_in": "test/http.ts:30",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Skips the IPv6 tests on the Travis bionic and focal images."
-  },
-  {
-   "name": "TZ",
-   "secret": false,
-   "units": ["got"],
-   "used_for": ["tests"],
-   "read_in": "test/retry.ts:2578",
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/retry.ts:2579", "how": "variable"}
-   ],
-   "what": "Time zone, set and restored by a retry test that checks Retry-After dates across time zones."
-  }
- ],
- "logins": [
-  {
-   "interface": null,
-   "unit": null,
-   "external": "GitHub REST API",
-   "method": "token",
-   "at": "documentation/examples/gh-got.js:23",
-   "has": "process.env.GITHUB_TOKEN",
-   "account": {"from": "external", "env": ["GITHUB_TOKEN"]},
-   "needed_for": [],
-   "what": "The GitHub client plugin example sends GITHUB_TOKEN (or a token from the request context) to api.github.com; it is optional, and the plugin guide test replaces it with a local server and a test value."
-  }
- ],
- "gaps": [
-  {
-   "class": "not_started",
-   "unit": "got",
-   "what": "got itself is a library: nothing starts it",
-   "why": "package.json exports the built dist/source/index.js and declares no start script; a caller imports it. Only the benchmark server and the documentation examples run, and they are listed as starts of their interfaces."
-  },
-  {
-   "class": "no_debug",
-   "unit": "got",
-   "what": "no debug command declared for got, its benchmark or its examples",
-   "why": "No launch configuration or --inspect script exists; the module is a library, and the benchmark and examples are short scripts with no documented way to attach."
-  },
-  {
-   "class": "other_kind",
-   "unit": "got",
-   "what": "xo lint and tsc --noEmit inside the test scripts (package.json:18-19); the release npm run release = np (package.json:20); the benchmark node --import=tsx/esm --experimental-bench --bench benchmark/index.ts (written only in the comment at benchmark/index.ts:1)",
-   "why": "Linting, type-checking, releasing and benchmarking are none of the five kinds; the first two run as part of npm test."
-  },
-  {
-   "class": "no_ui_tests",
-   "unit": "got",
-   "what": "h2c example, Uppercase headers example and RunKit example have no test",
-   "why": "No test runs documentation/examples/h2c.js, uppercase-headers.js or runkit-example.js; only pagination.js, advanced-creation.js and gh-got.js are run, through test/helpers/run-example.ts."
-  },
-  {
-   "class": "no_ui_tests",
-   "unit": "got",
-   "what": "Pagination example, Instance composition example and Benchmark HTTPS server have no interface test of their own",
-   "why": "They are command-line scripts and a server without a screen; test/example-*.ts and test/benchmark-server.ts run them inside npm test and check their output, which the integration test entries cover."
-  },
-  {
-   "class": "secret_in_source",
-   "unit": "got",
-   "what": "documentation/examples/advanced-creation.js:119 writes a signing secret literally in the request context of the example",
-   "why": "It is a demonstration value of the HMAC signing extension, given instead of the SECRET variable the example otherwise reads at line 93; its value is not copied here."
-  },
-  {
-   "class": "secret_in_source",
-   "unit": "got",
-   "what": "test/helpers/run-example.ts:24 writes the SECRET value of the example tests and test/plugin-guide.ts:25 writes the GitHub token of the plugin guide test literally",
-   "why": "Test values given in the code instead of coming from a variable; their values are not copied here."
-  },
-  {
-   "class": "not_established",
-   "unit": "got",
-   "what": "how the release with np proceeds (version bump, tag, publication)",
-   "why": "np is a devDependency run from a maintainer's machine; no workflow or configuration file of the repository describes its steps."
-  }
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "got",
+  "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:26",
+      "has": "run: npm run test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/main.yml:25"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yml:22"
+          }
+        ]
+      },
+      "what": "Runs the package's test script (xo, tsc --noEmit, the node:test suite through tsx) on Node.js 26, 24 and 22 in CI.",
+      "note": "The matrix is at .github/workflows/main.yml:14-17 on ubuntu-latest; the job is not fail-fast. npm install runs the prepare script first, so dist/ exists when test/package-build.ts runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--import=tsx/esm"
+      },
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "node --test --test-timeout=60000 'test/*.ts'",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:15"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npm install",
+            "at": ".github/workflows/main.yml:25"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_OPTIONS",
+            "at": "package.json:18"
+          }
+        ]
+      },
+      "what": "Lints with xo, type-checks source, test and benchmark with tsc, then runs every top-level test file with node --test and the tsx loader.",
+      "note": "The tests start their own local HTTP, HTTPS, HTTP/2 and Unix socket servers (test/helpers); test/package-build.ts needs the built dist/, and test/benchmark-server.ts needs ports 8080 and 8081 free and --experimental-bench, or it skips. The example tests (test/example-*.ts, test/plugin-guide.ts) run the Pagination example and the Instance composition example against local servers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:coverage"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--import=tsx/esm"
+      },
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "c8 node --test --test-timeout=60000 'test/*.ts'",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:15"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npm install",
+            "at": ".github/workflows/main.yml:25"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_OPTIONS",
+            "at": "package.json:19"
+          }
+        ]
+      },
+      "what": "The same lint, type-check and test run under c8 coverage (npm run test:coverage).",
+      "note": "c8 writes text, html and lcov reports and excludes test/** and dist/** (package.json:101-111). No workflow runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:25",
+      "has": "run: npm install",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yml:22"
+          }
+        ],
+        "files": [
+          {
+            "name": ".npmrc",
+            "at": ".npmrc:1"
+          }
+        ]
+      },
+      "what": "Installs the dependencies before the tests in CI; npm then runs the prepare script, which builds dist/.",
+      "note": ".npmrc turns the lockfile off, so versions resolve from the ranges of package.json at each install. The install runs project code: prepare = npm run build = del-cli dist && tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"prepare\": \"npm run build\"",
+      "what": "npm lifecycle script that builds the package after every npm install in the checkout and before npm publish.",
+      "note": "It is what makes dist/ exist for test/package-build.ts and the documentation examples.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "del-cli dist && tsc --project tsconfig.build.json",
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": ".github/workflows/main.yml:25"
+          }
+        ],
+        "files": [
+          {
+            "name": "tsconfig.build.json",
+            "at": "tsconfig.build.json:2"
+          }
+        ]
+      },
+      "what": "Deletes dist and compiles source/ to dist/source (JavaScript and declarations), the files exports and files point at.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "got",
+      "interface": "Benchmark HTTPS server",
+      "root": ".",
+      "argv": [
+        "node",
+        "--import=tsx/esm",
+        "benchmark/server.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmark/index.ts:1",
+      "has": "node --import=tsx/esm benchmark/server.ts",
+      "from_docs": true,
+      "port": 8081,
+      "port_in": "benchmark/server.ts:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:15"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npm install",
+            "at": ".github/workflows/main.yml:25"
+          }
+        ]
+      },
+      "what": "Starts the HTTPS server with a self-signed localhost certificate that the benchmark requests.",
+      "note": "Written only in the comment at the top of benchmark/index.ts; test/benchmark-server.ts:54 starts the same file with process.execPath and --import=tsx/esm.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "package.json:18",
+        "package.json:19"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:18",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Loads the tsx ESM loader so that node --test runs the TypeScript test files."
+    },
+    {
+      "name": "SECRET",
+      "secret": true,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "documentation/examples/advanced-creation.js:93",
+      "required": false,
+      "feature": "request signing in the instance composition example when the context gives no secret",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/helpers/run-example.ts:24",
+          "how": "literal"
+        }
+      ],
+      "what": "HMAC key with which the instance composition example signs its requests."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "documentation/examples/gh-got.js:23",
+        "test/cache.ts:1108"
+      ],
+      "required": false,
+      "feature": "authenticated GitHub API requests of the GitHub client plugin example and of a skipped cache test",
+      "default_in": null,
+      "set_in": [],
+      "what": "GitHub token sent as the authorization header when present; test/plugin-guide.ts:25 rewrites the read in gh-got.js into a literal test token instead of setting the variable."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/timeout.ts:841",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Widens the timing margin of one timeout test on CI; the benchmark server test removes it for its child processes."
+    },
+    {
+      "name": "TRAVIS_DIST",
+      "secret": false,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/http.ts:30",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Skips the IPv6 tests on the Travis bionic and focal images."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/retry.ts:2578",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/retry.ts:2579",
+          "how": "variable"
+        }
+      ],
+      "what": "Time zone, set and restored by a retry test that checks Retry-After dates across time zones."
+    }
+  ],
+  "logins": [
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub REST API",
+      "method": "token",
+      "at": "documentation/examples/gh-got.js:23",
+      "has": "process.env.GITHUB_TOKEN",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ]
+      },
+      "needed_for": [],
+      "what": "The GitHub client plugin example sends GITHUB_TOKEN (or a token from the request context) to api.github.com; it is optional, and the plugin guide test replaces it with a local server and a test value."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "got",
+      "what": "no debug command declared for got, its benchmark or its examples",
+      "why": "No launch configuration or --inspect script exists; the module is a library, and the benchmark and examples are short scripts with no documented way to attach."
+    },
+    {
+      "class": "other_kind",
+      "unit": "got",
+      "what": "xo lint and tsc --noEmit inside the test scripts (package.json:18-19); the release npm run release = np (package.json:20); the benchmark node --import=tsx/esm --experimental-bench --bench benchmark/index.ts (written only in the comment at benchmark/index.ts:1)",
+      "why": "Linting, type-checking, releasing and benchmarking are none of the five kinds; the first two run as part of npm test."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "got",
+      "what": "documentation/examples/advanced-creation.js:119 writes a signing secret literally in the request context of the example",
+      "why": "It is a demonstration value of the HMAC signing extension, given instead of the SECRET variable the example otherwise reads at line 93; its value is not copied here."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "got",
+      "what": "test/helpers/run-example.ts:24 writes the SECRET value of the example tests and test/plugin-guide.ts:25 writes the GitHub token of the plugin guide test literally",
+      "why": "Test values given in the code instead of coming from a variable; their values are not copied here."
+    },
+    {
+      "class": "not_established",
+      "unit": "got",
+      "what": "how the release with np proceeds (version bump, tag, publication)",
+      "why": "np is a devDependency run from a maintainer's machine; no workflow or configuration file of the repository describes its steps."
+    }
+  ]
 }

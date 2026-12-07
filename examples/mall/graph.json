@@ -38,7 +38,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Maven parent and aggregator of the mall e-commerce system: lists the seven modules and manages versions and the Docker image build."
     },
     {
@@ -167,9 +167,9 @@
         "port": 8082
       },
       "test": null,
-      "runnable": true,
-      "type": "service",
-      "description": "Spring Boot demo application for mall, with sample REST endpoints on port 8082."
+      "runnable": false,
+      "type": "example",
+      "description": "Scaffolding demo application written while setting up the mall framework (README.md:61), with sample REST endpoints on port 8082."
     },
     {
       "name": "com.macro.mall:mall-admin",

@@ -29,7 +29,10 @@
         "@nx-example/shared-styles"
       ],
       "root": ".",
-      "argv": ["$HOME/.local/bin/mise", "install"],
+      "argv": [
+        "$HOME/.local/bin/mise",
+        "install"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
@@ -37,10 +40,21 @@
       "has": "\"$HOME/.local/bin/mise\" install",
       "configured_in": "mise.toml:7",
       "needs": {
-        "env": [{"name": "MISE_VERSION", "at": ".circleci/config.yml:28"}],
+        "env": [
+          {
+            "name": "MISE_VERSION",
+            "at": ".circleci/config.yml:28"
+          }
+        ],
         "files": [
-          {"name": "mise.toml", "at": "mise.toml:1"},
-          {"name": ".node-version", "at": ".node-version:1"}
+          {
+            "name": "mise.toml",
+            "at": "mise.toml:1"
+          },
+          {
+            "name": ".node-version",
+            "at": ".node-version:1"
+          }
         ]
       },
       "what": "Installs pinned Node.js 26.13.0, .NET 10 SDK, and Corepack via mise in CircleCI.",
@@ -70,14 +84,24 @@
         "@nx-example/shared-styles"
       ],
       "root": ".",
-      "argv": ["corepack", "enable"],
+      "argv": [
+        "corepack",
+        "enable"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".circleci/config.yml:34",
       "has": "command: corepack enable",
-      "also_in": [".nx/workflows/agents.yaml:52"],
+      "also_in": [
+        ".nx/workflows/agents.yaml:52"
+      ],
       "needs": {
-        "tools": [{"name": "corepack", "at": "mise.toml:11"}]
+        "tools": [
+          {
+            "name": "corepack",
+            "at": "mise.toml:11"
+          }
+        ]
       },
       "what": "Enables Corepack shims so Yarn 4.15.0 pinned by packageManager is available.",
       "in_daodan": "not measured"
@@ -106,15 +130,28 @@
         "@nx-example/shared-styles"
       ],
       "root": ".",
-      "argv": ["yarn", "install"],
+      "argv": [
+        "yarn",
+        "install"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "package.json:161",
       "has": "\"packageManager\": \"yarn@4.15.0\"",
       "configured_in": ".yarnrc.yml:6",
       "needs": {
-        "files": [{"name": "yarn.lock", "at": "yarn.lock:1"}],
-        "tools": [{"name": "yarn", "at": "package.json:161"}]
+        "files": [
+          {
+            "name": "yarn.lock",
+            "at": "yarn.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "package.json:161"
+          }
+        ]
       },
       "what": "Installs all Yarn Berry workspace dependencies into node_modules.",
       "note": "CircleCI runs this via the circleci/node@5.3.0 node/install-packages orb step with pkg-manager: yarn (.circleci/config.yml:36-37).",
@@ -124,14 +161,25 @@
       "kind": "prepares",
       "unit": "ProductsApi",
       "root": ".",
-      "argv": ["dotnet", "restore", "apps/products-api/ProductsApi.csproj"],
+      "argv": [
+        "dotnet",
+        "restore",
+        "apps/products-api/ProductsApi.csproj"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".circleci/config.yml:53",
       "has": "command: dotnet restore apps/products-api/ProductsApi.csproj",
-      "also_in": [".nx/workflows/agents.yaml:67"],
+      "also_in": [
+        ".nx/workflows/agents.yaml:67"
+      ],
       "needs": {
-        "tools": [{"name": "dotnet", "at": "mise.toml:8"}]
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
+        ]
       },
       "what": "Restores NuGet packages (Microsoft.AspNetCore.OpenApi and ApiDescription.Server) for the ProductsApi .NET 10 project.",
       "in_daodan": "not measured"
@@ -164,13 +212,27 @@
       "before": [
         {
           "root": ".",
-          "argv": ["dotnet", "build", "apps/products-api/ProductsApi.csproj"],
+          "argv": [
+            "dotnet",
+            "build",
+            "apps/products-api/ProductsApi.csproj"
+          ],
           "declared_in": "apps/products-api/ProductsApi.csproj:1"
         }
       ],
       "needs": {
-        "files": [{"name": "apps/products-api/ProductsApi.csproj", "at": "apps/products-api/ProductsApi.csproj:1"}],
-        "tools": [{"name": "dotnet", "at": "mise.toml:8"}]
+        "files": [
+          {
+            "name": "apps/products-api/ProductsApi.csproj",
+            "at": "apps/products-api/ProductsApi.csproj:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
+        ]
       },
       "what": "Generates TypeScript Product interfaces in libs/shared/product/types/src/generated from the build-time ProductsApi OpenAPI document.",
       "in_daodan": "not measured"
@@ -187,14 +249,23 @@
         "@nx-example/cart"
       ],
       "root": ".",
-      "argv": ["nx", "codegen", "shared-product-types"],
+      "argv": [
+        "nx",
+        "codegen",
+        "shared-product-types"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "libs/shared/product/types/package.json:29",
       "has": "\"codegen\": {",
       "configured_in": "libs/shared/product/types/package.json:14",
       "needs": {
-        "tools": [{"name": "dotnet", "at": "mise.toml:8"}]
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
+        ]
       },
       "what": "Runs the Nx codegen target for shared-product-types after building upstream ProductsApi (^build).",
       "in_daodan": "not measured"
@@ -225,24 +296,45 @@
       "before": [
         {
           "root": ".",
-          "argv": ["$HOME/.local/bin/mise", "install"],
+          "argv": [
+            "$HOME/.local/bin/mise",
+            "install"
+          ],
           "declared_in": ".circleci/config.yml:30"
         },
         {
           "root": ".",
-          "argv": ["corepack", "enable"],
+          "argv": [
+            "corepack",
+            "enable"
+          ],
           "declared_in": ".circleci/config.yml:34"
         }
       ],
       "needs": {
         "env": [
-          {"name": "NX_BASE", "at": ".circleci/config.yml:44"},
-          {"name": "NX_HEAD", "at": ".circleci/config.yml:44"},
-          {"name": "NX_CLOUD_USE_ULTRACACHE", "at": ".circleci/config.yml:16"}
+          {
+            "name": "NX_BASE",
+            "at": ".circleci/config.yml:44"
+          },
+          {
+            "name": "NX_HEAD",
+            "at": ".circleci/config.yml:44"
+          },
+          {
+            "name": "NX_CLOUD_USE_ULTRACACHE",
+            "at": ".circleci/config.yml:16"
+          }
         ],
         "tools": [
-          {"name": "yarn", "at": "package.json:161"},
-          {"name": "dotnet", "at": "mise.toml:8"}
+          {
+            "name": "yarn",
+            "at": "package.json:161"
+          },
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
         ]
       },
       "what": "Runs all affected lint, Jest unit test, build, TypeScript typecheck, and Cypress e2e-ci targets across the monorepo in CircleCI/Nx Cloud.",
@@ -254,7 +346,10 @@
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
-      "argv": ["yarn", "start"],
+      "argv": [
+        "yarn",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:12",
@@ -263,26 +358,38 @@
       "port": 4200,
       "port_in": "apps/products-e2e/cypress.config.ts:15",
       "what": "Starts the default Nx project (products Angular dev server) on port 4200 via the root start script.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@nx-example/products"
+      ]
     },
     {
       "kind": "builds",
       "unit": "nx-example",
       "root": ".",
-      "argv": ["yarn", "build"],
+      "argv": [
+        "yarn",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:13",
       "has": "\"build\": \"nx build\"",
       "configured_in": "nx.json:79",
       "what": "Builds the default Nx project (products) via the root build script.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@nx-example/products"
+      ]
     },
     {
       "kind": "builds",
       "unit": "nx-example",
       "root": ".",
-      "argv": ["yarn", "affected:build"],
+      "argv": [
+        "yarn",
+        "affected:build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:19",
@@ -294,7 +401,10 @@
       "kind": "tests",
       "unit": "nx-example",
       "root": ".",
-      "argv": ["yarn", "test"],
+      "argv": [
+        "yarn",
+        "test"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -303,13 +413,19 @@
       "has": "\"test\": \"nx test\"",
       "configured_in": "jest.config.ts:3",
       "what": "Runs Jest unit tests for the default Nx project (products).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@nx-example/products"
+      ]
     },
     {
       "kind": "tests",
       "unit": "nx-example",
       "root": ".",
-      "argv": ["yarn", "affected:test"],
+      "argv": [
+        "yarn",
+        "affected:test"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -326,7 +442,10 @@
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
-      "argv": ["yarn", "e2e"],
+      "argv": [
+        "yarn",
+        "e2e"
+      ],
       "runner": "cypress",
       "scope": "ui",
       "port": 4200,
@@ -343,7 +462,10 @@
       "unit": "nx-example",
       "surface": "web",
       "root": ".",
-      "argv": ["yarn", "affected:e2e"],
+      "argv": [
+        "yarn",
+        "affected:e2e"
+      ],
       "runner": "cypress",
       "scope": "ui",
       "source": "project",
@@ -359,7 +481,11 @@
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
-      "argv": ["nx", "serve", "products"],
+      "argv": [
+        "nx",
+        "serve",
+        "products"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/products-e2e/cypress.config.ts:8",
@@ -370,7 +496,11 @@
       "before": [
         {
           "root": ".",
-          "argv": ["nx", "codegen", "shared-product-types"],
+          "argv": [
+            "nx",
+            "codegen",
+            "shared-product-types"
+          ],
           "declared_in": "nx.json:96"
         }
       ],
@@ -381,7 +511,11 @@
       "kind": "builds",
       "unit": "@nx-example/products",
       "root": ".",
-      "argv": ["nx", "build", "products"],
+      "argv": [
+        "nx",
+        "build",
+        "products"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/products/project.json:15",
@@ -389,7 +523,11 @@
       "before": [
         {
           "root": ".",
-          "argv": ["nx", "codegen", "shared-product-types"],
+          "argv": [
+            "nx",
+            "codegen",
+            "shared-product-types"
+          ],
           "declared_in": "nx.json:93"
         }
       ],
@@ -400,7 +538,11 @@
       "kind": "tests",
       "unit": "@nx-example/products",
       "root": ".",
-      "argv": ["nx", "test", "products"],
+      "argv": [
+        "nx",
+        "test",
+        "products"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -417,7 +559,13 @@
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--inspect", "./node_modules/.bin/nx", "serve", "products"],
+      "argv": [
+        "node",
+        "--inspect",
+        "./node_modules/.bin/nx",
+        "serve",
+        "products"
+      ],
       "port": 4200,
       "port_in": "apps/products-e2e/cypress.config.ts:15",
       "source": "proposal",
@@ -437,7 +585,11 @@
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
-      "argv": ["nx", "e2e", "products-e2e"],
+      "argv": [
+        "nx",
+        "e2e",
+        "products-e2e"
+      ],
       "runner": "cypress",
       "scope": "ui",
       "port": 4200,
@@ -448,7 +600,10 @@
       "has": "export default defineConfig({",
       "configured_in": "nx.json:132",
       "what": "Runs Cypress UI E2E tests against Products web application on http://localhost:4200.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@nx-example/products"
+      ]
     },
     {
       "kind": "tests",
@@ -456,7 +611,11 @@
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
-      "argv": ["nx", "e2e-ci", "products-e2e"],
+      "argv": [
+        "nx",
+        "e2e-ci",
+        "products-e2e"
+      ],
       "runner": "cypress",
       "scope": "ui",
       "port": 4200,
@@ -467,10 +626,18 @@
       "has": "ciWebServerCommand: 'nx run products:serve'",
       "configured_in": "nx.json:133",
       "needs": {
-        "env": [{"name": "DISPLAY", "at": ".nx/workflows/agents.yaml:20"}]
+        "env": [
+          {
+            "name": "DISPLAY",
+            "at": ".nx/workflows/agents.yaml:20"
+          }
+        ]
       },
       "what": "Runs atomized CI Cypress UI tests against Products web application using ciWebServerCommand.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@nx-example/products"
+      ]
     },
     {
       "kind": "starts",
@@ -478,7 +645,11 @@
       "interface": "Cart web application",
       "surface": "web",
       "root": ".",
-      "argv": ["nx", "serve", "cart"],
+      "argv": [
+        "nx",
+        "serve",
+        "cart"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/cart-e2e/cypress.config.ts:8",
@@ -489,7 +660,11 @@
       "before": [
         {
           "root": ".",
-          "argv": ["nx", "codegen", "shared-product-types"],
+          "argv": [
+            "nx",
+            "codegen",
+            "shared-product-types"
+          ],
           "declared_in": "nx.json:96"
         }
       ],
@@ -500,7 +675,11 @@
       "kind": "builds",
       "unit": "@nx-example/cart",
       "root": ".",
-      "argv": ["nx", "build", "cart"],
+      "argv": [
+        "nx",
+        "build",
+        "cart"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/cart/project.json:8",
@@ -509,7 +688,11 @@
       "before": [
         {
           "root": ".",
-          "argv": ["nx", "codegen", "shared-product-types"],
+          "argv": [
+            "nx",
+            "codegen",
+            "shared-product-types"
+          ],
           "declared_in": "nx.json:93"
         }
       ],
@@ -520,7 +703,11 @@
       "kind": "tests",
       "unit": "@nx-example/cart",
       "root": ".",
-      "argv": ["nx", "test", "cart"],
+      "argv": [
+        "nx",
+        "test",
+        "cart"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -537,7 +724,13 @@
       "interface": "Cart web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--inspect", "./node_modules/.bin/nx", "serve", "cart"],
+      "argv": [
+        "node",
+        "--inspect",
+        "./node_modules/.bin/nx",
+        "serve",
+        "cart"
+      ],
       "port": 4201,
       "port_in": "apps/cart/rsbuild.config.ts:33",
       "source": "proposal",
@@ -557,7 +750,11 @@
       "interface": "Cart web application",
       "surface": "web",
       "root": ".",
-      "argv": ["nx", "e2e", "cart-e2e"],
+      "argv": [
+        "nx",
+        "e2e",
+        "cart-e2e"
+      ],
       "runner": "cypress",
       "scope": "ui",
       "port": 4201,
@@ -568,7 +765,10 @@
       "has": "export default defineConfig({",
       "configured_in": "nx.json:132",
       "what": "Runs Cypress UI E2E tests against Cart web application on http://localhost:4201/cart.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@nx-example/cart"
+      ]
     },
     {
       "kind": "tests",
@@ -576,7 +776,11 @@
       "interface": "Cart web application",
       "surface": "web",
       "root": ".",
-      "argv": ["nx", "e2e-ci", "cart-e2e"],
+      "argv": [
+        "nx",
+        "e2e-ci",
+        "cart-e2e"
+      ],
       "runner": "cypress",
       "scope": "ui",
       "port": 4201,
@@ -587,16 +791,28 @@
       "has": "ciWebServerCommand: 'nx run cart:serve'",
       "configured_in": "nx.json:133",
       "needs": {
-        "env": [{"name": "DISPLAY", "at": ".nx/workflows/agents.yaml:20"}]
+        "env": [
+          {
+            "name": "DISPLAY",
+            "at": ".nx/workflows/agents.yaml:20"
+          }
+        ]
       },
       "what": "Runs atomized CI Cypress UI tests against Cart web application using ciWebServerCommand.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@nx-example/cart"
+      ]
     },
     {
       "kind": "builds",
       "unit": "ProductsApi",
       "root": ".",
-      "argv": ["nx", "build", "ProductsApi"],
+      "argv": [
+        "nx",
+        "build",
+        "ProductsApi"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "nx.json:166",
@@ -605,12 +821,21 @@
       "before": [
         {
           "root": ".",
-          "argv": ["dotnet", "restore", "apps/products-api/ProductsApi.csproj"],
+          "argv": [
+            "dotnet",
+            "restore",
+            "apps/products-api/ProductsApi.csproj"
+          ],
           "declared_in": ".circleci/config.yml:53"
         }
       ],
       "needs": {
-        "tools": [{"name": "dotnet", "at": "mise.toml:8"}]
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
+        ]
       },
       "what": "Builds the ASP.NET Core 10 ProductsApi project via the @nx/dotnet plugin and emits obj/ProductsApi.json.",
       "in_daodan": "not measured"
@@ -619,7 +844,11 @@
       "kind": "builds",
       "unit": "ProductsApi",
       "root": ".",
-      "argv": ["dotnet", "build", "apps/products-api/ProductsApi.csproj"],
+      "argv": [
+        "dotnet",
+        "build",
+        "apps/products-api/ProductsApi.csproj"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "apps/products-api/ProductsApi.csproj:1",
@@ -628,12 +857,21 @@
       "before": [
         {
           "root": ".",
-          "argv": ["dotnet", "restore", "apps/products-api/ProductsApi.csproj"],
+          "argv": [
+            "dotnet",
+            "restore",
+            "apps/products-api/ProductsApi.csproj"
+          ],
           "declared_in": ".circleci/config.yml:53"
         }
       ],
       "needs": {
-        "tools": [{"name": "dotnet", "at": "mise.toml:8"}]
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
+        ]
       },
       "what": "Builds the ASP.NET Core 10 ProductsApi project directly with dotnet CLI and emits obj/ProductsApi.json.",
       "in_daodan": "not measured"
@@ -642,14 +880,24 @@
       "kind": "starts",
       "unit": "ProductsApi",
       "root": ".",
-      "argv": ["dotnet", "run", "--project", "apps/products-api/ProductsApi.csproj"],
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "apps/products-api/ProductsApi.csproj"
+      ],
       "port": null,
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "apps/products-api/ProductsApi.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">",
       "needs": {
-        "tools": [{"name": "dotnet", "at": "mise.toml:8"}]
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
+        ]
       },
       "what": "Starts the ASP.NET Core 10 Minimal API serving GET /products (and GET /openapi/v1.json in Development).",
       "in_daodan": "not measured"
@@ -658,7 +906,11 @@
       "kind": "tests",
       "unit": "@nx-example/cart-cart-page",
       "root": ".",
-      "argv": ["nx", "test", "cart-cart-page"],
+      "argv": [
+        "nx",
+        "test",
+        "cart-cart-page"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -670,23 +922,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "@nx-example/cart-cart-page",
-      "root": ".",
-      "argv": ["nx", "build", "cart-cart-page"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/cart/cart-page/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the cart-cart-page library via @nx/js/typescript build target.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": "@nx-example/products-home-page",
       "root": ".",
-      "argv": ["nx", "test", "products-home-page"],
+      "argv": [
+        "nx",
+        "test",
+        "products-home-page"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -698,23 +941,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "@nx-example/products-home-page",
-      "root": ".",
-      "argv": ["nx", "build", "products-home-page"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/products/home-page/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the products-home-page library via @nx/js/typescript build target.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": "@nx-example/products-product-detail-page",
       "root": ".",
-      "argv": ["nx", "test", "products-product-detail-page"],
+      "argv": [
+        "nx",
+        "test",
+        "products-product-detail-page"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -726,23 +960,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "@nx-example/products-product-detail-page",
-      "root": ".",
-      "argv": ["nx", "build", "products-product-detail-page"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/products/product-detail-page/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the products-product-detail-page library via @nx/js/typescript build target.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": "@nx-example/shared-cart-state",
       "root": ".",
-      "argv": ["nx", "test", "shared-cart-state"],
+      "argv": [
+        "nx",
+        "test",
+        "shared-cart-state"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -754,36 +979,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "@nx-example/shared-cart-state",
-      "root": ".",
-      "argv": ["nx", "build", "shared-cart-state"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/cart/state/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the shared-cart-state library via @nx/js/typescript build target.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "@nx-example/shared-e2e-utils",
-      "root": ".",
-      "argv": ["nx", "build", "shared-e2e-utils"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/e2e-utils/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the shared-e2e-utils Cypress helper library via @nx/js/typescript.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": "@nx-example/shared-header",
       "root": ".",
-      "argv": ["nx", "test", "shared-header"],
+      "argv": [
+        "nx",
+        "test",
+        "shared-header"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -795,49 +998,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "@nx-example/shared-header",
-      "root": ".",
-      "argv": ["nx", "build", "shared-header"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/header/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the shared-header library via @nx/js/typescript build target.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "@nx-example/shared-jsxify",
-      "root": ".",
-      "argv": ["nx", "build", "shared-jsxify"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/jsxify/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the shared-jsxify TypeScript utility library via @nx/js/typescript.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "@nx-example/shared-product-data",
-      "root": ".",
-      "argv": ["nx", "build", "shared-product-data"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/product/data/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the shared-product-data library via @nx/js/typescript.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": "@nx-example/shared-product-state",
       "root": ".",
-      "argv": ["nx", "test", "shared-product-state"],
+      "argv": [
+        "nx",
+        "test",
+        "shared-product-state"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -849,43 +1017,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "@nx-example/shared-product-state",
-      "root": ".",
-      "argv": ["nx", "build", "shared-product-state"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/product/state/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the shared-product-state library via @nx/js/typescript build target.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "@nx-example/shared-product-types",
-      "root": ".",
-      "argv": ["nx", "build", "shared-product-types"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/product/types/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "before": [
-        {
-          "root": ".",
-          "argv": ["nx", "codegen", "shared-product-types"],
-          "declared_in": "libs/shared/product/types/package.json:29"
-        }
-      ],
-      "what": "Compiles the generated TypeScript types in shared-product-types via @nx/js/typescript.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": "@nx-example/shared-product-ui",
       "root": ".",
-      "argv": ["nx", "test", "shared-product-ui"],
+      "argv": [
+        "nx",
+        "test",
+        "shared-product-ui"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -897,40 +1036,48 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "@nx-example/shared-product-ui",
-      "root": ".",
-      "argv": ["nx", "build", "shared-product-ui"],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "libs/shared/product/ui/tsconfig.lib.json:1",
-      "has": "{",
-      "configured_in": "nx.json:150",
-      "what": "Compiles the shared-product-ui library via @nx/js/typescript build target.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
       "surface": "web",
       "root": ".",
-      "argv": ["nx", "serve", "cart"],
+      "argv": [
+        "nx",
+        "serve",
+        "cart"
+      ],
       "ports": [
-        {"service": "products", "port": 4200, "port_in": "apps/products-e2e/cypress.config.ts:15"},
-        {"service": "cart", "port": 4201, "port_in": "apps/cart/rsbuild.config.ts:33"}
+        {
+          "service": "products",
+          "port": 4200,
+          "port_in": "apps/products-e2e/cypress.config.ts:15"
+        },
+        {
+          "service": "cart",
+          "port": 4201,
+          "port_in": "apps/cart/rsbuild.config.ts:33"
+        }
       ],
       "source": "proposal",
       "grade": "proposto",
       "before": [
         {
           "root": ".",
-          "argv": ["dotnet", "run", "--project", "apps/products-api/ProductsApi.csproj"],
+          "argv": [
+            "dotnet",
+            "run",
+            "--project",
+            "apps/products-api/ProductsApi.csproj"
+          ],
           "declared_in": "apps/products-api/ProductsApi.csproj:1"
         },
         {
           "root": ".",
-          "argv": ["nx", "serve", "products"],
+          "argv": [
+            "nx",
+            "serve",
+            "products"
+          ],
           "declared_in": "apps/products-e2e/cypress.config.ts:8"
         }
       ],
@@ -949,8 +1096,14 @@
     {
       "name": "NETLIFY_AUTH_TOKEN",
       "secret": true,
-      "units": ["nx-example", "@nx-example/products", "@nx-example/cart"],
-      "used_for": ["release"],
+      "units": [
+        "nx-example",
+        "@nx-example/products",
+        "@nx-example/cart"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "tools/scripts/deploy.ts:6",
       "required": true,
       "default_in": null,
@@ -960,71 +1113,132 @@
     {
       "name": "NX_CLOUD_USE_ULTRACACHE",
       "secret": false,
-      "units": ["nx-example"],
-      "used_for": ["tests", "builds"],
-      "read_in": [".circleci/config.yml:16", ".nx/workflows/agents.yaml:22"],
+      "units": [
+        "nx-example"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".circleci/config.yml:16",
+        ".nx/workflows/agents.yaml:22"
+      ],
       "required": false,
       "feature": "Nx Cloud I/O snapshot caching (Ultracache)",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".circleci/config.yml:16", "how": "literal"},
-        {"where": "ci", "at": ".nx/workflows/agents.yaml:22", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:16",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".nx/workflows/agents.yaml:22",
+          "how": "literal"
+        }
       ],
       "what": "Enables Nx Cloud Ultracache I/O snapshot hashing in CircleCI and Nx Cloud agents."
     },
     {
       "name": "NX_BASE",
       "secret": false,
-      "units": ["nx-example"],
-      "used_for": ["tests", "builds", "release"],
-      "read_in": [".circleci/config.yml:43", ".circleci/config.yml:44", ".circleci/config.yml:54"],
+      "units": [
+        "nx-example"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".circleci/config.yml:43",
+        ".circleci/config.yml:44",
+        ".circleci/config.yml:54"
+      ],
       "required": false,
       "feature": "CircleCI Nx affected base commit SHA",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".circleci/config.yml:38", "how": "variable"}
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:38",
+          "how": "variable"
+        }
       ],
       "what": "Base git commit SHA computed by nrwl/nx set-shas orb for nx affected and nx format:check."
     },
     {
       "name": "NX_HEAD",
       "secret": false,
-      "units": ["nx-example"],
-      "used_for": ["tests", "builds", "release"],
-      "read_in": [".circleci/config.yml:43", ".circleci/config.yml:44", ".circleci/config.yml:54"],
+      "units": [
+        "nx-example"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".circleci/config.yml:43",
+        ".circleci/config.yml:44",
+        ".circleci/config.yml:54"
+      ],
       "required": false,
       "feature": "CircleCI Nx affected head commit SHA",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".circleci/config.yml:38", "how": "variable"}
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:38",
+          "how": "variable"
+        }
       ],
       "what": "Head git commit SHA computed by nrwl/nx set-shas orb for nx affected and nx format:check."
     },
     {
       "name": "MISE_VERSION",
       "secret": false,
-      "units": ["nx-example"],
-      "used_for": ["prepares"],
+      "units": [
+        "nx-example"
+      ],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": ".circleci/config.yml:28",
       "required": false,
       "feature": "Pinned mise installer version in CircleCI",
       "default_in": ".circleci/config.yml:28",
       "set_in": [
-        {"where": "ci", "at": ".circleci/config.yml:28", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:28",
+          "how": "literal"
+        }
       ],
       "what": "Pins the mise binary version installed during CircleCI toolchain setup."
     },
     {
       "name": "DISPLAY",
       "secret": false,
-      "units": ["@nx-example/products-e2e", "@nx-example/cart-e2e"],
-      "used_for": ["tests"],
+      "units": [
+        "@nx-example/products-e2e",
+        "@nx-example/cart-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".nx/workflows/agents.yaml:20",
       "required": false,
       "feature": "Shared Xvfb X11 display for parallel Cypress runs on Nx Cloud agents",
       "default_in": ".nx/workflows/agents.yaml:20",
       "set_in": [
-        {"where": "ci", "at": ".nx/workflows/agents.yaml:20", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".nx/workflows/agents.yaml:20",
+          "how": "literal"
+        }
       ],
       "what": "Points parallel Cypress tasks on Nx Cloud agents at the shared :99 Xvfb display."
     }
@@ -1056,120 +1270,6 @@
       "why": "The repository contains no .vscode/launch.json or dotnet debug configuration for ProductsApi."
     },
     {
-      "class": "no_unit_tests",
-      "unit": "@nx-example/products-e2e",
-      "what": "products-e2e has only Cypress UI tests and no unit tests",
-      "why": "apps/products-e2e contains only src/e2e/app.cy.ts driven by Cypress."
-    },
-    {
-      "class": "no_unit_tests",
-      "unit": "@nx-example/cart-e2e",
-      "what": "cart-e2e has only Cypress UI tests and no unit tests",
-      "why": "apps/cart-e2e contains only src/e2e/app.cy.ts driven by Cypress."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/products-e2e",
-      "what": "products-e2e is a Cypress test runner package and is not started as a server",
-      "why": "apps/products-e2e drives @nx-example/products via cypress.config.ts rather than serving traffic itself."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/cart-e2e",
-      "what": "cart-e2e is a Cypress test runner package and is not started as a server",
-      "why": "apps/cart-e2e drives @nx-example/cart via cypress.config.ts rather than serving traffic itself."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/cart-cart-page",
-      "what": "cart-cart-page is a React feature library and is not started standalone",
-      "why": "Imported by @nx-example/cart."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/products-home-page",
-      "what": "products-home-page is an Angular feature library and is not started standalone",
-      "why": "Lazy-loaded by @nx-example/products."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/products-product-detail-page",
-      "what": "products-product-detail-page is an Angular feature library and is not started standalone",
-      "why": "Lazy-loaded by @nx-example/products."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-assets",
-      "what": "shared-assets is a static asset library and is not started standalone",
-      "why": "Copied into build outputs by @nx-example/products and @nx-example/cart."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-cart-state",
-      "what": "shared-cart-state is a shared state library and is not started standalone",
-      "why": "Imported by @nx-example/cart-cart-page."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-e2e-utils",
-      "what": "shared-e2e-utils is a Cypress helper library and is not started standalone",
-      "why": "Imported by @nx-example/products-e2e and @nx-example/cart-e2e."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-header",
-      "what": "shared-header is a Web Component library and is not started standalone",
-      "why": "Imported by @nx-example/products and @nx-example/cart."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-jsxify",
-      "what": "shared-jsxify is a TypeScript type-helper library and is not started standalone",
-      "why": "Imported by @nx-example/shared-header and @nx-example/shared-product-ui."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-product-data",
-      "what": "shared-product-data is a static catalog data library and is not started standalone",
-      "why": "Imported by @nx-example/shared-product-state and @nx-example/shared-cart-state."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-product-state",
-      "what": "shared-product-state is a shared state library and is not started standalone",
-      "why": "Imported by feature page libraries and @nx-example/shared-cart-state."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-product-types",
-      "what": "shared-product-types is a generated TypeScript types library and is not started standalone",
-      "why": "Imported by @nx-example/shared-product-data, @nx-example/shared-product-state, and @nx-example/products-home-page."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-product-ui",
-      "what": "shared-product-ui is a Web Component library and is not started standalone",
-      "why": "Imported by @nx-example/products-home-page, @nx-example/products-product-detail-page, and @nx-example/cart-cart-page."
-    },
-    {
-      "class": "not_started",
-      "unit": "@nx-example/shared-styles",
-      "what": "shared-styles is an SCSS stylesheet library and is not started standalone",
-      "why": "Bundled into @nx-example/products and @nx-example/cart."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@nx-example/shared-assets",
-      "what": "shared-assets has no test files or Jest config",
-      "why": "Contains only static image and favicon assets."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@nx-example/shared-e2e-utils",
-      "what": "shared-e2e-utils has no unit test files or Jest config",
-      "why": "Contains only the getHeader() Cypress helper exercised indirectly by E2E suites."
-    },
-    {
       "class": "no_tests",
       "unit": "@nx-example/shared-jsxify",
       "what": "shared-jsxify has no test files or Jest config",
@@ -1186,12 +1286,6 @@
       "unit": "@nx-example/shared-product-types",
       "what": "shared-product-types has no test files or Jest config",
       "why": "Re-exports build-time generated OpenAPI TypeScript types."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@nx-example/shared-styles",
-      "what": "shared-styles has no test files or Jest config",
-      "why": "Contains only global SCSS stylesheets."
     },
     {
       "class": "no_debug",

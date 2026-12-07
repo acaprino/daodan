@@ -21,7 +21,10 @@
       "target_frameworks": [
         "netstandard2.1",
         "net10.0"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Core subtitle library that reads, writes and converts hundreds of subtitle formats, shared by the editor and SeConv."
     },
     {
       "name": "LibUiLogic",
@@ -42,7 +45,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "UI-independent application logic (spell checking, OCR, text shaping) shared by the Avalonia editor and SeConv."
     },
     {
       "name": "SeConv",
@@ -62,7 +68,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Headless seconv command-line tool that batch converts subtitle files between formats."
     },
     {
       "name": "UI",
@@ -84,7 +93,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "Cross-platform Avalonia Subtitle Edit desktop application for editing and timing subtitles with video preview."
     },
     {
       "name": "UITests",
@@ -104,7 +116,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit and Avalonia Headless tests of the desktop application's features and logic."
     },
     {
       "name": "UiBenchmarks",
@@ -124,7 +139,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": false,
+      "type": "benchmark",
+      "description": "BenchmarkDotNet benchmarks of hot paths in the library and the editor."
     },
     {
       "name": "LibSETests",
@@ -143,7 +161,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit tests of the LibSE subtitle library."
     },
     {
       "name": "LibUiLogicTests",
@@ -162,7 +183,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit tests of the LibUiLogic shared logic."
     },
     {
       "name": "SeConvTests",
@@ -181,7 +205,10 @@
       ],
       "target_frameworks": [
         "net10.0"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit tests of the SeConv command-line converter."
     }
   ],
   "module_edges": [

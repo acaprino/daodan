@@ -32,7 +32,10 @@
         "oneof",
         "imagesharp",
         "nuget"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Extension SDK of DevToys: the contracts and GUI and CLI primitives that tools and plugins are written against."
     },
     {
       "name": "DevToys.Core",
@@ -63,7 +66,10 @@
         "fuzzysharp",
         "microsoft-extensions-logging",
         "system-text-json"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared runtime of DevToys: MEF plugin loading, tool discovery, settings and logging."
     },
     {
       "name": "DevToys.Localization",
@@ -93,7 +99,10 @@
         "resx",
         "roslyn-source-generator",
         "mef"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Localized string resources of DevToys with generated accessors."
     },
     {
       "name": "DevToys.Business",
@@ -123,7 +132,10 @@
         "fuzzysharp",
         "system-text-json",
         "mef"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "View models and business logic of the DevToys GUI."
     },
     {
       "name": "DevToys.Blazor",
@@ -163,7 +175,10 @@
         "typescript",
         "sass",
         "gulp"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Razor class library with the Blazor user interface of DevToys, hosted in the web view of each desktop shell."
     },
     {
       "name": "devtoys",
@@ -196,7 +211,10 @@
         "monaco-editor",
         "popper",
         "split-grid"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "npm, Gulp, Rollup and Sass pipeline that compiles the JavaScript and CSS assets of DevToys.Blazor."
     },
     {
       "name": "DevToys.Windows",
@@ -235,7 +253,10 @@
       "start": {
         "command": "dotnet run --project src/app/dev/platforms/desktop/DevToys.Windows",
         "declared_in": ".vscode/tasks.json:119"
-      }
+      },
+      "runnable": true,
+      "type": "windows",
+      "description": "Windows desktop shell of DevToys: a WPF window hosting the Blazor UI in WebView2."
     },
     {
       "name": "DevToys.MacOS",
@@ -276,7 +297,10 @@
       "start": {
         "command": "dotnet run --project src/app/dev/platforms/desktop/DevToys.MacOS",
         "declared_in": ".vscode/tasks.json:104"
-      }
+      },
+      "runnable": true,
+      "type": "desktop",
+      "description": "macOS desktop shell of DevToys: an AppKit window hosting the Blazor UI in WKWebView."
     },
     {
       "name": "DevToys.Linux",
@@ -312,7 +336,10 @@
       "start": {
         "command": "dotnet run --project src/app/dev/platforms/desktop/DevToys.Linux",
         "declared_in": ".vscode/tasks.json:89"
-      }
+      },
+      "runnable": true,
+      "type": "desktop",
+      "description": "Linux desktop shell of DevToys: a GTK4 window hosting the Blazor UI in WebKitGTK."
     },
     {
       "name": "DevToys.CLI",
@@ -341,7 +368,10 @@
         "csharp",
         "system-commandline",
         "mef"
-      ]
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Command line of DevToys that runs the command-line tools of the loaded extensions."
     },
     {
       "name": "DevToys.UnitTests",
@@ -378,7 +408,10 @@
         "declared_in": ".github/workflows/ci.yml:23",
         "runner": "xunit",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit tests of the DevToys API, core, business logic, Blazor components and CLI."
     },
     {
       "name": "ResxHelperGenerator",
@@ -405,7 +438,10 @@
         "dotnet",
         "csharp",
         "roslyn-source-generator"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Roslyn source generator that writes strongly typed accessors for the .resx resources."
     },
     {
       "name": "_build",
@@ -433,7 +469,10 @@
         "csharp",
         "nuke-build",
         "serilog"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "NUKE build project that restores, builds, tests, packs and publishes DevToys."
     }
   ],
   "module_edges": [

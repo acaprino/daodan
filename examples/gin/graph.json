@@ -96,7 +96,10 @@
     "declared_in": ".github/workflows/gin.yml:81",
     "runner": "go test",
     "source": "ci"
-   }
+   },
+   "runnable": false,
+   "type": "library",
+   "description": "Gin, an HTTP web framework for Go: router, context, middleware, request binding and rendering."
   }
  ],
  "module_edges": [],

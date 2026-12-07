@@ -1578,18 +1578,6 @@
       "why": "Tests/NetNewsWire-iOSTests contains only three Swift Testing unit test files."
     },
     {
-      "class": "not_started",
-      "unit": "Account",
-      "what": "All 17 local Swift packages under Modules/ and the two XCTest bundles are libraries or test targets and are not started standalone",
-      "why": "They are dynamically or statically linked into the NetNewsWire and NetNewsWire-iOS app bundles."
-    },
-    {
-      "class": "not_started",
-      "unit": "Subscribe to Feed",
-      "what": "The four app extension targets (Safari extension, macOS/iOS Share extensions, iOS Widget extension) cannot be started standalone",
-      "why": "macOS and iOS appex bundles are hosted and launched on demand by Safari, the OS Share Sheet, or WidgetKit."
-    },
-    {
       "class": "no_debug",
       "unit": "Account",
       "what": "Local Swift packages, test bundles, and Safari/Share/Widget extensions declare no standalone debugger launch configuration",

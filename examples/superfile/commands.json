@@ -143,7 +143,7 @@
       "has": "./dev.sh --testsuite",
       "what": "Runs the development workflow and Python integration tests.",
       "in_daodan": "not measured",
-      "runner": "go test and Python testsuite",
+      "runner": "composite",
       "scope": "integration",
       "note": "Requires a Unix shell, Go, Python 3 and a terminal harness. The Unix setup documents tmux."
     },
@@ -152,20 +152,36 @@
       "unit": "github.com/yorukot/superfile",
       "root": ".",
       "argv": [
-        "spf",
-        "~/projects",
-        "/tmp"
+        "spf"
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "website/src/content/docs/reference/cli.md:18",
-      "has": "spf ~/projects /tmp",
-      "what": "Opens the two example directories in separate panels.",
+      "declared_in": "README.md:151",
+      "has": "spf",
+      "what": "Starts the superfile terminal file manager in the current directory.",
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "from_docs": true,
-      "note": "Requires an installed spf on PATH and an interactive terminal. The shell expands the home path."
+      "note": "Requires the spf binary built by build.sh on PATH and an interactive terminal.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./build.sh"
+          ],
+          "declared_in": "README.md:131"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "mv",
+            "./bin/spf",
+            "/usr/local/bin"
+          ],
+          "declared_in": "README.md:137"
+        }
+      ]
     },
     {
       "kind": "debug",

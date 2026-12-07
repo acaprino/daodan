@@ -1511,21 +1511,6 @@
       "what": "Compiles the proc-macro crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "clap_bench",
-      "root": "clap_bench",
-      "argv": [
-        "cargo",
-        "build"
-      ],
-      "source": "convention",
-      "declared_in": "clap_bench/Cargo.toml:2",
-      "has": "name = \"clap_bench\"",
-      "what": "Compiles the crate; it has only benchmark targets and no tests.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2050,40 +2035,10 @@
       "why": "It is a library workspace; only its example programs run, each on its own."
     },
     {
-      "class": "not_started",
-      "unit": "clap_builder",
-      "what": "clap_builder is a library with no binary or example of its own",
-      "why": "Its code runs inside the programs and examples of the clap package."
-    },
-    {
-      "class": "not_started",
-      "unit": "clap_derive",
-      "what": "clap_derive is a proc-macro library",
-      "why": "It runs inside the compiler when a crate derives Parser, Args, Subcommand or ValueEnum."
-    },
-    {
-      "class": "not_started",
-      "unit": "clap_lex",
-      "what": "clap_lex is a library with no binary or example",
-      "why": "It is called by clap_builder and clap_complete."
-    },
-    {
-      "class": "not_started",
-      "unit": "clap_bench",
-      "what": "clap_bench has only benchmark targets and an empty library",
-      "why": "Benchmarks are not a start; no file writes cargo bench, and CI runs them once in test mode (.github/workflows/ci.yml:84)."
-    },
-    {
       "class": "no_tests",
       "unit": "clap_derive",
       "what": "clap_derive has no test of its own",
       "why": "Its derives are tested from the root package (tests/derive, tests/derive_ui)."
-    },
-    {
-      "class": "no_tests",
-      "unit": "clap_bench",
-      "what": "clap_bench has no #[test]",
-      "why": "Only divan benchmarks, executed in test mode by make test-<features> ARGS='--workspace --benches'."
     },
     {
       "class": "no_ui_tests",

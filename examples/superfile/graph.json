@@ -23,7 +23,10 @@
         "Bubble Tea",
         "Bubbles",
         "Lip Gloss"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "superfile (spf), a terminal file manager in Go built on Bubble Tea."
     },
     {
       "name": "superfile-website",
@@ -50,7 +53,10 @@
       "technologies": [
         "Astro",
         "Pagefind"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "The Astro Starlight documentation website of superfile."
     }
   ],
   "module_edges": [],

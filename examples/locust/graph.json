@@ -110,7 +110,10 @@
         "command": "pytest -vv locust/test",
         "declared_in": "Makefile:2",
         "runner": "pytest"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Python load-testing framework: the locust command runs user scenarios written in Python, distributed over master and workers, with a Flask web UI on port 8089."
     },
     {
       "name": "locust-ui",
@@ -183,7 +186,10 @@
         "command": "yarn test",
         "declared_in": "locust/webui/package.json:30",
         "runner": "vitest"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React, Redux and Material UI web interface of Locust, also built as an npm library and as the standalone HTML report."
     },
     {
       "name": null,
@@ -203,7 +209,10 @@
         "protobuf",
         "psycopg",
         "azure-load-testing"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example Azure Load Testing configurations that run Locust scenarios against gRPC and PostgreSQL."
     },
     {
       "name": null,
@@ -220,7 +229,10 @@
         "terraform",
         "aws",
         "locust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example Terraform configuration that provisions a distributed Locust master and workers on AWS."
     }
   ],
   "module_edges": [

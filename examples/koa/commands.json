@@ -20,23 +20,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
-      "unit": "koa",
-      "root": ".",
-      "argv": [
-        "npm",
-        "install",
-        "koa"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "Readme.md:23",
-      "has": "npm install koa",
-      "what": "Installs the published package into a consumer application, independently of the pinned checkout.",
-      "in_daodan": "not measured",
-      "from_docs": true
-    },
-    {
       "kind": "builds",
       "unit": "koa",
       "root": ".",
@@ -92,7 +75,8 @@
       "runner": "node:test",
       "also_in": [
         "package.json:19"
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -122,7 +106,8 @@
       "runner": "node:test with c8",
       "also_in": [
         "package.json:20"
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -157,12 +142,6 @@
   "environment": [],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "koa",
-      "what": "No server executable is declared for the framework itself.",
-      "why": "A consuming application imports Koa and sets its own listen options, as shown in Readme.md."
-    },
     {
       "class": "no_debug",
       "unit": "koa",

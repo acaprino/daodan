@@ -342,7 +342,6 @@
       "has": "go run -buildvcs=true ./cmd/memos --port 8081",
       "port": 8081,
       "port_in": "AGENTS.md:39",
-      "surface": "web",
       "needs": {
         "commands": [
           {
@@ -1685,12 +1684,6 @@
       "unit": "proto",
       "what": "the buf module has no tests",
       "why": "it holds only .proto definitions and their configuration; in CI it has a lint (buf lint) and a format check, which are not tests"
-    },
-    {
-      "class": "not_started",
-      "unit": "proto",
-      "what": "the buf module is not started",
-      "why": "it is a schema from which code is generated"
     },
     {
       "class": "no_ui_tests",

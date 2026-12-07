@@ -262,7 +262,6 @@
         "package.json:24"
       ],
       "targets": [
-        "electron-fiddle-monorepo",
         "electron-fiddle",
         "@electron/fiddle-core"
       ]
@@ -476,12 +475,6 @@
       "unit": "electron-fiddle",
       "what": "No dedicated debugger launch instruction is declared.",
       "why": "The development path is yarn start with Electron Forge and Vite hot reload."
-    },
-    {
-      "class": "not_started",
-      "unit": "@electron/fiddle-core",
-      "what": "The runtime installer package has no independent startup command.",
-      "why": "The app imports the workspace package and invokes it from the main process."
     },
     {
       "class": "outside_repository",

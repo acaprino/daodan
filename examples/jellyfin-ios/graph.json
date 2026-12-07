@@ -1,368 +1,1774 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "jellyfin-ios",
- "modules": [
-  {
-   "name": "jellyfin-ios",
-   "root": ".",
-   "tool": "npm",
-   "manifest": "package.json",
-   "lockfile": "package-lock.json",
-   "languages": ["javascript", "typescript", "shell"],
-   "toolchains": [
-    {"tool": "node", "version": ">=20.0.0", "declared_in": "package.json"},
-    {"tool": "node", "version": "20", "declared_in": ".nvmrc"},
-    {"tool": "npm", "version": null, "declared_in": ".npmrc"}
-   ],
-   "technologies": ["react-native", "expojs", "react", "react-navigation", "react-native-elements", "zustand", "i18next", "react-i18next", "axios", "@jellyfin/sdk", "react-native-webview", "async-storage", "react-native-gesture-handler", "react-native-reanimated", "react-native-safe-area-context", "react-native-screens", "react-native-menu", "react-native-web", "metro", "jest", "testinglibrary", "jsdom", "typescript", "eslint", "babel"],
-   "start": {"command": "expo start --dev-client", "declared_in": "package.json", "port": null},
-   "test": {"command": "npx jest --coverage", "declared_in": ".github/workflows/code-quality.yml"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "jellyfin-ios",
+  "modules": [
+    {
+      "name": "jellyfin-ios",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": "package-lock.json",
+      "languages": [
+        "javascript",
+        "typescript",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=20.0.0",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "node",
+          "version": "20",
+          "declared_in": ".nvmrc"
+        },
+        {
+          "tool": "npm",
+          "version": null,
+          "declared_in": ".npmrc"
+        }
+      ],
+      "technologies": [
+        "react-native",
+        "expojs",
+        "react",
+        "react-navigation",
+        "react-native-elements",
+        "zustand",
+        "i18next",
+        "react-i18next",
+        "axios",
+        "@jellyfin/sdk",
+        "react-native-webview",
+        "async-storage",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-safe-area-context",
+        "react-native-screens",
+        "react-native-menu",
+        "react-native-web",
+        "metro",
+        "jest",
+        "testinglibrary",
+        "jsdom",
+        "typescript",
+        "eslint",
+        "babel"
+      ],
+      "start": {
+        "command": "expo start --dev-client",
+        "declared_in": "package.json",
+        "port": null
+      },
+      "test": {
+        "command": "npx jest --coverage",
+        "declared_in": ".github/workflows/code-quality.yml"
+      },
+      "runnable": true,
+      "type": "ios",
+      "description": "Expo React Native app for iOS that connects to a Jellyfin server and shows its web interface with native playback and settings."
+    },
+    {
+      "name": "Jellyfin",
+      "root": "ios",
+      "tool": "cocoapods",
+      "manifest": "ios/Podfile",
+      "lockfile": "ios/Podfile.lock",
+      "languages": [
+        "objective-c++",
+        "objective-c",
+        "swift"
+      ],
+      "toolchains": [
+        {
+          "tool": "cocoapods",
+          "version": "1.15.2",
+          "declared_in": "ios/Podfile.lock"
+        },
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "ios/Jellyfin.xcodeproj/project.pbxproj:329"
+        },
+        {
+          "tool": "ios",
+          "version": "12.4",
+          "declared_in": "ios/Podfile:8"
+        },
+        {
+          "tool": "xcode",
+          "version": "26.6",
+          "declared_in": "fastlane/Fastfile:33"
+        }
+      ],
+      "technologies": [
+        "react-native",
+        "expojs",
+        "cocoapods",
+        "xcode",
+        "uikit",
+        "javascriptcore"
+      ],
+      "start": {
+        "command": "expo run:ios",
+        "declared_in": "package.json",
+        "port": null
+      },
+      "test": null,
+      "runnable": true,
+      "type": "ios",
+      "description": "Native iOS Xcode project with its CocoaPods that builds and hosts the React Native app."
+    },
+    {
+      "name": null,
+      "root": ".",
+      "tool": "bundler",
+      "manifest": "Gemfile",
+      "lockfile": "Gemfile.lock",
+      "languages": [
+        "ruby"
+      ],
+      "toolchains": [
+        {
+          "tool": "ruby",
+          "version": "3.1",
+          "declared_in": ".github/workflows/publish-beta.yml:32"
+        },
+        {
+          "tool": "bundler",
+          "version": "2.5.23",
+          "declared_in": "Gemfile.lock"
+        },
+        {
+          "tool": "fastlane",
+          "version": "2.225.0",
+          "declared_in": "Gemfile.lock"
+        },
+        {
+          "tool": "cocoapods",
+          "version": "1.15.2",
+          "declared_in": "Gemfile"
+        }
+      ],
+      "technologies": [
+        "fastlane",
+        "cocoapods",
+        "bundler"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "tooling",
+      "description": "Bundler Gemfile of fastlane and CocoaPods, used by the beta release lane."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "Jellyfin",
+      "to": "jellyfin-ios",
+      "kind": "bundle",
+      "at": "ios/Jellyfin/AppDelegate.mm:94",
+      "via": "main.jsbundle made by the build phase Bundle React Native code and images; in Debug the bundle of index from the packager",
+      "declared_in": [
+        "ios/Jellyfin.xcodeproj/project.pbxproj:224",
+        "ios/Jellyfin/AppDelegate.mm:92"
+      ]
+    },
+    {
+      "from": "Jellyfin",
+      "to": "jellyfin-ios",
+      "kind": "dependency",
+      "at": "ios/Podfile:13",
+      "via": "pods resolved by node from the node_modules of package.json: expo, react-native and the autolinked native modules",
+      "declared_in": [
+        "ios/Podfile:1",
+        "ios/Podfile:2",
+        "ios/Podfile:3",
+        "ios/Podfile:14",
+        "ios/Podfile:21"
+      ]
+    },
+    {
+      "from": "jellyfin-ios",
+      "to": "Jellyfin",
+      "kind": "generation",
+      "at": "package.json:9",
+      "via": "expo prebuild writes ios/ from app.json",
+      "declared_in": [
+        "package.json:9",
+        "app.json:28"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "Jellyfin",
+      "kind": "build",
+      "at": "fastlane/Fastfile:51",
+      "via": "the lane beta installs the pods and builds the scheme Jellyfin of the workspace",
+      "declared_in": [
+        "fastlane/Fastfile:35",
+        "fastlane/Fastfile:52",
+        "fastlane/Fastfile:53"
+      ]
+    }
+  ],
+  "externals": [
+    {
+      "name": "Jellyfin Server",
+      "registry": "jellyfin",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:44",
+        "utils/ServerValidator.js:82"
+      ],
+      "used_by": [
+        "utils/ServerValidator.js::fetchServerInfo",
+        "components/NativeShellWebView.tsx:212",
+        "features/downloads/hooks/useDownloadHandler.ts::getDownloadMetadata",
+        "features/downloads/hooks/useDownloadHandler.ts::downloadFile",
+        "stores/RootStore.ts:64",
+        "components/AudioPlayer.js:47",
+        "components/VideoPlayer.js:38",
+        "components/VideoPlayer.js:91"
+      ]
+    },
+    {
+      "name": "App Store Connect",
+      "registry": "app-store",
+      "type": "servizio o API",
+      "declared_in": [
+        "fastlane/Fastfile:40",
+        "fastlane/Appfile:1"
+      ],
+      "used_by": [
+        "fastlane/Fastfile:40",
+        "fastlane/Fastfile:58"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows"
+      ],
+      "used_by": [
+        ".github/workflows/code-quality.yml",
+        ".github/workflows/publish-beta.yml",
+        ".github/workflows/bump-version.yml",
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/sonarcloud.yml",
+        ".github/workflows/automation.yml",
+        ".github/workflows/repo-stale.yaml"
+      ]
+    },
+    {
+      "name": "SonarCloud",
+      "registry": "sonarcloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "sonar-project.properties:1"
+      ],
+      "used_by": [
+        ".github/workflows/sonarcloud.yml:34"
+      ]
+    },
+    {
+      "name": "Weblate",
+      "type": "servizio o API",
+      "declared_in": [
+        "CONTRIBUTING.md:30"
+      ],
+      "used_by": [
+        "constants/Links.js:41"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "page": [
+      {
+        "module": "jellyfin-ios",
+        "template": "screens/AddServerScreen.js",
+        "rendered_by": "navigation/AppNavigator.tsx:59",
+        "route": "AddServer",
+        "title": "Add Server"
+      },
+      {
+        "module": "jellyfin-ios",
+        "template": "screens/ServerHelpScreen.js",
+        "rendered_by": "navigation/RootNavigator.tsx:38",
+        "route": "ServerHelpScreen",
+        "title": "What is Jellyfin?"
+      },
+      {
+        "module": "jellyfin-ios",
+        "template": "navigation/TabNavigator.tsx",
+        "rendered_by": "navigation/AppNavigator.tsx:44",
+        "route": "Main",
+        "title": null
+      },
+      {
+        "module": "jellyfin-ios",
+        "template": "screens/HomeScreen.js",
+        "rendered_by": "navigation/HomeNavigator.tsx:34",
+        "route": "Main/Home/HomeScreen",
+        "title": "Home"
+      },
+      {
+        "module": "jellyfin-ios",
+        "template": "screens/ErrorScreen.js",
+        "rendered_by": "navigation/HomeNavigator.tsx:38",
+        "route": "Main/Home/ErrorScreen",
+        "title": null
+      },
+      {
+        "module": "jellyfin-ios",
+        "template": "screens/DownloadScreen.tsx",
+        "rendered_by": "navigation/TabNavigator.tsx:91",
+        "route": "Main/Downloads",
+        "title": "Downloads"
+      },
+      {
+        "module": "jellyfin-ios",
+        "template": "screens/SettingsScreen.js",
+        "rendered_by": "navigation/SettingsNavigator.tsx:30",
+        "route": "Main/Settings/SettingsScreen",
+        "title": "Settings"
+      },
+      {
+        "module": "jellyfin-ios",
+        "template": "screens/DevSettingsScreen.js",
+        "rendered_by": "navigation/SettingsNavigator.tsx:37",
+        "route": "Main/Settings/DevSettingsScreen",
+        "title": "Developers, Developers, Developers!"
+      }
+    ],
+    "action": [
+      {
+        "label": "Server Address (submit)",
+        "in": "components/ServerInput.js",
+        "at": "components/ServerInput.js:111",
+        "does": "validates the server, then serverStore.addServer"
+      },
+      {
+        "label": "question mark of Server Address",
+        "in": "screens/AddServerScreen.js",
+        "at": "screens/AddServerScreen.js:64",
+        "does": "navigate ServerHelpScreen"
+      },
+      {
+        "label": "Learn more about how to host your own server",
+        "in": "screens/ServerHelpScreen.js",
+        "at": "screens/ServerHelpScreen.js:46",
+        "does": "opens the quick start guide in the in-app browser"
+      },
+      {
+        "label": "OK",
+        "in": "screens/ServerHelpScreen.js",
+        "at": "screens/ServerHelpScreen.js:53",
+        "does": "goes back"
+      },
+      {
+        "label": "Home tab, when already active",
+        "in": "screens/HomeScreen.js",
+        "at": "screens/HomeScreen.js:40",
+        "does": "injects ExpoRouterShim.home() into the page"
+      },
+      {
+        "label": "hardware back",
+        "in": "screens/HomeScreen.js",
+        "at": "screens/HomeScreen.js:57",
+        "does": "injects ExpoRouterShim.back() into the page (Android only)"
+      },
+      {
+        "label": "pull to refresh of the web view",
+        "in": "components/RefreshWebView.tsx",
+        "at": "components/RefreshWebView.tsx:35",
+        "does": "asks the native players to stop and reloads the page (components/NativeShellWebView.tsx:81)"
+      },
+      {
+        "label": "Try again? (load that failed)",
+        "in": "screens/HomeScreen.js",
+        "at": "screens/HomeScreen.js:191",
+        "does": "reloads the page"
+      },
+      {
+        "label": "Try again? (HTTP error)",
+        "in": "screens/ErrorScreen.js",
+        "at": "screens/ErrorScreen.js:82",
+        "does": "replace HomeScreen"
+      },
+      {
+        "label": "pull to refresh of the error",
+        "in": "screens/ErrorScreen.js",
+        "at": "screens/ErrorScreen.js:60",
+        "does": "replace HomeScreen"
+      },
+      {
+        "label": "row of a download",
+        "in": "features/downloads/components/DownloadListItem.tsx",
+        "at": "features/downloads/components/DownloadListItem.tsx:55",
+        "does": "runs the first default action (play, or open in Files), or selects it in edit mode"
+      },
+      {
+        "label": "checkbox of a download",
+        "in": "features/downloads/components/DownloadListItem.tsx",
+        "at": "features/downloads/components/DownloadListItem.tsx:60",
+        "does": "selects the download"
+      },
+      {
+        "label": "Play, Open in Files, Share, Delete (menu of a download)",
+        "in": "features/downloads/components/DownloadStatusIndicator.tsx",
+        "at": "features/downloads/components/DownloadStatusIndicator.tsx:142",
+        "does": "screens/DownloadScreen.tsx onAction with the action's id"
+      },
+      {
+        "label": "Edit",
+        "in": "screens/DownloadScreen.tsx",
+        "at": "screens/DownloadScreen.tsx:193",
+        "does": "enters the edit mode"
+      },
+      {
+        "label": "Cancel",
+        "in": "screens/DownloadScreen.tsx",
+        "at": "screens/DownloadScreen.tsx:172",
+        "does": "leaves the edit mode"
+      },
+      {
+        "label": "Delete (edit mode)",
+        "in": "screens/DownloadScreen.tsx",
+        "at": "screens/DownloadScreen.tsx:184",
+        "does": "asks for a confirmation"
+      },
+      {
+        "label": "Delete {{downloadCount}} Downloads (alert)",
+        "in": "screens/DownloadScreen.tsx",
+        "at": "screens/DownloadScreen.tsx:99",
+        "does": "deletes the files and the records"
+      },
+      {
+        "label": "row of a server",
+        "in": "components/ServerListItem.js",
+        "at": "components/ServerListItem.js:29",
+        "does": "makes it the active server and navigates Home"
+      },
+      {
+        "label": "trash of a server",
+        "in": "components/ServerListItem.js",
+        "at": "components/ServerListItem.js:67",
+        "does": "asks for a confirmation"
+      },
+      {
+        "label": "Delete (alert Delete Server)",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:57",
+        "does": "serverStore.removeServer"
+      },
+      {
+        "label": "Add Server",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:197",
+        "does": "navigate AddServer"
+      },
+      {
+        "label": "Keep Screen Awake",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:114",
+        "does": "settingStore.set isScreenLockEnabled"
+      },
+      {
+        "label": "Rotation Lock",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:124",
+        "does": "settingStore.set isRotationLockEnabled"
+      },
+      {
+        "label": "Use Native Video Player",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:139",
+        "does": "settingStore.set isNativeVideoPlayerEnabled and a reload of the page"
+      },
+      {
+        "label": "Prefer fMP4 in HLS",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:151",
+        "does": "settingStore.set isFmp4Enabled and a reload of the page"
+      },
+      {
+        "label": "Show Tab Labels",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:163",
+        "does": "settingStore.set isTabLabelsEnabled"
+      },
+      {
+        "label": "Use System Theme",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:171",
+        "does": "settingStore.set isSystemThemeEnabled"
+      },
+      {
+        "label": "Use Light Theme",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:181",
+        "does": "settingStore.set themeId"
+      },
+      {
+        "label": "Transcoded Downloads",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:221",
+        "does": "settingStore.set isExperimentalDownloadsEnabled and a reload of the page"
+      },
+      {
+        "label": "Jellyfin Website, Documentation, Source Code, Translate, Getting Help",
+        "in": "components/BrowserListItem.js",
+        "at": "components/BrowserListItem.js:17",
+        "does": "opens the link in the in-app browser"
+      },
+      {
+        "label": "Reset Application",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:250",
+        "does": "asks for a confirmation"
+      },
+      {
+        "label": "confirmation of the alert Reset Application",
+        "in": "screens/SettingsScreen.js",
+        "at": "screens/SettingsScreen.js:81",
+        "does": "resets the stores, clears AsyncStorage, replace AddServer"
+      },
+      {
+        "label": "app version (tap)",
+        "in": "components/AppInfoFooter.tsx",
+        "at": "components/AppInfoFooter.tsx:45",
+        "does": "opens the release on GitHub in the in-app browser"
+      },
+      {
+        "label": "app version (long press)",
+        "in": "components/AppInfoFooter.tsx",
+        "at": "components/AppInfoFooter.tsx:46",
+        "does": "navigate DevSettingsScreen"
+      },
+      {
+        "label": "Native Audio Player",
+        "in": "screens/DevSettingsScreen.js",
+        "at": "screens/DevSettingsScreen.js:40",
+        "does": "settingStore.set isExperimentalNativeAudioPlayerEnabled and a reload of the page"
+      }
+    ],
+    "navigation": [
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/AddServerScreen.js:65",
+        "route": "ServerHelpScreen",
+        "handler": "navigation/RootNavigator.tsx:38"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/SettingsScreen.js:46",
+        "route": "AddServer",
+        "handler": "navigation/AppNavigator.tsx:59"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/SettingsScreen.js:69",
+        "route": "HomeScreen",
+        "handler": "navigation/HomeNavigator.tsx:34"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/SettingsScreen.js:70",
+        "route": "Home",
+        "handler": "navigation/TabNavigator.tsx:83"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/SettingsScreen.js:92",
+        "route": "AddServer",
+        "handler": "navigation/AppNavigator.tsx:59"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/HomeScreen.js:105",
+        "route": "ErrorScreen",
+        "handler": "navigation/HomeNavigator.tsx:38"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/ErrorScreen.js:62",
+        "route": "HomeScreen",
+        "handler": "navigation/HomeNavigator.tsx:34"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/ErrorScreen.js:82",
+        "route": "HomeScreen",
+        "handler": "navigation/HomeNavigator.tsx:34"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "components/AppInfoFooter.tsx:46",
+        "route": "DevSettingsScreen",
+        "handler": "navigation/SettingsNavigator.tsx:37"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "hooks/useActiveServerHandler.ts:34",
+        "route": "Main",
+        "handler": "navigation/AppNavigator.tsx:44"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "hooks/useActiveServerHandler.ts:52",
+        "route": "Main",
+        "handler": "navigation/AppNavigator.tsx:44"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "hooks/useActiveServerHandler.ts:65",
+        "route": "AddServer",
+        "handler": "navigation/AppNavigator.tsx:59"
+      }
+    ],
+    "message": [
+      {
+        "module": "jellyfin-ios",
+        "message": "AppHost.exit",
+        "at": "components/NativeShellWebView.tsx:97",
+        "caller": [
+          "assets/js/NativeShell.staticjs:63"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "enableFullscreen",
+        "at": "components/NativeShellWebView.tsx:100",
+        "caller": [
+          "assets/js/NativeShell.staticjs:99"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "disableFullscreen",
+        "at": "components/NativeShellWebView.tsx:103",
+        "caller": [
+          "assets/js/NativeShell.staticjs:103"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "downloadFile",
+        "at": "components/NativeShellWebView.tsx:106",
+        "caller": [
+          "assets/js/NativeShell.staticjs:95"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "openUrl",
+        "at": "components/NativeShellWebView.tsx:148",
+        "caller": [
+          "assets/js/NativeShell.staticjs:114"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "updateMediaSession",
+        "at": "components/NativeShellWebView.tsx:152",
+        "caller": [
+          "assets/js/NativeShell.staticjs:121"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "hideMediaSession",
+        "at": "components/NativeShellWebView.tsx:158",
+        "caller": [
+          "assets/js/NativeShell.staticjs:125"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "ExpoAudioPlayer.play",
+        "at": "components/NativeShellWebView.tsx:164",
+        "caller": [
+          "assets/js/plugins/NativeAudioPlayer.staticjs:160"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "ExpoVideoPlayer.play",
+        "at": "components/NativeShellWebView.tsx:165",
+        "caller": [
+          "assets/js/plugins/NativeVideoPlayer.staticjs:135"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "ExpoAudioPlayer.playPause",
+        "at": "components/NativeShellWebView.tsx:174",
+        "caller": [
+          "assets/js/plugins/NativeAudioPlayer.staticjs:174"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "ExpoVideoPlayer.playPause",
+        "at": "components/NativeShellWebView.tsx:175",
+        "caller": [
+          "assets/js/plugins/NativeVideoPlayer.staticjs:149"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "ExpoAudioPlayer.stop",
+        "at": "components/NativeShellWebView.tsx:178",
+        "caller": [
+          "assets/js/plugins/NativeAudioPlayer.staticjs:178"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "ExpoVideoPlayer.stop",
+        "at": "components/NativeShellWebView.tsx:179",
+        "caller": [
+          "assets/js/plugins/NativeVideoPlayer.staticjs:153"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "console.debug",
+        "at": "components/NativeShellWebView.tsx:182",
+        "caller": [
+          "assets/js/NativeShell.staticjs:28"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "console.error",
+        "at": "components/NativeShellWebView.tsx:185",
+        "caller": [
+          "assets/js/NativeShell.staticjs:29"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "console.info",
+        "at": "components/NativeShellWebView.tsx:188",
+        "caller": [
+          "assets/js/NativeShell.staticjs:30"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "console.log",
+        "at": "components/NativeShellWebView.tsx:191",
+        "caller": [
+          "assets/js/NativeShell.staticjs:31"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "console.warn",
+        "at": "components/NativeShellWebView.tsx:194",
+        "caller": [
+          "assets/js/NativeShell.staticjs:32"
+        ]
+      },
+      {
+        "module": "jellyfin-ios",
+        "message": "AppHost.init, appName, appVersion, deviceId, deviceName, getDefaultLayout, getDeviceProfile, supports (the default case: written to the console only)",
+        "at": "components/NativeShellWebView.tsx:197",
+        "caller": [
+          "assets/js/NativeShell.staticjs:38",
+          "assets/js/NativeShell.staticjs:43",
+          "assets/js/NativeShell.staticjs:48",
+          "assets/js/NativeShell.staticjs:53",
+          "assets/js/NativeShell.staticjs:58",
+          "assets/js/NativeShell.staticjs:67",
+          "assets/js/NativeShell.staticjs:78",
+          "assets/js/NativeShell.staticjs:86"
+        ]
+      }
+    ],
+    "injected_call": [
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/HomeScreen.js:45",
+        "calls": "window.ExpoRouterShim.home",
+        "handler": "assets/js/ExpoRouterShim.staticjs:25"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/HomeScreen.js:53",
+        "calls": "window.ExpoRouterShim.back",
+        "handler": "assets/js/ExpoRouterShim.staticjs:11"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/HomeScreen.js:76",
+        "calls": "window.ExpoAudioPlayer._reportStatus",
+        "handler": "assets/js/plugins/NativeAudioPlayer.staticjs:44"
+      },
+      {
+        "module": "jellyfin-ios",
+        "caller": "screens/HomeScreen.js:78",
+        "calls": "window.ExpoVideoPlayer._reportStatus",
+        "handler": "assets/js/plugins/NativeVideoPlayer.staticjs:42"
+      }
+    ],
+    "main": [
+      {
+        "module": "jellyfin-ios",
+        "symbol": "index.js::registerRootComponent",
+        "how": "entry file of the bundle, registers App as the root component main"
+      },
+      {
+        "module": "Jellyfin",
+        "symbol": "ios/Jellyfin/main.m::main",
+        "how": "native process entry: UIApplicationMain with AppDelegate"
+      },
+      {
+        "module": "Jellyfin",
+        "symbol": "ios/Jellyfin/AppDelegate.mm::didFinishLaunchingWithOptions",
+        "how": "creates the React bridge and the root view of the module main"
+      },
+      {
+        "module": ".",
+        "symbol": "fastlane/Fastfile::beta",
+        "how": "fastlane lane of the platform ios"
+      },
+      {
+        "module": "jellyfin-ios",
+        "symbol": "scripts/generate_langs.js",
+        "how": "maintenance script, started by hand"
+      },
+      {
+        "module": "jellyfin-ios",
+        "symbol": "scripts/bump_version",
+        "how": "maintenance shell script, started by hand with the new version"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": null,
+        "what": "CodeQL analysis, Saturday at 07:30 UTC",
+        "at": ".github/workflows/codeql-analysis.yml:9",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": null,
+        "what": "stale question issues, every day at 01:30 UTC",
+        "at": ".github/workflows/repo-stale.yaml:5",
+        "runs_in": "Github Actions"
+      }
+    ],
+    "event": [
+      {
+        "module": "jellyfin-ios",
+        "what": "hydration of the four persisted stores finished: migration of the MobX data and loading of the resources",
+        "at": "App.js:86",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "system color scheme changed",
+        "at": "App.js:48",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "the number of saved servers changed",
+        "at": "hooks/useActiveServerHandler.ts:25",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "the downloads changed: start of the pending ones, three at a time",
+        "at": "features/downloads/hooks/useDownloadHandler.ts:210",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "focus on the Downloads tab: finished downloads are no longer new",
+        "at": "screens/DownloadScreen.tsx:201",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "HTTP error of the web view",
+        "at": "screens/HomeScreen.js:200",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "the content process of the web view was ended",
+        "at": "screens/HomeScreen.js:214",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "playback status of the native video player",
+        "at": "components/VideoPlayer.js:95",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "fullscreen update of the native video player",
+        "at": "components/VideoPlayer.js:106",
+        "runs_in": "the app"
+      },
+      {
+        "module": "jellyfin-ios",
+        "what": "playback status of the native audio player",
+        "at": "components/AudioPlayer.js:52",
+        "runs_in": "the app"
+      },
+      {
+        "module": "Jellyfin",
+        "what": "URL opened with the scheme org.jellyfin.expo",
+        "at": "ios/Jellyfin/AppDelegate.mm:99",
+        "runs_in": "the app"
+      },
+      {
+        "module": "Jellyfin",
+        "what": "universal link",
+        "at": "ios/Jellyfin/AppDelegate.mm:104",
+        "runs_in": "the app"
+      },
+      {
+        "module": "Jellyfin",
+        "what": "remote notification delegates, forwarded to the superclass only",
+        "at": "ios/Jellyfin/AppDelegate.mm:122",
+        "runs_in": "the app"
+      },
+      {
+        "module": null,
+        "what": "Code quality, on a push or a pull request to master",
+        "at": ".github/workflows/code-quality.yml:7",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": null,
+        "what": "CodeQL, on a push or a pull request to master",
+        "at": ".github/workflows/codeql-analysis.yml:3",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": null,
+        "what": "SonarCloud, after Code quality completes on a pull request",
+        "at": ".github/workflows/sonarcloud.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": null,
+        "what": "Automation, on a push to master or new commits on a pull request",
+        "at": ".github/workflows/automation.yml:3",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": null,
+        "what": "Publish Beta, started by hand",
+        "at": ".github/workflows/publish-beta.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": null,
+        "what": "Bump Version, started by hand with the new version",
+        "at": ".github/workflows/bump-version.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": null,
+        "what": "Issue Stale Check, started by hand",
+        "at": ".github/workflows/repo-stale.yaml:6",
+        "runs_in": "Github Actions"
+      }
+    ],
+    "test": [
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/AppInfoFooter.test.js:35",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/AudioPlayer.test.js:12",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/BrowserListItem.test.js:19",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/ButtonListItem.test.js:11",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/ErrorView.test.js:12",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/NativeShellWebView.test.js:36",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/RefreshWebView.test.js:14",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/ServerInput.test.js:20",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/ServerListItem.test.js:14",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/SwitchListItem.test.js:11",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/ThemeSwitcher.test.js:15",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "components/__tests__/VideoPlayer.test.js:12",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "constants/__tests__/Links.test.js:10",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "features/downloads/components/__tests__/DownloadListItem.test.js:17",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "models/__tests__/DownloadModel.test.js:18",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "models/__tests__/ServerModel.test.js:13",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/AddServerScreen.test.js:14",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/DevSettingsScreen.test.js:12",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/DownloadScreen.test.js:64",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/ErrorScreen.test.js:34",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/HomeScreen.test.js:46",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/LoadingScreen.test.js:12",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/ServerHelpScreen.test.js:14",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "screens/__tests__/SettingsScreen.test.js:32",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "stores/__tests__/DownloadStore.test.js:40",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "stores/__tests__/MediaStore.test.js:18",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "stores/__tests__/RootStore.test.js:15",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "stores/__tests__/ServerStore.test.js:36",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "stores/__tests__/SettingStore.test.js:18",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/Device.test.js:18",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/Fetch.test.js:9",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/File.test.js:13",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/Icons.test.js:10",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/ServerValidator.test.js:11",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/StaticScriptLoader.test.js:14",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/Time.test.js:8",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/WebBrowser.test.js:13",
+        "runner": "jest"
+      },
+      {
+        "module": "jellyfin-ios",
+        "at": "utils/__tests__/baseItem.test.js:13",
+        "runner": "jest"
+      }
+    ]
   },
-  {
-   "name": "Jellyfin",
-   "root": "ios",
-   "tool": "cocoapods",
-   "manifest": "ios/Podfile",
-   "lockfile": "ios/Podfile.lock",
-   "languages": ["objective-c++", "objective-c", "swift"],
-   "toolchains": [
-    {"tool": "cocoapods", "version": "1.15.2", "declared_in": "ios/Podfile.lock"},
-    {"tool": "swift", "version": "5.0", "declared_in": "ios/Jellyfin.xcodeproj/project.pbxproj:329"},
-    {"tool": "ios", "version": "12.4", "declared_in": "ios/Podfile:8"},
-    {"tool": "xcode", "version": "26.6", "declared_in": "fastlane/Fastfile:33"}
-   ],
-   "technologies": ["react-native", "expojs", "cocoapods", "xcode", "uikit", "javascriptcore"],
-   "start": {"command": "expo run:ios", "declared_in": "package.json", "port": null},
-   "test": null
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "utils/ServerValidator.js:36",
+      "to": "Jellyfin Server",
+      "method": "GET",
+      "path": "/system/info/public",
+      "what": "the public info of a server, when it is added and when Settings opens; aborted after five seconds",
+      "through": "utils/Fetch.js:16"
+    },
+    {
+      "caller": "components/NativeShellWebView.tsx:212",
+      "to": "Jellyfin Server",
+      "method": "GET",
+      "path": "/",
+      "what": "the web interface at the server's URL, loaded by the web view"
+    },
+    {
+      "caller": "features/downloads/hooks/useDownloadHandler.ts:40",
+      "to": "Jellyfin Server",
+      "method": null,
+      "path": null,
+      "what": "SDK method getPostedPlaybackInfo of the media info API: the media sources of an item for the download profile, when transcoded downloads are on and the item is audio or video"
+    },
+    {
+      "caller": "features/downloads/hooks/useDownloadHandler.ts:155",
+      "to": "Jellyfin Server",
+      "method": "GET",
+      "path": "/{Videos|Audio}/{itemId}/stream.{container}",
+      "what": "the direct stream of an item saved as a file, the URL built at features/downloads/hooks/useDownloadHandler.ts:80"
+    },
+    {
+      "caller": "features/downloads/hooks/useDownloadHandler.ts:155",
+      "to": "Jellyfin Server",
+      "method": "GET",
+      "path": null,
+      "what": "the transcoding URL the server answered, or the download URL the web interface gave"
+    },
+    {
+      "caller": "features/downloads/hooks/useDownloadHandler.ts:161",
+      "to": "Jellyfin Server",
+      "method": null,
+      "path": null,
+      "what": "SDK method reportPlaybackStopped of the session API, after a transcoded download, so that the server cleans its temporary files"
+    },
+    {
+      "caller": "components/AudioPlayer.js:47",
+      "to": "Jellyfin Server",
+      "method": "GET",
+      "path": null,
+      "what": "the audio stream at the URL the web interface gave"
+    },
+    {
+      "caller": "components/VideoPlayer.js:38",
+      "to": "Jellyfin Server",
+      "method": "GET",
+      "path": null,
+      "what": "the video stream at the URL the web interface gave; a local file when a download is played"
+    },
+    {
+      "caller": "components/VideoPlayer.js:91",
+      "to": "Jellyfin Server",
+      "method": "GET",
+      "path": null,
+      "what": "the backdrop image shown before the video"
+    },
+    {
+      "caller": "fastlane/Fastfile:58",
+      "to": "App Store Connect",
+      "method": null,
+      "path": null,
+      "what": "upload of the build to TestFlight by the fastlane action, when the option upload is set"
+    },
+    {
+      "caller": ".github/workflows/sonarcloud.yml:34",
+      "to": "SonarCloud",
+      "method": null,
+      "path": null,
+      "what": "scan of the sources and the coverage of a pull request by the scan action"
+    }
+  ],
+  "stores": {
+    "AsyncStorage/ServerStore": {
+      "node_type": "entità",
+      "kind": "zustand store persisted as JSON in AsyncStorage",
+      "holds": "the saved servers: id, URL, public info, online flag",
+      "writes": [
+        "components/ServerInput.js:75",
+        "screens/SettingsScreen.js:38",
+        "screens/SettingsScreen.js:59",
+        "screens/SettingsScreen.js:85",
+        "hooks/useMobxMigration.ts:69",
+        "screens/SettingsScreen.js:89"
+      ],
+      "reads": [
+        "components/NativeShellWebView.tsx:40",
+        "hooks/useActiveServerHandler.ts::useActiveServerHandler",
+        "navigation/AppNavigator.tsx:27",
+        "screens/HomeScreen.js:143",
+        "screens/SettingsScreen.js:187"
+      ]
+    },
+    "AsyncStorage/SettingStore": {
+      "node_type": "entità",
+      "kind": "zustand store persisted as JSON in AsyncStorage",
+      "holds": "the active server's index, the switches of the settings, the theme chosen and the system's",
+      "writes": [
+        "App.js:53",
+        "hooks/useActiveServerHandler.ts:31",
+        "hooks/useActiveServerHandler.ts:50",
+        "hooks/useActiveServerHandler.ts:63",
+        "hooks/useMobxMigration.ts:75",
+        "screens/DevSettingsScreen.js:41",
+        "screens/SettingsScreen.js:68",
+        "screens/SettingsScreen.js:86",
+        "screens/SettingsScreen.js:114",
+        "screens/SettingsScreen.js:124",
+        "screens/SettingsScreen.js:140",
+        "screens/SettingsScreen.js:152",
+        "screens/SettingsScreen.js:163",
+        "screens/SettingsScreen.js:171",
+        "screens/SettingsScreen.js:181",
+        "screens/SettingsScreen.js:222",
+        "screens/SettingsScreen.js:89"
+      ],
+      "reads": [
+        "App.js:97",
+        "App.js:105",
+        "App.js:130",
+        "App.js:137",
+        "components/NativeShellWebView.tsx:40",
+        "components/NativeShellWebView.tsx:51",
+        "components/NativeShellWebView.tsx:52",
+        "components/NativeShellWebView.tsx:55",
+        "components/NativeShellWebView.tsx:154",
+        "components/NativeShellWebView.tsx:160",
+        "components/ThemeSwitcher.js:20",
+        "features/downloads/components/DownloadStatusIndicator.tsx:145",
+        "features/downloads/hooks/useDownloadHandler.ts:127",
+        "navigation/TabNavigator.tsx:68",
+        "navigation/TabNavigator.tsx:78",
+        "screens/AddServerScreen.js:40",
+        "screens/DevSettingsScreen.js:39",
+        "screens/HomeScreen.js:93",
+        "screens/HomeScreen.js:143",
+        "screens/SettingsScreen.js::getSections"
+      ]
+    },
+    "AsyncStorage/DownloadStore": {
+      "node_type": "entità",
+      "kind": "zustand store persisted as JSON in AsyncStorage, with its own storage object (stores/DownloadStore.ts:116)",
+      "holds": "the downloads by server id and item id: item, server URL, API key, file name, download URL, status, new and playable flags",
+      "writes": [
+        "components/NativeShellWebView.tsx:139",
+        "features/downloads/hooks/useDownloadHandler.ts:115",
+        "features/downloads/hooks/useDownloadHandler.ts:183",
+        "hooks/useMobxMigration.ts:52",
+        "screens/DownloadScreen.tsx:81",
+        "screens/DownloadScreen.tsx:119",
+        "screens/DownloadScreen.tsx:130",
+        "screens/DownloadScreen.tsx:139",
+        "screens/DownloadScreen.tsx:207",
+        "screens/SettingsScreen.js:84",
+        "screens/SettingsScreen.js:89"
+      ],
+      "reads": [
+        "features/downloads/hooks/useDownloadHandler.ts:189",
+        "navigation/TabNavigator.tsx:97",
+        "screens/DownloadScreen.tsx:192",
+        "screens/DownloadScreen.tsx:203",
+        "screens/DownloadScreen.tsx:241",
+        "screens/DownloadScreen.tsx:243"
+      ]
+    },
+    "AsyncStorage/RootStore": {
+      "node_type": "entità",
+      "kind": "zustand store of which only deviceId is persisted in AsyncStorage (stores/RootStore.ts:83)",
+      "holds": "the device id; in memory the fullscreen, reload required and player closed by hand flags",
+      "writes": [
+        "hooks/useMobxMigration.ts:57",
+        "components/NativeShellWebView.tsx:101",
+        "components/NativeShellWebView.tsx:104",
+        "components/VideoPlayer.js:37",
+        "components/VideoPlayer.js:62",
+        "components/VideoPlayer.js:97",
+        "components/VideoPlayer.js:110",
+        "components/VideoPlayer.js:120",
+        "screens/DevSettingsScreen.js:42",
+        "screens/HomeScreen.js:98",
+        "screens/SettingsScreen.js:87",
+        "screens/SettingsScreen.js:141",
+        "screens/SettingsScreen.js:153",
+        "screens/SettingsScreen.js:223",
+        "screens/SettingsScreen.js:89"
+      ],
+      "reads": [
+        "App.js:106",
+        "App.js:135",
+        "components/NativeShellWebView.tsx:46",
+        "components/NativeShellWebView.tsx:83",
+        "features/downloads/hooks/useDownloadHandler.ts:122",
+        "navigation/AppNavigator.tsx:39",
+        "navigation/TabNavigator.tsx:64",
+        "screens/HomeScreen.js:67",
+        "screens/HomeScreen.js:96",
+        "screens/HomeScreen.js:127",
+        "screens/HomeScreen.js:150",
+        "screens/HomeScreen.js:153",
+        "stores/RootStore.ts:71"
+      ]
+    },
+    "AsyncStorage/__mobx_sync__": {
+      "node_type": "entità",
+      "kind": "key of AsyncStorage, written by older versions of the app",
+      "holds": "the state of the old MobX store",
+      "writes": [
+        "screens/SettingsScreen.js:89"
+      ],
+      "reads": [
+        "hooks/useMobxMigration.ts:82"
+      ]
+    },
+    "AsyncStorage/__zustand_migrated__": {
+      "node_type": "entità",
+      "kind": "key of AsyncStorage",
+      "holds": "the version of the migration already done",
+      "writes": [
+        "hooks/useMobxMigration.ts:99",
+        "screens/SettingsScreen.js:89"
+      ],
+      "reads": [
+        "hooks/useMobxMigration.ts:81"
+      ]
+    },
+    "memory/MediaStore": {
+      "node_type": "entità",
+      "kind": "zustand store in memory, not persisted",
+      "holds": "what the native players play: type, URI, backdrop, position, flags and requests",
+      "writes": [
+        "components/AudioPlayer.js:65",
+        "components/AudioPlayer.js:91",
+        "components/AudioPlayer.js:100",
+        "components/NativeShellWebView.tsx:86",
+        "components/NativeShellWebView.tsx:166",
+        "components/NativeShellWebView.tsx:176",
+        "components/NativeShellWebView.tsx:180",
+        "components/VideoPlayer.js:55",
+        "components/VideoPlayer.js:64",
+        "components/VideoPlayer.js:101",
+        "components/VideoPlayer.js:121",
+        "screens/DownloadScreen.tsx:140",
+        "screens/SettingsScreen.js:83"
+      ],
+      "reads": [
+        "components/AudioPlayer.js:61",
+        "components/AudioPlayer.js:75",
+        "components/AudioPlayer.js:85",
+        "components/AudioPlayer.js:97",
+        "components/VideoPlayer.js:36",
+        "components/VideoPlayer.js:49",
+        "components/VideoPlayer.js:61",
+        "components/VideoPlayer.js:91",
+        "screens/HomeScreen.js:65",
+        "screens/HomeScreen.js:68",
+        "screens/HomeScreen.js:75",
+        "screens/HomeScreen.js:77"
+      ]
+    },
+    "filesystem/Downloads": {
+      "node_type": "filesystem",
+      "kind": "folder Downloads/ of the app's document directory",
+      "holds": "the downloaded media files, by series or album; older ones under {serverId}/{itemId}/",
+      "writes": [
+        "features/downloads/hooks/useDownloadHandler.ts:144",
+        "utils/File.ts:25",
+        "screens/DownloadScreen.tsx:52",
+        "screens/DownloadScreen.tsx:71"
+      ],
+      "reads": [
+        "components/VideoPlayer.js:39",
+        "screens/DownloadScreen.tsx:64",
+        "screens/DownloadScreen.tsx:68",
+        "screens/DownloadScreen.tsx:115",
+        "screens/DownloadScreen.tsx:148",
+        "screens/DownloadScreen.tsx:157",
+        "utils/File.ts:23"
+      ]
+    },
+    "memory/StaticScriptLoader.scripts": {
+      "node_type": "altro",
+      "kind": "module object in memory",
+      "holds": "the text of the four scripts injected into the web interface, read from the bundled assets",
+      "writes": [
+        "utils/StaticScriptLoader.js::load"
+      ],
+      "reads": [
+        "components/NativeShellWebView.tsx:64",
+        "components/NativeShellWebView.tsx:65",
+        "components/NativeShellWebView.tsx:67",
+        "components/NativeShellWebView.tsx:69"
+      ]
+    }
   },
-  {
-   "name": null,
-   "root": ".",
-   "tool": "bundler",
-   "manifest": "Gemfile",
-   "lockfile": "Gemfile.lock",
-   "languages": ["ruby"],
-   "toolchains": [
-    {"tool": "ruby", "version": "3.1", "declared_in": ".github/workflows/publish-beta.yml:32"},
-    {"tool": "bundler", "version": "2.5.23", "declared_in": "Gemfile.lock"},
-    {"tool": "fastlane", "version": "2.225.0", "declared_in": "Gemfile.lock"},
-    {"tool": "cocoapods", "version": "1.15.2", "declared_in": "Gemfile"}
-   ],
-   "technologies": ["fastlane", "cocoapods", "bundler"],
-   "start": null,
-   "test": null
-  }
- ],
- "module_edges": [
-  {"from": "Jellyfin", "to": "jellyfin-ios", "kind": "bundle", "at": "ios/Jellyfin/AppDelegate.mm:94", "via": "main.jsbundle made by the build phase Bundle React Native code and images; in Debug the bundle of index from the packager", "declared_in": ["ios/Jellyfin.xcodeproj/project.pbxproj:224", "ios/Jellyfin/AppDelegate.mm:92"]},
-  {"from": "Jellyfin", "to": "jellyfin-ios", "kind": "dependency", "at": "ios/Podfile:13", "via": "pods resolved by node from the node_modules of package.json: expo, react-native and the autolinked native modules", "declared_in": ["ios/Podfile:1", "ios/Podfile:2", "ios/Podfile:3", "ios/Podfile:14", "ios/Podfile:21"]},
-  {"from": "jellyfin-ios", "to": "Jellyfin", "kind": "generation", "at": "package.json:9", "via": "expo prebuild writes ios/ from app.json", "declared_in": ["package.json:9", "app.json:28"]},
-  {"from": ".", "to": "Jellyfin", "kind": "build", "at": "fastlane/Fastfile:51", "via": "the lane beta installs the pods and builds the scheme Jellyfin of the workspace", "declared_in": ["fastlane/Fastfile:35", "fastlane/Fastfile:52", "fastlane/Fastfile:53"]}
- ],
- "externals": [
-  {
-   "name": "Jellyfin Server",
-   "registry": "jellyfin",
-   "type": "servizio o API",
-   "declared_in": ["package.json:44", "utils/ServerValidator.js:82"],
-   "used_by": [
-    "utils/ServerValidator.js::fetchServerInfo",
-    "components/NativeShellWebView.tsx:212",
-    "features/downloads/hooks/useDownloadHandler.ts::getDownloadMetadata",
-    "features/downloads/hooks/useDownloadHandler.ts::downloadFile",
-    "stores/RootStore.ts:64",
-    "components/AudioPlayer.js:47",
-    "components/VideoPlayer.js:38",
-    "components/VideoPlayer.js:91"
-   ]
-  },
-  {"name": "App Store Connect", "registry": "app-store", "type": "servizio o API", "declared_in": ["fastlane/Fastfile:40", "fastlane/Appfile:1"], "used_by": ["fastlane/Fastfile:40", "fastlane/Fastfile:58"]},
-  {"name": "Github Actions", "registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows"], "used_by": [".github/workflows/code-quality.yml", ".github/workflows/publish-beta.yml", ".github/workflows/bump-version.yml", ".github/workflows/codeql-analysis.yml", ".github/workflows/sonarcloud.yml", ".github/workflows/automation.yml", ".github/workflows/repo-stale.yaml"]},
-  {"name": "SonarCloud", "registry": "sonarcloud", "type": "servizio o API", "declared_in": ["sonar-project.properties:1"], "used_by": [".github/workflows/sonarcloud.yml:34"]},
-  {"name": "Weblate", "type": "servizio o API", "declared_in": ["CONTRIBUTING.md:30"], "used_by": ["constants/Links.js:41"]}
- ],
- "entry_points": {
-  "route": [],
-  "page": [
-   {"module": "jellyfin-ios", "template": "screens/AddServerScreen.js", "rendered_by": "navigation/AppNavigator.tsx:59", "route": "AddServer", "title": "Add Server"},
-   {"module": "jellyfin-ios", "template": "screens/ServerHelpScreen.js", "rendered_by": "navigation/RootNavigator.tsx:38", "route": "ServerHelpScreen", "title": "What is Jellyfin?"},
-   {"module": "jellyfin-ios", "template": "navigation/TabNavigator.tsx", "rendered_by": "navigation/AppNavigator.tsx:44", "route": "Main", "title": null},
-   {"module": "jellyfin-ios", "template": "screens/HomeScreen.js", "rendered_by": "navigation/HomeNavigator.tsx:34", "route": "Main/Home/HomeScreen", "title": "Home"},
-   {"module": "jellyfin-ios", "template": "screens/ErrorScreen.js", "rendered_by": "navigation/HomeNavigator.tsx:38", "route": "Main/Home/ErrorScreen", "title": null},
-   {"module": "jellyfin-ios", "template": "screens/DownloadScreen.tsx", "rendered_by": "navigation/TabNavigator.tsx:91", "route": "Main/Downloads", "title": "Downloads"},
-   {"module": "jellyfin-ios", "template": "screens/SettingsScreen.js", "rendered_by": "navigation/SettingsNavigator.tsx:30", "route": "Main/Settings/SettingsScreen", "title": "Settings"},
-   {"module": "jellyfin-ios", "template": "screens/DevSettingsScreen.js", "rendered_by": "navigation/SettingsNavigator.tsx:37", "route": "Main/Settings/DevSettingsScreen", "title": "Developers, Developers, Developers!"}
+  "config": [
+    {
+      "key": "expo.platforms",
+      "kind": "framework configuration",
+      "value": [
+        "ios"
+      ],
+      "declared_in": [
+        "app.json:7"
+      ],
+      "reads": []
+    },
+    {
+      "key": "expo.ios.bundleIdentifier",
+      "kind": "framework configuration",
+      "value": "org.jellyfin.expo",
+      "declared_in": [
+        "app.json:32",
+        "fastlane/Appfile:1",
+        "ios/Jellyfin.xcodeproj/project.pbxproj:326"
+      ],
+      "reads": []
+    },
+    {
+      "key": "expo.version",
+      "kind": "framework configuration",
+      "value": "1.8.1",
+      "declared_in": [
+        "app.json:10",
+        "package.json:3",
+        "ios/Jellyfin/Info.plist:20"
+      ],
+      "reads": [
+        "stores/RootStore.ts:67"
+      ]
+    },
+    {
+      "key": "expo.updates.enabled",
+      "kind": "framework configuration",
+      "value": false,
+      "declared_in": [
+        "app.json:22",
+        "ios/Jellyfin/Supporting/Expo.plist:8"
+      ],
+      "reads": []
+    },
+    {
+      "key": "expo.jsEngine",
+      "kind": "framework configuration",
+      "value": "jsc",
+      "declared_in": [
+        "ios/Podfile.properties.json:2"
+      ],
+      "reads": [
+        "ios/Podfile:23"
+      ]
+    },
+    {
+      "key": "NSAllowsArbitraryLoads",
+      "kind": "framework configuration",
+      "value": true,
+      "declared_in": [
+        "ios/Jellyfin/Info.plist:40"
+      ],
+      "reads": []
+    },
+    {
+      "key": "UIBackgroundModes",
+      "kind": "framework configuration",
+      "value": [
+        "audio",
+        "fetch"
+      ],
+      "declared_in": [
+        "app.json:38",
+        "ios/Jellyfin/Info.plist:57"
+      ],
+      "reads": []
+    },
+    {
+      "key": "jest.preset",
+      "kind": "framework configuration",
+      "value": "jest-expo",
+      "declared_in": [
+        "package.json:14"
+      ],
+      "reads": []
+    },
+    {
+      "key": "resolver.assetExts",
+      "kind": "framework configuration",
+      "value": "staticjs added",
+      "declared_in": [
+        "metro.config.js:13"
+      ],
+      "reads": [
+        "utils/StaticScriptLoader.js:24"
+      ]
+    },
+    {
+      "key": "MAX_CONCURRENT_DOWNLOADS",
+      "kind": "literal constant",
+      "value": 3,
+      "declared_in": [
+        "features/downloads/hooks/useDownloadHandler.ts:32"
+      ],
+      "reads": [
+        "features/downloads/hooks/useDownloadHandler.ts:195"
+      ]
+    },
+    {
+      "key": "TIMEOUT_DURATION",
+      "kind": "literal constant",
+      "value": 5000,
+      "declared_in": [
+        "utils/ServerValidator.js:11"
+      ],
+      "reads": [
+        "utils/ServerValidator.js:36"
+      ]
+    },
+    {
+      "key": "DOWNLOADS_DIRECTORY",
+      "kind": "literal constant",
+      "value": "Downloads/",
+      "declared_in": [
+        "models/DownloadModel.ts:42"
+      ],
+      "reads": [
+        "models/DownloadModel.ts:136"
+      ]
+    },
+    {
+      "key": "ZUSTAND_MIGRATION_VERSION",
+      "kind": "literal constant",
+      "value": 2,
+      "declared_in": [
+        "hooks/useMobxMigration.ts:38"
+      ],
+      "reads": [
+        "hooks/useMobxMigration.ts:86",
+        "hooks/useMobxMigration.ts:99"
+      ]
+    },
+    {
+      "key": "LEGACY_AUTHORIZATION_PARAMETER",
+      "kind": "literal constant",
+      "value": "name of the query parameter of older servers",
+      "declared_in": [
+        "constants/api.ts:13"
+      ],
+      "reads": [
+        "components/NativeShellWebView.tsx:115"
+      ]
+    },
+    {
+      "key": "APP_STORE_CONNECT_API_KEY_KEY_ID, APP_STORE_CONNECT_API_KEY_ISSUER_ID, APP_STORE_CONNECT_API_KEY_KEY",
+      "kind": "environment keys, required by the lane",
+      "value": null,
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:84",
+        ".github/workflows/publish-beta.yml:85",
+        ".github/workflows/publish-beta.yml:86"
+      ],
+      "reads": [
+        "fastlane/Fastfile:25",
+        "fastlane/Fastfile:26",
+        "fastlane/Fastfile:27"
+      ]
+    },
+    {
+      "key": "FL_CODE_SIGN_IDENTITY, FL_PROVISIONING_PROFILE_SPECIFIER",
+      "kind": "environment keys, required by the lane",
+      "value": null,
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:79",
+        ".github/workflows/publish-beta.yml:80"
+      ],
+      "reads": [
+        "fastlane/Fastfile:28",
+        "fastlane/Fastfile:29"
+      ]
+    },
+    {
+      "key": "RCT_METRO_PORT",
+      "kind": "environment key with a default",
+      "value": "8081",
+      "declared_in": [
+        "ios/Jellyfin.xcodeproj/project.pbxproj:284"
+      ],
+      "reads": [
+        "ios/Jellyfin.xcodeproj/project.pbxproj:284"
+      ]
+    },
+    {
+      "key": "RCT_NO_LAUNCH_PACKAGER",
+      "kind": "environment key",
+      "value": null,
+      "declared_in": [
+        "ios/Jellyfin.xcodeproj/project.pbxproj:284"
+      ],
+      "reads": [
+        "ios/Jellyfin.xcodeproj/project.pbxproj:284"
+      ]
+    },
+    {
+      "key": "NODE_BINARY",
+      "kind": "environment key",
+      "value": null,
+      "declared_in": [
+        "ios/.xcode.env"
+      ],
+      "reads": [
+        "ios/Jellyfin.xcodeproj/project.pbxproj:224",
+        "ios/Jellyfin.xcodeproj/project.pbxproj:284"
+      ]
+    }
   ],
-  "action": [
-   {"label": "Server Address (submit)", "in": "components/ServerInput.js", "at": "components/ServerInput.js:111", "does": "validates the server, then serverStore.addServer"},
-   {"label": "question mark of Server Address", "in": "screens/AddServerScreen.js", "at": "screens/AddServerScreen.js:64", "does": "navigate ServerHelpScreen"},
-   {"label": "Learn more about how to host your own server", "in": "screens/ServerHelpScreen.js", "at": "screens/ServerHelpScreen.js:46", "does": "opens the quick start guide in the in-app browser"},
-   {"label": "OK", "in": "screens/ServerHelpScreen.js", "at": "screens/ServerHelpScreen.js:53", "does": "goes back"},
-   {"label": "Home tab, when already active", "in": "screens/HomeScreen.js", "at": "screens/HomeScreen.js:40", "does": "injects ExpoRouterShim.home() into the page"},
-   {"label": "hardware back", "in": "screens/HomeScreen.js", "at": "screens/HomeScreen.js:57", "does": "injects ExpoRouterShim.back() into the page (Android only)"},
-   {"label": "pull to refresh of the web view", "in": "components/RefreshWebView.tsx", "at": "components/RefreshWebView.tsx:35", "does": "asks the native players to stop and reloads the page (components/NativeShellWebView.tsx:81)"},
-   {"label": "Try again? (load that failed)", "in": "screens/HomeScreen.js", "at": "screens/HomeScreen.js:191", "does": "reloads the page"},
-   {"label": "Try again? (HTTP error)", "in": "screens/ErrorScreen.js", "at": "screens/ErrorScreen.js:82", "does": "replace HomeScreen"},
-   {"label": "pull to refresh of the error", "in": "screens/ErrorScreen.js", "at": "screens/ErrorScreen.js:60", "does": "replace HomeScreen"},
-   {"label": "row of a download", "in": "features/downloads/components/DownloadListItem.tsx", "at": "features/downloads/components/DownloadListItem.tsx:55", "does": "runs the first default action (play, or open in Files), or selects it in edit mode"},
-   {"label": "checkbox of a download", "in": "features/downloads/components/DownloadListItem.tsx", "at": "features/downloads/components/DownloadListItem.tsx:60", "does": "selects the download"},
-   {"label": "Play, Open in Files, Share, Delete (menu of a download)", "in": "features/downloads/components/DownloadStatusIndicator.tsx", "at": "features/downloads/components/DownloadStatusIndicator.tsx:142", "does": "screens/DownloadScreen.tsx onAction with the action's id"},
-   {"label": "Edit", "in": "screens/DownloadScreen.tsx", "at": "screens/DownloadScreen.tsx:193", "does": "enters the edit mode"},
-   {"label": "Cancel", "in": "screens/DownloadScreen.tsx", "at": "screens/DownloadScreen.tsx:172", "does": "leaves the edit mode"},
-   {"label": "Delete (edit mode)", "in": "screens/DownloadScreen.tsx", "at": "screens/DownloadScreen.tsx:184", "does": "asks for a confirmation"},
-   {"label": "Delete {{downloadCount}} Downloads (alert)", "in": "screens/DownloadScreen.tsx", "at": "screens/DownloadScreen.tsx:99", "does": "deletes the files and the records"},
-   {"label": "row of a server", "in": "components/ServerListItem.js", "at": "components/ServerListItem.js:29", "does": "makes it the active server and navigates Home"},
-   {"label": "trash of a server", "in": "components/ServerListItem.js", "at": "components/ServerListItem.js:67", "does": "asks for a confirmation"},
-   {"label": "Delete (alert Delete Server)", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:57", "does": "serverStore.removeServer"},
-   {"label": "Add Server", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:197", "does": "navigate AddServer"},
-   {"label": "Keep Screen Awake", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:114", "does": "settingStore.set isScreenLockEnabled"},
-   {"label": "Rotation Lock", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:124", "does": "settingStore.set isRotationLockEnabled"},
-   {"label": "Use Native Video Player", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:139", "does": "settingStore.set isNativeVideoPlayerEnabled and a reload of the page"},
-   {"label": "Prefer fMP4 in HLS", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:151", "does": "settingStore.set isFmp4Enabled and a reload of the page"},
-   {"label": "Show Tab Labels", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:163", "does": "settingStore.set isTabLabelsEnabled"},
-   {"label": "Use System Theme", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:171", "does": "settingStore.set isSystemThemeEnabled"},
-   {"label": "Use Light Theme", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:181", "does": "settingStore.set themeId"},
-   {"label": "Transcoded Downloads", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:221", "does": "settingStore.set isExperimentalDownloadsEnabled and a reload of the page"},
-   {"label": "Jellyfin Website, Documentation, Source Code, Translate, Getting Help", "in": "components/BrowserListItem.js", "at": "components/BrowserListItem.js:17", "does": "opens the link in the in-app browser"},
-   {"label": "Reset Application", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:250", "does": "asks for a confirmation"},
-   {"label": "confirmation of the alert Reset Application", "in": "screens/SettingsScreen.js", "at": "screens/SettingsScreen.js:81", "does": "resets the stores, clears AsyncStorage, replace AddServer"},
-   {"label": "app version (tap)", "in": "components/AppInfoFooter.tsx", "at": "components/AppInfoFooter.tsx:45", "does": "opens the release on GitHub in the in-app browser"},
-   {"label": "app version (long press)", "in": "components/AppInfoFooter.tsx", "at": "components/AppInfoFooter.tsx:46", "does": "navigate DevSettingsScreen"},
-   {"label": "Native Audio Player", "in": "screens/DevSettingsScreen.js", "at": "screens/DevSettingsScreen.js:40", "does": "settingStore.set isExperimentalNativeAudioPlayerEnabled and a reload of the page"}
-  ],
-  "navigation": [
-   {"module": "jellyfin-ios", "caller": "screens/AddServerScreen.js:65", "route": "ServerHelpScreen", "handler": "navigation/RootNavigator.tsx:38"},
-   {"module": "jellyfin-ios", "caller": "screens/SettingsScreen.js:46", "route": "AddServer", "handler": "navigation/AppNavigator.tsx:59"},
-   {"module": "jellyfin-ios", "caller": "screens/SettingsScreen.js:69", "route": "HomeScreen", "handler": "navigation/HomeNavigator.tsx:34"},
-   {"module": "jellyfin-ios", "caller": "screens/SettingsScreen.js:70", "route": "Home", "handler": "navigation/TabNavigator.tsx:83"},
-   {"module": "jellyfin-ios", "caller": "screens/SettingsScreen.js:92", "route": "AddServer", "handler": "navigation/AppNavigator.tsx:59"},
-   {"module": "jellyfin-ios", "caller": "screens/HomeScreen.js:105", "route": "ErrorScreen", "handler": "navigation/HomeNavigator.tsx:38"},
-   {"module": "jellyfin-ios", "caller": "screens/ErrorScreen.js:62", "route": "HomeScreen", "handler": "navigation/HomeNavigator.tsx:34"},
-   {"module": "jellyfin-ios", "caller": "screens/ErrorScreen.js:82", "route": "HomeScreen", "handler": "navigation/HomeNavigator.tsx:34"},
-   {"module": "jellyfin-ios", "caller": "components/AppInfoFooter.tsx:46", "route": "DevSettingsScreen", "handler": "navigation/SettingsNavigator.tsx:37"},
-   {"module": "jellyfin-ios", "caller": "hooks/useActiveServerHandler.ts:34", "route": "Main", "handler": "navigation/AppNavigator.tsx:44"},
-   {"module": "jellyfin-ios", "caller": "hooks/useActiveServerHandler.ts:52", "route": "Main", "handler": "navigation/AppNavigator.tsx:44"},
-   {"module": "jellyfin-ios", "caller": "hooks/useActiveServerHandler.ts:65", "route": "AddServer", "handler": "navigation/AppNavigator.tsx:59"}
-  ],
-  "message": [
-   {"module": "jellyfin-ios", "message": "AppHost.exit", "at": "components/NativeShellWebView.tsx:97", "caller": ["assets/js/NativeShell.staticjs:63"]},
-   {"module": "jellyfin-ios", "message": "enableFullscreen", "at": "components/NativeShellWebView.tsx:100", "caller": ["assets/js/NativeShell.staticjs:99"]},
-   {"module": "jellyfin-ios", "message": "disableFullscreen", "at": "components/NativeShellWebView.tsx:103", "caller": ["assets/js/NativeShell.staticjs:103"]},
-   {"module": "jellyfin-ios", "message": "downloadFile", "at": "components/NativeShellWebView.tsx:106", "caller": ["assets/js/NativeShell.staticjs:95"]},
-   {"module": "jellyfin-ios", "message": "openUrl", "at": "components/NativeShellWebView.tsx:148", "caller": ["assets/js/NativeShell.staticjs:114"]},
-   {"module": "jellyfin-ios", "message": "updateMediaSession", "at": "components/NativeShellWebView.tsx:152", "caller": ["assets/js/NativeShell.staticjs:121"]},
-   {"module": "jellyfin-ios", "message": "hideMediaSession", "at": "components/NativeShellWebView.tsx:158", "caller": ["assets/js/NativeShell.staticjs:125"]},
-   {"module": "jellyfin-ios", "message": "ExpoAudioPlayer.play", "at": "components/NativeShellWebView.tsx:164", "caller": ["assets/js/plugins/NativeAudioPlayer.staticjs:160"]},
-   {"module": "jellyfin-ios", "message": "ExpoVideoPlayer.play", "at": "components/NativeShellWebView.tsx:165", "caller": ["assets/js/plugins/NativeVideoPlayer.staticjs:135"]},
-   {"module": "jellyfin-ios", "message": "ExpoAudioPlayer.playPause", "at": "components/NativeShellWebView.tsx:174", "caller": ["assets/js/plugins/NativeAudioPlayer.staticjs:174"]},
-   {"module": "jellyfin-ios", "message": "ExpoVideoPlayer.playPause", "at": "components/NativeShellWebView.tsx:175", "caller": ["assets/js/plugins/NativeVideoPlayer.staticjs:149"]},
-   {"module": "jellyfin-ios", "message": "ExpoAudioPlayer.stop", "at": "components/NativeShellWebView.tsx:178", "caller": ["assets/js/plugins/NativeAudioPlayer.staticjs:178"]},
-   {"module": "jellyfin-ios", "message": "ExpoVideoPlayer.stop", "at": "components/NativeShellWebView.tsx:179", "caller": ["assets/js/plugins/NativeVideoPlayer.staticjs:153"]},
-   {"module": "jellyfin-ios", "message": "console.debug", "at": "components/NativeShellWebView.tsx:182", "caller": ["assets/js/NativeShell.staticjs:28"]},
-   {"module": "jellyfin-ios", "message": "console.error", "at": "components/NativeShellWebView.tsx:185", "caller": ["assets/js/NativeShell.staticjs:29"]},
-   {"module": "jellyfin-ios", "message": "console.info", "at": "components/NativeShellWebView.tsx:188", "caller": ["assets/js/NativeShell.staticjs:30"]},
-   {"module": "jellyfin-ios", "message": "console.log", "at": "components/NativeShellWebView.tsx:191", "caller": ["assets/js/NativeShell.staticjs:31"]},
-   {"module": "jellyfin-ios", "message": "console.warn", "at": "components/NativeShellWebView.tsx:194", "caller": ["assets/js/NativeShell.staticjs:32"]},
-   {"module": "jellyfin-ios", "message": "AppHost.init, appName, appVersion, deviceId, deviceName, getDefaultLayout, getDeviceProfile, supports (the default case: written to the console only)", "at": "components/NativeShellWebView.tsx:197", "caller": ["assets/js/NativeShell.staticjs:38", "assets/js/NativeShell.staticjs:43", "assets/js/NativeShell.staticjs:48", "assets/js/NativeShell.staticjs:53", "assets/js/NativeShell.staticjs:58", "assets/js/NativeShell.staticjs:67", "assets/js/NativeShell.staticjs:78", "assets/js/NativeShell.staticjs:86"]}
-  ],
-  "injected_call": [
-   {"module": "jellyfin-ios", "caller": "screens/HomeScreen.js:45", "calls": "window.ExpoRouterShim.home", "handler": "assets/js/ExpoRouterShim.staticjs:25"},
-   {"module": "jellyfin-ios", "caller": "screens/HomeScreen.js:53", "calls": "window.ExpoRouterShim.back", "handler": "assets/js/ExpoRouterShim.staticjs:11"},
-   {"module": "jellyfin-ios", "caller": "screens/HomeScreen.js:76", "calls": "window.ExpoAudioPlayer._reportStatus", "handler": "assets/js/plugins/NativeAudioPlayer.staticjs:44"},
-   {"module": "jellyfin-ios", "caller": "screens/HomeScreen.js:78", "calls": "window.ExpoVideoPlayer._reportStatus", "handler": "assets/js/plugins/NativeVideoPlayer.staticjs:42"}
-  ],
-  "main": [
-   {"module": "jellyfin-ios", "symbol": "index.js::registerRootComponent", "how": "entry file of the bundle, registers App as the root component main"},
-   {"module": "Jellyfin", "symbol": "ios/Jellyfin/main.m::main", "how": "native process entry: UIApplicationMain with AppDelegate"},
-   {"module": "Jellyfin", "symbol": "ios/Jellyfin/AppDelegate.mm::didFinishLaunchingWithOptions", "how": "creates the React bridge and the root view of the module main"},
-   {"module": ".", "symbol": "fastlane/Fastfile::beta", "how": "fastlane lane of the platform ios"},
-   {"module": "jellyfin-ios", "symbol": "scripts/generate_langs.js", "how": "maintenance script, started by hand"},
-   {"module": "jellyfin-ios", "symbol": "scripts/bump_version", "how": "maintenance shell script, started by hand with the new version"}
-  ],
-  "scheduled": [
-   {"module": null, "what": "CodeQL analysis, Saturday at 07:30 UTC", "at": ".github/workflows/codeql-analysis.yml:9", "runs_in": "Github Actions"},
-   {"module": null, "what": "stale question issues, every day at 01:30 UTC", "at": ".github/workflows/repo-stale.yaml:5", "runs_in": "Github Actions"}
-  ],
-  "event": [
-   {"module": "jellyfin-ios", "what": "hydration of the four persisted stores finished: migration of the MobX data and loading of the resources", "at": "App.js:86", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "system color scheme changed", "at": "App.js:48", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "the number of saved servers changed", "at": "hooks/useActiveServerHandler.ts:25", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "the downloads changed: start of the pending ones, three at a time", "at": "features/downloads/hooks/useDownloadHandler.ts:210", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "focus on the Downloads tab: finished downloads are no longer new", "at": "screens/DownloadScreen.tsx:201", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "HTTP error of the web view", "at": "screens/HomeScreen.js:200", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "the content process of the web view was ended", "at": "screens/HomeScreen.js:214", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "playback status of the native video player", "at": "components/VideoPlayer.js:95", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "fullscreen update of the native video player", "at": "components/VideoPlayer.js:106", "runs_in": "the app"},
-   {"module": "jellyfin-ios", "what": "playback status of the native audio player", "at": "components/AudioPlayer.js:52", "runs_in": "the app"},
-   {"module": "Jellyfin", "what": "URL opened with the scheme org.jellyfin.expo", "at": "ios/Jellyfin/AppDelegate.mm:99", "runs_in": "the app"},
-   {"module": "Jellyfin", "what": "universal link", "at": "ios/Jellyfin/AppDelegate.mm:104", "runs_in": "the app"},
-   {"module": "Jellyfin", "what": "remote notification delegates, forwarded to the superclass only", "at": "ios/Jellyfin/AppDelegate.mm:122", "runs_in": "the app"},
-   {"module": null, "what": "Code quality, on a push or a pull request to master", "at": ".github/workflows/code-quality.yml:7", "runs_in": "Github Actions"},
-   {"module": null, "what": "CodeQL, on a push or a pull request to master", "at": ".github/workflows/codeql-analysis.yml:3", "runs_in": "Github Actions"},
-   {"module": null, "what": "SonarCloud, after Code quality completes on a pull request", "at": ".github/workflows/sonarcloud.yml:4", "runs_in": "Github Actions"},
-   {"module": null, "what": "Automation, on a push to master or new commits on a pull request", "at": ".github/workflows/automation.yml:3", "runs_in": "Github Actions"},
-   {"module": null, "what": "Publish Beta, started by hand", "at": ".github/workflows/publish-beta.yml:4", "runs_in": "Github Actions"},
-   {"module": null, "what": "Bump Version, started by hand with the new version", "at": ".github/workflows/bump-version.yml:4", "runs_in": "Github Actions"},
-   {"module": null, "what": "Issue Stale Check, started by hand", "at": ".github/workflows/repo-stale.yaml:6", "runs_in": "Github Actions"}
-  ],
-  "test": [
-   {"module": "jellyfin-ios", "at": "components/__tests__/AppInfoFooter.test.js:35", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/AudioPlayer.test.js:12", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/BrowserListItem.test.js:19", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/ButtonListItem.test.js:11", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/ErrorView.test.js:12", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/NativeShellWebView.test.js:36", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/RefreshWebView.test.js:14", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/ServerInput.test.js:20", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/ServerListItem.test.js:14", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/SwitchListItem.test.js:11", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/ThemeSwitcher.test.js:15", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "components/__tests__/VideoPlayer.test.js:12", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "constants/__tests__/Links.test.js:10", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "features/downloads/components/__tests__/DownloadListItem.test.js:17", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "models/__tests__/DownloadModel.test.js:18", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "models/__tests__/ServerModel.test.js:13", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/AddServerScreen.test.js:14", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/DevSettingsScreen.test.js:12", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/DownloadScreen.test.js:64", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/ErrorScreen.test.js:34", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/HomeScreen.test.js:46", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/LoadingScreen.test.js:12", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/ServerHelpScreen.test.js:14", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "screens/__tests__/SettingsScreen.test.js:32", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "stores/__tests__/DownloadStore.test.js:40", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "stores/__tests__/MediaStore.test.js:18", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "stores/__tests__/RootStore.test.js:15", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "stores/__tests__/ServerStore.test.js:36", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "stores/__tests__/SettingStore.test.js:18", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/Device.test.js:18", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/Fetch.test.js:9", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/File.test.js:13", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/Icons.test.js:10", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/ServerValidator.test.js:11", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/StaticScriptLoader.test.js:14", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/Time.test.js:8", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/WebBrowser.test.js:13", "runner": "jest"},
-   {"module": "jellyfin-ios", "at": "utils/__tests__/baseItem.test.js:13", "runner": "jest"}
+  "gaps": [
+    {
+      "what": "the app offers no HTTP route, so route and routes are empty: its screens are names of React Navigation, joined in entry_points.navigation",
+      "class": "no_routes"
+    },
+    {
+      "what": "the web interface in the web view is served by the user's Jellyfin server and is not in the repository: who calls window.NativeShell and the player plugins is not known, and only the messages of the injected scripts are joined to their cases",
+      "class": "outside_repository"
+    },
+    {
+      "what": "the messages of the player plugins have computed names (this.name + '.play'): the join to the cases ExpoAudioPlayer.* and ExpoVideoPlayer.* follows the literal of this.name in each constructor",
+      "class": "dynamic_name"
+    },
+    {
+      "what": "the calls from the app into the page are text given to injectJavaScript (screens/HomeScreen.js:45, 53, 76, 78), and the scripts are .staticjs assets read as text: no import or call of the project joins them",
+      "class": "text_injection"
+    },
+    {
+      "what": "the method and path of getPostedPlaybackInfo and reportPlaybackStopped are inside @jellyfin/sdk, which the checkout does not hold",
+      "class": "generated_client"
+    },
+    {
+      "what": "the host of every call to the server is the URL a person types, saved in ServerStore and copied into each download: no file names it",
+      "class": "dynamic_host"
+    },
+    {
+      "what": "the transcoding URL comes from the server's answer, the download URL and the media URLs from the web interface: their paths are known only at run time",
+      "class": "dynamic_path"
+    },
+    {
+      "what": "mediaStore.reset() on the dismissal of the native video player empties the media type with the URI, and screens/HomeScreen.js:75-79 reports only for Audio and Video: the branch of the plugin for a null URI is never reached from the source read",
+      "class": "note"
+    },
+    {
+      "what": "screens/LoadingScreen.js is imported only by its test: no navigator registers it",
+      "class": "unreached"
+    },
+    {
+      "what": "navigation.replace(Screens.HomeScreen) and navigation.replace(Screens.AddServerScreen) of SettingsScreen name screens of another navigator: which navigator handles them is React Navigation's, at run time",
+      "class": "framework_behaviour"
+    },
+    {
+      "what": "Info.plist declares the URL scheme org.jellyfin.expo and AppDelegate forwards opened URLs and universal links, but NavigationContainer has no linking configuration and no file listens to a URL: where one leads is not established",
+      "class": "deep_link"
+    },
+    {
+      "what": "components/MenuViewButton has index.tsx and index.ios.tsx: the one caller imports index.ios by name, so index.tsx is reached by no import",
+      "class": "platform_file"
+    },
+    {
+      "what": "the scheme Jellyfin names the test target JellyfinTests, which the Xcode project does not have",
+      "class": "missing_target"
+    },
+    {
+      "what": "the pods come from node_modules through node run inside the Podfile, with autolinking: the list is in ios/Podfile.lock, not in the Podfile",
+      "class": "executed_configuration"
+    },
+    {
+      "what": "react-native-web, react-dom, the script android and the browserslist target Android are declared, while app.json targets only ios",
+      "class": "note"
+    },
+    {
+      "what": "the links opened in the in-app browser (jellyfin.org, translate.jellyfin.org, GitHub) are actions, not calls of the app: they have no external call",
+      "class": "note"
+    },
+    {
+      "what": "patches/xcode15.patch and patches/xcode26.patch are applied by no file; their changes are already in ios/Podfile",
+      "class": "note"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": "utils/ServerValidator.js:36", "to": "Jellyfin Server", "method": "GET", "path": "/system/info/public", "what": "the public info of a server, when it is added and when Settings opens; aborted after five seconds", "through": "utils/Fetch.js:16"},
-  {"caller": "components/NativeShellWebView.tsx:212", "to": "Jellyfin Server", "method": "GET", "path": "/", "what": "the web interface at the server's URL, loaded by the web view"},
-  {"caller": "features/downloads/hooks/useDownloadHandler.ts:40", "to": "Jellyfin Server", "method": null, "path": null, "what": "SDK method getPostedPlaybackInfo of the media info API: the media sources of an item for the download profile, when transcoded downloads are on and the item is audio or video"},
-  {"caller": "features/downloads/hooks/useDownloadHandler.ts:155", "to": "Jellyfin Server", "method": "GET", "path": "/{Videos|Audio}/{itemId}/stream.{container}", "what": "the direct stream of an item saved as a file, the URL built at features/downloads/hooks/useDownloadHandler.ts:80"},
-  {"caller": "features/downloads/hooks/useDownloadHandler.ts:155", "to": "Jellyfin Server", "method": "GET", "path": null, "what": "the transcoding URL the server answered, or the download URL the web interface gave"},
-  {"caller": "features/downloads/hooks/useDownloadHandler.ts:161", "to": "Jellyfin Server", "method": null, "path": null, "what": "SDK method reportPlaybackStopped of the session API, after a transcoded download, so that the server cleans its temporary files"},
-  {"caller": "components/AudioPlayer.js:47", "to": "Jellyfin Server", "method": "GET", "path": null, "what": "the audio stream at the URL the web interface gave"},
-  {"caller": "components/VideoPlayer.js:38", "to": "Jellyfin Server", "method": "GET", "path": null, "what": "the video stream at the URL the web interface gave; a local file when a download is played"},
-  {"caller": "components/VideoPlayer.js:91", "to": "Jellyfin Server", "method": "GET", "path": null, "what": "the backdrop image shown before the video"},
-  {"caller": "fastlane/Fastfile:58", "to": "App Store Connect", "method": null, "path": null, "what": "upload of the build to TestFlight by the fastlane action, when the option upload is set"},
-  {"caller": ".github/workflows/sonarcloud.yml:34", "to": "SonarCloud", "method": null, "path": null, "what": "scan of the sources and the coverage of a pull request by the scan action"}
- ],
- "stores": {
-  "AsyncStorage/ServerStore": {
-   "node_type": "entità",
-   "kind": "zustand store persisted as JSON in AsyncStorage",
-   "holds": "the saved servers: id, URL, public info, online flag",
-   "writes": ["components/ServerInput.js:75", "screens/SettingsScreen.js:38", "screens/SettingsScreen.js:59", "screens/SettingsScreen.js:85", "hooks/useMobxMigration.ts:69", "screens/SettingsScreen.js:89"],
-   "reads": ["components/NativeShellWebView.tsx:40", "hooks/useActiveServerHandler.ts::useActiveServerHandler", "navigation/AppNavigator.tsx:27", "screens/HomeScreen.js:143", "screens/SettingsScreen.js:187"]
-  },
-  "AsyncStorage/SettingStore": {
-   "node_type": "entità",
-   "kind": "zustand store persisted as JSON in AsyncStorage",
-   "holds": "the active server's index, the switches of the settings, the theme chosen and the system's",
-   "writes": ["App.js:53", "hooks/useActiveServerHandler.ts:31", "hooks/useActiveServerHandler.ts:50", "hooks/useActiveServerHandler.ts:63", "hooks/useMobxMigration.ts:75", "screens/DevSettingsScreen.js:41", "screens/SettingsScreen.js:68", "screens/SettingsScreen.js:86", "screens/SettingsScreen.js:114", "screens/SettingsScreen.js:124", "screens/SettingsScreen.js:140", "screens/SettingsScreen.js:152", "screens/SettingsScreen.js:163", "screens/SettingsScreen.js:171", "screens/SettingsScreen.js:181", "screens/SettingsScreen.js:222", "screens/SettingsScreen.js:89"],
-   "reads": ["App.js:97", "App.js:105", "App.js:130", "App.js:137", "components/NativeShellWebView.tsx:40", "components/NativeShellWebView.tsx:51", "components/NativeShellWebView.tsx:52", "components/NativeShellWebView.tsx:55", "components/NativeShellWebView.tsx:154", "components/NativeShellWebView.tsx:160", "components/ThemeSwitcher.js:20", "features/downloads/components/DownloadStatusIndicator.tsx:145", "features/downloads/hooks/useDownloadHandler.ts:127", "navigation/TabNavigator.tsx:68", "navigation/TabNavigator.tsx:78", "screens/AddServerScreen.js:40", "screens/DevSettingsScreen.js:39", "screens/HomeScreen.js:93", "screens/HomeScreen.js:143", "screens/SettingsScreen.js::getSections"]
-  },
-  "AsyncStorage/DownloadStore": {
-   "node_type": "entità",
-   "kind": "zustand store persisted as JSON in AsyncStorage, with its own storage object (stores/DownloadStore.ts:116)",
-   "holds": "the downloads by server id and item id: item, server URL, API key, file name, download URL, status, new and playable flags",
-   "writes": ["components/NativeShellWebView.tsx:139", "features/downloads/hooks/useDownloadHandler.ts:115", "features/downloads/hooks/useDownloadHandler.ts:183", "hooks/useMobxMigration.ts:52", "screens/DownloadScreen.tsx:81", "screens/DownloadScreen.tsx:119", "screens/DownloadScreen.tsx:130", "screens/DownloadScreen.tsx:139", "screens/DownloadScreen.tsx:207", "screens/SettingsScreen.js:84", "screens/SettingsScreen.js:89"],
-   "reads": ["features/downloads/hooks/useDownloadHandler.ts:189", "navigation/TabNavigator.tsx:97", "screens/DownloadScreen.tsx:192", "screens/DownloadScreen.tsx:203", "screens/DownloadScreen.tsx:241", "screens/DownloadScreen.tsx:243"]
-  },
-  "AsyncStorage/RootStore": {
-   "node_type": "entità",
-   "kind": "zustand store of which only deviceId is persisted in AsyncStorage (stores/RootStore.ts:83)",
-   "holds": "the device id; in memory the fullscreen, reload required and player closed by hand flags",
-   "writes": ["hooks/useMobxMigration.ts:57", "components/NativeShellWebView.tsx:101", "components/NativeShellWebView.tsx:104", "components/VideoPlayer.js:37", "components/VideoPlayer.js:62", "components/VideoPlayer.js:97", "components/VideoPlayer.js:110", "components/VideoPlayer.js:120", "screens/DevSettingsScreen.js:42", "screens/HomeScreen.js:98", "screens/SettingsScreen.js:87", "screens/SettingsScreen.js:141", "screens/SettingsScreen.js:153", "screens/SettingsScreen.js:223", "screens/SettingsScreen.js:89"],
-   "reads": ["App.js:106", "App.js:135", "components/NativeShellWebView.tsx:46", "components/NativeShellWebView.tsx:83", "features/downloads/hooks/useDownloadHandler.ts:122", "navigation/AppNavigator.tsx:39", "navigation/TabNavigator.tsx:64", "screens/HomeScreen.js:67", "screens/HomeScreen.js:96", "screens/HomeScreen.js:127", "screens/HomeScreen.js:150", "screens/HomeScreen.js:153", "stores/RootStore.ts:71"]
-  },
-  "AsyncStorage/__mobx_sync__": {
-   "node_type": "entità",
-   "kind": "key of AsyncStorage, written by older versions of the app",
-   "holds": "the state of the old MobX store",
-   "writes": ["screens/SettingsScreen.js:89"],
-   "reads": ["hooks/useMobxMigration.ts:82"]
-  },
-  "AsyncStorage/__zustand_migrated__": {
-   "node_type": "entità",
-   "kind": "key of AsyncStorage",
-   "holds": "the version of the migration already done",
-   "writes": ["hooks/useMobxMigration.ts:99", "screens/SettingsScreen.js:89"],
-   "reads": ["hooks/useMobxMigration.ts:81"]
-  },
-  "memory/MediaStore": {
-   "node_type": "entità",
-   "kind": "zustand store in memory, not persisted",
-   "holds": "what the native players play: type, URI, backdrop, position, flags and requests",
-   "writes": ["components/AudioPlayer.js:65", "components/AudioPlayer.js:91", "components/AudioPlayer.js:100", "components/NativeShellWebView.tsx:86", "components/NativeShellWebView.tsx:166", "components/NativeShellWebView.tsx:176", "components/NativeShellWebView.tsx:180", "components/VideoPlayer.js:55", "components/VideoPlayer.js:64", "components/VideoPlayer.js:101", "components/VideoPlayer.js:121", "screens/DownloadScreen.tsx:140", "screens/SettingsScreen.js:83"],
-   "reads": ["components/AudioPlayer.js:61", "components/AudioPlayer.js:75", "components/AudioPlayer.js:85", "components/AudioPlayer.js:97", "components/VideoPlayer.js:36", "components/VideoPlayer.js:49", "components/VideoPlayer.js:61", "components/VideoPlayer.js:91", "screens/HomeScreen.js:65", "screens/HomeScreen.js:68", "screens/HomeScreen.js:75", "screens/HomeScreen.js:77"]
-  },
-  "filesystem/Downloads": {
-   "node_type": "filesystem",
-   "kind": "folder Downloads/ of the app's document directory",
-   "holds": "the downloaded media files, by series or album; older ones under {serverId}/{itemId}/",
-   "writes": ["features/downloads/hooks/useDownloadHandler.ts:144", "utils/File.ts:25", "screens/DownloadScreen.tsx:52", "screens/DownloadScreen.tsx:71"],
-   "reads": ["components/VideoPlayer.js:39", "screens/DownloadScreen.tsx:64", "screens/DownloadScreen.tsx:68", "screens/DownloadScreen.tsx:115", "screens/DownloadScreen.tsx:148", "screens/DownloadScreen.tsx:157", "utils/File.ts:23"]
-  },
-  "memory/StaticScriptLoader.scripts": {
-   "node_type": "altro",
-   "kind": "module object in memory",
-   "holds": "the text of the four scripts injected into the web interface, read from the bundled assets",
-   "writes": ["utils/StaticScriptLoader.js::load"],
-   "reads": ["components/NativeShellWebView.tsx:64", "components/NativeShellWebView.tsx:65", "components/NativeShellWebView.tsx:67", "components/NativeShellWebView.tsx:69"]
-  }
- },
- "config": [
-  {"key": "expo.platforms", "kind": "framework configuration", "value": ["ios"], "declared_in": ["app.json:7"], "reads": []},
-  {"key": "expo.ios.bundleIdentifier", "kind": "framework configuration", "value": "org.jellyfin.expo", "declared_in": ["app.json:32", "fastlane/Appfile:1", "ios/Jellyfin.xcodeproj/project.pbxproj:326"], "reads": []},
-  {"key": "expo.version", "kind": "framework configuration", "value": "1.8.1", "declared_in": ["app.json:10", "package.json:3", "ios/Jellyfin/Info.plist:20"], "reads": ["stores/RootStore.ts:67"]},
-  {"key": "expo.updates.enabled", "kind": "framework configuration", "value": false, "declared_in": ["app.json:22", "ios/Jellyfin/Supporting/Expo.plist:8"], "reads": []},
-  {"key": "expo.jsEngine", "kind": "framework configuration", "value": "jsc", "declared_in": ["ios/Podfile.properties.json:2"], "reads": ["ios/Podfile:23"]},
-  {"key": "NSAllowsArbitraryLoads", "kind": "framework configuration", "value": true, "declared_in": ["ios/Jellyfin/Info.plist:40"], "reads": []},
-  {"key": "UIBackgroundModes", "kind": "framework configuration", "value": ["audio", "fetch"], "declared_in": ["app.json:38", "ios/Jellyfin/Info.plist:57"], "reads": []},
-  {"key": "jest.preset", "kind": "framework configuration", "value": "jest-expo", "declared_in": ["package.json:14"], "reads": []},
-  {"key": "resolver.assetExts", "kind": "framework configuration", "value": "staticjs added", "declared_in": ["metro.config.js:13"], "reads": ["utils/StaticScriptLoader.js:24"]},
-  {"key": "MAX_CONCURRENT_DOWNLOADS", "kind": "literal constant", "value": 3, "declared_in": ["features/downloads/hooks/useDownloadHandler.ts:32"], "reads": ["features/downloads/hooks/useDownloadHandler.ts:195"]},
-  {"key": "TIMEOUT_DURATION", "kind": "literal constant", "value": 5000, "declared_in": ["utils/ServerValidator.js:11"], "reads": ["utils/ServerValidator.js:36"]},
-  {"key": "DOWNLOADS_DIRECTORY", "kind": "literal constant", "value": "Downloads/", "declared_in": ["models/DownloadModel.ts:42"], "reads": ["models/DownloadModel.ts:136"]},
-  {"key": "ZUSTAND_MIGRATION_VERSION", "kind": "literal constant", "value": 2, "declared_in": ["hooks/useMobxMigration.ts:38"], "reads": ["hooks/useMobxMigration.ts:86", "hooks/useMobxMigration.ts:99"]},
-  {"key": "LEGACY_AUTHORIZATION_PARAMETER", "kind": "literal constant", "value": "name of the query parameter of older servers", "declared_in": ["constants/api.ts:13"], "reads": ["components/NativeShellWebView.tsx:115"]},
-  {"key": "APP_STORE_CONNECT_API_KEY_KEY_ID, APP_STORE_CONNECT_API_KEY_ISSUER_ID, APP_STORE_CONNECT_API_KEY_KEY", "kind": "environment keys, required by the lane", "value": null, "declared_in": [".github/workflows/publish-beta.yml:84", ".github/workflows/publish-beta.yml:85", ".github/workflows/publish-beta.yml:86"], "reads": ["fastlane/Fastfile:25", "fastlane/Fastfile:26", "fastlane/Fastfile:27"]},
-  {"key": "FL_CODE_SIGN_IDENTITY, FL_PROVISIONING_PROFILE_SPECIFIER", "kind": "environment keys, required by the lane", "value": null, "declared_in": [".github/workflows/publish-beta.yml:79", ".github/workflows/publish-beta.yml:80"], "reads": ["fastlane/Fastfile:28", "fastlane/Fastfile:29"]},
-  {"key": "RCT_METRO_PORT", "kind": "environment key with a default", "value": "8081", "declared_in": ["ios/Jellyfin.xcodeproj/project.pbxproj:284"], "reads": ["ios/Jellyfin.xcodeproj/project.pbxproj:284"]},
-  {"key": "RCT_NO_LAUNCH_PACKAGER", "kind": "environment key", "value": null, "declared_in": ["ios/Jellyfin.xcodeproj/project.pbxproj:284"], "reads": ["ios/Jellyfin.xcodeproj/project.pbxproj:284"]},
-  {"key": "NODE_BINARY", "kind": "environment key", "value": null, "declared_in": ["ios/.xcode.env"], "reads": ["ios/Jellyfin.xcodeproj/project.pbxproj:224", "ios/Jellyfin.xcodeproj/project.pbxproj:284"]}
- ],
- "gaps": [
-  {"what": "the app offers no HTTP route, so route and routes are empty: its screens are names of React Navigation, joined in entry_points.navigation", "class": "no_routes"},
-  {"what": "the web interface in the web view is served by the user's Jellyfin server and is not in the repository: who calls window.NativeShell and the player plugins is not known, and only the messages of the injected scripts are joined to their cases", "class": "outside_repository"},
-  {"what": "the messages of the player plugins have computed names (this.name + '.play'): the join to the cases ExpoAudioPlayer.* and ExpoVideoPlayer.* follows the literal of this.name in each constructor", "class": "dynamic_name"},
-  {"what": "the calls from the app into the page are text given to injectJavaScript (screens/HomeScreen.js:45, 53, 76, 78), and the scripts are .staticjs assets read as text: no import or call of the project joins them", "class": "text_injection"},
-  {"what": "the method and path of getPostedPlaybackInfo and reportPlaybackStopped are inside @jellyfin/sdk, which the checkout does not hold", "class": "generated_client"},
-  {"what": "the host of every call to the server is the URL a person types, saved in ServerStore and copied into each download: no file names it", "class": "dynamic_host"},
-  {"what": "the transcoding URL comes from the server's answer, the download URL and the media URLs from the web interface: their paths are known only at run time", "class": "dynamic_path"},
-  {"what": "mediaStore.reset() on the dismissal of the native video player empties the media type with the URI, and screens/HomeScreen.js:75-79 reports only for Audio and Video: the branch of the plugin for a null URI is never reached from the source read", "class": "note"},
-  {"what": "screens/LoadingScreen.js is imported only by its test: no navigator registers it", "class": "unreached"},
-  {"what": "navigation.replace(Screens.HomeScreen) and navigation.replace(Screens.AddServerScreen) of SettingsScreen name screens of another navigator: which navigator handles them is React Navigation's, at run time", "class": "framework_behaviour"},
-  {"what": "Info.plist declares the URL scheme org.jellyfin.expo and AppDelegate forwards opened URLs and universal links, but NavigationContainer has no linking configuration and no file listens to a URL: where one leads is not established", "class": "deep_link"},
-  {"what": "components/MenuViewButton has index.tsx and index.ios.tsx: the one caller imports index.ios by name, so index.tsx is reached by no import", "class": "platform_file"},
-  {"what": "the scheme Jellyfin names the test target JellyfinTests, which the Xcode project does not have", "class": "missing_target"},
-  {"what": "the pods come from node_modules through node run inside the Podfile, with autolinking: the list is in ios/Podfile.lock, not in the Podfile", "class": "executed_configuration"},
-  {"what": "react-native-web, react-dom, the script android and the browserslist target Android are declared, while app.json targets only ios", "class": "note"},
-  {"what": "the links opened in the in-app browser (jellyfin.org, translate.jellyfin.org, GitHub) are actions, not calls of the app: they have no external call", "class": "note"},
-  {"what": "patches/xcode15.patch and patches/xcode26.patch are applied by no file; their changes are already in ios/Podfile", "class": "note"}
- ]
 }

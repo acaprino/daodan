@@ -398,7 +398,10 @@
    "port_in": "apps/geolibre-desktop/vite.config.ts:1154",
    "surface": "web",
    "what": "Starts the GeoLibre web application Vite dev server from the workspace root.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "starts",
@@ -419,9 +422,12 @@
    "has": "\"tauri:dev\":",
    "port": 5173,
    "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
-   "surface": "desktop",
+   "surface": "webview",
    "what": "Starts the Tauri desktop shell and its Vite frontend dev server from the workspace root.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "builds",
@@ -442,7 +448,10 @@
     "Dockerfile:116"
    ],
    "what": "Builds the GeoLibre web app bundle (TypeScript + Vite + embed + JupyterLite).",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "builds",
@@ -699,7 +708,25 @@
    "declared_in": "package.json:25",
    "has": "\"test:frontend\":",
    "what": "Runs the 1,170 Node built-in unit tests covering the desktop app, workspace packages, plugins, workers, and Chrome extension.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop",
+    "geolibre-mcp-app",
+    "@geolibre/collab-core",
+    "@geolibre/core",
+    "@geolibre/embed",
+    "@geolibre/layer-limiter",
+    "@geolibre/map",
+    "@geolibre/plugins",
+    "@geolibre/processing",
+    "@geolibre/ui",
+    "geolibre-ai-proxy-worker",
+    "geolibre-collab-worker",
+    "geolibre-collab-node",
+    "geolibre-tiles-worker",
+    "geolibre-viewer-worker",
+    "extensions/geolibre-chrome"
+   ]
   },
   {
    "kind": "tests",
@@ -738,7 +765,10 @@
    "port_in": "playwright.config.ts:6",
    "surface": "web",
    "what": "Runs the default Playwright browser E2E test projects (core, core-engines, features) against Vite preview on port 4173.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -762,7 +792,10 @@
    "port_in": "playwright.config.ts:6",
    "surface": "web",
    "what": "Runs the per-commit Playwright core and multi-engine smoke specs.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -805,7 +838,10 @@
     }
    ],
    "what": "Runs the Playwright core and core-engines E2E gate in GitHub Actions.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -828,7 +864,10 @@
    "port_in": "playwright.config.ts:6",
    "surface": "web",
    "what": "Runs the extended Playwright feature regression E2E specs.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -876,7 +915,10 @@
     }
    ],
    "what": "Runs sharded nightly Playwright feature E2E specs in GitHub Actions.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -912,7 +954,10 @@
     ]
    },
    "what": "Runs the enterprise OIDC SSO browser E2E spec against local geolibre-server-api (port 8000) and Keycloak (port 8443).",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -956,7 +1001,10 @@
     }
    ],
    "what": "Runs the nightly enterprise OIDC SSO Playwright test after starting Keycloak and geolibre-server-api.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -986,7 +1034,10 @@
     ]
    },
    "what": "Runs the Playwright smoke test against an already-deployed web app URL in PREVIEW_URL.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -1014,7 +1065,10 @@
     ]
    },
    "what": "Runs the deployed PR preview Playwright smoke test in Cloudflare preview workflow.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-desktop"
+   ]
   },
   {
    "kind": "tests",
@@ -1064,7 +1118,10 @@
    "declared_in": "package.json:34",
    "has": "\"test:worker\":",
    "what": "Type-checks all five workers and runs geolibre-collab-node unit tests.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "geolibre-collab-node"
+   ]
   },
   {
    "kind": "prepares",
@@ -1142,8 +1199,6 @@
    "grade": "dichiarato",
    "declared_in": "apps/geolibre-desktop/package.json:11",
    "has": "\"preview\": \"vite preview\"",
-   "port": 4173,
-   "port_in": "playwright.config.ts:6",
    "surface": "web",
    "what": "Serves the built production web bundle locally via Vite preview (default port 4173).",
    "in_daodan": "not measured"
@@ -1163,80 +1218,8 @@
    "has": "\"tauri:dev\": \"tauri dev\"",
    "port": 5173,
    "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
-   "surface": "desktop",
+   "surface": "webview",
    "what": "Starts the Tauri desktop window loading the local Vite dev server at http://localhost:5173.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "geolibre-desktop",
-   "interface": "Desktop and mobile shell",
-   "root": "apps/geolibre-desktop",
-   "argv": [
-    "npx",
-    "tauri",
-    "android",
-    "dev"
-   ],
-   "source": "proposal",
-   "grade": "proposto",
-   "port": 5173,
-   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
-   "surface": "android",
-   "before": [
-    {
-     "root": "apps/geolibre-desktop",
-     "argv": [
-      "npx",
-      "tauri",
-      "android",
-      "init"
-     ],
-     "declared_in": ".github/workflows/android.yml:123"
-    }
-   ],
-   "rests_on": [
-    ".github/workflows/android.yml:123",
-    "apps/geolibre-desktop/src-tauri/tauri.android.conf.json:1"
-   ],
-   "why": "Android builds use npx tauri android init and build; no script declares android dev, so npx tauri android dev is Tauri v2's matching local dev command.",
-   "what": "Starts the GeoLibre Android app in Tauri dev mode against a connected device or emulator.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "geolibre-desktop",
-   "interface": "Desktop and mobile shell",
-   "root": "apps/geolibre-desktop",
-   "argv": [
-    "npx",
-    "tauri",
-    "ios",
-    "dev"
-   ],
-   "source": "proposal",
-   "grade": "proposto",
-   "port": 5173,
-   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
-   "surface": "ios",
-   "before": [
-    {
-     "root": "apps/geolibre-desktop",
-     "argv": [
-      "npx",
-      "tauri",
-      "ios",
-      "init"
-     ],
-     "declared_in": ".github/workflows/ios.yml:177"
-    }
-   ],
-   "rests_on": [
-    ".github/workflows/ios.yml:177",
-    "apps/geolibre-desktop/src-tauri/tauri.ios.conf.json:1"
-   ],
-   "why": "iOS builds use npx tauri ios init and build; no script declares ios dev, so npx tauri ios dev is Tauri v2's matching local dev command.",
-   "what": "Starts the GeoLibre iOS app in Tauri dev mode on macOS against an iOS simulator or device.",
    "in_daodan": "not measured"
   },
   {
@@ -1536,7 +1519,7 @@
    "grade": "dichiarato",
    "declared_in": ".github/workflows/ci.yml:479",
    "has": "xvfb-run -a scripts/desktop-launch-smoke.sh",
-   "surface": "desktop",
+   "surface": "webview",
    "before": [
     {
      "root": ".",
@@ -1588,26 +1571,6 @@
    "declared_in": "apps/geolibre-mcp-app/package.json:7",
    "has": "\"build\": \"tsc --noEmit -p . && vite build\"",
    "what": "Type-checks and builds the single-file MCP map preview HTML (show-map.html).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "geolibre-mcp-app",
-   "interface": "MCP map preview",
-   "root": "apps/geolibre-mcp-app",
-   "argv": [
-    "npx",
-    "vite"
-   ],
-   "source": "proposal",
-   "grade": "proposto",
-   "surface": "webview",
-   "rests_on": [
-    "apps/geolibre-mcp-app/vite.config.ts:1",
-    "apps/geolibre-mcp-app/package.json:7"
-   ],
-   "why": "geolibre-mcp-app uses Vite to build show-map.html and declares no dev script; npx vite serves it locally.",
-   "what": "Starts Vite dev server for local preview of the MCP map preview UI.",
    "in_daodan": "not measured"
   },
   {
@@ -1761,9 +1724,10 @@
    "grade": "dichiarato",
    "declared_in": "workers/collab/package.json:8",
    "has": "\"dev\": \"wrangler dev\"",
-   "port": null,
+   "port": 8787,
    "what": "Runs the Cloudflare Durable Objects collaboration worker locally via Wrangler.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "port_in": "docs/collaboration.md:462"
   },
   {
    "kind": "builds",
@@ -1892,7 +1856,7 @@
     "workers/collab-node/Dockerfile:61"
    ],
    "port": 8787,
-   "port_in": "workers/collab-node/Dockerfile:47",
+   "port_in": "workers/collab-node/src/server.ts:1186",
    "before": [
     {
      "root": "workers/collab-node",
@@ -2040,7 +2004,10 @@
     ".github/workflows/ci.yml:415"
    ],
    "what": "Runs the Linux Cargo unit tests exercising vendor/tauri-plugin-dialog/src/ios_data_copy.rs.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "tauri-plugin-dialog"
+   ]
   },
   {
    "kind": "tests",
@@ -2949,7 +2916,6 @@
    "interface": "Web app",
    "root": ".",
    "argv": [
-    "exec",
     "nginx",
     "-g",
     "daemon off;"
@@ -3007,6 +2973,75 @@
     ]
    },
    "what": "Runs end-to-end Docker container tests verifying entrypoint.sh, Nginx config, deployment.json, and Basic Auth guards.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-desktop",
+   "interface": "Desktop and mobile shell",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npm",
+    "run",
+    "tauri",
+    "android",
+    "dev"
+   ],
+   "source": "project",
+   "from_docs": true,
+   "declared_in": "docs/android.md:244",
+   "has": "npm run tauri android dev",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
+   "surface": "android",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "android",
+      "init"
+     ],
+     "declared_in": "docs/android.md:134"
+    }
+   ],
+   "what": "Starts the GeoLibre Android app in Tauri dev mode with hot reload on a connected device or emulator.",
+   "grade": "dichiarato",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-desktop",
+   "interface": "Desktop and mobile shell",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "ios",
+    "dev"
+   ],
+   "source": "project",
+   "from_docs": true,
+   "declared_in": "docs/ios.md:189",
+   "has": "npx tauri ios dev",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
+   "surface": "ios",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "ios",
+      "init"
+     ],
+     "declared_in": "docs/ios.md:188"
+    }
+   ],
+   "what": "Starts the GeoLibre iOS app in Tauri dev mode in the simulator or on a tethered device.",
+   "grade": "dichiarato",
    "in_daodan": "not measured"
   }
  ],
@@ -6071,126 +6106,6 @@
  ],
  "gaps": [
   {
-   "class": "not_started",
-   "unit": "@geolibre/collab-core",
-   "what": "library package is not started directly",
-   "why": "consumed as a workspace library by geolibre-desktop, geolibre-collab-worker, and geolibre-collab-node"
-  },
-  {
-   "class": "not_started",
-   "unit": "@geolibre/core",
-   "what": "library package is not started directly",
-   "why": "shared state store and schema library bundled into apps and packages"
-  },
-  {
-   "class": "not_started",
-   "unit": "@geolibre/embed",
-   "what": "library package is not started directly",
-   "why": "embed SDK library imported by host pages and geolibre-desktop"
-  },
-  {
-   "class": "not_started",
-   "unit": "@geolibre/layer-limiter",
-   "what": "library package is not started directly",
-   "why": "MapLibre layer limiter helper library"
-  },
-  {
-   "class": "not_started",
-   "unit": "@geolibre/map",
-   "what": "library package is not started directly",
-   "why": "rendering engine library imported by geolibre-desktop and geolibre-mcp-app"
-  },
-  {
-   "class": "not_started",
-   "unit": "@geolibre/plugins",
-   "what": "library package is not started directly",
-   "why": "built-in plugin collection imported by geolibre-desktop"
-  },
-  {
-   "class": "not_started",
-   "unit": "@geolibre/processing",
-   "what": "library package is not started directly",
-   "why": "geoprocessing library and sidecar HTTP client imported by geolibre-desktop"
-  },
-  {
-   "class": "not_started",
-   "unit": "@geolibre/ui",
-   "what": "library package is not started directly",
-   "why": "Radix UI primitive library imported by geolibre-desktop and geolibre-mcp-app"
-  },
-  {
-   "class": "not_started",
-   "unit": "tauri-plugin-gnss-bluetooth",
-   "what": "Tauri Rust plugin crate is not started standalone",
-   "why": "compiled into apps/geolibre-desktop/src-tauri via Cargo path dependency"
-  },
-  {
-   "class": "not_started",
-   "unit": "tauri-plugin-dialog",
-   "what": "Tauri dialog plugin (Cargo and iOS SwiftPM) is not started standalone",
-   "why": "compiled into apps/geolibre-desktop/src-tauri"
-  },
-  {
-   "class": "not_started",
-   "unit": "tauri-plugin-geolocation",
-   "what": "Tauri geolocation plugin (Cargo and iOS SwiftPM) is not started standalone",
-   "why": "compiled into apps/geolibre-desktop/src-tauri"
-  },
-  {
-   "class": "not_started",
-   "unit": "@tauri-apps/plugin-geolocation",
-   "what": "vendored JS plugin bindings package is not started",
-   "why": "vendored package excluded from root workspaces"
-  },
-  {
-   "class": "not_started",
-   "unit": "laz-encoder",
-   "what": "Rust/WASM library crate is not started standalone",
-   "why": "compiled to laz_encoder_bg.wasm loaded inside the browser"
-  },
-  {
-   "class": "not_started",
-   "unit": "geolibre-native-document-copy-tests",
-   "what": "test-only Cargo crate is not started",
-   "why": "exists solely to run cargo test on ios_data_copy.rs on Linux"
-  },
-  {
-   "class": "not_started",
-   "unit": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android",
-   "what": "Android Gradle plugin module is not started standalone",
-   "why": "linked into the Tauri Android app during tauri android build"
-  },
-  {
-   "class": "not_started",
-   "unit": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/android",
-   "what": "Android Gradle plugin module is not started standalone",
-   "why": "linked into the Tauri Android app during tauri android build"
-  },
-  {
-   "class": "not_started",
-   "unit": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/android",
-   "what": "Android Gradle plugin module is not started standalone",
-   "why": "linked into the Tauri Android app during tauri android build"
-  },
-  {
-   "class": "not_started",
-   "unit": "apps/geolibre-desktop/jupyterlite",
-   "what": "JupyterLite build-time requirements folder is not started directly",
-   "why": "used by scripts/build-jupyterlite.mjs to build static assets served by geolibre-desktop"
-  },
-  {
-   "class": "not_started",
-   "unit": "extensions/geolibre-chrome",
-   "what": "browser extension has no local server start command",
-   "why": "loaded unpacked in Chrome or Firefox via manifest.json"
-  },
-  {
-   "class": "no_tests",
-   "unit": "apps/geolibre-desktop/jupyterlite",
-   "what": "no standalone test suite for JupyterLite requirements",
-   "why": "verified indirectly by build checks in Dockerfile:120 and Playwright specs"
-  },
-  {
    "class": "no_tests",
    "unit": "tauri-plugin-gnss-bluetooth",
    "what": "no Cargo unit tests in tauri-plugin-gnss-bluetooth",
@@ -6240,12 +6155,6 @@
   },
   {
    "class": "port_not_declared",
-   "unit": "geolibre-collab-worker",
-   "what": "local port of wrangler dev",
-   "why": "workers/collab/wrangler.toml declares no dev.port; Wrangler defaults decide"
-  },
-  {
-   "class": "port_not_declared",
    "unit": "geolibre-tiles-worker",
    "what": "local port of wrangler dev",
    "why": "workers/tiles/wrangler.toml declares no dev.port; Wrangler defaults decide"
@@ -6261,12 +6170,6 @@
    "unit": "geolibre-desktop",
    "what": "no debug configuration for the Tauri Rust desktop or Android/iOS shells",
    "why": "no .vscode/launch.json or native debugger command is declared for src-tauri"
-  },
-  {
-   "class": "no_debug",
-   "unit": "geolibre-mcp-app",
-   "what": "no debug command for the single-file MCP preview app",
-   "why": "no launch configuration is declared"
   },
   {
    "class": "no_debug",

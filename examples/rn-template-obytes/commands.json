@@ -304,13 +304,10 @@
       "unit": "obytesapp",
       "root": ".",
       "argv": [
-        "curl",
-        "-Ls",
-        "'https://get.maestro.mobile.dev'",
-        "|",
-        "bash"
+        "pnpm",
+        "run",
+        "install-maestro"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:45",
@@ -1372,59 +1369,6 @@
       "configured_in": "docs/astro.config.mjs:8",
       "what": "Builds the static Astro Starlight documentation site and llms.txt output into docs/dist/.",
       "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [
-        "pnpm",
-        "run",
-        "start"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pnpm",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": ".github/actions/setup-node-pnpm-install/action.yml:28"
-        },
-        {
-          "root": "docs",
-          "argv": [
-            "pnpm",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": null,
-          "rests_on": [
-            "docs/package.json:12",
-            "docs/pnpm-lock.yaml:1"
-          ]
-        },
-        {
-          "root": "docs",
-          "argv": [
-            "pnpm",
-            "run",
-            "dev"
-          ],
-          "declared_in": "docs/package.json:6"
-        }
-      ],
-      "rests_on": [
-        "package.json:12",
-        "docs/package.json:6"
-      ],
-      "why": "No single script starts the Expo app and standalone Astro docs site together; both independent pnpm packages must install dependencies and launch their dev servers.",
-      "what": "Starts the documentation dev server and Expo Metro bundler together for full local repository development.",
-      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1944,52 +1888,16 @@
       "why": "package.json start/web scripts and metro.config.js rely on Expo Metro's implicit default port (8081) without setting --port."
     },
     {
-      "class": "port_not_declared",
-      "unit": "ossified-orbit",
-      "what": "Astro documentation dev and preview ports are not configured in docs/astro.config.mjs",
-      "why": "docs/astro.config.mjs sets no server.port; docs/README.md:43 contains a boilerplate Starlight line mentioning localhost:3000 while Astro 5 defaults to 4321."
-    },
-    {
       "class": "no_debug",
       "unit": "obytesapp",
       "what": "No debug launcher or debugger script is declared for the Expo React Native app",
       "why": ".vscode/ contains only extensions.json, project.code-snippets, and settings.json (no launch.json), and Expo/Hermes debugging attaches via React Native DevTools rather than node --inspect."
     },
     {
-      "class": "no_debug",
-      "unit": "ossified-orbit",
-      "what": "No debug configuration is declared for the Astro documentation site",
-      "why": "docs/ declares only dev, start, build, preview, and astro scripts with no inspector flags or launch.json."
-    },
-    {
-      "class": "no_tests",
-      "unit": "create-obytes-app",
-      "what": "cli/ (create-obytes-app) has no unit or integration tests",
-      "why": "cli/package.json has no test script or test dependencies, and jest.config.js:12 explicitly excludes cli/."
-    },
-    {
-      "class": "no_tests",
-      "unit": "ossified-orbit",
-      "what": "docs/ (ossified-orbit) has no unit or UI tests",
-      "why": "docs/package.json declares no test runner or test script, and jest.config.js:11 explicitly excludes docs/."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "ossified-orbit",
-      "what": "Documentation site has no browser-driven UI tests",
-      "why": "No Playwright, Cypress, or browser E2E suite exists for docs/."
-    },
-    {
       "class": "other_kind",
       "unit": "obytesapp",
       "what": "Non-lifecycle scripts declared in package.json and CI workflows: xcode (xed -b ios), doctor (npx expo-doctor@latest and .github/scripts/expo-doctor.sh), app-release (np), lint, lint:fix, type-check, lint:translations, check-all, commitlint, lint-staged",
       "why": "Linting, formatting, type-checking, diagnostics, Xcode opening, and semantic release automation fall outside tests/starts/builds/prepares/debug."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ossified-orbit",
-      "what": "docs/package.json:10 declares the pass-through CLI wrapper script astro (astro)",
-      "why": "Generic Astro CLI passthrough is not a specific start, build, test, prepare, or debug command."
     },
     {
       "class": "environment_file",
@@ -2014,6 +1922,12 @@
       "unit": "obytesapp",
       "what": "Maestro Cloud Android E2E test execution in .github/workflows/e2e-android-maestro.yml:47 is delegated to an external GitHub Action",
       "why": "The step invokes mobile-dev-inc/action-maestro-cloud@v1.4.1 with api-key, app-file, and APP_ID=com.obytes.staging without declaring a shell command inside the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "create-obytes-app",
+      "what": "cli/ (create-obytes-app) has no unit or integration tests",
+      "why": "No test file under cli/ and no test script in cli/package.json."
     }
   ]
 }

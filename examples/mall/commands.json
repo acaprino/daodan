@@ -1989,12 +1989,6 @@
   "gaps": [
     {
       "class": "no_tests",
-      "unit": "com.macro.mall:mall",
-      "what": "The root project has no tests.",
-      "why": "It only aggregates the seven modules."
-    },
-    {
-      "class": "no_tests",
       "unit": "com.macro.mall:mall-common",
       "what": "The module has no tests.",
       "why": "There is no src/test folder."
@@ -2034,36 +2028,6 @@
       "unit": "com.macro.mall:mall-search",
       "what": "No test drives the Swagger UI page.",
       "why": "The page comes from a library."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "com.macro.mall:mall-demo",
-      "what": "No test drives the Swagger UI page.",
-      "why": "The page comes from a library."
-    },
-    {
-      "class": "not_started",
-      "unit": "com.macro.mall:mall",
-      "what": "The root project is not started.",
-      "why": "It only aggregates the modules."
-    },
-    {
-      "class": "not_started",
-      "unit": "com.macro.mall:mall-common",
-      "what": "The module is not started.",
-      "why": "It is a library of the servers."
-    },
-    {
-      "class": "not_started",
-      "unit": "com.macro.mall:mall-mbg",
-      "what": "The module is not started as part of the system.",
-      "why": "It is a library of generated code; its main class is the generator, a development tool."
-    },
-    {
-      "class": "not_started",
-      "unit": "com.macro.mall:mall-security",
-      "what": "The module is not started.",
-      "why": "It is a library of the servers."
     },
     {
       "class": "other_kind",

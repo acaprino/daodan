@@ -112,8 +112,8 @@
         "command": "npm run test:unit",
         "declared_in": "detox/package.json"
       },
-      "runnable": true,
-      "type": "service",
+      "runnable": false,
+      "type": "test",
       "description": "End-to-end tests of Mattermost Mobile with Detox, with the webhook server the suites call and the scripts that provision test servers."
     },
     {
@@ -147,7 +147,7 @@
         "declared_in": "detox/maestro/package.json"
       },
       "runnable": false,
-      "type": null,
+      "type": "test",
       "description": "Maestro system-level end-to-end flows for Mattermost Mobile, with their fixtures and scripts."
     },
     {
@@ -342,7 +342,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Root of the Android Gradle build: plugins, repositories and settings that include :app and the autolinked libraries."
     },
     {
@@ -408,8 +408,8 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": null,
-      "description": "Kotlin JVM project that holds one JUnit test of the push notification error formatting, apart from the Android build."
+      "type": "test",
+      "description": "Kotlin JVM project that runs one JUnit test of the push notification error formatting of the Android app (a symlink to its source), apart from the Android build."
     },
     {
       "name": "Mattermost",
@@ -559,7 +559,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": null,
+      "type": "tooling",
       "description": "Fastlane lanes and their environment files that build, sign and publish the Android and iOS apps."
     }
   ],

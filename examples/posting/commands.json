@@ -798,13 +798,11 @@
    "unit": "posting",
    "root": ".",
    "argv": [
-    "$(run)",
     "pytest",
     "--cov=posting",
     "tests/",
     "--cov-report",
-    "term-missing",
-    "$(ARGS)"
+    "term-missing"
    ],
    "inside": "Makefile",
    "runner": "pytest",
@@ -852,15 +850,13 @@
    "unit": "posting",
    "root": ".",
    "argv": [
-    "$(run)",
     "pytest",
     "--cov=posting",
     "tests/",
     "-n",
     "24",
     "-m",
-    "\"not serial\"",
-    "$(ARGS)"
+    "not serial"
    ],
    "inside": "Makefile",
    "runner": "pytest",
@@ -879,7 +875,6 @@
    "unit": "posting",
    "root": ".",
    "argv": [
-    "$(run)",
     "pytest",
     "--cov-report",
     "term-missing",
@@ -887,8 +882,7 @@
     "--cov=posting",
     "tests/",
     "-m",
-    "serial",
-    "$(ARGS)"
+    "serial"
    ],
    "inside": "Makefile",
    "runner": "pytest",

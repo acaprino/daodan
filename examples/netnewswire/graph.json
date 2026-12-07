@@ -71,7 +71,7 @@
         "applescript"
       ],
       "runnable": false,
-      "type": null,
+      "type": "test",
       "description": "XCTest bundle of the macOS app: article rendering, formatting, timeline layout, sharing, theme and AppleScript tests."
     },
     {
@@ -141,7 +141,7 @@
         "uikit"
       ],
       "runnable": false,
-      "type": null,
+      "type": "test",
       "description": "Swift Testing bundle of the iOS app: activity item sources, defaults migration and label sizing."
     },
     {

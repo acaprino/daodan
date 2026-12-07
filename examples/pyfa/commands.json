@@ -327,7 +327,8 @@
             "at": "pyproject.toml:8"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "prepares",
@@ -985,12 +986,14 @@
     {
       "class": "not_established",
       "what": "Complete legacy fixture-backed test run",
-      "why": "The documented command is available, but legacy tests request fixtures such as DB and RifterFit that have no matching definition in the pinned checkout."
+      "why": "The documented command is available, but legacy tests request fixtures such as DB and RifterFit that have no matching definition in the pinned checkout.",
+      "unit": "pyfa"
     },
     {
       "class": "outside_repository",
       "what": "EVE account provisioning",
-      "why": "An existing account is optional for ESI imports. Core local fit creation and simulation use the local data."
+      "why": "An existing account is optional for ESI imports. Core local fit creation and simulation use the local data.",
+      "unit": "pyfa"
     }
   ]
 }

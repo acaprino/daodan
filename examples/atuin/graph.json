@@ -66,7 +66,7 @@
         "declared_in": "devenv.nix"
       },
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files."
     },
     {

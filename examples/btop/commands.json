@@ -8,22 +8,41 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["make"],
+      "argv": [
+        "make"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:95",
-      "also_in": [".github/workflows/ci.yml:150"],
+      "also_in": [
+        ".github/workflows/ci.yml:150"
+      ],
       "has": "run: make",
       "configured_in": "Makefile:288",
       "needs": {
         "env": [
-          {"name": "STATIC", "at": ".github/workflows/ci.yml:16"},
-          {"name": "STRIP", "at": ".github/workflows/ci.yml:17"},
-          {"name": "VERBOSE", "at": ".github/workflows/ci.yml:18"},
-          {"name": "CXX", "at": ".github/workflows/ci.yml:77"}
+          {
+            "name": "STATIC",
+            "at": ".github/workflows/ci.yml:16"
+          },
+          {
+            "name": "STRIP",
+            "at": ".github/workflows/ci.yml:17"
+          },
+          {
+            "name": "VERBOSE",
+            "at": ".github/workflows/ci.yml:18"
+          },
+          {
+            "name": "CXX",
+            "at": ".github/workflows/ci.yml:77"
+          }
         ],
         "tools": [
-          {"name": "make", "at": ".github/workflows/ci.yml:95"}
+          {
+            "name": "make",
+            "at": ".github/workflows/ci.yml:95"
+          }
         ]
       },
       "what": "Builds static stripped btop binaries via GNU Make in CI across 22 Linux musl cross-compilation toolchains and on macOS with gcc@16.",
@@ -33,13 +52,27 @@
       "kind": "prepares",
       "unit": "btop",
       "root": ".",
-      "argv": ["apk", "add", "--update", "--no-cache", "g++", "linux-headers", "make", "mold"],
+      "argv": [
+        "apk",
+        "add",
+        "--update",
+        "--no-cache",
+        "g++",
+        "linux-headers",
+        "make",
+        "mold"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:120",
       "has": "apk add --update --no-cache g++ linux-headers make mold",
       "needs": {
-        "tools": [{"name": "apk", "at": ".github/workflows/ci.yml:120"}]
+        "tools": [
+          {
+            "name": "apk",
+            "at": ".github/workflows/ci.yml:120"
+          }
+        ]
       },
       "what": "Installs g++, Linux kernel headers, GNU Make, and the mold linker in the Alpine CI container before building Linux GPU support.",
       "in_daodan": "not measured"
@@ -48,27 +81,67 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["make", "GPU_SUPPORT=true"],
+      "argv": [
+        "make",
+        "GPU_SUPPORT=true"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:123",
       "has": "make GPU_SUPPORT=true",
       "configured_in": "Makefile:109",
       "before": [
-        {"root": ".", "argv": ["apk", "add", "--update", "--no-cache", "g++", "linux-headers", "make", "mold"], "declared_in": ".github/workflows/ci.yml:120"}
+        {
+          "root": ".",
+          "argv": [
+            "apk",
+            "add",
+            "--update",
+            "--no-cache",
+            "g++",
+            "linux-headers",
+            "make",
+            "mold"
+          ],
+          "declared_in": ".github/workflows/ci.yml:120"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "CXX", "at": ".github/workflows/ci.yml:110"},
-          {"name": "LDFLAGS", "at": ".github/workflows/ci.yml:111"},
-          {"name": "STATIC", "at": ".github/workflows/ci.yml:112"},
-          {"name": "STRIP", "at": ".github/workflows/ci.yml:17"},
-          {"name": "VERBOSE", "at": ".github/workflows/ci.yml:18"}
+          {
+            "name": "CXX",
+            "at": ".github/workflows/ci.yml:110"
+          },
+          {
+            "name": "LDFLAGS",
+            "at": ".github/workflows/ci.yml:111"
+          },
+          {
+            "name": "STATIC",
+            "at": ".github/workflows/ci.yml:112"
+          },
+          {
+            "name": "STRIP",
+            "at": ".github/workflows/ci.yml:17"
+          },
+          {
+            "name": "VERBOSE",
+            "at": ".github/workflows/ci.yml:18"
+          }
         ],
         "tools": [
-          {"name": "make", "at": ".github/workflows/ci.yml:123"},
-          {"name": "g++", "at": ".github/workflows/ci.yml:120"},
-          {"name": "mold", "at": ".github/workflows/ci.yml:120"}
+          {
+            "name": "make",
+            "at": ".github/workflows/ci.yml:123"
+          },
+          {
+            "name": "g++",
+            "at": ".github/workflows/ci.yml:120"
+          },
+          {
+            "name": "mold",
+            "at": ".github/workflows/ci.yml:120"
+          }
         ]
       },
       "what": "Builds a dynamic Linux btop binary with GPU support (NVML, ROCm SMI, AMD sysfs, and Intel i915 PMU) on Alpine using GNU Make and mold.",
@@ -78,22 +151,42 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["gmake"],
+      "argv": [
+        "gmake"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:195",
-      "also_in": [".github/workflows/ci.yml:222", ".github/workflows/ci.yml:251"],
+      "also_in": [
+        ".github/workflows/ci.yml:222",
+        ".github/workflows/ci.yml:251"
+      ],
       "has": "gmake",
       "configured_in": "Makefile:288",
       "needs": {
         "env": [
-          {"name": "STATIC", "at": ".github/workflows/ci.yml:16"},
-          {"name": "STRIP", "at": ".github/workflows/ci.yml:17"},
-          {"name": "CXX", "at": ".github/workflows/ci.yml:189"},
-          {"name": "LDFLAGS", "at": ".github/workflows/ci.yml:190"}
+          {
+            "name": "STATIC",
+            "at": ".github/workflows/ci.yml:16"
+          },
+          {
+            "name": "STRIP",
+            "at": ".github/workflows/ci.yml:17"
+          },
+          {
+            "name": "CXX",
+            "at": ".github/workflows/ci.yml:189"
+          },
+          {
+            "name": "LDFLAGS",
+            "at": ".github/workflows/ci.yml:190"
+          }
         ],
         "tools": [
-          {"name": "gmake", "at": ".github/workflows/ci.yml:195"}
+          {
+            "name": "gmake",
+            "at": ".github/workflows/ci.yml:195"
+          }
         ]
       },
       "what": "Builds btop using GNU Make (gmake) inside FreeBSD, OpenBSD, and NetBSD CI VMs.",
@@ -102,9 +195,17 @@
     {
       "kind": "prepares",
       "unit": "btop",
-      "targets": ["btop", "igt"],
+      "targets": [
+        "btop",
+        "igt"
+      ],
       "root": ".",
-      "argv": ["cmake", "-B", "build", "-DBUILD_TESTING=OFF"],
+      "argv": [
+        "cmake",
+        "-B",
+        "build",
+        "-DBUILD_TESTING=OFF"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cmake.yml:93",
@@ -118,17 +219,44 @@
       "configured_in": "CMakeLists.txt:6",
       "needs": {
         "env": [
-          {"name": "CMAKE_BUILD_TYPE", "at": ".github/workflows/cmake.yml:16"},
-          {"name": "CMAKE_COLOR_DIAGNOSTICS", "at": ".github/workflows/cmake.yml:17"},
-          {"name": "CMAKE_GENERATOR", "at": ".github/workflows/cmake.yml:18"},
-          {"name": "CC", "at": ".github/workflows/cmake.yml:67"},
-          {"name": "CXX", "at": ".github/workflows/cmake.yml:68"},
-          {"name": "LDFLAGS", "at": ".github/workflows/cmake.yml:69"}
+          {
+            "name": "CMAKE_BUILD_TYPE",
+            "at": ".github/workflows/cmake.yml:16"
+          },
+          {
+            "name": "CMAKE_COLOR_DIAGNOSTICS",
+            "at": ".github/workflows/cmake.yml:17"
+          },
+          {
+            "name": "CMAKE_GENERATOR",
+            "at": ".github/workflows/cmake.yml:18"
+          },
+          {
+            "name": "CC",
+            "at": ".github/workflows/cmake.yml:67"
+          },
+          {
+            "name": "CXX",
+            "at": ".github/workflows/cmake.yml:68"
+          },
+          {
+            "name": "LDFLAGS",
+            "at": ".github/workflows/cmake.yml:69"
+          }
         ],
         "tools": [
-          {"name": "cmake", "at": ".github/workflows/cmake.yml:93"},
-          {"name": "ninja", "at": ".github/workflows/cmake.yml:18"},
-          {"name": "mold", "at": ".github/workflows/cmake.yml:77"}
+          {
+            "name": "cmake",
+            "at": ".github/workflows/cmake.yml:93"
+          },
+          {
+            "name": "ninja",
+            "at": ".github/workflows/cmake.yml:18"
+          },
+          {
+            "name": "mold",
+            "at": ".github/workflows/cmake.yml:77"
+          }
         ]
       },
       "what": "Configures the out-of-source CMake Debug build with Ninja and unit testing disabled across Linux, macOS, and BSD CI jobs.",
@@ -138,7 +266,12 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["cmake", "--build", "build", "--verbose"],
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--verbose"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cmake.yml:96",
@@ -150,12 +283,27 @@
       ],
       "has": "cmake --build build --verbose",
       "before": [
-        {"root": ".", "argv": ["cmake", "-B", "build", "-DBUILD_TESTING=OFF"], "declared_in": ".github/workflows/cmake.yml:93"}
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-DBUILD_TESTING=OFF"
+          ],
+          "declared_in": ".github/workflows/cmake.yml:93"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "cmake", "at": ".github/workflows/cmake.yml:96"},
-          {"name": "ninja", "at": ".github/workflows/cmake.yml:18"}
+          {
+            "name": "cmake",
+            "at": ".github/workflows/cmake.yml:96"
+          },
+          {
+            "name": "ninja",
+            "at": ".github/workflows/cmake.yml:18"
+          }
         ]
       },
       "what": "Compiles libbtop, igt (on Linux), and the btop executable with verbose Ninja output in CI.",
@@ -165,15 +313,24 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["make", "all"],
+      "argv": [
+        "make",
+        "all"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:288",
       "has": "all: | info rocm_smi info-quiet directories btop.1 config.h btop",
       "needs": {
         "tools": [
-          {"name": "make", "at": "Makefile:1"},
-          {"name": "sed", "at": "Makefile:340"}
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          },
+          {
+            "name": "sed",
+            "at": "Makefile:340"
+          }
         ]
       },
       "what": "Default Makefile target that generates obj/config.h, optionally builds btop.1 via lowdown and static ROCm SMI, and compiles bin/btop.",
@@ -183,16 +340,30 @@
       "kind": "prepares",
       "unit": "btop",
       "root": ".",
-      "argv": ["make", "config.h"],
+      "argv": [
+        "make",
+        "config.h"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:335",
       "has": "config.h: $(BUILDDIR)/config.h",
       "needs": {
-        "files": [{"name": "src/config.h.in", "at": "Makefile:337"}],
+        "files": [
+          {
+            "name": "src/config.h.in",
+            "at": "Makefile:337"
+          }
+        ],
         "tools": [
-          {"name": "make", "at": "Makefile:1"},
-          {"name": "sed", "at": "Makefile:340"}
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          },
+          {
+            "name": "sed",
+            "at": "Makefile:340"
+          }
         ]
       },
       "what": "Generates obj/config.h from src/config.h.in by substituting git commit, configure command, compiler, and compiler version.",
@@ -202,13 +373,21 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["make", "btop"],
+      "argv": [
+        "make",
+        "btop"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:454",
       "has": "btop: $(OBJECTS) | rocm_smi directories",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:1"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          }
+        ]
       },
       "what": "Compiles all C++23 (and on Linux x86_64 GPU, Intel i915 C) object files and links bin/btop.",
       "in_daodan": "not measured"
@@ -217,16 +396,30 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["make", "btop.1"],
+      "argv": [
+        "make",
+        "btop.1"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:343",
       "has": "btop.1: manpage.md | directories",
       "needs": {
-        "files": [{"name": "manpage.md", "at": "Makefile:343"}],
+        "files": [
+          {
+            "name": "manpage.md",
+            "at": "Makefile:343"
+          }
+        ],
         "tools": [
-          {"name": "make", "at": "Makefile:1"},
-          {"name": "lowdown", "at": "Makefile:346"}
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          },
+          {
+            "name": "lowdown",
+            "at": "Makefile:346"
+          }
         ]
       },
       "what": "Renders the Unix manpage btop.1 from manpage.md using lowdown when available.",
@@ -236,20 +429,38 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["make", "rocm_smi"],
+      "argv": [
+        "make",
+        "rocm_smi"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:431",
       "has": "rocm_smi:",
       "needs": {
         "env": [
-          {"name": "GPU_SUPPORT", "at": "Makefile:422"},
-          {"name": "RSMI_STATIC", "at": "Makefile:422"},
-          {"name": "ROCM_DIR", "at": "Makefile:423"}
+          {
+            "name": "GPU_SUPPORT",
+            "at": "Makefile:422"
+          },
+          {
+            "name": "RSMI_STATIC",
+            "at": "Makefile:422"
+          },
+          {
+            "name": "ROCM_DIR",
+            "at": "Makefile:423"
+          }
         ],
         "tools": [
-          {"name": "make", "at": "Makefile:1"},
-          {"name": "cmake", "at": "Makefile:434"}
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          },
+          {
+            "name": "cmake",
+            "at": "Makefile:434"
+          }
         ]
       },
       "what": "Optionally configures and builds librocm_smi64.a from an external lib/rocm_smi_lib checkout when GPU_SUPPORT=true and RSMI_STATIC=true.",
@@ -260,7 +471,10 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["make", "GPU_SUPPORT=false"],
+      "argv": [
+        "make",
+        "GPU_SUPPORT=false"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -268,7 +482,12 @@
       "has": "make GPU_SUPPORT=false",
       "configured_in": "Makefile:105",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:1"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          }
+        ]
       },
       "what": "Builds btop with GNU Make while disabling Linux/macOS GPU monitoring support.",
       "in_daodan": "not measured"
@@ -276,20 +495,40 @@
     {
       "kind": "prepares",
       "unit": "btop",
-      "targets": ["btop", "igt", "btop_test"],
+      "targets": [
+        "btop",
+        "igt",
+        "btop_test"
+      ],
       "root": ".",
-      "argv": ["cmake", "-B", "build", "-G", "Ninja"],
+      "argv": [
+        "cmake",
+        "-B",
+        "build",
+        "-G",
+        "Ninja"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:611",
-      "also_in": ["README.md:777", "README.md:934", "README.md:1251"],
+      "also_in": [
+        "README.md:777",
+        "README.md:934",
+        "README.md:1251"
+      ],
       "has": "cmake -B build -G Ninja",
       "configured_in": "CMakeLists.txt:6",
       "needs": {
         "tools": [
-          {"name": "cmake", "at": "CMakeLists.txt:6"},
-          {"name": "ninja", "at": "README.md:611"}
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:6"
+          },
+          {
+            "name": "ninja",
+            "at": "README.md:611"
+          }
         ]
       },
       "what": "Configures an out-of-source CMake + Ninja build including libbtop, btop, igt (on Linux), and btop_test (BUILD_TESTING defaults to ON).",
@@ -300,21 +539,46 @@
       "kind": "builds",
       "unit": "btop",
       "root": ".",
-      "argv": ["cmake", "--build", "build"],
+      "argv": [
+        "cmake",
+        "--build",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:613",
-      "also_in": ["README.md:779", "README.md:936", "README.md:1097", "README.md:1253"],
+      "also_in": [
+        "README.md:779",
+        "README.md:936",
+        "README.md:1097",
+        "README.md:1253"
+      ],
       "has": "cmake --build build",
       "configured_in": "CMakeLists.txt:47",
       "before": [
-        {"root": ".", "argv": ["cmake", "-B", "build", "-G", "Ninja"], "declared_in": "README.md:611"}
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-G",
+            "Ninja"
+          ],
+          "declared_in": "README.md:611"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "cmake", "at": "CMakeLists.txt:6"},
-          {"name": "ninja", "at": "README.md:611"}
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:6"
+          },
+          {
+            "name": "ninja",
+            "at": "README.md:611"
+          }
         ]
       },
       "what": "Compiles the configured CMake targets (libbtop, igt on Linux, btop, generate_manpage if lowdown exists, and btop_test if BUILD_TESTING=ON).",
@@ -324,7 +588,11 @@
       "kind": "tests",
       "unit": "btop_test",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "<build>"],
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "<build>"
+      ],
       "runner": "ctest",
       "scope": "unit",
       "source": "project",
@@ -334,57 +602,125 @@
       "has": "ctest --test-dir <build>",
       "configured_in": "tests/CMakeLists.txt:20",
       "before": [
-        {"root": ".", "argv": ["cmake", "-B", "build", "-G", "Ninja"], "declared_in": "README.md:611"},
-        {"root": ".", "argv": ["cmake", "--build", "build"], "declared_in": "README.md:613"}
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-G",
+            "Ninja"
+          ],
+          "declared_in": "README.md:611"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "README.md:613"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "ctest", "at": "README.md:1292"},
-          {"name": "cmake", "at": "CMakeLists.txt:276"}
+          {
+            "name": "ctest",
+            "at": "README.md:1292"
+          },
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:276"
+          }
         ]
       },
       "what": "Runs the GoogleTest unit test suite (cpu_names and tools) discovered by CTest in the CMake build directory.",
       "note": "Replace <build> with the CMake build directory (for example, build).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "btop"
+      ]
     },
     {
       "kind": "tests",
       "unit": "btop_test",
       "root": ".",
-      "argv": ["ctest", "--test-dir", "build", "--output-on-failure"],
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build",
+        "--output-on-failure"
+      ],
       "runner": "ctest",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "tests/CMakeLists.txt:20",
       "has": "gtest_discover_tests(btop_test)",
-      "evidence": ["tests/cpu_names.cpp:7", "tests/tools.cpp:12"],
+      "evidence": [
+        "tests/cpu_names.cpp:7",
+        "tests/tools.cpp:12"
+      ],
       "before": [
-        {"root": ".", "argv": ["cmake", "-B", "build", "-G", "Ninja"], "declared_in": "README.md:611"},
-        {"root": ".", "argv": ["cmake", "--build", "build"], "declared_in": "README.md:613"}
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-G",
+            "Ninja"
+          ],
+          "declared_in": "README.md:611"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "README.md:613"
+        }
       ],
       "needs": {
-        "tools": [{"name": "ctest", "at": "CMakeLists.txt:276"}]
+        "tools": [
+          {
+            "name": "ctest",
+            "at": "CMakeLists.txt:276"
+          }
+        ]
       },
       "what": "Runs CTest on the built GoogleTest target btop_test printing failure diagnostics on error.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "btop"
+      ]
     },
     {
       "kind": "starts",
       "unit": "btop",
       "interface": "Resource monitor",
       "root": ".",
-      "argv": ["btop"],
+      "argv": [
+        "btop"
+      ],
       "interactive": true,
       "surface": "tui",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "btop.desktop:14",
-      "also_in": ["manpage.md:11"],
+      "also_in": [
+        "manpage.md:11"
+      ],
       "has": "Exec=btop",
       "needs": {
         "env": [
-          {"name": "LANG", "at": "src/btop.cpp:944"}
+          {
+            "name": "LANG",
+            "at": "src/btop.cpp:944"
+          }
         ]
       },
       "what": "Starts the installed btop interactive terminal resource monitor TUI.",
@@ -396,8 +732,13 @@
       "unit": "btop",
       "interface": "Resource monitor",
       "root": ".",
-      "argv": ["usr/local/bin/btop"],
-      "env": {"LC_ALL": "C.UTF-8", "LANG": "C.UTF-8"},
+      "argv": [
+        "usr/local/bin/btop"
+      ],
+      "env": {
+        "LC_ALL": "C.UTF-8",
+        "LANG": "C.UTF-8"
+      },
       "interactive": true,
       "surface": "tui",
       "source": "project",
@@ -406,8 +747,14 @@
       "has": "command: usr/local/bin/btop",
       "needs": {
         "env": [
-          {"name": "LC_ALL", "at": "snap/snapcraft.yaml:30"},
-          {"name": "LANG", "at": "snap/snapcraft.yaml:31"}
+          {
+            "name": "LC_ALL",
+            "at": "snap/snapcraft.yaml:30"
+          },
+          {
+            "name": "LANG",
+            "at": "snap/snapcraft.yaml:31"
+          }
         ]
       },
       "what": "Starts btop inside its Snapcraft strict-confinement package with C.UTF-8 locale.",
@@ -418,18 +765,35 @@
       "unit": "btop",
       "interface": "Resource monitor",
       "root": ".",
-      "argv": ["./bin/btop"],
+      "argv": [
+        "./bin/btop"
+      ],
       "interactive": true,
       "surface": "tui",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["Makefile:226", "Makefile:459", "src/main.cpp:10", "src/btop.cpp:1005"],
+      "rests_on": [
+        "Makefile:226",
+        "Makefile:459",
+        "src/main.cpp:10",
+        "src/btop.cpp:1005"
+      ],
       "before": [
-        {"root": ".", "argv": ["make", "all"], "declared_in": "Makefile:288"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "all"
+          ],
+          "declared_in": "Makefile:288"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "LANG", "at": "src/btop.cpp:944"}
+          {
+            "name": "LANG",
+            "at": "src/btop.cpp:944"
+          }
         ]
       },
       "why": "Makefile links the executable to bin/btop (TARGETDIR := bin) without installing it to PATH.",
@@ -441,19 +805,47 @@
       "unit": "btop",
       "interface": "Resource monitor",
       "root": ".",
-      "argv": ["./build/btop"],
+      "argv": [
+        "./build/btop"
+      ],
       "interactive": true,
       "surface": "tui",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["CMakeLists.txt:47", "README.md:611", "README.md:613", "src/main.cpp:10"],
+      "rests_on": [
+        "CMakeLists.txt:47",
+        "README.md:611",
+        "README.md:613",
+        "src/main.cpp:10"
+      ],
       "before": [
-        {"root": ".", "argv": ["cmake", "-B", "build", "-G", "Ninja"], "declared_in": "README.md:611"},
-        {"root": ".", "argv": ["cmake", "--build", "build"], "declared_in": "README.md:613"}
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-G",
+            "Ninja"
+          ],
+          "declared_in": "README.md:611"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "README.md:613"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "LANG", "at": "src/btop.cpp:944"}
+          {
+            "name": "LANG",
+            "at": "src/btop.cpp:944"
+          }
         ]
       },
       "why": "CMake builds the btop executable inside the out-of-source build directory (build/btop).",
@@ -466,18 +858,34 @@
       "whole_system": true,
       "interface": "Resource monitor",
       "root": ".",
-      "argv": ["./bin/btop"],
+      "argv": [
+        "./bin/btop"
+      ],
       "interactive": true,
       "surface": "tui",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["Makefile:288", "Makefile:459", "src/main.cpp:10"],
+      "rests_on": [
+        "Makefile:288",
+        "Makefile:459",
+        "src/main.cpp:10"
+      ],
       "before": [
-        {"root": ".", "argv": ["make", "all"], "declared_in": "Makefile:288"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "all"
+          ],
+          "declared_in": "Makefile:288"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "LANG", "at": "src/btop.cpp:944"}
+          {
+            "name": "LANG",
+            "at": "src/btop.cpp:944"
+          }
         ]
       },
       "why": "btop is a single standalone TUI binary with no separate backend services; building with Make and running ./bin/btop starts the whole system.",
@@ -489,17 +897,25 @@
       "unit": "btop",
       "interface": "Resource monitor",
       "root": ".",
-      "argv": ["btop", "--debug"],
+      "argv": [
+        "btop",
+        "--debug"
+      ],
       "interactive": true,
       "surface": "tui",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "src/btop_cli.cpp:253",
-      "also_in": ["manpage.md:27"],
+      "also_in": [
+        "manpage.md:27"
+      ],
       "has": "-d, --debug",
       "needs": {
         "env": [
-          {"name": "LANG", "at": "src/btop.cpp:944"}
+          {
+            "name": "LANG",
+            "at": "src/btop.cpp:944"
+          }
         ]
       },
       "what": "Starts the btop TUI in debug mode, forcing DEBUG log level and rendering the on-screen collect/draw microsecond timing box.",
@@ -511,33 +927,69 @@
     {
       "name": "LANG",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["src/btop.cpp:944", "src/btop.cpp:945"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "src/btop.cpp:944",
+        "src/btop.cpp:945"
+      ],
       "required": false,
       "feature": "UTF-8 locale auto-detection on startup (one of LANG/LC_ALL/LC_CTYPE required on Linux/BSD unless --force-utf is passed)",
       "default_in": null,
-      "set_in": [{"where": "deployment", "at": "snap/snapcraft.yaml:31", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "snap/snapcraft.yaml:31",
+          "how": "literal"
+        }
+      ],
       "what": "POSIX locale checked by btop_main to verify UTF-8 terminal support."
     },
     {
       "name": "LC_ALL",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["src/btop.cpp:944", "src/btop.cpp:945"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "src/btop.cpp:944",
+        "src/btop.cpp:945"
+      ],
       "required": false,
       "feature": "UTF-8 locale auto-detection on startup (alternative to LANG/LC_CTYPE)",
       "default_in": null,
-      "set_in": [{"where": "deployment", "at": "snap/snapcraft.yaml:30", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "snap/snapcraft.yaml:30",
+          "how": "literal"
+        }
+      ],
       "what": "POSIX override locale checked alongside LANG and LC_CTYPE for UTF-8 terminal support."
     },
     {
       "name": "LC_CTYPE",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["src/btop.cpp:944", "src/btop.cpp:945"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "src/btop.cpp:944",
+        "src/btop.cpp:945"
+      ],
       "required": false,
       "feature": "UTF-8 locale auto-detection on startup (alternative to LANG/LC_ALL)",
       "default_in": null,
@@ -547,8 +999,13 @@
     {
       "name": "XDG_CONFIG_HOME",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "src/btop_config.cpp:411",
       "required": false,
       "feature": "custom XDG directory for btop.conf and user themes ($XDG_CONFIG_HOME/btop)",
@@ -559,8 +1016,13 @@
     {
       "name": "XDG_STATE_HOME",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "src/btop_config.cpp:855",
       "required": false,
       "feature": "custom XDG state directory for btop.log ($XDG_STATE_HOME/btop.log)",
@@ -571,9 +1033,17 @@
     {
       "name": "HOME",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["src/btop_config.cpp:415", "src/btop_config.cpp:859"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "src/btop_config.cpp:415",
+        "src/btop_config.cpp:859"
+      ],
       "required": false,
       "feature": "persistent btop.conf, user themes, and btop.log when XDG_CONFIG_HOME / XDG_STATE_HOME are unset",
       "default_in": null,
@@ -583,8 +1053,13 @@
     {
       "name": "LOGNAME",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "src/btop_tools.cpp:645",
       "required": false,
       "feature": "/user token in clock_format",
@@ -595,8 +1070,13 @@
     {
       "name": "USER",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "src/btop_tools.cpp:646",
       "required": false,
       "feature": "fallback /user token in clock_format when LOGNAME is unset or empty",
@@ -607,8 +1087,13 @@
     {
       "name": "BTOP_SNAPPED",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": [
         "src/freebsd/btop_collect.cpp:600",
         "src/netbsd/btop_collect.cpp:708",
@@ -624,109 +1109,237 @@
     {
       "name": "CXX",
       "secret": false,
-      "units": ["btop", "btop_test"],
-      "used_for": ["prepares", "builds"],
-      "read_in": ["Makefile:82", "Makefile:117", "Makefile:459", ".github/workflows/cmake.yml:83"],
+      "units": [
+        "btop",
+        "btop_test"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:82",
+        "Makefile:117",
+        "Makefile:459",
+        ".github/workflows/cmake.yml:83"
+      ],
       "required": false,
       "feature": "selecting the C++23 compiler (g++-14+, clang++-19+, or musl cross-compiler)",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:77", "how": "variable"},
-        {"where": "ci", "at": ".github/workflows/ci.yml:110", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/cmake.yml:68", "how": "variable"},
-        {"where": "deployment", "at": "snap/snapcraft.yaml:50", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:77",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:110",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:68",
+          "how": "variable"
+        },
+        {
+          "where": "deployment",
+          "at": "snap/snapcraft.yaml:50",
+          "how": "literal"
+        }
       ],
       "what": "C++23 compiler executable used by GNU Make and CMake."
     },
     {
       "name": "CC",
       "secret": false,
-      "units": ["btop", "igt"],
-      "used_for": ["prepares", "builds"],
-      "read_in": ["Makefile:258", "Makefile:480"],
+      "units": [
+        "btop",
+        "igt"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:258",
+        "Makefile:480"
+      ],
       "required": false,
       "feature": "selecting the C compiler for the Linux Intel GPU PMU (igt) C sources",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/cmake.yml:67", "how": "variable"},
-        {"where": "deployment", "at": "snap/snapcraft.yaml:49", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:67",
+          "how": "variable"
+        },
+        {
+          "where": "deployment",
+          "at": "snap/snapcraft.yaml:49",
+          "how": "literal"
+        }
       ],
       "what": "C compiler executable used by Make and CMake to compile src/linux/intel_gpu_top/*.c."
     },
     {
       "name": "CXXFLAGS",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:74", "Makefile:239"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:74",
+        "Makefile:239"
+      ],
       "required": false,
       "feature": "appending custom C++ compiler flags to Makefile builds",
       "default_in": "Makefile:239",
-      "set_in": [{"where": "docs", "at": "README.md:1005", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:1005",
+          "how": "literal"
+        }
+      ],
       "what": "Extra C++ compiler flags preserved and appended by Makefile."
     },
     {
       "name": "LDFLAGS",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["prepares", "builds"],
-      "read_in": ["Makefile:75", "Makefile:240", ".github/workflows/cmake.yml:186"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:75",
+        "Makefile:240",
+        ".github/workflows/cmake.yml:186"
+      ],
       "required": false,
       "feature": "selecting alternative linkers (mold, lld) or custom rpath/linker flags",
       "default_in": "Makefile:240",
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:111", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/ci.yml:190", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/cmake.yml:69", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:111",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:190",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:69",
+          "how": "literal"
+        }
       ],
       "what": "Linker flags passed to GNU Make and CMake (for example -fuse-ld=mold in CI)."
     },
     {
       "name": "STATIC",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:97", "Makefile:133", "Makefile:169"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:97",
+        "Makefile:133",
+        "Makefile:169"
+      ],
       "required": false,
       "feature": "static binary linking in GNU Make builds",
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:16", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/ci.yml:112", "how": "literal"},
-        {"where": "deployment", "at": "snap/snapcraft.yaml:52", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:16",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:112",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "snap/snapcraft.yaml:52",
+          "how": "literal"
+        }
       ],
       "what": "When true, enables -DSTATIC_BUILD and static linking in Makefile (disables Linux dynamic GPU support)."
     },
     {
       "name": "STRIP",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "Makefile:149",
       "required": false,
       "feature": "stripping debug symbols via -s during GNU Make linking",
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:17", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:17",
+          "how": "literal"
+        }
+      ],
       "what": "When true, adds -s to Makefile ADDFLAGS to strip symbols from bin/btop."
     },
     {
       "name": "VERBOSE",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:153", "Makefile:279"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:153",
+        "Makefile:279"
+      ],
       "required": false,
       "feature": "printing full compiler and linker command lines in Makefile builds",
       "default_in": "Makefile:156",
-      "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:18", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:18",
+          "how": "literal"
+        }
+      ],
       "what": "Controls verbose command echoing in GNU Make builds."
     },
     {
       "name": "QUIET",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:70", "Makefile:290"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:70",
+        "Makefile:290"
+      ],
       "required": false,
       "feature": "suppressing Makefile banner and build progress messages",
       "default_in": "Makefile:71",
@@ -736,9 +1349,18 @@
     {
       "name": "DEBUG",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds", "debug"],
-      "read_in": ["Makefile:123", "Makefile:244", "Makefile:425"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "Makefile:123",
+        "Makefile:244",
+        "Makefile:425"
+      ],
       "required": false,
       "feature": "unoptimized -O0 -g build with -DBTOP_DEBUG enabled",
       "default_in": null,
@@ -748,21 +1370,44 @@
     {
       "name": "GPU_SUPPORT",
       "secret": false,
-      "units": ["btop", "igt"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:105", "Makefile:109", "Makefile:254", "Makefile:422"],
+      "units": [
+        "btop",
+        "igt"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:105",
+        "Makefile:109",
+        "Makefile:254",
+        "Makefile:422"
+      ],
       "required": false,
       "feature": "GPU monitoring support in GNU Make builds (defaults true on linux x86_64 non-static and macos arm64)",
       "default_in": "Makefile:98",
-      "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:123", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:123",
+          "how": "literal"
+        }
+      ],
       "what": "Enables or disables GPU monitoring code and -DGPU_SUPPORT in Makefile."
     },
     {
       "name": "RSMI_STATIC",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:219", "Makefile:422"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:219",
+        "Makefile:422"
+      ],
       "required": false,
       "feature": "statically building and linking ROCm SMI from lib/rocm_smi_lib in Makefile",
       "default_in": null,
@@ -772,8 +1417,12 @@
     {
       "name": "ROCM_DIR",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "Makefile:423",
       "required": false,
       "feature": "custom source path for static ROCm SMI compilation in Makefile",
@@ -784,21 +1433,41 @@
     {
       "name": "ADDFLAGS",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:110", "Makefile:238"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:110",
+        "Makefile:238"
+      ],
       "required": false,
       "feature": "appending custom preprocessor, compiler, and linker flags (such as -D SNAPPED or -march=native)",
       "default_in": null,
-      "set_in": [{"where": "deployment", "at": "snap/snapcraft.yaml:53", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "snap/snapcraft.yaml:53",
+          "how": "literal"
+        }
+      ],
       "what": "Additional flags added to both CXXFLAGS and LDFLAGS in Makefile."
     },
     {
       "name": "PLATFORM",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:80", "Makefile:93"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:80",
+        "Makefile:93"
+      ],
       "required": false,
       "feature": "overriding auto-detected target OS platform in Makefile",
       "default_in": "Makefile:80",
@@ -808,9 +1477,16 @@
     {
       "name": "ARCH",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
-      "read_in": ["Makefile:88", "Makefile:90"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:88",
+        "Makefile:90"
+      ],
       "required": false,
       "feature": "overriding auto-detected CPU architecture in Makefile",
       "default_in": "Makefile:90",
@@ -820,8 +1496,12 @@
     {
       "name": "BUILD_TYPE",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["builds"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "Makefile:208",
       "required": false,
       "feature": "enabling LTO (-flto) in Makefile when set to Release",
@@ -832,21 +1512,46 @@
     {
       "name": "PREFIX",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["release"],
-      "read_in": ["Makefile:77", "Makefile:364", "Makefile:391", "Makefile:399", "Makefile:405"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Makefile:77",
+        "Makefile:364",
+        "Makefile:391",
+        "Makefile:399",
+        "Makefile:405"
+      ],
       "required": false,
       "feature": "installation prefix for make install/uninstall/setcap/setuid",
       "default_in": "Makefile:77",
-      "set_in": [{"where": "deployment", "at": "snap/snapcraft.yaml:51", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "snap/snapcraft.yaml:51",
+          "how": "literal"
+        }
+      ],
       "what": "Installation prefix for Makefile install targets; defaults to /usr/local."
     },
     {
       "name": "DESTDIR",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["release"],
-      "read_in": ["Makefile:364", "Makefile:391", "Makefile:399", "Makefile:405"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Makefile:364",
+        "Makefile:391",
+        "Makefile:399",
+        "Makefile:405"
+      ],
       "required": false,
       "feature": "staged root directory prepended during make install/uninstall",
       "default_in": null,
@@ -856,9 +1561,17 @@
     {
       "name": "SU_USER",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["release"],
-      "read_in": ["Makefile:242", "Makefile:392", "Makefile:393"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Makefile:242",
+        "Makefile:392",
+        "Makefile:393"
+      ],
       "required": false,
       "feature": "owner user for make setuid",
       "default_in": "Makefile:242",
@@ -868,9 +1581,17 @@
     {
       "name": "SU_GROUP",
       "secret": false,
-      "units": ["btop"],
-      "used_for": ["release"],
-      "read_in": ["Makefile:163", "Makefile:392", "Makefile:393"],
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "Makefile:163",
+        "Makefile:392",
+        "Makefile:393"
+      ],
       "required": false,
       "feature": "owner group for make setuid",
       "default_in": "Makefile:163",
@@ -880,37 +1601,87 @@
     {
       "name": "CMAKE_BUILD_TYPE",
       "secret": false,
-      "units": ["btop", "igt", "btop_test"],
-      "used_for": ["prepares", "builds"],
-      "read_in": ["CMakeLists.txt:36", ".github/workflows/cmake.yml:140"],
+      "units": [
+        "btop",
+        "igt",
+        "btop_test"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "CMakeLists.txt:36",
+        ".github/workflows/cmake.yml:140"
+      ],
       "required": false,
       "feature": "selecting Debug vs Release/RelWithDebInfo build type and default LTO in CMake",
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/cmake.yml:16", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:16",
+          "how": "literal"
+        }
+      ],
       "what": "CMake build configuration variable read at CMakeLists.txt:36 and set to Debug in CI."
     },
     {
       "name": "CMAKE_COLOR_DIAGNOSTICS",
       "secret": false,
-      "units": ["btop", "igt", "btop_test"],
-      "used_for": ["prepares", "builds"],
-      "read_in": [".github/workflows/cmake.yml:140", ".github/workflows/cmake.yml:163", ".github/workflows/cmake.yml:186"],
+      "units": [
+        "btop",
+        "igt",
+        "btop_test"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/cmake.yml:140",
+        ".github/workflows/cmake.yml:163",
+        ".github/workflows/cmake.yml:186"
+      ],
       "required": false,
       "feature": "colored compiler diagnostics in CMake builds",
       "default_in": "CMakeLists.txt:28",
-      "set_in": [{"where": "ci", "at": ".github/workflows/cmake.yml:17", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:17",
+          "how": "literal"
+        }
+      ],
       "what": "Enables colored compiler diagnostics in CMake CI runs."
     },
     {
       "name": "CMAKE_GENERATOR",
       "secret": false,
-      "units": ["btop", "igt", "btop_test"],
-      "used_for": ["prepares", "builds"],
-      "read_in": [".github/workflows/cmake.yml:140", ".github/workflows/cmake.yml:163", ".github/workflows/cmake.yml:186"],
+      "units": [
+        "btop",
+        "igt",
+        "btop_test"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/cmake.yml:140",
+        ".github/workflows/cmake.yml:163",
+        ".github/workflows/cmake.yml:186"
+      ],
       "required": false,
       "feature": "selecting Ninja as default CMake generator",
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/cmake.yml:18", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:18",
+          "how": "literal"
+        }
+      ],
       "what": "CMake generator set to Ninja in .github/workflows/cmake.yml."
     }
   ],
@@ -935,28 +1706,10 @@
       "why": "tests/CMakeLists.txt does not test Intel GPU PMU discovery or sampling C code"
     },
     {
-      "class": "not_started",
-      "unit": "igt",
-      "what": "igt is a CMake OBJECT library with no standalone start command",
-      "why": "src/linux/intel_gpu_top/CMakeLists.txt builds object files linked into libbtop rather than an executable"
-    },
-    {
-      "class": "not_started",
-      "unit": "btop_test",
-      "what": "btop_test is a run-to-completion GoogleTest executable with no start command",
-      "why": "tests/CMakeLists.txt only produces the unit test binary run via CTest"
-    },
-    {
       "class": "no_debug",
       "unit": "igt",
       "what": "no debug launcher or attach configuration is declared for igt",
       "why": "no IDE launch configuration or standalone debugger script exists for the C object library"
-    },
-    {
-      "class": "no_debug",
-      "unit": "btop_test",
-      "what": "no debug launcher or attach configuration is declared for btop_test",
-      "why": "no IDE launch configuration or debugger target exists for the GoogleTest binary"
     },
     {
       "class": "other_kind",
@@ -966,7 +1719,7 @@
     },
     {
       "class": "not_established",
-      "unit": "btop_test",
+      "unit": "btop",
       "what": "whether btop_test currently compiles and passes with CTest and GoogleTest",
       "why": ".github/workflows/cmake.yml passes -DBUILD_TESTING=OFF in all CI jobs, tests/CMakeLists.txt fetches googletest v1.17.0 via FetchContent unless GTest is pre-installed, and no project code was executed"
     }

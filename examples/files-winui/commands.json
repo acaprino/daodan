@@ -70,7 +70,16 @@
           }
         ]
       },
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "Files.Storage",
+        "Files.App.BackgroundTasks",
+        "Files.App.Controls",
+        "Files.App.OpenDialog",
+        "Files.App.OpenDialog.Win32",
+        "Files.App.SaveDialog",
+        "Files.App.SaveDialog.Win32"
+      ]
     },
     {
       "kind": "builds",
@@ -507,7 +516,10 @@
           "declared_in": ".github/workflows/ci.yml:341"
         }
       ],
-      "note": "CI supplies staged test assemblies and installs the Windows App Runtime and signed package before launching Appium (lines 315–341)."
+      "note": "CI supplies staged test assemblies and installs the Windows App Runtime and signed package before launching Appium (lines 315–341).",
+      "targets": [
+        "Files.App"
+      ]
     },
     {
       "kind": "tests",
@@ -540,7 +552,10 @@
             "at": ".github/CONTRIBUTING.md:56"
           }
         ]
-      }
+      },
+      "targets": [
+        "Files.App"
+      ]
     },
     {
       "kind": "starts",
@@ -557,7 +572,7 @@
       "grade": "proposto",
       "rests_on": [
         ".github/CONTRIBUTING.md:58",
-        "Files.slnx:50",
+        "Files.slnx:51",
         "src/Files.App/Package.appxmanifest:94"
       ],
       "why": "The older guide names Files.Package; the pinned solution puts the manifest in Files.App.",
@@ -814,6 +829,24 @@
       "unit": "Files.App.UITests",
       "what": "The UI test project is a controls showcase rather than the CI interaction suite.",
       "why": "Its WinUI application entry contrasts with the MSTest project and the dotnet test workflow."
+    },
+    {
+      "class": "not_started",
+      "unit": "Files.App.Launcher",
+      "what": "No development start of the launcher is declared.",
+      "why": "Windows runs the launcher when a folder is opened once Files is set as the default file manager; no file writes a command that starts it from source."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Files.App.Launcher",
+      "what": "The launcher has no tests.",
+      "why": "No test file under src/Files.App.Launcher and no test project references it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Files.App.Server",
+      "what": "The COM server has no tests.",
+      "why": "No test file under src/Files.App.Server and no test project references it."
     }
   ]
 }

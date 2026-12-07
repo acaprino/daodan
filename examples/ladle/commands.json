@@ -907,7 +907,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61100,
-      "port_in": "e2e/addons/playwright.config.ts:4"
+      "port_in": "e2e/addons/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -1249,7 +1252,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61109,
-      "port_in": "e2e/babel/playwright.config.ts:4"
+      "port_in": "e2e/babel/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -1591,7 +1597,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61107,
-      "port_in": "e2e/config/playwright.config.ts:4"
+      "port_in": "e2e/config/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -1933,7 +1942,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61108,
-      "port_in": "e2e/config-ts/playwright.config.ts:4"
+      "port_in": "e2e/config-ts/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -2275,7 +2287,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61102,
-      "port_in": "e2e/css/playwright.config.ts:4"
+      "port_in": "e2e/css/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -2617,7 +2632,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61103,
-      "port_in": "e2e/decorators/playwright.config.ts:4"
+      "port_in": "e2e/decorators/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -2959,7 +2977,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61110,
-      "port_in": "e2e/playwright/playwright.config.ts:4"
+      "port_in": "e2e/playwright/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -3301,7 +3322,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61105,
-      "port_in": "e2e/programmatic/playwright.config.ts:4"
+      "port_in": "e2e/programmatic/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -3643,7 +3667,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61106,
-      "port_in": "e2e/provider/playwright.config.ts:4"
+      "port_in": "e2e/provider/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -3985,7 +4012,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61111,
-      "port_in": "e2e/baseweb/playwright.config.ts:4"
+      "port_in": "e2e/baseweb/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "starts",
@@ -4327,7 +4357,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61112,
-      "port_in": "e2e/msw/playwright.config.ts:4"
+      "port_in": "e2e/msw/playwright.config.ts:4",
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -5073,6 +5106,27 @@
       "what": "Runs the test script of every workspace package through Turbo, one at a time: Vitest in packages/ladle and Playwright in the e2e fixtures.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": "packages/example",
+      "argv": [
+        "pnpm",
+        "ladle",
+        "serve"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:33",
+      "has": "pnpm ladle serve",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61000,
+      "port_in": "packages/ladle/lib/shared/default-config.js:14",
+      "what": "Runs the workspace @ladle/react CLI from source on the example stories, the contributor's development start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5253,12 +5307,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "ladle",
-      "what": "Workspace root launch",
-      "why": "The root coordinates build and test. Start a package example, docs site or consumer catalogue from its own working directory."
-    },
-    {
       "class": "no_login",
       "unit": "@ladle/react",
       "what": "Local story catalogue login",
@@ -5275,12 +5323,6 @@
       "unit": null,
       "what": "CI lint and type checking run separately from executable tests.",
       "why": ".github/workflows/ci.yml:43–46 runs ESLint and TypeScript checks before the build and test commands."
-    },
-    {
-      "class": "no_tests",
-      "unit": "example",
-      "what": "Tests of the example catalogue",
-      "why": "No test file under packages/example and its test script is \"echo 'no test'\" (packages/example/package.json:10)."
     }
   ]
 }

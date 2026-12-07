@@ -138,7 +138,7 @@
           "declared_in": ".github/workflows/test.yml:18"
         }
       ],
-      "runner": "Node.js test runner (node --test) with tsx, preceded by TypeScript and XO",
+      "runner": "node --test",
       "needs": {
         "tools": [
           {
@@ -160,141 +160,8 @@
             "at": "test/devtools.tsx:18"
           }
         ]
-      }
-    },
-    {
-      "kind": "tests",
-      "unit": "ink",
-      "root": ".",
-      "argv": [
-        "npm",
-        "run",
-        "typecheck"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "what": "Check TypeScript types without emitting JavaScript.",
-      "in_daodan": "not measured",
-      "declared_in": "package.json:24",
-      "has": "\"typecheck\": \"tsc --noEmit\"",
-      "runner": "TypeScript (tsc)",
-      "before": [
-        {
-          "argv": [
-            "npm",
-            "install"
-          ],
-          "root": ".",
-          "declared_in": ".github/workflows/test.yml:18"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "Node.js >=22",
-            "at": "package.json:15"
-          },
-          {
-            "name": "npm",
-            "at": ".github/workflows/test.yml:18"
-          }
-        ]
-      }
-    },
-    {
-      "kind": "tests",
-      "unit": "ink",
-      "root": ".",
-      "argv": [
-        "npm",
-        "run",
-        "lint"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "what": "Run the repository XO source lint check.",
-      "in_daodan": "not measured",
-      "declared_in": "package.json:22",
-      "has": "\"lint\": \"xo\"",
-      "runner": "XO",
-      "before": [
-        {
-          "argv": [
-            "npm",
-            "install"
-          ],
-          "root": ".",
-          "declared_in": ".github/workflows/test.yml:18"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "Node.js >=22",
-            "at": "package.json:15"
-          },
-          {
-            "name": "npm",
-            "at": ".github/workflows/test.yml:18"
-          }
-        ]
-      }
-    },
-    {
-      "kind": "starts",
-      "unit": "ink",
-      "root": ".",
-      "argv": [
-        "npm",
-        "run",
-        "example",
-        "--",
-        "examples/use-input/index.ts"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Start the sample terminal app. Arrow keys move the robot and q exits.",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "package.json:25",
-        "examples/use-input/index.ts:1",
-        "examples/use-input/use-input.tsx:41"
-      ],
-      "why": "The package script declares a generic tsx launcher and the candidate supplies a concrete interactive example path.",
-      "before": [
-        {
-          "argv": [
-            "npm",
-            "install"
-          ],
-          "root": ".",
-          "declared_in": ".github/workflows/test.yml:18"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "Node.js >=22",
-            "at": "package.json:15"
-          },
-          {
-            "name": "npm",
-            "at": ".github/workflows/test.yml:18"
-          },
-          {
-            "name": "POSIX-compatible npm script shell for inline variable assignment",
-            "at": "package.json:25"
-          }
-        ],
-        "devices": [
-          {
-            "name": "Terminal stdin that supports raw mode",
-            "at": "src/components/App.tsx:392"
-          }
-        ]
       },
-      "surface": "tui",
-      "interface": "Interactive keyboard example"
+      "scope": "unit"
     },
     {
       "kind": "debug",
@@ -337,7 +204,7 @@
           }
         ]
       },
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "React DevTools"
     },
     {
@@ -504,7 +371,7 @@
           }
         ]
       },
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "React DevTools",
       "from_docs": true
     }
@@ -626,11 +493,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "what": "Standalone Ink application launch",
-      "why": "The package exports a library. The repository has runnable sample programs via its generic example script."
-    },
-    {
       "class": "no_login",
       "what": "Application account or credential setup",
       "why": "Rendering uses local process streams and the optional inspector connects locally."
@@ -639,6 +501,12 @@
       "class": "other_kind",
       "what": "Optional performance benchmarking",
       "why": "The package declares a tsx benchmark launcher with checked-in scenarios. Benchmark measurements are separate from CI test assertions."
+    },
+    {
+      "class": "other_kind",
+      "unit": "ink",
+      "what": "typecheck (package.json:24) and lint (package.json:22).",
+      "why": "A type check and a lint are none of the five kinds."
     }
   ]
 }

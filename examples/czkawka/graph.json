@@ -244,8 +244,8 @@
         "zip",
         "handsome-logger"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "test",
       "description": "Regression test runner that drives a compiled czkawka_cli binary over a set of test files."
     },
     {
@@ -265,8 +265,8 @@
         "xvfb",
         "imagemagick"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "test",
       "description": "End-to-end test runner that drives a compiled Krokiet binary under Xvfb and X11."
     },
     {
@@ -283,7 +283,7 @@
         "editpe"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Manifest of a small helper to embed a PNG icon into a Windows executable with editpe; the checkout holds no source for it."
     },
     {
@@ -309,8 +309,8 @@
         "pandas",
         "matplotlib"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "Developer tool that measures the compilation time and binary size of a Rust project under different configurations."
     },
     {
@@ -331,8 +331,8 @@
         "walkdir",
         "strum"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "Developer benchmark of image decoding, resizing and hashing over a folder of images."
     },
     {
@@ -352,8 +352,8 @@
         "walkdir",
         "strum"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "Developer benchmark of file read throughput with different buffer strategies."
     },
     {
@@ -379,7 +379,7 @@
         "kotlin"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Root Gradle build of the Android packaging of Cedinia: it only declares the Android Gradle Plugin and includes :app."
     },
     {
@@ -406,7 +406,7 @@
         "kotlin"
       ],
       "runnable": false,
-      "type": null,
+      "type": "tooling",
       "description": "Gradle packaging module that wraps the prebuilt libcedinia.so into an Android App Bundle."
     },
     {
@@ -443,8 +443,8 @@
         "flatpak",
         "bash"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "tooling",
       "description": "Python maintenance scripts of the repository: checks, version bump, licence list, icons and AI-assisted translation."
     }
   ],
