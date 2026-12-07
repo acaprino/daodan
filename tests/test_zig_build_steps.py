@@ -183,3 +183,56 @@ def test_native_zig_targets_reach_the_module_command_boxes(tmp_path, case, folde
     assert code == 0
     assert not (project / folder / ".zig-cache").exists()
     assert not (project / folder / "zig-out").exists()
+
+
+def test_zig_read_emits_builds_starts_tests_and_runner_family(tmp_path):
+    from daodan.core.dynamic import runner as dynamic_runner
+
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "build.zig").write_text("pub fn build(_: *@import(\"std\").Build) void {}\n", encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    listing = "".join(f"  {name:<28} Desc\n" for name in ("install (default)", "uninstall", "run", "test"))
+    rec = premap.write(manifest, sources=(premap.zig,),
+                       runner=lambda q: [{"returncode": 0, "stdout": v, "stderr": ""} for v in (VERSION, listing)])
+    assert [b["argv"] for b in rec["builds"]] == [["zig", "build"]]
+    assert [s["argv"] for s in rec["starts"]] == [["zig", "build", "run"]]
+    assert [t["argv"] for t in rec["tests"]] == [["zig", "build", "test"]]
+    assert dynamic_runner.family({"runner": "zig"}, {}) == "zig"
+    _, exec_sh = dynamic_runner.build_scripts({"apps": [{**rec["starts"][0], "family": "zig"}]}, [])
+    assert "ZIG_GLOBAL_CACHE_DIR=" in exec_sh
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
+                    reason="requires Daodan's container engine on Modal")
+def test_real_zig_facets_and_runner_execute(tmp_path):
+    """ziglibs/ini: `premap.zig` discovers `builds`, `tests` and `command_files` in `prepare`, and `dynamic/runner`
+    (`family="zig"`) builds and executes `zig build example` offline in Step 7."""
+    from daodan.core.dynamic import app as dynamic_app
+
+    repository, commit, _ = CASES[1]
+    project = tmp_path / "project"
+    _checkout(project, repository, commit)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.zig,), runner=container_runner.runner(manifest))
+    modeled = bool(record.get("builds") and record.get("tests") and record.get("command_files"))
+    report("zig", repository, commit, "model-facets", ["zig", "build", "--list-steps"],
+           returncode=0 if modeled else None, verified=modeled,
+           evidence=f"builds={len(record.get('builds') or ())}, tests={len(record.get('tests') or ())}" if modeled else "",
+           gap="" if modeled else json.dumps(record.get("gaps") or [])[-1500:])
+    assert modeled, record
+
+    start_example = {"root": ".", "mode": "run", "runner": "zig", "argv": ["zig", "build", "example"],
+                     "declared_in": "build.zig", "port": None, "needs_build": False}
+    planned = dynamic_app.plan({**record, "starts": [start_example]}, project=project)
+    assert [one["family"] for one in planned["apps"]] == ["zig"], planned
+    observed = dynamic_app.observe(project, planned, tmp_path / "zig-observe")
+    said = json.dumps(observed.get("gaps") or [])
+    ran = bool(observed.get("apps")) and "build_failed" not in said and "exited with code 0" in said
+    report("zig", repository, commit, "runner", start_example["argv"],
+           returncode=0 if ran else None, verified=ran,
+           evidence="family=zig executed `zig build example` offline (exit 0)" if ran else "",
+           gap="" if ran else said[-1500:])
+    assert ran, observed

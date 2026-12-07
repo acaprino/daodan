@@ -9,13 +9,13 @@ from daodan.core.premap import command_nodes
 NAME, VERSION, RANK = "zig", preparation.ZIG_VERSION, "model"
 MANIFEST = "build.zig"
 COMMAND_NODES = True
-MODEL_FACETS = ("units",)
+MODEL_FACETS = ("units", "starts", "builds", "tests")
 LIST = ["zig", "build", "--list-steps"]
 NAME_WIDTH = 28  # Zig's printSteps writes each stdout line as two spaces, a padded name and a description.
 
 
 def commands(context) -> list[dict]:
-    builds = [{"tool": NAME, "cwd": posixpath.dirname(file) or ".", "argv": LIST, "phase": "execute"}
+    builds = [{"tool": NAME, "cwd": posixpath.dirname(file) or ".", "argv": LIST, "phase": "prepare"}
               for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST]
     return [{"tool": NAME, "cwd": ".", "argv": ["zig", "version"], "phase": "execute"}, *builds] if builds else []
 
@@ -43,7 +43,7 @@ def _steps(stdout: str) -> tuple[dict[str, str], bool]:
 def read(context, commands: list[dict], results: list[dict]) -> dict:
     version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
     known = {unit["root"] for unit in (context.stated.get("units") or ()) if unit["kind"] == "zig-package"}
-    units, files, gaps = [], [], []
+    units, starts, builds, tests, files, gaps = [], [], [], [], [], []
     for command, result in zip(commands[1:], results[1:]):
         cwd = command["cwd"]
         build = posixpath.normpath(posixpath.join(cwd, MANIFEST))
@@ -65,4 +65,13 @@ def read(context, commands: list[dict], results: list[dict]) -> dict:
         nodes = [{**command_nodes.tool_node(build, build, None, name, ["zig", "build", name]),
                   **({"description": description} if description else {})} for name, description in steps.items()]
         files.append({"path": build, "nodes": nodes, "partial": partial})
-    return {"version": version, "facts": {"units": units, "command_files": files}, "gaps": gaps}
+        builds.append({"root": cwd, "runner": NAME, "argv": ["zig", "build"], "declared_in": build})
+        if "run" in steps:
+            starts.append({"root": cwd, "mode": "run", "runner": NAME, "argv": ["zig", "build", "run"],
+                           "declared_in": build, "port": None, "needs_build": False})
+        if "test" in steps:
+            tests.append({"root": cwd, "runner": NAME, "argv": ["zig", "build", "test"],
+                          "declared_in": build, "args": []})
+    facts = {k: v for k, v in (("units", units), ("starts", starts), ("builds", builds),
+                               ("tests", tests), ("command_files", files)) if v}
+    return {"version": version, "facts": facts, "gaps": gaps}

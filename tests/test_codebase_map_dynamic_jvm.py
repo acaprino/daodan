@@ -509,7 +509,7 @@ class PlanTest(unittest.TestCase):
             {"root": "", "tool": "gradle", "runner": "gradlew", "argv": gradlew["argv"],
              "declared_in": gradlew["declared_in"]},
             {"root": "api", "tool": "maven", "runner": "mvn", "argv": mvn["argv"], "declared_in": mvn["declared_in"]}])
-        self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw", "ant"})
+        self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw", "ant", "sbt"})
         alternatives = dynamic.offered(jvm, record, sorted(files), files.get)
         self.assertEqual(sorted((one["root"], one["runner"], one["source"]) for one in alternatives), [
             (".", "gradlew", "ci"), (".", "gradlew", "convention"), ("api", "mvn", "ci"), ("api", "mvn", "convention")])
@@ -575,6 +575,24 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(planned["runs"], [])
         self.assertEqual([(gap["kind"], gap["path"]) for gap in planned["gaps"]], [("no_tests", "lib")])
         self.assertIn("junit", planned["gaps"][0]["detail"])
+
+    def test_an_sbt_build_with_declared_test_prepares_and_runs_under_the_agent(self):
+        test = {"root": ".", "runner": "sbt", "argv": ["sbt", "-batch", "-no-colors", "test"], "declared_in": "build.sbt"}
+        planned = jvm.plan({"units": [{"kind": "sbt-project", "root": ".", "name": "fx"}], "tests": [test]},
+                           sorted(self.FILES), self.FILES.get)
+        [run] = planned["runs"]
+        self.assertEqual((run["root"], run["tool"], run["runner"], run["argv"]),
+                         ("", "sbt", "sbt", ["sbt", "-batch", "-no-colors", "test"]))
+        self.assertEqual(planned["gaps"], [])
+        self.assertEqual(jvm.executed(run), ["sbt", "-Dsbt.server.forcestart=false", "-Dsbt.supershell=false",
+                                             "-batch", "-no-colors", "test"])
+        prepare, execute = jvm.scripts(run)
+        self.assertIn(f"tar -xzf {jvm.preparation.IN}/{jvm.preparation.SBT[2]}", prepare)
+        self.assertIn("update Test/compile", prepare)
+        self.assertIn(f'PATH="{jvm.preparation.SBT_HOME}/bin:$PATH"', execute)
+        self.assertLess(execute.index("-javaagent:"), execute.index("sbt -Dsbt.server.forcestart=false"))
+        entry, gaps = jvm._outcome(run, "0", "[info] Passed: Total 25, Failed 0, Errors 0, Passed 25\n", "", "ran")
+        self.assertEqual((entry["state"], entry["tests"], entry["failures"], gaps), ("ran", 25, 0, []))
 
     def test_a_maven_build_beside_a_gradle_one_does_not_run_on_the_jdk_of_the_gradle_daemon_file(self):
         """`gradle-daemon-jvm.properties` is the JDK Gradle's daemon runs on: no other tool's build takes it."""

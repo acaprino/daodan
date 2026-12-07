@@ -79,6 +79,19 @@ ANT_HOME = f"{T}/ant"
 ANT = (f"https://archive.apache.org/dist/ant/binaries/apache-ant-{ANT_VERSION}-bin.tar.gz",
        "b45db2fdd76d639301550930d33dd7bc672c9d4fdea0fe8cfd2e6a3518388d59", "ant.tar.gz")
 UNPACK_ANT = unpacked(f"{IN}/{ANT[2]}", ANT_HOME, "bin/ant")
+SBT_VERSION = "1.13.1"
+SBT_HOME = f"{T}/sbt"
+SBT = (f"https://github.com/sbt/sbt/releases/download/v{SBT_VERSION}/sbt-{SBT_VERSION}.tgz",
+       "4a20e36c1642b6d5be34ef641d2ed6c8c0d464e6145283730d5566716e4083be", "sbt.tgz")
+UNPACK_SBT = unpacked(f"{IN}/{SBT[2]}", SBT_HOME, "bin/sbt")
+CLOJURE_VERSION = "1.12.8.1686"
+CLOJURE_HOME = f"{T}/clojure"
+CLOJURE = (f"https://github.com/clojure/brew-install/releases/download/{CLOJURE_VERSION}/clojure-tools-{CLOJURE_VERSION}.tar.gz",
+           "0615476c9e4f36212169653b7023a9a9703133c32c98d386b187bfb0c8f8d059", "clojure-tools.tar.gz")
+CLOJURE_SETUP = (f"mkdir -p {CLOJURE_HOME}/libexec {T}/bin && "
+                 f"tar -xzf {IN}/{CLOJURE[2]} -C {CLOJURE_HOME} --strip-components=1 && "
+                 f"mv {CLOJURE_HOME}/*.jar {CLOJURE_HOME}/libexec/ && sed 's@PREFIX@{CLOJURE_HOME}@g' {CLOJURE_HOME}/clojure "
+                 f"> {T}/bin/clojure && chmod 755 {T}/bin/clojure")
 POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
 TOX_VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
 MESON_VERSION = "1.12.1"
@@ -134,6 +147,12 @@ NEEDS = {
     "ant": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), ANT],
             "setup": [UNPACK_JDK.rstrip(), UNPACK_ANT.rstrip(), f"mkdir -p {T}/bin && ln -sf {ANT_HOME}/bin/ant {T}/bin/ant"],
             "version": ANT_VERSION},
+    "sbt": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), SBT],
+            "setup": [UNPACK_JDK.rstrip(), UNPACK_SBT.rstrip(), f"mkdir -p {T}/bin && ln -sf {SBT_HOME}/bin/sbt {T}/bin/sbt"],
+            "hosts": ("repo.scala-sbt.org", "scala.jfrog.io"), "version": SBT_VERSION},
+    "clojure": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), CLOJURE],
+                "setup": [UNPACK_JDK.rstrip(), CLOJURE_SETUP],
+                "hosts": ("repo.clojars.org",), "version": CLOJURE_VERSION},
     "dotnet": {"files": [("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
                           "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d", "dotnet.tar.gz")],
                "setup": [f"mkdir -p {T}/dotnet && tar -xzf {IN}/dotnet.tar.gz -C {T}/dotnet"
@@ -445,6 +464,8 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
                          "dl.google.com", "maven.google.com")},
     "maven": {"marks": ("pom.xml",), "error": r"^\[ERROR\]", "before": JAVA_PROXY, "hosts": (),
               "line": "mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline"},
+    "clojure": {"marks": ("deps.edn",), "error": "Error building classpath|Execution error", "before": JAVA_PROXY,
+                "hosts": ("repo.clojars.org",), "line": "clojure -Srepro -P"},
     # Node: one family, `package.json` marks the folders, the lockfile names the manager (none: npm, the `default`);
     # scripts off; then the manager's own `rebuild` runs them (`rebuild`)
     "npm": {"marks": ("package.json",), "family": "node", "locks": NPM_LOCKS, "default": True,

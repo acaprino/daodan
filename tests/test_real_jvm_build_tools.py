@@ -198,3 +198,48 @@ def test_real_ant_target_that_runs_junit_is_observed_by_the_jvm_recorder(tmp_pat
                     f"in {done.get('jvms')} JVMs under the agent; {sites} call sites placed" if ran else "",
            gap="" if ran else str({key: observed.get(key) for key in ("state", "cause", "runs", "gaps")})[-2000:])
     assert ran, observed
+
+
+SCALA_JAVA8 = ("scala/scala-java8-compat", "689ce22553e81f5302c9eb25ee543bc963144d49")
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
+                    reason="requires Daodan's container engine on Modal")
+def test_real_sbt_model_and_jvm_agent_observe(tmp_path):
+    """scala/scala-java8-compat: `premap.sbt` emits units, builds, tests and command_files; Step 7 (`dynamic/jvm.py`)
+    runs `update Test/compile` in `prepare`, then executes `testOnly scala.compat.java8.FutureConvertersTest` offline
+    under the JVM bytecode agent recording real Java call sites."""
+    from daodan.core.dynamic import jvm
+    project, manifest = _snapshot(tmp_path, *SCALA_JAVA8, ".")
+    scope = str(project.resolve())
+    with egress.analysis(scope):
+        for host in container_runner.TOOLS["sbt"]["hosts"]:
+            egress.respond(host, scope, "once")
+        record = premap.write(manifest, sources=(sbt,), runner=container_runner.runner(manifest))
+        sbt_tests = [t for t in record.get("tests") or () if t.get("runner") == "sbt"]
+        nodes = {n["name"]: n for cf in record.get("command_files") or () for n in cf["nodes"]}
+        modeled = bool(sbt_tests and record.get("builds") and nodes)
+        report("sbt", *SCALA_JAVA8, "model-facets", ["sbt", "projects"],
+               returncode=0 if modeled else None, verified=modeled,
+               evidence=f"builds={len(record.get('builds') or ())}, tests={len(sbt_tests)}, nodes={len(nodes)}" if modeled else "",
+               gap="" if modeled else str(record.get("gaps"))[-1500:])
+        assert modeled, (sbt_tests, nodes, record.get("gaps"))
+
+        focused = {**record, "tests": [{
+            "root": ".", "runner": "sbt",
+            "argv": ["sbt", "-batch", "-no-colors", "testOnly scala.compat.java8.FutureConvertersTest"],
+            "declared_in": "build.sbt", "by": "user",
+        }]}
+        files = sorted(path.relative_to(project).as_posix() for path in project.rglob("*")
+                       if path.is_file() and ".git" not in path.relative_to(project).parts)
+        planned = jvm.plan(focused, files, lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"))
+        [run] = planned["runs"]
+        observed = jvm.observe(project, planned, tmp_path / "sbt-observe")
+    [done] = observed.get("runs") or [{}]
+    sites = len(observed.get("sites") or ())
+    ran = bool(observed.get("state") == "ran" and done.get("state") == "ran"
+               and done.get("exit_code") == 0 and done.get("tests", 0) > 0)
+    report("sbt", *SCALA_JAVA8, "observe", run["argv"], returncode=done.get("exit_code"), verified=ran,
+           evidence=f"tests={done.get('tests')}, jvms={done.get('jvms')}, sites={sites}" if ran else "",
+           gap="" if ran else str({k: observed.get(k) for k in ("state", "cause", "runs", "gaps")})[-2000:])
+    assert ran, observed

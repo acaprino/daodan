@@ -15,6 +15,7 @@ JAVASCRIPT_RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "l
 JVM_PROGRAMS = {"gradle": ("gradle", "gradlew"), "maven": ("mvn", "mvnw")}
 JVM_RUNNERS = tuple(name for names in JVM_PROGRAMS.values() for name in names)
 ANT_RUNNER = "ant"  # an Ant target that runs JUnit, by its name: the JVM observer's too
+SBT_RUNNER = "sbt"  # an sbt build's tests under the JVM observer's agent
 PYTHON_RUNNERS = ("pytest", "unittest", "tox")
 RUST_RUNNER = "cargo test"
 
@@ -26,5 +27,6 @@ ALL_OBSERVED_RUNNERS = (
     *JAVASCRIPT_RUNNERS,
     *JVM_RUNNERS,
     ANT_RUNNER,
+    SBT_RUNNER,
     *PYTHON_RUNNERS,
 )

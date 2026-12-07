@@ -15,10 +15,15 @@ from __future__ import annotations
 import posixpath
 import re
 
+from daodan.core.premap import command_nodes
+
 NAME, VERSION, RANK = "sbt", "1.13.1", "model"  # the launcher; the build's `sbt.version` is what loads it
+COMMAND_NODES = True
+MODEL_FACETS = ("units", "workspace", "builds", "tests")
 DOWNLOAD = (("https://github.com/sbt/sbt/releases/download/v1.13.1/sbt-1.13.1.tgz",
              "4a20e36c1642b6d5be34ef641d2ed6c8c0d464e6145283730d5566716e4083be"),)  # what the runner carries
 MARKS = ("build.sbt", "project/build.properties")
+CLI = ("sbt", "-batch", "-no-colors")
 SBT = "sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false"
 SCRIPT = (f'{SBT} projects > /tmp/sbt-projects.txt; r=$?; cat /tmp/sbt-projects.txt; [ $r -eq 0 ] || exit $r;'
           r' set --; for i in $(sed -n "s/^\[info\] \t[ *]*\([^ ]*\)$/\1/p" /tmp/sbt-projects.txt);'
@@ -47,7 +52,7 @@ def commands(context):
 
 
 def read(context, commands, results):
-    units, workspaces, gaps = [], [], []
+    units, workspaces, builds, tests, listings, gaps = [], [], [], [], [], []
     headers = getattr(getattr(context, "inventory", None), "headers", {})
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
@@ -63,14 +68,28 @@ def read(context, commands, results):
             gaps.append({"kind": "model_failed", "path": command["cwd"],
                          "detail": f"sbt: {(result['stderr'] or result['stdout'] or '').strip()[-300:]}"})
             continue
+        top = posixpath.normpath(command["cwd"])
+        top_manifest = next((posixpath.join(top, m).removeprefix("./") for m in MARKS
+                             if posixpath.join(top, m).removeprefix("./") in headers),
+                            posixpath.join(top, "build.sbt").removeprefix("./"))
+        nodes = []
         for name, (base, needs) in found.items():
             manifest = posixpath.join(base, "build.sbt").removeprefix("./")
             units.append({"name": name, "kind": "sbt-project", "root": base,
                           "manifest": manifest if manifest in headers else None,
                           "depends_on": sorted(set(needs) & set(found) - {name})})
-        top = posixpath.normpath(command["cwd"])
+            prefix = "" if base == top else f"{name}/"
+            for task in ("compile", "test", "run"):
+                label = task if base == top and len(found) == 1 else f"{name}:{task}"
+                nodes.append({**command_nodes.tool_node(top_manifest, top_manifest, None, label, [*CLI, f"{prefix}{task}"]),
+                              "root": top})
+        if nodes and top_manifest in headers:
+            listings.append({"path": top_manifest, "nodes": nodes, "partial": True})
+        builds.append({"root": top, "runner": NAME, "argv": [*CLI, "compile"], "declared_in": top_manifest})
+        tests.append({"root": top, "runner": NAME, "argv": [*CLI, "test"], "declared_in": top_manifest, "args": []})
         members = sorted({base for base, _ in found.values() if base != top})
         if members:
             workspaces.append({"tool": "sbt", "root": top, "members": members})
-    facts = {key: value for key, value in (("units", units), ("workspace", workspaces)) if value}
+    facts = {key: value for key, value in (("units", units), ("workspace", workspaces), ("builds", builds),
+                                           ("tests", tests), ("command_files", listings)) if value}
     return {"facts": facts, "gaps": gaps}

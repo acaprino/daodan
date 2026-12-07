@@ -9,9 +9,9 @@ Indice operativo delle **37 schede** dei build tool, task runner e package manag
 | Voto | Significato | Quanti |
 | --- | --- | ---: |
 | **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 31 |
-| **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 3 |
+| **4/5** | **Fino a Step 7 parziale o tetto esterno** — arriva a runtime/test, ma manca l'indice Step 6 o il registratore runtime per limiti documentati dello strumento esterno (Ant/sbt su `scip-java`, `.zig`/`.clj` fuori dagli indicizzatori SCIP, Bun su JavaScriptCore, Angular CLI senza source map inline nei chunk del test runner) | 6 |
 | **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 0 |
-| **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 3 |
+| **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 0 |
 | **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 0 |
 
 Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` assente.
@@ -44,7 +44,7 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [Bazel](bazel.md) | **5/5** | — | ✅ | ✅ | ✅ | ✅ | ✅ | `9.3.1` |
 | [vcpkg](vcpkg.md) | **5/5** | ✅ | ✅ | — | ✅ | ✅ | ✅ | `2026-10-29` (restore solo CMake) |
 | [Conan](conan.md) | **5/5** | ✅ | ✅ | — | ✅ | ✅ | ✅ | `2.34.0` (restore solo CMake) |
-| [Zig](zig.md) | **2/5** | ⚠️ | ✅ | ✅ | — | — | — | `0.16.0` |
+| [Zig](zig.md) | **4/5** | ⚠️ | ✅ | ✅ | ✅ | — | ✅ | `0.16.0` |
 
 ## 3. JVM e .NET (6)
 
@@ -54,8 +54,8 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [Gradle](gradle.md) | **5/5** | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | `9.9.1` (wrapper in S6/S7) |
 | [.NET / MSBuild (NuGet)](dotnet.md) | **5/5** | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | SDK `10.0.404` (`global.json` via `mise`) |
 | [Apache Ant](ant.md) | **4/5** | ✅ | ✅ | ✅ | — | — | ✅ | `1.10.18` |
-| [sbt](sbt.md) | **2/5** | ✅ | ✅ | — | — | — | — | launcher `1.13.1` |
-| [Clojure CLI](clojure-cli.md) | **2/5** | — | ✅ | ✅ | — | — | — | `1.12.8.1686` |
+| [sbt](sbt.md) | **4/5** | ✅ | ✅ | ✅ | ✅ | — | ✅ | launcher `1.13.1` |
+| [Clojure CLI](clojure-cli.md) | **4/5** | ✅ | ✅ | ✅ | ✅ | — | ✅ | `1.12.8.1686` |
 
 ## 4. JavaScript / TypeScript e monorepo (9)
 

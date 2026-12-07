@@ -92,13 +92,16 @@ SYNTHETIC, BRIDGE = 0x1000, 0x40
 # What the tests need of a build tool's command line here: offline (the execution reaches no registry), every
 # module's tests whatever fails, a log to read; the convention has them, a declared command gets those it lacks.
 OPTIONS = {"gradle": ["--no-daemon", "--offline", "--continue", "--console=plain"],
-           "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"], "ant": []}  # Ant: no such option
+           "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"],
+           "ant": [],
+           "sbt": ["-batch", "-no-colors", "-Dsbt.server.forcestart=false", "-Dsbt.supershell=false"]}
 GRADLE_TEST = ["gradle", *OPTIONS["gradle"]]  # + the preparation's tasks
 MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
 # The programs that run a build's tests, read by the CI's reader (`premap.renovate._runners`): each tool's, and
 # its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
-from daodan.core.test_runners import ANT_RUNNER as ANT, JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS
-RUNNERS = (*JVM_RUNNERS, ANT)  # an Ant build's runner and tool: a `tests` entry's command only (`premap/ant.py`)
+from daodan.core.test_runners import ANT_RUNNER as ANT, JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS, SBT_RUNNER as SBT
+RUNNERS = (*JVM_RUNNERS, ANT, SBT)  # Ant and sbt builds run via their pre-map / declared `tests` entry
+SBT_SUMMARY = re.compile(r"(?:Passed|Failed): Total (\d+), Failed (\d+), Errors (\d+), Passed (\d+)")
 TASKS = "$OUT/test-tasks.txt"  # the Test tasks the preparation's Gradle names, one path per line
 COMPILE = {"gradle": f'env DAODAN_TESTS="{TASKS}" gradle --no-daemon --console=plain --init-script '
                      f"{AGENT}/tests.gradle daodanTests",
@@ -150,11 +153,11 @@ def plan(record: dict, files: list[str], read) -> dict:
     `place` reads and `toolchains` the JDKs the pre-map states."""
     from daodan.core import premap
     common = {"sources": sorted(rel for rel in files if rel.endswith(SOURCES)), "toolchains": jvm.toolchains(record)}
-    builds, ants = jvm.build_tools(record), premap.roots(record, {"ant-project"})
-    if not builds and not ants:
+    builds, ants, sbts = jvm.build_tools(record), premap.roots(record, {"ant-project"}), premap.roots(record, {"sbt-project"})
+    if not builds and not ants and not sbts:
         others = ", ".join(sorted({kind.split("-")[0] for kind in jvm.other_builds(record)}))
-        detail = (f"built with {others}: Daodan runs the tests of Gradle and Maven builds only" if others else
-                  "the pre-map names no Gradle or Maven build: no `test` to run")
+        detail = (f"built with {others}: Daodan runs the tests of Gradle, Maven, Ant and sbt builds only" if others else
+                  "the pre-map names no Gradle, Maven, Ant or sbt build: no `test` to run")
         return {"runs": [], "gaps": [{"kind": "no_tests", "detail": detail}], **common}
     runs, gaps, listed = [], [], set(files)
     for root, tools in sorted(builds.items()):
@@ -180,8 +183,16 @@ def plan(record: dict, files: list[str], read) -> dict:
             gaps.append({"kind": "no_tests", "path": root, "detail": f"the ant build in {root or '.'} has no target "
                          "whose own tasks run Ant's junit or junitlauncher task (one nested in another task, a macro or an "
                          "antcall is not seen): no test runs"})
-    runs += [{**run, "tool": builds[run["root"]][0] if run["root"] in builds else ANT}
-             for run in dynamic.scripted(record, {*builds, *ants})]
+    for root in sorted(sbts):
+        chosen = dynamic.declared(record, SBT, root)
+        if chosen:
+            runs.append({"root": root, "tool": SBT, "runner": SBT, "argv": chosen["argv"],
+                         "declared_in": chosen.get("declared_in")})
+        elif root not in builds:
+            gaps.append({"kind": "no_tests", "path": root,
+                         "detail": f"the sbt build in {root or '.'} has no declared test entry: no sbt test runs"})
+    runs += [{**run, "tool": builds[run["root"]][0] if run["root"] in builds else (SBT if run["root"] in sbts else ANT)}
+             for run in dynamic.scripted(record, {*builds, *ants, *sbts})]
     return {"runs": runs, "gaps": gaps, **common}
 
 
@@ -191,7 +202,10 @@ def executed(run: dict) -> list[str]:
     if run.get("script"):
         return run["argv"]
     given = {word.split("=", 1)[0] for word in run["argv"]}
-    return [*run["argv"], *(word for word in OPTIONS[run["tool"]] if word.split("=", 1)[0] not in given)]
+    missing = [word for word in OPTIONS[run["tool"]] if word.split("=", 1)[0] not in given]
+    if run["tool"] == SBT and run["argv"]:
+        return [run["argv"][0], *missing, *run["argv"][1:]]
+    return [*run["argv"], *missing]
 
 
 def scripts(run: dict) -> tuple[str, str]:
@@ -203,6 +217,11 @@ def scripts(run: dict) -> tuple[str, str]:
     prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70"]
     if run["tool"] == ANT:  # Ant compiles as the target's own dependencies say, in the execution
         prepare.append(f"step ant sh -c {shlex.quote(preparation.UNPACK_ANT)} || exit 70")
+    elif run["tool"] == SBT:
+        sbt_compile = (f'export PATH="{preparation.SBT_HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"; '
+                       f'sbt {" ".join(OPTIONS[SBT])} update Test/compile')
+        prepare.append(f"step sbt sh -c {shlex.quote(preparation.UNPACK_SBT)} || exit 70")
+        prepare.append(f"step compile sh -c {shlex.quote(sbt_compile)} || exit $?")
     else:
         compile = f"step compile {COMPILE[run['tool']]}"
         again = (f' || {{ code=$?; [ -n "${{DAODAN_RAISE:-}}" ] || exit $code; raise_levels; {compile}; }}'
@@ -217,12 +236,15 @@ def scripts(run: dict) -> tuple[str, str]:
                     f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
     tests = f"timeout -k 30 {LIMIT} {shlex.join(words)}"
     tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] \
-        if run["tool"] in ("maven", ANT) or run.get("declared_in") else [
+        if run["tool"] in ("maven", ANT, SBT) or run.get("declared_in") else [
         f'if [ -s "{TASKS}" ]; then', f'  {tests} $(sort -u "{TASKS}") > $OUT/tests.log 2>&1',
         "  echo $? > $OUT/tests.code", "else",
         "  echo 'the build has no Test task' > $OUT/tests.log && echo 0 > $OUT/tests.code", "fi"]
-    execute = [jvm.ON_PATH, *([f'export ANT_HOME={preparation.ANT_HOME} PATH="{preparation.ANT_HOME}/bin:$PATH"']
-                               if run["tool"] == ANT else []),
+    execute = [jvm.ON_PATH,
+               *([f'export ANT_HOME={preparation.ANT_HOME} PATH="{preparation.ANT_HOME}/bin:$PATH"']
+                 if run["tool"] == ANT else []),
+               *([f'export PATH="{preparation.SBT_HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"']
+                 if run["tool"] == SBT else []),
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
                "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
                "find \"$WORK\" -name 'TEST-*.xml' -newer $OUT/tests.start"
@@ -512,6 +534,11 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[d
     counts = collections.Counter()
     for key, value in SUITE.findall(suites):
         counts[key] += int(value)
+    if not counts["tests"] and run.get("tool") == SBT:
+        for total_s, failed_s, errors_s, _passed_s in SBT_SUMMARY.findall(log):
+            counts["tests"] += int(total_s)
+            counts["failures"] += int(failed_s)
+            counts["errors"] += int(errors_s)
     entry = {"root": run["root"], "runner": run["runner"], "state": "ran", "tool": run["tool"], "argv": run["argv"],
              "exit_code": int(code) if code.strip().isdigit() else None,
              **{key: counts[key] for key in ("tests", "failures", "errors", "skipped")}}
@@ -576,6 +603,12 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         except container.Gap as gap:
             return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
                     "facts": {}}
+    if any(run["tool"] == SBT for run in runs):
+        try:
+            carried[f"{preparation.IN}/{preparation.SBT[2]}"] = preparation.fetched(*preparation.SBT)
+        except container.Gap as gap:
+            return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
+                    "facts": {}}
 
     def text(rel: str) -> str:
         return _text(Path(project) / rel)
@@ -591,12 +624,14 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         work = out_dir / f"build-{number}"
         prepare, execute = scripts(run)
         prepare = jvm.raise_line(planned.get("toolchains"), run["root"], 8, "levels") + prepare
+        extra_hosts = (*planned.get("declared", {}).get("hosts", ()),
+                       *(preparation.NEEDS["sbt"]["hosts"] if run["tool"] == SBT else ()))
         result, steps, back = jvm.run(Path(project) / run["root"] if run["root"] else Path(project), work, prepare,
                                       execute, memory=MEMORY, engine=engine,
                                       toolchains=jvm.for_tool(planned.get("toolchains"), run["tool"]),
                                       timeout=LIMIT + 300, inputs=carried,
                                       jdk=jvm.build_jdk(run, planned.get("toolchains")),
-                                      hosts=planned.get("declared", {}).get("hosts", ()), checkout=Path(project))
+                                      hosts=extra_hosts, checkout=Path(project))
         attempt = {"root": run["root"], "script": run.get("script", False), "gaps": [
             *result.get("gaps", []),
             *jvm.edited(steps, run["root"], "does not compile on the JDK it runs on", "its tests ran on a build")]}

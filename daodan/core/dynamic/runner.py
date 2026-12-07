@@ -46,8 +46,8 @@ COREPACK = tuple(
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
 TASK_RUNNERS = ("make", "mise", "just", "task", "tox")  # a start or build of a task runner's node: the family is the runner
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "meson", "autotools", "bazel",
-            *TASK_RUNNERS, "image")
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "sbt", "cmake", "meson", "autotools",
+            "bazel", "zig", "clojure", *TASK_RUNNERS, "image")
 # A `mise run <task>`'s execution: the toolchains the preparation installed (`toolchains()`, into `MISE_DATA_DIR`), the
 # project's configuration trusted, and no install where the execution has no network (mise.jdx.dev/configuration).
 TOOL_VERSIONS = ".tool-versions"  # asdf's file, which mise reads beside its own
@@ -57,6 +57,11 @@ TOX_WORK = f"{preparation.STATE}/tox-work"
 TOX_ENV = f"export TOX_WORK_DIR={TOX_WORK} TOX_SKIP_PKG_INSTALL=1"
 NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
 TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1"
+ZIG_ENV = f"export PATH={T}/zig:$PATH NO_COLOR=1 ZIG_GLOBAL_CACHE_DIR={preparation.STATE}/zig-cache"
+SBT_ENV = (f'export JAVA_HOME={preparation.JDK_HOME} PATH={preparation.SBT_HOME}/bin:{preparation.JDK_HOME}/bin:$PATH'
+           ' SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
+CLJ_ENV = (f'export JAVA_HOME={preparation.JDK_HOME} PATH={preparation.JDK_HOME}/bin:$PATH'
+           ' CLJ_CACHE="$HOME/.cache/clojure" JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -79,9 +84,7 @@ def family(entry: dict, record: dict) -> str | None:
     program = posixpath.basename(runner)
     if program in JVM:
         return JVM[program]
-    if runner == "ant":
-        return "ant"
-    if runner in ("cmake", "meson", "autotools", "bazel") or runner in TASK_RUNNERS:  # at Daodan's pins, GNU Make the image's
+    if runner in ("ant", "sbt", "cmake", "meson", "autotools", "bazel", "zig", "clojure") or runner in TASK_RUNNERS:
         return runner
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
@@ -383,9 +386,31 @@ def restored(project: Path, planned: dict) -> dict:
                                   for run in (one, one.get("build")) if run and run.get("runner") == "make"
                                   and premap_make.own_configure(
                                       lambda name, run=run: (project / (run["root"] or ".") / name).is_file()))]
-    for tool in ("ant", "mise", "just", "task", "tox"):
+    for tool in ("ant", "sbt", "zig", "clojure", "mise", "just", "task", "tox"):
         if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
             needs.add(tool)
+    for one in planned["apps"]:
+        if one.get("family") == "sbt" or (one.get("build") or {}).get("runner") == "sbt":
+            installs.append(
+                f"( cd {folder(one['root'])} && {preparation.JAVA_PROXY}; {SBT_ENV};"
+                f" sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false update compile )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED sbt %s\\n' {shlex.quote(one['root'])};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+            )
+        if one.get("family") == "zig" and (project / (one["root"] or ".") / "build.zig.zon").is_file():
+            installs.append(
+                f"( cd {folder(one['root'])} && {ZIG_ENV}; zig build --list-steps )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED zig %s\\n' {shlex.quote(one['root'])};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+            )
+        if one.get("family") == "clojure" or (one.get("build") or {}).get("runner") == "clojure":
+            alias_args = [w for w in (one.get("argv") or ())[1:] if w.startswith(("-M:", "-X:", "-A:"))]
+            installs.append(
+                f"( cd {folder(one['root'])} && {preparation.JAVA_PROXY}; {CLJ_ENV};"
+                f" clojure -Srepro -P {shlex.join(alias_args)} )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED clojure %s\\n' {shlex.quote(one['root'])};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+            )
     for one in planned["apps"]:
         for run in (one, one.get("build")):
             if run and run.get("runner") == "tox":
@@ -521,10 +546,14 @@ def build_scripts(
     nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
     turboed = any("turbo" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
     bazeled = any(one.get("family") == "bazel" or (one.get("build") or {}).get("runner") == "bazel" for one in planned["apps"])
+    ziged = any(one.get("family") == "zig" or (one.get("build") or {}).get("runner") == "zig" for one in planned["apps"])
+    sbted = any(one.get("family") == "sbt" or (one.get("build") or {}).get("runner") == "sbt" for one in planned["apps"])
+    cljed = any(one.get("family") == "clojure" or (one.get("build") or {}).get("runner") == "clojure" for one in planned["apps"])
     execute = [
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []), *([MISE_ENV] if mised else []),
         *([TOX_ENV] if toxed else []), *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []),
-        *(["export USER=daodan"] if bazeled else []),
+        *(["export USER=daodan"] if bazeled else []), *([ZIG_ENV] if ziged else []),
+        *([SBT_ENV] if sbted else []), *([CLJ_ENV] if cljed else []),
         *extra_execute, *xvfb_execute(piloted),
     ]
     for idx, one in enumerate(planned["apps"]):
