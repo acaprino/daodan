@@ -15,7 +15,7 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 | **Inputs** | Step 1 `inventory`, Step 3 `stack` (`stack.json`) |
 | **Outputs** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, structure without `imports`/`calls` edges yet) with its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `ui.json` (`daodan/ui/v1`, see «The `ui.json` record») |
 | **Executes project code?** | Yes, only inside Daodan's container (`EXECUTES = "container"` via `container_runner`); host readers execute nothing; `fast_scan=True` skips container model commands |
-| **Failure policy** | Fatal if the `modules.json` structure, the pre-map or its sync cannot be built (`WITHOUT = None`: any unforeseen error is `step.failed` and reaches the caller); non-fatal if per-module `technologies.ensure` fails (logged with remedy and the run continues); a `ui.json` failure is meant to be a non-fatal warning (see «Known defects») |
+| **Failure policy** | Fatal if the `modules.json` structure, the pre-map or its sync cannot be built (`WITHOUT = None`: any unforeseen error is `step.failed` and reaches the caller); non-fatal if per-module `technologies.ensure` fails (logged with remedy and the run continues); a `ui.json` failure is a warning with its cause and remedy, and the step finishes |
 | **Freshness** | `FindModules.fresh` checks `modules.graph_state`, `premap.state` (matching the active `runner`), `premap_digest` sync, `technologies.state`, and `ui_context.state` |
 
 ## Source modules and data catalogs
@@ -63,7 +63,6 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 
 ## Known defects
 
-- **A `ui.json` failure stops the step.** The handler of `ui_context.ensure` in `FindModules.run` emits a `warning` with a `cause` and no `remedy`; `Bus.emit` refuses a warning without both, so the error leaves a step whose `WITHOUT` is `None` and ends the run, against the handler's own comment. Read in the code, not reproduced by a test.
 - **Recognition of build tools has two owners.** `build-tools.json` gates 13 source names; the other 17 sources find their own manifests whatever Step 3 recognized (CMake, Meson, Bazel, Make, autotools, sbt, .NET among them). The contract («Chi riconosce è uno solo») asks for one.
 
 ## Handoffs

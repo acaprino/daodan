@@ -195,7 +195,6 @@ Dove il codice di oggi contraddice il contratto (letti sul codice il 7 dicembre 
 - **Le lacune dell'inventario si perdono** (sopra, «Le due scritture»), e la lettura toglie senza lacuna la riga di un file sparito o cresciuto oltre il limite dopo l'inventario (`snapshot._SnapshotPass.sources`).
 - **`assemble_graph` non ha un record suo.** L'unione vera è `flows.link_facts`, tenuta in `flow-links.json` come cache dei lettori; delle sue lacune il passo dice solo le rotte non unite.
 - **Chi riconosce gli strumenti di build non è uno solo.** `build-tools.json` lega 13 sorgenti della pre-mappa su 30; le altre cercano da sé i propri file.
-- **Una `ui.json` che fallisce ferma `find_modules`**: l'avviso non porta `remedy`, e `Bus.emit` lo rifiuta (`pipeline/__init__.py`, `pipeline/events.py`).
 - **Una lacuna non ha una forma sola:** `no_analyzer` nella pre-mappa e `no-analyzer` nel piano; `{site, symbol, reason}` nei legami; `remedy` solo in alcune.
 
 #### Dal codice al disegno

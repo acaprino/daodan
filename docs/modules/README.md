@@ -36,7 +36,7 @@ Each spec says what the code does today; where that contradicts [`architettura.m
 | Step | Departure | Spec |
 |---|---|---|
 | `list_files`, `read_code` | The gaps `file_too_large` / `file_unreadable` do not reach the published snapshot; a file that vanishes between walk and read is dropped silently | [01](01-file-inventory.md#known-defects) |
-| `find_modules` | A `ui.json` failure stops the step; build-tool recognition has two owners (`build-tools.json` gates 13 of 30 sources) | [04](04-module-discovery.md#known-defects) |
+| `find_modules` | Build-tool recognition has two owners (`build-tools.json` gates 13 of 30 sources) | [04](04-module-discovery.md#known-defects) |
 | `find_entry_points` | The host tree-sitter entry readers and the union with Noir run with the links, outside the step; two files hold the entries | [05](05-entry-points.md#what-the-step-does-not-do) |
 | `assemble_graph` | `modules.json` `calls` edges are frozen at the first completion; the step has no record of its own (`flow-links.json` is a reader's cache); a framework is named in the link code | [08](08-graph-assembly.md#known-defects) |
 | Orchestration | Two callers run the first three steps (foreground and the detached pass); readers complete part of the graph | [`codebase-map.md`](../plugins/codebase-map.md#oggi-nel-codice) |

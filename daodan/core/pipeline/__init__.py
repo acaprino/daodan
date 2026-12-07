@@ -122,7 +122,8 @@ class FindModules:
             ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
             bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
-                     cause=f"{type(error).__name__}: {error}")
+                     cause=f"{type(error).__name__}: {error}",
+                     remedy="the analysis goes on without the detected interfaces; analyze again")
         return FindModules.summary(manifest, graph, synced, record, found)
 
     @staticmethod

@@ -201,6 +201,37 @@ def test_find_modules_writes_ui_json_and_tracks_freshness(tmp_path: Path) -> Non
     assert ui_context.path(manifest).is_file()
 
 
+def test_find_modules_goes_on_when_the_ui_cache_fails(tmp_path: Path, monkeypatch) -> None:
+    """A failure of `ui_context.ensure` is a warning with its cause and its remedy, and the step finishes: the bus refuses
+    a warning without both, so one emitted without `remedy` left the step as an unforeseen error and ended the run."""
+    project = tmp_path / "pipe"
+    write(project, {
+        "pyproject.toml": '[project]\nname = "pipe"\nversion = "0.1.0"\n',
+        "src/main.py": "def run():\n    return 1\n",
+    })
+    _git_commit(project)
+    mcp_service.MapService(project).create_run(".", "r1", engine=False)
+    manifest = resolve_run_snapshot(
+        project / ".daodan/map/runs/r1",
+        json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")),
+    )
+    ui_context.path(manifest).unlink(missing_ok=True)  # stale, so the step runs again
+
+    def broken(*args, **kwargs):
+        raise OSError("no room for ui.json")
+
+    monkeypatch.setattr(ui_context, "ensure", broken)
+    seen: list[dict] = []
+    results = pipeline.run(manifest, listeners=[seen.append], stop="find_modules", fast_scan=True)
+
+    assert "failed" not in results["find_modules"]
+    steps = [e["kind"] for e in seen if e.get("step") == "find_modules" and e["kind"].startswith("step.")]
+    assert steps == ["step.started", "step.finished"]
+    warnings = [e for e in seen if e["level"] == "warning" and e["message"].startswith("ui detection cache")]
+    assert len(warnings) == 1
+    assert "no room for ui.json" in warnings[0]["data"]["cause"] and warnings[0]["data"]["remedy"]
+
+
 # ---------------------------------------------------------------------------
 # 2. Deterministic dispositivo / applicazione / schermata nodes in visual.py
 # ---------------------------------------------------------------------------
