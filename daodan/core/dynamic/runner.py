@@ -1,8 +1,8 @@
 """Reusable container process runner for Daodan dynamic runs (`builds`, `starts`, services, and pilots).
 
 Handles the generic container lifecycle extracted from `daodan.core.dynamic.app`:
-- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `ant`, `cmake`, `make`,
-  `mise`, `image`)
+- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `ant`, `cmake`, the task
+  runners `make`, `mise`, `just`, `task`, `image`)
 - toolchain and dependency restoration scripts (`prepare`)
 - optional BuildKit rootless image builds and pod service specs (`container.build_image`, `container.beside`)
 - process start, port/address readiness wait, and clean process-group shutdown via `app.cjs`
@@ -44,7 +44,8 @@ COREPACK = tuple(
 )
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "make", "mise", "image")
+TASK_RUNNERS = ("make", "mise", "just", "task")  # a start or build of a task runner's node: the family is the runner
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", *TASK_RUNNERS, "image")
 # A `mise run <task>`'s execution: the toolchains the preparation installed (`toolchains()`, into `MISE_DATA_DIR`), the
 # project's configuration trusted, and no install where the execution has no network (mise.jdx.dev/configuration).
 MISE_ENV = (f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false"
@@ -73,7 +74,7 @@ def family(entry: dict, record: dict) -> str | None:
         return JVM[program]
     if runner == "ant":
         return "ant"
-    if runner in ("cmake", "make", "mise"):  # CMake and mise at Daodan's pins; GNU Make and the image's compilers
+    if runner == "cmake" or runner in TASK_RUNNERS:  # at Daodan's pins (`preparation.NEEDS`), GNU Make the image's
         return runner
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
@@ -303,7 +304,7 @@ def restored(project: Path, planned: dict) -> dict:
         for root in dict.fromkeys(posixpath.normpath(run["root"] or ".") for one in planned["apps"]
                                   for run in (one, one.get("build")) if run and run.get("runner") == "make"
                                   and written(run.get("declared_in")))]
-    for tool in ("ant", "mise"):
+    for tool in ("ant", "mise", "just", "task"):
         if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
             needs.add(tool)
     tools = preparation.setup(needs)

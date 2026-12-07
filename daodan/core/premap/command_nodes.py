@@ -51,7 +51,9 @@ JUSTFILES = ("justfile", "Justfile", ".justfile")
 # The project configurations mise reads in a folder (mise.jdx.dev/configuration.html), a local one aside: a path from
 # the folder, whose tasks run in that folder (`folder`). `.config` is a folder the snapshot reads (`file-formats.json`).
 MISEFILES = ("mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml")
-TASKFILES = ("Taskfile.yml", "Taskfile.yaml")
+# The files Task reads in a folder, in its order (taskfile.dev/docs/guide#supported-file-names).
+TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "Taskfile.dist.yml", "taskfile.dist.yml",
+             "Taskfile.dist.yaml", "taskfile.dist.yaml")
 
 
 def _tree(language: str, text: str):
@@ -211,6 +213,22 @@ def _just(file: str, text: str, npm: str):
     gaps = _errors(root) + [f"line {_line(one)}: `{_flat(said(one))}` is not read"
                             for one in picked(root, ["import", "module"])]
     return nodes, variables, gaps
+
+
+def just_imports(file: str, text: str) -> list[str]:
+    """The files a justfile's `import` statements name, from the project's root (each relative to the justfile, as
+    Just resolves it; one from the home folder or an absolute path is no project file), in their order. The path is
+    the import's string as tree-sitter reads it, its quotes taken off: a path holds no escape."""
+    root, said, picked = _tree("just", text)
+    found = []
+    for one in picked(root, ["import"]):
+        word = said(one.named_children[-1]).strip() if one.named_children else ""
+        quote = next((mark for mark in ("'''", '"""', "'", '"') if len(word) >= 2 * len(mark)
+                      and word.startswith(mark) and word.endswith(mark)), "")
+        path = word[len(quote):len(word) - len(quote)] if quote else word
+        if path and not path.startswith(("/", "~")):
+            found.append(posixpath.normpath(posixpath.join(posixpath.dirname(file), path)))
+    return found
 
 
 def _pairs(held, said):

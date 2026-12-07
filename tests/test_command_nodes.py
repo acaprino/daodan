@@ -5,6 +5,8 @@ from its text. Nothing is run: a Makefile's `$(shell …)` and a justfile's back
 """
 from __future__ import annotations
 
+import json
+
 from daodan.core.premap import command_nodes
 
 MAKEFILE = """\
@@ -276,6 +278,50 @@ def test_a_mise_configuration_in_a_subfolder_runs_its_tasks_in_the_folder_mise_r
         assert command_nodes.folder(rel) == root
     assert command_nodes.reader("conf/config.toml") is None and command_nodes.reader("mise/other.toml") is None
     assert command_nodes.folder("svc/Makefile") == "svc" and command_nodes.folder("justfile") == "."
+
+
+def test_a_justfile_s_imports_are_the_files_it_names_from_its_folder():
+    text = "import 'extra.just'\nimport? \"../shared/ci.just\"\nimport '~/global.just'\nmod widget\nmain:\n    echo\n"
+    assert command_nodes.just_imports("app/justfile", text) == ["app/extra.just", "shared/ci.just"]
+
+
+def test_every_file_name_task_reads_is_a_taskfile_listed_by_task():
+    """Task's supported names (lower case, `.dist`) give the same tasks and a `task --list-all` in their folder."""
+    from types import SimpleNamespace
+    from daodan.core.premap import task_commands
+    for name in command_nodes.TASKFILES:
+        assert list(by_name(name, TASKFILE)) == ["build", "gen", "lint"], name
+    files = ["api/taskfile.dist.yaml", "Taskfile.yml", "docs/notes.yml"]
+    context = SimpleNamespace(inventory=SimpleNamespace(files=files, headers=dict.fromkeys(files, {})))
+    assert [(one["cwd"], one["argv"][:3]) for one in task_commands.task.commands(context)] == [
+        (".", ["task", "--taskfile", "Taskfile.yml"]), ("api", ["task", "--taskfile", "taskfile.dist.yaml"])]
+
+
+def test_a_recipe_the_just_dump_flattens_is_cited_in_the_file_its_justfile_imports():
+    """Just's dump gives an imported recipe the importing module's source: the static reader finds it in the files
+    the justfile imports, breadth first, and no `command_origin_missing` is left."""
+    from daodan.core.premap import task_commands
+    texts = {"justfile": "import 'tools/extra.just'\nmain: help\n    echo main\n",
+             "tools/extra.just": "import 'deep.just'\n\nhelp:\n    echo help\n",
+             "tools/deep.just": "lint:\n    echo lint\n"}
+
+    class Inventory:
+        headers = dict.fromkeys(texts, {})
+
+        @staticmethod
+        def text(rel):
+            return texts[rel]
+
+    recipe = lambda name, deps=(): {"name": name, "namepath": name, "dependencies": [{"recipe": d} for d in deps],
+                                     "parameters": []}
+    dump = {"source": "/work/justfile", "module_path": "", "modules": {},
+            "recipes": {"main": recipe("main", ["help"]), "help": recipe("help"), "lint": recipe("lint")}}
+    nodes, gaps = task_commands.just._nodes(Inventory(), "justfile", json.dumps(dump))
+    placed = {node["name"]: (node["id"], node["file"], node["line"], node["call"]) for node in nodes}
+    assert placed == {"main": ("justfile:main", "justfile", 2, ["just", "main"]),
+                      "help": ("justfile:help", "tools/extra.just", 3, ["just", "help"]),
+                      "lint": ("justfile:lint", "tools/deep.just", 1, ["just", "lint"])}
+    assert gaps == []
 
 
 def test_a_file_of_no_format_has_no_reader_and_one_its_parser_refuses_is_a_gap():

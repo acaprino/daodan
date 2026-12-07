@@ -204,6 +204,22 @@ def test_a_mise_task_is_a_start_and_a_build_of_the_mise_family_on_the_toolchains
     assert "( cd /work/web && timeout -k 30 900 mise run build )" in execute and "'mise run demo:start'" in execute
 
 
+@pytest.mark.parametrize(("runner", "file"), [("just", "justfile"), ("task", "Taskfile.yml")])
+def test_a_just_recipe_or_a_task_is_a_start_and_a_build_of_its_runner_s_family(runner, file):
+    """`just <recipe>` and `task <name>` from their runners' nodes: the runner at Daodan's pin (`preparation.NEEDS`,
+    the pre-map's own) unpacked on `PATH` in the preparation, the build then the start in the execution."""
+    record = {"starts": [{"root": "web", "mode": "start", "runner": runner, "argv": [runner, "serve"], "port": 8000,
+                          "declared_in": f"web/{file}:9", "needs_build": True}],
+              "builds": [{"root": "web", "runner": runner, "argv": [runner, "build"], "declared_in": f"web/{file}:3"}]}
+    planned = app.plan(record)
+    assert [one["family"] for one in planned["apps"]] == [runner] and planned["gaps"] == []
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert all(line in prepare for line in preparation.setup([runner])["lines"])
+    assert preparation.NEEDS[runner]["files"][0] in own["files"]
+    assert f"( cd /work/web && timeout -k 30 900 {runner} build )" in execute and f"'{runner} serve'" in execute
+
+
 def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_started_from_its_build_folder():
     """`premap.cmake`'s start and build of an `EXECUTABLE` target: CMake at Daodan's pin, the top folder configured
     where the registries are open (FetchContent), the build and the artifact in the execution."""

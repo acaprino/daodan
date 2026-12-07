@@ -46,6 +46,10 @@ ZLIB = ("madler/zlib", "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf")  # v1.3.1: a 
 # the outage checker's `serve` serves docs/ with the image's Python (8000, its usage flag's default)
 BRUNOST = ("atomfinger/brunost", "648174e1ef3d2a7453adf47d31e8ecd547489875")
 OUTAGES = ("NeckBeardPrince/nes-outage-status-checker", "c1b92f9542e27df7ef8f352d089a084b3009164c")
+STARTPAGE = ("pivoshenko/catppuccin-startpage", "9beb2f4518c76b1845eb9a3516e63452029feb8a")  # just: python3 http.server
+PRINTS = ("FactorioBlueprints/factorio-prints", "0efc8f57c23717d26bc80493da3d6ffe67a61a7a")  # imports .just/*.just
+INK = ("RemyVim/ink-if-story-template", "ec38b1d8190777232f0861d91b16465b204fae8c")  # task serve: python3 http.server
+FRONTPAGE = ("koaning/arxiv-frontpage", "96c7e55517e16c25959fdf6c8cce11d1752c2c9e")  # a lower-case taskfile.yml
 COMPOSE_REPOSITORY = "docker/awesome-compose"
 COMPOSE_COMMIT = "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959"
 OTEL_DEMO = ("open-telemetry/opentelemetry-demo", "b825c7c257268081dcfeff52d0f053fce1ef2561")
@@ -576,3 +580,67 @@ def test_real_mise_task_is_built_and_started_by_the_dynamic_step(tmp_path, case,
            evidence=f"mise family, toolchains installed by mise: {installed}; port {ready['port']} answered"
            if ready else "", gap="" if ready else str(observed)[-2400:])
     assert ready and ready["port"] == port, observed
+
+
+@pytest.mark.parametrize(("source", "case", "file", "start", "port"), [
+    (task_commands.just, STARTPAGE, "justfile", "run-dev-server", 8000),
+    (task_commands.task, INK, "Taskfile.yml", "serve", 8000),
+], ids=["just", "task"])
+def test_real_task_runner_recipe_is_started_by_the_dynamic_step(tmp_path, source, case, file, start, port):
+    """The runner's own listing gives the recipe; the dynamic step runs `<runner> <recipe>` in the runner's family,
+    the runner at Daodan's pin (`preparation.NEEDS`), until the port answers."""
+    project = tmp_path / "project"
+    checkout(project, *case)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(source,), runner=container_runner.runner(manifest))
+    run = _find_target(record, file, start)
+    report(source.NAME, *case, "discovery", [source.NAME, *source.listing], returncode=0 if run else None,
+           evidence=f"{start} at {file}:{run['line']}" if run else "",
+           gap="" if run else str(record.get("gaps"))[-2000:])
+    assert run, record.get("gaps")
+    entry = {"root": ".", "mode": "start", "runner": source.NAME, "argv": run["call"], "port": port,
+             "declared_in": f"{file}:{run['line']}"}
+    planned = app.plan({**record, "starts": [entry], "builds": []}, project=project)
+    assert [one["family"] for one in planned["apps"]] == [source.NAME], planned
+    observed = app.observe(project, planned, tmp_path / "observe")
+    ready = next((one for one in observed.get("apps") or () if one["state"] == "ready"), None)
+    report(source.NAME, *case, "start", run["call"], returncode=0 if ready else None, verified=bool(ready),
+           evidence=f"{source.NAME} family at {source.VERSION}; port {ready['port']} answered" if ready else "",
+           gap="" if ready else str(observed)[-2400:])
+    assert ready and ready["port"] == port, observed
+
+
+def test_real_just_recipe_a_justfile_imports_is_cited_in_the_imported_file(tmp_path):
+    """factorio-prints: its justfile imports `.just/firebase.just` and `.just/analysis.just`; `just --dump` flattens
+    their recipes into the justfile's module, and the pre-map cites each in the file that declares it."""
+    project = tmp_path / "project"
+    checkout(project, *PRINTS)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(task_commands.just,), runner=container_runner.runner(manifest))
+    [listing] = [one for one in record.get("command_files", ()) if one["path"] == "justfile"]
+    imported = {node["name"]: f"{node['file']}:{node['line']}" for node in listing["nodes"]
+                if node["file"] != "justfile"}
+    missing = [gap for gap in record.get("gaps", ()) if gap["kind"] == "command_origin_missing"]
+    found = imported.get("firebase-fetch-export") == ".just/firebase.just:4" and not missing
+    report("just", *PRINTS, "discovery", ["just", *task_commands.just.listing], returncode=0 if found else None,
+           verified=found, evidence=f"{len(imported)} imported recipes cited in their files, firebase-fetch-export at "
+                                    f"{imported.get('firebase-fetch-export')}" if found else "",
+           gap="" if found else json.dumps(missing or imported)[-2000:])
+    assert found and not listing["partial"], (imported, missing)
+
+
+def test_real_task_reads_a_lower_case_taskfile(tmp_path):
+    """arxiv-frontpage keeps a `taskfile.yml`, one of the names Task reads (`command_nodes.TASKFILES`): Task's own
+    listing gives its tasks, each at its line."""
+    project = tmp_path / "project"
+    checkout(project, *FRONTPAGE)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(task_commands.task,), runner=container_runner.runner(manifest))
+    found = _find_target(record, "taskfile.yml", "index")
+    report("task", *FRONTPAGE, "discovery", ["task", *task_commands.task.listing], returncode=0 if found else None,
+           verified=bool(found), evidence=f"index at taskfile.yml:{found['line']}" if found else "",
+           gap="" if found else str(record.get("gaps"))[-2000:])
+    assert found and found["line"] == 4, record.get("gaps")

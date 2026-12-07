@@ -38,7 +38,7 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt, task_commands  # noqa: E402
+from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -171,9 +171,9 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                         f" 'PYTHONPATH={T}/meson exec python3 -m mesonbuild.mesonmain \"$@\"' > {T}/bin/meson"
                         f" && chmod 755 {T}/bin/meson", UNPACK["ninja"]]},
     "make": {"files": [], "setup": []},  # the image's GNU Make
-    "just": {"files": [task_commands.JUST], "setup": [f"tar -xzf {IN}/just.tar.gz -C {T}/bin just"]},
+    "just": {key: preparation.NEEDS["just"][key] for key in ("files", "setup")},
     "mise": {key: preparation.NEEDS["mise"][key] for key in ("files", "setup")},
-    "task": {"files": [task_commands.TASK], "setup": [f"tar -xzf {IN}/task.tar.gz -C {T}/bin task"]},
+    "task": {key: preparation.NEEDS["task"][key] for key in ("files", "setup")},
     # the JVM build tools: on the base with Temurin's JDK (`preparation.UNPACK_JDK`, first), each command with
     # Java's proxy settings
     "clojure": {"files": [JDK, clojure.DOWNLOAD], "setup": [preparation.UNPACK_JDK, clojure.SETUP],

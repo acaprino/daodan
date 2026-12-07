@@ -88,10 +88,19 @@ ANDROID_HOME = f"{T}/android"  # the Android SDK: sdkmanager where Google's layo
 SDKMANAGER = f"{ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"  # it reads HTTPS_PROXY itself
 MISE = ("https://github.com/jdx/mise/releases/download/v2026.11.8/mise-v2026.11.8-linux-x64",
         "32b6abe844efa43d37d7ac4ed21d2ec41e9479d66feb19b0db8d2c548cd6e36d", "mise")
+JUST = ("https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-unknown-linux-musl.tar.gz",
+        "409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e", "just.tar.gz")
+TASK = ("https://github.com/go-task/task/releases/download/v3.55.0/task_linux_amd64.tar.gz",
+        "82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03", "task.tar.gz")
 NEEDS = {
     "node": {"files": [NODE], "setup": [f"tar -xzf {IN}/node.tar.gz -C {T} && mv {T}/node-v24.22.3-linux-x64 {T}/node"],
              "version": "24.22.3", "caps": TAR},
     "go": {"files": [GO], "setup": [f"tar -xzf {IN}/go.tar.gz -C {T}"], "version": "1.27.3"},
+    # the task runners on `PATH` (`just <recipe>`, `task <name>`), each one file of its release archive
+    "just": {"files": [JUST], "setup": [f"tar -xzf {IN}/{JUST[2]} -C {T}/bin --no-same-owner just"],
+             "version": "1.59.0"},
+    "task": {"files": [TASK], "setup": [f"tar -xzf {IN}/{TASK[2]} -C {T}/bin --no-same-owner task"],
+             "version": "3.55.0"},
     # mise on `PATH`, the task runner (`mise run`); the toolchains it installs are `toolchains()`'s
     "mise": {"files": [MISE], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"], "version": "2026.11.8"},
     "cmake": {"files": [(CMAKE[1], CMAKE[2], "cmake.tar.gz")],

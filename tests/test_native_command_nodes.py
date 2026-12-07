@@ -116,6 +116,9 @@ def test_native_task_lists_run_in_daodan_container(tmp_path, folder):
     assert nodes[name("Makefile") + ":built"]["call"] == ["make", "built"]
     assert nodes[name("Makefile") + ":built"]["needs"] == ["prepare"]
     assert nodes[name("justfile") + ":help"]["by"] == "tool"
+    assert (nodes[name("justfile") + ":help"]["file"], nodes[name("justfile") + ":help"]["line"]) == (
+        name("extra.just"), 1)  # the recipe the dump flattens, cited in the file the justfile imports
+    assert not files[name("justfile")]["partial"]
     assert nodes[name("justfile") + ":widget::build"]["call"] == ["just", "widget::build"]
     assert nodes[name("mise.toml") + ":main"]["needs"] == ["verify"]
     included = nodes[name("Taskfile.yml") + ":extra:verify"]

@@ -11,13 +11,11 @@ from dataclasses import dataclass
 import json
 import posixpath
 
+from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
 
-JUST = ("https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-unknown-linux-musl.tar.gz",
-        "409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e", "just.tar.gz")
-TASK = ("https://github.com/go-task/task/releases/download/v3.55.0/task_linux_amd64.tar.gz",
-        "82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03", "task.tar.gz")
+JUST, TASK = preparation.JUST, preparation.TASK  # the pins the dynamic step's runners share (`preparation.NEEDS`)
 
 
 @dataclass(frozen=True)
@@ -32,7 +30,7 @@ class Listed:
 
 def _just(document: dict) -> Iterator[Listed]:
     # Just's JSON dump is a tree of modules with their own source. Imports are flattened into a module,
-    # and the dump omits the imported recipe's original location.
+    # and the dump omits the imported recipe's original location: `Source._declaring` finds it.
     recipes = document["recipes"]
     prefix = f"{document['module_path']}::" if document["module_path"] else ""
     for recipe in recipes.values():
@@ -85,6 +83,7 @@ class Source:
     option: str | None = None
     subcommand: tuple[str, ...] = ()
     environment: Callable[[], dict[str, str]] | None = None
+    imports: Callable[[str, str], list[str]] | None = None  # the files a file imports, the listing's flattened ones
     RANK = "model"
     COMMAND_NODES = True
 
@@ -106,6 +105,27 @@ class Source:
             return _file(cwd, command["argv"][2])
         return next(_file(cwd, name) for name in self.files if _file(cwd, name) in inventory.headers)
 
+    def _parsed(self, inventory, parsed: dict, file: str) -> tuple[int, list[dict], list[str]]:
+        """A file's line count, its nodes as the static reader declares them and the files it imports, read once."""
+        if file not in parsed:
+            body = inventory.text(file)
+            try:
+                declared, _, _ = self.declared(file, body, "npm")
+                imports = self.imports(file, body) if self.imports else []
+            except (ValueError, LookupError, ImportError, RecursionError):
+                declared, imports = [], []
+            parsed[file] = (len(body.splitlines()), declared, imports)
+        return parsed[file]
+
+    def _declaring(self, inventory, parsed: dict, file: str, name: str) -> str:
+        """The first file, in breadth-first order of the imports from `file` (`graph_algorithms`), that the static
+        reader finds `name` declared in; `file` where none of those the snapshot holds does."""
+        from daodan.core import graph_algorithms
+        reached = graph_algorithms.breadth_first_search(
+            [file], lambda one: [rel for rel in self._parsed(inventory, parsed, one)[2] if rel in inventory.headers])
+        return next((one for one in reached if any(node["name"] == name for node in
+                                                   self._parsed(inventory, parsed, one)[1])), file)
+
     def _nodes(self, inventory, entry: str, output: str) -> tuple[list[dict], list[dict]]:
         cwd = command_nodes.folder(entry)
         peers = sum(_file(cwd, name) in inventory.headers for name in self.files)
@@ -120,14 +140,9 @@ class Source:
                 gaps.append({"kind": "command_origin_missing", "path": entry,
                              "detail": f"{self.NAME}: origin of {item.name!r} is outside the inventory"})
                 continue
-            if file not in parsed:
-                body = inventory.text(file)
-                try:
-                    declared, _, _ = self.declared(file, body, "npm")
-                except (ValueError, LookupError, ImportError, RecursionError):
-                    declared = []
-                parsed[file] = (len(body.splitlines()), declared)
-            count, declared = parsed[file]
+            if item.line is None and self.imports:  # a recipe its file imports: cited where it is declared
+                file = self._declaring(inventory, parsed, file, item.short_name or item.name)
+            count, declared, _ = self._parsed(inventory, parsed, file)
             source = next((node for node in declared if (node["line"] == item.line if item.line is not None
                           else node["name"] == (item.short_name or item.name))), None)
             line = item.line if isinstance(item.line, int) and 0 < item.line <= count else (
@@ -162,7 +177,8 @@ class Source:
 
 
 just = Source("just", "1.59.0", command_nodes.JUSTFILES,
-              ("--dump", "--dump-format", "json"), _just, command_nodes._just, "--justfile")
+              ("--dump", "--dump-format", "json"), _just, command_nodes._just, "--justfile",
+              imports=command_nodes.just_imports)
 mise = Source("mise", "2026.11.8", command_nodes.MISEFILES,
               ("tasks", "ls", "--json", "--hidden"), _mise, command_nodes._mise, subcommand=("run",),
               environment=_mise_environment)
