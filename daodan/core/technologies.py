@@ -2,10 +2,10 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""Step 2 (`stack`): per-module frameworks, libraries, services and tools from Step 1's map and facts.
+"""The second half of `find_modules`: per-module frameworks, libraries, services and tools from its map and facts.
 
 Reads the stack step's record (`stack_recognition.ensure`: what the project's files show, recognized only by the pinned
-stack-analyser release, which reads files and executes nothing of the project, before `find_modules`), then Step 1's module
+stack-analyser release, which reads files and executes nothing of the project, before `find_modules`), then the module
 graph and pre-map facts (`packages`, `configured_services`, `services`, `docker_builds`, `excluded`, `toolchains`) without
 parsing a manifest again, and gives each module the technologies its files declare; the registry gives each entry's name,
 category, type, site and mark. Every concrete, logical and virtual module receives its
@@ -205,7 +205,7 @@ def _placed(sign: dict, declared: dict) -> dict:
 
 def derive(manifest: Path, registry: dict, facts: dict) -> dict:
 
-    """The stack record of `manifest` from the registry, the stack step's record and Step 1's `facts`; the signs of the
+    """The stack record of `manifest` from the registry, the stack step's record and the pre-map's `facts`; the signs of the
     sources the recogniser did not run come from the record beside `manifest`, as it is before this one replaces it
     (`merge`)."""
     recognized = stack_recognition.ensure(manifest, registry)

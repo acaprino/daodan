@@ -12,12 +12,14 @@ its input; the six others are its steps (`STEPS`):
 
 3. `recognize_stack`: the frameworks, libraries, tools and services the project's files show, recognized by the pinned
    stack-analyser release on the files `list_files` keeps, executing nothing of the project
-   (`stack_recognition.ensure`). It reads only the inventory (`file_inventory.write`), so it runs before the files are
-   read, and takes no fact of the pre-map.
+   (`stack_recognition.ensure`). It reads only the inventory (`file_inventory.write`): it does not need the files
+   read (today `snapshot.read_project` reads them before the pipeline starts), and takes no fact of the pre-map.
 4. `find_modules`: the module graph and the pre-map, the project's modules; a source of the pre-map that
    `build-tools.json` names runs only for a build tool the stack found (`premap.BUILD_TOOLS`), and the model commands
    run in Daodan's container (`container_runner`). Then each module gets the technologies its files declare
-   (`technologies.ensure`). It too reads only the inventory and the stack's record.
+   (`technologies.ensure`), and the interfaces `daodan.ui` sees in those records are cached (`ui_context.ensure`,
+   `ui.json`: a stub with the gap `ui_model_unavailable` until a model is configured). It too reads only the inventory
+   and the stack's record.
 5. `find_entry_points`: where the project's flows start (`entry_points.ensure`): Noir and the frameworks' own tools, in
    the container, on the pre-map; once the snapshot is read, the routes bound to its functions (`entry_points.bound`).
    The analysis goes on without them: `link_calls` does not read them.
@@ -46,7 +48,7 @@ says `skipped` (`run_and_observe` with nothing to run) ends with `step.skipped` 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
 (`events.LEGACY`).
 
-See docs/specs/2026-11-15-pipeline-di-analisi.md.
+See docs/specs/architettura.md, «La pipeline a otto step».
 """
 from __future__ import annotations
 
