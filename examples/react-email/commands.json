@@ -92,7 +92,8 @@
           ],
           "declared_in": ".github/workflows/tests.yml:36"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "unit": null,
@@ -158,7 +159,7 @@
             "--frozen-lockfile",
             "--prefer-offline"
           ],
-          "declared_in": ".github/workflows/tests.yml:34"
+          "declared_in": ".github/workflows/e2e.yml:34"
         }
       ]
     },
@@ -211,6 +212,10 @@
           ],
           "declared_in": ".github/workflows/e2e.yml:38"
         }
+      ],
+      "targets": [
+        "react-email",
+        "@react-email/render"
       ]
     },
     {
@@ -563,7 +568,8 @@
           ],
           "declared_in": ".github/workflows/tests.yml:34"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -771,40 +777,10 @@
       "why": "These examples are tracked but outside the pnpm workspace globs and require separate provider setup."
     },
     {
-      "class": "not_started",
-      "unit": "react-email-monorepo",
-      "what": "Root workspace development server",
-      "why": "The demo, playground, web and docs packages define individual start or dev commands; the root package.json has no dev or start script."
-    },
-    {
-      "class": "no_tests",
-      "unit": "demo",
-      "what": "No tests of the demo app",
-      "why": "No test file under apps/demo and no test script in its manifest."
-    },
-    {
-      "class": "no_tests",
-      "unit": "playground",
-      "what": "No tests of the playground",
-      "why": "No test file under playground and no test script in its manifest."
-    },
-    {
-      "class": "no_tests",
-      "unit": "email-dev",
-      "what": "No tests of the email-dev wrapper",
-      "why": "packages/react-email/dev holds only index.js and its manifest, with no test script; the CLI it runs is tested in react-email."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@benchmarks/tailwind-component",
-      "what": "No tests of the Tailwind benchmarks",
-      "why": "No test file under benchmarks/tailwind and no test script in its manifest."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@benchmarks/ui",
-      "what": "No tests of the preview benchmarks",
-      "why": "No test file under benchmarks/ui and no test script in its manifest."
+      "class": "not_established",
+      "unit": "docs",
+      "what": "No build or test of the documentation site",
+      "why": "apps/docs/package.json has only the Mintlify dev script, and no test file or build script exists for the docs."
     }
   ]
 }

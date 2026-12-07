@@ -220,9 +220,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| github.com/derailed/k9s | . | go | go.mod | go.sum | go | go, cobra, tview, tcell, kubernetes, client-go, make |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/derailed/k9s | tui | . | go | go.mod | go.sum | go | go, cobra, tview, tcell, kubernetes, client-go, make | yes | K9s, a terminal interface in Go (tview and tcell) to navigate, observe and manage the resources of Kubernetes clusters. |
 
 ## 7. Edges between modules
 

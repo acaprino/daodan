@@ -334,9 +334,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| customtkinter | . | setuptools | pyproject.toml |  | python, toml, ini, json, yaml, markdown | `[{"tool": "python", "version": ">=3.7", "declared_in": "setup.cfg:22"}]` | python, tkinter, setuptools, wheel, darkdetect, pillow, packaging, typing_extensions, tbump | One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree. |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | note | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| customtkinter | library | . | setuptools | pyproject.toml |  | python, toml, ini, json, yaml, markdown | `[{"tool": "python", "version": ">=3.7", "declared_in": "setup.cfg:22"}]` | python, tkinter, setuptools, wheel, darkdetect, pillow, packaging, typing_extensions, tbump | One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree. | no | Python UI library of modern, themed and scalable widgets built on Tkinter. |
 
 ## 7. Edges between modules
 

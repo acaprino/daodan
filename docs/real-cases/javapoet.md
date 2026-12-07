@@ -310,9 +310,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | build | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| com.squareup:javapoet | . | maven | pom.xml |  | java, xml, yaml | `[{"tool": "java", "version": "1.8", "declared_in": "pom.xml:23"}, {"tool": "java", "version": "8 (zulu)", "declared_in": ".github/workflows/build.yml:14"}]` | java, maven, javax.lang.model, javax.annotation.processing, javax.tools, junit, truth, compile-testing, jimfs, mockito, eclipse-ecj, guava, jsr305, error-prone, checkstyle, maven-compiler-plugin, maven-checkstyle-plugin, maven-jar-plugin, maven-source-plugin, maven-javadoc-plugin, oss-parent, github-actions, renovate | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16"}` | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16", "runner": "junit", "source": "ci"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | build | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| com.squareup:javapoet | library | . | maven | pom.xml |  | java, xml, yaml | `[{"tool": "java", "version": "1.8", "declared_in": "pom.xml:23"}, {"tool": "java", "version": "8 (zulu)", "declared_in": ".github/workflows/build.yml:14"}]` | java, maven, javax.lang.model, javax.annotation.processing, javax.tools, junit, truth, compile-testing, jimfs, mockito, eclipse-ecj, guava, jsr305, error-prone, checkstyle, maven-compiler-plugin, maven-checkstyle-plugin, maven-jar-plugin, maven-source-plugin, maven-javadoc-plugin, oss-parent, github-actions, renovate | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16"}` | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16", "runner": "junit", "source": "ci"}` | no | JavaPoet: a Java library with an API for generating .java source files. |
 
 ## 7. Edges between modules
 

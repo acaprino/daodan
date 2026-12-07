@@ -289,9 +289,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| chalk | . | npm | package.json |  | javascript, typescript, yaml | `[{"tool": "node", "version": ">=22", "declared_in": "package.json:22"}, {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}]` | node, esm, npm, package.json subpath imports, typescript declarations, ansi-styles (vendored), supports-color (vendored), node:test, node:bench, c8, xo, typescript, execa, color-convert, log-update, github-actions | `{"command": "xo && c8 node --test 'test/[!_]*.js' && tsc --noEmit --types node source/index.d.ts", "declared_in": "package.json:25", "runner": "node:test", "source": "project"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chalk | library | . | npm | package.json |  | javascript, typescript, yaml | `[{"tool": "node", "version": ">=22", "declared_in": "package.json:22"}, {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}]` | node, esm, npm, package.json subpath imports, typescript declarations, ansi-styles (vendored), supports-color (vendored), node:test, node:bench, c8, xo, typescript, execa, color-convert, log-update, github-actions | `{"command": "xo && c8 node --test 'test/[!_]*.js' && tsc --noEmit --types node source/index.d.ts", "declared_in": "package.json:25", "runner": "node:test", "source": "project"}` | no | Chalk: an ESM npm library for terminal string styling with ANSI escape codes, with vendored ansi-styles and supports-color. |
 
 ## 7. Edges between modules
 

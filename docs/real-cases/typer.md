@@ -142,9 +142,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| typer | . | uv | pyproject.toml | uv.lock | python | Pydantic, Rich, Shellingham, uv, pdm-backend, pytest, Zensical |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| typer | cli | . | uv | pyproject.toml | uv.lock | python | Pydantic, Rich, Shellingham, uv, pdm-backend, pytest, Zensical | yes | Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module. |
 
 ## 7. Edges between modules
 

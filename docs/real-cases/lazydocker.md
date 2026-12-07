@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 4 |
 | stores | 2 |
-| declared commands | 9 |
+| declared commands | 10 |
 | proposed commands | 1 |
 | environment variables | 12 |
 | of which secret | 0 |
@@ -221,9 +221,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| github.com/jesseduffield/lazydocker | . | go | go.mod | go.sum | go | go, docker, docker compose, gocui, flaggy, goreleaser |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/jesseduffield/lazydocker | tui | . | go | go.mod | go.sum | go | go, docker, docker compose, gocui, flaggy, goreleaser | yes | Terminal interface for Docker and Docker Compose: containers, services, images, volumes, their logs and statistics. |
 
 ## 7. Edges between modules
 
@@ -295,6 +295,7 @@ None.
 | starts | github.com/jesseduffield/lazydocker | Terminal display | . | lazydocker | convention | dichiarato | main.go:48 | flaggy.SetName("lazydocker") | Open the installed terminal program against the Docker endpoint selected by its configuration. |  | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "pkg/gui/gui.go:275"}], "services": [{"name": "Authorized Docker Engine connection for resource views", "at": "pkg/commands/docker.go:378"}], "tools": [{"name": "Docker Compose CLI for project and service views", "at": "pkg/commands/docker.go:182"}]}` |  | tui | `[{"root": ".", "argv": ["go", "install"], "declared_in": "README.md:228"}]` |  |
 | debug | github.com/jesseduffield/lazydocker |  | . | lazydocker, --config | project | dichiarato | main.go:52 | "config", "Print the current default config" | Print built-in config defaults and exit before creating a Docker connection. |  | not measured |  |  |  |  |  | main.go:63, main.go:68 |
 | debug | github.com/jesseduffield/lazydocker | Terminal display | . | lazydocker, --debug | project | dichiarato | main.go:53 | flaggy.Bool(&debuggingFlag, "d", "debug" | Start the terminal UI and write application debug output to development.log inside the selected config directory. |  | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "pkg/gui/gui.go:275"}], "services": [{"name": "Authorized Docker Engine connection for resource views", "at": "pkg/commands/docker.go:378"}], "tools": [{"name": "Docker Compose CLI for project and service views", "at": "pkg/commands/docker.go:182"}]}` |  | tui |  | pkg/config/app_config.go:516, pkg/log/log.go:46 |
+| starts | github.com/jesseduffield/lazydocker |  | . | go, run, main.go | project | dichiarato | README.md:231 | go run main.go | Compiles and runs the terminal interface from source. | yes | not measured |  |  |  | tui |  | CONTRIBUTING.md:35 |
 
 ## 15. Commands proposed where the project declares none
 
@@ -343,5 +344,5 @@ None.
 | --- | --- | --- | --- |
 |  | Docker daemon setup and access | The application connects to an existing Docker Engine through the configured socket, context or endpoint. It does not enroll Docker users. | outside_repository |
 |  | Container image packaging and tag publishing flow | The Dockerfile and GoReleaser workflow define packaging. This command inventory documents local runtime and source build/test workflows. | outside_repository |
-|  | Dedicated end-to-end TUI test launcher | The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing. | no_ui_tests |
 | github.com/jesseduffield/lazydocker | Linting is a separate CI diagnostics step. | .github/workflows/ci.yml:126 invokes golangci-lint without running the Go tests. | other_kind |
+| github.com/jesseduffield/lazydocker | Dedicated end-to-end TUI test launcher | The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing. | no_ui_tests |

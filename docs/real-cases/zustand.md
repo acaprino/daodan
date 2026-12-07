@@ -150,11 +150,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| zustand | . | pnpm | package.json | pnpm-lock.yaml | typescript | React, Rollup, Vitest, pnpm |
-| zustand-demo | examples/demo | pnpm | examples/demo/package.json |  | javascript, typescript | React, Vite |
-| zustand-starter | examples/starter | pnpm | examples/starter/package.json |  | javascript, typescript | React, Vite |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| zustand | library | . | pnpm | package.json | pnpm-lock.yaml | typescript | React, Rollup, Vitest, pnpm | no | State management library for React, with a vanilla store and optional middleware such as persistence. |
+| zustand-demo | web | examples/demo | pnpm | examples/demo/package.json |  | javascript, typescript | React, Vite | yes | Vite and React demo page of Zustand, with a 3D scene and the code snippets. |
+| zustand-starter | web | examples/starter | pnpm | examples/starter/package.json |  | javascript, typescript | React, Vite | yes | Vite and React starter example: a counter kept in a Zustand store. |
 
 ## 7. Edges between modules
 
@@ -245,7 +245,9 @@ None.
 
 ### Of the commands
 
-| what | why | class |
-| --- | --- | --- |
-| Standalone launch of the root library | The package is imported into applications. The two Vite packages can be started independently. | not_started |
-| Local documentation server | CONTRIBUTING.md:81 delegates docs hosting to the separate pmndrs/docs repository. | outside_repository |
+| unit | what | why | class |
+| --- | --- | --- | --- |
+|  | Local documentation server | CONTRIBUTING.md:81 delegates docs hosting to the separate pmndrs/docs repository. | outside_repository |
+| zustand | The root library is not started on its own. | The package is imported into applications; the two Vite examples start independently. | not_started |
+| zustand-demo | The demo has no tests. | No test file under examples/demo and no test script in its package.json. | no_tests |
+| zustand-starter | The starter has no tests. | No test file under examples/starter and no test script in its package.json. | no_tests |

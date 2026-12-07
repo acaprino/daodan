@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 1 |
 | stores | 0 |
-| declared commands | 5 |
-| proposed commands | 4 |
+| declared commands | 9 |
+| proposed commands | 0 |
 | environment variables | 0 |
 | of which secret | 0 |
 | logins | 0 |
@@ -150,10 +150,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| charm.land/lipgloss/v2 | . | go | go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:5"}]` | Go, Lip Gloss, ANSI, terminal color profiles |
-| examples | examples | go | examples/go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "examples/go.mod:3"}]` | Go, Bubble Tea, Lip Gloss |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| charm.land/lipgloss/v2 | library | . | go | go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:5"}]` | Go, Lip Gloss, ANSI, terminal color profiles | no | Lip Gloss: a Go library of style definitions for terminal layouts, with color adaptation and table, list and tree packages. |
+| examples | tui | examples | go | examples/go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "examples/go.mod:3"}]` | Go, Bubble Tea, Lip Gloss | yes | Example programs of Lip Gloss in a separate Go module: standalone programs that print styled output, interactive Bubble Tea examples and an SSH server demo. |
 
 ## 7. Edges between modules
 
@@ -210,22 +210,21 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | runner |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | charm.land/lipgloss/v2 | . | go, get, charm.land/lipgloss/v2 | project | dichiarato | README.md:34 | go get charm.land/lipgloss/v2 | Adds the published library dependency to a consuming Go module. | not measured | yes |  |
-| tests | charm.land/lipgloss/v2 | . | task, test | project | dichiarato | Taskfile.yaml:11 | test: | Runs tests of the root module. | not measured |  | go test |
-| tests | charm.land/lipgloss/v2 | . | task, test:table | project | dichiarato | Taskfile.yaml:16 | test:table: | Runs the table package tests. | not measured |  | go test |
-| tests | charm.land/lipgloss/v2 | . | task, test:tree | project | dichiarato | Taskfile.yaml:21 | test:tree: | Runs the tree package tests. | not measured |  | go test |
-| tests | charm.land/lipgloss/v2 | . | go, test, -race, -covermode, atomic, -coverprofile=profile.cov, ./... | ci | dichiarato | .github/workflows/coverage.yml:30 | go test -race | Runs the root Go tests with race detection and emits a coverage profile. | not measured |  | go test |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | runner | configured_in | surface | interactive | port | port_in | note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | charm.land/lipgloss/v2 | . | go, get, charm.land/lipgloss/v2 | project | dichiarato | README.md:34 | go get charm.land/lipgloss/v2 | Adds the published library dependency to a consuming Go module. | not measured | yes |  |  |  |  |  |  |  |
+| tests | charm.land/lipgloss/v2 | . | task, test | project | dichiarato | Taskfile.yaml:11 | test: | Runs tests of the root module. | not measured |  | go test |  |  |  |  |  |  |
+| tests | charm.land/lipgloss/v2 | . | task, test:table | project | dichiarato | Taskfile.yaml:16 | test:table: | Runs the table package tests. | not measured |  | go test |  |  |  |  |  |  |
+| tests | charm.land/lipgloss/v2 | . | task, test:tree | project | dichiarato | Taskfile.yaml:21 | test:tree: | Runs the tree package tests. | not measured |  | go test |  |  |  |  |  |  |
+| tests | charm.land/lipgloss/v2 | . | go, test, -race, -covermode, atomic, -coverprofile=profile.cov, ./... | ci | dichiarato | .github/workflows/coverage.yml:30 | go test -race | Runs the root Go tests with race detection and emits a coverage profile. | not measured |  | go test |  |  |  |  |  |  |
+| starts | examples | examples | go, run, ./layout | convention | dichiarato | examples/go.mod:1 | module examples | Prints the local layout example. | not measured |  |  | examples/layout/main.go:36 |  |  |  |  |  |
+| starts | examples | examples | go, run, ./table/languages | convention | dichiarato | examples/go.mod:1 | module examples | Prints a styled language table. | not measured |  |  | examples/table/languages/main.go:14 |  |  |  |  |  |
+| starts | examples | examples | go, run, ./color/bubbletea | convention | dichiarato | examples/go.mod:1 | module examples | Starts the interactive Bubble Tea color example. | not measured |  |  | examples/color/bubbletea/main.go:152 | tui | yes |  |  |  |
+| starts | examples | examples | go, run, ./ssh | convention | dichiarato | examples/go.mod:1 | module examples | Starts the separate SSH example, listening on the declared TCP port. | not measured |  |  | examples/ssh/main.go:132 |  |  | 3456 | examples/ssh/main.go:133 | The source binds all interfaces and uses a separate host-key path. The root library does not start this service. |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | rests_on | in_daodan | surface | interactive | port | port_in | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | examples | examples | go, run, ./layout | proposal | proposto | Prints the local layout example. | Uses the conventional Go invocation for the declared example's main package. | examples/go.mod:1, examples/layout/main.go:36 | not measured |  |  |  |  |  |
-| starts | examples | examples | go, run, ./table/languages | proposal | proposto | Prints a styled language table. | Uses the conventional Go invocation for the declared example's main package. | examples/go.mod:1, examples/table/languages/main.go:14 | not measured |  |  |  |  |  |
-| starts | examples | examples | go, run, ./color/bubbletea | proposal | proposto | Starts the interactive Bubble Tea color example. | Uses the conventional Go invocation for the declared example's main package. | examples/go.mod:1, examples/color/bubbletea/main.go:152 | not measured | tui | yes |  |  |  |
-| starts | examples | examples | go, run, ./ssh | proposal | proposto | Starts the separate SSH example, listening on the declared TCP port. | The examples module has an independent Wish server main package implementing the SSH terminal demo. | examples/go.mod:1, examples/ssh/main.go:132, examples/ssh/main.go:145 | not measured |  |  | 3456 | examples/ssh/main.go:133 | The source binds all interfaces and uses a separate host-key path. The root library does not start this service. |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -255,3 +254,4 @@ None.
 | --- | --- | --- | --- |
 | charm.land/lipgloss/v2 | The root library cannot start independently. | Runnable packages are in the separate examples module. | not_started |
 | charm.land/lipgloss/v2 | Release and build workflow implementations are shared. | The pinned workflow delegates to charmbracelet/meta. | outside_repository |
+| examples | The examples module has no tests. | No _test.go file under examples; the Taskfile and the coverage workflow run go test from the root module, which does not include it (examples/go.mod:1). | no_tests |

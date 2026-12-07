@@ -180,9 +180,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| koa | . | npm | package.json | package-lock.json | javascript | `[{"tool": "node", "version": ">=18", "declared_in": "package.json:69"}]` | Node.js, Koa, koa-compose, gen-esm-wrapper, node:test, c8 |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| koa | library | . | npm | package.json | package-lock.json | javascript | `[{"tool": "node", "version": ">=18", "declared_in": "package.json:69"}]` | Node.js, Koa, koa-compose, gen-esm-wrapper, node:test, c8 | no | Koa web app framework: an HTTP middleware library for Node.js that builds a context per request and runs an async middleware chain. |
 
 ## 7. Edges between modules
 

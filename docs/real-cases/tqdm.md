@@ -202,9 +202,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| tqdm | . | pip | pyproject.toml |  | python | setuptools, tox, pytest, IPython, ipywidgets, Matplotlib, Tkinter |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tqdm | cli | . | pip | pyproject.toml |  | python | setuptools, tox, pytest, IPython, ipywidgets, Matplotlib, Tkinter | yes | Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe. |
 
 ## 7. Edges between modules
 
@@ -297,7 +297,7 @@ None.
 
 ### Of the commands
 
-| what | why | class |
-| --- | --- | --- |
-| Repository debug launcher | The Makefile declares a command help target and test harnesses. | no_debug |
-| Account for core CLI or Python API | The stream filter and progress meter run locally. Optional notification integrations are independent. | no_login |
+| unit | what | why | class |
+| --- | --- | --- | --- |
+|  | Account for core CLI or Python API | The stream filter and progress meter run locally. Optional notification integrations are independent. | no_login |
+| tqdm | Repository debug launcher | The Makefile declares a command help target and test harnesses. | no_debug |

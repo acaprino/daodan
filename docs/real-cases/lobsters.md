@@ -2965,9 +2965,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | . | bundler | Gemfile | Gemfile.lock | ruby, erb, javascript, css, shell | `[{"tool": "ruby", "version": "4.0.9", "declared_in": ".ruby-version"}, {"tool": "ruby", "version": "4.0.9", "declared_in": "Dockerfile.dev"}]` | rails, solid-queue, solid_cache, mission_control-jobs, rspec, capybara, puma, propshaft, importmap-rails, tom-select, sentry-rails, rack-attack, docker | `{"command": "bundle exec foreman start -f Procfile.dev", "declared_in": "bin/dev", "port": 3000}` | `{"command": "bundle exec rspec", "declared_in": "Makefile"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | web | . | bundler | Gemfile | Gemfile.lock | ruby, erb, javascript, css, shell | `[{"tool": "ruby", "version": "4.0.9", "declared_in": ".ruby-version"}, {"tool": "ruby", "version": "4.0.9", "declared_in": "Dockerfile.dev"}]` | rails, solid-queue, solid_cache, mission_control-jobs, rspec, capybara, puma, propshaft, importmap-rails, tom-select, sentry-rails, rack-attack, docker | `{"command": "bundle exec foreman start -f Procfile.dev", "declared_in": "bin/dev", "port": 3000}` | `{"command": "bundle exec rspec", "declared_in": "Makefile"}` | yes | Lobsters, the Rails link-aggregation and discussion site, on SQLite with Solid Queue jobs. |
 
 ## 7. Edges between modules
 

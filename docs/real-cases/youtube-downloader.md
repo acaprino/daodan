@@ -654,10 +654,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| YoutubeDownloader | YoutubeDownloader | dotnet | YoutubeDownloader/YoutubeDownloader.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"}, {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}]` | dotnet, csharp, avalonia, avalonia-desktop, avalonia-datagrid, avalonia-webview, material-avalonia, material-avalonia-datagrid, material-icons-avalonia, dialoghost-avalonia, asyncimageloader-avalonia, communitytoolkit-mvvm, microsoft-extensions-dependencyinjection, cogwheel, onova, markdig, gress, powerkit, deorcify, macbundle, thisassembly, csharpier, nuget, github-actions, devcontainers |
-| YoutubeDownloader.Core | YoutubeDownloader.Core | dotnet | YoutubeDownloader.Core/YoutubeDownloader.Core.csproj |  | csharp | `[{"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"}, {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}]` | dotnet, csharp, youtubeexplode, youtubeexplode-converter, ffmpeg, taglibsharp, musicbrainz, gress, powerkit, powerkit-json, csharpier, nuget |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| YoutubeDownloader | desktop | YoutubeDownloader | dotnet | YoutubeDownloader/YoutubeDownloader.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"}, {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}]` | dotnet, csharp, avalonia, avalonia-desktop, avalonia-datagrid, avalonia-webview, material-avalonia, material-avalonia-datagrid, material-icons-avalonia, dialoghost-avalonia, asyncimageloader-avalonia, communitytoolkit-mvvm, microsoft-extensions-dependencyinjection, cogwheel, onova, markdig, gress, powerkit, deorcify, macbundle, thisassembly, csharpier, nuget, github-actions, devcontainers | yes | Avalonia desktop application that downloads videos, playlists and channels from YouTube, with sign-in, FFmpeg muxing and auto-update. |
+| YoutubeDownloader.Core | library | YoutubeDownloader.Core | dotnet | YoutubeDownloader.Core/YoutubeDownloader.Core.csproj |  | csharp | `[{"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"}, {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}]` | dotnet, csharp, youtubeexplode, youtubeexplode-converter, ffmpeg, taglibsharp, musicbrainz, gress, powerkit, powerkit-json, csharpier, nuget | no | Class library that resolves YouTube queries, downloads and converts videos and tags the files with metadata. |
 
 ## 7. Edges between modules
 

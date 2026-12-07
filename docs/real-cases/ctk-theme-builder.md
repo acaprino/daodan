@@ -872,9 +872,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ctk-theme-builder | . | poetry | pyproject.toml | poetry.lock | python, shell, batchfile, json, toml, ini, markdown, html | `[{"tool": "python", "version": ">=3.10,<3.14", "declared_in": "pyproject.toml:6"}]` | python, tkinter, customtkinter, ctkmessagebox, ctktooltip, ctkfontawesome, colorharmonies, colour, matplotlib, pillow, pyperclip, loguru, packaging, sqlite, poetry, poetry-core, poetry-plugin-export, pytest, bump2version, twine, pip, pyenv, bash, batch | `{"command": "ctk-theme-builder", "declared_in": "pyproject.toml:64", "surface": "desktop"}` | `{"command": "poetry run pytest", "declared_in": "AGENT_CONTEXT.md:104"}` | One flat-layout Poetry project (package ctk_tb at the root) that runs as four desktop processes: Control Panel, Preview Panel, QA app and Icon Browser. |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | note | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ctk-theme-builder | desktop | . | poetry | pyproject.toml | poetry.lock | python, shell, batchfile, json, toml, ini, markdown, html | `[{"tool": "python", "version": ">=3.10,<3.14", "declared_in": "pyproject.toml:6"}]` | python, tkinter, customtkinter, ctkmessagebox, ctktooltip, ctkfontawesome, colorharmonies, colour, matplotlib, pillow, pyperclip, loguru, packaging, sqlite, poetry, poetry-core, poetry-plugin-export, pytest, bump2version, twine, pip, pyenv, bash, batch | `{"command": "ctk-theme-builder", "declared_in": "pyproject.toml:64", "surface": "desktop"}` | `{"command": "poetry run pytest", "declared_in": "AGENT_CONTEXT.md:104"}` | One flat-layout Poetry project (package ctk_tb at the root) that runs as four desktop processes: Control Panel, Preview Panel, QA app and Icon Browser. | yes | CustomTkinter desktop editor of CustomTkinter themes: a control panel that drives a separate preview window, with a QA app, an icon browser and migration commands. |
 
 ## 7. Edges between modules
 

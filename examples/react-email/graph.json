@@ -20,7 +20,7 @@
         "Next.js"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release."
     },
     {
@@ -36,8 +36,8 @@
       "technologies": [
         "React Email demo"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Preview app of the checked-in example email templates, served by the email CLI run from source."
     },
     {
@@ -87,8 +87,8 @@
       "technologies": [
         "Tailwind CSS"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "tinybench benchmarks that measure the rendering cost of the Tailwind component."
     },
     {
@@ -104,8 +104,8 @@
       "technologies": [
         "React"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "tinybench benchmarks that time email previews served by the preview server."
     },
     {
@@ -190,7 +190,7 @@
         "TypeScript config"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Shared TypeScript configuration files of the workspace."
     },
     {
@@ -223,8 +223,8 @@
       "technologies": [
         "tsx"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "workspace",
       "description": "Private wrapper that runs the email command line from its TypeScript source with tsx."
     },
     {
@@ -240,8 +240,8 @@
       "technologies": [
         "React Email preview"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Playground to experiment with the components from source in the live preview."
     }
   ],
@@ -395,6 +395,12 @@
       "to": "tsconfig",
       "kind": "workspace-dependency",
       "at": "playground/package.json"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "package.json"
     }
   ],
   "externals": [],
@@ -413,7 +419,7 @@
     ],
     "server": [
       {
-        "module": "demo",
+        "module": "react-email",
         "at": "packages/react-email/src/cli/commands/dev.ts:23",
         "name": "Email preview development server",
         "port": 3000
@@ -427,6 +433,11 @@
       },
       {
         "module": "react-email",
+        "at": ".github/workflows/e2e.yml:46",
+        "name": "Tailwind and render browser integration"
+      },
+      {
+        "module": "@react-email/render",
         "at": ".github/workflows/e2e.yml:46",
         "name": "Tailwind and render browser integration"
       }
