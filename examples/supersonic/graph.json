@@ -140,7 +140,10 @@
     "declared_in": "go.mod",
     "runner": "go test",
     "source": "convention"
-   }
+   },
+   "runnable": true,
+   "type": "desktop",
+   "description": "Supersonic: a cross-platform Go and Fyne desktop music player for Subsonic-compatible and Jellyfin servers, with libmpv playback, DLNA casting and command-line options that control a running instance."
   }
  ],
  "module_edges": [],

@@ -99,14 +99,12 @@
         "run",
         "./layout"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/go.mod:1",
-        "examples/layout/main.go:36"
-      ],
-      "why": "Uses the conventional Go invocation for the declared example's main package.",
+      "source": "convention",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "configured_in": "examples/layout/main.go:36",
       "what": "Prints the local layout example.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     },
     {
@@ -118,14 +116,12 @@
         "run",
         "./table/languages"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/go.mod:1",
-        "examples/table/languages/main.go:14"
-      ],
-      "why": "Uses the conventional Go invocation for the declared example's main package.",
+      "source": "convention",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "configured_in": "examples/table/languages/main.go:14",
       "what": "Prints a styled language table.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     },
     {
@@ -137,17 +133,15 @@
         "run",
         "./color/bubbletea"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/go.mod:1",
-        "examples/color/bubbletea/main.go:152"
-      ],
-      "why": "Uses the conventional Go invocation for the declared example's main package.",
+      "source": "convention",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "configured_in": "examples/color/bubbletea/main.go:152",
       "what": "Starts the interactive Bubble Tea color example.",
-      "in_daodan": "not measured",
       "surface": "tui",
-      "interactive": true
+      "interactive": true,
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -158,18 +152,15 @@
         "run",
         "./ssh"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/go.mod:1",
-        "examples/ssh/main.go:132",
-        "examples/ssh/main.go:145"
-      ],
-      "why": "The examples module has an independent Wish server main package implementing the SSH terminal demo.",
+      "source": "convention",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "configured_in": "examples/ssh/main.go:132",
       "what": "Starts the separate SSH example, listening on the declared TCP port.",
       "port": 3456,
       "port_in": "examples/ssh/main.go:133",
       "note": "The source binds all interfaces and uses a separate host-key path. The root library does not start this service.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -187,6 +178,12 @@
       "unit": "charm.land/lipgloss/v2",
       "what": "Release and build workflow implementations are shared.",
       "why": "The pinned workflow delegates to charmbracelet/meta."
+    },
+    {
+      "class": "no_tests",
+      "unit": "examples",
+      "what": "The examples module has no tests.",
+      "why": "No _test.go file under examples; the Taskfile and the coverage workflow run go test from the root module, which does not include it (examples/go.mod:1)."
     }
   ]
 }
