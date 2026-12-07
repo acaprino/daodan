@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import configparser
 import posixpath
-import re
 import tomllib
 from pathlib import PurePosixPath
 
@@ -31,7 +30,6 @@ COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 CONFIG_NAMES = ("tox.toml", "tox.ini", "pyproject.toml", "setup.cfg")
 CONFIG_KEYS = ("commands", "deps", "extras", "dependency_groups", "description", "package", "skip_install", "base_python")
 ENV = {"NO_COLOR": "1", "TOX_WORK_DIR": "/tmp/daodan-tox-work"}
-PY_FACTOR = re.compile(r"(?:^|-)py(?:thon)?(\d)(\d{1,2})(?:-|$)")
 
 
 def _has_tox_config(rel: str, text: str) -> bool:
@@ -99,12 +97,21 @@ def _env_lines(rel: str, text: str) -> dict[str, dict]:
     return {node["name"]: node for node in nodes}
 
 
+def _py_factor(token: str) -> tuple[int, int] | None:
+    """Extract `(major, minor)` from a tox factor like `py313`, `python312`, or `py311-django`."""
+    for part in token.lower().split("-"):
+        digits = part.removeprefix("python") if part.startswith("python") else part.removeprefix("py") if part.startswith("py") else ""
+        if digits.isdigit() and 2 <= len(digits) <= 3:
+            return int(digits[0]), int(digits[1:])
+    return None
+
+
 def _env_rank(name: str, base_python: str) -> tuple[int, int, str] | None:
     """Preference tuple for picking a recorder-compatible (`>= 3.12`) test environment; None if explicitly `< 3.12`."""
     for token in (name, base_python):
-        match = PY_FACTOR.search(token.lower())
-        if match:
-            major, minor = int(match.group(1)), int(match.group(2))
+        found = _py_factor(token)
+        if found is not None:
+            major, minor = found
             if (major, minor) < (3, 12):
                 return None
             if (major, minor) == (3, 13):
@@ -124,8 +131,8 @@ def _is_test_command(commands_text: str) -> bool:
 
 def _deps_block(rel: str, section: str, cfg) -> dict | None:
     reqs = [line.strip() for line in cfg.get("deps", "").splitlines() if line.strip()]
-    extras = [w for w in re.split(r"[\s,]+", cfg.get("extras", "")) if w]
-    groups = [w for w in re.split(r"[\s,]+", cfg.get("dependency_groups", "")) if w]
+    extras = [w for w in cfg.get("extras", "").replace(",", " ").split() if w]
+    groups = [w for w in cfg.get("dependency_groups", "").replace(",", " ").split() if w]
     found = {k: v for k, v in (("requirements", reqs), ("extras", extras), ("groups", groups)) if v}
     return {"declared_in": f"{rel}#{section}", **found} if found else None
 

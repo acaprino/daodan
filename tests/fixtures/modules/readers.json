@@ -964,5 +964,20 @@
     ],
     "declares": [],
     "contains": []
+  },
+  "_clojure": {
+    "files": {
+      "deps.edn": "{:deps {}}\n"
+    },
+    "units": [
+      [
+        "proj",
+        "clojure-project",
+        ".",
+        []
+      ]
+    ],
+    "declares": [],
+    "contains": []
   }
 }

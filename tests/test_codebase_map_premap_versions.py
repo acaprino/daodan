@@ -335,7 +335,12 @@ def test_the_c_and_cxx_standard_cmake_applies_is_a_toolchain_where_the_target_is
     """`set(CMAKE_C_STANDARD 90)` and `set(CMAKE_CXX_STANDARD 17)` at the top reach each target's compile group as
     `languageStandard`; CMake's backtrace names the CMakeLists.txt that defines the target."""
     from daodan.core.premap import cmake
-    record = build(tmp_path, "sys-c-macro-annotations", (cmake,), answers="../cmake/sys-c-macro-annotations")
+    import test_codebase_map_premap_cmake as cmake_tests
+    project = tmp_path / "proj"
+    shutil.copytree(CORPUS / "sys-c-macro-annotations", project, ignore=shutil.ignore_patterns("expected.json"))
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(cmake,), runner=cmake_tests.replay("sys-c-macro-annotations"))
     assert [(t["tool"], t["version"], t["declared_in"], t["line"]) for t in record["toolchains"]
             if t["tool"] in ("c", "c++")] == [("c", "90", "c/CMakeLists.txt#C_STANDARD", 1),
                                               ("c++", "17", "cpp/CMakeLists.txt#CXX_STANDARD", 1)]

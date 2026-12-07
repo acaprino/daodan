@@ -2435,6 +2435,7 @@ def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_b
     image = (modal.Image.debian_slim(python_version="3.13").apt_install("git")
              .pip_install("jsonpointer==3.0.0")  # `project_file`, which `egress.load` reads the project's lists from
              .add_local_file(SCRIPTS.parent / "__init__.py", "/repo/daodan/__init__.py")
+             .add_local_dir(SCRIPTS.parent / "secrets", "/repo/daodan/secrets", ignore=["**/__pycache__"])
              .add_local_dir(SCRIPTS, "/repo/daodan/core", ignore=["**/__pycache__"])
              .add_local_dir(SCRIPTS.parent / "formats", "/repo/daodan/formats", ignore=["**/__pycache__"])
              # `container` and its imports read data registers at import, from `data` beside its folder's parent

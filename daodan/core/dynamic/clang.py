@@ -67,10 +67,6 @@ from daodan.core.test_runners import BAZEL_RUNNER, CLANG_RUNNER as RUNNER, CLANG
 ARGV = [RUNNER, "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
 MESON_ARGV = [MESON_RUNNER, "--print-errorlogs"]
 BAZEL_ARGV = [BAZEL_RUNNER, "--test_output=errors", "//..."]
-MESON_OK = re.compile(r"^Ok:\s+(\d+)", re.M)
-MESON_FAIL = re.compile(r"^Fail:\s+(\d+)", re.M)
-MESON_TIMEOUT = re.compile(r"^Timeout:\s+(\d+)", re.M)
-BAZEL_SUMMARY = re.compile(r"Executed \d+ out of (\d+) tests?: (\d+) tests? pass")
 BAZEL_ROOT = f"{preparation.ENV['HOME']}/.cache/bazel-root"
 CMAKE = (index.CMAKE[1], index.CMAKE[2], "cmake.tar.gz")
 CMAKE_SETUP = (f"{{ tar -xzf {preparation.IN}/cmake.tar.gz -C {preparation.T} && mv {preparation.T}/cmake-"
@@ -393,9 +389,18 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
         if "No tests defined" in log:
             entry["state"] = "no_tests"
             return entry, [gap("no_tests", f"{command}: Meson defines no tests")]
-        ok_m, fail_m, to_m = MESON_OK.findall(log), MESON_FAIL.findall(log), MESON_TIMEOUT.findall(log)
-        passed = int(ok_m[-1]) if ok_m else 0
-        failed_m = (int(fail_m[-1]) if fail_m else 0) + (int(to_m[-1]) if to_m else 0)
+        ok_m, fail_m, to_m = [], [], []
+        for raw_line in log.splitlines():
+            parts = raw_line.split()
+            if len(parts) >= 2 and parts[1].isdigit():
+                if parts[0] == "Ok:":
+                    ok_m.append(int(parts[1]))
+                elif parts[0] == "Fail:":
+                    fail_m.append(int(parts[1]))
+                elif parts[0] == "Timeout:":
+                    to_m.append(int(parts[1]))
+        passed = ok_m[-1] if ok_m else 0
+        failed_m = (fail_m[-1] if fail_m else 0) + (to_m[-1] if to_m else 0)
         entry["tests"] = {"passed": passed, "failed": failed_m}
         if not ok_m and entry["exit_code"] != 0:
             return entry, [gap("tests_not_started", f"{command} failed before running tests: {tail}")]
@@ -409,8 +414,16 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
         if entry["exit_code"] == 4:
             entry["state"] = "no_tests"
             return entry, [gap("no_tests", f"{command}: Bazel found no test targets")]
-        bz = BAZEL_SUMMARY.findall(log)
-        total_bz, passed_bz = (int(bz[-1][0]), int(bz[-1][1])) if bz else (0, 0)
+        bz = []
+        for raw_line in log.splitlines():
+            if "Executed " in raw_line and " out of " in raw_line and " pass" in raw_line:
+                after = raw_line.partition(" out of ")[2]
+                head, sep, rest = after.partition(":")
+                total_tok = head.split()[0] if head.split() else ""
+                pass_tok = rest.split()[0] if sep and rest.split() else ""
+                if total_tok.isdigit() and pass_tok.isdigit():
+                    bz.append((int(total_tok), int(pass_tok)))
+        total_bz, passed_bz = bz[-1] if bz else (0, 0)
         failed_bz = max(0, total_bz - passed_bz)
         entry["tests"] = {"passed": passed_bz, "failed": failed_bz}
         if not bz and entry["exit_code"] not in (0, 3):

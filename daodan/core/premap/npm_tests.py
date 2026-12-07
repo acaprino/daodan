@@ -34,7 +34,6 @@ RUNNERS = (("jest", re.compile(WORD.format("jest") + "|" + WORD.format(r"react-s
            ("node:test", re.compile(WORD.format(r"node\s(?:[^&|;]*\s)?--test"))),
            ("bun", re.compile(WORD.format(r"bun\s+test"))),
            ("turbo", re.compile(WORD.format(r"turbo(?:\s+[^\s&|;]+)*?\s+test"))),  # turbo runs a `test` task
-           ("lerna", re.compile(WORD.format(r"lerna(?:\s+[^\s&|;]+)*?\s+run(?:\s+[^\s&|;]+)*?\s+test"))),
            ("playwright", re.compile(WORD.format(r"playwright\s+test"))))
 THROUGH = re.compile(r"(?<![\w./@-])(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?([\w:.-]+)")  # a script that runs another
 ENDLESS = {runner: re.compile(f"(?:{pattern})|--inspect-(?:brk|wait)(?![\\w-])") for runner, pattern in {
@@ -65,6 +64,14 @@ def _starts(script: str, scripts: dict, folder: str = ".", depth: int = 0) -> li
         command = " ".join(words)
         hits = [(match.start(), [(folder, name, command.strip(), len(command[match.end():].split()))])
                 for name, pattern in RUNNERS for match in [pattern.search(command)] if match]
+        for idx, word in enumerate(words):
+            if posixpath.basename(word) == "lerna":
+                tail = words[idx + 1:]
+                if "run" in tail and "test" in tail[tail.index("run") + 1:]:
+                    test_pos = tail.index("test", tail.index("run") + 1)
+                    pos = sum(len(w) + 1 for w in words[:idx])
+                    hits.append((pos, [(folder, "lerna", command.strip(), len(tail) - test_pos - 1)]))
+                break
         for match in THROUGH.finditer(command) if depth < 3 and folder == "." else ():
             inner = scripts.get(match.group(1)) if match.group(1) != "test" else None
             if isinstance(inner, str):

@@ -111,7 +111,9 @@ def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inven
 
     def run(commands):
         asked.extend(command["tool"] for command in commands)
-        return [{"root": "/work", "returncode": 1, "stdout": "", "stderr": "no tool here"} for _ in commands]
+        return [{"root": "/work", "returncode": 0,
+                 "stdout": '{"endpoints": []}' if command["tool"] == "noir" else "", "stderr": ""}
+                for command in commands]
 
     def stack(ids, inventory=digest, ran="ran"):
         stack_recognition.path(manifest).write_text(json.dumps({

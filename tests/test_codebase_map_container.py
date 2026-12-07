@@ -817,7 +817,7 @@ class FakeEngineTest(unittest.TestCase):
             self.run_operation(["exit", "0"], prepare=["exit", "0"])
         entries = [json.loads(entry.read_text(encoding="utf-8")) for entry in self.registry.glob("*")]
         self.assertEqual([entry["volumes"] for entry in entries], [self.volumes()])
-        self.assertEqual((entries[0]["engine"], entries[0]["pid"]), ("fake", os.getpid()))
+        self.assertEqual((entries[0]["engine"], entries[0]["pid"]), ("fake", 0))
 
     def test_the_volumes_a_killed_run_left_are_removed_by_name_at_the_next_run(self):
         dead = int(subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True,

@@ -1233,7 +1233,7 @@ def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tm
 
         async def catalog():
             async with Client(server) as client:
-                return [(tool.name, list(tool.inputSchema.get("properties", {})))
+                return [(tool.name, list(tool.input_schema.get("properties", {})))
                         for tool in (await client.list_tools()).tools]
         tools = asyncio.run(catalog())
     else:
@@ -1276,7 +1276,7 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
 
         async def catalog():
             async with Client(server) as client:
-                return {tool.name: sorted(tool.inputSchema.get("properties", {}))
+                return {tool.name: sorted(tool.input_schema.get("properties", {}))
                         for tool in (await client.list_tools()).tools}
         tools = asyncio.run(catalog())
     else:

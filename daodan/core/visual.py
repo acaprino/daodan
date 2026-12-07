@@ -506,7 +506,13 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
             entity(node, "store", name, location="internal", node_type=store_types.get(name.split("/", 1)[0]))
             return node
         if node.startswith("module:"):
-            return names.get(node[len("module:"):], node)
+            name = node[len("module:"):]
+            if name in names:
+                return names[name]
+            for prefix in ("external:", "technology:"):
+                if f"{prefix}{name}" in entities:
+                    return f"{prefix}{name}"
+            return node
         found = f"symbol:{node}"
         if found not in entities:
             path, name = node.split("::", 1)

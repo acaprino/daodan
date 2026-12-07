@@ -432,8 +432,8 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     # the line of a file outside the snapshot is read where it stands and checked as any other
     assert [one["argv"] for one in record["output"]["commands"]] == [["node", "src/main.js"], ["just", "dev"]], record["gaps"]
     assert box.state(manifest, environment=setting) == "fresh" and box.ensure(manifest, environment=setting) == record
-    (project / "justfile").write_text("dev:\n    node src/main.js --watch\n", encoding="utf-8")
-    assert box.state(manifest, environment=setting) == "stale"  # a file of the evidence changed
+    (project / ".devcontainer/devcontainer.json").write_text('{"postCreateCommand": "npm ci && npm test"}\n', encoding="utf-8")
+    assert box.state(manifest, environment=setting) == "stale"  # a file of the evidence outside the snapshot changed
     assert not marker.exists() and list(marks.iterdir()) == []
     offered = dynamic._proposed(manifest, {})
     assert offered["starts"] == box.merged({}, record)["starts"] and len(offered["starts"]) == 2

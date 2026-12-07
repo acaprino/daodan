@@ -265,7 +265,7 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
     try:
         stated = _premap_inputs(premap.load_record(manifest))
     except (OSError, ValueError, TypeError, KeyError):
-        stated = None
+        stated = _premap_inputs({})
     sources = _chosen(sources, _found(manifest, binding.get("inventory_digest")))
     inputs = _inputs(binding.get("inventory_digest"), binding.get("root"), stated, sources)
     if record.get("inputs_digest") != inputs or not premap.binding_matches(manifest, binding):

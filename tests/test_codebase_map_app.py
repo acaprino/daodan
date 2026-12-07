@@ -840,7 +840,8 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     run = levels.root / "runs" / "levels"
     stack = technologies.ensure(resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8"))))
     assert "pushbullet" in {item["id"] for item in stack["mentioned"]}  # a service only mentioned
-    assert {"jest", "nodejs"} == {item["id"] for item in stack["technologies"] if item["category"] == "tool"}
+    assert {"javascript", "jest", "nodejs", "python", "typescript"} == {
+        item["id"] for item in stack["technologies"] if item["category"] == "tool"}
     assert next(unit for unit in stack["units"] if unit["paths"] == ["web"])["frameworks"] == ["express"]  # zod is no framework
     # The first level: each module carries the frameworks and libraries it declares, each with its category, the
     # declaring file and line, and the count of its other declared packages (@acme/widgets: the registry does not
@@ -1231,7 +1232,8 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert drawn["files"] == 1 and sum(len(node["files"]) for node in drawn["nodes"]) == 1
         assert drawn["open"] == []
         shown = request(port, "/api/app/graph?open=" + quote(json.dumps(["directory:."])))[1]  # opened in place
-        assert [(node["id"], node["group"]) for node in shown["nodes"]] == [("file:a.py", "directory:.")]
+        assert [(node["id"], node["group"]) for node in shown["nodes"]] == [
+            ("group:technologies", None), ("file:a.py", "directory:.")]
         assert request(port, "/api/app/graph?open=" + quote(json.dumps(["../a.py"])))[0] == 400
         assert [symbol["name"] for symbol in request(port, "/api/app/symbols?file=file%3Aa.py")[1]["symbols"]] == ["f"]
         status, told = request(port, "/api/app/link", {})  # the service gives the rule format; no engine is chosen

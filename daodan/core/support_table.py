@@ -197,8 +197,9 @@ def build_section(report: dict, raw: dict, run_path: Path) -> list[str]:
         cell = ("non misurato: non era nel giro" if not count else
                 ", ".join(f"{state} {n}" for state, n in sorted(count.items())))
         declared = source.DOCUMENTED.format("installata") if hasattr(source, "DOCUMENTED") else source.VERSION
+        module_name = getattr(source, "__name__", None) or source.__class__.__module__
         rows.append([f"`{source.NAME}`", declared, RANKS[source.RANK],
-                     f"`{source.__name__.removeprefix('daodan.core.').replace('.', '/')}.py`", cell])
+                     f"`{module_name.removeprefix('daodan.core.').replace('.', '/')}.py`", cell])
     facets = [[f"`{face}`", _ratio(item["found"], item["expected"]), _n(item["extra"]), _n(item["wrong"])]
               for face, item in report["premap"].items() if item["given"] and item["expected"]]
     manifests = collections.defaultdict(list)

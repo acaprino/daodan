@@ -413,7 +413,8 @@ def test_the_union_says_why_no_run_was_observed_when_the_dynamic_step_gave_no_re
         with mock.patch.object(resolve_edges, "edge_state",
                                return_value={"languages": {"python": {"state": "fresh", "coverage": {}}}}):
             pipeline.run(manifest, listeners=[seen.append], **asked)
-        return [e["data"]["gap"]["detail"] for e in seen if e["kind"] == "gap" and e["step"] == "assemble_graph"]
+        return [e["data"]["gap"]["detail"] for e in seen if e["kind"] == "gap" and e["step"] == "assemble_graph"
+                and e["data"]["gap"]["kind"] == "not-observed"]
 
     assert details(start="assemble_graph") == ["no edge observed in a run: the dynamic step did not run in this analysis"]
     with mock.patch.object(dynamic, "run", side_effect=RuntimeError("the recorder's file is gone")):

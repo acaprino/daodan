@@ -60,7 +60,7 @@ Nel giro senza analizzatore: plsql (1 caso, 1 file), sql (7 casi, 51 file).
 
 ## Build tool e toolchain
 
-La pre-mappa ha 30 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 42 manifest di 30 ecosistemi (`scripts/build_units.py`); un modulo riceve 52 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 11 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
+La pre-mappa ha 44 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 43 manifest di 31 ecosistemi (`scripts/build_units.py`); un modulo riceve 53 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 22 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
 
 ### Fonti della pre-mappa e dei punti d'ingresso
 
@@ -79,21 +79,35 @@ Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`tests/fixtures/benc
 | `project-files` | daodan/premap/v2 | lettore: legge i file | `premap/project_files.py` | not_needed 115, ran 7 |
 | `gitmodules` | daodan/premap/v1 | lettore: legge i file | `premap/gitmodules.py` | not_needed 120, ran 2 |
 | `autotools` | daodan/premap/v1 | lettore: legge i file | `premap/autotools.py` | non misurato: non era nel giro |
+| `vcpkg` | daodan/premap/v1 | lettore: legge i file | `premap/vcpkg.py` | non misurato: non era nel giro |
 | `profiles-files` | daodan/premap/v1 | lettore: legge i file | `premap/profiles.py` | non misurato: non era nel giro |
 | `renovate` | 44.239.1 | lettore: legge i file | `premap/renovate.py` | ran 122 |
 | `compose` | 5.6.1 | modello: il comando del build tool, nel container | `premap/compose.py` | non misurato: non era nel giro |
 | `profiles` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/profiles.py` | non misurato: non era nel giro |
-| `buildkit` | v0.34.2 | modello: il comando del build tool, nel container | `premap/dockerfile.py` | non misurato: non era nel giro |
+| `buildkit` | v0.35.1 | modello: il comando del build tool, nel container | `premap/dockerfile.py` | non misurato: non era nel giro |
 | `go` | 1.27.3 | modello: il comando del build tool, nel container | `premap/go.py` | not_needed 108, ran 14 |
 | `cargo` | 1.99.1 | modello: il comando del build tool, nel container | `premap/cargo.py` | not_needed 109, ran 13 |
 | `uv` | 0.11.28 | modello: il comando del build tool, nel container | `premap/uv.py` | not_needed 118, ran 4 |
+| `poetry` | 2.5.0 | modello: il comando del build tool, nel container | `premap/poetry.py` | non misurato: non era nel giro |
+| `uv-pip` | 0.11.28 | modello: il comando del build tool, nel container | `premap/uv_pip.py` | non misurato: non era nel giro |
+| `tox` | 4.67.21 | modello: il comando del build tool, nel container | `premap/tox.py` | non misurato: non era nel giro |
 | `tsc` | 6.0.3 | modello: il comando del build tool, nel container | `premap/tsc.py` | not_needed 105, ran 17 |
-| `angular-workspace` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/angular_workspace.py` | non misurato: non era nel giro |
+| `angular-workspace` | daodan/premap/v2 | modello: il comando del build tool, nel container | `premap/angular_workspace.py` | non misurato: non era nel giro |
 | `npm` | bundled with Node | modello: il comando del build tool, nel container | `premap/npm.py` | not_needed 86, ran 36 |
+| `nx` | daodan/premap/v2 | modello: il comando del build tool, nel container | `premap/nx.py` | non misurato: non era nel giro |
+| `lerna` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/lerna.py` | non misurato: non era nel giro |
+| `turbo` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/turbo.py` | non misurato: non era nel giro |
 | `cmake` | 4.4.5 | modello: il comando del build tool, nel container | `premap/cmake.py` | not_needed 113, ran 9 |
 | `meson` | 1.12.1 | modello: il comando del build tool, nel container | `premap/meson.py` | not_needed 120, ran 2 |
 | `bazel` | 9.3.1 | modello: il comando del build tool, nel container | `premap/bazel.py` | not_needed 121, ran 1 |
 | `make` | 4.3 | modello: il comando del build tool, nel container | `premap/make.py` | not_needed 115, ran 7 |
+| `autotools-model` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/autotools.py` | non misurato: non era nel giro |
+| `just` | 1.59.0 | modello: il comando del build tool, nel container | `premap/task_commands.py` | non misurato: non era nel giro |
+| `mise` | 2026.11.8 | modello: il comando del build tool, nel container | `premap/task_commands.py` | non misurato: non era nel giro |
+| `task` | 3.55.0 | modello: il comando del build tool, nel container | `premap/task_commands.py` | non misurato: non era nel giro |
+| `zig` | 0.16.0 | modello: il comando del build tool, nel container | `premap/zig.py` | non misurato: non era nel giro |
+| `clojure` | 1.12.8.1686 | modello: il comando del build tool, nel container | `premap/clojure.py` | non misurato: non era nel giro |
+| `ant` | 1.10.18 | modello: il comando del build tool, nel container | `premap/ant.py` | non misurato: non era nel giro |
 | `gradle` | 9.9.1 | modello: il comando del build tool, nel container | `premap/gradle.py` | not_needed 108, ran 14 |
 | `maven` | 3.10.0 | modello: il comando del build tool, nel container | `premap/maven.py` | not_needed 113, ran 9 |
 | `sbt` | 1.13.1 | modello: il comando del build tool, nel container | `premap/sbt.py` | not_needed 121, ran 1 |
@@ -134,6 +148,7 @@ Riconoscimento per ecosistema: non misurato (il giro misura le unità tutte insi
 | bundler | `Gemfile` |
 | cabal | `*.cabal` |
 | cargo | `Cargo.toml` |
+| clojure | `deps.edn` |
 | cmake | `CMakeLists.txt` |
 | composer | `composer.json` |
 | daodan | `plugin.toml` |
@@ -162,21 +177,32 @@ Riconoscimento per ecosistema: non misurato (il giro misura le unità tutte insi
 
 ### Toolchain
 
-Riconosciute: `android-build-tools` `android-sdk` `autotools` `bazel` `buf` `bun` `bundler` `c` `c#` `c++` `cabal` `cargo` `cmake` `composer` `dart` `deno` `dotnet` `dotnet-target` `dune` `elixir` `ghc` `go` `gradle` `java` `julia` `kotlin` `make` `maven` `melos` `meson` `mix` `msbuild` `node` `npm` `nx` `ocaml` `php` `pnpm` `pub` `python` `ruby` `rubygems` `rust` `sbt` `scala` `stack` `swift` `terraform` `typescript` `uv` `yarn` `zig`.
+Riconosciute: `android-build-tools` `android-sdk` `ant` `autotools` `bazel` `buf` `bun` `bundler` `c` `c#` `c++` `cabal` `cargo` `cmake` `composer` `dart` `deno` `dotnet` `dotnet-target` `dune` `elixir` `ghc` `go` `gradle` `java` `julia` `kotlin` `make` `maven` `melos` `meson` `mix` `msbuild` `node` `npm` `nx` `ocaml` `php` `pnpm` `pub` `python` `ruby` `rubygems` `rust` `sbt` `scala` `stack` `swift` `terraform` `typescript` `uv` `yarn` `zig`.
 
 | Toolchain della preparazione | Versione |
 | --- | --- |
+| ant | 1.10.18 |
 | arm-none-eabi | 15.2.rel1 |
+| bazel | 9.3.1 |
+| clojure | 1.12.8.1686 |
+| cmake | 3.28.3 |
 | cmdline-tools | 15859902 |
 | conan | 2.34.0 |
 | dotnet | 10.0.404 |
 | git | debian |
 | go | 1.27.3 |
+| just | 1.59.0 |
+| meson | 1.12.1 |
+| mise | 2026.11.8 |
 | node | 24.22.3 |
-| poetry | 2.1.3 |
+| poetry | 2.5.0 |
 | rust | 1.99.1 |
+| sbt | 1.13.1 |
+| task | 3.55.0 |
+| tox | 4.67.21 |
 | uv | 0.11.28 |
 | vcpkg | 2026-10-29 |
+| zig | 0.16.0 |
 
 ## Framework, librerie e strumenti
 

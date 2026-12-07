@@ -1171,7 +1171,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             failed: dict = {}  # the resolver node of each language whose graph the store does not hold
             for language in node["on"]["languages"]:
                 if language not in graphs:
-                    why = "its native index or model options changed" if language in obsolete else +                          reason or "its analyzer left none"
+                    why = "its native index or model options changed" if language in obsolete else (reason or "its analyzer left none")
                     detail = (f"{language}: the store holds no static graph of it "
                                f"({why}): an observed edge answers a reference of a "
                               "graph that is there")

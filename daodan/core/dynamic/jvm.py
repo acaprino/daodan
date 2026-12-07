@@ -101,7 +101,6 @@ MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
 # its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
 from daodan.core.test_runners import ANT_RUNNER as ANT, JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS, SBT_RUNNER as SBT
 RUNNERS = (*JVM_RUNNERS, ANT, SBT)  # Ant and sbt builds run via their pre-map / declared `tests` entry
-SBT_SUMMARY = re.compile(r"(?:Passed|Failed): Total (\d+), Failed (\d+), Errors (\d+), Passed (\d+)")
 TASKS = "$OUT/test-tasks.txt"  # the Test tasks the preparation's Gradle names, one path per line
 COMPILE = {"gradle": f'env DAODAN_TESTS="{TASKS}" gradle --no-daemon --console=plain --init-script '
                      f"{AGENT}/tests.gradle daodanTests",
@@ -535,10 +534,20 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[d
     for key, value in SUITE.findall(suites):
         counts[key] += int(value)
     if not counts["tests"] and run.get("tool") == SBT:
-        for total_s, failed_s, errors_s, _passed_s in SBT_SUMMARY.findall(log):
-            counts["tests"] += int(total_s)
-            counts["failures"] += int(failed_s)
-            counts["errors"] += int(errors_s)
+        for raw_line in log.splitlines():
+            for prefix in ("Passed: Total ", "Failed: Total "):
+                if prefix in raw_line:
+                    fields = {}
+                    for part in raw_line.partition(prefix)[2].split(","):
+                        words = part.strip().split()
+                        if len(words) == 1 and words[0].isdigit() and "Total" not in fields:
+                            fields["Total"] = int(words[0])
+                        elif len(words) == 2 and words[1].isdigit():
+                            fields[words[0]] = int(words[1])
+                    if {"Total", "Failed", "Errors", "Passed"} <= fields.keys():
+                        counts["tests"] += fields["Total"]
+                        counts["failures"] += fields["Failed"]
+                        counts["errors"] += fields["Errors"]
     entry = {"root": run["root"], "runner": run["runner"], "state": "ran", "tool": run["tool"], "argv": run["argv"],
              "exit_code": int(code) if code.strip().isdigit() else None,
              **{key: counts[key] for key in ("tests", "failures", "errors", "skipped")}}

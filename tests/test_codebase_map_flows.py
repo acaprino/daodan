@@ -164,7 +164,7 @@ class FlowFixtureTests(unittest.TestCase):
         asked = service.flows("flows")
         self.assertEqual(asked["status"], "needs_rules")
         self.assertEqual([(unit["paths"], unit["technologies"]) for unit in asked["technologies"]],
-                         [(["app/web"], ["express", "nodejs"])])
+                         [(["."], ["python"]), (["app/web"], ["express", "nodejs", "typescript"])])
         from daodan.core import technologies
         with mock.patch.object(technologies, "ensure", side_effect=OSError("disk full")):
             failed = service.flows("flows")

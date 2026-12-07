@@ -351,7 +351,7 @@ def _formed(site) -> bool:
                                               for callee in site["callees"]]})
 
 
-def _callee(callee: dict, node: str | None, bun: str | None) -> dict:
+def _callee(callee: dict, node: str | None, bun: str | None = None) -> dict:
     """A callee as the join reads it: a project one with its declaration's `column` (None where the recorder
     could not place it) and `type`, the runtime's at the version of the engine that ran, a mock marked."""
     if callee["kind"] == "project":

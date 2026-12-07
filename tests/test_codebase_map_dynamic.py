@@ -864,9 +864,10 @@ def test_the_union_ends_the_run_whatever_one_language_holds(tmp_path):
     with code_graph.Snapshot(manifest) as snap:
         code_graph.write_observed(snap, out, "python", [], {"resolver": "old@1", "tests": [{"root": "."}]})
     seen = union(manifest, {"languages": {}})
-    [said] = [event for event in seen if event["level"] == "error"]
-    assert said["step"] == "assemble_graph" and said["data"]["language"] == "python" and "KeyError" in said["data"]["cause"]
-    assert seen[-1]["kind"] == "graph.ready"
+    [said] = [event for event in seen if event["kind"] == "gap" and event["step"] == "assemble_graph"
+              and event["data"]["gap"]["kind"] == "unreadable-language-report"]
+    assert said["data"]["language"] == "python" and "KeyError" in said["data"]["gap"]["detail"]
+    assert seen[-1]["kind"] == "graph.ready" and seen[-1]["data"]["assembly"]["state"] == "partial"
 
 
 @pytest.mark.parametrize("observed, state, why", [
