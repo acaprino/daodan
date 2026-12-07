@@ -1,0 +1,48 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k vitest_source_maps_place_nest -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "vitest",
+      "repository": "nestjs/config",
+      "commit": "c22dd3aa860a8a4751641c2bdc78eb97053ed23a",
+      "phase": "source-maps-default",
+      "cwd": ".",
+      "argv": [
+        "env",
+        "VITEST_FS_MODULE_CACHE=false",
+        "npm",
+        "run",
+        "test:integration",
+        "--",
+        "tests/e2e/cache.spec.ts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"absent\": 34}, \"target_scripts\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"map\": \"absent\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}, {\"file\": \"lib/config.service.ts\", \"map\": \"absent\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}], \"sites\": 0, \"source_files_with_sites\": 0, \"expected_call\": [], \"calls_in_spec\": []}",
+      "gap": ""
+    },
+    {
+      "tool": "vitest",
+      "repository": "nestjs/config",
+      "commit": "c22dd3aa860a8a4751641c2bdc78eb97053ed23a",
+      "phase": "source-maps-inspector",
+      "cwd": ".",
+      "argv": [
+        "env",
+        "NODE_OPTIONS=--require /daodan/state/in/javascript_record.js --inspect=127.0.0.1:0",
+        "env",
+        "VITEST_FS_MODULE_CACHE=false",
+        "npm",
+        "run",
+        "test:integration",
+        "--",
+        "tests/e2e/cache.spec.ts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"inline\": 34}, \"target_scripts\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"map\": \"inline\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}, {\"file\": \"lib/config.service.ts\", \"map\": \"inline\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}], \"sites\": 184, \"source_files_with_sites\": 17, \"expected_call\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 26, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}], \"calls_in_spec\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 25, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 26, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 31, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 32, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 48, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 49, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 54, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 55, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}]}",
+      "gap": ""
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 """Package and frontend tool proofs using pinned upstream projects in Daodan's engine."""
 from __future__ import annotations
 
+import json
 import os
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -23,6 +25,8 @@ BUN_APP = ("elysiajs/elysia", "e212071ad4197cadcb9d95027ba8b9d1dea9dd20")
 ANGULAR_APP = ("gothinkster/angular-realworld-example-app", "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c")
 ANGULAR_SPEC = ("realworld-apps/realworld", "4248dbe042138a357578c15a655a38c12abba353")
 IONIC_APP = ("ionic-team/ionic-conference-app", "bfc859271135290d6f448e16ab3a7c40069a6374")  # unit-test: Vitest, jsdom
+JHIPSTER_APP = ("jhipster/jhipster-sample-app", "6b000b5d23a36c45e01472471b84a44fa2464044")
+NEST_CONFIG = ("nestjs/config", "c22dd3aa860a8a4751641c2bdc78eb97053ed23a")
 PYPA_SAMPLE = ("pypa/sampleproject", "621e4974ca25ce531773def586ba3ed8e736b3fc")
 POETRY = ("python-poetry/poetry", "3cc663a738522c90dc2b50fcadc74e39ada4b73a")
 FLASK = ("pallets/flask", "c12a5d874c5a014495eb2db8a73f40037bc813ac")  # 3.0.3: requirements/*.txt from pip-compile
@@ -192,13 +196,18 @@ def test_real_angular_targets_are_command_nodes_and_ng_test_runs_in_the_dynamic_
     observed = javascript.observe(project, planned, tmp_path / "tests")
     [done] = [item for item in observed.get("runs") or () if item["runner"] == "ng"] or [{}]
     ran = observed.get("state") == "ran" and done.get("state") == "ran" and done.get("exit_code") == 0
-    sites = len(observed.get("sites") or ())
+    sites = observed.get("sites") or ()
+    sources = {file for file in files if file.endswith(".ts")}
+    placed = [site for site in sites if site["file"] in sources
+              and any(callee.get("file") in sources and callee.get("column") is not None
+                      for callee in site["callees"] if callee.get("kind") == "project")]
     said = str([(gap.get("kind"), gap.get("detail", "")[:300]) for gap in observed.get("gaps") or ()])[-1500:]
-    report("angular", *IONIC_APP, "tests", one["argv"], returncode=done.get("exit_code"), verified=ran and sites > 0,
-           evidence=f"{one['declared_in']}: ran, exit 0; {sites} call sites recorded" if ran else "",
-           gap="" if ran and sites else (said if ran else str({k: observed.get(k) for k in
+    report("angular", *IONIC_APP, "tests", one["argv"], returncode=done.get("exit_code"), verified=ran and bool(placed),
+           evidence=f"{one['declared_in']}: ran, exit 0; {len(sites)} sites in {len({s['file'] for s in sites})} files, "
+                    f"{len(placed)} sites reach a function placed in project TypeScript" if ran else "",
+           gap="" if ran and placed else (said if ran else str({k: observed.get(k) for k in
                                                                ("state", "cause", "runs", "gaps")})[-2000:]))
-    assert ran, observed.get("gaps")  # sites: measured, reported; none is the observer's gap, said in the report
+    assert ran and placed, observed.get("gaps")
 
     start, = record["starts"]
     port = 4200  # Angular CLI's default development server port
@@ -208,6 +217,116 @@ def test_real_angular_targets_are_command_nodes_and_ng_test_runs_in_the_dynamic_
     report("angular", *IONIC_APP, "start", start["argv"], cwd=start["root"], returncode=0 if ready else None,
            evidence=f"port {port} ready" if ready else "", gap="" if ready else str(observed.get("gaps", ()))[:1000])
     assert ready, observed
+
+
+def _source_map_runs(tmp_path, monkeypatch, project, planned):
+    """Read V8's script metadata and placed sites for each variant of the same command."""
+    from daodan.core.dynamic import javascript
+
+    run, = planned["runs"]
+    fixture = Path(__file__).with_name("fixtures") / "dynamic" / "script-source-maps.cjs"
+    recorder = tmp_path / javascript.RECORDER.name
+    recorder.write_bytes(javascript.RECORDER.read_bytes() + b"\n" + fixture.read_bytes())
+    monkeypatch.setattr(javascript, "RECORDER", recorder)
+
+    preload = f"--require {javascript.IN}/{recorder.name}"
+    control = ["env", "DYN_TEST_INSPECTOR=0"]
+    plain = [*control, *run["argv"]]
+    debug = [*control, f"NODE_OPTIONS={preload} --inspect=127.0.0.1:0", *run["argv"]]
+    output = tmp_path / "source-maps"
+    observed = javascript.observe(project, {**planned, "runs": [{**run, "argv": plain}, {**run, "argv": debug}]}, output)
+    log_dir = output / Path(javascript.OUT).name
+    for number, (phase, argv) in enumerate((("default", plain), ("inspector", debug))):
+        outcome = observed["runs"][number] if number < len(observed["runs"]) else {}
+        log = log_dir / f"tests-{number}.log"
+        scripts = {}
+        if log.is_file():
+            for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith("DAODAN_SOURCE_MAP "):
+                    entry = json.loads(line.removeprefix("DAODAN_SOURCE_MAP "))
+                    scripts[entry["file"], entry["map"]] = entry
+        sites = javascript.sites(log_dir, number)
+        yield phase, argv, outcome, list(scripts.values()), sites, observed.get("gaps")
+
+
+@pytest.mark.parametrize("case", [IONIC_APP, JHIPSTER_APP], ids=["ionic", "jhipster"])
+def test_real_angular_unit_test_source_maps(tmp_path, monkeypatch, case):
+    from daodan.core.dynamic import javascript
+
+    project, _, record = _read(tmp_path, case, (premap.angular_workspace, premap.npm))
+    tests = [test for test in record["tests"] if test["runner"] == "ng"]
+    planned = javascript.plan({**record, "tests": tests}, [], lambda rel: None)
+    for phase, argv, outcome, scripts, sites, gaps in _source_map_runs(tmp_path, monkeypatch, project, planned):
+        chunks = [entry for entry in scripts if Path(entry["file"]).name.startswith("chunk-")]
+        evidence = {"scripts": dict(Counter(entry["map"] for entry in scripts)),
+                    "chunks": dict(Counter(entry["map"] for entry in chunks)),
+                    "example_chunk": next(iter(chunks), None), "sites": len(sites),
+                    "source_files_with_sites": len({site["file"] for site in sites})}
+        report("angular", *case, f"source-maps-{phase}", argv, returncode=outcome.get("exit_code"),
+               evidence=json.dumps(evidence), verified=bool(chunks),
+               gap="" if chunks and outcome.get("exit_code") == 0 else str(gaps)[-2000:])
+        assert outcome.get("exit_code") == 0 and chunks, (outcome, evidence, gaps)
+
+
+@pytest.fixture
+def nest_config(tmp_path):
+    from daodan.core.dynamic import javascript
+
+    project, _, record = _read(tmp_path, NEST_CONFIG, (premap.npm, premap.npm_tests))
+    planned = javascript.plan(record, [], lambda rel: None)
+    run, = planned["runs"]
+    assert (run["runner"], run["declared_in"]) == ("vitest", "package.json#scripts.test:integration")
+    return project, planned
+
+
+def _nest_config_calls(sites):
+    """The `configService.get` on source line 27 and its declaration on source line 178."""
+    calls = [site for site in sites if site["file"] == "tests/e2e/cache.spec.ts" and site["name"] == "get"]
+    exact = [site for site in calls if (site["line"], site["column"]) == (26, 27)
+             and any((callee.get("kind"), callee.get("file"), callee.get("line"), callee.get("column"),
+                      callee.get("name")) == ("project", "lib/config.service.ts", 177, 2, "get")
+                     for callee in site["callees"])]
+    return calls, exact
+
+
+def test_real_vitest_records_nest_config_call(tmp_path, nest_config):
+    from daodan.core.dynamic import javascript
+
+    project, planned = nest_config
+    observed = javascript.observe(project, planned, tmp_path / "tests")
+    done, = observed.get("runs") or [{}]
+    sites = observed.get("sites") or ()
+    _, edges = _nest_config_calls(sites)
+    ran = done.get("state") == "ran" and done.get("exit_code") == 0
+    evidence = {"sites": len(sites), "source_files_with_sites": len({site["file"] for site in sites}),
+                "expected_call": edges}
+    report("vitest", *NEST_CONFIG, "tests", ["npm", "run", "test:integration"], returncode=done.get("exit_code"),
+           evidence=json.dumps(evidence), verified=ran and bool(edges),
+           gap="" if ran and edges else str(observed.get("gaps"))[-2000:])
+    assert ran and edges, (evidence, observed.get("gaps"))
+
+
+def test_real_vitest_source_maps_place_nest_config_call(tmp_path, monkeypatch, nest_config):
+    project, planned = nest_config
+    run, = planned["runs"]
+    caller, target = "tests/e2e/cache.spec.ts", "lib/config.service.ts"
+    argv = ["env", "VITEST_FS_MODULE_CACHE=false", "npm", "run", "test:integration", "--", caller]
+    planned["runs"] = [{**run, "argv": argv, "script": True}]
+
+    exact = {}
+    for phase, argv, outcome, scripts, sites, gaps in _source_map_runs(tmp_path, monkeypatch, project, planned):
+        traced = [entry for entry in scripts if entry["file"] in (caller, target)]
+        calls, edges = _nest_config_calls(sites)
+        exact[phase] = bool(edges)
+        evidence = {"scripts": dict(Counter(entry["map"] for entry in scripts)), "target_scripts": traced,
+                    "sites": len(sites), "source_files_with_sites": len({site["file"] for site in sites}),
+                    "expected_call": edges, "calls_in_spec": calls}
+        ran = outcome.get("exit_code") == 0 and {entry["file"] for entry in traced} == {caller, target}
+        report("vitest", *NEST_CONFIG, f"source-maps-{phase}", argv, returncode=outcome.get("exit_code"),
+               evidence=json.dumps(evidence), verified=ran, gap="" if ran else str(gaps)[-2000:])
+        assert ran, (outcome, evidence, gaps)
+
+    assert exact == {"default": False, "inspector": True}, exact
 
 
 def _python_command(tmp_path: Path, case: tuple, manager: str, phase: str, argv: list[str], env=None):

@@ -8,8 +8,8 @@ Indice operativo delle **37 schede** dei build tool, task runner e package manag
 
 | Voto | Significato | Quanti |
 | --- | --- | ---: |
-| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 31 |
-| **4/5** | **Fino a Step 7 parziale o tetto esterno** — arriva a runtime/test, ma manca l'indice Step 6 o il registratore runtime per limiti documentati dello strumento esterno (Ant/sbt su `scip-java`, `.zig`/`.clj` fuori dagli indicizzatori SCIP, Bun su JavaScriptCore, Angular CLI senza source map inline nei chunk del test runner) | 6 |
+| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 32 |
+| **4/5** | **Fino a Step 7 parziale o tetto esterno** — arriva a runtime/test, ma manca l'indice Step 6 o il registratore runtime per limiti documentati dello strumento esterno (Ant/sbt su `scip-java`, `.zig`/`.clj` fuori dagli indicizzatori SCIP, Bun su JavaScriptCore) | 5 |
 | **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 0 |
 | **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 0 |
 | **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 0 |
@@ -64,7 +64,7 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [npm](npm.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | con Node `24.22.3` |
 | [pnpm](pnpm.md) | **5/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | via Corepack (`packageManager`) |
 | [Yarn](yarn.md) | **5/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | Corepack + `@yarnpkg/parsers@3.1.0` |
-| [Angular CLI](angular-cli.md) | **4/5** | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ | del progetto (`@angular/cli`) |
+| [Angular CLI](angular-cli.md) | **5/5** | ✅ | ✅ | ✅ | ⚠️ | ✅ | ✅ | del progetto (`@angular/cli`) |
 | [Bun](bun.md) | **4/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | fallback `1.4.4` / pin via `mise` |
 | [TypeScript (`tsc`)](tsc.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | locale / fallback `6.0.3` + `scip-typescript@0.6.2` |
 | [Lerna](lerna.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | del progetto (`< 7` bootstrap) |

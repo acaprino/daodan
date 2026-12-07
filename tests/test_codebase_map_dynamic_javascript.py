@@ -494,6 +494,7 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     assert set(preparation.NODE_REGISTRIES) <= set(given["registries"])
     # the execution: the declared script, the recorder preloaded, nothing of the project changed
     assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js"' in execute
+    assert "DYN_TEST_INSPECTOR=1" in execute and "DYN_TEST_INSPECTOR" not in prepare
     assert "DYN_ROOT=/work" in execute and "DYN_BABEL=/daodan/state/tools/npm/lib/node_modules/@babel/core" in execute
     assert "TURBO_ENV_MODE=loose" in execute  # Turborepo's tasks get the recorder's variables too
     assert f'timeout -k 30 {observer.LIMIT} npm run "$3"' in execute and "\nrun 0 . test\n" in execute
@@ -505,6 +506,15 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
                                "state": "ran", "exit_code": 0, "seconds": 3, "processes": 1,
                                "cpus": observer.CPUS, "memory": observer.MEMORY}]
     assert result["sites"] == [{**site("test/index.test.js", 5, 25, "first", FIRST), "role": "call"}]
+
+
+def test_the_recorder_opens_no_inspector_in_a_shared_service_namespace(tmp_path):
+    played = Played({"tests-0.log": "ok\n"}, {"execute.log": "DAODAN-DYNAMIC 0 exit 0 3\n"})
+    with container.beside([{"name": "db", "image": "postgres"}], {}):
+        observe(tmp_path, played)
+    execute = played.given["command"][-1]
+    assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js"' in execute
+    assert "DYN_TEST_INSPECTOR=0" in execute
 
 
 def test_the_sites_of_every_process_are_one_observation(tmp_path):

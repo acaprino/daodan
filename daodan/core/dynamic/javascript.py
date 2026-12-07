@@ -257,7 +257,7 @@ def _browser_args(run: dict, read) -> list[str]:
     return args
 
 
-def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, str, dict]:
+def scripts(planned: dict, restores: list[str], cpus: int = CPUS, *, open_inspector: bool = False) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and the stated Node's install (`preparation.toolchains`):
     `restores` are the lines of the project's own restore, `cpus` the CPUs each run is pinned to."""
     chains = preparation.toolchains([item for item in planned.get("toolchains") or ()
@@ -292,7 +292,7 @@ def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, 
 
     execute = ["set -u", f"mkdir -p {OUT}",
                f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1"
-               " NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true",
+               f" NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true DYN_TEST_INSPECTOR={int(open_inspector)}",
                pinned(cpus), *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', 'npm run "$3"'),
                # an arbitrary command, its words quoted as one line by Daodan
                *(function("script", f'NODE_OPTIONS="--require {IN}/{RECORDER.name}"', 'sh -c "$3"')
@@ -502,7 +502,9 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     restored = typescript._prepared(project, planned.get("roots") or (), planned.get("refused") or ())
     restore_lines, shared = node_preparation.options(restored, planned.get("toolchains") or (),
                                                   (planned.get("declared") or {}).get("hosts", ()))
-    prepare, execute, chains = scripts(planned, restore_lines, cpus)
+    beside = container.BESIDE.get()
+    # Service containers share the execution's loopback in a CI pod.
+    prepare, execute, chains = scripts(planned, restore_lines, cpus, open_inspector=not (beside and beside[0]))
     runs = planned["runs"]
 
     def inputs() -> dict:

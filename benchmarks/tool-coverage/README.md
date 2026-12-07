@@ -63,6 +63,45 @@ modal run tests/modal_engine_pytest.py --smoke PREMAP --args "tests/test_webpack
 | Nx | `nx.json` attiva il comando Nx del progetto. Anche i target inferiti dai plugin diventano nodi con il manifest del progetto proprietario e la cartella di invocazione del workspace. | `nx show projects --json` elenca i progetti. `nx show project <progetto> --json` espone i target risolti. [Riferimento CLI Nx](https://nx.dev/docs/reference/nx-commands#nx-show) |
 | Turborepo | Daodan segue gli script npm dichiarati. Le prove native coprono il piano di build e un'esecuzione reale. | `turbo run <task> --dry=json` descrive un piano mirato. Il catalogo interrogabile varia fra versioni e può includere script che `turbo run` rifiuta. [CLI run](https://turborepo.dev/docs/reference/run#--dry--dry-run) · [Turborepo query](https://turborepo.dev/docs/reference/query) |
 
+## Prova delle source map nei test Angular
+
+Su Ionic Conference App (`bfc859271135`) e JHipster Sample App (`6b000b5d23a3`) il test esegue `ng test --watch=false` nel container di Daodan. La sonda disattiva l'apertura automatica in entrambe le varianti con `DYN_TEST_INSPECTOR=0` e ripete il comando con `--inspect=127.0.0.1:0`. Rileva il tipo di mappa segnalato da V8 e i siti attribuiti ai file sorgente.
+
+Il criterio è che entrambi i comandi finiscano con codice 0. Un aumento dei chunk con mappa inline e dei siti nei file sorgente con il debugger aperto conferma il ruolo della modalità di debug. Il confronto con JHipster controlla il comportamento del registratore con un'altra versione del runner.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k angular_unit_test_source_maps -q" --report benchmarks/tool-coverage/results/angular-source-maps.json
+```
+
+**Risultato su Modal in 183,82 secondi.** Tutte e quattro le esecuzioni di `ng test` escono con codice 0.
+
+| Progetto | Senza debugger in ascolto | Con debugger in ascolto |
+|---|---|---|
+| Ionic, Vitest 5.1.2 | 42 script con riferimento esterno, 0 siti | 42 script con mappa inline, 1.817 siti in 36 file |
+| JHipster, Vitest 4.1.11 | 161 script con mappa inline, 5.812 siti in 179 file | 161 script con mappa inline, 5.812 siti in 179 file |
+
+Angular 22.3.0 passa la mappa separata a Vite. Vitest 5.1.2 la reinserisce nel codice eseguito se rileva un inspector in ascolto. Il registratore usa una sessione Inspector interna e trova i siti quando l'esecuzione riceve la mappa inline. [Risultati](results/angular-source-maps.json) · [Corsa Modal](https://modal.com/apps/alfio-caprino/main/ap-vCBNDjIZyFs3FRYehN7CWp) · [Builder Angular](https://github.com/angular/angular-cli/blob/v22.3.0/packages/angular/build/src/builders/unit-test/runners/vitest/plugins.ts#L469-L483) · [Trasporto Vitest](https://github.com/vitest-dev/vitest/blob/v5.1.2/packages/vitest/src/runtime/moduleRunner/startVitestModuleRunner.ts#L138-L142)
+
+### Secondo progetto con Vitest 5.1.2
+
+Su NestJS Config (`c22dd3aa860a8`) la stessa sonda esegue `npm run test:integration -- tests/e2e/cache.spec.ts` nelle due modalità, con `VITEST_FS_MODULE_CACHE=false` in entrambe. Il criterio richiede uscita `0` in entrambe, la chiamata `get` a `tests/e2e/cache.spec.ts:27` assente dai siti del comando standard e il suo collegamento a `lib/config.service.ts:178` registrato nella variante con inspector. [Lockfile](https://github.com/nestjs/config/blob/c22dd3aa860a8a4751641c2bdc78eb97053ed23a/package-lock.json#L6016-L6018)
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k vitest_source_maps_place_nest -q" --report benchmarks/tool-coverage/results/nestjs-vitest-source-maps.json
+```
+
+**Risultato su Modal in 28,53 secondi.** Entrambi i comandi escono con codice `0`. Nel controllo senza inspector, V8 vede 34 script senza mappa e Daodan registra 0 siti. Con l'inspector vede 34 mappe inline e Daodan registra 184 siti in 17 file. Il sito `cache.spec.ts:27` raggiunge `ConfigService.get` in `config.service.ts:178`. Il blocco si riproduce con Vitest 5.1.2 anche fuori da Angular. [Risultati](results/nestjs-vitest-source-maps.json) · [Corsa Modal](https://modal.com/apps/alfio-caprino/main/ap-n5UjeMAOm2LptoVDPzJhRl)
+
+### Verifica del percorso standard
+
+La prova richiede che `ng test --watch=false` su Ionic e `npm run test:integration` su NestJS Config escano con codice `0` e che il registratore collochi le chiamate nei sorgenti. Su Ionic verifica anche i nodi comando, la build e la risposta dell'app sulla porta 4200. Un test di pianificazione verifica che il listener venga disabilitato se l'esecuzione condivide la rete con servizi CI.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_package_build_tools.py tests/test_codebase_map_dynamic_javascript.py -k "angular_targets_are or vitest_records_nest or vitest_source_maps_place_nest or tests_run_as_declared_under or recorder_opens_no_inspector or playwright_control_observations_stay" -q' --report benchmarks/tool-coverage/results/vitest-standard-tests.json
+```
+
+**Su Modal, 6 test passati in 127,05 secondi.** Il normale comando Ionic registra 1.817 siti in 36 file, di cui 195 raggiungono una funzione collocata nei sorgenti TypeScript del progetto. Su NestJS Config, l'intera suite registra 2.861 siti in 52 file e colloca la chiamata `cache.spec.ts:27` a `ConfigService.get` in `config.service.ts:178`. [Risultati](results/vitest-standard-tests.json) · [Corsa Modal](https://modal.com/apps/alfio-caprino/main/ap-7nIxgHbn1NPtd7qtyObEn8)
+
 ## Prova Zig
 
 Il [test](../../tests/test_zig_build_steps.py) usa Zig 0.16.0 per Linux x86-64, con SHA-256 dell'[indice ufficiale](https://ziglang.org/download/index.json), in due checkout con commit fissati. La fase di esecuzione gira nel container di Daodan. Il criterio della prova richiede che `zig build --list-steps` esca con codice 0, mostri `install`, `uninstall` e almeno i target dichiarati qui sotto, e lasci assente `zig-out`.

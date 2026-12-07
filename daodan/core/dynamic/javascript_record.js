@@ -263,10 +263,18 @@ function install(outFile) {
   const vm = require('vm');
   const Module = require('module');
   const inspector = require('inspector');
-  const { threadId } = require('worker_threads');
+  const { Worker, BroadcastChannel, isMainThread, threadId } = require('worker_threads');
+  const intervalDir = process.env.DYN_INTERVAL_DIR || null;
   const session = new inspector.Session();
   // A process without an inspector (the parent of `node --test`) runs as it is, unrecorded.
   try { session.connect(); } catch (error) { return; }
+  // Some VM-based runners attach source maps only when Node's inspector has an address.
+  // Open it from the preload so Node's test runner keeps its CLI concurrency settings.
+  if (isMainThread && !intervalDir && process.env.DYN_TEST_INSPECTOR === '1' && !inspector.url()) {
+    try { inspector.open(0, '127.0.0.1'); } catch (error) {
+      process.stderr.write(`Daodan could not open the Node inspector: ${error.message}\n`);
+    }
+  }
   // On the thread that owns the session the answer arrives before post returns.
   const post = (method, params) => { let out; session.post(method, params, (error, result) => { out = result; }); return out; };
   const urls = new Map();
@@ -316,7 +324,6 @@ function install(outFile) {
   const callees = [];
   const calleeIndex = new Map();
   const sites = new Map();       // site id -> Set of callee indexes
-  const intervalDir = process.env.DYN_INTERVAL_DIR || null;
   const intervalSites = intervalDir ? new Map() : null;
   const unobserved = new Set();  // project files that ran unrecorded
   const marked = new Set();      // project files whose recorded code ran
@@ -447,7 +454,6 @@ function install(outFile) {
   process.on('SIGTERM', () => { flush(); process.exit(143); });
   // A worker thread a pool terminates (Vitest's threads) runs no exit handler: it writes when the thread that
   // terminates it asks, over a channel that keeps no thread alive.
-  const { Worker, BroadcastChannel, isMainThread } = require('worker_threads');
   if (intervalDir && isMainThread) {
     let localSeq = 0;
     try { fs.mkdirSync(intervalDir, { recursive: true }); } catch (error) { /* exists */ }
