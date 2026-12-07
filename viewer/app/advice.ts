@@ -42,7 +42,7 @@ export function runAdvice(s: Snapshot, stage: string): Advice[] {
   if (row?.status === 'error') found.push({ tone: 'error', title: 'Il passo non è riuscito.', text: row.note });
   if (stage === 'assemble_graph' && s.graph && complete(s)) {
     const { sure, title } = graphVerdict(s.graph, gapRows(s).length);
-    found.push({ tone: sure ? 'success' : 'warning', title, text: sure ? '' : 'Un collegamento incerto può essere sbagliato; ogni informazione mancante è un pezzo che il grafo non mostra.',
+    found.push({ tone: sure ? 'success' : 'warning', title, text: sure ? '' : 'Una relazione incerta può essere sbagliata; ogni informazione mancante è un pezzo che il grafo non mostra.',
       ...(gapRows(s).length > 0 && { act: { label: 'Vedi che cosa manca', chosen: { tab: 'gaps' } } }) });
     const map = mapNotice(s);
     if (map) found.push({ tone: map.tone, title: map.title, text: map.message });

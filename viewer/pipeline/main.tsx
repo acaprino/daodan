@@ -6,7 +6,7 @@ import { AppWindow, startApp, useFocusKept, useWindow } from '@acaprino/imago';
 import type { AppView } from '@acaprino/imago';
 import { useMedia } from '@acaprino/sigrid';
 import { Badge, Button, Cell, Column, Heading, Icon, Select, Spacer, Split, Text } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Disclosure, Empty, ItemList, ItemRow, Steps } from '@acaprino/sigrid/components';
+import { DescriptionList, Disclosure, Empty, FieldDefaults, ItemList, ItemRow, Steps } from '@acaprino/sigrid/components';
 import { Inspector, Panel, SplitPane } from '@acaprino/sigrid/layout';
 import '@acaprino/sigrid/styles.css';
 import { Fold } from '../src/listed.tsx';
@@ -88,4 +88,4 @@ function Pipeline() {
   </AppWindow>;
 }
 
-startApp(DAODAN, document.getElementById('app')!, <Pipeline />);
+startApp(DAODAN, document.getElementById('app')!, <FieldDefaults variant="soft"><Pipeline /></FieldDefaults>);

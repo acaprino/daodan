@@ -1,0 +1,1 @@
+export{n as html}from"./chunk-ECQISUAR-0qlDK7hh.js";

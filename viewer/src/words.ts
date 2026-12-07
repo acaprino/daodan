@@ -85,7 +85,7 @@ const rest = (n: number, one: string, many: string, other: 'altro' | 'altra' = '
 export const MORE = {
   steps: (n: number) => rest(n, 'passo', 'passi'),
   flows: (n: number) => rest(n, 'flusso', 'flussi'),
-  links: (n: number) => rest(n, 'collegamento', 'collegamenti'),
+  links: (n: number) => rest(n, 'relazione', 'relazioni', 'altra'),
   evidence: (n: number) => rest(n, 'evidenza', 'evidenze', 'altra'),
   files: (n: number) => rest(n, 'file', 'file'),
   symbols: (n: number) => rest(n, 'simbolo', 'simboli'),
@@ -93,7 +93,7 @@ export const MORE = {
   relations: (n: number) => rest(n, 'relazione', 'relazioni', 'altra'),
   events: (n: number) => rest(n, 'evento', 'eventi'),
   hosts: (n: number) => rest(n, 'host', 'host'),
-  uncertain: (n: number) => rest(n, 'collegamento incerto', 'collegamenti incerti'),
+  uncertain: (n: number) => rest(n, 'relazione incerta', 'relazioni incerte', 'altra'),
 };
 
 // -- the model's closed lists ------------------------------------------------------------------------------------------
@@ -131,7 +131,8 @@ export const LINK_LABEL: Record<string, string> = {
 };
 // How many of each kind a relation counts: «2 chiamate, 1 import».
 const RELATIONS: Record<string, [string, string]> = {
-  calls: ['chiamata', 'chiamate'], imports: ['import', 'import'], uses: ['utilizzo', 'utilizzi'], reads: ['lettura', 'letture'],
+  calls: ['chiamata', 'chiamate'], imports: ['import', 'import'], uses: ['utilizzo', 'utilizzi'], reads: ['lettura', 'letture'], writes: ['scrittura', 'scritture'],
+  route: ['rotta', 'rotte'],
   declares: ['dichiarazione', 'dichiarazioni'], on: ['esecuzione su', 'esecuzioni su'], triggers: ['attivazione', 'attivazioni'],
 };
 export const relationCounts = (counts: Record<string, number>) => Object.entries(counts).map(([kind, count]) =>

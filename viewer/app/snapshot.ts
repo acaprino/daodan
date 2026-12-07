@@ -52,9 +52,12 @@ export type Symbols = {
   file: string; loading?: boolean; error?: string; symbols?: { id: string; name: string; lines?: number[]; freshness?: string }[]; calls?: Call[];
 };
 
+// The text of the file on the code screen, asked when it is chosen.
+export type Source = { file: string; loading?: boolean; error?: string; text?: string; lines?: number };
+
 export type EngineDraft = Partial<Engine> & { api_key: string };
 export type EngineWork = 'save' | 'probe' | 'forget';
-export type Asked = { state: string; text: string; tools: string[]; cause: string | null };
+export type Asked = { run: string; question: string; state: string; text: string; tools: string[]; cause: string | null };
 
 export type Snapshot = Readonly<{
   kept: Kept;
@@ -65,14 +68,17 @@ export type Snapshot = Readonly<{
   entries: readonly Entry[] | null; entriesError: string;
   unlinked: Unlinked | null; unlinkedError: string;
   graph: Graph | null; graphError: string; graphLoading: boolean;
-  flows: readonly FlowSummary[]; activeFlowRef: string | null; activeFlow: FlowDetail | null; flowLoading: boolean; flowEdge: string | null;
-  groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person chose it
+  flows: readonly FlowSummary[]; flowsLoading: boolean; flowsError: string; activeFlowRef: string | null; activeFlow: FlowDetail | null; flowLoading: boolean; flowEdge: string | null;
+  groupWanted: boolean;
+  flowWanted: boolean;  // the graph screen is to show the details of the flow chosen elsewhere (the overview)  // the graph screen is to show the details of the group it is read from: the person chose it
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it
   pathPage: PathPage | null;
   symbols: Symbols | null;
+  source: Source | null;
+  codeAsked: number;  // counts the times a place in the code was asked: the same line asked again is brought back in sight
   events: readonly RunEvent[];
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
-  question: string; asked: Asked | null;
+  question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
   hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy

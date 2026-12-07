@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { FieldDefaults } from '@acaprino/sigrid/components';
 import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotices, useNotify, useWindow } from '@acaprino/imago';
 import type { AppView } from '@acaprino/imago';
 import { useMedia } from '@acaprino/sigrid';
@@ -16,6 +17,7 @@ import { Mark } from '../src/mark.tsx';
 import { DAODAN } from '../src/page.ts';
 import { plural } from '../src/words.ts';
 import { analysisActions, AnalysisScreen } from './analysis.tsx';
+import { codeActions, CodeScreen } from './code-screen.tsx';
 import { CommandDialog } from './command-form.tsx';
 import { engineActions, EngineScreen } from './engine-screen.tsx';
 import { FrameContext } from './frame.tsx';
@@ -27,6 +29,7 @@ import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
 import { serviceLine } from './notices.ts';
 import { finishedNotice, runningAnalysis, statusOf } from './plan.ts';
+import { overviewActions, OverviewScreen } from './overview-screen.tsx';
 import { legendFor } from './scene.ts';
 import { ctx, slug } from './snapshot.ts';
 import { AgainCommand } from './step-tools.tsx';
@@ -40,9 +43,11 @@ import { toggleWhole } from './work.tsx';
 // (null where there is nothing: an element that draws nothing would leave an empty bar).
 type Screen = AppView<Place> & { Screen: ComponentType; actions: (s: Snapshot, narrow: boolean) => ReactNode };
 const PLACES: Screen[] = [
+  { id: 'overview', label: 'Panoramica', icon: 'home', command: 'Vai alla Panoramica', Screen: OverviewScreen, actions: overviewActions },
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
   { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
-  { id: 'engine', label: 'Motore e domande', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
+  { id: 'code', label: 'Codice', icon: 'code', command: 'Vai al Codice', Screen: CodeScreen, actions: codeActions },
+  { id: 'engine', label: 'Motore', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
 ];
 
 // Whether the focus is in the details, beside the content or over it, or in the palette that closes them.
@@ -50,8 +55,11 @@ const inDetails = () => document.activeElement?.closest('aside, [role="dialog"]'
 
 // What the screens share. It changes with the details alone, so an event of the run draws again only what reads it.
 // `leave`: the details of a screen go with it, and the focus stays where the person is.
-function useShared(): { frame: Frame; leave: () => void } {
-  const [detail, setDetail] = useState<Detail | null>(null);
+// Details are of the screen they were opened on: a screen changed by the model (a notice of the window, a file opened alone) does not
+// keep another's in the inspector.
+function useShared(screen: string): { frame: Frame; leave: () => void } {
+  const [opened, setDetail] = useState<{ detail: Detail; screen: string } | null>(null);
+  const detail = opened && opened.screen === screen ? opened.detail : null;
   const [asking, setAsking] = useState(false);
   const [field, search] = useState<HTMLInputElement | null>(null);
   const reveal = useRef<(() => void) | null>(null);
@@ -60,7 +68,7 @@ function useShared(): { frame: Frame; leave: () => void } {
     const at = document.activeElement;
     if (next.opener !== undefined) opener.current = next.opener;
     else if (!inDetails()) opener.current = at instanceof HTMLElement && at !== document.body ? at : null;
-    setDetail(next);
+    setDetail({ detail: next, screen: model.snapshot().kept.screen });
     setAsking(false);
   }, []);
   const ask = useCallback(() => setAsking(true), []);
@@ -99,7 +107,7 @@ function Key() {
 
 function App() {
   const s = useModel();
-  const { frame, leave } = useShared();
+  const { frame, leave } = useShared(s.kept.screen);
   const { field, reveal, detail, close, asking, ask, hush } = frame;
   const notify = useNotify(), { unread } = useNotices(), window_ = useWindow();
   const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)');  // the status row is one line
@@ -190,4 +198,5 @@ function App() {
 }
 
 // The drawer of the requests draws what is said: the other pages have no place for it, and there it floats.
-startApp({ ...DAODAN, keepNotices: true }, document.getElementById('app')!, <App />);
+// The fields are Sigrid's soft ones, a light fill with no border: calmer than an outline on every screen (the owner, 2026-12-07).
+startApp({ ...DAODAN, keepNotices: true }, document.getElementById('app')!, <FieldDefaults variant="soft"><App /></FieldDefaults>);

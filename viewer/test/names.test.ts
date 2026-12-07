@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { entryName, headOf, levelsTitle, nodeMeta, projectName, stepMeta, thingName } from '../src/names.ts';
+import { entryName, flowLine, headOf, levelsTitle, nodeMeta, projectName, stepMeta, thingName } from '../src/names.ts';
 import type { FlowStep, FlowSummary, View, ViewNode } from '../src/projection.ts';
 import { MORE, plural, relationCounts } from '../src/words.ts';
 
@@ -22,13 +22,14 @@ test('one thing is counted in the singular, none and many in the plural', () => 
 
 test('the row that opens the rest of a list says how many, in the gender and number of what it holds', () => {
   assert.deepEqual([MORE.steps(1), MORE.steps(3)], ['1 altro passo', 'Altri 3 passi']);
-  assert.deepEqual([MORE.links(1), MORE.links(2)], ['1 altro collegamento', 'Altri 2 collegamenti']);
+  assert.deepEqual([MORE.links(1), MORE.links(2)], ['1 altra relazione', 'Altre 2 relazioni']);
   assert.deepEqual([MORE.evidence(1), MORE.evidence(2)], ['1 altra evidenza', 'Altre 2 evidenze']);
   assert.deepEqual([MORE.files(1), MORE.files(2)], ['1 altro file', 'Altri 2 file']);
 });
 
 test('a relation says how many of each kind it counts, and a kind with no word keeps its own', () => {
   assert.equal(relationCounts({ calls: 2, imports: 1, reads: 1, uses: 3 }), '2 chiamate, 1 import, 1 lettura, 3 utilizzi');
+  assert.equal(relationCounts({ writes: 1, route: 2 }), '1 scrittura, 2 rotte');
   assert.equal(relationCounts({ altro: 2 }), 'altro: 2');
 });
 
@@ -79,4 +80,9 @@ test('persone UI nodes use their Italian labels, icons, and flow list pluralizat
   assert.deepEqual(headOf(VIEW, deviceNode), { title: 'Dettaglio', name: 'Browser', icon: 'device' });
   assert.deepEqual([MORE.flows(1), MORE.flows(3)], ['1 altro flusso', 'Altri 3 flussi']);
   assert.equal(relationCounts({ on: 1, triggers: 2 }), '1 esecuzione su, 2 attivazioni');
+});
+
+test('a flow\'s line says where it starts, then what it lacks and where its profiles differ', () => {
+  assert.equal(flowLine({ entry_kind: 'user_action', complete: true }), entryName('user_action'));
+  assert.equal(flowLine({ entry_kind: 'user_action', complete: false, divergences: 2 }), `${entryName('user_action')} · incompleto · 2 divergenze`);
 });

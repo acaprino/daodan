@@ -1,7 +1,7 @@
 // The content: one panel, with its controls, filters, and the canvas as its body. Controls never move: disabled when inactive (R14).
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { Button, Column, Icon, Progress, Text } from '@acaprino/sigrid/primitives';
+import { Badge, Button, Cell, Column, Icon, Popover, PopoverContent, PopoverTrigger, Progress, Switch, Text } from '@acaprino/sigrid/primitives';
 import { Empty, Note, SearchField } from '@acaprino/sigrid/components';
 import { Panel, useAppShell } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
@@ -10,7 +10,7 @@ import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { flowEdgeIds } from './flow-steps.ts';
 import type { Model, Shown } from './model.ts';
 import { levelsTitle } from './names.ts';
-import { CompactToggle, NatureControls, ProfileSelect } from './nature-controls.tsx';
+import { CompactToggle, NatureMenu, NatureModeToggle, ProfileSelect } from './nature-controls.tsx';
 import { absentLabel } from './natures.ts';
 import { focusIdsFor, toggledGroup } from './projection.ts';
 import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
@@ -91,23 +91,41 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
   const absent = ready ? absentLabel(view?.absent) : null;
   const reset = () => dispatch({ type: 'resetFilters' });
   const info = ready && shownDetails(state) === 'project';
+  // One row: the search takes the room left, then what filters, then how the graph is drawn in one popover. On a phone the mode of the
+  // natures goes in the popover too, so the canvas starts under two rows and not five.
+  const narrow = useMedia('(width < 620px)');
+  const [minimap, setMinimap] = useState(true);
+  const mode = <NatureModeToggle mode={state.natureMode} disabled={!ready} onMode={mode => dispatch({ type: 'natureMode', mode })} />;
+  // On a phone the search comes last, on a row of its own as wide as the screen.
+  const find = <Cell grow><SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filter}
+    onValueChange={text => dispatch({ type: 'filter', text })} /></Cell>;
   const filters = <>
-    <NatureControls natures={state.natures} mode={state.natureMode} disabled={!ready}
-      onToggle={nature => dispatch({ type: 'toggleNature', nature })}
-      onMode={mode => dispatch({ type: 'natureMode', mode })} />
-    <CompactToggle compact={state.compact} disabled={!ready} onCompact={compact => dispatch({ type: 'compact', compact })} />
+    {!narrow && find}
+    <NatureMenu natures={state.natures} disabled={!ready} onToggle={nature => dispatch({ type: 'toggleNature', nature })} />
+    {!narrow && mode}
     <ProfileSelect profiles={profiles} profile={state.profile} disabled={!ready}
       onProfile={profile => dispatch({ type: 'profile', profile })} />
-    <SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filter}
-      onValueChange={text => dispatch({ type: 'filter', text })} />
-    <Button variant="ghost" size="sm" disabled={!filtersActive} onClick={reset}><Icon name="clearFilter" />Azzera filtri ({plural(filtered, 'nascosto', 'nascosti')})</Button>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" disabled={!ready}><Icon name="sliders" />Vista{state.compact && <Badge variant="secondary">1</Badge>}</Button>
+      </PopoverTrigger>
+      <PopoverContent align="end">
+        <Column gap="md">
+          {narrow && mode}
+          <CompactToggle compact={state.compact} disabled={!ready} onCompact={compact => dispatch({ type: 'compact', compact })} />
+          {!tight && <Switch checked={minimap} onCheckedChange={setMinimap}>Minimappa</Switch>}
+        </Column>
+      </PopoverContent>
+    </Popover>
+    <Button variant="ghost" size="sm" disabled={!filtersActive} onClick={reset}><Icon name="clearFilter" />Azzera filtri</Button>
     {tight && runs}
+    {narrow && find}
   </>;
 
   const levels = levelsTitle(view);
   const busy = graph.waiting || viewLoading;
   const inView = busy ? 'Dispongo il grafo…'
-    : `${plural(visible.nodes.length, 'nodo', 'nodi')} · ${plural(visible.edges.length, 'relazione visibile', 'relazioni visibili')}`;
+    : [plural(visible.nodes.length, 'nodo', 'nodi'), plural(visible.edges.length, 'relazione visibile', 'relazioni visibili'), filtered > 0 && plural(filtered, 'nascosto', 'nascosti')].filter(Boolean).join(' · ');
 
   return <Panel title={title}
     subtitle={ready ? <>{levels && `${levels} · `}<Text role="status">{inView}</Text></> : undefined}
@@ -131,7 +149,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
           ? <Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} />
           : <>
               <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={scene.direction}
-                layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} compact={Boolean(graph.drawing.compact)} movable animated
+                layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} compact={Boolean(graph.drawing.compact)} minimap={minimap && !tight} minFitZoom={narrow ? 0.4 : undefined} movable animated
                 onSelect={id => dispatch({ type: 'select', id })}
                 onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: id !== null && state.flow !== null && activeFlowEdges.has(id) })}
                 onToggle={id => dispatch({ type: 'toggleGroup', id, view })} />

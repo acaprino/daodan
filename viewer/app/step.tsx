@@ -56,7 +56,8 @@ export function Step({ stage, line, badge, advice = [], fill = false, bare = fal
   return <ScreenPanel title={title} subtitle={!narrow && said} tools={row}
     actions={<>{Tools && roomy && <Tools />}{!narrow && badge}<StepTools stage={stage} name={name} advice={advice} /></>}>
     <Column id={STEP} role="group" aria-label={title} tabIndex={-1} onKeyDown={enter} fill={fill && (bare || !tight)} pad={bare ? undefined : 'lg'} gap="lg">
-      {narrow && !bare && <Split><Text variant="soft">{said}</Text>{badge}</Split>}
+      {/* on a phone the path above already says the step's state: the badge is said once */}
+      {narrow && !bare && (path ? <Text as="p" variant="soft">{said}</Text> : <Split><Text variant="soft">{said}</Text>{badge}</Split>)}
       {children}
     </Column>
   </ScreenPanel>;
