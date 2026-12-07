@@ -200,10 +200,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| pot-webview | . | pnpm | package.json | pnpm-lock.yaml | javascript, typescript | React, Vite, Tauri webview, Tesseract.js |
-| pot-native | src-tauri | cargo | src-tauri/Cargo.toml | src-tauri/Cargo.lock | rust | Tauri, tiny_http, screenshots |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pot-webview | webview | . | pnpm | package.json | pnpm-lock.yaml | javascript, typescript | React, Vite, Tauri webview, Tesseract.js | yes | React and Vite front end of Pot, shown in the Tauri window. |
+| pot-native | webview | src-tauri | cargo | src-tauri/Cargo.toml | src-tauri/Cargo.lock | rust | Tauri, tiny_http, screenshots | yes | Tauri shell of Pot: the native window, its local HTTP server and screenshots. |
 
 ## 7. Edges between modules
 
@@ -272,16 +272,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | whole_system | note | surface | before | interactive | port | port_in | needs | also_in |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | pot-webview |  | . | pnpm, install | project | dichiarato | README_EN.md:438 | pnpm install | Installs the JavaScript dependencies needed by the webview and Tauri CLI. | not measured | yes |  |  |  |  |  |  |  |  |  |
-| prepares |  |  | . | sudo, apt-get, install, -y, libgtk-3-dev, libwebkit2gtk-4.0-dev, libayatana-appindicator3-dev, librsvg2-dev, patchelf, libxdo-dev, libxcb1, libxrandr2, libdbus-1-3 | project | dichiarato | README_EN.md:444 | sudo apt-get install -y | Installs the documented Linux native build and windowing dependencies. | not measured | yes | yes | Linux Debian/Ubuntu preparation only. |  |  |  |  |  |  |  |
-| starts |  | Pot desktop | . | pnpm, tauri, dev | project | dichiarato | README_EN.md:450 | pnpm tauri dev | Starts the native desktop debug build and the configured Vite development server. | not measured | yes | yes | 60828 is the default configurable native loopback listener. Vite serves assets on port 1420 in development. | desktop | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` | yes | 60828 | src-tauri/src/server.rs:12 |  |  |
-| builds |  | Pot desktop | . | pnpm, tauri, build | project | dichiarato | README_EN.md:455 | pnpm tauri build | Builds the Vite bundle and creates the platform desktop installer. | not measured | yes | yes |  |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` |  |  |  |  |  |
-| starts | pot-webview |  | . | pnpm, dev | project | dichiarato | src-tauri/tauri.conf.json:3 | pnpm dev | Starts the development asset server for the webview. | not measured |  |  | The native Tauri host supplies screenshot, OCR and operating-system IPC. | webview | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` |  | 1420 | vite.config.js:14 |  |  |
-| builds | pot-webview |  | . | pnpm, build | project | dichiarato | src-tauri/tauri.conf.json:4 | pnpm build | Compiles the production webview assets in dist. | not measured |  |  |  |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` |  |  |  |  |  |
-| builds |  |  | . | pnpm, tauri, build, -b, nsis,updater, --target, ${{ matrix.target }} | ci | dichiarato | .github/workflows/package.yml:214 | pnpm tauri build -b nsis,updater --target | Packages Windows NSIS and updater artifacts for the configured CI architecture. | not measured |  | yes |  |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/package.yml:207"}]` |  |  |  | `{"env": [{"name": "TAURI_PRIVATE_KEY"}, {"name": "TAURI_KEY_PASSWORD"}]}` |  |
-| debug |  | Pot desktop | . | pnpm, tauri, dev | project | dichiarato | README_EN.md:450 | pnpm tauri dev | Runs the desktop development mode. The native host registers a webview devtools command. | not measured | yes | yes |  | desktop | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` | yes |  |  |  | src/App.jsx:49, src-tauri/src/cmd.rs:219 |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | whole_system | note | surface | before | interactive | port | port_in | targets | needs | also_in |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | pot-webview |  | . | pnpm, install | project | dichiarato | README_EN.md:438 | pnpm install | Installs the JavaScript dependencies needed by the webview and Tauri CLI. | not measured | yes |  |  |  |  |  |  |  |  |  |  |
+| prepares |  |  | . | sudo, apt-get, install, -y, libgtk-3-dev, libwebkit2gtk-4.0-dev, libayatana-appindicator3-dev, librsvg2-dev, patchelf, libxdo-dev, libxcb1, libxrandr2, libdbus-1-3 | project | dichiarato | README_EN.md:444 | sudo apt-get install -y | Installs the documented Linux native build and windowing dependencies. | not measured | yes | yes | Linux Debian/Ubuntu preparation only. |  |  |  |  |  |  |  |  |
+| starts |  | Pot desktop | . | pnpm, tauri, dev | project | dichiarato | README_EN.md:450 | pnpm tauri dev | Starts the native desktop debug build and the configured Vite development server. | not measured | yes | yes | 60828 is the default configurable native loopback listener. Vite serves assets on port 1420 in development. | webview | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` | yes | 60828 | src-tauri/src/server.rs:12 | pot-native, pot-webview |  |  |
+| builds |  | Pot desktop | . | pnpm, tauri, build | project | dichiarato | README_EN.md:455 | pnpm tauri build | Builds the Vite bundle and creates the platform desktop installer. | not measured | yes | yes |  |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` |  |  |  | pot-native, pot-webview |  |  |
+| starts | pot-webview |  | . | pnpm, dev | project | dichiarato | src-tauri/tauri.conf.json:3 | pnpm dev | Starts the development asset server for the webview. | not measured |  |  | The native Tauri host supplies screenshot, OCR and operating-system IPC. | webview | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` |  | 1420 | vite.config.js:14 |  |  |  |
+| builds | pot-webview |  | . | pnpm, build | project | dichiarato | src-tauri/tauri.conf.json:4 | pnpm build | Compiles the production webview assets in dist. | not measured |  |  |  |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` |  |  |  |  |  |  |
+| builds |  |  | . | pnpm, tauri, build, -b, nsis,updater, --target, ${{ matrix.target }} | ci | dichiarato | .github/workflows/package.yml:214 | pnpm tauri build -b nsis,updater --target | Packages Windows NSIS and updater artifacts for the configured CI architecture. | not measured |  | yes |  |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/package.yml:207"}]` |  |  |  | pot-native, pot-webview | `{"env": [{"name": "TAURI_PRIVATE_KEY"}, {"name": "TAURI_KEY_PASSWORD"}]}` |  |
+| debug |  | Pot desktop | . | pnpm, tauri, dev | project | dichiarato | README_EN.md:450 | pnpm tauri dev | Runs the desktop development mode. The native host registers a webview devtools command. | not measured | yes | yes |  | webview | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": "README_EN.md:438"}]` | yes |  |  |  |  | src/App.jsx:49, src-tauri/src/cmd.rs:219 |
 
 ## 15. Commands proposed where the project declares none
 

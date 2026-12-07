@@ -536,6 +536,127 @@
       "grade": "dichiarato",
       "what": "Run the aarch64 workspace tests in QEMU using the documented test filter.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "Cargo.toml:2",
+      "has": "name = \"gitui\"",
+      "evidence": "src/components/textinput.rs:737",
+      "what": "Unit tests of the binary crate.",
+      "note": "The Makefile and CI run them through `cargo nextest run --workspace`.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "asyncgit",
+      "root": "asyncgit",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "asyncgit/Cargo.toml:2",
+      "has": "name = \"asyncgit\"",
+      "evidence": "asyncgit/src/asyncjob/mod.rs:225",
+      "what": "Unit tests of the crate.",
+      "note": "The Makefile and CI run them through `cargo nextest run --workspace`.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "filetreelist",
+      "root": "filetreelist",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "filetreelist/Cargo.toml:2",
+      "has": "name = \"filetreelist\"",
+      "evidence": "filetreelist/src/filetreeitems.rs:388",
+      "what": "Unit tests of the crate.",
+      "note": "The Makefile and CI run them through `cargo nextest run --workspace`.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "git2-hooks",
+      "root": "git2-hooks",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "git2-hooks/Cargo.toml:2",
+      "has": "name = \"git2-hooks\"",
+      "evidence": "git2-hooks/src/lib.rs:375",
+      "what": "Unit tests of the crate.",
+      "note": "The Makefile and CI run them through `cargo nextest run --workspace`.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "git2-testing",
+      "root": "git2-testing",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "git2-testing/Cargo.toml:2",
+      "has": "name = \"git2-testing\"",
+      "what": "Compiles the crate; it has no tests of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "scopetime",
+      "root": "scopetime",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "scopetime/Cargo.toml:2",
+      "has": "name = \"scopetime\"",
+      "what": "Compiles the crate; it has no tests of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "invalidstring",
+      "root": "invalidstring",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "invalidstring/Cargo.toml:2",
+      "has": "name = \"invalidstring\"",
+      "what": "Compiles the crate; it has no tests of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

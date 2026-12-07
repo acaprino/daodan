@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 1 |
 | external calls | 1 |
 | stores | 2 |
-| declared commands | 11 |
-| proposed commands | 1 |
+| declared commands | 12 |
+| proposed commands | 0 |
 | environment variables | 5 |
 | of which secret | 0 |
 | logins | 0 |
@@ -179,11 +179,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| electron-fiddle-monorepo | . | yarn | package.json | yarn.lock | typescript, javascript | yarn, vitest, typescript |
-| electron-fiddle | packages/app | yarn | packages/app/package.json | yarn.lock | typescript, javascript | electron, react, vite, electron-forge, vitest |
-| @electron/fiddle-core | packages/core | yarn | packages/core/package.json | yarn.lock | typescript, javascript | node, vitest, @electron/get |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| electron-fiddle-monorepo |  | . | yarn | package.json | yarn.lock | typescript, javascript | yarn, vitest, typescript | no | Yarn workspace root: the scripts, lint and test configuration of the two packages. |
+| electron-fiddle | webview | packages/app | yarn | packages/app/package.json | yarn.lock | typescript, javascript | electron, react, vite, electron-forge, vitest | yes | Electron Fiddle, the desktop app to write and run small Electron experiments. |
+| @electron/fiddle-core | library | packages/core | yarn | packages/core/package.json | yarn.lock | typescript, javascript | node, vitest, @electron/get | no | Runs fiddles from anywhere, on any Electron release. |
 
 ## 7. Edges between modules
 
@@ -245,25 +245,24 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | whole_system | before | also_in | surface | needs | runner | scope |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares |  |  | . | corepack, enable | project | dichiarato | CONTRIBUTING.md:25 | corepack enable | Enable Corepack's Yarn shim if using Corepack. | not measured | yes |  |  |  |  |  |  |
-| prepares |  |  | . | yarn, install, --immutable | ci | dichiarato | .github/workflows/ci.yml:56 | yarn install --immutable | Install workspace dependencies from the lockfile. The Electron postinstall downloads the app runtime. | not measured | yes |  |  |  |  |  |  |
-| prepares |  |  | . | yarn, generate | ci | dichiarato | .github/workflows/ci.yml:62 | yarn generate | Generate EIPC bindings and locale catalogs. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:15 |  |  |  |  |
-| starts |  | Fiddle desktop app | . | yarn, start | project | dichiarato | CONTRIBUTING.md:31 | yarn start | Start the Electron Forge development desktop app with Vite hot reload; the app script generates sources first. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:13, packages/app/package.json:18 | desktop |  |  |  |
-| starts |  | Fiddle desktop app | . | yarn, start:xvfb | project | dichiarato | package.json:14 | "start:xvfb" | Start the desktop app using a virtual display on Linux. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | packages/app/package.json:19 | desktop | `{"tools": [{"name": "Xvfb", "at": "packages/app/tools/electron-run.mjs:65"}]}` |  |  |
-| builds |  | Fiddle desktop app | . | yarn, package | project | dichiarato | package.json:29 | "package": | Package the app through Electron Forge in packages/app/out/. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}, {"root": ".", "argv": ["yarn", "generate"], "declared_in": ".github/workflows/ci.yml:62"}]` | CONTRIBUTING.md:43 |  |  |  |  |
-| builds |  | Fiddle desktop app | . | yarn, make | project | dichiarato | package.json:30 | "make": | Build platform installers with Electron Forge in packages/app/out/. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}, {"root": ".", "argv": ["yarn", "generate"], "declared_in": ".github/workflows/ci.yml:62"}]` | CONTRIBUTING.md:43 |  |  |  |  |
-| tests |  |  | . | yarn, test | ci | dichiarato | .github/workflows/ci.yml:79 | yarn test | Generate and run unit and component tests. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:24 |  |  | vitest | unit |
-| tests |  |  | . | yarn, test:watch | project | dichiarato | package.json:25 | "test:watch" | Run Vitest in watch mode. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}, {"root": ".", "argv": ["yarn", "generate"], "declared_in": ".github/workflows/ci.yml:62"}]` |  |  |  | vitest | unit |
-| tests |  | Fiddle desktop app | . | yarn, test:e2e | ci | dichiarato | .github/workflows/ci.yml:89 | yarn test:e2e | Generate sources and run desktop end-to-end tests against a real Electron build. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:26 | desktop | `{"tools": [{"name": "Xvfb on Linux unless an existing display is configured", "at": "packages/app/e2e/driver.ts:448"}]}` | vitest | ui |
-| tests |  |  | . | yarn, i18n:test | ci | dichiarato | .github/workflows/ci.yml:71 | yarn i18n:test | Run tests of the translation maintenance script with Node's test runner. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | packages/app/package.json:17 |  |  | node --test | unit |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | whole_system | before | also_in | surface | targets | needs | runner | scope |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares |  |  | . | corepack, enable | project | dichiarato | CONTRIBUTING.md:25 | corepack enable | Enable Corepack's Yarn shim if using Corepack. | not measured | yes |  |  |  |  |  |  |  |
+| prepares |  |  | . | yarn, install, --immutable | ci | dichiarato | .github/workflows/ci.yml:56 | yarn install --immutable | Install workspace dependencies from the lockfile. The Electron postinstall downloads the app runtime. | not measured | yes |  |  |  |  |  |  |  |
+| prepares |  |  | . | yarn, generate | ci | dichiarato | .github/workflows/ci.yml:62 | yarn generate | Generate EIPC bindings and locale catalogs. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:15 |  |  |  |  |  |
+| starts |  | Fiddle desktop app | . | yarn, start | project | dichiarato | CONTRIBUTING.md:31 | yarn start | Start the Electron Forge development desktop app with Vite hot reload; the app script generates sources first. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:13, packages/app/package.json:18 | webview | electron-fiddle |  |  |  |
+| starts |  | Fiddle desktop app | . | yarn, start:xvfb | project | dichiarato | package.json:14 | "start:xvfb" | Start the desktop app using a virtual display on Linux. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | packages/app/package.json:19 | webview | electron-fiddle | `{"tools": [{"name": "Xvfb", "at": "packages/app/tools/electron-run.mjs:65"}]}` |  |  |
+| builds |  | Fiddle desktop app | . | yarn, package | project | dichiarato | package.json:29 | "package": | Package the app through Electron Forge in packages/app/out/. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}, {"root": ".", "argv": ["yarn", "generate"], "declared_in": ".github/workflows/ci.yml:62"}]` | CONTRIBUTING.md:43 |  | electron-fiddle |  |  |  |
+| builds |  | Fiddle desktop app | . | yarn, make | project | dichiarato | package.json:30 | "make": | Build platform installers with Electron Forge in packages/app/out/. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}, {"root": ".", "argv": ["yarn", "generate"], "declared_in": ".github/workflows/ci.yml:62"}]` | CONTRIBUTING.md:43 |  | electron-fiddle |  |  |  |
+| tests |  |  | . | yarn, test | ci | dichiarato | .github/workflows/ci.yml:79 | yarn test | Generate and run unit and component tests. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:24 |  | electron-fiddle-monorepo, electron-fiddle, @electron/fiddle-core |  | vitest | unit |
+| tests |  |  | . | yarn, test:watch | project | dichiarato | package.json:25 | "test:watch" | Run Vitest in watch mode. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}, {"root": ".", "argv": ["yarn", "generate"], "declared_in": ".github/workflows/ci.yml:62"}]` |  |  |  |  | vitest | unit |
+| tests |  | Fiddle desktop app | . | yarn, test:e2e | ci | dichiarato | .github/workflows/ci.yml:89 | yarn test:e2e | Generate sources and run desktop end-to-end tests against a real Electron build. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | package.json:26 | webview | electron-fiddle | `{"tools": [{"name": "Xvfb on Linux unless an existing display is configured", "at": "packages/app/e2e/driver.ts:448"}]}` | vitest | ui |
+| tests |  |  | . | yarn, i18n:test | ci | dichiarato | .github/workflows/ci.yml:71 | yarn i18n:test | Run tests of the translation maintenance script with Node's test runner. | not measured | yes | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | packages/app/package.json:17 |  | electron-fiddle |  | node --test | unit |
+| tests | @electron/fiddle-core |  | packages/core | yarn, test | project | dichiarato | packages/core/package.json:16 | "test": "vitest run" | Runs the Vitest tests of the package. | not measured |  |  |  |  |  |  | vitest | unit |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | rests_on | runner | scope | before | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tests | @electron/fiddle-core | . | yarn, workspace, @electron/fiddle-core, test | proposal | proposto | Runs the installer library test suite independently of the desktop app. | Use the Yarn workspace selector to run the declared core package test script. | package.json:5, packages/core/package.json:16 | vitest | unit | `[{"root": ".", "argv": ["yarn", "install", "--immutable"], "declared_in": ".github/workflows/ci.yml:56"}]` | not measured |
+None.
 
 ## 16. Environment variables and credentials
 

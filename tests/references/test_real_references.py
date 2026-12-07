@@ -79,6 +79,34 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
         "x: login 1: «absent» is not within 3 lines of package.json:2"]
 
 
+def test_a_module_says_whether_it_starts_and_has_a_command_that_builds_tests_or_starts_it(monkeypatch):
+    said = {"runnable": False, "type": "library", "description": "Shared types."}
+    modules = [{"name": "api", "root": "api", "runnable": True, "type": "service", "description": "The HTTP API."},
+               {"name": "shell", "root": "shell", "runnable": True, "type": None, "description": "A window of its own kind."},
+               {"name": "types", "root": "types", **said}, {"name": "docs", "root": "docs", **said, "type": "web"},
+               {"name": "tool", "root": "tool", **said, "runnable": True}, {"name": "old", "root": "old"},
+               {"name": None, "root": "scripts", **said, "description": ""}]
+    graph = {"schema": real_references.GRAPH_SCHEMA, "case": "x", "modules": modules,
+             **{field: [] for field in real_references.GRAPH_FIELDS - {"schema", "case", "modules", "entry_points", "stores"}},
+             "entry_points": {}, "stores": {}}
+    monkeypatch.setattr(real_references, "_load", lambda case: graph)
+    wrong = "runnable (true or false), a description, and a type among"
+    assert [problem.split(wrong)[0] for problem in real_references.shape("x")] == [
+        f"x: module {name}: " for name in ("docs", "tool", "old", "scripts")]
+    command = {"root": ".", "argv": ["make"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:1",
+               "has": "all:", "what": "It.", "in_daodan": "not measured"}
+    commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d", "environment": [],
+                "logins": [], "gaps": [{"class": "not_started", "unit": "old", "what": "w", "why": "y"}],
+                "commands": [{**command, "kind": "starts", "unit": "api"}, {**command, "kind": "prepares", "unit": "types"},
+                             {**command, "kind": "builds", "unit": "api", "targets": ["shell", "docs"]},
+                             {**command, "kind": "tests", "unit": None, "whole_system": True, "runner": "make"},
+                             {**command, "kind": "debug", "unit": "tool"}]}
+    monkeypatch.setattr(real_references, "_commands", lambda case: commands)
+    monkeypatch.setattr(real_references, "_system", lambda case: {"nodes": []})
+    assert real_references.commands_shape("x") == [  # neither a command of the whole system nor a gap stands for a module's own
+        f"x: module {name}: no command builds, tests or starts it" for name in ("old", "scripts", "tool", "types")]
+
+
 def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_lists(monkeypatch):
     commands = {
         "schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",

@@ -10,12 +10,15 @@ A real case that measures the whole of Daodan is one folder, `examples/CASE/`:
 `source.json` (repository and commit), `expected.json` (the pre-map: `project-model/SCHEMA.md`), `system.json` (the
 system map with its flows, checked by `reference.py`) and `graph.json`. The graph (`daodan/real-graph-expected/v1`)
 is what the eight steps should give below the map: modules, technologies, entry points, the routes with their
-callers, the calls to externals, the stores and the gaps. In a checkout a cited `path` exists, a `path:line` is a
+callers, the calls to externals, the stores and the gaps. A module carries what the box `runnable` says of it
+(`runnable`, `type`, `description`: the label of its case). In a checkout a cited `path` exists, a `path:line` is a
 line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
 `literal`, where the framework takes the path from the file's place). Nothing here runs the project's code.
 
 Where the case has `commands.json` (`commands-brief.md`: what tests, starts, builds, prepares or debugs each module
-and interface), its shape is checked with the graph's, and in a checkout every line it cites holds its `has`.
+and interface), its shape is checked with the graph's, and in a checkout every line it cites holds its `has`. Every
+module of the graph has at least one command that builds, tests or starts it (`MODULE_KINDS`), its own or one that
+names it among its `targets` (the owner's rule, 7 December 2026).
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, system_map  # noqa: E402
 from daodan.core.boxes.commands import (GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
                                         SOURCES as COMMAND_GRADES, TEST_SCOPES)
+from daodan.core.boxes.runnable import KINDS as MODULE_TYPES, TYPES  # noqa: E402 - a module's `type`, in the box's words
 from reference import Project  # noqa: E402
 
 FIXTURES = HERE.parents[1] / "examples"
@@ -40,6 +44,8 @@ PLACE = re.compile(r"(?P<path>[^:\s]+?)(?::(?P<line>\d+)|::(?P<symbol>\S+))?")
 # The fields of a graph whose strings are places; the others are words (a method, a label, a sentence).
 PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middleware", "used_by", "template", "in",
           "rendered_by", "symbol", "static", "reads", "writes"}
+NOT_STARTED = MODULE_TYPES[MODULE_TYPES.index("library"):]  # the types of a module that does not start (`runnable.SYSTEM`)
+MODULE_KINDS = ("builds", "tests", "starts")  # every module has a command of one of these kinds
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
 USED_FOR = ("tests", "starts", "builds", "prepares", "debug", "release")
@@ -73,6 +79,11 @@ def shape(case: str) -> list[str]:
     problems += [f"{case}: {e['registry']} is not an id of the service registry"
                  for e in graph.get("externals", []) if e.get("registry") and e["registry"] not in known]
     names = {m["name"] or m["root"] for m in graph.get("modules", [])}  # a module without a name is named by its root
+    problems += [f"{case}: module {m['name'] or m['root']}: runnable (true or false), a description, and a type among "
+                 f"{', '.join(TYPES)} ({', '.join(NOT_STARTED)} only for one that does not start) or null"
+                 for m in graph.get("modules", [])
+                 if not (isinstance(m.get("runnable"), bool) and m.get("description") and "type" in m
+                         and (m["type"] is None or m["type"] in TYPES and (m["type"] in NOT_STARTED) != m["runnable"]))]
     problems += [f"{case}: {entry.get('module')} is not a module" for entries in graph.get("entry_points", {}).values()
                  for entry in entries if entry.get("module") is not None and entry["module"] not in names]
     return problems
@@ -171,6 +182,10 @@ def commands_shape(case: str) -> list[str]:
     for index, one in enumerate(commands.get("commands", [])):
         where = f"{case}: command {index} ({one.get('kind')} of {one.get('unit')})"
         problems += [f"{where}: {problem}" for problem in _command_problems(one, units, interfaces)]
+    acted = {unit for one in commands.get("commands", []) if one.get("kind") in MODULE_KINDS
+             for unit in (one.get("unit"), *(one.get("targets") or ()))}
+    problems += [f"{case}: module {unit}: no command {', '.join(MODULE_KINDS[:-1])} or {MODULE_KINDS[-1]} it"
+                 for unit in sorted(units - acted)]
     names = [one.get("name") for one in commands.get("environment", [])]
     problems += [f"{case}: variable {one.get('name')}: one entry per name, with secret, required, read_in, a default_in "
                  f"(a place or null), its units among the modules and what"
