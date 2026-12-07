@@ -235,7 +235,7 @@ Daodan maschera quei valori (`[<file>:<nome>]`) ovunque stiano, anche dentro una
 
 I valori di un file d'esempio (`.env.example`, `.env.sample`, `.env.template`, `.env.dist`, anche con un nome in mezzo come `.env.local.example`, e un `*.env` con una di quelle parole prima del suffisso, come `template.env`) sono pubblici: non si mascherano e non fanno scartare niente, salvo un valore che sta anche in un `.env` vero. Nella pre-mappa ogni valore è il suo nome, così nessun fatto ne contiene uno. Ogni altro file che Daodan non legge resta fuori con una lacuna `file_withheld` che lo nomina con la regola.
 
-Il motore su Windows è sempre quello di Daodan, Kiri in una sua distribuzione WSL 2; altrove è il Docker o il Podman dell'utente (`container.find_engine`). Senza un motore di container la tecnologia è una lacuna con causa e rimedio, mai un'esecuzione sull'host.
+Il motore su Windows è sempre quello di Daodan, Kiri in una sua distribuzione WSL 2; altrove è il Docker o il Podman dell'utente (`container.find_engine`). Podman non supera il controllo dell'isolamento, e la corsa finisce in una lacuna `gateway_open`. Senza un motore di container la tecnologia è una lacuna con causa e rimedio, mai un'esecuzione sull'host.
 
 Un analyzer che deve costruire il progetto lo fa con il build tool del progetto, come la sua CI, in due fasi. La preparazione (`preparation.py`) installa con mise le toolchain dichiarate, alla versione dichiarata, e ripristina le dipendenze con il gestore del progetto.
 

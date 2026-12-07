@@ -29,6 +29,7 @@ Daodan splits codebase analysis across separate modules. Each module owns one qu
 | Dynamic planner, router & orchestrator | [Dynamic Planner & Router](dynamic-planner.md) | `daodan/core/pipeline/`, `daodan/core/router.py`, `daodan/core/pipeline_tree.py` | In `daodan/core/` |
 | Outbound egress firewall proxy | [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md) | `daodan/core/egress_proxy.py` | Standalone (zero dependencies, zero regex, zero default whitelist) |
 | Container isolation, preparation & secret masking | [Container & Egress](container-and-egress.md) | `daodan/core/container.py`, `container_runner.py`, `preparation.py`, `docker_build.py`, `egress.py`, `secret_mask.py` | In `daodan/core/` |
+| Model touchpoints and what reaches a model | [Where AI enters the analysis](ai-in-the-analysis.md) | `daodan/core/engines.py`, `llm_orchestrator.py`, `boxes/commands.py`, `secret_mask.py`; `daodan/ui/` | In `daodan/core/` and `daodan/ui/` |
 
 ## Where the code departs from the contract
 

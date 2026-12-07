@@ -349,7 +349,9 @@ In `shop/`:
 
 ## Container isolation, firewall, and post-pipeline use
 
-Steps 4–7 copy perimeter files into a disposable container: Kiri on WSL 2 on Windows, or Docker/Podman on Linux and macOS ([Container & Egress](modules/container-and-egress.md) · [`egress_proxy` spec](specs/egress-proxy.md)). Outbound traffic exits only through `egress_proxy`. Canonical registries (`package-managers.json`) pass, unknown hosts pause in the App's Requests drawer and never auto-approve under MCP or CLI, `.env` values are read in a `--network none` container and masked in what the run keeps, and Secretlint scrubs LLM prompts.
+Steps 4–7 copy perimeter files, as a tar, into a disposable container: Kiri on WSL 2 on Windows, or Docker on Linux and macOS ([Container & Egress](modules/container-and-egress.md) · [`egress_proxy` spec](specs/egress-proxy.md)). A Podman run always ends in a `gateway_open` gap, because Podman does not pass the isolation check. Every phase that runs the project's code sits on an `--internal` network whose only way out is `egress_proxy`; image pulls go through the engine, outside the proxy.
+
+The proxy opens port 443 to the registries of `package-managers.json` and to hosts a person approved in the App's Requests drawer; under MCP or CLI an unapproved host is refused. It does not inspect traffic inside an open tunnel. Untracked `.env` files never enter the container; tracked ones do, with their real values, which Daodan reads in a `--network none` container to mask them in what the run keeps. Secretlint masks the prompts Daodan sends to a model engine, for the formats it recognises ([Where AI enters the analysis](modules/ai-in-the-analysis.md)).
 
 After `graph.ready` ([08 · Graph Assembly](modules/08-graph-assembly.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (28 tools, the `@server.tool` functions of `mcp_server.py`), and `senior-review` query the finished graph directly.
 
