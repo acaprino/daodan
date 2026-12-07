@@ -1235,6 +1235,20 @@ I test Python di `module_commands`, `runnable`, nodi nativi, profili e .NET dell
 girano su Modal (`modal run tests/modal_pytest.py --command "sh -c 'python -m pytest <i sei file> -q; python
 benchmarks/box-context/score.py --self-check'"`): 47 passati, 6 saltati, le regole del punteggio reggono.
 
+#### `runnable` v7: i tipi delle unità di supporto (7 dicembre 2026, da misurare)
+
+La regola del proprietario del 7 dicembre 2026 separa le unità del grafo in moduli attivi (codice con un ruolo nei
+flussi) e unità di supporto, che non si avviano mai. La v7 aggiunge a `type` i tipi di supporto (`SUPPORT`:
+`workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs`) e toglie `docs` dai tipi attivi: sono le
+parole dei riferimenti del corpus (`tests/references/real_references.py`). La riga su `runnable` del prompt resta
+quella della v5; cambia solo la riga su `type`. Il numero 6 è già stato usato dalla prova ritirata.
+
+Regola, scritta prima della misura (C con Sonnet e con Haiku sugli snapshot nativi, come la correzione 3): la v7 entra
+se, con ciascun modello, la selezione regge contro la v5 dello stesso modello, cioè almeno il 90% dei rilevanti e
+nessun rilevante in meno della v5. L'accordo dei tipi con i riferimenti del corpus si riporta, ma non decide. Se non
+regge, si torna alla v5 e i tipi di supporto restano solo nei riferimenti. La misura non è ancora stata fatta: va
+avviata a mano su Modal.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
