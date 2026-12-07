@@ -257,6 +257,26 @@ def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_star
     assert f" {built}/app/calc > " in execute  # the artifact, as the driver's command
 
 
+def test_a_cmake_app_whose_top_folder_declares_conan_is_restored_as_the_analyzer_restores_it(tmp_path):
+    """A top folder with a conanfile: its restore is the analyzer's (`indexers.clang.restores`), Debug on Release
+    dependencies, before the configure, which reads the initial cache naming Conan's toolchain."""
+    from daodan.core.indexers import clang as clang_index
+    from daodan.core.premap import cmake
+    built = cmake.build_folder(".")
+    (tmp_path / "conanfile.txt").write_text("[requires]\nfmt/10.2.1\n", encoding="utf-8")
+    record = {"starts": [{"root": "app", "mode": "run", "runner": "cmake", "declared_in": "app/CMakeLists.txt",
+                          "line": 1, "port": None, "needs_build": True, "argv": [f"{built}/app/calc"]}],
+              "builds": [{"root": "app", "runner": "cmake", "argv": ["cmake", "--build", built],
+                          "declared_in": "CMakeLists.txt"}]}
+    planned = app.plan(record)
+    own = app._restored(tmp_path, planned)
+    prepare, _execute = app.scripts(planned, [], own)
+    [restore] = clang_index.restores(tmp_path, ["."], "Debug").values()
+    assert all(line in prepare for line in preparation.setup(["cmake", "conan"])["lines"])
+    assert prepare.index(restore["line"]) < prepare.index(f"cmake -C {restore['init']} -S . -B {built}")
+    assert '-s "&:build_type=Debug"' in restore["line"]
+
+
 @pytest.mark.parametrize(("version", "declared_in", "installed"), [
     ("1.16", "go.mod", None),
     ("go1.22.4", "go.work", None),

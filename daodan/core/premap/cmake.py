@@ -59,12 +59,25 @@ VCPKG = (f'vcpkg install --x-manifest-root=. --x-install-root="{PREP}/$1/vcpkg_i
          ' "set(VCPKG_MANIFEST_INSTALL OFF CACHE BOOL \\"\\")"'
          ' "set(VCPKG_TARGET_TRIPLET x64-linux CACHE STRING \\"\\")"'
          f' "set(VCPKG_INSTALLED_DIR \\"{PREP}/$1/vcpkg_installed\\" CACHE PATH \\"\\")" > "{PREP}/$1/init.cmake"')
-CONAN = (f'conan profile detect --force >&2 && conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock)'
-         f' --output-folder="{PREP}/$1/conan" --build=missing -s build_type=Release'
-         ' -c tools.cmake.cmaketoolchain:user_presets="" >&2'  # nothing written into the project
-         f' && t=$(find "{PREP}/$1/conan" -name conan_toolchain.cmake | head -n 1) && [ -n "$t" ]'
-         ' && printf \'%s\n\' "set(CMAKE_TOOLCHAIN_FILE \\"$t\\" CACHE FILEPATH \\"\\")"'
-         f' "set(CMAKE_BUILD_TYPE Release CACHE STRING \\"\\")" > "{PREP}/$1/init.cmake"')  # the type it installed
+LOCK = '$([ -f conan.lock ] && echo --lockfile=conan.lock)'  # a conan.lock beside the conanfile is honoured
+
+
+def conan(consumer: str = "Release") -> str:
+    """Conan's install of a top folder, and the initial cache naming its toolchain. The dependencies are Release,
+    the type ConanCenter has binaries of (a Debug one is built from sources on hosts the preparation does not open);
+    the project itself is `consumer` (`&:`, Conan's pattern for it): the pre-map's and the index's Release, the dynamic
+    step's Debug (`indexers.clang.restores`). CMakeDeps writes the dependencies' files for the consumer's type, on
+    their Release binaries."""
+    return (f'conan profile detect --force >&2 && conan install . {LOCK}'
+            f' --output-folder="{PREP}/$1/conan" --build=missing -s build_type=Release'
+            + (f' -s "&:build_type={consumer}"' if consumer != "Release" else "")
+            + ' -c tools.cmake.cmaketoolchain:user_presets="" >&2'  # nothing written into the project
+            f' && t=$(find "{PREP}/$1/conan" -name conan_toolchain.cmake | head -n 1) && [ -n "$t" ]'
+            ' && printf \'%s\n\' "set(CMAKE_TOOLCHAIN_FILE \\"$t\\" CACHE FILEPATH \\"\\")"'
+            f' "set(CMAKE_BUILD_TYPE {consumer} CACHE STRING \\"\\")" > "{PREP}/$1/init.cmake"')
+
+
+CONAN = conan("Release")
 CONAN_PROFILE = (  # $2: the profile, from the top folder; the build type is the one the profile states
     'conan profile detect --force >&2 && bt=$(conan profile show -pr:h "$2" -pr:b default --format=json'
     ' | python3 -c "import json,sys; print(json.load(sys.stdin)[\'host\'][\'settings\'].get(\'build_type\','
@@ -74,6 +87,17 @@ CONAN_PROFILE = (  # $2: the profile, from the top folder; the build type is the
     ' && printf \'%s\\n\' "set(CMAKE_TOOLCHAIN_FILE \\"$t\\" CACHE FILEPATH \\"\\")"'
     f' "set(CMAKE_BUILD_TYPE $bt CACHE STRING \\"\\")" > "{PREP}/$1/init.cmake"')
 MANAGERS = (("vcpkg", ("vcpkg.json",), VCPKG), ("conan", ("conanfile.txt", "conanfile.py"), CONAN))
+# What each manager resolved, printed after its install in the pre-map's preparation, each answer after a line naming
+# it (`SEPARATOR`): vcpkg's installed tree (`vcpkg list`, then `x-package-info --x-installed`, which names each
+# package's dependencies), Conan's graph at the install's settings (`conan graph info`). `_graph` reads them.
+INSTALLED = f'--x-json --x-manifest-root=. --x-install-root="{PREP}/$1/vcpkg_installed"'
+GRAPHS = {
+    "vcpkg": (f'l=$(vcpkg list {INSTALLED}) && printf "\\036vcpkg-list\\n%s\\n" "$l"'
+              f' && printf "\\036vcpkg-info\\n" && vcpkg x-package-info --x-installed {INSTALLED} $(printf "%s" "$l"'
+              ' | python3 -c "import json,sys; print(\' \'.join(json.load(sys.stdin)))")'),
+    "conan": (f'printf "\\036conan-graph\\n" && conan graph info . {LOCK} -s build_type=Release --format=json'
+              ' 2>/dev/null'),
+}
 PROFILES = "profiles"  # the folder Conan's documentation keeps a project's profiles in
 SETTINGS = re.compile(r"(?m)^\s*\[settings\]\s*$")
 PROFILE_COMPILERS = re.compile(r"""(?m)^\s*(?:CC|CXX)\s*=\s*(\S+)|["'](?:c|cpp)["']\s*:\s*["']([^"']+)["']""")
@@ -247,10 +271,11 @@ def commands(context):
     out = []
     for top in tops:
         manager, choice = _manager(context, top)
-        if manager:
-            out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {manager[2]}', "prepare",
+        if manager:  # its resolution printed after it, whose failure leaves the restore its own (`_graph`)
+            out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {manager[2]}'
+                                                              f' && {{ {GRAPHS[manager[0]]} || true; }}', "prepare",
                                                   _key(top)],
-                        "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]],
+                        "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]], "graph": manager[0],
                         **({"choice": choice} if choice else {})})
         for preset in ["", *_presets(context, top)]:
             needs = _compilers(context, top, preset) if preset else []
@@ -278,7 +303,7 @@ def replies(stdout: str) -> dict[str, dict]:
 def read(context, commands, results):
     root = next((r["root"] for r in results if r.get("root")), "/")
     units: dict[tuple, dict] = {}
-    toolchains, gaps, reached, version = [], [], {}, None  # reached: folder -> the configure that reached it first
+    toolchains, gaps, reached, version, graphs = [], [], {}, None, []  # reached: folder -> its first configure
     declared: dict[str, list] = {}  # what the projects' own configures declare to run (`_declared`)
 
     def rel(path: str, base: str) -> str | None:
@@ -294,6 +319,10 @@ def read(context, commands, results):
                 gaps.append({"kind": "restore_failed", "path": command["cwd"], "manager": command["needs"][0],
                              **({"profile": command["argv"][5]} if len(command["argv"]) > 5 else {}),
                              "detail": _error(result["stderr"], RESTORE_ERROR) or f"exit {result['returncode']}"})
+            elif command.get("graph"):
+                graph, gap = _graph(context, command["cwd"], command["graph"], result["stdout"] or "")
+                graphs += [graph] if graph else []
+                gaps += [gap] if gap else []
             continue
         top, preset, profile = command["cwd"], command["argv"][4], command.get("profile")
         variant = {"preset": preset} if preset else {"profile": profile} if profile else {}
@@ -366,5 +395,84 @@ def read(context, commands, results):
                              "detail": "no configure reached this CMakeLists.txt: its targets are unknown"})
     facts = {"units": list(units.values()), "toolchains": toolchains} if units or toolchains else {}
     facts.update({facet: items for facet, items in declared.items() if items})
+    if graphs:
+        facts["package_graphs"] = graphs
     return {"facts": facts, "gaps": gaps, "covers": {"cmake-target": sorted(reached)},
             **({"version": version} if version else {})}
+
+
+def _answers(stdout: str) -> dict[str, object]:
+    """The JSON answers a resolution printed (`GRAPHS`), by name; one that is no JSON is left out."""
+    out = {}
+    for record in stdout.split(SEPARATOR)[1:]:
+        name, _, text = record.partition("\n")
+        try:
+            out[name.strip()] = json.loads(text)
+        except ValueError:
+            continue
+    return out
+
+
+def _graph(context, top: str, manager: str, stdout: str) -> tuple[dict | None, dict | None]:
+    """The `package_graphs` entry of what `manager` resolved for `top` (`_vcpkg`, `_conan`), or the gap saying it
+    printed none: the project's node (its manifest, the name it declares), a node per package, an edge from each to
+    what it depends on."""
+    answers = _answers(stdout)
+    try:
+        graph = (_vcpkg if manager == "vcpkg" else _conan)(context, top, answers)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        graph = None
+    if graph is None:
+        return None, {"kind": "model_partial", "path": top,
+                      "detail": f"{manager} installed the dependencies but printed no resolution Daodan reads"}
+    return graph, None
+
+
+def _vcpkg(context, top: str, answers: dict) -> dict | None:
+    from daodan.core.premap import vcpkg
+    listed, info = answers.get("vcpkg-list"), (answers.get("vcpkg-info") or {}).get("results")
+    if not isinstance(listed, dict) or not isinstance(info, dict):
+        return None
+    manifest = posixpath.join(top, vcpkg.FILE).removeprefix("./")
+    data = json.loads(context.inventory.text(manifest))
+    direct = {name for name, _ in vcpkg.declared(context.inventory.text(manifest))}
+    specs = sorted(listed)
+    at = {spec: index for index, spec in enumerate(specs, start=1)}
+
+    def node(spec: str) -> dict:
+        item, more = listed[spec], info.get(spec) or {}
+        port = item.get("port_version") or 0
+        return {"name": item.get("package_name") or spec.partition(":")[0],
+                "version": f"{item.get('version')}#{port}" if port else item.get("version"),
+                "dependencies": [{"to": at[dep]} for dep in sorted(set(more.get("dependencies") or ())) if dep in at]}
+
+    version = next((str(data[key]) for key in vcpkg.VERSIONS if data.get(key)), None)
+    nodes = [{"name": data.get("name") or posixpath.basename(context.root.joinpath(top).resolve().as_posix()),
+              "version": version, "manifest": manifest,
+              "dependencies": [{"to": at[spec]} for spec in specs if listed[spec].get("package_name") in direct]}]
+    return {"ecosystem": vcpkg.ECOSYSTEM, "path": manifest, "nodes": nodes + [node(spec) for spec in specs]}
+
+
+def _conan(context, top: str, answers: dict) -> dict | None:
+    found = ((answers.get("conan-graph") or {}).get("graph") or {}).get("nodes")
+    if not isinstance(found, dict) or "0" not in found:
+        return None
+    manifest = next((rel for name in ("conanfile.py", "conanfile.txt")
+                     for rel in [posixpath.join(top, name).removeprefix("./")] if rel in context.inventory.headers), None)
+    ids = ["0", *sorted((key for key in found if key != "0"), key=int)]
+    at = {key: index for index, key in enumerate(ids)}
+
+    def named(key: str) -> dict:
+        item = found[key]
+        name, _, rest = str(item.get("ref") or "").partition("/")
+        held = item.get("dependencies") or {}  # Conan 2 names every requirement, the transitive ones `direct: false`
+        direct = [dep for dep in held if not isinstance(held, dict) or (held[dep] or {}).get("direct", True)]
+        return {"name": item.get("name") or name, "version": item.get("version") or rest.partition("#")[0] or None,
+                "dependencies": [{"to": at[dep]} for dep in sorted(direct, key=int) if dep in at and dep != key],
+                **({"context": item["context"]} if item.get("context") not in (None, "host") else {})}
+
+    nodes = [named(key) for key in ids]
+    nodes[0].update({"manifest": manifest, "name": found["0"].get("name") or posixpath.basename(  # ref `conanfile`
+        context.root.joinpath(top).resolve().as_posix())})
+    nodes[0].pop("context", None)
+    return {"ecosystem": "conan", "path": manifest, "nodes": nodes}

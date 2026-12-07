@@ -934,7 +934,7 @@ def read(context, commands, results):
         "bundler": "rubygems", "composer": "composer", "cargo": "crates", "gomod": "go",
         "pep621": "pypi", "poetry": "pypi", "pip_requirements": "pypi", "pip_setup": "pypi",
         "pipenv": "pypi", "setup-cfg": "pypi", "npm": "npm", "bun": "npm", "deno": "npm",
-        "dockerfile": "docker", "docker-compose": "docker", "github-actions": "github-actions",
+        "dockerfile": "docker", "docker-compose": "docker", "github-actions": "github-actions", "conan": "conan",
     }
     for manager, files in (repository.get("packageFiles") or {}).items():
         eco = manager_ecosystems.get(manager)

@@ -76,7 +76,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
-        "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
+        "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed",
@@ -909,8 +909,8 @@ def test_the_maven_wrapper_gives_maven_and_not_its_own_version(tmp_path):
 
 
 def test_the_packages_a_file_declares_give_no_fact_and_its_runtime_is_a_toolchain(tmp_path):
-    """A Bazel module, a Conan file, a Helm chart, a Terraform module: their packages are each analyzer's; the
-    Terraform release a file requires is a toolchain."""
+    """A Bazel module, a Helm chart, a Terraform module: their packages are each analyzer's; the Terraform release a
+    file requires is a toolchain. A Conan file's requirements are packages of ecosystem `conan`."""
     files = {"MODULE.bazel": 'bazel_dep(name = "rules_cc", version = "0.0.9")\n', "conanfile.txt": "[requires]\nfmt/10.2.1\n",
              "main.tf": 'terraform {\n  required_version = ">= 1.6.0"\n}\n', "charts/shop/Chart.yaml": "name: shop\n"}
     facts = _renovate(tmp_path, files, {
@@ -920,7 +920,9 @@ def test_the_packages_a_file_declares_give_no_fact_and_its_runtime_is_a_toolchai
             {"depName": "cloudposse/label/null", "currentValue": "0.25.0", "depType": "module"},
             {"depName": "hashicorp/terraform", "currentValue": ">= 1.6.0", "depType": "required_version"}]}],
         "helmv3": [{"packageFile": "charts/shop/Chart.yaml", "deps": [{"depName": "postgresql", "currentValue": "16.2.1"}]}]})
-    assert facts == {"toolchains": [{"tool": "terraform", "version": ">= 1.6.0", "declared_in": "main.tf"}]}
+    assert facts == {"toolchains": [{"tool": "terraform", "version": ">= 1.6.0", "declared_in": "main.tf"}],
+                     "packages": [{"ecosystem": "conan", "name": "fmt", "version": "10.2.1",
+                                   "declared_in": "conanfile.txt"}]}
 
 
 def test_an_image_tag_gives_the_version_renovates_docker_versioning_reads_and_one_without_stays_a_gap(tmp_path):

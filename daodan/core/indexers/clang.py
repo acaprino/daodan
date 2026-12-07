@@ -926,11 +926,13 @@ def builds(units, workspace, top) -> list[dict]:
     return [{"root": root, "build": build, **extra} for (root, build), extra in plan.items()]
 
 
-def restores(project_dir: Path, roots) -> dict[str, dict]:
+def restores(project_dir: Path, roots, consumer: str = "Release") -> dict[str, dict]:
     """Per configure root that declares vcpkg or Conan, the restore the pre-map's configure of it has
     (`premap.cmake`; both declared, the one a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg):
     `{manager, line, init}`, the preparation's line installing the root's dependencies, its failure printed as
-    `preparation.restore` prints one, and the initial cache it writes, which names the manager's toolchain file."""
+    `preparation.restore` prints one, and the initial cache it writes, which names the manager's toolchain file.
+    `consumer` is the build type the root's own configure takes (Conan's, `premap.cmake.conan`; vcpkg installs
+    both)."""
     from daodan.core import container
     from types import SimpleNamespace
     from daodan.core.premap import cmake as premap_cmake
@@ -949,6 +951,7 @@ def restores(project_dir: Path, roots) -> dict[str, dict]:
         if manager is None:
             continue
         name, _marks, script = manager
+        script = premap_cmake.conan(consumer) if name == "conan" else script
         key, folder = premap_cmake._key(root), shlex.quote(posixpath.normpath(f"{container.WORKDIR}/{root}"))
         line = (f"( cd {folder} && mkdir -p {premap_cmake.PREP}/{key} && sh -c {shlex.quote(script)} prepare {key} )"
                 f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"

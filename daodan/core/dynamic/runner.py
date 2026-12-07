@@ -25,6 +25,7 @@ from pathlib import Path
 from daodan.core import preparation
 from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import rust
+from daodan.core.indexers import clang as clang_index
 from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
 from daodan.core.premap import command_nodes, make as premap_make
@@ -304,17 +305,21 @@ def restored(project: Path, planned: dict) -> dict:
                     )
     needs = {need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated
     configured = {}  # a CMake build's top folder -> its configure, in the preparation: FetchContent reaches the registries
+    tops = list(dict.fromkeys(posixpath.dirname(one["build"]["declared_in"]) or "." for one in planned["apps"]
+                              if (one.get("build") or {}).get("runner") == "cmake"))
+    managed = clang_index.restores(project, tops, "Debug") if tops else {}  # vcpkg's or Conan's, as Steps 4 and 6
     for one in planned["apps"]:
         build = one.get("build") or {}
         if build.get("runner") == "cmake":
             top = posixpath.dirname(build["declared_in"]) or "."
+            init = f"-C {shlex.quote(managed[top]['init'])} " if top in managed else ""
             configured.setdefault(top, (
-                f"( cd {folder(top)} && cmake -S . -B {shlex.quote(build['argv'][-1])} -DCMAKE_BUILD_TYPE=Debug )"
+                f"( cd {folder(top)} && cmake {init}-S . -B {shlex.quote(build['argv'][-1])} -DCMAKE_BUILD_TYPE=Debug )"
                 f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED cmake %s\\n' {shlex.quote(top)};"
                 f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
     if configured:
-        needs.add("cmake")
-        installs += configured.values()
+        needs.update(["cmake", *(item["manager"] for item in managed.values())])
+        installs += [*(item["line"] for item in managed.values()), *configured.values()]
     installs += [  # a folder whose makefile a configure of the project's own writes (`premap.make.own_configure`)
         f"( cd {folder(root)} && {premap_make.CONFIGURE} ) > {preparation.LOG} 2>&1 || {{ printf"
         f" 'DAODAN-RESTORE-FAILED make %s\\n' {shlex.quote(root)}; tail -n 30 {preparation.LOG};"

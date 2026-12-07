@@ -500,7 +500,8 @@ class ObserveTest(unittest.TestCase):
 
     def test_the_restore_is_the_analyzers_own_where_a_preset_names_conan_beside_vcpkg(self):
         """The observer restores a root as the C and C++ analyzer does (`indexers.clang.restores`, the pre-map's
-        choice): the manager a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg."""
+        choice): the manager a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg; the project Debug on
+        Release dependencies (`premap.cmake.conan`)."""
         presets = {"version": 3, "configurePresets": [
             {"name": "conan", "cacheVariables": {"CMAKE_TOOLCHAIN_FILE": "build/conan_toolchain.cmake"}}]}
         for name, text in {"vcpkg.json": '{"dependencies": ["fmt"]}', "conanfile.txt": "[requires]\nfmt/10.2.1\n",
@@ -509,7 +510,8 @@ class ObserveTest(unittest.TestCase):
         self.play_run()
         self.observe()
         prepared = self.script("prepare")
-        self.assertIn(index.restores(self.project, ["."])["."]["line"], prepared)
+        self.assertIn(index.restores(self.project, ["."], "Debug")["."]["line"], prepared)
+        self.assertIn('-s "&:build_type=Debug"', prepared)
         self.assertNotIn("vcpkg install", prepared)
         proxy, _prepare, _execute = self.created()
         self.assertIn("center2.conan.io", proxy)

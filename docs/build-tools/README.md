@@ -8,9 +8,9 @@ Indice operativo delle **37 schede** dei build tool, task runner e package manag
 
 | Voto | Significato | Quanti |
 | --- | --- | ---: |
-| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 18 |
+| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 20 |
 | **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 2 |
-| **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 8 |
+| **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 6 |
 | **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 8 |
 | **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 1 |
 
@@ -42,8 +42,8 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [Meson](meson.md) | **3/5** | — | ✅ | — | — | ✅ | — | `1.12.1` + Ninja `1.13.2` |
 | [GNU Autotools](autotools.md) | **3/5** | ✅ | — | — | — | ✅ | — | base (`noble`) + Bear `3.1.3` |
 | [Bazel](bazel.md) | **3/5** | — | ✅ | — | ⚠️ | ✅ | — | `9.3.1` |
-| [vcpkg](vcpkg.md) | **3/5** | — | ⚠️ | — | ✅ | ⚠️ | ⚠️ | `2026-10-29` (solo CMake) |
-| [Conan](conan.md) | **3/5** | ⚠️ | ⚠️ | — | ✅ | ⚠️ | ⚠️ | `2.34.0` (solo CMake) |
+| [vcpkg](vcpkg.md) | **5/5** | ✅ | ✅ | — | ✅ | ✅ | ✅ | `2026-10-29` (restore solo CMake) |
+| [Conan](conan.md) | **5/5** | ✅ | ✅ | — | ✅ | ✅ | ✅ | `2.34.0` (restore solo CMake) |
 | [Zig](zig.md) | **2/5** | ⚠️ | ✅ | ✅ | — | — | — | `0.16.0` |
 
 ## 3. JVM e .NET (6)

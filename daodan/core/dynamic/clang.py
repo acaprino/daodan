@@ -270,7 +270,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     shutil.rmtree(back, ignore_errors=True)  # a former run's outputs are not this one's
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
-    prepare, execute, needs = scripts(planned, index.restores(project, [run["root"] for run in runs]))
+    prepare, execute, needs = scripts(planned, index.restores(project, [run["root"] for run in runs], "Debug"))
 
     def inputs() -> dict:
         return {**callgrind.inputs(),

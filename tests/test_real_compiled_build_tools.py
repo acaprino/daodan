@@ -206,6 +206,56 @@ def test_native_cmake_package_restore_on_upstream_projects(tmp_path, manager, re
     assert results and all(results)
 
 
+@pytest.mark.parametrize(("manager", "repository", "commit", "example", "binary", "expected", "dependency"), [
+    pytest.param("vcpkg", "MicrosoftDocs/vcpkg-docs", "973c334dbb35771c50d87a294ee177303cbf3c1c",
+                 "vcpkg/examples/snippets/manifest-mode-cmake", "fibo", "fib(10) = 55", "fmt", id="vcpkg"),
+    pytest.param("conan", "conan-io/examples2", "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+                 "tutorial/consuming_packages/simple_cmake_project", "compressor", "ZLIB VERSION: 1.3.1", "zlib",
+                 id="conan"),
+])
+def test_cmake_package_graph_and_a_debug_start_on_the_restored_dependencies(tmp_path, manager, repository, commit,
+                                                                           example, binary, expected, dependency):
+    """The pre-map's restore prints what the manager resolved (`premap.cmake.GRAPHS`): the root's `package_graphs`
+    entry, an edge from the project to the dependency; the dynamic step restores the root as the analyzer does,
+    the project Debug (Conan's dependencies Release, mapped), then configures, builds and starts the program."""
+    checkout_root, project = tmp_path / "checkout", tmp_path / "example"
+    checkout(checkout_root, repository, commit)
+    shutil.copytree(checkout_root / example, project)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    name = egress.name(project)
+    with egress.analysis(name):
+        for host in preparation.NEEDS[manager]["hosts"]:
+            egress.respond(host, name, "once")
+        record = premap.write(manifest, sources=(premap.cmake, premap.vcpkg),
+                              runner=container_runner.runner(manifest))
+    [graph] = record.get("package_graphs") or [None]
+    nodes = graph["nodes"] if graph else []
+    linked = bool(nodes) and any(nodes[edge["to"]]["name"] == dependency for edge in nodes[0]["dependencies"])
+    report(manager, repository, commit, "graph", [], cwd=example, returncode=0 if linked else None, verified=linked,
+           evidence=f"{graph['path']}: {nodes[0]['name']} -> "
+                    f"{', '.join(nodes[edge['to']]['name'] + ' ' + str(nodes[edge['to']]['version']) for edge in nodes[0]['dependencies'])}"
+                    f"; {len(nodes) - 1} packages" if linked else "",
+           gap="" if linked else json.dumps(record.get("gaps") or [])[-2000:])
+    assert linked, record.get("gaps")
+    planned = app.plan(record, project=project)
+    assert [one["family"] for one in planned["apps"]] == ["cmake"], planned
+    with egress.analysis(name):
+        for host in preparation.NEEDS[manager]["hosts"]:
+            egress.respond(host, name, "once")
+        observed = app.observe(project, planned, tmp_path / "observe")
+    said = json.dumps(observed.get("gaps") or [])
+    log = (tmp_path / "observe" / "prepare.log")
+    prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
+    ran = bool(observed.get("apps")) and "build_failed" not in said and "restore_failed" not in said \
+        and "exited with code 0" in said and "DAODAN-RESTORE-FAILED" not in prepared
+    report(manager, repository, commit, "start", [*planned["apps"][0]["build"]["argv"], "&&", *planned["apps"][0]["argv"]],
+           cwd=example, returncode=0 if ran else None, verified=ran,
+           evidence=f"{manager} restored for Debug in the preparation, configured Debug, built, started {binary}; "
+                    "exited with code 0" if ran else "", gap="" if ran else (said + prepared[-1200:])[-2400:])
+    assert ran, observed
+
+
 def test_cmake_s_own_model_declares_the_executables_and_ctest_the_tests_and_daodan_runs_one(tmp_path):
     """zlib: CMake's File API names its executables, CTest lists the tests (`--show-only=json-v1`, no program before
     a build); the dynamic step configures in the preparation, builds and starts the program it picks."""
