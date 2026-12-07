@@ -18,4 +18,4 @@ version the files hold is the release's notes on GitHub; the pull request into m
   and offers only the files the run read. A file left out of the reading says why.
 - Motore keeps every question of the run in view, and forgets them when another run is chosen.
 - One name for each thing (relazioni, cartelle, informazioni mancanti) and one colour for each proof, on Panoramica as in the graph.
-- The interface stands on Imago 0.0.2.
+- The interface stands on Imago 0.0.3 and Sigrid 0.0.24; in Codice the source fills its pane and scrolls by itself.
