@@ -17,7 +17,9 @@ source and survive independent verification. Sources remain the authority.
 
 Eight steps, always in this order: each starts from what the ones before it established, and none finds out
 again what another already knows. Each uses the official tool of what it reads, behind an adapter, and writes
-what it could not do as a gap. [`pipeline.IDS`](daodan/core/pipeline/__init__.py) gives the eight IDs from the
+what it could not do as a gap.
+
+[`pipeline.IDS`](daodan/core/pipeline/__init__.py) gives the eight IDs from the
 [architecture](docs/specs/architettura.md). `snapshot.read_project` runs the first two, then `pipeline.run`
 runs the six stages in `pipeline.STEPS`. `events.LEGACY` maps historical journal names to their current IDs.
 
@@ -37,7 +39,7 @@ flowchart LR
 | 7. `run_and_observe` | On request (`run_commands`, off by default): runs selected tests and apps and records calls and UI interactions | Only inside the container | Step `RunAndObserve` (`dynamic.run`) | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
 | 8. `assemble_graph` | Derives edges between modules, links HTTP calls to routes, and reports gaps | No | Step `AssembleGraph` (`modules.ensure_graph`, `flows.cached_links`) | [Graph Assembly](docs/modules/08-graph-assembly.md) |
 
-The plan is not a step: it is the function `plan` of `pipeline.plan` (`daodan/core/pipeline/plan.py`), which—together with `CatalogRouter` (`daodan/core/router.py`)—composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Dynamic Planner & Router](docs/modules/dynamic-planner.md)).
+The plan is not a step: it is the function `plan` of `pipeline.plan` (`daodan/core/pipeline/plan.py`), which, together with `CatalogRouter` (`daodan/core/router.py`), composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Dynamic Planner & Router](docs/modules/dynamic-planner.md)).
 
 For a progressive, step-by-step walkthrough with a concrete repository trace, read **[How Daodan Works](docs/how-daodan-works.md)** and the **[Module Technical Index](docs/modules/README.md)**. After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user actions. [The pipeline stages, tools and examples](docs/plugins/codebase-map.md#pipeline).
 
@@ -46,10 +48,11 @@ For a progressive, step-by-step walkthrough with a concrete repository trace, re
 Only [stack-analyzer-daodan](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's
 stack-analyser, recognizes frameworks, libraries, tools and services, in the fast and the full scan alike. Daodan
 runs a pinned release, checked by sha256, with its own Node: it reads files and executes nothing of the project.
-It receives only the perimeter of what to skip and reads the project's files itself. Each sign keeps its file, its
-line when known and its source; in `technologies.json` it also keeps the scan it comes from, and a scan keeps the
-signs of the source that did not run. A URL host in the sources is a mention. For example, a Spring Boot starter in a Maven module
-identifies Spring Boot in that module.
+It receives only the perimeter of what to skip and reads the project's files itself.
+
+Each sign keeps its file, its line when known and its source; in `technologies.json` it also keeps the scan it comes
+from, and a scan keeps the signs of the source that did not run. A URL host in the sources is a mention. For example,
+a Spring Boot starter in a Maven module identifies Spring Boot in that module.
 
 The technology registry ([service-registry.json](daodan/data/service-registry.json)) only names: name, kind, category,
 type, site, mark, surface, support and the sources an entry comes from (`from`), plus the hosts of a rule. It is generated
@@ -60,13 +63,16 @@ adds names, kinds, types, sites, categories, surfaces and marks, never rules. [H
 
 Project code runs only in Daodan's container. Every phase, the preparation and the execution, reaches out only through
 a proxy, which opens the package registries and the hosts the user approved, and asks for any other. The registries are listed in
-[package-managers.json](daodan/data/package-managers.json). The managers' names come from Wikipedia's
+[package-managers.json](daodan/data/package-managers.json).
+
+The managers' names come from Wikipedia's
 [List of software package management systems](https://en.wikipedia.org/w/index.php?title=List_of_software_package_management_systems&oldid=1379970373),
 revision 1379970373 of 13 October 2026, read on 24 November 2026. Only the managers a Linux container restores
 dependencies with are kept, plus Go modules; `toolchains` lists the downloads of the language toolchains that
-Daodan's tools fetch. Wikipedia gives no hosts: they were written by hand. Hosts that take uploads beyond a package
-publish, such as GitHub and container registries, stay out: like any other host, they open only once the user approves
-them in the app, for the project or for one analysis.
+Daodan's tools fetch. Wikipedia gives no hosts: they were written by hand.
+
+Hosts that take uploads beyond a package publish, such as GitHub and container registries, stay out: like any other
+host, they open only once the user approves them in the app, for the project or for one analysis.
 
 ## Plugins
 
@@ -86,16 +92,21 @@ senior-review depends on Codebase Map; Codebase Map stands alone.
 2. **Ask.** The agent queries the map through the MCP tools (`codebase_map_search`,
    `_outline`, `_read`, `_edit_impact`, `_modules`, …) or `snapshot.py` instead of
    reading the tree; results carry `file:line` and status.
-3. **Review.** The model reads the request and decides the rigor (`quick`,
-   `standard`, `deep`); `review_roster.py` adds a floor from risk signals and fixes
-   the verification level. The coordinator understands the object and chooses the
-   reviewers by reading their mandates; `composition.py` binds the chosen reviewers
-   into isolated jobs made of focused role files; each finding declares premise,
-   provenance, trigger and evidence class; one fresh adversarial verifier per
-   finding challenges it (requiring a `file:line` counterexample to discard) within
-   a dynamic cost guard (25% of discovery spend, excluding `Low` unless
-   `--rigorous`, pausing before exceeding budget on `Critical`/`High`); the report
-   lists findings, questions for the author and coverage gaps.
+3. **Review.**
+   - The model reads the request and decides the rigor (`quick`, `standard`,
+     `deep`).
+   - `review_roster.py` adds a floor from risk signals and fixes the verification
+     level.
+   - The coordinator understands the object and chooses the reviewers by reading
+     their mandates.
+   - `composition.py` binds the chosen reviewers into isolated jobs made of
+     focused role files.
+   - Each finding declares premise, provenance, trigger and evidence class.
+   - One fresh adversarial verifier per finding challenges it (requiring a
+     `file:line` counterexample to discard) within a dynamic cost guard (25% of
+     discovery spend, excluding `Low` unless `--rigorous`, pausing before
+     exceeding budget on `Critical`/`High`).
+   - The report lists findings, questions for the author and coverage gaps.
 
 Roles cover one defect class each (authorization, transaction integrity,
 temporal resilience, …) and are composed into larger reviewers in
@@ -124,12 +135,14 @@ the skill `/codebase-map:map <request>`; its `codebase-map` MCP server is
 that server.
 
 Both packaged interfaces are made of the components of [Sigrid](https://github.com/acaprino/sigrid), with no class and
-no stylesheet of their own. Their sources are in `viewer/app/` and `viewer/src/`. To rebuild the offline pages packaged
-with Python, run `npm ci` and `npm run build` in `viewer/`. Run `npm test` for the pages' models and
-`npm run test:ui` for the packaged pages after installing Playwright Chromium. `npx --no sigrid-check src` and
-`npx --no sigrid-check app` check the viewer against Sigrid's design rules; the Verify workflow runs them with the tests.
-The release builds the pages again, checks that they are the committed ones and runs `npm run test:ui` before it builds
-the wheel.
+no stylesheet of their own. Their sources are in `viewer/app/` and `viewer/src/`.
+
+To rebuild the offline pages packaged with Python, run `npm ci` and `npm run build` in `viewer/`. Run `npm test` for
+the pages' models and `npm run test:ui` for the packaged pages after installing Playwright Chromium.
+
+`npx --no sigrid-check src` and `npx --no sigrid-check app` check the viewer against Sigrid's design rules; the Verify
+workflow runs them with the tests. The release builds the pages again, checks that they are the committed ones and runs
+`npm run test:ui` before it builds the wheel.
 
 ## Requirements
 

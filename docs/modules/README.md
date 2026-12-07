@@ -2,6 +2,7 @@
 
 > Step-by-step walkthrough: [How Daodan Works](../how-daodan-works.md).  
 > Normative architecture contract: [`docs/specs/architettura.md`](../specs/architettura.md).  
+> The process as the code runs it today (Italian): [`docs/plugins/codebase-map.md`](../plugins/codebase-map.md#pipeline).  
 > Machine-generated adapter & version tree: [`docs/pipeline/`](../pipeline/index.html) · Interactive simulator: [`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) · Build tool cards: [`docs/build-tools/README.md`](../build-tools/README.md).
 
 Daodan splits codebase analysis across separate modules. Each module owns one question, declares explicit inputs, outputs, and failure policies, and never duplicates work owned by an upstream module.
@@ -17,7 +18,7 @@ Daodan splits codebase analysis across separate modules. Each module owns one qu
 | 5 | `find_entry_points` | [05 · Entry Points](05-entry-points.md) | `daodan/core/entry_points/`, `binder.py`, `entries.py` | Container (framework tools + Noir) | Package in `daodan/core/` |
 | 6 | `link_calls` | [06 · Call Resolution](06-call-resolution.md) | `daodan/core/indexers/`, `engine_pass.py`, `resolve_edges.py`, `code_graph.py`, `edge_store.py`, `edge_view.py` | Container (SCIP indexers) | Package in `daodan/core/` |
 | 7 | `run_and_observe` | [07 · Dynamic Observation](07-dynamic-observation.md) | `daodan/core/dynamic/`, `commands.py`, `observed_entries.py` | Container (opt-in) | Package in `daodan/core/` |
-| 8 | `assemble_graph` | [08 · Graph Assembly](08-graph-assembly.md) | `daodan/core/pipeline/__init__.py` (`AssembleGraph`), `modules.py`, `flows.py`, `http_wrappers.py`, `node_model.py`, `visual.py`, `project_file.py` | No (host) | In `daodan/core/` |
+| 8 | `assemble_graph` | [08 · Graph Assembly](08-graph-assembly.md) | `daodan/core/pipeline/__init__.py` (`AssembleGraph`), `modules.py`, `flows.py`, `entries.py`, `http_wrappers.py`, `link_types.py`, `link_strategies.py`, `node_model.py`, `visual.py`, `project_file.py` | No (host) | In `daodan/core/` |
 
 ## Cross-cutting and standalone modules
 
@@ -29,6 +30,16 @@ Daodan splits codebase analysis across separate modules. Each module owns one qu
 | Outbound egress firewall proxy | [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md) | `daodan/core/egress_proxy.py` | Standalone (zero dependencies, zero regex, zero default whitelist) |
 | Container isolation, preparation & secret masking | [Container & Egress](container-and-egress.md) | `daodan/core/container.py`, `container_runner.py`, `preparation.py`, `docker_build.py`, `egress.py`, `secret_mask.py` | In `daodan/core/` |
 
+## Where the code departs from the contract
+
+Where today's code contradicts [`architettura.md`](../specs/architettura.md). Read in the code on 7 December 2026:
+
+| Step | Departure | Spec |
+|---|---|---|
+| `find_modules` | Build-tool recognition has two owners: a pre-map source that `build-tools.json` (`premap.BUILD_TOOLS`) does not name runs on every project and looks for its own files (CMake, Meson, Bazel, Make, autotools, sbt and .NET among them) | [04](04-module-discovery.md) |
+| `find_entry_points` | The host tree-sitter entry readers and the union with Noir run with the links, outside the step; two files hold the entries (`entry-points.json`, `entry-candidates.json`) | [05](05-entry-points.md#what-the-step-does-not-do) |
+| `assemble_graph` | The step has no record of its own (`flow-links.json` is the cache of `flows.cached_links`, written by whichever caller asks first); a framework is named in the link code (Tauri, in `link_strategies.py` and `flows.link_facts`) | [08](08-graph-assembly.md) |
+
 ## Graph algorithms
 
 Every traversal and metric of the graph is a classic algorithm, named here and beside its code. The algorithms that several modules need live once in [`daodan/core/graph_algorithms.py`](../../daodan/core/graph_algorithms.py), on the standard library; that file also says which ready libraries were evaluated. Only the fusion in the last row uses embeddings.
@@ -38,7 +49,7 @@ Every traversal and metric of the graph is a classic algorithm, named here and b
 | Algorithm | Function | Used by | Reference |
 |---|---|---|---|
 | Graph search (reachability) | `reachable` | `system_brief._groups` (what an entry point reaches), `flows.py` (everything the entry handlers reach), `system_map.py` (`_reachable`, `_dependencies`), `app_view._joined`, `languages/cfamily.py` (files above an include), `languages/rust.py` (functions startup reaches), `resolution.included_definition` (the files a C or C++ file includes), `technologies._resolved_libraries` (the packages a workspace member needs), `premap/make.py` (what a target needs, through the steps that are not units), `indexers/css.py` (the components above a Vue component; the sheets and scripts a page loads), `boxes/module_graph.py` (the files an entry or an import root reaches inside its module; the variables a command node's open names refer to) | Cormen et al., *Introduction to Algorithms* |
-| Breadth-first search (BFS), multi-source, with depth, parent and an optional depth limit | `breadth_first_search` | `dependency_graph.bfs_importers` (files that import a changed file), `source_reader.py` (symbols within `hops` resolved calls), `flow_paths._write_coverage` (the writes below an uncertain call, each with the reason of the call that stopped it), `premap/cmake._preset_field` (the first preset along `inherits` that sets a field), `premap/compose.py` (the image services a service depends on, in order), `premap/requirements.py` (an included requirements file goes with the first file that includes it), `indexers/css.py` (the Sass and Less files one compilation shares, in order), `boxes/module_graph.subgraph` (the command nodes that run a unit's nodes, two steps up) | Moore 1959 |
+| Breadth-first search (BFS), multi-source, with depth, parent and an optional depth limit | `breadth_first_search` | `dependency_graph.bfs_importers` (files that import a changed file), `source_reader.py` (symbols within `hops` resolved calls), `flow_paths._write_coverage` (the writes below an uncertain call, each with the reason of the call that stopped it), `premap/cmake._preset_field` (the first preset along `inherits` that sets a field), `premap/compose.py` (the image services a service depends on, in order), `premap/requirements.py` (an included requirements file goes with the first file that includes it), `premap/task_commands.py` (the first file along a command file's imports that declares a name), `indexers/css.py` (the Sass and Less files one compilation shares, in order), `boxes/module_graph.subgraph` (the command nodes that run a unit's nodes, two steps up) | Moore 1959 |
 | Strongly connected components, Tarjan | `strongly_connected_components` | `dependency_graph.pagerank_and_cycles` (import cycles), `semantic_store._tarjan_scc` (recursion groups among impacted symbols, and in flow paths), `code_graph.dependency_digests` (one digest per import cycle, after everything it imports) | Tarjan 1972 |
 | PageRank and Personalized PageRank, power iteration, damping 0.85 | `pagerank` | `dependency_graph.pagerank_and_cycles`: reading order of files on import edges; a reading aid, never proof of runtime behavior | Brin & Page 1998 |
 
@@ -69,7 +80,7 @@ A source file read by tree-sitter is a tree, with no cycles: a walk only has to 
 | Stop at a kind of node | `languages/markup.py` (an element), `languages/comments.py` and `languages/reading.py` (a comment) |
 | Do not enter a nested function | `entries._returns_jsx`, `flows._object_keys`, `entry_points/express.py` (the returns of a function are not those of a function inside it) |
 
-Where a walk only picks the nodes of some types, tree-sitter's own query does it: `nodes_of_types` in the same file, measured in [`benchmarks/tree-walk/`](../../benchmarks/tree-walk/README.md) (the same nodes, in a quarter of the time or less). It gives the nodes by position, a node before those inside it. It is used by `dynamic/callgrind.py` (calls and callables), `indexers/clang.py` (lambdas), `indexers/kotlin.py` (implicit operators), `indexers/rust.py` (`mod` items), `languages/semantic.py` (macro definitions), `entries.py` (functions) and `premap/command_nodes.py` (the rules, recipes, assignments and section names of a project's command files).
+Where a walk only picks the nodes of some types, tree-sitter's own query does it: `nodes_of_types` in `languages/_treesitter.py`, measured in [`benchmarks/tree-walk/`](../../benchmarks/tree-walk/README.md) (the same nodes, in about a quarter of the time or less). It gives the nodes by position, a node before those inside it. It is used by `dynamic/callgrind.py` (calls and callables), `indexers/clang.py` (lambdas), `indexers/kotlin.py` (implicit operators), `indexers/rust.py` (`mod` items), `languages/semantic.py` (macro definitions), `entries.py` (functions) and `premap/command_nodes.py` (the rules, recipes, assignments and section names of a project's command files).
 
 Left as they are, with the reason:
 
@@ -101,7 +112,7 @@ flowchart TB
   H1 --> C --> H2
 ```
 
-What each step reads is not the step before it: it is the list below (`INPUTS` of each step in `daodan/core/pipeline/__init__.py`).
+What each step reads is not the step before it: it is the list below (`INPUTS` of each class of `STEPS` in `daodan/core/pipeline/__init__.py`; steps 1 and 2 run before them, in `snapshot.read_project`).
 
 | Step | Reads the output of | Who chooses what runs in it |
 |---|---|---|
@@ -111,5 +122,5 @@ What each step reads is not the step before it: it is the list below (`INPUTS` o
 | 4 · `find_modules` | 1, 3 | `CatalogRouter`: only the sources of the build tools that step 3 found (`build-tools.json`) |
 | 5 · `find_entry_points` | 1, 2, 3, 4 | `CatalogRouter`: only the readers of the frameworks that step 3 found (`READERS`) |
 | 6 · `link_calls` | 2, 4 | The plan (`pipeline.plan`): one analyzer per technology of the pre-map |
-| 7 · `run_and_observe` | 2, 4, 6 | The plan: one observer per technology with a static graph, and only the commands asked for |
+| 7 · `run_and_observe` | 2, 4, 5, 6 | The plan: one observer per technology with a static graph, and only the commands asked for |
 | 8 · `assemble_graph` | 2, 4, 5, 6, 7 | |

@@ -36,12 +36,20 @@ Walk the target repository once on the host, enforce the project perimeter and s
    - dot-directories except project config folders listed in `READ_DOT_DIRECTORIES` of `daodan.formats` (e.g. `.github`, `.maestro`);
    - dependency and build folders (`node_modules`, `dist`, `build`, `target`, `vendor`, `venv`, `__pycache__`: the whole list, owned by `daodan/formats/data/file-formats.json`);
    - symlinks and Windows junctions (never followed, whether the target exists or not).
-3. Files matching secret or environment patterns (`.env`, `.env.*`, `*.env`, private keys, credentials — owned exclusively by [`daodan/secrets/`](../../daodan/secrets/README.md)) are classified as `forbidden` from their path alone, and their bytes are never opened on the host. A file whose name only speaks of secrets (`SECRET_NAME_GLOBS`: `*secret*`, `*credential*`) has its first 2 MiB (`secrets.MAX_SCAN_BYTES`) read on the host and is `forbidden` when it holds a generated value (a high-entropy run of 20 characters or more) or cannot be opened; otherwise it is read like any other file.
+3. Files matching secret or environment patterns (`.env`, `.env.*`, `*.env`, private keys, credentials; the patterns are owned exclusively by [`daodan/secrets/`](../../daodan/secrets/README.md)) are classified as `forbidden` from their path alone, and their bytes are never opened on the host.
+
+   A file whose name only speaks of secrets (`SECRET_NAME_GLOBS`: `*secret*`, `*credential*`) has its first 2 MiB (`secrets.MAX_SCAN_BYTES`) read on the host and is `forbidden` when it holds a generated value (a high-entropy run of 20 characters or more) or cannot be opened; otherwise it is read like any other file.
 4. `daodan.formats.detect_language` delegates format lookup and content disambiguation to [`daodan/formats/`](../../daodan/formats/README.md):
    - literal rules in `language-rules.toml` (e.g. `.ts` starting with XML → Qt translation, not TypeScript; Oracle keywords in `.sql` → PL/SQL);
    - structured rules in `formats/rules/` (`sql_rowtype.py` for `%TYPE`/`%ROWTYPE`; `header.py`, which uses the C/C++ tree-sitter AST and Objective-C directives to disambiguate `.h` files);
    - extension fallback: the extension's own language (`SOURCES` of `daodan.formats`, from the `languages` of `file-formats.json`).
-5. `file_inventory.excluded` gives each walked path the first reason that holds of `vendored > generated > documentation`, else `binary`; a forbidden file, which the walk never yields, is always `forbidden`. It combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible; an attribute can also unset a reason (`-linguist-vendored`). Folders whose files share one reason collapse into a single `folder/` entry (`grouped`). `unread` counts, by Linguist name and type, every walked file no language reader reads: files of a kind the snapshot does not record (not read by Daodan: only `git grep -I` opens them, to tell binary files, `source_files.git_binary`) and inventoried files with `language: null` (documents, manifests, languages without a reader: hashed, not parsed). A row is written only for the kinds `source_files.is_inventory_path` accepts.
+5. `file_inventory.excluded` gives each walked path the first reason that holds of `vendored > generated > documentation`, else `binary`; a forbidden file, which the walk never yields, is always `forbidden`.
+
+   `file_inventory.excluded` combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible; an attribute can also unset a reason (`-linguist-vendored`). Folders whose files share one reason collapse into a single `folder/` entry (`grouped`).
+6. `unread` counts, by Linguist name and type, every walked file no language reader reads:
+   - files of a kind the snapshot does not record (not read by Daodan: only `git grep -I` opens them, to tell binary files, `source_files.git_binary`);
+   - inventoried files with `language: null` (documents, manifests, languages without a reader: hashed, not parsed).
+7. An inventory row is written only for the kinds `source_files.is_inventory_path` accepts.
 
 ## Explicit gaps and edge cases
 

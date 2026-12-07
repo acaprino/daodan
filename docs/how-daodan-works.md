@@ -237,7 +237,7 @@ Subgraph composed for `shop/`:
 | **4.1 · Static module skeleton** | Host | Finds initial module roots and boundaries from tracked manifests without containers. |
 | **4.2 · Filter build sources** | Host | Runs a source `build-tools.json` names only for a build tool Step 3 found (`premap._chosen`); every other source (`compose`, `buildkit`, `profiles`, `renovate`, `gitmodules`, task runners, and also `cmake`, `meson`, `bazel`, `make`, `sbt`, `dotnet`) always runs. |
 | **4.3 · Read manifests on host** | Host | Runs read-only manifest readers first (lockfiles, test/start configs, toolchains, and refusal checks). |
-| **4.4 · Run official build CLIs** | Container | Runs each selected build tool's CLI in a disposable container (Cargo, Go, uv, Poetry, npm/tsc, Gradle, Maven, CMake, .NET, Compose, etc. — see [Build-tool cards](build-tools/README.md)). |
+| **4.4 · Run official build CLIs** | Container | Runs each selected build tool's CLI in a disposable container (Cargo, Go, uv, Poetry, npm/tsc, Gradle, Maven, CMake, .NET, Compose, etc.; see [Build-tool cards](build-tools/README.md)). |
 | **4.5 · Merge facts & conflicts** | Host | Merges results by priority (`model > reader > scanner`), logs disagreements in `conflicts`, and writes `premap.json`. |
 | **4.6 · Sync modules & UI cache** | Host | Updates `modules.json`, attaches Step 3 technologies per module (`technologies.json`), and caches UI surfaces (`ui.json`). |
 

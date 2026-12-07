@@ -14,7 +14,7 @@ Three small, data-driven components turn the languages, build tools, and framewo
 | [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) | Orchestrator (`run`, `_run`, `STEPS`, `IDS`, `Context`, `StepFailed`, `_fresh`, `follow`, `runtime`) | Package in `daodan/core/` |
 | [`daodan/core/pipeline/plan.py`](../../daodan/core/pipeline/plan.py) | Dynamic DAG composer (`plan()`, `parse_nodes()`, `need()`, `blocked()`) and live unified plan (`current(manifest)`) | Package in `daodan/core/` |
 | [`daodan/core/pipeline/events.py`](../../daodan/core/pipeline/events.py) | Append-only event journal (`Bus`, `read`, `JOURNAL`) with backward compatibility for legacy step names (`LEGACY`) | Package in `daodan/core/` |
-| [`daodan/core/router.py`](../../daodan/core/router.py) | Generic data-driven `Router` and `CatalogRouter` (zero regexes) gating Step 4 and Step 5 sources against catalog files | In `daodan/core/` |
+| [`daodan/core/router.py`](../../daodan/core/router.py) | Generic data-driven `Router` and `CatalogRouter` (zero regexes) gating Step 4 and Step 5 sources against their catalogs | In `daodan/core/` |
 | [`daodan/core/pipeline_tree.py`](../../daodan/core/pipeline_tree.py) | Introspects all adapter declarations, versions, and rules (`declared()`, `tree()`) to generate and verify [`docs/pipeline/`](../pipeline/index.html) (`viewer/pipeline/data.ts`) | In `daodan/core/` |
 
 ## How dynamic subgraph composition works
@@ -25,8 +25,8 @@ Two mechanisms decide which adapters enter the execution graph, and one query fu
 
 `CatalogRouter(name, catalog, key_of).select(sources, detected)` filters an ordered tuple of candidate adapters using a catalog mapping:
 
-- **Step 4 (`find_modules`):** `daodan/data/build-tools.json` maps recognized build-tool IDs from Step 3 (`cargo`, `golang`, `gradle`, `maven`, `nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to 13 pre-map source names; the other 17 sources are not named there and always pass (see [04 · Module Discovery](04-module-discovery.md), «Known defects»).
-- **Step 5 (`find_entry_points`):** `registry_build.READERS` maps recognized framework IDs (`nextjs`, `nuxtjs`, `sveltekit`, `reactrouterdom`, `remixrun`, `angular`, `astro`) to their entry-point introspectors; its other three ids (`sveltejs`, `tailwind`, `vue`) name CSS readers and gate nothing in Step 5.
+- **Step 4 (`find_modules`):** `daodan/data/build-tools.json` (`premap.BUILD_TOOLS`) maps recognized build-tool IDs from Step 3 (`cargo`, `golang`, `gradle`, `maven`, `bunsh`/`nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to the names (`NAME`) of the pre-map sources they gate.
+- **Step 5 (`find_entry_points`):** `registry_build.READERS` maps recognized framework IDs (`nextjs`, `nuxtjs`, `sveltekit`, `reactrouterdom`, `remixrun`, `angular`, `astro`) to their entry-point introspectors; its other ids (`sveltejs`, `tailwind`, `vue`) name CSS readers and gate nothing in Step 5.
 
 Routing rules:
 1. Any source claimed by the catalog runs only if at least one of its owning IDs is in `detected`.
@@ -45,8 +45,8 @@ flowchart LR
 
 - **Node schema:** `{id, step, adapter, [version], on: {languages, files, [unit_kinds]}, container, needs}`.
 - **Resolver ownership:** the first analyzer in `indexers.analyzers()` (sorted by `(MIN_FREE, NAME)`) that lists a language owns it; analyzers declaring `SNAPSHOT_LANGUAGES` (like `stylesheet` reading `.vue`/`.svelte`/`.astro`/`.html`) activate whenever the snapshot holds a file of one of those languages (`css`, `markup`, `vue`, `svelte`, `astro`).
-- **Dependency blocking (`plan.blocked`):** if a parser failed (`engine_pass.unparsed`) or a resolver failed, downstream nodes waiting on it do not start and report the exact blocking node and cause.
-- **Explicit gaps:** any snapshot language with no owning resolver produces `no-analyzer`; any resolved language with no runtime observer produces `no-observer`.
+- **Dependency blocking (`plan.blocked`):** if a parser failed (`engine_pass.unparsed`) or a resolver failed, a downstream node does not start for the languages that wait on it (it still runs for its others), and reports the exact blocking node and cause.
+- **Explicit gaps:** any snapshot language with no owning resolver produces `no-analyzer`, unless a `SNAPSHOT_LANGUAGES` analyzer serves it and the snapshot read no code of it (no file with a status of `semantic_store.READ`); any resolved language with no runtime observer produces `no-observer`.
 
 ### 3. One live plan across every surface (`pipeline.plan.current`)
 
@@ -62,4 +62,9 @@ The plan is a function, never a pipeline step or a separate mutable file. Every 
 1. Opens shared analysis scopes: `node_preparation.analysis()` and `egress.analysis(project)` (so `"once"` / `"no"` network decisions last for the entire analysis and end cleanly afterward).
 2. Runs `STEPS` in strict order (`recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`, `assemble_graph`), or a requested `[start..stop]` slice.
 3. Checks `_fresh(step, context)` before executing Steps 3–5: when records are fresh, emits `step.skipped` (`reason: "inputs unchanged"`) and reuses their summary. Steps 6–7 skip per analyzer/slot; Step 8 always runs.
-4. Enforces each step's `WITHOUT` policy: a `StepFailed` always ends the run, whatever the step (`step.failed`, result `{failed, remedy}`); any other exception reaches the caller when `WITHOUT` is `None`, else it is logged with `WITHOUT` as its remedy (`step.finished` carries `failed`) and the run goes on. After the last step the report is marked `pipeline_complete` when `link_calls` passed and `assemble_graph` did not fail. A `warning` or `error` event must carry both `cause` and `remedy` (`Bus.emit` refuses it otherwise). Every interruption (`BaseException`) records `step.failed` so the journal never leaves an open step.
+4. Enforces each step's `WITHOUT` policy: a `StepFailed` always ends the run, whatever the step (`step.failed`, result `{failed, remedy}`); any other exception reaches the caller when `WITHOUT` is `None` (after its `step.failed`), else it is logged with `WITHOUT` as its remedy (`step.finished` carries `failed`) and the run goes on.
+5. After the steps, when the run holds the pass report of `link_calls` (its `pass` marker) and a result of `assemble_graph` without `failed`, that report is marked `pipeline_complete` and written again.
+
+A `warning` or `error` event must carry both `cause` and `remedy`. `Bus.emit` refuses one that lacks either.
+
+An interruption (`BaseException`) records `step.failed` before it propagates. A step that a killed process leaves open is closed afterwards by `events.close_open`.
