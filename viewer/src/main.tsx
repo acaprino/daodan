@@ -4,7 +4,7 @@ import { AppWindow, startApp, useNotify, useWindow } from '@acaprino/imago';
 import type { AppView } from '@acaprino/imago';
 import { Badge, Button, Column, Icon, Select, Spacer, Text } from '@acaprino/sigrid/primitives';
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
-import { Empty } from '@acaprino/sigrid/components';
+import { Empty, FieldDefaults } from '@acaprino/sigrid/components';
 import { ToolbarButton } from '@acaprino/sigrid/layout';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import '@acaprino/sigrid/styles.css';
@@ -154,4 +154,4 @@ function App() {
   </AppWindow>;
 }
 
-startApp(DAODAN, document.getElementById('app')!, <App />);
+startApp(DAODAN, document.getElementById('app')!, <FieldDefaults variant="soft"><App /></FieldDefaults>);

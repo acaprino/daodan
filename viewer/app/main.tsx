@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { FieldDefaults } from '@acaprino/sigrid/components';
 import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotices, useNotify, useWindow } from '@acaprino/imago';
 import type { AppView } from '@acaprino/imago';
 import { useMedia } from '@acaprino/sigrid';
@@ -194,4 +195,5 @@ function App() {
 }
 
 // The drawer of the requests draws what is said: the other pages have no place for it, and there it floats.
-startApp({ ...DAODAN, keepNotices: true }, document.getElementById('app')!, <App />);
+// The fields are Sigrid's soft ones, a light fill with no border: calmer than an outline on every screen (the owner, 2026-12-07).
+startApp({ ...DAODAN, keepNotices: true }, document.getElementById('app')!, <FieldDefaults variant="soft"><App /></FieldDefaults>);
