@@ -2,7 +2,7 @@
 // names, and beside it what the run knows of the file. Nothing of the project is run: the text is read as the engine reads it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusKept } from '@acaprino/imago';
-import { Button, Cell, Cluster, Column, Icon, ScrollArea, Section, Text } from '@acaprino/sigrid/primitives';
+import { Button, Cell, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
 import { Tree } from '@acaprino/sigrid/assemblies';
@@ -42,10 +42,8 @@ function Source({ file, line }: { file: string; line: number }) {
   useLine(view, found?.text, line);
   if (found?.error !== undefined) return <Column pad="lg"><Failed title="Sorgente non disponibile." cause={found.error} retry={() => model.retrySource(file)} /></Column>;
   if (!found || found.text === undefined) return <Column pad="lg"><Loading label="Lettura del sorgente…" /></Column>;
-  // CodeView has no `fill` in the pinned Sigrid (added there, for the next release): until then the whole text is drawn and the area scrolls it.
-  return <ScrollArea aria-label={`Sorgente di ${file}`}>
-    <CodeView ref={view} aria-label={`Sorgente di ${file}`} value={found.text} fileName={file} docId={file} readOnly />
-  </ScrollArea>;
+  // As tall as the pane: the view scrolls its own text, so its search and its long lines stay in sight at any line.
+  return <CodeView ref={view} fill aria-label={`Sorgente di ${file}`} value={found.text} fileName={file} docId={file} readOnly />;
 }
 
 // The outline of the file: its symbols and the calls written in it, each a way to its line.
