@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 1 |
 | stores | 0 |
-| declared commands | 7 |
-| proposed commands | 1 |
+| declared commands | 8 |
+| proposed commands | 0 |
 | environment variables | 3 |
 | of which secret | 0 |
 | logins | 0 |
@@ -245,14 +245,13 @@ None.
 | starts | charm.land/gum/v2 | . | gum, choose, fix, feat, docs, style, refactor, test, chore, revert | project | dichiarato | README.md:31 | gum choose | Prompts the caller to select a commit type. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |  |  |  |
 | starts | charm.land/gum/v2 | . | gum, spin, --spinner, dot, --title, Buying Bubble Gum..., --, sleep, 5 | project | dichiarato | README.md:293 | gum spin --spinner dot | Shows a spinner while the documented sleep example runs. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |  |  |  |
 | starts | charm.land/gum/v2 | . | gum, format, --, # Gum Formats, - Markdown, - Code, - Template, - Emoji | project | dichiarato | README.md:351 | gum format -- | Formats the supplied short Markdown document. | not measured | yes |  |  | This documented example assumes an installed Gum binary on PATH. |  |  |  |
+| starts | charm.land/gum/v2 | . | go, run, ., input | convention | dichiarato | go.mod:1 | module charm.land/gum/v2 | Runs the pinned input command directly. | not measured |  | tui | yes |  |  |  |  |
 | tests | charm.land/gum/v2 | . | go, test, ./... | convention | dichiarato | go.mod:1 | module charm.land/gum/v2 | Runs the Go unit tests of the module (the filter package). | not measured |  |  |  |  | go test | unit | filter/filter_test.go:10 |
 | builds | charm.land/gum/v2 | . | go, build, ./... | convention | dichiarato | go.mod:1 | module charm.land/gum/v2 | Compiles every package of the module, including the gum binary. | not measured |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | rests_on | in_daodan | surface | interactive |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | charm.land/gum/v2 | . | go, run, ., input | proposal | proposto | Runs the pinned input command directly. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | main.go:32, input/command.go:19, README.md:188 | not measured | tui | yes |
+None.
 
 ## 16. Environment variables and credentials
 

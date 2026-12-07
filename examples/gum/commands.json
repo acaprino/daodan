@@ -126,18 +126,14 @@
         ".",
         "input"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "main.go:32",
-        "input/command.go:19",
-        "README.md:188"
-      ],
-      "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
+      "source": "convention",
+      "grade": "dichiarato",
       "what": "Runs the pinned input command directly.",
       "in_daodan": "not measured",
       "surface": "tui",
-      "interactive": true
+      "interactive": true,
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/gum/v2"
     },
     {
       "kind": "tests",

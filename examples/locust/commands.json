@@ -637,13 +637,9 @@
       ],
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "install"
+        "webui:install"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:5",
@@ -821,13 +817,9 @@
       "unit": "locust",
       "root": ".",
       "argv": [
-        "yarn",
-        "webui:install",
-        "&&",
-        "yarn",
-        "webui:build"
+        "make",
+        "frontend_build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:22",
@@ -843,13 +835,9 @@
       "unit": "locust",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "build"
+        "webui:build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:8",
@@ -891,13 +879,9 @@
       "unit": "locust",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "build:lib"
+        "webui:build:lib"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:9",
@@ -1097,13 +1081,9 @@
       "unit": "locust",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "test"
+        "webui:test"
       ],
-      "shell": true,
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -1203,42 +1183,14 @@
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Web UI",
-      "surface": "web",
-      "root": "examples/docker-compose",
-      "argv": [
-        "docker",
-        "compose",
-        "up"
-      ],
-      "port": 8089,
-      "port_in": "examples/docker-compose/docker-compose.yml:7",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/docker-compose/docker-compose.yml:4",
-        "examples/docker-compose/docker-compose.yml:12"
-      ],
-      "why": "examples/docker-compose/docker-compose.yml defines both master (with Web UI on 8089) and worker services together.",
-      "what": "Starts the complete distributed Locust master+worker stack via Docker Compose.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
       "unit": "locust",
       "interface": "Web UI",
       "surface": "web",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "dev"
+        "webui:dev"
       ],
-      "shell": true,
       "port": 4000,
       "port_in": "locust/webui/vite.config.ts:21",
       "source": "project",
@@ -1473,14 +1425,8 @@
       "root": "locust/webui",
       "argv": [
         "yarn",
-        "clean",
-        "&&",
-        "npm-run-all",
-        "--parallel",
-        "build:ui",
-        "build:report"
+        "build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "locust/webui/package.json:25",
@@ -1642,6 +1588,28 @@
       ],
       "why": "locust-ui declares no debug script; attaching Node.js inspector via NODE_OPTIONS=--inspect on yarn dev is the standard runtime convention.",
       "what": "Starts the Vite Web UI dev server with the Node.js inspector enabled for debugging.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "examples/docker-compose",
+      "argv": [
+        "docker-compose",
+        "up",
+        "--scale",
+        "worker=4"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "docs/running-in-docker.rst:27",
+      "has": "docker-compose up --scale worker=4",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "examples/docker-compose/docker-compose.yml:7",
+      "what": "Starts a Locust master and four workers with Docker Compose.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -3081,18 +3049,6 @@
       "unit": "locust-ui",
       "what": "Non-lifecycle scripts declared in locust/webui/package.json and package.json",
       "why": "Clean, lint, format, type-check, and version scripts (rimraf dist, eslint, prettier, tsc, yarn version) are outside the five command kinds."
-    },
-    {
-      "class": "no_debug",
-      "unit": "examples/azure",
-      "what": "examples/azure has no debug configuration",
-      "why": "Configuration-only Azure Load Testing example."
-    },
-    {
-      "class": "no_debug",
-      "unit": "examples/terraform/aws",
-      "what": "examples/terraform/aws has no debug configuration",
-      "why": "Infrastructure-as-code Terraform example."
     },
     {
       "class": "secret_in_source",

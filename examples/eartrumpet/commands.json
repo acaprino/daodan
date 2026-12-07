@@ -311,46 +311,6 @@
       ]
     },
     {
-      "kind": "starts",
-      "unit": "EarTrumpet.ColorTool",
-      "root": ".",
-      "argv": [
-        ".\\Build\\Debug\\EarTrumpet.ColorTool.exe"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:24",
-        "EarTrumpet.ColorTool/App.xaml:5"
-      ],
-      "why": "The independent ColorTool WPF application emits to Build/Debug in Debug x86.",
-      "what": "Open the locally compiled WPF color inspection tool.",
-      "in_daodan": "not measured",
-      "surface": "windows",
-      "interface": "Color tool",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "nuget",
-            "restore",
-            "EarTrumpet.vs15.sln"
-          ],
-          "declared_in": ".github/workflows/main.yml:94"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "msbuild",
-            "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj",
-            "/p:Configuration=Debug",
-            "/p:Platform=x86"
-          ],
-          "declared_in": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:22"
-        }
-      ]
-    },
-    {
       "kind": "debug",
       "unit": "EarTrumpet",
       "root": ".",
@@ -500,12 +460,6 @@
       "unit": null,
       "what": "Release signing and publication depend on externally managed credentials.",
       "why": "The workflows use managed signing and external publishing accounts, which are outside the checkout."
-    },
-    {
-      "class": "no_debug",
-      "unit": "EarTrumpet.ColorTool",
-      "what": "No separate ColorTool debug launcher is documented.",
-      "why": "The documented Visual Studio debug paths select EarTrumpet or EarTrumpet.Package; ColorTool is an independent WPF executable."
     },
     {
       "class": "no_tests",

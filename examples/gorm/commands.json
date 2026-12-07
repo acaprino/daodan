@@ -202,7 +202,8 @@
             "at": "go.mod:3"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -831,12 +832,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_established",
-      "unit": "gorm.io/gorm",
-      "what": "No separate executable build command is declared.",
-      "why": "The project publishes a Go library; the declared CI step compiles packages as part of testing."
-    },
     {
       "class": "no_debug",
       "unit": null,

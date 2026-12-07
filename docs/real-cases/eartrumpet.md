@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 4 |
 | stores | 1 |
 | declared commands | 10 |
-| proposed commands | 2 |
+| proposed commands | 1 |
 | environment variables | 3 |
 | of which secret | 0 |
 | logins | 0 |
@@ -326,7 +326,6 @@ None.
 | kind | unit | interface | root | argv | source | grade | what | why | rests_on | in_daodan | surface | before |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | starts | EarTrumpet | EarTrumpet desktop app | . | .\Build\Debug\EarTrumpet.exe | proposal | proposto | Start the locally compiled unpackaged tray executable. | The WPF WinExe emits to Build/Debug under x86 Debug or VSDebug. | EarTrumpet/EarTrumpet.csproj:31, EarTrumpet/App.xaml.cs:45 | not measured | windows | `[{"root": ".", "argv": ["nuget", "restore", "EarTrumpet.vs15.sln"], "declared_in": ".github/workflows/main.yml:94"}, {"root": ".", "argv": ["msbuild", "EarTrumpet/EarTrumpet.csproj", "/p:Configuration=Debug", "/p:Platform=x86"], "declared_in": "EarTrumpet/EarTrumpet.csproj:29"}]` |
-| starts | EarTrumpet.ColorTool | Color tool | . | .\Build\Debug\EarTrumpet.ColorTool.exe | proposal | proposto | Open the locally compiled WPF color inspection tool. | The independent ColorTool WPF application emits to Build/Debug in Debug x86. | EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:24, EarTrumpet.ColorTool/App.xaml:5 | not measured | windows | `[{"root": ".", "argv": ["nuget", "restore", "EarTrumpet.vs15.sln"], "declared_in": ".github/workflows/main.yml:94"}, {"root": ".", "argv": ["msbuild", "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj", "/p:Configuration=Debug", "/p:Platform=x86"], "declared_in": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:22"}]` |
 
 ## 16. Environment variables and credentials
 
@@ -362,5 +361,4 @@ None.
 | --- | --- | --- | --- |
 | EarTrumpet | No end-user account is required by the local audio mixer. | The local application uses Windows interfaces. Optional error reporting and release signing are separate from app usage. | no_login |
 |  | Release signing and publication depend on externally managed credentials. | The workflows use managed signing and external publishing accounts, which are outside the checkout. | external_account_required |
-| EarTrumpet.ColorTool | No separate ColorTool debug launcher is documented. | The documented Visual Studio debug paths select EarTrumpet or EarTrumpet.Package; ColorTool is an independent WPF executable. | no_debug |
 | EarTrumpet | No automated tests for EarTrumpet. | The solution has no test project and no test file; EarTrumpet/README.md:223 documents manual Windows smoke checks only. | no_tests |
