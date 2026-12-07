@@ -207,7 +207,7 @@ try {
     for (const [name, text] of [['Registri di pacchetti consentiti', 'registry.npmjs.org'], ['Host approvati', 'git.example.com'], ['Host bloccati', 'tracker.example.com']]) {
       assert.ok(await selectable(permission(name).getByText(text, { exact: true })), name);
     }
-    assert.match(await permission('Container').innerText(), /Il tuo motore di container\./);
+    assert.match(await permission('Container').innerText(), /Il motore di Daodan\./);
     await main.getByText(/^Ogni altro host chiede la tua risposta/).waitFor();
     await main.getByText('I passi dell’analisi ripartono dal branch scelto', { exact: false }).waitFor();  // another branch says what starts again
     await branch.click();
@@ -530,7 +530,7 @@ try {
     const doing = run.getByRole('progressbar', { name: 'Azione in corso', exact: true });  // and the step, which action
     assert.equal(await doing.getAttribute('aria-valuetext'), '25%');
     await run.getByText('Chiamate: go', { exact: true }).first().waitFor();
-    assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: start Docker or Podman[\s\S]*Non possibile/);
+    assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: run the analysis on Windows with WSL 2[\s\S]*Non possibile/);
     await says(run, /1 azione non conclusa: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
     await forward('Continua').and(page.locator(':enabled')).waitFor();  // a step goes on to the next one, under way or not
     const log = activity.getByRole('list', { name: 'Ultimi eventi', exact: true }).getByRole('listitem');

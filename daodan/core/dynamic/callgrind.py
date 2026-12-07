@@ -15,8 +15,8 @@ Sandbox reports SEGV_ACCERR there (`--trace-signals`, measured on 16 November 20
 so for any write, pkg/sentry/platform/kvm/machine_amd64.go), and --main-stacksize, --max-stackframe,
 --aspace-minaddr or the stack's ulimit change nothing: a program dies at its start, in ld.so, once its main
 stack outgrows those pages, and `recorder_failed` and `gaps` say why (`_cause`). Modal's Functions and its VM
-Sandboxes (measured; the pipeline's driver gives the native observers those, `modal_pipeline.vm`),
-Docker, Podman and Kiri (runc, Linux's semantics) report SEGV_MAPERR.
+Sandboxes (measured; the pipeline's driver gives the native observers those, `modal_pipeline.vm`) and Daodan's
+Kiri (runc, Linux's semantics) report SEGV_MAPERR.
 
 Each traced process writes `callgrind.out.<pid>` (`OPTIONS`); after the tests `callgrind_sites.py`, in the
 container, turns them into call sites with their columns, which Callgrind does not write, by the objects' DWARF
@@ -138,7 +138,7 @@ def _cause(back: Path, said: str) -> str:
         return ""
     return (f"under gVisor ({kernel.split(chr(10), 1)[0].strip()}) a fault below a program's main stack comes as "
             "SEGV_ACCERR, where Linux says SEGV_MAPERR, so Valgrind cannot grow that stack and the program dies at "
-            "its start; Docker, Podman and Kiri (runc) run it: ")
+            "its start; Daodan's Kiri (runc) runs it: ")
 
 
 def recorder_failed(back: Path, state: str) -> dict | None:

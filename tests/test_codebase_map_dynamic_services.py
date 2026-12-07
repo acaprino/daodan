@@ -1399,9 +1399,6 @@ if _args[:1] == ["logs"] and _mine:
     _log()
     print(_read("logs.json", {}).get((_state / "containers" / _box / "image").read_text(), ""))
     _sys.exit(0)
-if _args[:2] == ["healthcheck", "run"] and _mine:
-    _log()
-    _sys.exit(0)
 '''
 PINNED = "postgres@sha256:" + "a" * 64
 
@@ -1503,25 +1500,12 @@ class PodTest(unittest.TestCase):
             self.assertNotIn("PATH=/nowhere", call)
         self.assertIsNone(container.BESIDE.get())  # outside the step's context, nothing beside a run
 
-    def test_on_podman_each_health_check_runs_from_here_at_its_interval_with_the_engine_s_timer_off(self):
-        """Podman runs health checks on systemd's timers, and without systemd it runs none (its build without
-        systemd: libpod/healthcheck_nosystemd_linux.go, `createTimer` returns nil): Daodan runs each one
-        (`healthcheck run`) at the interval the CI declares, Podman's timer off, its retries counted by Podman."""
-        self.engine = self.engine._replace(name="podman")
+    def test_each_health_check_runs_in_the_engine_at_the_interval_the_ci_declares(self):
         self.states(PINNED, "running starting", "running healthy")
         self.run_operation([SPEC])
         [service] = self.created("daodan-svc-")
-        self.assertEqual(service[service.index("--health-interval") + 1], "disable")
-        box = service[service.index("--name") + 1]
-        said = [c[0] for c in self.calls() if c[-1] == box and c[0] in ("healthcheck", "inspect")]
-        self.assertEqual(said, ["healthcheck", "inspect", "inspect"])  # the next one 5 s later, as declared
-        self.engine = self.engine._replace(name="docker")  # an engine that runs them itself: none from here
-        shutil.rmtree(self.out)
-        (self.state / "calls.jsonl").unlink()
-        self.run_operation([SPEC])
-        [service] = self.created("daodan-svc-")
         self.assertEqual(service[service.index("--health-interval") + 1], "5s")
-        self.assertEqual([c for c in self.calls() if c[0] == "healthcheck"], [])
+        self.assertEqual([c for c in self.calls() if c[0] == "healthcheck"], [])  # none from here
 
     def test_a_service_reached_by_name_has_its_name_in_the_pod_s_hosts(self):
         self.run_operation([{**SPEC, "host": "postgres", "args": []}, {**SPEC, "name": "cache", "host": "db",
@@ -2405,6 +2389,8 @@ print(json.dumps(said))
 '''
 
 
+@pytest.mark.skip(reason="`run_in_container` admits only Daodan's Kiri 0.3.0 or later (`internal_network`), and "
+                         "Daodan's Kiri does not run on Modal yet: the proof moves to it with phase B1")
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real proof on Modal (tests/modal_pytest.py)")
 def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_by_name_and_nothing_outside():
     """`container.run_in_container` itself on a real engine: Docker (`modal_pipeline.DOCKER`) in a Modal VM

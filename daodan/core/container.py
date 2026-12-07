@@ -2,8 +2,7 @@
 """Run one command in a container over a disposable copy of the snapshot perimeter.
 
 `run_in_container` is the one operation the dynamic step, the indexers that must build a
-project and the dynamic reviews share (spec `docs/specs/2026-11-12-passo-dinamico.md`,
-sections 2-4). Its guarantees:
+project and the dynamic reviews share. Its guarantees:
 
 1. The project's code runs only in the container, never on the host.
 2. The container gets a copy of the files the snapshot perimeter walks and of those Git
@@ -40,15 +39,15 @@ gave; the execution starts once every service is ready (`start_services`). The s
 runs before its tests run at the end of the preparation, beside the services in the same pod.
 
 The engine is reached only through a Docker-compatible command line (`create`, `cp`,
-`start`, `rm`, `network`, `volume`), so it can be replaced. On Windows it is always Daodan's
-own: Kiri at a pinned version in a WSL 2 distribution of its own under the shared directory,
-never through Kiri's Windows app or installer, never the user's Docker, Podman or Kiri. Every
-WSL distribution shares the VM's network namespace, where a Kiri builds and removes its
-nftables table; Daodan's daemon runs in a namespace of its own, which pasta joins to the
-outside with sockets, so it starts beside another Kiri and changes nothing of that shared
-namespace. Elsewhere Daodan brings no engine: the user's (`docker`, then `podman`) is used as
-found, with no context, no configuration, no option of Daodan's.
-`DAODAN_CONTAINER=off` leaves every run without an engine, a gap at once (the test suites).
+`start`, `rm`, `network`, `volume`). On every system it is always and only Daodan's own: Kiri at
+a pinned version, never through Kiri's own app or installer, never the user's Docker, Podman or
+Kiri, nor any other engine. Today it runs on Windows, in a WSL 2 distribution of its own under
+the shared directory. Every WSL distribution shares the VM's network namespace, where a Kiri
+builds and removes its nftables table; Daodan's daemon runs in a namespace of its own, which
+pasta joins to the outside with sockets, so it starts beside another Kiri and changes nothing
+of that shared namespace. Elsewhere every run is a gap (`NO_KIRI_HERE`) until Daodan's Kiri
+runs there, and `DAODAN_CONTAINER=off` leaves every run without an engine, a gap at once (the
+test suites): `unavailable` says both.
 
 Standard library only.
 """
@@ -172,12 +171,11 @@ BUILDKIT_IMAGE = "docker.io/moby/buildkit@sha256:c8252268760e1baba80780d63d738ef
 BUILDKIT_FLAGS = ("--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETGID", "--user", "1000:1000",
                   "--security-opt", "seccomp=unconfined", "--security-opt", "apparmor=unconfined")
 BUILDKIT_ARGS = ("--addr", "tcp://0.0.0.0:1234", "--oci-worker-no-process-sandbox")
-# The run's network: no way out (`--internal`), no IPv6, and, where the engine has the option (Docker Engine
-# 28.0, API 1.48; Kiri 0.3.0+, API 1.47, identified by its `Kiri` server component), no address of the host on its
-# bridge, so the network's gateway is no way to the host's listeners (`benchmarks/egress`).
+# The run's network: no way out (`--internal`), no IPv6, and no address of the host on its bridge, an option Kiri has
+# from 0.3.0 (API 1.47, identified by its `Kiri` server component), so the network's gateway is no way to the host's
+# listeners (`benchmarks/egress`).
 INTERNAL_NETWORK = ("--internal", "--ipv6=false")
 NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated")
-INTERNAL_API = (1, 48)
 KIRI_ISOLATED = (0, 3, 0)
 SERVICE_WAIT = 600  # the seconds a service may stay `starting`: GitHub's runner waits as long as its health check
 SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}"
@@ -189,9 +187,6 @@ IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # a variable a shell exports
 STEP_SHELLS = {None: "$SH", "bash": "bash --noprofile --norc -eo pipefail", "sh": "sh -e"}
 CONDITIONS = {"service_started": "to start", "service_healthy": "to be healthy",
               "service_completed_successfully": "to complete"}  # Compose's `depends_on` conditions, as said
-HEALTH_EVERY = 30.0  # Docker's and Podman's `--health-interval` when a service declares none, in seconds
-DURATION = re.compile(r"(\d+(?:\.\d*)?|\.\d+)(ns|us|µs|ms|s|m|h)")  # Go's `time.ParseDuration`, unsigned
-UNITS = {"ns": 1e-9, "us": 1e-6, "µs": 1e-6, "ms": 1e-3, "s": 1.0, "m": 60.0, "h": 3600.0}
 REACH = ("import socket, sys\nfor port in sys.argv[1:]:\n"
          "    socket.create_connection(('127.0.0.1', int(port)), 2).close()")  # `reached`: each port answers
 TEXTS = (".log", ".txt")  # the outputs that are a run's text, masked as its logs are (`masker`)
@@ -410,6 +405,10 @@ LXSS = r"Software\Microsoft\Windows\CurrentVersion\Lxss"
 # Engine, Alpine base, the import's temporary rootfs and the distribution's disk before any image.
 ENGINE_DISK_MIN = 2**30
 WSL_ENABLE = "enable WSL 2 once, as administrator: wsl --install --no-distribution, then restart Windows"
+# Where Daodan's Kiri does not run yet (`unavailable`): a gap, never another engine in its place.
+NO_KIRI_HERE = ("Daodan's container engine, its own Kiri, runs only on Windows today; no code of the project runs "
+                "here, and Daodan never uses the user's Docker, Podman or Kiri",
+                "run the analysis on Windows with WSL 2")
 
 
 class Gap(Exception):
@@ -507,33 +506,23 @@ def same_folder(one: str | Path, other: str | Path) -> bool:
     return form(one) == form(other)
 
 
-def find_engine() -> Engine:
-    """On Windows always Daodan's own engine, never one the user has (spec of the dynamic step); elsewhere, where
-    Daodan brings none, the user's (`user_engine`). A Gap when none can run, and at once with `DAODAN_CONTAINER=off`
-    (the test suites, which start no container)."""
+def unavailable() -> Gap | None:
+    """Why no engine can be asked for here, said before anything is looked for or started: `DAODAN_CONTAINER=off`
+    (the test suites, which start no container), or a system where Daodan's Kiri does not run yet; None otherwise."""
     if os.environ.get("DAODAN_CONTAINER") == "off":
-        raise Gap(OFF_CAUSE, "unset DAODAN_CONTAINER to run in a container")
-    if os.name == "nt":
-        from daodan.core import node_preparation
-        return node_preparation.windows_engine(own_engine)
-    return user_engine()
+        return Gap(OFF_CAUSE, "unset DAODAN_CONTAINER to run in a container")
+    if os.name != "nt":
+        return Gap(*NO_KIRI_HERE)
+    return None
 
 
-def user_engine() -> Engine:
-    """The user's engine that answers, `docker` then `podman`; a Gap without one."""
-    for name, probe in (("docker", ("version", "--format", "{{.Server.Os}}")),
-                        ("podman", ("info", "--format", "{{.Host.Os}}"))):
-        path = program(name)  # never the project's own, from the working directory
-        if not path:
-            continue
-        try:
-            answer = subprocess.run([path, *probe], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
-        except (OSError, subprocess.TimeoutExpired):
-            continue
-        if answer.returncode == 0 and answer.stdout.decode("utf-8", "replace").strip() == "linux":
-            return Engine(name, (path,))
-    raise Gap("no container engine answers: neither docker nor podman",
-              "install Docker or Podman; Daodan brings its own engine only on Windows")
+def find_engine() -> Engine:
+    """Daodan's own engine, its Kiri, on every system, never one the user has; a Gap where none can be asked for
+    (`unavailable`) or where it cannot run."""
+    if gap := unavailable():
+        raise gap
+    from daodan.core import node_preparation
+    return node_preparation.windows_engine(own_engine)
 
 
 def kiri_files(home: Path) -> Path:
@@ -667,8 +656,7 @@ def own_engine() -> Engine:
     """Daodan's Kiri in its WSL distribution, its daemon started for one operation in a network namespace of its own
     (`DAEMON`), whatever else runs in WSL; a Gap where it cannot run."""
     if os.name != "nt":
-        raise Gap("no container engine answers: neither docker nor podman",
-                  "install Docker or Podman; Daodan brings its own engine only on Windows")
+        raise Gap(*NO_KIRI_HERE)
     wsl_program()  # a Gap without WSL, before anything is downloaded
     home = engine_home()
     home.mkdir(parents=True, exist_ok=True)
@@ -1538,31 +1526,28 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tu
 
 
 def internal_network(engine: Engine, network: str) -> None:
-    """Create an isolated bridge, or report a gap before any project command can run on it."""
+    """Create an isolated bridge, or report a gap before any project command can run on it: only Kiri 0.3.0 or
+    later, Daodan's engine, keeps the host off the bridge (`KIRI_ISOLATED`)."""
     version = cli(engine, "version", "--format", "{{.Server.APIVersion}}", timeout=30)
     said = version.stdout.decode("utf-8", "replace").strip() if version.returncode == 0 else ""
-    # The engine's API version is two whole numbers (`1.48`): no grammar, nothing a version library would add.
-    parts = said.strip().split(".")
-    api = tuple(map(int, parts)) if len(parts) == 2 and all(p.isascii() and p.isdigit() for p in parts) else ()
-    isolated = api >= INTERNAL_API
-    if not isolated:
-        # Kiri 0.3.0 reports API 1.47 and puts its Cargo semver in the `Kiri` server component
-        # (`container.py` is stdlib-only; pre-releases with `-` stay below the release).
-        components = cli(engine, "version", "--format",
-                         "{{range .Server.Components}}{{.Name}}={{.Version}}\n{{end}}", timeout=30)
-        if components.returncode == 0:
-            for line in components.stdout.decode("utf-8", "replace").splitlines():
-                name, sep, version = line.partition("=")
-                if not sep or name.strip() != "Kiri":
-                    continue
-                core = version.strip().split("+", 1)[0]
-                nums = core.split(".")
-                if len(nums) == 3 and all(p.isascii() and p.isdigit() for p in nums) and tuple(map(int, nums)) >= KIRI_ISOLATED:
-                    isolated = True
-                    break
+    # Kiri 0.3.0 reports API 1.47 and puts its Cargo semver in the `Kiri` server component
+    # (`container.py` is stdlib-only; pre-releases with `-` stay below the release).
+    isolated = False
+    components = cli(engine, "version", "--format",
+                     "{{range .Server.Components}}{{.Name}}={{.Version}}\n{{end}}", timeout=30)
+    if components.returncode == 0:
+        for line in components.stdout.decode("utf-8", "replace").splitlines():
+            name, sep, version = line.partition("=")
+            if not sep or name.strip() != "Kiri":
+                continue
+            core = version.strip().split("+", 1)[0]
+            nums = core.split(".")
+            if len(nums) == 3 and all(p.isascii() and p.isdigit() for p in nums) and tuple(map(int, nums)) >= KIRI_ISOLATED:
+                isolated = True
+                break
     if not isolated:
         cause = f"{engine.name} (API {said or 'unknown'}) cannot isolate the host from the run's network"
-        remedy = "run the analysis with Docker Engine 28.0 or later, or Kiri 0.3.0 or later"
+        remedy = "update Daodan: its engine must be Kiri 0.3.0 or later"
         raise Gap(cause, remedy, [{"kind": "gateway_open", "engine": engine.name, "api": said or "unknown",
                                    "detail": cause, "remedy": remedy}])
     hold("networks", network)
@@ -1775,8 +1760,8 @@ def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict
 
 
 def qualified(image: str) -> str:
-    """`image` with the registry Docker reads into a short name (Docker Hub, `library/` for an official image):
-    Podman resolves a short name only through its own configuration, and never without a terminal."""
+    """`image` with the registry Docker reads into a short name (Docker Hub, `library/` for an official image), so
+    the name pulled never rests on how the engine resolves a short one, which is not yet measured on Kiri."""
     first, slash, _rest = image.partition("/")
     if slash and ("." in first or ":" in first or first == "localhost"):
         return image
@@ -1795,14 +1780,6 @@ def pin(run: Callable, image: str, timeout: float) -> str:
     if not digests:
         raise RuntimeError(f"{reference} has no digest of its registry after the pull")
     return digests[0]
-
-
-def seconds(duration: str, default: float) -> float:
-    """A Go duration (`5s`, `1m30s`, `500ms`), as the engines read `--health-interval`, in seconds; `default` for
-    one that is not."""
-    parts = DURATION.findall(duration)
-    return sum(float(number) * UNITS[unit] for number, unit in parts) \
-        if parts and not DURATION.sub("", duration) else default
 
 
 def exposed(run: Callable, image: str) -> list[str]:
@@ -1860,9 +1837,6 @@ def _settle(run: Callable, item: dict, network: str) -> None:
         row.update(outcome="failed", cause=f"{cause}: {tail[-400:]}" if tail else cause)
 
     while "outcome" not in row:
-        if item["every"] is not None and time.monotonic() >= item["due"]:
-            run("healthcheck", "run", box, timeout=120)  # its code is the check's: the state says it
-            item["due"] = time.monotonic() + item["every"]
         said = run("inspect", "--format", SERVICE_STATE, box, timeout=60).stdout.decode("utf-8", "replace")
         status, _, health = said.strip().partition(" ")
         limit = item.get("limit", SERVICE_WAIT)
@@ -1899,7 +1873,7 @@ def _settle(run: Callable, item: dict, network: str) -> None:
 
 
 def start_services(run: Callable, services: list[dict], network: str, limits: dict, token: str,
-                   scheduled: bool = True, copy: Path | None = None, created: bool = False) -> list[dict]:
+                   copy: Path | None = None, created: bool = False) -> list[dict]:
     """The pinned `services` (`beside`'s, each with `pinned`) created in `network` and started, then
     awaited as GitHub's runner awaits a service container: ready once running, or once healthy where it has a
     health check, and with `wait` `ports` once the ports its image exposes accept a connection (GitLab's runner,
@@ -1908,9 +1882,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
     condition it gives (`CONDITIONS`): started, ready, or, for one another waits for to complete, exited with code
     0; one whose dependency failed does not start. A service's `files` are put in it from the project's `copy`
     (`bound`) before it starts. The containers are `daodan-svc-<token>-<n>`, `n` the service's place in `services`;
-    a record row each, in that order. `run(*args, timeout=..., stdin=...)` is the engine's command line. `scheduled`
-    False is an engine that may run no check by itself (Podman, on systemd's timers): each check runs from here
-    (`healthcheck run`) at its interval, the engine's timer off, its retries counted by the engine. `created`:
+    a record row each, in that order. `run(*args, timeout=..., stdin=...)` is the engine's command line. `created`:
     the containers are there from an earlier start (the benchmark driver's, beside the CI's steps), and start
     again as they were, a service another waited for to complete counted ready without running again."""
     index = {service["name"]: number for number, service in enumerate(services)}
@@ -1936,7 +1908,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
         row = {"phase": "service", "name": service["name"], "image": service["image"], "network": network,
                # an image a tracked .env names: its digest alone on record (`filled`)
                "pinned": service["pinned"].rpartition("@")[2] if service.get("pull") else service["pinned"]}
-        items[number] = item = {"row": row, "box": box, "every": None, "due": 0.0, "wait": service.get("wait"),
+        items[number] = item = {"row": row, "box": box, "wait": service.get("wait"),
                                 "once": service["name"] in once,
                                 "ports": [str(p) for p in service["ports"]] if service.get("ports") else None,
                                 "limit": service.get("wait_seconds", SERVICE_WAIT), "clock": time.monotonic()}
@@ -1958,11 +1930,6 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
         item["clock"] = time.monotonic()
         env = [word for key, value in (service.get("env") or {}).items() for word in ("-e", f"{key}={value}")]
         args = list(service.get("args", ()))
-        if not scheduled and "--health-cmd" in args and "--no-healthcheck" not in args:
-            at = args.index("--health-interval") + 1 if "--health-interval" in args[:-1] else None
-            item["every"] = seconds(args[at], HEALTH_EVERY) if at else HEALTH_EVERY
-            item["due"] = item["clock"]  # Podman runs a check as soon as the container starts, then at each interval
-            args = [*args[:at], "disable", *args[at + 1:]] if at else [*args, "--health-interval", "disable"]
         try:
             if not created:
                 hold("containers", box)
@@ -2079,7 +2046,7 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
 def lease(engine: Engine | str | None = None):
     """RAII lease over a container engine: acquires when not supplied, and always stops owned engines on exit."""
     owned = not isinstance(engine, Engine)
-    found = engine if isinstance(engine, Engine) else own_engine() if engine == "daodan" else find_engine()
+    found = engine if isinstance(engine, Engine) else find_engine()  # "daodan": the default, Daodan's Kiri
     try:
         yield found
     finally:
@@ -2110,8 +2077,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     `inputs` maps a container path to a host file the copy carries there, or is a function returning that map,
     called once an engine answers, which may raise Gap. With `prepare`, inputs lie under /work or /daodan/state
     and outputs outside them (the engine copies no file out of a volume): ValueError otherwise. `engine` is an
-    Engine, "daodan" for Daodan's own, or None to find one. Within `beside`, its services start in the pod the
-    execution joins and its variables reach both phases under `env`. The result's `state` is
+    Engine, or None (or "daodan", the same) for Daodan's own (`find_engine`). Within `beside`, its services start
+    in the pod the execution joins and its variables reach both phases under `env`. The result's `state` is
     `done` (the command exited, `exit_code` says how), `timeout`, `failed` (with `cause`) or `gap`
     (with `cause` and `remedy`); `refused`, when the run's proxy refused a host, lists each `{host, port}`
     asked of it, and `asked` those the user has yet to answer (`egress.collect`), with their `gaps`
@@ -2157,7 +2124,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
         if free is not None and free < memory:
             raise Gap(f"{free / 2**30:.1f} GB of memory free; the container's limit is {memory / 2**30:.1f} GB",
                       "close programs or lower the memory limit")
-        found = engine if isinstance(engine, Engine) else own_engine() if engine == "daodan" else find_engine()
+        found = engine if isinstance(engine, Engine) else find_engine()
     except Gap as gap:
         return declared(record, image, command, gap)
     token = uuid.uuid4().hex[:12]
@@ -2315,8 +2282,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     pod, failure = start_pod(found, pinned, network, token, prepare_timeout + 2 * timeout)
                     if pod:
                         joined = f"container:{pod}"
-                        served += start_services(engine_cli, pinned, joined, limits, token, found.name != "podman",
-                                                 copy)
+                        served += start_services(engine_cli, pinned, joined, limits, token, copy)
                     else:
                         served, pinned = served + unstarted(failure), []
                 user = RESTORE if split and not (steps or kept_image) else ROOT_PREPARE
@@ -2357,14 +2323,14 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     return result
                 if kept_image and "committed" not in last:
                     raise Gap(f"{found.name} did not commit the preparation's container: {last.get('commit_failed')}",
-                              "run Daodan with an engine that commits a container (Docker, Podman)")
+                              "update Daodan: its Kiri must commit a container")
                 run_copy, based, image = None, image, kept_image or image
             firewall()  # a run without a preparation is behind the proxy all the same
             if pinned and joined is None:
                 pod, failure = start_pod(found, pinned, network, token, timeout)
                 if pod:
                     joined = f"container:{pod}"
-                    served += start_services(engine_cli, pinned, joined, limits, token, found.name != "podman", copy)
+                    served += start_services(engine_cli, pinned, joined, limits, token, copy)
                 else:
                     served += unstarted(failure)
             report()
@@ -2613,7 +2579,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
         if free is not None and free < memory:
             raise Gap(f"{free / 2**30:.1f} GB of memory free; the container's limit is {memory / 2**30:.1f} GB",
                       "close programs or lower the memory limit")
-        found = engine if isinstance(engine, Engine) else own_engine() if engine == "daodan" else find_engine()
+        found = engine if isinstance(engine, Engine) else find_engine()
     except Gap as gap:
         append_record(record, {"phase": "image_build", "dockerfile": df_posix, "context": ctx_posix, "outcome": "gap",
                                "cause": gap.cause, "remedy": gap.remedy, "duration_seconds": 0,

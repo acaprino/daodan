@@ -44,8 +44,9 @@ VALUED = {"--name", "--network", "--memory", "--memory-swap", "--pids-limit", "-
 box = lambda name: state / "containers" / name
 volume = lambda name: state / "volumes" / name
 verb = args[0] if args else ""
-if verb == "version" or verb == "info":
-    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")  # Docker 29
+if verb == "version" or verb == "info":  # as Kiri 0.3.0, Daodan's engine: API 1.47 and its own server component
+    kiri = any("Server.Components" in arg for arg in args)
+    print("1.47" if "{{.Server.APIVersion}}" in args else "Kiri=0.3.0" if kiri else "linux")
 elif verb == "create":
     rest, mounts = args[1:], []
     while rest[0] in VALUED:
@@ -569,62 +570,48 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(json.loads(rows[-1])["outcome"], "gap")
 
     def test_engine_without_host_bridge_isolation_leaves_a_gap_before_running(self):
-        option = ["--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated"]
-        for said, isolated in (("1.47", False), ("1.41", False), ("linux", False), ("", False), ("1.48", True),
-                               ("1.51", True)):
+        """Only Kiri 0.3.0 or later, Daodan's engine, keeps the host off the run's bridge: an engine without a `Kiri`
+        server component stops with `gateway_open` whatever API it reports, Docker Engine 28's 1.48 among them."""
+        for said in ("1.48", "1.51", "1.47", "1.41", "linux", ""):
             with self.subTest(said=said):
                 (self.state / "calls.jsonl").unlink(missing_ok=True)
                 fake = self.scratch / "fake_old.py"
-                fake.write_text(FAKE_CLI.replace('"1.51" if', f'"{said}" if'), encoding="utf-8")
+                fake.write_text(FAKE_CLI.replace('"1.47" if', f'"{said}" if').replace('"Kiri=0.3.0" if kiri',
+                                                                                      '"Engine=28.0.0" if kiri'),
+                                encoding="utf-8")
                 old = container.Engine("old", (sys.executable, str(fake), str(self.state)))
                 with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
                     result = container.run_in_container(self.project, ["exit", "0"], prepare=["exit", "0"],
                                                         image="fake/runtime:1", out_dir=self.out, engine=old)
-                self.assertEqual(result["state"], "done" if isolated else "gap", result)
-                networks = [call for call in self.calls() if call[:2] == ["network", "create"]]
-                gaps = [gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"]
-                if isolated:
-                    [created] = networks
-                    self.assertEqual(created[:-1], ["network", "create", "--internal", "--ipv6=false", *option])
-                    self.assertEqual(gaps, [])
-                    continue
-                self.assertEqual(networks, [])
+                self.assertEqual(result["state"], "gap", result)
+                self.assertEqual([call for call in self.calls() if call[:2] == ["network", "create"]], [])
                 self.assertEqual(self.ran(), [])
-                [gap] = gaps
+                [gap] = [gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"]
                 self.assertEqual((gap["engine"], gap["api"]), ("old", said or "unknown"))
                 self.assertIn("cannot isolate the host", gap["detail"])
-                self.assertIn("Docker Engine 28.0", gap["remedy"])
+                self.assertIn("Kiri 0.3.0", gap["remedy"])
+                self.assertNotIn("Docker", gap["remedy"])
 
     def test_kiri_0_3_0_or_newer_isolates_the_internal_network_despite_api_1_47(self):
         """Kiri 0.3.0+ still advertises API 1.47, puts its own semver in `Server.Components` (`Kiri`), and takes the
-        host's address off `--internal` bridges via `gateway_mode_ipv4=isolated`. Older Kiri (0.2.x), pre-releases, engines
-        without a `Kiri` component, and Podman (which fails on `Server.Components`) stop with `gateway_open`."""
+        host's address off `--internal` bridges via `gateway_mode_ipv4=isolated`. Older Kiri (0.2.x), pre-releases and
+        engines without a `Kiri` component stop with `gateway_open`."""
         option = ["--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated"]
         cases = (
-            ("Engine=27.5.1\nKiri=0.3.0\n", 0, True),
-            ("Engine=27.5.1\nKiri=0.3.1\n", 0, True),
-            ("Engine=27.5.1\nKiri=1.0.0\n", 0, True),
-            ("Engine=27.5.1\nKiri=0.3.0+build.1\n", 0, True),
-            ("Engine=27.5.1\nKiri=0.2.0\n", 0, False),
-            ("Engine=27.5.1\nKiri=0.2.1\n", 0, False),
-            ("Engine=27.5.1\nKiri=0.3.0-rc.1\n", 0, False),
-            ("Engine=27.5.1\n", 0, False),
-            ("", 1, False),
+            ("Engine=27.5.1\nKiri=0.3.0\n", True),
+            ("Engine=27.5.1\nKiri=0.3.1\n", True),
+            ("Engine=27.5.1\nKiri=1.0.0\n", True),
+            ("Engine=27.5.1\nKiri=0.3.0+build.1\n", True),
+            ("Engine=27.5.1\nKiri=0.2.0\n", False),
+            ("Engine=27.5.1\nKiri=0.2.1\n", False),
+            ("Engine=27.5.1\nKiri=0.3.0-rc.1\n", False),
+            ("Engine=27.5.1\n", False),
         )
-        target = '    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")  # Docker 29'
-        for output, code, isolated in cases:
-            with self.subTest(output=output, code=code):
+        for output, isolated in cases:
+            with self.subTest(output=output):
                 (self.state / "calls.jsonl").unlink(missing_ok=True)
-                replacement = (
-                    f"    if any('Server.Components' in arg for arg in args):\n"
-                    f"        if {code} != 0:\n"
-                    f"            sys.exit({code})\n"
-                    f"        print({output!r}, end='')\n"
-                    f"    else:\n"
-                    f"        print('1.47' if '{{{{.Server.APIVersion}}}}' in args else 'linux')"
-                )
                 fake = self.scratch / "fake_kiri.py"
-                fake.write_text(FAKE_CLI.replace(target, replacement), encoding="utf-8")
+                fake.write_text(FAKE_CLI.replace('"Kiri=0.3.0" if kiri', f"{output!r} if kiri"), encoding="utf-8")
                 engine = container.Engine("kiri-probe", (sys.executable, str(fake), str(self.state)))
                 with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
                     result = container.run_in_container(self.project, ["exit", "0"], prepare=["exit", "0"],
@@ -727,41 +714,30 @@ class FakeEngineTest(unittest.TestCase):
     def test_a_restore_runs_as_nobody_after_its_tools_install_as_root_without_the_work_volume(self):
         """`T3.A.6b`: the copy goes into the volumes, given to 65532 by Daodan's `chown` alone (root, CHOWN only, no
         network); the recipes of `NEEDS` run as root on the state volume alone, with their capabilities and CHOWN; the
-        restore runs as 65532 with no capability. The flags are the same on every API: Kiri's (1.47) too."""
+        restore runs as 65532 with no capability."""
         tools = {"lines": ["emit-tools"], "caps": ["CHOWN", "FOWNER"]}
-        for said in ("1.51", "1.47"):
-            with self.subTest(api=said):
-                (self.state / "calls.jsonl").unlink(missing_ok=True)
-                fake = self.scratch / "fake_api.py"
-                fake.write_text(FAKE_CLI.replace(
-                    '    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")  # Docker 29',
-                    f"    print('{said}' if '{{{{.Server.APIVersion}}}}' in args else 'Kiri=0.3.0')"), encoding="utf-8")
-                engine = container.Engine("api", (sys.executable, str(fake), str(self.state)))
-                with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
-                    result = container.run_in_container(
-                        self.project, ["exit", "0"], prepare=["emit", "/daodan/state/restored", "yes"],
-                        image="fake/runtime:1", out_dir=self.out, engine=engine, tools=tools,
-                        inputs={"/daodan/state/in/tool.tgz": self.project / "package.json"})
-                self.assertEqual(result["state"], "done", result)
-                owned, _proxy, made, prepare, execute = self.created()
-                work, state = self.mounts(prepare)
-                self.assertEqual(owned[3:7], ["--cap-drop", "ALL", "--cap-add", "CHOWN"])
-                self.assertEqual(owned[owned.index("--network") + 1], "none")
-                self.assertEqual(json.loads((self.state / "containers" / owned[2] / "command.json").read_text()),
-                                 ["chown", "-R", "65532:65532", "/work"])  # the state: the tools' to give
-                self.assertEqual(self.mounts(owned), [work, state])
-                self.assertEqual(made[3:9], ["--cap-drop", "ALL", "--cap-add", "CHOWN", "--cap-add", "FOWNER"])
-                self.assertEqual(self.mounts(made), [state])  # no /work: no file of the project
-                script = json.loads((self.state / "containers" / made[2] / "command.json").read_text())[-1]
-                self.assertEqual(script.splitlines()[2:], ["emit-tools", "chown -R 65532:65532 /daodan/state"])
-                self.assertEqual(made[made.index("--network") + 1], prepare[prepare.index("--network") + 1])
-                self.assertEqual(prepare[3:7], ["--cap-drop", "ALL", "--user", "65532:65532"])
-                self.assertNotIn("--user", execute)
-                self.assertEqual(execute[3:7], ["--cap-drop", "ALL", "--cap-add", "DAC_OVERRIDE"])
-                copied = [call[2].split(":")[0] for call in self.calls() if call[:2] == ["cp", "-"]]
-                self.assertEqual(copied, [owned[2]])  # the copy goes in once, given to 65532
-                self.assertIn("started " + made[2], (self.out / "prepare.log").read_text())
-                self.assertIn("started " + prepare[2], (self.out / "prepare.log").read_text())
+        result = self.run_operation(["exit", "0"], prepare=["emit", "/daodan/state/restored", "yes"], tools=tools,
+                                    inputs={"/daodan/state/in/tool.tgz": self.project / "package.json"})
+        self.assertEqual(result["state"], "done", result)
+        owned, _proxy, made, prepare, execute = self.created()
+        work, state = self.mounts(prepare)
+        self.assertEqual(owned[3:7], ["--cap-drop", "ALL", "--cap-add", "CHOWN"])
+        self.assertEqual(owned[owned.index("--network") + 1], "none")
+        self.assertEqual(json.loads((self.state / "containers" / owned[2] / "command.json").read_text()),
+                         ["chown", "-R", "65532:65532", "/work"])  # the state: the tools' to give
+        self.assertEqual(self.mounts(owned), [work, state])
+        self.assertEqual(made[3:9], ["--cap-drop", "ALL", "--cap-add", "CHOWN", "--cap-add", "FOWNER"])
+        self.assertEqual(self.mounts(made), [state])  # no /work: no file of the project
+        script = json.loads((self.state / "containers" / made[2] / "command.json").read_text())[-1]
+        self.assertEqual(script.splitlines()[2:], ["emit-tools", "chown -R 65532:65532 /daodan/state"])
+        self.assertEqual(made[made.index("--network") + 1], prepare[prepare.index("--network") + 1])
+        self.assertEqual(prepare[3:7], ["--cap-drop", "ALL", "--user", "65532:65532"])
+        self.assertNotIn("--user", execute)
+        self.assertEqual(execute[3:7], ["--cap-drop", "ALL", "--cap-add", "DAC_OVERRIDE"])
+        copied = [call[2].split(":")[0] for call in self.calls() if call[:2] == ["cp", "-"]]
+        self.assertEqual(copied, [owned[2]])  # the copy goes in once, given to 65532
+        self.assertIn("started " + made[2], (self.out / "prepare.log").read_text())
+        self.assertIn("started " + prepare[2], (self.out / "prepare.log").read_text())
 
     def test_a_restore_whose_tools_fail_stops_before_it_runs(self):
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
@@ -1682,26 +1658,53 @@ class FakeEngineTest(unittest.TestCase):
         self.assertIn("KIRI_WSL_DIR=/run/daodan/wsl", container.DAEMON)
         self.assertTrue(container.DAEMON.endswith(f"exec nsenter --net={netns} /usr/bin/kiri daemon"))
 
-    def test_on_windows_no_engine_of_the_user_is_ever_started(self):
-        """The owner's rule (spec of the dynamic step, 15 November): on Windows the engine is always Daodan's own
-        Kiri, never the Docker, Podman or Kiri the user has. A `docker` and a `podman` on PATH that would leave a
-        mark, and answer as a Linux engine, are never started."""
+    def test_no_engine_of_the_user_is_ever_started_on_any_system(self):
+        """The owner's rule (7 December 2026): on every system the engine is always and only Daodan's own Kiri, never
+        the Docker, Podman or Kiri the user has. A `docker` and a `podman` on PATH that would leave a mark, and answer
+        as a Linux engine, are never started: on Windows Daodan's Kiri is found, elsewhere a gap until it runs there."""
         bin_dir, mark = self.scratch / "bin", self.scratch / "asked"
         bin_dir.mkdir()
-        for name in ("docker", "podman"):  # `.cmd`: the name `program` finds on Windows
-            script = bin_dir / f"{name}.cmd"
+        for name in ("docker", "podman"):  # the name `program` finds: `.cmd` on Windows
             if os.name == "nt":
-                script.write_text(f'@echo {name}>> "{mark}"\r\n@echo linux\r\n')
+                (bin_dir / f"{name}.cmd").write_text(f'@echo {name}>> "{mark}"\r\n@echo linux\r\n')
             else:
+                script = bin_dir / name
                 script.write_text(f'#!/bin/sh\necho {name} >> "{mark}"\necho linux\n')
                 script.chmod(0o755)
         own = container.Engine(f"daodan-kiri@{container.KIRI_VERSION}", ("wsl.exe",))
-        with mock.patch.dict(os.environ, {"PATH": str(bin_dir), "DAODAN_CONTAINER": ""}), \
-                mock.patch.object(container.os, "name", "nt"), \
-                mock.patch.object(container, "own_engine", return_value=own):
-            found = container.find_engine()
-        self.assertIs(found, own)
-        self.assertFalse(mark.exists())
+        for system, expected in (("nt", own), ("posix", container.NO_KIRI_HERE)):
+            with self.subTest(system=system), \
+                    mock.patch.dict(os.environ, {"PATH": str(bin_dir), "DAODAN_CONTAINER": ""}), \
+                    mock.patch.object(container.os, "name", system), \
+                    mock.patch.object(container, "own_engine", return_value=own):
+                try:
+                    found = container.find_engine()
+                except container.Gap as gap:
+                    found = (gap.cause, gap.remedy)
+            self.assertEqual(found, expected)
+            self.assertFalse(mark.exists())
+
+    def test_where_daodan_s_kiri_does_not_run_the_gap_comes_before_anything_is_looked_for_or_started(self):
+        """Outside Windows, until Daodan's Kiri runs there, `find_engine` and `own_engine` say so (`NO_KIRI_HERE`)
+        before looking for a program, starting a process or downloading anything: no engine takes Kiri's place.
+        `DAODAN_CONTAINER=off` comes first (`unavailable`)."""
+        refused = AssertionError("nothing is looked for, started or downloaded where Daodan's Kiri does not run")
+        with mock.patch.dict(os.environ, {"DAODAN_CONTAINER": ""}), \
+                mock.patch.object(container, "program", side_effect=refused), \
+                mock.patch.object(container.subprocess, "run", side_effect=refused), \
+                mock.patch.object(container.subprocess, "Popen", side_effect=refused), \
+                mock.patch.object(container, "download", side_effect=refused), \
+                mock.patch.object(container.os, "name", "posix"):
+            said = []
+            for acquire in (container.find_engine, container.own_engine):
+                try:
+                    acquire()
+                except container.Gap as gap:
+                    said.append((gap.cause, gap.remedy))
+            with mock.patch.dict(os.environ, {"DAODAN_CONTAINER": "off"}):
+                off = container.unavailable()
+        self.assertEqual(said, [container.NO_KIRI_HERE] * 2)
+        self.assertEqual(off.cause, container.OFF_CAUSE)
 
     def distro_fakes(self) -> types.SimpleNamespace:
         """`ensure_distro`'s world for the rest of the test: the pinned Alpine base served, Kiri's files, and a WSL that
@@ -1863,35 +1866,6 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(Path(world.asked[1][2]).parent, new / "engines" / "kiri" / container.KIRI_VERSION)
         self.assertEqual(len(world.fetched), 2)  # the base once in each place
         self.assertTrue(Path(registered).is_dir())  # nothing of the old place is removed by Daodan
-
-    # Section 3: elsewhere, where Daodan brings no engine, the one the user already has is used as it is.
-    @unittest.skipIf(os.name == "nt", "on Windows the engine is always Daodan's own")
-    def test_the_user_engine_is_used_and_not_modified(self):
-        bin_dir = self.scratch / "bin"
-        bin_dir.mkdir()
-        if os.name == "nt":
-            (bin_dir / "docker.cmd").write_text(f'@"{sys.executable}" "{self.fake}" "{self.state}" %*\r\n')
-        else:
-            wrapper = bin_dir / "docker"
-            wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{self.fake}" "{self.state}" "$@"\n')
-            wrapper.chmod(0o755)
-        config = self.scratch / "docker-config"
-        (config / "contexts" / "meta" / "abc").mkdir(parents=True)
-        (config / "config.json").write_text('{"currentContext": "mine", "proxies": {}}')
-        (config / "contexts" / "meta" / "abc" / "meta.json").write_text('{"Name": "mine"}')
-        before = tree_digest(config)
-        path = os.pathsep.join([str(bin_dir), *([str(Path(self.git).parent)] if self.git else [])])  # Git reads it
-        with mock.patch.dict(os.environ, {"PATH": path, "DOCKER_CONFIG": str(config), "DAODAN_CONTAINER": ""}), \
-                mock.patch.object(container, "free_memory", return_value=64 * 2**30):
-            found = container.find_engine()
-            self.assertEqual(found.name, "docker")
-            result = container.run_in_container(self.project, ["emit", "/out/x.txt", "x"], image="fake/runtime:1",
-                                                out_dir=self.out, outputs=["/out/x.txt"], engine=found)
-        self.assertEqual(result["state"], "done", result)
-        self.assertEqual(tree_digest(config), before)
-        flat = [token for call in self.calls() for token in call]
-        self.assertNotIn("context", flat)
-        self.assertNotIn("--context", flat)
 
 
 @unittest.skipUnless(os.environ.get("MODAL_TASK_ID"), "a real proof on Modal (tests/modal_pytest.py)")
@@ -2203,8 +2177,9 @@ args = sys.argv[2:]
 with (state / "calls.jsonl").open("a", encoding="utf-8") as log:
     log.write(json.dumps(args) + "\n")
 verb = args[0] if args else ""
-if verb in ("version", "info"):
-    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")
+if verb in ("version", "info"):  # as Kiri 0.3.0, Daodan's engine: API 1.47 and its own server component
+    kiri = any("Server.Components" in arg for arg in args)
+    print("1.47" if "{{.Server.APIVersion}}" in args else "Kiri=0.3.0" if kiri else "linux")
 elif verb == "image":
     action = args[1]
     if action == "inspect":

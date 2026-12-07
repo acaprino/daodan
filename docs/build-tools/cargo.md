@@ -54,7 +54,7 @@ Build tool e package manager ufficiale di Rust (`Cargo.toml` / `Cargo.lock`): in
 
 1. **Build script e proc-macro solo nel container**: Step 4 (`cargo metadata`) non esegue `build.rs` ed emette gap `not_executed`; Step 6 li esegue offline nel container (8 GB RAM).
 2. **Lockfile assente o non aggiornato**: `--locked` non riscrive `Cargo.lock` e ripiega su `--no-deps` (`model_partial`, senza `package_graphs`).
-3. **Limiti Callgrind**: non osserva doctest, chiamate inlined, closure chiamate dalla stdlib o dentro argomenti di macro (`assert_eq!(f(x), y)`); su gVisor KVM Valgrind va in `SEGV_ACCERR` (richiede Docker/Podman/Kiri o VM Modal).
+3. **Limiti Callgrind**: non osserva doctest, chiamate inlined, closure chiamate dalla stdlib o dentro argomenti di macro (`assert_eq!(f(x), y)`); su gVisor KVM Valgrind va in `SEGV_ACCERR` (richiede il Kiri di Daodan, runc, o una VM Sandbox di Modal).
 4. **Rete**: registry canonici `index.crates.io`, `static.crates.io`, `static.rust-lang.org`, `sh.rustup.rs`; dipendenze git/private richiedono approvazione egress.
 
 ## Test e prove su Modal

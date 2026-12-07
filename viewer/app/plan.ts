@@ -232,7 +232,7 @@ export function permissions({ network, container }: Policy): Permission[] {
     hosts('Host approvati', 'check', network.approved),
     hosts('Host bloccati', 'alert', network.blocked),
     { title: 'Container', icon: 'device', hosts: [], text: container.engine === 'off'
-      ? ['Spento', container.cause, container.remedy && `Rimedio: ${container.remedy}`].filter(Boolean).join(' · ')
-      : `${container.engine === 'daodan' ? 'Il motore di Daodan' : 'Il tuo motore di container'}. Il codice del progetto viene eseguito solo qui.` },
+      ? ['Nessun motore', container.cause, container.remedy && `Rimedio: ${container.remedy}`].filter(Boolean).join(' · ')
+      : 'Il motore di Daodan. Il codice del progetto viene eseguito solo qui.' },
   ];
 }

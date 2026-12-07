@@ -771,13 +771,13 @@ def test_the_scan_runs_the_model_commands_in_daodans_container_with_the_engine_f
 
 
 def test_without_a_container_engine_the_model_sources_are_not_run_with_the_gap_and_no_wait(tmp_path):
-    """No engine answers: the engine is asked once, every model source is `not_run` at once with a gap that names
+    """No engine can be had: the engine is asked once, every model source is `not_run` at once with a gap that names
     the missing engine and its remedy, nothing starts a container, and the next scan with an engine runs them."""
     from daodan.core import container
     from daodan.core import entry_points
     from daodan.core import premap
     manifest = _go_snapshot(tmp_path)
-    gap = container.Gap("no container engine answers: neither docker nor podman", "start Docker or Podman")
+    gap = container.Gap(*container.NO_KIRI_HERE)
     seen = []
     with mock.patch.object(container, "find_engine", side_effect=gap) as found, \
             mock.patch.object(container, "run_commands", side_effect=AssertionError("a container started")):

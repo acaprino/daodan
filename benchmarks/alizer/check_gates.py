@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 
-from daodan.core.container import Engine, lease  # noqa: E402
+from daodan.core.container import Engine, lease, unavailable  # noqa: E402
 
 IMAGE = "debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e"
 ALIZER_SHA256 = "dc6384b353ac7c9c37532ab0334ce6786f683a350a4b30be12a381517ffe4d3f"
@@ -78,6 +78,8 @@ def main() -> int:
     parser.add_argument("binary", type=Path, help="official Alizer v1.10.0 Linux amd64 executable")
     parser.add_argument("output", type=Path, help="a new directory for the four raw JSON files")
     args = parser.parse_args()
+    if gap := unavailable():  # before the output folder is made: no engine can be had here
+        raise SystemExit(f"{gap.cause}; {gap.remedy}")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     binary = args.binary.read_bytes()
@@ -85,7 +87,7 @@ def main() -> int:
         parser.error("binary SHA-256 does not match the official release asset")
     payload = pack_fixture(binary)
     args.output.mkdir(parents=True, exist_ok=False)
-    with lease("daodan" if sys.platform == "win32" else None) as engine:
+    with lease() as engine:
         subprocess.run([*engine.argv, "pull", IMAGE], check=True, timeout=120)
         component_matches = compare(engine, payload, "component", args.output)
         analyze_matches = compare(engine, payload, "analyze", args.output)

@@ -62,7 +62,9 @@ adds names, kinds, types, sites, categories, surfaces and marks, never rules. [H
 
 ## Package registries of the preparation
 
-Project code runs only in Daodan's container. Every phase, the preparation and the execution, reaches out only through
+Project code runs only in Daodan's container. Its engine is Daodan's own Kiri, never the user's Docker or Podman: on
+Windows in a WSL 2 distribution of its own; on Linux and macOS every step that runs the project's code ends in a gap
+(`NO_KIRI_HERE`) until Kiri runs there. Every phase, the preparation and the execution, reaches out only through
 a proxy, which opens the package registries and the hosts the user approved, and asks for any other. The registries are listed in
 [package-managers.json](daodan/data/package-managers.json).
 
