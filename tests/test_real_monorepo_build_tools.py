@@ -14,6 +14,7 @@ import shutil
 import pytest
 
 from daodan.core import container, container_runner, modules, premap, preparation, snapshot, stack_recognition
+from daodan.core.dynamic import javascript as dynamic_js
 from daodan.core.snapshot_store import open_snapshot
 from real_build_tools import checkout, report
 
@@ -125,6 +126,38 @@ def test_real_nx_resolves_inferred_targets(tmp_path, subfolder, name, directory,
         report("nx", *NX, "build", target["call"], cwd=subfolder, returncode=answer["returncode"],
                evidence=say, verified=passed, gap="" if passed else "Vite did not report a compiled bundle")
         assert answer["returncode"] == 0 and passed, say
+
+
+@ENGINE
+def test_real_nx_workspace_graph_and_observed_tests(tmp_path):
+    """nrwl/nx-recipes (`react-monorepo`): upgraded `premap.nx` emits workspace, project `depends_on`, starts,
+    builds, and `tests`, and Step 7 observes `@react-monorepo/orders:test` under `javascript_record.js`."""
+    subfolder = "react-monorepo"
+    project, manifest, run = _read(tmp_path, NX, subfolder)
+    record = premap.write(manifest, sources=(premap.nx,), runner=run)
+    units = {u["name"]: u for u in record.get("units") or ()}
+    starts = {s["declared_in"]: s for s in record.get("starts") or ()}
+    nx_tests = [t for t in record.get("tests") or () if t.get("runner") == "nx"]
+    orders_test = next((t for t in nx_tests if t["argv"][-1] == "@react-monorepo/orders:test"), None)
+    modeled = bool(record.get("workspace") and "@react-monorepo/orders" in units.get("@react-monorepo/products", {}).get("depends_on", ())
+                   and starts and orders_test is not None)
+    report("nx", *NX, "model", ["nx", "graph"], cwd=subfolder, returncode=0 if modeled else None, verified=modeled,
+           evidence=f"{len(units)} units, {len(starts)} starts, {len(nx_tests)} tests" if modeled else "",
+           gap="" if modeled else str(record.get("gaps"))[-1500:])
+    assert modeled, (units, starts, nx_tests, record.get("gaps"))
+
+    files = preparation.perimeter_files(project)
+    read = lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace")
+    planned = dynamic_js.plan({**record, "tests": [orders_test]}, files, read)
+    observed = dynamic_js.observe(project, planned, tmp_path / "nx-observe")
+    ran = bool(observed.get("state") == "ran" and observed.get("runs")
+               and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
+               and len(observed.get("sites") or ()) > 0)
+    report("nx", *NX, "observe", orders_test["argv"], cwd=subfolder,
+           returncode=observed["runs"][0]["exit_code"] if observed.get("runs") else None, verified=ran,
+           evidence=f"sites={len(observed.get('sites') or ())}" if ran else "",
+           gap="" if ran else str(observed.get("gaps") or observed)[-1500:])
+    assert ran, observed
 
 
 @ENGINE

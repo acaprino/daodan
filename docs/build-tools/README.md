@@ -8,11 +8,11 @@ Indice operativo delle **37 schede** dei build tool, task runner e package manag
 
 | Voto | Significato | Quanti |
 | --- | --- | ---: |
-| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 23 |
+| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 26 |
 | **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 2 |
-| **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 6 |
-| **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 5 |
-| **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 1 |
+| **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 5 |
+| **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 4 |
+| **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 0 |
 
 Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` assente.
 
@@ -67,8 +67,8 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [Angular CLI](angular-cli.md) | **4/5** | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ | del progetto (`@angular/cli`) |
 | [Bun](bun.md) | **3/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | fallback `1.4.4` / pin via `mise` |
 | [TypeScript (`tsc`)](tsc.md) | **3/5** | ✅ | ✅ | — | ⚠️ | ✅ | ⚠️ | `6.0.3` + `scip-typescript@0.6.2` |
-| [Lerna](lerna.md) | **3/5** | ✅ | — | ⚠️ | ✅ | ✅ | ⚠️ | del progetto (`< 7` bootstrap) |
-| [Nx](nx.md) | **2/5** | ✅ | ✅ | ✅ | ⚠️ | ⚠️ | — | del progetto (`./node_modules/.bin/nx`) |
+| [Lerna](lerna.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | del progetto (`< 7` bootstrap) |
+| [Nx](nx.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | del progetto (`./node_modules/.bin/nx`) |
 | [Turborepo](turborepo.md) | **2/5** | ⚠️ | — | ⚠️ | ⚠️ | — | ⚠️ | del progetto (`>= 2.1.0` per `loose`) |
 
 ## 5. Python (4)
@@ -78,7 +78,7 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [uv](uv.md) | **5/5** | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | `0.11.28` |
 | [pip (`requirements.txt`)](pip.md) | **5/5** | ✅ | ✅ | — | ✅ | ✅ | ✅ | `pip-requirements-parser==32.0.1` + `uv` |
 | [Poetry](poetry.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `2.5.0` (installata via `uv`) |
-| [tox](tox.md) | **1/5** | ✅ | — | ✅ | ⚠️ | — | ⚠️ | nessuna (solo lettura statica) |
+| [tox](tox.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `4.67.21` (installata via `uv`) |
 
 ---
 

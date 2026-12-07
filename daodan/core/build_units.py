@@ -165,8 +165,11 @@ def _pnpm_workspace(inv, rel, text):
 
 def _lerna(inv, rel, text):
     data = json.loads(text)
-    packages = data.get("packages") if isinstance(data, dict) else None
-    return [_unit(rel, "lerna-workspace", None, members=[p for p in packages or [] if isinstance(p, str)])]
+    if not isinstance(data, dict):
+        return [_unit(rel, "lerna-workspace", None, members=[])]
+    packages = data.get("packages", ["packages/*"])  # Lerna defaults to `packages/*` when omitted
+    return [_unit(rel, "lerna-workspace", None, members=[p for p in packages if isinstance(p, str)]
+                  if isinstance(packages, list) else [])]
 
 
 def _deno(inv, rel, text):

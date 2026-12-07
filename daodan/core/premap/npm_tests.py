@@ -34,6 +34,7 @@ RUNNERS = (("jest", re.compile(WORD.format("jest") + "|" + WORD.format(r"react-s
            ("node:test", re.compile(WORD.format(r"node\s(?:[^&|;]*\s)?--test"))),
            ("bun", re.compile(WORD.format(r"bun\s+test"))),
            ("turbo", re.compile(WORD.format(r"turbo(?:\s+[^\s&|;]+)*?\s+test"))),  # turbo runs a `test` task
+           ("lerna", re.compile(WORD.format(r"lerna(?:\s+[^\s&|;]+)*?\s+run(?:\s+[^\s&|;]+)*?\s+test"))),
            ("playwright", re.compile(WORD.format(r"playwright\s+test"))))
 THROUGH = re.compile(r"(?<![\w./@-])(?:npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)")  # a script that runs another
 ENDLESS = {runner: re.compile(f"(?:{pattern})|--inspect-(?:brk|wait)(?![\\w-])") for runner, pattern in {
@@ -44,6 +45,7 @@ ENDLESS = {runner: re.compile(f"(?:{pattern})|--inspect-(?:brk|wait)(?![\\w-])")
     "node:test": r"--watch(?:-path)?(?![\w-])",
     "bun": r"--watch(?![\w-])",
     "turbo": r"(?<![\w.@-])turbo\s+watch(?![\w-])",
+    "lerna": r"--watch(?![\w-])",
     "playwright": r"(?<![\w-])--(?:ui(?:-host|-port)?|debug)(?![\w-])"}.items()}  # its UI mode, its Inspector
 
 

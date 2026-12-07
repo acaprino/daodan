@@ -79,8 +79,8 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
-        "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed",
-        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "nx": "not_needed", "cmake": "not_needed",
+        "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed", "tox": "not_needed",
+        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "nx": "not_needed", "lerna": "not_needed", "cmake": "not_needed",
         "meson": "not_needed", "bazel": "not_needed",
         "make": "not_needed", "ant": "not_needed", "zig": "not_needed", "clojure": "not_needed",
         "project-files": "not_needed",
@@ -1256,7 +1256,7 @@ def test_the_unit_kinds_able_to_index_a_language_are_the_ones_its_analyzer_decla
         for language in analyzer.LANGUAGES:
             name = suffix_table.NAMES.get(language, language)
             assert table.get(name, frozenset()) == frozenset(analyzer.UNIT_KINDS), name
-    assert "SQL" not in table and table["Vue"] == table["Svelte"] == frozenset({"npm-package"})
+    assert "SQL" not in table and table["Vue"] == table["Svelte"] == frozenset({"npm-package", "nx-project"})
     _, _, record = build(tmp_path, "mixed", extra={"legacy/build.sbt": 'name := "legacy"\n',
                                                    "legacy/src/main/java/A.java": "class A {}\n"})
     assert "legacy" in by_root(record, "sbt-project")
@@ -1324,6 +1324,7 @@ STACK_INDEPENDENT_MODELS = {
     "zig": "build.zig selects the compiler even when the stack has no Zig evidence",
     "clojure": "deps.edn selects the CLI before the checkout supplies any Clojure source evidence",
     "nx": "nx.json selects the workspace CLI even when the stack has no Nx evidence",
+    "lerna": "lerna.json selects the workspace CLI even when the stack has no Lerna evidence",
     "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "angular-workspace": "the workspace of a framework (Angular, a `framework` of the registry), read where angular.json is",

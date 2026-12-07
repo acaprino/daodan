@@ -61,7 +61,7 @@ RUST = [("https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unkno
          "2ff05ff9c08a90861e7f6e4065b40a8b87463b4576186fd613871c3e37f2091f", "rustc.tar.xz"),
         ("https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
          "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a", "cargo.tar.xz")]
-UNPACK_UV = f"mkdir -p {T}/uvc {T}/bin && tar -xzf {IN}/uv.tar.gz -C {T}/uvc && ln -sf {T}/uvc/*/uv {T}/bin/uv"
+UNPACK_UV = f"[ -x {T}/bin/uv ] || {{ mkdir -p {T}/uvc {T}/bin && tar -xzf {IN}/uv.tar.gz -C {T}/uvc && ln -sf {T}/uvc/*/uv {T}/bin/uv; }}"
 
 
 def unpacked(archive: str, home: str, program: str) -> str:
@@ -80,6 +80,7 @@ ANT = (f"https://archive.apache.org/dist/ant/binaries/apache-ant-{ANT_VERSION}-b
        "b45db2fdd76d639301550930d33dd7bc672c9d4fdea0fe8cfd2e6a3518388d59", "ant.tar.gz")
 UNPACK_ANT = unpacked(f"{IN}/{ANT[2]}", ANT_HOME, "bin/ant")
 POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
+TOX_VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
 # What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
 # `benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
 TAR = ("CHOWN", "FOWNER")
@@ -146,6 +147,11 @@ NEEDS = {
         f"{UNPACK_UV} && uv venv -q --python python3 {T}/poetry && uv pip install -q --python {T}/poetry"
         f" poetry=={POETRY_VERSION} && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"],
         "registries": True, "version": POETRY_VERSION,
+        "caps": TAR},
+    "tox": {"files": [UV], "setup": [
+        f"{UNPACK_UV} && UV_PYTHON_DOWNLOADS=never uv venv -q --python python3 {T}/tox"
+        f" && uv pip install -q --python {T}/tox tox=={TOX_VERSION} && ln -sf {T}/tox/bin/tox {T}/bin/tox"],
+        "registries": True, "version": TOX_VERSION,
         "caps": TAR},
     "arm-none-eabi": {
         "files": [("https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/"
@@ -679,20 +685,67 @@ def _lerna(text: str) -> dict:
             "ignore": options.get("ignore"), "scope": options.get("scope")}
 
 
-def lerna_major(manifest: dict, lock: str) -> int | None:
-    """The major of the Lerna a Node root installs: the version its npm lockfile (`lock`, the text) holds, else the one
-    the range its manifest declares fixes (`^6.6.2`, `~6`, `6.x`, `6.6.2`); None when neither says (no Lerna, a range
-    open upward such as `>=6` or `*`). Hand-written on the range's first comparator: npm's `semver` is the official
-    reader, a Node program, and node-semver for Python is no dependency of the core (its pins are the snapshot's)."""
-    try:
-        data = json.loads(lock) if lock else {}
-    except ValueError:
-        data = {}
-    locked = ((data.get("packages") or {}).get("node_modules/lerna") or (data.get("dependencies") or {}).get("lerna")
-              or {}) if isinstance(data, dict) else {}
+def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> str:
+    """Extract Lerna's locked version from `package-lock.json`, `pnpm-lock.yaml`, or `yarn.lock`."""
+    if not lock:
+        return ""
+    if lock_name in NPM_LOCKS or lock_name.endswith(".json"):
+        try:
+            data = json.loads(lock)
+        except ValueError:
+            return ""
+        if not isinstance(data, dict):
+            return ""
+        locked = (data.get("packages") or {}).get("node_modules/lerna") or (data.get("dependencies") or {}).get("lerna")
+        return str(locked.get("version") or "") if isinstance(locked, dict) else ""
+    if lock_name == "pnpm-lock.yaml":
+        try:
+            import yaml
+            data = yaml.safe_load(lock)
+        except Exception:
+            return ""
+        if not isinstance(data, dict):
+            return ""
+        importers = data.get("importers")
+        root = importers.get(".") if isinstance(importers, dict) else data
+        if isinstance(root, dict):
+            for field in ("devDependencies", "dependencies", "optionalDependencies"):
+                entry = (root.get(field) or {}).get("lerna") if isinstance(root.get(field), dict) else None
+                if isinstance(entry, dict) and isinstance(entry.get("version"), str):
+                    return entry["version"].split("(")[0]
+                if isinstance(entry, str):
+                    return entry.split("(")[0]
+        packages = data.get("packages")
+        if isinstance(packages, dict):
+            for key in packages:
+                if isinstance(key, str) and (key.startswith("lerna@") or key.startswith("/lerna@")):
+                    return key.split("@", 1)[1].split("(")[0]
+        return ""
+    if lock_name == "yarn.lock":
+        # Yarn v1/Berry lockfile header (`lerna@...:`) followed by indented `version "..."` or `version: ...`
+        in_lerna = False
+        for line in lock.splitlines():
+            if line and not line[0].isspace():
+                stripped = line.strip().rstrip(":")
+                in_lerna = any(part.strip().strip('"').startswith("lerna@") for part in stripped.split(","))
+            elif in_lerna:
+                s = line.strip()
+                if s.startswith("version "):
+                    return s[len("version "):].strip().strip('"')
+                if s.startswith("version:"):
+                    return s[len("version:"):].strip().strip('"')
+    return ""
+
+
+def lerna_major(manifest: dict, lock: str, lock_name: str = "package-lock.json") -> int | None:
+    """The major of the Lerna a Node root installs: the version its lockfile (`package-lock.json`, `yarn.lock`, or
+    `pnpm-lock.yaml`) holds, else the one the range its manifest declares fixes (`^6.6.2`, `~6`, `6.x`, `6.6.2`);
+    None when neither says (no Lerna, a range open upward such as `>=6` or `*`). Hand-written on the range's first
+    comparator: npm's `semver` is the official reader, a Node program, and node-semver for Python is no dependency
+    of the core (its pins are the snapshot's)."""
     declared = next((str(manifest[field]["lerna"]) for field in DECLARED
                      if isinstance(manifest.get(field), dict) and "lerna" in manifest[field]), "")
-    version = str(locked.get("version") or "") if isinstance(locked, dict) else ""
+    version = _locked_lerna_version(lock, lock_name)
     head = (version or declared).split("||")[0].strip().split(" ")[0].lstrip("^~=v")
     digits = "".join(takewhile(str.isdigit, head))
     return int(digits) if digits else None
@@ -788,9 +841,10 @@ def node_prepare(files, read, stated=()) -> dict:
     generate = [rebuild(manager, folders) for manager, folders, _unlocked in found]
     lerna_versions = {}
     for root in (lerna.keys() & roots.keys()) - blocked:
-        lock = next((posixpath.normpath(f"{root}/{name}") for name in NPM_LOCKS
+        lock = next((posixpath.normpath(f"{root}/{name}") for name in (*NPM_LOCKS, "pnpm-lock.yaml", "yarn.lock")
                      if posixpath.normpath(f"{root}/{name}") in files), None)
-        lerna_versions[root] = lerna_major(manifests.get(root, {}), read(lock) if lock else "")
+        lerna_versions[root] = lerna_major(manifests.get(root, {}), read(lock) if lock else "",
+                                           posixpath.basename(lock) if lock else "package-lock.json")
     owner: dict[str, str] = {}
     bootstrap: set[str] = set()
     for folder, manager in roots.items():

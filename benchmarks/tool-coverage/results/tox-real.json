@@ -1,0 +1,40 @@
+{
+  "args": "tests/test_real_package_build_tools.py::test_real_tox_model_and_observed_tests -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "tox",
+      "repository": "python-semver/python-semver",
+      "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "tox",
+        "config",
+        "-e",
+        "ALL"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "13 envs (changelog, checks, docs, docstrings, man, mypy, prepare-dist, py310); test=['tox', 'run', '-e', 'py313']",
+      "gap": ""
+    },
+    {
+      "tool": "tox",
+      "repository": "python-semver/python-semver",
+      "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+      "phase": "observe",
+      "cwd": ".",
+      "argv": [
+        "tox",
+        "run",
+        "-e",
+        "py313"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "state=ran, sites=1555",
+      "gap": ""
+    }
+  ]
+}

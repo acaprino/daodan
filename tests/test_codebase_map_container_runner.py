@@ -327,7 +327,7 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
 
 def test_every_model_source_of_the_premap_has_a_setup():
     tools = {"go": premap.go, "zig": premap.zig, "clojure": premap.clojure, "cargo": premap.cargo,
-             "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tsc": premap.tsc, "npm": premap.npm, "nx": premap.nx,
+             "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm, "nx": premap.nx, "lerna": premap.lerna,
              "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
              "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,

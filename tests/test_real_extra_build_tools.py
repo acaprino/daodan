@@ -6,7 +6,7 @@ import os
 import pytest
 
 from daodan.core import container, container_runner, premap, preparation, snapshot
-from daodan.core.dynamic import app
+from daodan.core.dynamic import app, javascript as dynamic_js
 from real_build_tools import checkout, report
 
 
@@ -76,6 +76,37 @@ def test_real_legacy_lerna_bootstraps_locked_members(tmp_path, case, member, dep
            evidence=evidence, verified=ran, gap="" if ran else "no passing Jest suite or compiled artifact")
     assert linked, (link, gaps)
     assert tested["returncode"] == 0 and ran, tested
+
+
+def test_real_lerna_model_graph_and_observed_tests(tmp_path):
+    """lerna/getting-started-example: native `premap.lerna` discovers all 3 packages and internal graph
+    (`remixapp -> footer, header`) plus `lerna.json` command nodes, and Step 7 observes `packages/header` tests."""
+    project, _, record = _read(tmp_path, LERNA, (premap.lerna, premap.npm_tests))
+    ws = next((w for w in record.get("workspace") or () if w.get("tool") == "lerna"), None)
+    units = {u["name"]: u for u in record.get("units") or ()}
+    lerna_file = next((c for c in record.get("command_files") or () if c["path"] == "lerna.json"), None)
+    modeled = bool(ws and set(ws["members"]) == {"packages/footer", "packages/header", "packages/remixapp"}
+                   and set(units.get("remixapp", {}).get("depends_on") or ()) == {"footer", "header"}
+                   and lerna_file and any(n["name"] == "run:test" for n in lerna_file["nodes"]))
+    report("lerna", *LERNA, "model", ["lerna", "list", "--all", "--json"], returncode=0 if modeled else None,
+           verified=modeled,
+           evidence=f"members={ws['members'] if ws else []}; remixapp deps={units.get('remixapp', {}).get('depends_on')}" if modeled else "",
+           gap="" if modeled else str(record.get("gaps"))[-1500:])
+    assert modeled, (ws, units, lerna_file, record.get("gaps"))
+
+    header_test = [t for t in record.get("tests") or () if t["root"] == "packages/header"]
+    files = preparation.perimeter_files(project)
+    read = lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace")
+    planned = dynamic_js.plan({**record, "tests": header_test}, files, read)
+    observed = dynamic_js.observe(project, planned, tmp_path / "lerna-observe")
+    ran = bool(observed.get("state") == "ran" and observed.get("runs")
+               and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
+               and len(observed.get("sites") or ()) > 0)
+    report("lerna", *LERNA, "observe", ["npm", "test"], cwd="packages/header",
+           returncode=observed["runs"][0]["exit_code"] if observed.get("runs") else None, verified=ran,
+           evidence=f"sites={len(observed.get('sites') or ())}" if ran else "",
+           gap="" if ran else str(observed.get("gaps") or observed)[-1500:])
+    assert ran, observed
 
 
 def test_real_vite_builds_and_starts_the_realworld_app(tmp_path):

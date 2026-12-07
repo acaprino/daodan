@@ -45,13 +45,16 @@ COREPACK = tuple(
 )
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
-TASK_RUNNERS = ("make", "mise", "just", "task")  # a start or build of a task runner's node: the family is the runner
+TASK_RUNNERS = ("make", "mise", "just", "task", "tox")  # a start or build of a task runner's node: the family is the runner
 FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", *TASK_RUNNERS, "image")
 # A `mise run <task>`'s execution: the toolchains the preparation installed (`toolchains()`, into `MISE_DATA_DIR`), the
 # project's configuration trusted, and no install where the execution has no network (mise.jdx.dev/configuration).
 TOOL_VERSIONS = ".tool-versions"  # asdf's file, which mise reads beside its own
 MISE_ENV = (f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false"
             " MISE_YES=1")
+TOX_WORK = f"{preparation.STATE}/tox-work"
+TOX_ENV = f"export TOX_WORK_DIR={TOX_WORK} TOX_SKIP_PKG_INSTALL=1"
+NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -328,9 +331,24 @@ def restored(project: Path, planned: dict) -> dict:
                                   for run in (one, one.get("build")) if run and run.get("runner") == "make"
                                   and premap_make.own_configure(
                                       lambda name, run=run: (project / (run["root"] or ".") / name).is_file()))]
-    for tool in ("ant", "mise", "just", "task"):
+    for tool in ("ant", "mise", "just", "task", "tox"):
         if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
             needs.add(tool)
+    for one in planned["apps"]:
+        for run in (one, one.get("build")):
+            if run and run.get("runner") == "tox":
+                argv = list(run.get("argv") or [])
+                env_flags = []
+                for idx, word in enumerate(argv):
+                    if word in ("-e", "--env") and idx + 1 < len(argv):
+                        env_flags = ["-e", argv[idx + 1]]
+                        break
+                installs.append(
+                    f"( cd {folder(run['root'])} && tox run --workdir {TOX_WORK}"
+                    f" {shlex.join([*env_flags, '--notest'])} ) > {preparation.LOG} 2>&1 || {{ printf"
+                    f" 'DAODAN-RESTORE-FAILED tox %s\\n' {shlex.quote(run['root'])}; tail -n 30 {preparation.LOG};"
+                    " echo DAODAN-RESTORE-END; } >&2"
+                )
     tools = preparation.setup(needs)
     std = "rust" in needs
     venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)
@@ -447,8 +465,11 @@ def build_scripts(
         *own["jvm"], *windowed_prepare(piloted),
     ]
     mised = any(run.get("runner") == "mise" for one in planned["apps"] for run in (one, one.get("build")) if run)
+    toxed = any(run.get("runner") == "tox" for one in planned["apps"] for run in (one, one.get("build")) if run)
+    nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
     execute = [
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []), *([MISE_ENV] if mised else []),
+        *([TOX_ENV] if toxed else []), *([NX_ENV] if nxed else []),
         *extra_execute, *xvfb_execute(piloted),
     ]
     for idx, one in enumerate(planned["apps"]):

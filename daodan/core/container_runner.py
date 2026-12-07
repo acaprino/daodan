@@ -89,6 +89,8 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
     # uv reads the lock with no interpreter (`premap.uv`): it runs on no Python of the project
     # Poetry reads the lock (`premap.poetry`); `preparation.NEEDS["poetry"]` installs it from PyPI: the registries
     "poetry": {"files": [], "setup": [], "registries": True},
+    # tox reads tox.ini/tox.toml/pyproject.toml/setup.cfg offline (`premap.tox`); `preparation.NEEDS["tox"]` installs it
+    "tox": {"files": [], "setup": [], "registries": True},
     # uv resolves a unit's requirements files (`premap.uv_pip`): the registries, as pip would install them
     "uv-pip": {"files": [preparation.UV], "registries": True,
                "setup": [f"tar -xzf {IN}/uv.tar.gz -C {T} && cp {T}/uv-x86_64-unknown-linux-gnu/uv {T}/bin/"]},
@@ -98,6 +100,8 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
     "nx": {"files": [NODE, (None, None, nx.SCRIPT)],
            "setup": [UNPACK["node"], f"cp {IN}/{nx.SCRIPT} {T}/{nx.SCRIPT}"],
            "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
+    "lerna": {"files": [NODE], "setup": [UNPACK["node"]],
+              "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # a tsconfig extends files of the installed packages and files their install generates: `restores`, the
     # family of `preparation.RESTORES` whose packages the setup restores first, their lifecycle scripts after
     "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm("typescript@6.0.3")], "registries": True,

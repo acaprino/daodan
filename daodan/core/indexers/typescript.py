@@ -77,7 +77,7 @@ VERSION = "0.6.2"
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript", "javascript", "vue", "svelte"),
-                                                 frozenset({"npm-package"}), True)
+                                                 frozenset({"npm-package", "nx-project"}), True)
 # The container's memory: on the host the run peaked at 2,264 MB on a real project (benchmarks/inference-audit, 13 November
 # 2026)
 MIN_FREE = 3 * 2**30
@@ -144,7 +144,7 @@ NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node {UNBOUND} {WORK}\
 exit "$indexed"
 '''
 SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
-WORKSPACES = {"npm", "pnpm", "yarn", "lerna"}  # the pre-map's workspace tools whose members are packages
+WORKSPACES = {"npm", "pnpm", "yarn", "lerna", "nx"}  # the pre-map's workspace tools whose members are packages
 GRAMMARS = {".ts": "typescript", ".mts": "typescript", ".cts": "typescript", ".tsx": "tsx", ".js": "javascript",
             ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript"}
 PATTERNS = {"object_pattern", "array_pattern", "pair_pattern", "shorthand_property_identifier_pattern",

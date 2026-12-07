@@ -1,53 +1,60 @@
 # tox
 
-Strumento di automazione test multi-ambiente per Python (`tox.ini`): Daodan **non installa né esegue mai `tox`**, ma legge `tox.ini` staticamente sull'host per estrarre runner (`pytest`/`unittest`), dipendenze di test e nodi comando per i box LLM.
+Strumento di automazione test multi-ambiente per Python (`tox.ini`, `tox.toml`, `[tool.tox]` in `pyproject.toml`, `[tox:tox]` in `setup.cfg`): Daodan interroga `tox list` e `tox config` offline nel container in Step 4 per risolvere tutti gli ambienti (inclusi fattori e sostituzioni), ed esegue in Step 7 gli ambienti di test (`--notest` in preparazione dietro proxy, poi esecuzione offline sotto `python_record.py` con `pass_env`).
 
 ## Scheda rapida
 
 | Campo | Valore |
 | --- | --- |
-| **Livello di supporto** | **1/5 — Solo lettura statica** |
-| **Capacità** | Lettura ✅ (`tox.ini`) · Modello container — · Comandi box ✅ (statici) · Restore ⚠️ (solo `deps` estratti via `uv`) · Indice S6 — · Runtime/Test S7 ⚠️ (esegue `pytest`/`unittest` direttamente, non `tox`) |
+| **Livello di supporto** | **5/5 — End-to-end completo** |
+| **Capacità** | Lettura ✅ (`tox.ini`/`tox.toml`/`pyproject.toml`/`setup.cfg`) · Modello container ✅ (`tox list` + `tox config`) · Comandi box ✅ (`tox run -e <env>`, nativi + fallback statico) · Restore ✅ (`--notest` dietro proxy) · Indice S6 ✅ (via `scip-python`) · Runtime/Test S7 ✅ (test osservati con `python_record.py` + `dynamic/runner.py`) |
 | **Sito ufficiale** | [tox.wiki](https://tox.wiki/) |
-| **Versione fissata** | Nessuna (mai scaricato o eseguito; letto con `configparser` + tree-sitter `ini`) |
-| **File trigger** | `tox.ini` (Step 4 `python_tests.py` filtrato da `"python"` in `build-tools.json`; nodi box sempre attivi per basename `tox.ini`) |
+| **Versione fissata** | `tox==4.67.21` installata in venv isolato via `uv` (`preparation.NEEDS["tox"]`) |
+| **File trigger** | `tox.toml`, `tox.ini`, `pyproject.toml` (`[tool.tox]`), `setup.cfg` (`[tox:tox]`); Step 4 instradato sotto `"python"` in `build-tools.json` |
 
 ## Dove entra nella pipeline (e perché)
 
 | Passo | Dove gira | Perché Daodan lo usa | Cosa produce |
 | --- | --- | --- | --- |
-| **4 · `find_modules`** | Host (`premap/python_tests.py`, `reader`) | Riconosce `[pytest]`, righe `python -m unittest`, `deps`, `extras` e `dependency_groups` in `[testenv]` senza eseguire `tox` | `tests` (`runner`, `args`, `deps` con `requirements`/`extras`/`groups`) |
-| **7 · Box comandi e test** | Host (box v6/`runnable`) + Container (`dynamic/python.py`) | Fornisce nodi statici `tox [-e <env>]` ai box; `dynamic/python.py` installa i `deps` estratti via `uv` ed esegue `pytest`/`unittest` direttamente | Nodi statici `NODES`, dipendenze test installate nel venv |
+| **4 · `find_modules`** | Host (`python_tests.py`, `command_nodes._tox`) + Container (`premap/tox.py`) | Legge i 4 formati ufficiali con `tox list` e `tox config` offline senza creare ambienti, espandendo fattori e sostituzioni `{...}` | `command_files` (`by: "tool"`, `tox run -e <env>`), `tests` (`runner: "tox"`, ambiente Python `>= 3.12`) |
+| **6 · `link_calls`** | Container / Host (`indexers/python.py`) | `scip-python` indicizza il progetto Python tramite i manifest e l'ambiente wheel-only | `engine-edges.sqlite` |
+| **7 · `run_and_observe`** | Container (`dynamic/python.py`, `dynamic/runner.py`) | Crea il venv in preparazione (`--notest` dietro proxy), poi esegue offline con `--skip-pkg-install` e `-x testenv.pass_env+=PYTHONPATH,DYN_ROOT,DYN_OUT` sotto `python_record.py` | Siti di chiamata osservati (`observed-*.json`), log ed esito |
 
 ## Comandi eseguiti da Daodan
 
-- **CLI `tox`**: **nessun comando eseguito** (mai invocata né sull'host né nel container).
-- **Invocazioni emesse nei nodi statici (`command_nodes._tox`)**:
+- **Setup nel container** (`preparation.NEEDS["tox"]`):
   ```sh
-  tox             # per [testenv]
-  tox -e <env>    # per [testenv:<env>]
+  uv venv -q --python python3 /daodan/state/tools/tox
+  uv pip install -q --python /daodan/state/tools/tox tox==4.67.21
   ```
-- **Installazione indiretta dei `deps` estratti da `tox.ini` in Step 7 (`dynamic/python.py`)**:
+- **Step 4 — Modello offline** (`phase="execute"`, `TOX_WORK_DIR=/tmp/daodan-tox-work`):
   ```sh
-  uv sync -q --locked --inexact --all-packages --no-install-project [--group <g>] [--extra <e>]
-  uv pip install -q --python <py> <requirements...>
+  tox list --no-desc
+  tox config -e ALL -k commands deps extras dependency_groups description package skip_install base_python
+  ```
+- **Step 7 — Preparazione (proxy) ed esecuzione osservata (offline)**:
+  ```sh
+  tox run --workdir /daodan/state/tox-work-<n> -e <env> --notest
+  PYTHONPATH=/daodan/site DYN_ROOT=/work DYN_OUT=/daodan/out/observed-<n>-%p.json \
+    tox run --workdir /daodan/state/tox-work-<n> -e <env> --skip-pkg-install \
+    -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT
   ```
 
 ## File nel codice di Daodan
 
-- [`daodan/core/premap/python_tests.py`](../../daodan/core/premap/python_tests.py): estrae `[pytest]`, `unittest`, `deps`, `extras` e `dependency_groups` da `tox.ini`.
-- [`daodan/core/premap/command_nodes.py`](../../daodan/core/premap/command_nodes.py): lettore statico `_tox` (`configparser` con `interpolation=None` + tree-sitter `ini` per i numeri di riga delle sezioni).
-- [`daodan/core/dynamic/python.py`](../../daodan/core/dynamic/python.py): installa i `deps` estratti via `uv` e filtra righe con sostituzioni/fattori (`TOX_ONLY`).
-- [`daodan/core/boxes/module_commands.py`](../../daodan/core/boxes/module_commands.py) e [`runnable.py`](../../daodan/core/boxes/runnable.py): consumano i nodi statici di `tox.ini`.
+- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) (`TOX_VERSION`, `NEEDS["tox"]`) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["tox"]`).
+- [`daodan/core/premap/tox.py`](../../daodan/core/premap/tox.py): sorgente `model` (`COMMAND_NODES = True`), rilevazione dei 4 formati, scelta ambiente `>= 3.12` per `tests`.
+- [`daodan/core/premap/python_tests.py`](../../daodan/core/premap/python_tests.py) e [`command_nodes.py`](../../daodan/core/premap/command_nodes.py): fallback statico `_tox` e righe di dichiarazione da `tox.ini`.
+- [`daodan/core/dynamic/python.py`](../../daodan/core/dynamic/python.py) e [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): esecuzione in due fasi (`--notest` / `--skip-pkg-install`) con `python_record.py` e famiglia `tox` per avvii/build.
+- [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) e [`daodan/core/test_runners.py`](../../daodan/core/test_runners.py): instradamento sotto `"python"` e runner canonico `"tox"`.
 
 ## Limiti, sicurezza e gap noti
 
-1. **Solo `tox.ini` statico**: nessun supporto a `[tool.tox]` in `pyproject.toml`, `tox.toml`, `toxfile.py` o `tox list`/`tox config` nel container.
-2. **Sostituzioni e fattori**: espande solo `{toxinidir}`/`{tox_root}` (in `deps`) e rimuove `{posargs}` (in `unittest`); altre graffe `{...}` e condizioni fattore (`py312: ...`) vengono saltate con gap `test_dependencies_not_installed`.
-3. **Righe dei comandi**: `command_nodes._tox` associa tutte le righe `commands` alla riga dell'intestazione `[testenv:...]` (la grammatica tree-sitter `ini` non gestisce valori multi-riga).
-4. **Sicurezza**: `configparser` gira con `interpolation=None` e non esegue mai `tox` o `toxfile.py`.
+1. **Ambienti Python `< 3.12`**: `python_record.py` richiede `sys.monitoring` (`>= 3.12`); ambienti dichiarati solo per Python più vecchi compaiono in `command_files` ma non generano una corsa di test automatica (`tests`).
+2. **Co-esistenza con `pytest`/`unittest`**: se un progetto ha già `pytest`/`unittest` puliti senza sostituzioni `TOX_ONLY`, `dynamic/python.py` evita la doppia esecuzione a meno che `tox` non sia selezionato esplicitamente o sostituisca dipendenze `TOX_ONLY` non espandibili staticamente.
+3. **Sicurezza**: in Step 4 `tox list`/`tox config` non creano ambienti né eseguono codice; in Step 7 `--notest` gira solo dietro `egress_proxy` e l'esecuzione dei test gira senza rete.
 
 ## Test e prove su Modal
 
-- Test: [`tests/test_codebase_map_premap_python_tests.py`](../../tests/test_codebase_map_premap_python_tests.py), [`tests/test_codebase_map_dynamic_python.py`](../../tests/test_codebase_map_dynamic_python.py), [`tests/test_command_nodes.py`](../../tests/test_command_nodes.py).
-- Benchmark: `tox.ini` compare in 3/238 casi del corpus ([benchmarks/box-context/README.md](../../benchmarks/box-context/README.md#L650)); nessuna prova Modal dedicata in `REPORT.md`.
+- Test unitari: [`tests/test_codebase_map_premap_tox.py`](../../tests/test_codebase_map_premap_tox.py), [`tests/test_codebase_map_premap_python_tests.py`](../../tests/test_codebase_map_premap_python_tests.py), [`tests/test_codebase_map_dynamic_python.py`](../../tests/test_codebase_map_dynamic_python.py).
+- Prova reale ([REPORT.md §4](../../benchmarks/tool-coverage/REPORT.md#4-javascript-e-python) · [tox-real.json](../../benchmarks/tool-coverage/results/tox-real.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-OZ67bDD3ax0z2pDJrDxeZK)): `python-semver/python-semver` — 13 ambienti scoperti offline (`tox config -e ALL`), `tox run -e py313` eseguito offline dopo `--notest` con **1.555 siti di chiamata osservati**.

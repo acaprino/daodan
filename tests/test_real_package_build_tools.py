@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import container, container_runner, egress, node_preparation, premap, preparation, snapshot
-from daodan.core.dynamic import app
+from daodan.core.dynamic import app, python as dynamic_python
 from real_build_tools import checkout, report
 
 
@@ -295,3 +295,35 @@ def test_real_uv_resolves_each_requirements_file_pip_is_given(tmp_path):
                     f"{len(names) - 1} packages, {edges} edges" if found else "",
            gap="" if found else f"graphs {sorted(graphs)}; gaps {record.get('gaps')}"[-2000:])
     assert found, (sorted(graphs), record.get("gaps"))
+
+
+def test_real_tox_model_and_observed_tests(tmp_path):
+    """python-semver: native `tox list` + `tox config` discovers environments and Step 7 runs `tox run -e py313`
+    under `python_record.py` offline after `--notest`, capturing real Python call sites."""
+    project, run, record = _read(tmp_path, SEMVER, (premap.tox,))
+    files = {item["path"]: {n["name"]: n for n in item["nodes"]} for item in record.get("command_files") or ()}
+    tox_nodes = files.get("tox.ini") or {}
+    tox_tests = [t for t in record.get("tests") or () if t.get("runner") == "tox"]
+    modeled = bool("py313" in tox_nodes and "mypy" in tox_nodes and tox_tests
+                   and tox_tests[0]["argv"] == ["tox", "run", "-e", "py313"])
+    report("tox", *SEMVER, "model", ["tox", "config", "-e", "ALL"], returncode=0 if modeled else None,
+           verified=modeled,
+           evidence=f"{len(tox_nodes)} envs ({', '.join(sorted(tox_nodes)[:8])}); test={tox_tests[0]['argv']}" if modeled else "",
+           gap="" if modeled else str(record.get("gaps"))[-1500:])
+    assert modeled, (tox_nodes.keys(), tox_tests, record.get("gaps"))
+
+    planned = dynamic_python.plan({**record, "units": [{"root": ".", "kind": "python-project", "name": "semver"}]},
+                                  preparation.perimeter_files(project),
+                                  lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace")
+                                  if (project / rel).is_file() else "")
+    observed = dynamic_python.observe(project, planned, tmp_path / "tox-observe")
+    ran = bool(observed.get("state") == "ran" and observed.get("runs")
+               and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
+               and len(observed.get("sites") or ()) >= 100)
+    report("tox", *SEMVER, "observe", tox_tests[0]["argv"],
+           returncode=observed["runs"][0]["exit_code"] if observed.get("runs") else None,
+           verified=ran,
+           evidence=f"state={observed.get('state')}, sites={len(observed.get('sites') or ())}" if ran else "",
+           gap="" if ran else str(observed.get("gaps") or observed)[-1500:])
+    assert ran, (observed, (tmp_path / "tox-observe" / "prepare.log").read_text(errors="replace")[-1500:]
+                 if (tmp_path / "tox-observe" / "prepare.log").is_file() else "")

@@ -8,11 +8,11 @@ from __future__ import annotations
 CLANG_RUNNER = "ctest"
 DOTNET_RUNNER = "dotnet test"
 GO_RUNNER = "go test"
-JAVASCRIPT_RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "playwright")
+JAVASCRIPT_RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "lerna", "playwright")
 JVM_PROGRAMS = {"gradle": ("gradle", "gradlew"), "maven": ("mvn", "mvnw")}
 JVM_RUNNERS = tuple(name for names in JVM_PROGRAMS.values() for name in names)
 ANT_RUNNER = "ant"  # an Ant target that runs JUnit, by its name: the JVM observer's too
-PYTHON_RUNNERS = ("pytest", "unittest")
+PYTHON_RUNNERS = ("pytest", "unittest", "tox")
 RUST_RUNNER = "cargo test"
 
 ALL_OBSERVED_RUNNERS = (

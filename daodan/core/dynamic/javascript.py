@@ -280,7 +280,8 @@ def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, 
         prepare.append(f"node {IN}/{PLAYWRIGHT_PREPARE.name} {shlex.quote(json.dumps(browser_runs))} >&2")
         preload += '${4:+ --require $4}'
         browser_env = f'DYN_CONTROLS_OUT="${{4:+{OUT}/controls-$1}}" '
-    # TURBO_ENV_MODE: Turborepo's strict env mode passes its tasks NODE_OPTIONS but not the DYN_ variables
+    # TURBO_ENV_MODE: Turborepo's strict env mode passes its tasks NODE_OPTIONS but not the DYN_ variables.
+    # NX_*: disable Nx daemon, cloud, and replay cache so Nx/Lerna 6+ test runs execute live under the recorder.
 
     def function(name: str, env: str, command: str) -> list[str]:  # $1 the run, $2 its folder, $3 what it starts
         return [f"{name}() {{", "  start=$(date +%s)",
@@ -289,12 +290,15 @@ def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, 
                 f" > {OUT}/tests-$1.log 2>&1",
                 '  echo "DAODAN-DYNAMIC $1 exit $? $(( $(date +%s) - start ))"', "}"]
 
-    execute = ["set -u", f"mkdir -p {OUT}", f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose",
+    execute = ["set -u", f"mkdir -p {OUT}",
+               f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose"
+               " NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true",
                pinned(cpus), *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', 'npm run "$3"'),
                # an arbitrary command, its words quoted as one line by Daodan
                *(function("script", f'NODE_OPTIONS="--require {IN}/{RECORDER.name}"', 'sh -c "$3"')
                  if any(run.get("script") for run in planned["runs"]) else ()),
-               *(f"script {number} {shlex.quote(run['root'])} {shlex.quote('exec ' + shlex.join(run['argv']))}"
+               *(f"script {number} {shlex.quote(run['root'])} "
+                 + shlex.quote(("CI=true " if run["runner"] == "nx" else "") + "exec " + shlex.join(run["argv"]))
                  if run.get("script") else
                  f"run {number} {shlex.quote(run['root'])} {shlex.quote(_script(run))}" +
                  (f" {IN}/{PLAYWRIGHT_CONTROLS.name}" if run["runner"] == "playwright" else "")
