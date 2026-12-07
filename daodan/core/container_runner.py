@@ -71,6 +71,13 @@ DOCKERFILE = (f"mkdir -p {STATE}/dockerfile && cp {IN}/dockerfile_stages.go {STA
               f" && GOFLAGS=-mod=mod go get github.com/moby/buildkit@{dockerfile.VERSION}"
               f" github.com/docker/buildx@{dockerfile.BUILDX}"
               f" && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -o {T}/bin/daodan-dockerfile .")
+# Prefer the project's own restored TypeScript binary (searching upward to /work) before falling back to Daodan's pin.
+TSC_WRAPPER = (
+    f"printf '%s\\n' '#!/bin/sh' 'd=\"$PWD\"' 'while [ \"$d\" != \"/\" ]; do'"
+    f" '  [ -x \"$d/node_modules/.bin/tsc\" ] && exec \"$d/node_modules/.bin/tsc\" \"$@\"'"
+    f" '  [ \"$d\" = \"/work\" ] && break' '  d=$(dirname \"$d\")' 'done'"
+    f" 'exec {T}/npm/bin/tsc \"$@\"' > {T}/bin/tsc && chmod 755 {T}/bin/tsc"
+)
 TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the registries, extra hosts, memory GB
     "noir": {"files": [noir.DOWNLOAD], "setup": [f"install -m 755 {IN}/noir {T}/bin/noir"]},
     "go": {"files": [GO], "setup": [UNPACK["go"]], "runs_on": ("go",)},
@@ -102,9 +109,12 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
            "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     "lerna": {"files": [NODE], "setup": [UNPACK["node"]],
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
+    "turbo": {"files": [NODE], "setup": [UNPACK["node"]],
+              "env": {"PATH": f"{T}/bin:{T}/corepack/bin:{PATH}", "TURBO_TELEMETRY_DISABLED": "1"},
+              "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # a tsconfig extends files of the installed packages and files their install generates: `restores`, the
     # family of `preparation.RESTORES` whose packages the setup restores first, their lifecycle scripts after
-    "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm("typescript@6.0.3")], "registries": True,
+    "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm("typescript@6.0.3"), TSC_WRAPPER], "registries": True,
             "runs_on": ("node",), "restores": "node", "memory": 3},
     # the project's own `next` is in the packages the setup restores: no install of its own, but a preparation, where
     # an analysis' shared restore is taken (`node_preparation.clone`)

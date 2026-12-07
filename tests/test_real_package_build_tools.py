@@ -15,6 +15,7 @@ pytestmark = pytest.mark.skipif(
     os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Daodan's engine on Modal")
 
 GLANCES = ("nicolargo/glances", "9c8548e8f14c91d928784b2c1897e11c6ff47cf5")
+MINURL = ("PallabDev/Monorepo-Setup", "42bba63eb7cd57aebfb303af760cc609e108f0b6")
 ZUSTAND = ("pmndrs/zustand", "5d66d53be80363b94491868b41325ea058fd16bb")
 SEMVER = ("python-semver/python-semver", "b6e83e3e40d3a7570386e8d694ae8011477a55c1")
 YARN_EXAMPLE = ("yarnpkg/example-yarn-package", "0b8f43f77361ff7739bcb42de7787b09208bcece")
@@ -327,3 +328,53 @@ def test_real_tox_model_and_observed_tests(tmp_path):
            gap="" if ran else str(observed.get("gaps") or observed)[-1500:])
     assert ran, (observed, (tmp_path / "tox-observe" / "prepare.log").read_text(errors="replace")[-1500:]
                  if (tmp_path / "tox-observe" / "prepare.log").is_file() else "")
+
+
+def test_real_tsc_uses_local_binary_and_emits_command_nodes(tmp_path):
+    """PallabDev/Monorepo-Setup (TypeScript 7.x): `TOOLS['tsc']` wrapper prefers the project's restored
+    `node_modules/.bin/tsc` over Daodan's 6.0.3 fallback, and `premap.tsc` emits `command_files` with declaration
+    lines for each resolved tsconfig."""
+    project, run, record = _read(tmp_path, MINURL, (premap.tsc,))
+    files = {cf["path"]: cf["nodes"] for cf in record.get("command_files") or ()}
+    api_nodes = files.get("apps/api/tsconfig.json") or []
+    version_res, = run([{"tool": "tsc", "argv": ["tsc", "--version"], "cwd": "apps/api", "phase": "execute"}])
+    version_text = version_res["stdout"].strip()
+    uses_local = version_res["returncode"] == 0 and version_text.startswith("Version ") and premap.tsc.VERSION not in version_text
+    ok = bool(api_nodes and api_nodes[0].get("line") and uses_local)
+    report("typescript", *MINURL, "local-tsc", ["tsc", "--version"], cwd="apps/api",
+           returncode=version_res["returncode"], verified=ok,
+           evidence=f"{version_text}; nodes={[n['name'] for n in api_nodes]}; files={sorted(files)}",
+           gap="" if ok else f"expected local tsc != {premap.tsc.VERSION} and command_files; got {version_text!r}")
+    assert ok, (version_res, files, record.get("gaps"))
+
+
+def test_real_bun_stack_routing_and_pinned_app_start(tmp_path):
+    """explore-fixtures/bun-dev: `bunsh` stack routing activates npm readers, `.bun-version` pins Bun 1.4.4 via
+    Renovate, and Step 7 (`app.observe`) restores `bun.lock` and starts the Bun server to `ready`."""
+    import shutil
+
+    routed = {source.NAME for source in premap._chosen(None, ["bunsh"])}
+    assert {"npm", "npm-files", "npm-tests", "npm-start"} <= routed
+    fixture = Path(__file__).resolve().parent / "fixtures/benchmarks/project-model/explore-fixtures/bun-dev"
+    project = shutil.copytree(fixture, tmp_path / "bun-dev")
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    run = container_runner.runner(manifest)
+    record = premap.write(manifest, sources=(premap.npm_start, premap.renovate), runner=run)
+    bun_starts = [s for s in record.get("starts") or () if s.get("runner") == "bun"]
+    bun_tc = [t for t in record.get("toolchains") or () if t.get("tool") == "bun"]
+    assert bun_starts and bun_tc, (record.get("starts"), record.get("toolchains"), record.get("gaps"))
+    planned = app.plan({**record, "starts": [{**bun_starts[0], "surface": "web"}]}, project=project)
+    assert planned["apps"] and not planned["gaps"], planned
+    scope = egress.name(project)
+    with egress.analysis(scope):
+        for host in (*preparation.MISE_HOSTS["bun"], *preparation.MISE_OWN):
+            egress.respond(host, scope, "once")
+        observed = app.observe(project, planned, tmp_path / "bun-observe")
+    ready = any(one.get("state") == "ready" for one in observed.get("apps") or ())
+    report("bun", "daodan/explore-fixtures", "bun-dev", "start", bun_starts[0]["argv"],
+           returncode=0 if ready else None, verified=ready,
+           evidence=f"toolchain={bun_tc[0]['version']}, apps={observed.get('apps')}" if ready else "",
+           gap="" if ready else str(observed.get("gaps") or observed)[-1500:])
+    assert ready, observed
+

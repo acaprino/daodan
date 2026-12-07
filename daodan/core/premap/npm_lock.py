@@ -67,6 +67,8 @@ def run(context):
                     for spec in manifest[field].values()}
         pnpm = beside("pnpm-lock.yaml")
         origins |= found(context.inventory.text(pnpm) if pnpm in context.inventory.headers else "")
+        bun_lock = beside("bun.lock")
+        origins |= found(context.inventory.text(bun_lock) if bun_lock in context.inventory.headers else "")
         origins |= found(disk_text(context, beside("yarn.lock")) or "")
         yarnrc = beside(".yarnrc.yml")
         origins |= {origin(url) for url in REGISTRY_SERVER.findall(

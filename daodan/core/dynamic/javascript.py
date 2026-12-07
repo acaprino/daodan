@@ -291,7 +291,7 @@ def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, 
                 '  echo "DAODAN-DYNAMIC $1 exit $? $(( $(date +%s) - start ))"', "}"]
 
     execute = ["set -u", f"mkdir -p {OUT}",
-               f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose"
+               f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1"
                " NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true",
                pinned(cpus), *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', 'npm run "$3"'),
                # an arbitrary command, its words quoted as one line by Daodan

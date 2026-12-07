@@ -32,6 +32,8 @@ These readers are the static fallback and supply source lines the native listing
 - Ant: Ant's own `ProjectHelper` (`premap/ant.py` runs it in the container). It runs the top-level tasks and resolves
   `<import>` and `<include>`. Here: grammar `xml`, the `<target>` and `<extension-point>` elements of the file alone,
   each task of a target a line of its body.
+- Turborepo: `turbo run <tasks> --dry=json` (`premap/turbo.py` runs it in the container). It resolves task graphs,
+  workspace filters and `extends`. Here: grammar `json`, the `tasks` (v2) or `pipeline` (v1) keys of the file alone.
 """
 from __future__ import annotations
 
@@ -59,6 +61,7 @@ MISEFILES = ("mise.toml", ".mise.toml", "mise/config.toml", ".mise/config.toml",
 # The files Task reads in a folder, in its order (taskfile.dev/docs/guide#supported-file-names).
 TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "Taskfile.dist.yml", "taskfile.dist.yml",
              "Taskfile.dist.yaml", "taskfile.dist.yaml")
+TURBOFILES = ("turbo.json", "turbo.jsonc")
 
 
 def _tree(language: str, text: str):
@@ -259,6 +262,17 @@ def _pairs(held, said):
             yield json.loads(said(key)), value, _line(pair)
 
 
+def json_strings(node, said) -> list[str]:
+    """The JSON string value (or string elements of a JSON array) of a tree-sitter `json` node."""
+    if node is None:
+        return []
+    if node.type == "string":
+        return [json.loads(said(node))]
+    if node.type == "array":
+        return [json.loads(said(item)) for item in node.named_children if item.type == "string"]
+    return []
+
+
 def json_lines(text: str) -> dict[tuple, int]:
     """The line of each pair of a JSON text by its key path (the `json` grammar: `json` itself keeps no line)."""
     root, said, _ = _tree("json", text)
@@ -281,6 +295,21 @@ def _npm(file: str, text: str, npm: str):
     nodes = [_node(file, line, name, [npm, "run", name], [(line, json.loads(said(script)))])
              for name, (script, line) in declared.items() if script.type == "string"]
     return nodes, {}, _errors(root)
+
+
+def _turbo(file: str, text: str, npm: str):
+    """Static reader for `turbo.json` / `turbo.jsonc` (v2 `tasks` or v1 `pipeline`) via tree-sitter `json`."""
+    root, said, _ = _tree("json", text)
+    top = next((part for part in root.named_children if part.type == "object"), None)
+    fields = {key: value for key, value, _ in _pairs(top, said)}
+    section = fields.get("tasks") or fields.get("pipeline")
+    nodes = []
+    for name, spec, line in _pairs(section, said):
+        spec_fields = {key: value for key, value, _ in _pairs(spec, said)}
+        needs = json_strings(spec_fields.get("dependsOn"), said)
+        nodes.append(_node(file, line, name, ["npx", "--no", "turbo", "run", name], [], needs=needs))
+    gaps = [] if file.endswith(".jsonc") and nodes else _errors(root)
+    return nodes, {}, gaps
 
 
 def _toml(text: str) -> tuple[dict, dict, list[str]]:
@@ -504,6 +533,7 @@ READERS = (
     (("tox.ini",).__contains__, _tox),
     (compose.is_compose_file, _compose),
     (("build.xml",).__contains__, _ant),
+    (TURBOFILES.__contains__, _turbo),
 )
 
 

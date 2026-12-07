@@ -1,4 +1,5 @@
 {
+  "bunsh": ["npm", "npm-files", "npm-tests", "npm-start"],
   "cargo": ["cargo"],
   "golang": ["go"],
   "gradle": ["gradle"],

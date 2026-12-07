@@ -55,6 +55,7 @@ MISE_ENV = (f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE
 TOX_WORK = f"{preparation.STATE}/tox-work"
 TOX_ENV = f"export TOX_WORK_DIR={TOX_WORK} TOX_SKIP_PKG_INSTALL=1"
 NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
+TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1"
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -467,9 +468,10 @@ def build_scripts(
     mised = any(run.get("runner") == "mise" for one in planned["apps"] for run in (one, one.get("build")) if run)
     toxed = any(run.get("runner") == "tox" for one in planned["apps"] for run in (one, one.get("build")) if run)
     nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
+    turboed = any("turbo" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
     execute = [
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []), *([MISE_ENV] if mised else []),
-        *([TOX_ENV] if toxed else []), *([NX_ENV] if nxed else []),
+        *([TOX_ENV] if toxed else []), *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []),
         *extra_execute, *xvfb_execute(piloted),
     ]
     for idx, one in enumerate(planned["apps"]):

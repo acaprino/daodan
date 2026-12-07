@@ -454,9 +454,10 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
                          " else corepack yarn install --ignore-scripts; fi"},
     # Bun has no `rebuild`, and an install from its lockfile runs the lifecycle scripts only of the packages it
     # installs (bun.sh/docs/install/lifecycle): its packages' scripts do not run, a gap (`node_prepare`)
-    "bun": {"marks": ("package.json",), "family": "node", "locks": ("bun.lock",), "before": BUN_INSTALL,
+    "bun": {"marks": ("package.json",), "family": "node", "locks": ("bun.lock", "bun.lockb"), "before": BUN_INSTALL,
             "error": "error:", "hosts": (), "rebuild": "true",
-            "line": "bun install --frozen-lockfile --ignore-scripts"},
+            "line": "bun install --frozen-lockfile --ignore-scripts",
+            "unlocked": "bun install --ignore-scripts"},
     # Python: one family, the lockfile names the manager (none: pip); the environment lives outside the project. uv
     # picks the Python of a folder it restores as `uv sync` does (a version file, else requires-python), downloading
     # it from its host when no interpreter installed has it; the others' Python comes from the toolchains. `without`

@@ -825,6 +825,17 @@ def test_a_nested_requirements_file_is_an_environment_of_its_own():
     assert preparation.restores(both) == {"pip": ["."]}
 
 
+def test_bun_lockb_and_unlocked_package_manager_restore():
+    """Binary `bun.lockb` and lockless `packageManager: bun@...` both resolve to Bun's restore."""
+    assert preparation.restores(["package.json", "bun.lockb"]) == {"bun": ["."]}
+    plan = preparation.node_prepare(
+        ["package.json"],
+        lambda _rel: json.dumps({"name": "demo", "packageManager": "bun@1.4.4"}),
+    )
+    assert plan["restores"] == {"bun": ["."]}
+    assert any("bun install --ignore-scripts" in line for line in plan["lines"])
+
+
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json

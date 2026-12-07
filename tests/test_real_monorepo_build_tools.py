@@ -241,3 +241,71 @@ def test_real_turborepo_builds_a_package_and_its_dependency(tmp_path):
            gap="" if verified else "expected both dist/index.js outputs")
     assert ordered, found
     assert built["returncode"] == 0 and verified, output
+
+
+@ENGINE
+def test_real_turborepo_model_and_build(tmp_path):
+    """PallabDev/Monorepo-Setup: `premap.turbo` discovers root and per-package command nodes with task
+    dependencies, builds, and persistent dev starts via `turbo run ... --dry=json`, then builds `@minurl/api#build`."""
+    project, manifest, run = _read(tmp_path, MINURL, ".")
+    record = premap.write(manifest, sources=(premap.turbo,), runner=run)
+    by_path = {cf["path"]: {n["name"]: n for n in cf["nodes"]} for cf in record.get("command_files") or ()}
+    api_build_node = (by_path.get("apps/api/package.json") or {}).get("turbo:@minurl/api#build")
+    builds = {b["argv"][-1]: b for b in record.get("builds") or ()}
+    starts = {s["argv"][-1]: s for s in record.get("starts") or ()}
+    modeled = bool(
+        "turbo.json" in by_path and "build" in by_path["turbo.json"]
+        and api_build_node is not None and "@minurl/utils#build" in api_build_node.get("needs", ())
+        and "@minurl/api#build" in builds and "@minurl/api#dev" in starts
+    )
+    report("turborepo", *MINURL, "model", ["turbo", "run", "--dry=json"],
+           returncode=0 if modeled else None, verified=modeled,
+           evidence=f"builds={sorted(builds)}, starts={sorted(starts)}" if modeled else "",
+           gap="" if modeled else str(record.get("gaps"))[-1500:])
+    assert modeled, (by_path, builds, starts, record.get("gaps"))
+
+    built, artifact = run([
+        {"tool": "turbo", "cwd": ".", "argv": builds["@minurl/api#build"]["argv"], "phase": "execute"},
+        {"tool": "turbo", "cwd": ".", "argv": ["sh", "-c", "test -s packages/utils/dist/index.js && test -s apps/api/dist/index.js"],
+         "phase": "execute"},
+    ])
+    ok = built["returncode"] == 0 and artifact["returncode"] == 0
+    report("turborepo", *MINURL, "build-model", builds["@minurl/api#build"]["argv"],
+           returncode=built["returncode"], verified=ok,
+           evidence=(built["stdout"] + "\n" + built["stderr"]).strip()[-800:],
+           gap="" if ok else "expected dist outputs from premap.turbo build argv")
+    assert ok, (built, artifact)
+
+
+@ENGINE
+def test_real_turborepo_with_vitest_model_and_observed_tests(tmp_path):
+    """vercel/turborepo (`examples/with-vitest`): `premap.turbo` discovers builds, starts, and `turbo-run` test tasks
+    (including upstream `@repo/vitest-config#build` deps), and Step 7 observes a test task under V8 recording."""
+    subfolder = "examples/with-vitest"
+    project, manifest, run = _read(tmp_path, TURBO, subfolder)
+    record = premap.write(manifest, sources=(premap.npm, premap.turbo), runner=run)
+    turbo_tests = [t for t in record.get("tests") or () if t.get("runner") == "turbo-run"]
+    builds = record.get("builds") or []
+    starts = record.get("starts") or []
+    by_path = {cf["path"]: {n["name"]: n for n in cf["nodes"]} for cf in record.get("command_files") or ()}
+    modeled = bool("turbo.json" in by_path and builds and turbo_tests)
+    report("turborepo", *TURBO, "model", ["turbo", "run", "--dry=json"], cwd=subfolder,
+           returncode=0 if modeled else None, verified=modeled,
+           evidence=f"builds={len(builds)}, starts={len(starts)}, tests={[t['argv'][-1] for t in turbo_tests]}" if modeled else "",
+           gap="" if modeled else str(record.get("gaps"))[-1500:])
+    assert modeled, (builds, starts, turbo_tests, record.get("gaps"))
+
+    chosen = sorted(turbo_tests, key=lambda t: t["root"])[0]
+    files = preparation.perimeter_files(project)
+    read = lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace")
+    planned = dynamic_js.plan({**record, "tests": [chosen]}, files, read)
+    observed = dynamic_js.observe(project, planned, tmp_path / "turbo-observe")
+    ran = bool(observed.get("state") == "ran" and observed.get("runs")
+               and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
+               and len(observed.get("sites") or ()) > 0)
+    report("turborepo", *TURBO, "observe", chosen["argv"], cwd=subfolder,
+           returncode=observed["runs"][0]["exit_code"] if observed.get("runs") else None, verified=ran,
+           evidence=f"task={chosen['argv'][-1]}, sites={len(observed.get('sites') or ())}" if ran else "",
+           gap="" if ran else str(observed.get("gaps") or observed)[-1500:])
+    assert ran, observed
+

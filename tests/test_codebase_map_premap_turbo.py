@@ -1,0 +1,150 @@
+"""Tests for `daodan.core.premap.turbo`, static `command_nodes._turbo`, and Bun/Turborepo integration."""
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+from daodan.core import premap
+from daodan.core.dynamic import javascript as dynamic_js
+from daodan.core.dynamic import runner as dynamic_runner
+from daodan.core.premap import command_nodes, npm_tests, turbo
+
+
+def _ctx(files: dict[str, str | dict]) -> SimpleNamespace:
+    texts = {rel: val if isinstance(val, str) else json.dumps(val, indent=2) for rel, val in files.items()}
+    return SimpleNamespace(inventory=SimpleNamespace(files=sorted(texts), headers=dict.fromkeys(texts, {}),
+                                                     text=texts.__getitem__))
+
+
+def test_command_nodes_reads_turbo_json_and_jsonc_with_dependencies():
+    turbo_jsonc = """{
+  // root pipeline
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "test": {
+      "dependsOn": ["build"]
+    },
+  }
+}
+"""
+    nodes, variables, gaps = command_nodes.read("turbo.jsonc", turbo_jsonc)
+    assert variables == {} and gaps == []
+    by_name = {n["name"]: n for n in nodes}
+    assert set(by_name) == {"build", "test"}
+    assert by_name["build"]["call"] == ["npx", "--no", "turbo", "run", "build"]
+    assert by_name["build"]["needs"] == ["^build"]
+    assert by_name["build"]["line"] == 4
+    assert by_name["test"]["needs"] == ["build"]
+    assert by_name["test"]["line"] == 8
+
+    v1 = json.dumps({"pipeline": {"lint": {"dependsOn": ["^build"]}}})
+    v1_nodes, _, v1_gaps = command_nodes.read("turbo.json", v1)
+    assert v1_gaps == [] and [n["name"] for n in v1_nodes] == ["lint"]
+    assert v1_nodes[0]["needs"] == ["^build"]
+
+
+def test_turbo_commands_skips_package_level_extending_configs():
+    ctx = _ctx({
+        "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "dev": {"persistent": True}, "test": {}}},
+        "apps/web/turbo.json": {"extends": ["//"], "tasks": {"build": {"outputs": [".next/**"]}}},
+        "package.json": {"name": "root"},
+    })
+    cmds = turbo.commands(ctx)
+    assert len(cmds) == 1
+    assert cmds[0]["cwd"] == "."
+    assert cmds[0]["tool"] == "turbo"
+    assert cmds[0]["argv"] == ["./node_modules/.bin/turbo", "run", "build", "dev", "test", "--dry=json"]
+
+
+def test_turbo_read_emits_command_files_builds_starts_and_tests():
+    ctx = _ctx({
+        "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "dev": {"persistent": True}, "test": {}}},
+        "package.json": {"name": "root"},
+        "packages/utils/package.json": {"name": "@acme/utils", "scripts": {"build": "tsc", "dev": "tsc --watch"}},
+        "apps/api/package.json": {"name": "@acme/api", "scripts": {
+            "build": "tsc", "dev": "tsx watch src/server.ts --port 4000", "test": "vitest run"}},
+    })
+    cmds = turbo.commands(ctx)
+    dry_payload = {
+        "tasks": [
+            {"taskId": "@acme/utils#build", "task": "build", "package": "@acme/utils", "directory": "packages/utils",
+             "command": "tsc", "dependencies": [], "resolvedTaskDefinition": {"persistent": False}},
+            {"taskId": "@acme/utils#dev", "task": "dev", "package": "@acme/utils", "directory": "packages/utils",
+             "command": "tsc --watch", "dependencies": [], "resolvedTaskDefinition": {"persistent": True}},
+            {"taskId": "@acme/utils#test", "task": "test", "package": "@acme/utils", "directory": "packages/utils",
+             "command": "<NONEXISTENT>", "dependencies": [], "resolvedTaskDefinition": {"persistent": False}},
+            {"taskId": "@acme/api#build", "task": "build", "package": "@acme/api", "directory": "apps/api",
+             "command": "tsc", "dependencies": ["@acme/utils#build"], "resolvedTaskDefinition": {"persistent": False}},
+            {"taskId": "@acme/api#dev", "task": "dev", "package": "@acme/api", "directory": "apps/api",
+             "command": "tsx watch src/server.ts --port 4000", "dependencies": [],
+             "resolvedTaskDefinition": {"persistent": True}},
+            {"taskId": "@acme/api#test", "task": "test", "package": "@acme/api", "directory": "apps/api",
+             "command": "vitest run", "dependencies": ["@acme/api#build"],
+             "resolvedTaskDefinition": {"persistent": False}},
+        ],
+    }
+    read = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(dry_payload), "stderr": ""}])
+    assert read["gaps"] == []
+    facts = read["facts"]
+
+    assert [(b["root"], b["argv"]) for b in facts["builds"]] == [
+        ("packages/utils", ["npx", "--no", "turbo", "run", "@acme/utils#build"]),
+        ("apps/api", ["npx", "--no", "turbo", "run", "@acme/api#build"]),
+    ]
+    # `tsc --watch` in @acme/utils is filtered out by `npm_start._is_start`, keeping only the real dev server.
+    assert facts["starts"] == [{
+        "root": "apps/api", "mode": "dev", "runner": "npx",
+        "argv": ["npx", "--no", "turbo", "run", "@acme/api#dev"],
+        "declared_in": "turbo.json#tasks.@acme/api#dev", "port": 4000, "needs_build": False,
+    }]
+    assert facts["tests"] == [{
+        "root": "apps/api", "runner": "turbo-run",
+        "argv": ["npx", "--no", "turbo", "run", "@acme/api#test"],
+        "declared_in": "turbo.json#tasks.@acme/api#test", "args": [],
+    }]
+
+    by_path = {cf["path"]: {n["name"]: n for n in cf["nodes"]} for cf in facts["command_files"]}
+    assert {"build", "dev", "test"} <= set(by_path["turbo.json"])
+    assert all(n["line"] for n in by_path["turbo.json"].values())
+    api_build = by_path["apps/api/package.json"]["turbo:@acme/api#build"]
+    assert api_build["needs"] == ["@acme/utils#build"] and api_build["line"]
+    assert "turbo:@acme/utils#test" not in by_path["packages/utils/package.json"]
+
+    # Dynamic JS step schedules `turbo-run` via `dynamic.scripted()` and sets TURBO_FORCE=true.
+    record = {"units": [{"root": "apps/api", "kind": "npm-package"}], "tests": facts["tests"]}
+    planned = dynamic_js.plan(record, ["apps/api/package.json"], lambda _: "{}")
+    assert planned["gaps"] == []
+    assert planned["runs"] == [{
+        "root": "apps/api", "runner": "turbo-run", "declared_in": "turbo.json#tasks.@acme/api#test",
+        "argv": ["npx", "--no", "turbo", "run", "@acme/api#test"], "script": True,
+    }]
+    _, execute, _ = dynamic_js.scripts(planned, [])
+    assert "TURBO_FORCE=true" in execute and "TURBO_TELEMETRY_DISABLED=1" in execute
+
+    # Dynamic app runner sets TURBO_TELEMETRY_DISABLED=1 for turbo starts/builds.
+    _, run_exec = dynamic_runner.build_scripts({"apps": [{**facts["starts"][0], "family": "node"}]}, [])
+    assert "TURBO_TELEMETRY_DISABLED=1" in run_exec
+
+
+def test_turbo_read_reports_model_failed_on_nonzero():
+    ctx = _ctx({"turbo.json": {"tasks": {"build": {}}}, "package.json": {"name": "root"}})
+    cmds = turbo.commands(ctx)
+    read = turbo.read(ctx, cmds, [{"returncode": 1, "stdout": "", "stderr": "Could not find packageManager"}])
+    assert read["facts"] == {}
+    assert len(read["gaps"]) == 1 and read["gaps"][0]["kind"] == "model_failed"
+
+
+def test_bun_stack_routing_and_npm_tests_bun_run_through():
+    chosen = {source.NAME for source in premap._chosen(None, ["bunsh"])}
+    assert {"npm", "npm-files", "npm-tests", "npm-start"} <= chosen
+
+    ctx = _ctx({
+        "package.json": {"name": "app", "scripts": {"test": "bun run test:unit", "test:unit": "vitest run"}},
+    })
+    read = npm_tests.run(ctx)
+    assert read["facts"]["tests"] == [{
+        "root": ".", "runner": "vitest", "declared_in": "package.json#scripts.test", "args": [],
+    }]

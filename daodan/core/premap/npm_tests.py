@@ -36,7 +36,7 @@ RUNNERS = (("jest", re.compile(WORD.format("jest") + "|" + WORD.format(r"react-s
            ("turbo", re.compile(WORD.format(r"turbo(?:\s+[^\s&|;]+)*?\s+test"))),  # turbo runs a `test` task
            ("lerna", re.compile(WORD.format(r"lerna(?:\s+[^\s&|;]+)*?\s+run(?:\s+[^\s&|;]+)*?\s+test"))),
            ("playwright", re.compile(WORD.format(r"playwright\s+test"))))
-THROUGH = re.compile(r"(?<![\w./@-])(?:npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)")  # a script that runs another
+THROUGH = re.compile(r"(?<![\w./@-])(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?([\w:.-]+)")  # a script that runs another
 ENDLESS = {runner: re.compile(f"(?:{pattern})|--inspect-(?:brk|wait)(?![\\w-])") for runner, pattern in {
     # a runner's watch mode, from its documentation, or Node waiting for a debugger: a run that never ends
     "jest": r"--watch(?:All)?(?:=true)?(?=\s|$)|(?<![\w.@-])react-scripts\s+test(?!.*--watchAll=false)",

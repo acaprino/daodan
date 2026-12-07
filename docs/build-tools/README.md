@@ -8,10 +8,10 @@ Indice operativo delle **37 schede** dei build tool, task runner e package manag
 
 | Voto | Significato | Quanti |
 | --- | --- | ---: |
-| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 26 |
-| **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 2 |
-| **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 5 |
-| **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 4 |
+| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod. Per gli strumenti di supporto vale il loro ruolo: **task runner** — modello nativo in Step 4, fallback statico, nodi nei box ed esecuzione reale di target/ricette in Step 7 (`dynamic/runner.py`, e Callgrind per i `make-target` in `dynamic/clang.py`); **package manager C/C++** — lettura del manifest, `packages` e `package_graphs` in Step 4, restore isolato propagato a Step 4, 6 e 7 senza rompere il Debug dello Step 7; **profili Kubernetes** — rendering offline completo in Step 4 (values, overlay, configurazione base senza cluster) ed estrazione di porte, workload, immagini e artefatti collegati ai moduli del grafo fino allo Step 8 (`profile_flows`/`app_view`) | 28 |
+| **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 3 |
+| **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 3 |
+| **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 3 |
 | **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 0 |
 
 Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` assente.
@@ -65,11 +65,11 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [pnpm](pnpm.md) | **5/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | via Corepack (`packageManager`) |
 | [Yarn](yarn.md) | **5/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | Corepack + `@yarnpkg/parsers@3.1.0` |
 | [Angular CLI](angular-cli.md) | **4/5** | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ | del progetto (`@angular/cli`) |
-| [Bun](bun.md) | **3/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | fallback `1.4.4` / pin via `mise` |
-| [TypeScript (`tsc`)](tsc.md) | **3/5** | ✅ | ✅ | — | ⚠️ | ✅ | ⚠️ | `6.0.3` + `scip-typescript@0.6.2` |
+| [Bun](bun.md) | **4/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | fallback `1.4.4` / pin via `mise` |
+| [TypeScript (`tsc`)](tsc.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | locale / fallback `6.0.3` + `scip-typescript@0.6.2` |
 | [Lerna](lerna.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | del progetto (`< 7` bootstrap) |
 | [Nx](nx.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | del progetto (`./node_modules/.bin/nx`) |
-| [Turborepo](turborepo.md) | **2/5** | ⚠️ | — | ⚠️ | ⚠️ | — | ⚠️ | del progetto (`>= 2.1.0` per `loose`) |
+| [Turborepo](turborepo.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | del progetto (`>= 2.1.0` per `loose`) |
 
 ## 5. Python (4)
 

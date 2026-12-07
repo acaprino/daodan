@@ -413,17 +413,18 @@ def _tsconfig(project: Path, target: Path, files: list[str], base: str | None = 
 
 
 def _extending(project_dir: Path):
-    """Each tsconfig of the project outside `node_modules` with the file it extends: `(its path, the folder that
+    """Each tsconfig of the project outside `node_modules` with each file it extends: `(its path, the folder that
     holds it, the extended file from the project's root, the command that generates that one or None)`."""
+    from daodan.core.premap import tsc
     for config in sorted(project_dir.rglob("tsconfig*.json")):
         here = config.relative_to(project_dir).as_posix()
         if "node_modules" in here.split("/"):
             continue
-        extended = re.search(r'"extends"\s*:\s*"([^"]+)"', config.read_text(encoding="utf-8", errors="replace"))
-        if extended:
-            folder = posixpath.dirname(here) or "."
-            yield (here, folder, posixpath.normpath(posixpath.join(folder, extended.group(1))),
-                   GENERATORS.get(posixpath.normpath(extended.group(1)).split("/")[0]))
+        extends, _ = tsc.tsconfig_info(config.read_text(encoding="utf-8", errors="replace"))
+        folder = posixpath.dirname(here) or "."
+        for target in extends:
+            yield (here, folder, posixpath.normpath(posixpath.join(folder, target)),
+                   GENERATORS.get(posixpath.normpath(target).split("/")[0]))
 
 
 def generator(folder: str, command: str) -> str:

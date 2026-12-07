@@ -40,7 +40,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
                     gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_lock, npm_start, nx,
                     npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
-                    poetry, suffix_table, task_commands, tox, tsc, uv, uv_pip, vcpkg, zig)
+                    poetry, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
@@ -49,7 +49,7 @@ RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
            gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
-           angular_workspace, npm, nx, lerna, cmake, meson, bazel, make, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
+           angular_workspace, npm, nx, lerna, turbo, cmake, meson, bazel, make, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
            sbt, dotnet)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
