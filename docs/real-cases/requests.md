@@ -121,9 +121,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| requests | . | setuptools | pyproject.toml |  | python | `[{"tool": "python", "version": ">=3.10", "declared_in": "pyproject.toml:17"}]` | Python, setuptools, urllib3, pytest |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| requests | library | . | setuptools | pyproject.toml |  | python | `[{"tool": "python", "version": ">=3.10", "declared_in": "pyproject.toml:17"}]` | Python, setuptools, urllib3, pytest | no | Python HTTP library: request functions, sessions with cookies and authentication, and a urllib3 transport adapter. |
 
 ## 7. Edges between modules
 
@@ -215,5 +215,4 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| requests | No standalone start command. | A Python application imports Requests and calls its API. | not_started |
 | requests | No declared UV workflow or lockfile at this revision. | Declared setup and tests use pip and Make. The distribution workflow uses python -m build. | other_kind |

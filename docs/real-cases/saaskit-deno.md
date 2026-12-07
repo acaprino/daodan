@@ -869,9 +869,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | . | deno | deno.json |  | typescript, tsx, css, dockerfile, markdown, yaml, json |  | deno, fresh, preact, preact-signals, typescript, tailwindcss, deno-kv, deno-kv-oauth, stripe, fresh-charts, chartjs, fresh-ga4, google-analytics, gfm, feed, github-oauth, deno-deploy, docker, docker-compose, github-actions, codecov, dependabot | `{"command": "deno task start", "declared_in": "deno.json:10", "port": 8000}` | `{"command": "deno task build", "declared_in": "deno.json:16"}` | `{"command": "deno task test", "declared_in": "deno.json:11", "runner": "deno test", "source": "project"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | web | . | deno | deno.json |  | typescript, tsx, css, dockerfile, markdown, yaml, json |  | deno, fresh, preact, preact-signals, typescript, tailwindcss, deno-kv, deno-kv-oauth, stripe, fresh-charts, chartjs, fresh-ga4, google-analytics, gfm, feed, github-oauth, deno-deploy, docker, docker-compose, github-actions, codecov, dependabot | `{"command": "deno task start", "declared_in": "deno.json:10", "port": 8000}` | `{"command": "deno task build", "declared_in": "deno.json:16"}` | `{"command": "deno task test", "declared_in": "deno.json:11", "runner": "deno test", "source": "project"}` | yes | Deno Fresh SaaS starter web app (Deno Hunt) with Deno KV storage, GitHub OAuth sign-in and optional Stripe billing. |
 
 ## 7. Edges between modules
 

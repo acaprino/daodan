@@ -248,10 +248,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies | toolchains |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| guiforcores | . | go | go.mod |  | go, json, yaml | go, wails, systray | `[{"tool": "go", "version": "1.27.3", "declared_in": "go.mod:3"}]` |
-| frontend | frontend | pnpm | frontend/package.json | frontend/pnpm-lock.yaml | typescript, vue, less, html | vue, vite, pinia, vue-router, vue-i18n, wails |  |
+| name | type | root | tool | manifest | lockfile | languages | technologies | toolchains | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| guiforcores | webview | . | go | go.mod |  | go, json, yaml | go, wails, systray | `[{"tool": "go", "version": "1.27.3", "declared_in": "go.mod:3"}]` | yes | Wails desktop app in Go that manages a sing-box core, with a system tray, and hosts the Vue interface in a webview. |
+| frontend | webview | frontend | pnpm | frontend/package.json | frontend/pnpm-lock.yaml | typescript, vue, less, html | vue, vite, pinia, vue-router, vue-i18n, wails |  | yes | Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview. |
 
 ## 7. Edges between modules
 
@@ -350,10 +350,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | whole_system | rests_on | surface | before | needs | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts |  | Vue desktop webview | . | wails, dev | proposal | proposto | Starts the native desktop development window together with the frontend watcher. | The checked-in Wails config defines frontend install and watcher hooks for an auto-detected dev server. | yes | wails.json:5, wails.json:7, wails.json:8, main.go:40 | desktop | `[{"root": ".", "argv": ["go", "install", "github.com/wailsapp/wails/v2/cmd/wails@latest"], "declared_in": "README.md:23"}]` | `{"tools": [{"name": "Node.js", "at": "README.md:17"}, {"name": "pnpm", "at": "README.md:19"}, {"name": "Go 1.27.3", "at": "go.mod:3"}, {"name": "Wails v2 CLI", "at": "README.md:23"}]}` | not measured |
-| debug |  | Vue desktop webview | . | wails, dev | proposal | proposto | Opens the desktop development build with the webview inspector. | The native Wails debug options enable the webview inspector at startup. | yes | wails.json:7, main.go:112, main.go:113 | desktop | `[{"root": ".", "argv": ["go", "install", "github.com/wailsapp/wails/v2/cmd/wails@latest"], "declared_in": "README.md:23"}]` | `{"tools": [{"name": "Node.js", "at": "README.md:17"}, {"name": "pnpm", "at": "README.md:19"}, {"name": "Go 1.27.3", "at": "go.mod:3"}, {"name": "Wails v2 CLI", "at": "README.md:23"}]}` | not measured |
+| kind | unit | interface | root | argv | source | grade | what | why | whole_system | rests_on | surface | before | needs | in_daodan | targets |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| starts |  | Vue desktop webview | . | wails, dev | proposal | proposto | Starts the native desktop development window together with the frontend watcher. | The checked-in Wails config defines frontend install and watcher hooks for an auto-detected dev server. | yes | wails.json:5, wails.json:7, wails.json:8, main.go:40 | webview | `[{"root": ".", "argv": ["go", "install", "github.com/wailsapp/wails/v2/cmd/wails@latest"], "declared_in": "README.md:23"}]` | `{"tools": [{"name": "Node.js", "at": "README.md:17"}, {"name": "pnpm", "at": "README.md:19"}, {"name": "Go 1.27.3", "at": "go.mod:3"}, {"name": "Wails v2 CLI", "at": "README.md:23"}]}` | not measured | guiforcores, frontend |
+| debug |  | Vue desktop webview | . | wails, dev | proposal | proposto | Opens the desktop development build with the webview inspector. | The native Wails debug options enable the webview inspector at startup. | yes | wails.json:7, main.go:112, main.go:113 | webview | `[{"root": ".", "argv": ["go", "install", "github.com/wailsapp/wails/v2/cmd/wails@latest"], "declared_in": "README.md:23"}]` | `{"tools": [{"name": "Node.js", "at": "README.md:17"}, {"name": "pnpm", "at": "README.md:19"}, {"name": "Go 1.27.3", "at": "go.mod:3"}, {"name": "Wails v2 CLI", "at": "README.md:23"}]}` | not measured | guiforcores, frontend |
 
 ## 16. Environment variables and credentials
 
@@ -386,7 +386,8 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-|  | No separate test suite or test workflow is declared. | The frontend type-check script is a build check. The checked-in CI workflows build or publish release artifacts. | no_tests |
 |  | No independent debugger task is declared. | The main native application configures the Wails webview inspector. Wails dev above is an inferred development launch. | no_debug |
 |  | The local desktop app shell needs no sign-in. | The mapped UI stores application preferences locally and uses native window lifecycle APIs. | no_login |
 |  | External core operation is outside the mapped desktop lifecycle. | The referenced commands build and launch the app shell. Core installations and their runtime behavior depend on local setup. | outside_repository |
+| guiforcores | Tests of the Go application | No _test.go file in the repository and no test step in the workflows, which only build release artifacts. | no_tests |
+| frontend | Tests of the Vue interface | No test file under frontend and no test script in frontend/package.json; type-check and lint are not tests. | no_tests |

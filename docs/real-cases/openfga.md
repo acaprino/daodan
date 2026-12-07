@@ -924,9 +924,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/openfga/openfga | . | go | go.mod | go.sum | go, sql, html, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "go1.27.4", "declared_in": "go.mod:5"}, {"tool": "go", "version": "1.27.4", "declared_in": "Dockerfile:3"}, {"tool": "golangci-lint", "version": "v2.15.0", "declared_in": ".github/workflows/pull_request.yaml:28"}]` | go, grpc, grpc-gateway, protobuf, cobra, viper, zap, pgx, go-sql-driver-mysql, modernc-sqlite, squirrel, goose, opentelemetry, prometheus, golang-jwt, keyfunc, cel, theine, rs-cors, testify, gomock, goreleaser, docker | `{"command": "openfga run", "declared_in": "docker-compose.yaml:38", "port": 8080}` | `{"command": "make test-unit", "declared_in": ".github/workflows/pull_request.yaml:59", "runner": "go test", "source": "ci"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/openfga/openfga | service | . | go | go.mod | go.sum | go, sql, html, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "go1.27.4", "declared_in": "go.mod:5"}, {"tool": "go", "version": "1.27.4", "declared_in": "Dockerfile:3"}, {"tool": "golangci-lint", "version": "v2.15.0", "declared_in": ".github/workflows/pull_request.yaml:28"}]` | go, grpc, grpc-gateway, protobuf, cobra, viper, zap, pgx, go-sql-driver-mysql, modernc-sqlite, squirrel, goose, opentelemetry, prometheus, golang-jwt, keyfunc, cel, theine, rs-cors, testify, gomock, goreleaser, docker | `{"command": "openfga run", "declared_in": "docker-compose.yaml:38", "port": 8080}` | `{"command": "make test-unit", "declared_in": ".github/workflows/pull_request.yaml:59", "runner": "go test", "source": "ci"}` | yes | The OpenFGA authorization server: a Zanzibar-style gRPC and HTTP API that stores authorization models and relationship tuples and answers check, list and expand queries, with the openfga command line. |
 
 ## 7. Edges between modules
 

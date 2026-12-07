@@ -485,7 +485,6 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| customtkinter | No root CLI or desktop executable | setup.cfg declares packages with no console-script entry point. Desktop startup is via Python examples or the documented run_showroom function. | not_started |
 | customtkinter | No debugger workflow is declared | Examples are regular Python scripts. The debug command is a local proposal. | no_debug |
 | customtkinter | No application login | The library controls local desktop widgets and does not provide sign-in. | no_login |
 | customtkinter | Release publishing and version bump | dev-proces.md documents tbump and twine upload as maintainer release steps. | other_kind |

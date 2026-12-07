@@ -405,14 +405,14 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| axum | axum | cargo | axum/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, http, hyper, matchit, multer, rust, serde, serde_json, tokio, tokio-tungstenite, tower, tower-http, tracing |
-| axum-core | axum-core | cargo | axum-core/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | bytes, cargo, http, http-body, rust, tower, tracing |
-| axum-extra | axum-extra | cargo | axum-extra/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, cookie, headers, http, multer, prost, rust, serde, serde_json, tokio, tower, tracing |
-| axum-macros | axum-macros | cargo | axum-macros/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}, {"tool": "rust", "version": "nightly-2026-05-04", "declared_in": "axum-macros/rust-toolchain:1"}]` | cargo, proc-macro2, quote, rust, syn, trybuild |
-| tower-serve | tower-serve | cargo | tower-serve/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, http, hyper, hyper-util, rust, tokio, tower, tracing |
-|  | examples | cargo | examples/Cargo.toml | examples/Cargo.lock | rust, html, javascript, sql, jinja | `[{"tool": "rust", "version": "1.75", "declared_in": "examples/Cargo.toml:8"}]` | axum, cargo, rust, tokio, tower, tower-http, tracing, wasm |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| axum | library | axum | cargo | axum/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, http, hyper, matchit, multer, rust, serde, serde_json, tokio, tokio-tungstenite, tower, tower-http, tracing | no | Ergonomic and modular web framework built on tokio, tower and hyper. |
+| axum-core | library | axum-core | cargo | axum-core/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | bytes, cargo, http, http-body, rust, tower, tracing | no | Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates. |
+| axum-extra | library | axum-extra | cargo | axum-extra/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, cookie, headers, http, multer, prost, rust, serde, serde_json, tokio, tower, tracing | no | Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more). |
+| axum-macros | library | axum-macros | cargo | axum-macros/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}, {"tool": "rust", "version": "nightly-2026-05-04", "declared_in": "axum-macros/rust-toolchain:1"}]` | cargo, proc-macro2, quote, rust, syn, trybuild | no | Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives. |
+| tower-serve | library | tower-serve | cargo | tower-serve/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, http, hyper, hyper-util, rust, tokio, tower, tracing | no | Serves a tower service over hyper with tokio, providing the serve function used by HTTP servers. |
+|  | example | examples | cargo | examples/Cargo.toml | examples/Cargo.lock | rust, html, javascript, sql, jinja | `[{"tool": "rust", "version": "1.75", "declared_in": "examples/Cargo.toml:8"}]` | axum, cargo, rust, tokio, tower, tower-http, tracing, wasm | no | Cargo workspace of standalone example programs showing how to use axum. |
 
 ## 7. Edges between modules
 
@@ -579,17 +579,9 @@ None.
 | unit | what | why | class |
 | --- | --- | --- | --- |
 |  | axum has no application login or user authentication | axum is a Rust HTTP framework library workspace; standalone OAuth and JWT demos inside examples/oauth and examples/jwt are optional consumer demonstrations rather than logins of axum itself. | no_login |
-| axum | axum is a library crate and is not started directly | axum/Cargo.toml defines a Rust library crate (plus a benchmark harness in axum/benches/benches.rs) consumed by downstream binaries. | not_started |
-| axum-core | axum-core is a library crate and is not started directly | axum-core/Cargo.toml defines only a Rust library target. | not_started |
-| axum-extra | axum-extra is a library crate and is not started directly | axum-extra/Cargo.toml defines only a Rust library target. | not_started |
-| axum-macros | axum-macros is a procedural macro library crate and is not started directly | axum-macros/Cargo.toml defines only a proc-macro library target invoked by rustc at compile time. | not_started |
-| tower-serve | tower-serve is a library crate and is not started directly | tower-serve/Cargo.toml defines only a Rust library target providing serve() for downstream servers. | not_started |
 | axum | No debug launcher or IDE debug configuration is declared for axum | contrib/ide/vscode/settings.json only sets rust-analyzer.linkedProjects and the repo has no .vscode/launch.json; debugging requires rust-gdb or rust-lldb. | no_debug |
 | axum-core | No debug launcher is declared for axum-core | axum-core is a pure Rust library crate without a debug configuration. | no_debug |
 | axum-extra | No debug launcher is declared for axum-extra | axum-extra is a pure Rust library crate without a debug configuration. | no_debug |
 | axum-macros | No debug launcher is declared for axum-macros | axum-macros is a proc-macro crate; macro expansion output can be inspected via AXUM_MACROS_DEBUG rather than a runtime debugger. | no_debug |
 | tower-serve | No debug launcher is declared for tower-serve | tower-serve is a pure Rust library crate without a debug configuration. | no_debug |
-| examples | No debug launcher is declared for the examples workspace | No .vscode/launch.json or debugger script is committed for the example binaries. | no_debug |
 | axum | Linting, formatting, rustdoc, external-type auditing, dependency sorting/denying, spell-checking, benchmarks, and release automation outside the 5 command kinds: cargo clippy (.github/workflows/CI.yml:30), cargo fmt --all --check (.github/workflows/CI.yml:32), cargo doc (.github/workflows/CI.yml:43-49), cargo hack check-external-types (.github/workflows/CI.yml:83), cargo-deny (.github/workflows/CI.yml:162), cargo-sort (.github/workflows/CI.yml:210), typos (.github/workflows/CI.yml:221), release-plz (.github/workflows/release-plz.yml:34,55), and cargo bench (axum/benches/benches.rs:15) | Static checks, documentation builds, dependency audits, benchmarks, and crate publishing fall outside tests, starts, builds, prepares, and debug. | other_kind |
-| examples | Linting, formatting, and dependency-sorting checks for examples: cargo clippy (.github/workflows/CI.yml:30), cargo fmt --all --check (.github/workflows/CI.yml:32), and cargo-sort --workspace --grouped --check (.github/workflows/CI.yml:212) | Formatting, linting, and Cargo.toml dependency ordering checks fall outside the five command kinds. | other_kind |
-| examples | Individual start commands and optional demo environment variables (such as DATABASE_URL, JWT_SECRET, CLIENT_ID, CLIENT_SECRET, RUST_LOG) for the remaining 52 standalone example binaries under examples/ | The 55 example crates are grouped under the virtual examples module; the 3 examples with explicit README start commands are listed, while the remaining 52 follow standard cargo run -p <example> inside examples/ and are not individually enumerated. | not_established |

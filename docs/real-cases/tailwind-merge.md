@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 0 |
 | stores | 0 |
-| declared commands | 8 |
+| declared commands | 13 |
 | proposed commands | 0 |
 | environment variables | 0 |
 | of which secret | 0 |
@@ -98,15 +98,15 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| tailwind-merge-monorepo | . | pnpm | package.json | pnpm-lock.yaml | typescript | `[{"tool": "pnpm", "version": "12.21.0", "declared_in": "package.json:23"}, {"tool": "node", "version": ">=22.18.0", "declared_in": "package.json:27"}]` | pnpm, Vitest |
-| metrics-report-action | .github/actions/metrics-report | pnpm | .github/actions/metrics-report/package.json | pnpm-lock.yaml | javascript |  | Node.js, Github Actions |
-| @tailwind-merge/configurator | packages/configurator | pnpm | packages/configurator/package.json | pnpm-lock.yaml | typescript |  | TypeScript |
-| @tailwind-merge/next | packages/next | pnpm | packages/next/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Next.js, tsdown |
-| @tailwind-merge/plugin-core | packages/plugin-core | pnpm | packages/plugin-core/package.json | pnpm-lock.yaml | typescript |  | TypeScript |
-| tailwind-merge | packages/tailwind-merge | pnpm | packages/tailwind-merge/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Rollup |
-| @tailwind-merge/vite | packages/vite | pnpm | packages/vite/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Vite, tsdown |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tailwind-merge-monorepo | workspace | . | pnpm | package.json | pnpm-lock.yaml | typescript | `[{"tool": "pnpm", "version": "12.21.0", "declared_in": "package.json:23"}, {"tool": "node", "version": ">=22.18.0", "declared_in": "package.json:27"}]` | pnpm, Vitest | no | pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks. |
+| metrics-report-action | tooling | .github/actions/metrics-report | pnpm | .github/actions/metrics-report/package.json | pnpm-lock.yaml | javascript |  | Node.js, Github Actions | no | Local GitHub Action that measures the bundle size of the packages and reports it on pull requests. |
+| @tailwind-merge/configurator | library | packages/configurator | pnpm | packages/configurator/package.json | pnpm-lock.yaml | typescript |  | TypeScript | no | Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint. |
+| @tailwind-merge/next | plugin | packages/next | pnpm | packages/next/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Next.js, tsdown | no | Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS. |
+| @tailwind-merge/plugin-core | library | packages/plugin-core | pnpm | packages/plugin-core/package.json | pnpm-lock.yaml | typescript |  | TypeScript | no | Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session. |
+| tailwind-merge | library | packages/tailwind-merge | pnpm | packages/tailwind-merge/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Rollup | no | Library that merges Tailwind CSS classes without style conflicts. |
+| @tailwind-merge/vite | plugin | packages/vite | pnpm | packages/vite/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Vite, tsdown | no | Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS. |
 
 ## 7. Edges between modules
 
@@ -173,16 +173,21 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | whole_system | runner | scope | note | before |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares |  | . | pnpm, install, --frozen-lockfile | ci | dichiarato | .github/workflows/test.yml:24 | pnpm install --frozen-lockfile | Installs workspace dependencies using the tracked lockfile. | not measured | yes |  |  |  |  |
-| tests |  | . | pnpm, test | ci | dichiarato | .github/workflows/test.yml:27 | pnpm test | Runs the Vitest suite once with coverage. | not measured | yes | vitest | integration | Distinct from the built export and tarball checks. |  |
-| builds | tailwind-merge | . | pnpm, --filter, tailwind-merge, build | ci | dichiarato | .github/workflows/test.yml:28 | pnpm --filter tailwind-merge build | Builds published library bundles with Rollup. | not measured |  |  |  |  |  |
-| builds | @tailwind-merge/vite | . | pnpm, --filter, @tailwind-merge/vite, build | ci | dichiarato | .github/workflows/test.yml:36 | pnpm --filter @tailwind-merge/vite build | Builds the plugin and bundled shared internals with tsdown. | not measured |  |  |  |  |  |
-| builds | @tailwind-merge/next | . | pnpm, --filter, @tailwind-merge/next, build | ci | dichiarato | .github/workflows/test.yml:39 | pnpm --filter @tailwind-merge/next build | Builds the plugin and bundled shared internals with tsdown. | not measured |  |  |  |  |  |
-| tests | tailwind-merge | . | pnpm, --filter, tailwind-merge, test:exports | ci | dichiarato | .github/workflows/test.yml:34 | pnpm --filter tailwind-merge test:exports | Checks the built CommonJS, ESM and ES5 exports and type compatibility. | not measured |  | Node and TypeScript | integration |  | `[{"root": ".", "argv": ["pnpm", "--filter", "tailwind-merge", "build"], "declared_in": ".github/workflows/test.yml:28"}]` |
-| tests | @tailwind-merge/vite | . | pnpm, --filter, @tailwind-merge/vite, test:exports | ci | dichiarato | .github/workflows/test.yml:37 | pnpm --filter @tailwind-merge/vite test:exports | Checks the packed Vite plugin layout, consumer imports, generated runtime and types. | not measured |  | Node packed-package checks | integration | The test invokes pnpm pack and extracts the artifact into a temporary consumer layout. | `[{"root": ".", "argv": ["pnpm", "--filter", "tailwind-merge", "build"], "declared_in": ".github/workflows/test.yml:28"}, {"root": ".", "argv": ["pnpm", "--filter", "@tailwind-merge/vite", "build"], "declared_in": ".github/workflows/test.yml:36"}]` |
-| tests | @tailwind-merge/next | . | pnpm, --filter, @tailwind-merge/next, test:exports | ci | dichiarato | .github/workflows/test.yml:40 | pnpm --filter @tailwind-merge/next test:exports | Checks the packed Next.js plugin layout, runtime and loader exports, a consumer next build, and types. | not measured |  | Node packed-package checks | integration | The test invokes pnpm pack and extracts the artifact into a temporary consumer layout. | `[{"root": ".", "argv": ["pnpm", "--filter", "tailwind-merge", "build"], "declared_in": ".github/workflows/test.yml:28"}, {"root": ".", "argv": ["pnpm", "--filter", "@tailwind-merge/next", "build"], "declared_in": ".github/workflows/test.yml:39"}]` |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | whole_system | runner | scope | note | targets | before |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares |  | . | pnpm, install, --frozen-lockfile | ci | dichiarato | .github/workflows/test.yml:24 | pnpm install --frozen-lockfile | Installs workspace dependencies using the tracked lockfile. | not measured | yes |  |  |  |  |  |
+| tests |  | . | pnpm, test | ci | dichiarato | .github/workflows/test.yml:27 | pnpm test | Runs the Vitest suite once with coverage. | not measured | yes | vitest | integration | Distinct from the built export and tarball checks. | @tailwind-merge/configurator, @tailwind-merge/next, @tailwind-merge/plugin-core, tailwind-merge, @tailwind-merge/vite |  |
+| builds | tailwind-merge | . | pnpm, --filter, tailwind-merge, build | ci | dichiarato | .github/workflows/test.yml:28 | pnpm --filter tailwind-merge build | Builds published library bundles with Rollup. | not measured |  |  |  |  |  |  |
+| builds | @tailwind-merge/vite | . | pnpm, --filter, @tailwind-merge/vite, build | ci | dichiarato | .github/workflows/test.yml:36 | pnpm --filter @tailwind-merge/vite build | Builds the plugin and bundled shared internals with tsdown. | not measured |  |  |  |  |  |  |
+| builds | @tailwind-merge/next | . | pnpm, --filter, @tailwind-merge/next, build | ci | dichiarato | .github/workflows/test.yml:39 | pnpm --filter @tailwind-merge/next build | Builds the plugin and bundled shared internals with tsdown. | not measured |  |  |  |  |  |  |
+| tests | tailwind-merge | . | pnpm, --filter, tailwind-merge, test:exports | ci | dichiarato | .github/workflows/test.yml:34 | pnpm --filter tailwind-merge test:exports | Checks the built CommonJS, ESM and ES5 exports and type compatibility. | not measured |  | Node and TypeScript | integration |  |  | `[{"root": ".", "argv": ["pnpm", "--filter", "tailwind-merge", "build"], "declared_in": ".github/workflows/test.yml:28"}]` |
+| tests | @tailwind-merge/vite | . | pnpm, --filter, @tailwind-merge/vite, test:exports | ci | dichiarato | .github/workflows/test.yml:37 | pnpm --filter @tailwind-merge/vite test:exports | Checks the packed Vite plugin layout, consumer imports, generated runtime and types. | not measured |  | Node packed-package checks | integration | The test invokes pnpm pack and extracts the artifact into a temporary consumer layout. |  | `[{"root": ".", "argv": ["pnpm", "--filter", "tailwind-merge", "build"], "declared_in": ".github/workflows/test.yml:28"}, {"root": ".", "argv": ["pnpm", "--filter", "@tailwind-merge/vite", "build"], "declared_in": ".github/workflows/test.yml:36"}]` |
+| tests | @tailwind-merge/next | . | pnpm, --filter, @tailwind-merge/next, test:exports | ci | dichiarato | .github/workflows/test.yml:40 | pnpm --filter @tailwind-merge/next test:exports | Checks the packed Next.js plugin layout, runtime and loader exports, a consumer next build, and types. | not measured |  | Node packed-package checks | integration | The test invokes pnpm pack and extracts the artifact into a temporary consumer layout. |  | `[{"root": ".", "argv": ["pnpm", "--filter", "tailwind-merge", "build"], "declared_in": ".github/workflows/test.yml:28"}, {"root": ".", "argv": ["pnpm", "--filter", "@tailwind-merge/next", "build"], "declared_in": ".github/workflows/test.yml:39"}]` |
+| tests | @tailwind-merge/configurator | packages/configurator | pnpm, test | project | dichiarato | packages/configurator/package.json:14 | "test": "vitest --no-watch" | Runs the Vitest suite of @tailwind-merge/configurator. | not measured |  | vitest | unit |  |  |  |
+| tests | @tailwind-merge/next | packages/next | pnpm, test | project | dichiarato | packages/next/package.json:41 | "test": "vitest --no-watch" | Runs the Vitest suite of @tailwind-merge/next. | not measured |  | vitest | unit |  |  |  |
+| tests | @tailwind-merge/plugin-core | packages/plugin-core | pnpm, test | project | dichiarato | packages/plugin-core/package.json:14 | "test": "vitest --no-watch" | Runs the Vitest suite of @tailwind-merge/plugin-core. | not measured |  | vitest | unit |  |  |  |
+| tests | tailwind-merge | packages/tailwind-merge | pnpm, test | project | dichiarato | packages/tailwind-merge/package.json:62 | "test": "vitest --no-watch" | Runs the Vitest suite of tailwind-merge. | not measured |  | vitest | unit |  |  |  |
+| tests | @tailwind-merge/vite | packages/vite | pnpm, test | project | dichiarato | packages/vite/package.json:48 | "test": "vitest --no-watch" | Runs the Vitest suite of @tailwind-merge/vite. | not measured |  | vitest | unit |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
@@ -212,6 +217,4 @@ None.
 
 ### Of the commands
 
-| unit | what | why | class |
-| --- | --- | --- | --- |
-| tailwind-merge | No standalone server or app launch. | The merger is imported by applications. The Vite and Next.js integrations run in their consuming build systems. | not_started |
+None.

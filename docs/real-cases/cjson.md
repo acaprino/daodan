@@ -948,7 +948,6 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| cJSON | cJSON is not started. | It is a C library; cJSON_test, the Unity tests, afl-main and fuzz_main are one-shot programs run by the tests or the fuzzers, not services or applications. | not_started |
 |  | No whole-system start. | Nothing in the project runs as a service or application, so there are no parts to start together. | not_started |
 | cJSON | No debug command or configuration. | Nothing is started and the repository has no debugger configuration; the valgrind and sanitizer options (tests/CMakeLists.txt:63, CMakeLists.txt:64) only instrument the test runs. | no_debug |
 |  | The system has no login. | A JSON library has no users, accounts or network interface. | no_login |

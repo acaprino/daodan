@@ -154,7 +154,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | neovide | desktop | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "nightly-2026-10-18", "declared_in": "rust-toolchain.toml:2"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/build.yml:161"}]` | Rust, winit, Skia, Tokio, nvim-rs | yes | Neovide, a graphical user interface for Neovim rendered with Skia in a winit window. |
-| neovide-derive | library | neovide-derive | cargo | neovide-derive/Cargo.toml | Cargo.lock | rust |  | Rust, procedural macros, syn | no | Derive macros for the settings of the Neovide GUI. |
+| neovide-derive | plugin | neovide-derive | cargo | neovide-derive/Cargo.toml | Cargo.lock | rust |  | Rust, procedural macros, syn | no | Derive macros for the settings of the Neovide GUI. |
 
 ## 7. Edges between modules
 
@@ -228,7 +228,7 @@ None.
 | builds | neovide | . | cargo, build, --profile, profiling, --features, profiling | project | dichiarato | website/docs/troubleshooting.md:67 | cargo build --profile profiling --features profiling | Builds the application with profiling support. | not measured |  | yes |  |  |  |  |
 | starts | neovide | . | cargo, run, --profile, profiling, --features, profiling | project | dichiarato | website/docs/troubleshooting.md:91 | cargo run --profile profiling --features profiling -- | Launches the editor with profiling enabled. | not measured | The docs use an optional Neovide-argument placeholder. Requires a graphical session and Neovim. | yes |  |  | desktop | yes |
 | starts | neovide | . | cargo, run | convention | dichiarato | Cargo.toml:2 | name = "neovide" | Builds and opens the editor from source. | not measured | Requires a graphical session and a compatible nvim on PATH or configured with neovim-bin. |  |  |  | desktop | yes |
-| builds | neovide-derive | neovide-derive | cargo, build | convention | dichiarato | neovide-derive/Cargo.toml:2 | name = "neovide-derive" | Compiles the procedural macro crate; it has no tests of its own. | not measured |  |  |  |  |  |  |
+| builds | neovide-derive | neovide-derive | cargo, build | convention | dichiarato | neovide-derive/Cargo.toml:2 | name = "neovide-derive" | Compiles the procedural macro crate, a compiler plugin used by neovide; it has no tests of its own. | not measured |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 

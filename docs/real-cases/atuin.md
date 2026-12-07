@@ -2194,7 +2194,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | name | kind | type | root | tool | manifest | lockfile | members | languages | toolchains | technologies | start | test | runnable | description |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | virtual workspace |  | . | cargo | Cargo.toml | Cargo.lock | crates/* | shell, nix, yaml, python | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.95.0 (rust-version of the workspace package)", "declared_in": "Cargo.toml"}, {"tool": "cargo-nextest", "version": "0.9.146", "declared_in": ".buildkite/scripts/toolchain.sh"}, {"tool": "cargo-dist", "version": "0.31.0", "declared_in": "dist-workspace.toml"}]` | cargo, cargo-nextest, cargo-dist, docker, nix, devenv, buildkite, github-actions, kubernetes, systemd, cargo-deny, vale, codespell, shellcheck, git-cliff, cachix, cloudflare-pages, depot |  | `{"command": "cargo nextest run --lib --bins --tests \"$@\"", "declared_in": "devenv.nix"}` | no | Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files. |
+|  | virtual workspace | workspace | . | cargo | Cargo.toml | Cargo.lock | crates/* | shell, nix, yaml, python | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.95.0 (rust-version of the workspace package)", "declared_in": "Cargo.toml"}, {"tool": "cargo-nextest", "version": "0.9.146", "declared_in": ".buildkite/scripts/toolchain.sh"}, {"tool": "cargo-dist", "version": "0.31.0", "declared_in": "dist-workspace.toml"}]` | cargo, cargo-nextest, cargo-dist, docker, nix, devenv, buildkite, github-actions, kubernetes, systemd, cargo-deny, vale, codespell, shellcheck, git-cliff, cachix, cloudflare-pages, depot |  | `{"command": "cargo nextest run --lib --bins --tests \"$@\"", "declared_in": "devenv.nix"}` | no | Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files. |
 | atuin |  | tui | crates/atuin | cargo | crates/atuin/Cargo.toml | Cargo.lock |  | rust, shell, powershell, fish, nushell, xonsh | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, ratatui, crossterm, serde, tokio, tree-sitter, opentelemetry, i18n-embed, tracing, axoupdater, arboard, frizbee, toml_edit, rust-embed, clap-couture, wix, rstest, proptest | `{"command": "atuin <subcommand>", "declared_in": "crates/atuin/src/main.rs"}` | `{"command": "cargo nextest run -p atuin --test 'e2e_*'", "declared_in": "crates/atuin/tests/README.md"}` | yes | The atuin program: shell history with a Ratatui search interface, sync, daemon and AI subcommands. |
 | atuin-ai |  | library | crates/atuin-ai | cargo | crates/atuin-ai/Cargo.toml | Cargo.lock |  | rust, sql, shell | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, ratatui, crossterm, eye_declare, rmcp, sqlx, sqlite, serde, reqwest, eventsource-stream, tree-sitter, pulldown-cmark, i18n-embed, tracing, tokio, rstest, proptest |  | `{"command": "cargo test", "declared_in": "crates/atuin-ai/Cargo.toml"}` | no | AI integration for the Atuin CLI: the inline assistant and the thread picker its subcommands open. |
 | atuin-client |  | library | crates/atuin-client | cargo | crates/atuin-client/Cargo.toml | Cargo.lock |  | rust, sql, luau | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | sqlx, rusqlite, sqlite, sql-builder, serde, clap, prost, reqwest, reqwest-middleware, tokio, config, mlua, rusty_paseto, rusty_paserk, zstd, rmp-serde, notify, i18n-embed, tracing, rstest, proptest, wiremock |  | `{"command": "cargo test", "declared_in": "crates/atuin-client/Cargo.toml"}` | no | Client library of Atuin: settings, the local history database, records and sync. |
@@ -2950,21 +2950,6 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| . | The root is a virtual workspace. | It holds no code; the two binaries are in crates/atuin and crates/atuin-server. | not_started |
-| atuin-ai | A library. | Its interfaces are opened by subcommands of atuin. | not_started |
-| atuin-client | A library. | It has no binary. | not_started |
-| atuin-common | A library. | It has no binary. | not_started |
-| atuin-daemon | A library. | The daemon is started by atuin daemon start, an entry of atuin. | not_started |
-| atuin-domain | A library. | It has no binary. | not_started |
-| atuin-dotfiles | A library. | It has no binary. | not_started |
-| atuin-history | A library. | It has no binary. | not_started |
-| atuin-kv | A library. | It has no binary. | not_started |
-| atuin-octavo | A library. | It has no binary. | not_started |
-| atuin-pty-proxy | A library. | The proxy is started by atuin pty-proxy. | not_started |
-| atuin-scripts | A library. | It has no binary. | not_started |
-| axoasset | A vendored library. | It has no binary. | not_started |
-| atuin-cli-docs | The documentation has no tests. | No test file and no test command in docs. | no_tests |
-| atuin-cli-docs | The Documentation site has no interface tests. | No browser test in the repository. | no_ui_tests |
 | atuin | Setup and the Inline assistant have no test that drives them in a terminal. | The end-to-end tests open the search, its Inspect tab and the thread picker; these two have unit tests of their views. | no_ui_tests |
 | atuin | No debug command is declared. | The development container lists a debugger extension and no launch configuration; attaching a debugger has no convention of the runtime. | no_debug |
 | atuin-server | No debug command is declared. | No launch configuration in the repository; attaching a debugger has no convention of the runtime. | no_debug |

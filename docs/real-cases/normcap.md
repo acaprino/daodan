@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 2 |
 | stores | 0 |
-| declared commands | 8 |
-| proposed commands | 2 |
+| declared commands | 9 |
+| proposed commands | 1 |
 | environment variables | 1 |
 | of which secret | 0 |
 | logins | 0 |
@@ -172,9 +172,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| normcap | . | uv | pyproject.toml | uv.lock | python | PySide6, Tesseract, ZXing-C++, uv, Poethepoet, Briefcase |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| normcap | desktop | . | uv | pyproject.toml | uv.lock | python | PySide6, Tesseract, ZXing-C++, uv, Poethepoet, Briefcase | yes | Qt for Python (PySide6) OCR tool that captures a screen region, recognizes its text or codes locally and copies the result. |
 
 ## 7. Edges between modules
 
@@ -227,23 +227,23 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | interactive | before | note | runner |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | normcap |  | . | uv, sync | project | dichiarato | README.md:170 | uv sync | Creates and synchronizes the Python project environment. | not measured | yes |  |  |  |  |  |
-| starts | normcap | NormCap desktop app | . | uv, run, python, -m, normcap | project | dichiarato | README.md:176 | uv run python -m normcap | Starts the Qt capture application from the checkout. | not measured | yes | desktop | yes | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` | The documented development setup requires Tesseract 5 and language data. |  |
-| prepares | normcap |  | . | pip, install, normcap | project | dichiarato | README.md:89 | pip install normcap | Installs the published Python package into the selected Python environment. | not measured | yes |  |  |  |  |  |
-| starts | normcap | NormCap desktop app | . | normcap | project | dichiarato | README.md:152 | normcap | Starts the desktop app from the installed console script documented for Windows. | not measured | yes | desktop | yes | `[{"root": ".", "argv": ["pip", "install", "normcap"], "declared_in": "README.md:149"}]` |  |  |
-| tests | normcap |  | . | uv, run, poe, cicd-check | ci | dichiarato | .github/workflows/cicd.yaml:111 | uv run poe cicd-check | Runs the CI formatting, checks, security tasks and pytest suite. | not measured |  |  |  | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": ".github/actions/setup-python-uv/action.yaml:19"}]` | CI installs Tesseract and language data before executing the suite. | pytest |
-| builds | normcap |  | . | uv, run, poe, bundle | ci | dichiarato | .github/workflows/cicd.yaml:318 | uv run poe bundle | Compiles translations and builds a native package. | not measured |  |  |  | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` | The tagged release job builds native bundles on macOS, Windows and Ubuntu. |  |
-| builds | normcap |  | . | uv, build | ci | dichiarato | .github/workflows/cicd.yaml:141 | uv build | Builds the Python package distributions with the Hatchling backend. | not measured |  |  |  |  |  |  |
-| builds | normcap |  | . | uv, run, poe, bundle-dev | ci | dichiarato | .github/workflows/cicd.yaml:210 | uv run poe bundle-dev | Compiles translations and builds the development Briefcase package. | not measured |  |  |  |  |  |  |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | interactive | before | note | runner | scope |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | normcap |  | . | uv, sync | project | dichiarato | README.md:170 | uv sync | Creates and synchronizes the Python project environment. | not measured | yes |  |  |  |  |  |  |
+| starts | normcap | NormCap desktop app | . | uv, run, python, -m, normcap | project | dichiarato | README.md:176 | uv run python -m normcap | Starts the Qt capture application from the checkout. | not measured | yes | desktop | yes | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` | The documented development setup requires Tesseract 5 and language data. |  |  |
+| prepares | normcap |  | . | pip, install, normcap | project | dichiarato | README.md:89 | pip install normcap | Installs the published Python package into the selected Python environment. | not measured | yes |  |  |  |  |  |  |
+| starts | normcap | NormCap desktop app | . | normcap | project | dichiarato | README.md:152 | normcap | Starts the desktop app from the installed console script documented for Windows. | not measured | yes | desktop | yes | `[{"root": ".", "argv": ["pip", "install", "normcap"], "declared_in": "README.md:149"}]` |  |  |  |
+| tests | normcap |  | . | uv, run, poe, cicd-check | ci | dichiarato | .github/workflows/cicd.yaml:111 | uv run poe cicd-check | Runs the CI formatting, checks, security tasks and pytest suite. | not measured |  |  |  | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": ".github/actions/setup-python-uv/action.yaml:19"}]` | CI installs Tesseract and language data before executing the suite. | pytest | integration |
+| builds | normcap |  | . | uv, run, poe, bundle | ci | dichiarato | .github/workflows/cicd.yaml:318 | uv run poe bundle | Compiles translations and builds a native package. | not measured |  |  |  | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` | The tagged release job builds native bundles on macOS, Windows and Ubuntu. |  |  |
+| builds | normcap |  | . | uv, build | ci | dichiarato | .github/workflows/cicd.yaml:141 | uv build | Builds the Python package distributions with the Hatchling backend. | not measured |  |  |  |  |  |  |  |
+| builds | normcap |  | . | uv, run, poe, bundle-dev | ci | dichiarato | .github/workflows/cicd.yaml:210 | uv run poe bundle-dev | Compiles translations and builds the development Briefcase package. | not measured |  |  |  |  |  |  |  |
+| tests | normcap |  | . | uv, run, poe, quick-test | project | dichiarato | pyproject.toml:113 | quick-test = [ { cmd = "pytest -m 'not gui'" } | Runs the declared quick-test task with GUI-marked tests excluded. | not measured |  |  |  | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` |  | pytest | unit |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | in_daodan | rests_on | runner | before | surface | interactive |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tests | normcap |  | . | uv, run, poe, quick-test | proposal | proposto | Runs the declared quick-test task with GUI-marked tests excluded. | The Poethepoet task is declared, and the workflow establishes the uv run poe entry point. | not measured | pyproject.toml:113, .github/workflows/cicd.yaml:111 | pytest | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` |  |  |
-| debug | normcap | NormCap desktop app | . | uv, run, python, -m, normcap, --verbosity, debug | proposal | proposto | Starts the capture UI with more detailed application logging. | The documented source launcher uses the CLI parser, which defines the verbosity option. | not measured | README.md:176, normcap/argparser.py:78, normcap/argparser.py:81 |  | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` | desktop | yes |
+| kind | unit | interface | root | argv | source | grade | what | why | in_daodan | surface | interactive | before | rests_on |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| debug | normcap | NormCap desktop app | . | uv, run, python, -m, normcap, --verbosity, debug | proposal | proposto | Starts the capture UI with more detailed application logging. | The documented source launcher uses the CLI parser, which defines the verbosity option. | not measured | desktop | yes | `[{"root": ".", "argv": ["uv", "sync"], "declared_in": "README.md:170"}]` | README.md:176, normcap/argparser.py:78, normcap/argparser.py:81 |
 
 ## 16. Environment variables and credentials
 
@@ -271,7 +271,7 @@ None.
 
 ### Of the commands
 
-| what | why | class |
-| --- | --- | --- |
-| Native desktop session and screen recording permissions | Backend selection depends on the platform and permissions. | outside_repository |
-| Account setup | Capture and recognition occur locally without an account workflow. | no_login |
+| unit | what | why | class |
+| --- | --- | --- | --- |
+| normcap | Native desktop session and screen recording permissions | Backend selection depends on the platform and permissions. | outside_repository |
+| normcap | Account setup | Capture and recognition occur locally without an account workflow. | no_login |

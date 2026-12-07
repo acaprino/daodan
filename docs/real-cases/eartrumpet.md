@@ -239,11 +239,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| EarTrumpet | EarTrumpet | msbuild | EarTrumpet/EarTrumpet.csproj |  | csharp, xml | wpf, .NET Framework, nuget, Core Audio, Bugsnag, Newtonsoft.Json, XamlAnimatedGif, GitVersionTask |
-| EarTrumpet.ColorTool | EarTrumpet.ColorTool | msbuild | EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj |  | csharp, xml | wpf, .NET Framework |
-| EarTrumpet.Package | EarTrumpet.Package | msbuild | EarTrumpet.Package/EarTrumpet.Package.wapproj |  | xml | msbuild, desktop-bridge, windows-sdk |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EarTrumpet | windows | EarTrumpet | msbuild | EarTrumpet/EarTrumpet.csproj |  | csharp, xml | wpf, .NET Framework, nuget, Core Audio, Bugsnag, Newtonsoft.Json, XamlAnimatedGif, GitVersionTask | yes | WPF tray app for Windows that controls the volume of each audio device and application through Core Audio. |
+| EarTrumpet.ColorTool | tooling | EarTrumpet.ColorTool | msbuild | EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj |  | csharp, xml | wpf, .NET Framework | no | Developer WPF tool that lists the system and theme colors EarTrumpet draws with, searchable by name. |
+| EarTrumpet.Package | config | EarTrumpet.Package | msbuild | EarTrumpet.Package/EarTrumpet.Package.wapproj |  | xml | msbuild, desktop-bridge, windows-sdk | no | Desktop Bridge packaging project: the appx manifest, assets and startup task that package EarTrumpet for the Store and AppInstaller. |
 
 ## 7. Edges between modules
 
@@ -360,8 +360,7 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-|  | No automated test runner or test project is declared. | The solution has three production/tooling projects. EarTrumpet/README.md:223 documents manual Windows smoke checks rather than an executable test command. | no_tests |
-| EarTrumpet.Package | Desktop Bridge packaging has no separate runtime. | Package.appxmanifest launches the EarTrumpet executable and provides the Windows startup task. | not_started |
 | EarTrumpet | No end-user account is required by the local audio mixer. | The local application uses Windows interfaces. Optional error reporting and release signing are separate from app usage. | no_login |
 |  | Release signing and publication depend on externally managed credentials. | The workflows use managed signing and external publishing accounts, which are outside the checkout. | external_account_required |
 | EarTrumpet.ColorTool | No separate ColorTool debug launcher is documented. | The documented Visual Studio debug paths select EarTrumpet or EarTrumpet.Package; ColorTool is an independent WPF executable. | no_debug |
+| EarTrumpet | No automated tests for EarTrumpet. | The solution has no test project and no test file; EarTrumpet/README.md:223 documents manual Windows smoke checks only. | no_tests |

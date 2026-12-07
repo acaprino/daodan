@@ -123,10 +123,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/yorukot/superfile | . | go | go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}]` | Go, Bubble Tea, Bubbles, Lip Gloss |
-| superfile-website | website | pnpm | website/package.json | website/pnpm-lock.yaml | javascript, astro | `[{"tool": "node", "version": "22", "declared_in": ".github/workflows/website-ci.yml:49"}, {"tool": "pnpm", "version": "10.34.9", "declared_in": "website/package.json:27"}]` | Astro, Pagefind |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/yorukot/superfile | tui | . | go | go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}]` | Go, Bubble Tea, Bubbles, Lip Gloss | yes | superfile (spf), a terminal file manager in Go built on Bubble Tea. |
+| superfile-website | docs | website | pnpm | website/package.json | website/pnpm-lock.yaml | javascript, astro | `[{"tool": "node", "version": "22", "declared_in": ".github/workflows/website-ci.yml:49"}, {"tool": "pnpm", "version": "10.34.9", "declared_in": "website/package.json:27"}]` | Astro, Pagefind | no | The Astro Starlight documentation website of superfile. |
 
 ## 7. Edges between modules
 
@@ -185,22 +185,22 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | note | runner | scope | surface | interactive | port | port_in |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | github.com/yorukot/superfile | . | go, mod, download | ci | dichiarato | .github/workflows/superfile-build-test.yml:45 | go mod download | Downloads Go module dependencies. | not measured |  |  |  |  |  |  |  |  |
-| builds | github.com/yorukot/superfile | . | ./build.sh | project | dichiarato | README.md:131 | ./build.sh | Builds the spf binary on a Unix host. | not measured | yes | Uses a compatible Go toolchain; the script sets CGO_ENABLED as needed. |  |  |  |  |  |  |
-| builds | github.com/yorukot/superfile | . | go, build, -o, bin/spf.exe | project | dichiarato | README.md:143 | go build -o bin/spf.exe | Builds the Windows executable. | not measured | yes |  |  |  |  |  |  |  |
-| builds | github.com/yorukot/superfile | . | go, build, -v, ./... | ci | dichiarato | .github/workflows/superfile-build-test.yml:50 | go build -v ./... | Checks compilation of all Go packages. | not measured |  | CI runs on Linux, macOS and Windows. |  |  |  |  |  |  |
-| prepares | github.com/yorukot/superfile | . | winget, install, --id, yorukot.superfile | project | dichiarato | README.md:91 | winget install --id yorukot.superfile | Installs the published Windows application. | not measured | yes |  |  |  |  |  |  |  |
-| prepares | github.com/yorukot/superfile | . | sudo, mv, ./bin/spf, /usr/local/bin | project | dichiarato | README.md:137 | sudo mv ./bin/spf /usr/local/bin | Installs the locally built program on the documented system path. | not measured | yes | Optional Unix install step after ./build.sh. Requires administrator access. |  |  |  |  |  |  |
-| tests | github.com/yorukot/superfile | . | go, test, -v, ./... | ci | dichiarato | .github/workflows/superfile-build-test.yml:55 | go test -v ./... | Runs Go tests across the declared CI OS matrix. | not measured |  | CI installs exiftool and zoxide on Linux. | go test | unit |  |  |  |  |
-| tests | github.com/yorukot/superfile | . | make, testsuite | project | dichiarato | Makefile:24 | ./dev.sh --testsuite | Runs the development workflow and Python integration tests. | not measured |  | Requires a Unix shell, Go, Python 3 and a terminal harness. The Unix setup documents tmux. | go test and Python testsuite | integration |  |  |  |  |
-| starts | github.com/yorukot/superfile | . | spf, ~/projects, /tmp | project | dichiarato | website/src/content/docs/reference/cli.md:18 | spf ~/projects /tmp | Opens the two example directories in separate panels. | not measured | yes | Requires an installed spf on PATH and an interactive terminal. The shell expands the home path. |  |  | tui | yes |  |  |
-| debug | github.com/yorukot/superfile | . | spf, --debug-info | project | dichiarato | website/src/content/docs/troubleshooting.md:38 | spf --debug-info | Prints diagnostic information about the installation and available tools. | not measured | yes | Requires an installed spf on PATH. |  |  |  |  |  |  |
-| debug | github.com/yorukot/superfile | . | spf, --wco, debug=true, --wco, theme="gruvbox", --wco, sidebar_sections=["home","pinned"] | project | dichiarato | website/src/content/docs/reference/cli.md:52 | spf --wco 'debug=true' | Runs the TUI with the documented debug and presentation overrides. | not measured | yes | Overrides apply for this invocation. Requires an installed spf on PATH. |  |  | tui | yes |  |  |
-| prepares | superfile-website | website | pnpm, install, --frozen-lockfile | ci | dichiarato | .github/workflows/website-ci.yml:54 | pnpm install --frozen-lockfile | Installs website dependencies from its own lockfile. | not measured |  |  |  |  |  |  |  |  |
-| starts | superfile-website | website | pnpm, dev | project | dichiarato | website/README.md:12 | pnpm dev | Starts the Astro documentation development server. | not measured | yes | Requires website dependencies. Independent from the desktop TUI. |  |  | web |  | 4321 | website/README.md:12 |
-| builds | superfile-website | website | pnpm, build | ci | dichiarato | .github/workflows/website-ci.yml:60 | pnpm build | Builds the documentation and Pagefind search index. | not measured |  | CI requires release tags for the versioned documentation sync. |  |  |  |  |  |  |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | note | runner | scope | surface | interactive | before | port | port_in |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | github.com/yorukot/superfile | . | go, mod, download | ci | dichiarato | .github/workflows/superfile-build-test.yml:45 | go mod download | Downloads Go module dependencies. | not measured |  |  |  |  |  |  |  |  |  |
+| builds | github.com/yorukot/superfile | . | ./build.sh | project | dichiarato | README.md:131 | ./build.sh | Builds the spf binary on a Unix host. | not measured | yes | Uses a compatible Go toolchain; the script sets CGO_ENABLED as needed. |  |  |  |  |  |  |  |
+| builds | github.com/yorukot/superfile | . | go, build, -o, bin/spf.exe | project | dichiarato | README.md:143 | go build -o bin/spf.exe | Builds the Windows executable. | not measured | yes |  |  |  |  |  |  |  |  |
+| builds | github.com/yorukot/superfile | . | go, build, -v, ./... | ci | dichiarato | .github/workflows/superfile-build-test.yml:50 | go build -v ./... | Checks compilation of all Go packages. | not measured |  | CI runs on Linux, macOS and Windows. |  |  |  |  |  |  |  |
+| prepares | github.com/yorukot/superfile | . | winget, install, --id, yorukot.superfile | project | dichiarato | README.md:91 | winget install --id yorukot.superfile | Installs the published Windows application. | not measured | yes |  |  |  |  |  |  |  |  |
+| prepares | github.com/yorukot/superfile | . | sudo, mv, ./bin/spf, /usr/local/bin | project | dichiarato | README.md:137 | sudo mv ./bin/spf /usr/local/bin | Installs the locally built program on the documented system path. | not measured | yes | Optional Unix install step after ./build.sh. Requires administrator access. |  |  |  |  |  |  |  |
+| tests | github.com/yorukot/superfile | . | go, test, -v, ./... | ci | dichiarato | .github/workflows/superfile-build-test.yml:55 | go test -v ./... | Runs Go tests across the declared CI OS matrix. | not measured |  | CI installs exiftool and zoxide on Linux. | go test | unit |  |  |  |  |  |
+| tests | github.com/yorukot/superfile | . | make, testsuite | project | dichiarato | Makefile:24 | ./dev.sh --testsuite | Runs the development workflow and Python integration tests. | not measured |  | Requires a Unix shell, Go, Python 3 and a terminal harness. The Unix setup documents tmux. | composite | integration |  |  |  |  |  |
+| starts | github.com/yorukot/superfile | . | spf | project | dichiarato | README.md:151 | spf | Starts the superfile terminal file manager in the current directory. | not measured |  | Requires the spf binary built by build.sh on PATH and an interactive terminal. |  |  | tui | yes | `[{"root": ".", "argv": ["./build.sh"], "declared_in": "README.md:131"}, {"root": ".", "argv": ["sudo", "mv", "./bin/spf", "/usr/local/bin"], "declared_in": "README.md:137"}]` |  |  |
+| debug | github.com/yorukot/superfile | . | spf, --debug-info | project | dichiarato | website/src/content/docs/troubleshooting.md:38 | spf --debug-info | Prints diagnostic information about the installation and available tools. | not measured | yes | Requires an installed spf on PATH. |  |  |  |  |  |  |  |
+| debug | github.com/yorukot/superfile | . | spf, --wco, debug=true, --wco, theme="gruvbox", --wco, sidebar_sections=["home","pinned"] | project | dichiarato | website/src/content/docs/reference/cli.md:52 | spf --wco 'debug=true' | Runs the TUI with the documented debug and presentation overrides. | not measured | yes | Overrides apply for this invocation. Requires an installed spf on PATH. |  |  | tui | yes |  |  |  |
+| prepares | superfile-website | website | pnpm, install, --frozen-lockfile | ci | dichiarato | .github/workflows/website-ci.yml:54 | pnpm install --frozen-lockfile | Installs website dependencies from its own lockfile. | not measured |  |  |  |  |  |  |  |  |  |
+| starts | superfile-website | website | pnpm, dev | project | dichiarato | website/README.md:12 | pnpm dev | Starts the Astro documentation development server. | not measured | yes | Requires website dependencies. Independent from the desktop TUI. |  |  | web |  |  | 4321 | website/README.md:12 |
+| builds | superfile-website | website | pnpm, build | ci | dichiarato | .github/workflows/website-ci.yml:60 | pnpm build | Builds the documentation and Pagefind search index. | not measured |  | CI requires release tags for the versioned documentation sync. |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 

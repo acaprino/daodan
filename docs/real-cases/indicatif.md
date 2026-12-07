@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 0 |
 | stores | 0 |
 | declared commands | 5 |
-| proposed commands | 4 |
+| proposed commands | 0 |
 | environment variables | 1 |
 | of which secret | 0 |
 | logins | 0 |
@@ -148,9 +148,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| indicatif | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:5"}]` | Rust, Cargo, console, Tokio, Rayon, vt100 |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| indicatif | library | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:5"}]` | Rust, Cargo, console, Tokio, Rayon, vt100 | no | Rust library of terminal progress bars and spinners, with grouped bars, iterator and async stream wrappers and runnable Cargo examples. |
 
 ## 7. Edges between modules
 
@@ -217,12 +217,7 @@ None.
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | surface | rests_on | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | indicatif | . | cargo, run, --example, single | proposal | proposto | Runs the single progress display example. | The checkout has a Cargo example binary at this path. | tui | Cargo.toml:2, examples/single.rs:6 | not measured |
-| starts | indicatif | . | cargo, run, --example, multi | proposal | proposto | Runs the multi progress display example. | The checkout has a Cargo example binary at this path. | tui | Cargo.toml:2, examples/multi.rs:8 | not measured |
-| starts | indicatif | . | cargo, run, --example, tokio | proposal | proposto | Runs the tokio progress display example. | The checkout has a Cargo example binary at this path. | tui | Cargo.toml:2, examples/tokio.rs:7 | not measured |
-| starts | indicatif | . | cargo, run, --example, long-spinner | proposal | proposto | Runs the long-spinner progress display example. | The checkout has a Cargo example binary at this path. | tui | Cargo.toml:2, examples/long-spinner.rs:1 | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -252,6 +247,5 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| indicatif | The library has no standalone entry point. | Runnable examples use Cargo's example convention. | not_started |
 | indicatif | No debugger workflow is declared. | CI covers tests and compatibility; examples provide local interactive targets. | no_debug |
 | indicatif | Formatting, clippy, documentation and dependency audit run separately. | These workflow jobs are analysis and documentation, outside application startup and executable tests. | other_kind |

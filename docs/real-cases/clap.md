@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 15 |
 | stores | 2 |
-| declared commands | 35 |
+| declared commands | 34 |
 | proposed commands | 7 |
 | environment variables | 25 |
 | of which secret | 1 |
@@ -607,7 +607,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | clap_complete | library | clap_complete | cargo | clap_complete/Cargo.toml | Cargo.lock | rust, shell, fish, powershell, elvish | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, bash, zsh, fish, elvish, powershell, is_executable, shlex, completest, completest-pty, snapbox, trycmd, automod |  | `{"command": "cargo test -p clap_complete -F unstable-dynamic -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:106", "runner": "cargo test", "source": "ci"}` | no | Generates shell completion scripts for a clap Command. |
 | clap_complete_nushell | library | clap_complete_nushell | cargo | clap_complete_nushell/Cargo.toml | Cargo.lock | rust, nushell | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, nushell, completest, completest-nu, snapbox |  | `{"command": "cargo test -p clap_complete_nushell -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:120", "runner": "cargo test", "source": "ci"}` | no | Generator of Nushell completion scripts, used with clap_complete. |
 | clap_mangen | library | clap_mangen | cargo | clap_mangen/Cargo.toml | Cargo.lock | rust, roff | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, roff, snapbox, automod |  |  | no | Generates man pages (roff) for a clap Command. |
-| clap_bench |  | clap_bench | cargo | clap_bench/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, divan, lazy_static |  |  | no | Divan benchmarks for clap, over an empty library. |
+| clap_bench | benchmark | clap_bench | cargo | clap_bench/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, divan, lazy_static |  |  | no | Divan benchmarks for clap, over an empty library. |
 
 ## 7. Edges between modules
 
@@ -889,7 +889,6 @@ None.
 | starts | clap_complete | Completion examples |  | clap_complete | cargo, run, --example, completion-derive, --, --generate=zsh, >, /usr/local/share/zsh/site-functions/_completion_derive | project | dichiarato | clap_complete/examples/completion-derive.rs:5 | cargo run --example completion-derive -- --generate=zsh | Builds the derive-based completion example and writes its zsh completion script. |  | yes |  |  | `{"tools": [{"name": "rust", "at": "Cargo.toml:17"}]}` |  | not measured |  |  |  | yes | clap_complete/examples/completion-derive.rs:73 |  |  |
 | starts | clap_complete | Completion examples |  | clap_complete | cargo, run, --example, completion-derive, --, --generate=fish, >, completion_derive.fish | project | dichiarato | clap_complete/examples/completion-derive.rs:11 | cargo run --example completion-derive -- --generate=fish > completion_derive.fish | Builds the derive-based completion example and writes its fish completion script. |  | yes |  |  | `{"tools": [{"name": "rust", "at": "Cargo.toml:17"}]}` |  | not measured |  |  |  | yes | clap_complete/examples/completion-derive.rs:73 |  |  |
 | builds | clap_derive |  |  | clap_derive | cargo, build | convention | dichiarato | clap_derive/Cargo.toml:2 | name = "clap_derive" | Compiles the proc-macro crate; it has no tests of its own. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |
-| builds | clap_bench |  |  | clap_bench | cargo, build | convention | dichiarato | clap_bench/Cargo.toml:2 | name = "clap_bench" | Compiles the crate; it has only benchmark targets and no tests. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
@@ -968,12 +967,7 @@ None.
 | --- | --- | --- | --- |
 |  | the system has no user or client login | clap is a set of in-process Rust libraries with example CLIs; nothing signs in. | no_login |
 |  | the workspace as a whole is not started | It is a library workspace; only its example programs run, each on its own. | not_started |
-| clap_builder | clap_builder is a library with no binary or example of its own | Its code runs inside the programs and examples of the clap package. | not_started |
-| clap_derive | clap_derive is a proc-macro library | It runs inside the compiler when a crate derives Parser, Args, Subcommand or ValueEnum. | not_started |
-| clap_lex | clap_lex is a library with no binary or example | It is called by clap_builder and clap_complete. | not_started |
-| clap_bench | clap_bench has only benchmark targets and an empty library | Benchmarks are not a start; no file writes cargo bench, and CI runs them once in test mode (.github/workflows/ci.yml:84). | not_started |
 | clap_derive | clap_derive has no test of its own | Its derives are tested from the root package (tests/derive, tests/derive_ui). | no_tests |
-| clap_bench | clap_bench has no #[test] | Only divan benchmarks, executed in test mode by make test-<features> ARGS='--workspace --benches'. | no_tests |
 | clap_mangen | the Man page example has no test that runs it | clap_mangen/tests snapshot the renderer with their own commands, not the man example. | no_ui_tests |
 | clap | Cookbook examples, Builder tutorial, Derive tutorial and Derive reference examples have no test that drives them in a terminal | Their .md transcripts are run by trycmd from tests/examples.rs:40 inside cargo test (convention entry, make test-<features>, CI): argv in, output compared, no terminal, so those runs are integration tests of the declared commands, not interface tests. | no_ui_tests |
 | clap_complete_nushell | the Nushell completion examples have no test that drives them in a terminal | The shell tests (.github/workflows/ci.yml:120) complete through completest-nu, Nushell's engine embedded in the test process. | no_ui_tests |

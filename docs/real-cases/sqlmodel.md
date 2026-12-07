@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 2 |
 | external calls | 1 |
 | stores | 1 |
-| declared commands | 12 |
-| proposed commands | 2 |
+| declared commands | 11 |
+| proposed commands | 1 |
 | environment variables | 1 |
 | of which secret | 0 |
 | logins | 0 |
@@ -129,9 +129,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| sqlmodel | . | uv | pyproject.toml | uv.lock | python | `[{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml:11"}]` | Python, SQLAlchemy, Pydantic, pytest, Zensical, FastAPI tutorials |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sqlmodel | library | . | uv | pyproject.toml | uv.lock | python | `[{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml:11"}]` | Python, SQLAlchemy, Pydantic, pytest, Zensical, FastAPI tutorials | no | Python library for defining SQL database models and queries that are both SQLAlchemy tables and Pydantic models. |
 
 ## 7. Edges between modules
 
@@ -205,27 +205,25 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | note | runner | scope | from_docs | surface | port | port_in |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | sqlmodel |  | . | uv, sync, --no-dev, --group, tests | ci | dichiarato | .github/workflows/test.yml:101 | uv sync --no-dev --group tests | Prepares the test dependency group for SQLite, MySQL and MariaDB. | not measured |  |  |  |  |  |  |  |
-| prepares | sqlmodel |  | . | uv, sync, --no-dev, --group, tests, --group, tests-postgres | ci | dichiarato | .github/workflows/test.yml:101 | --group tests-postgres | Adds Psycopg for the PostgreSQL matrix jobs. | not measured |  |  |  |  |  |  |  |
-| prepares | sqlmodel |  | . | docker, compose, up, --wait, --wait-timeout, 120, postgres | ci | dichiarato | .github/workflows/test.yml:104 | docker compose up --wait | Starts the selected integration-test database fixture. | not measured | PostgreSQL test database is optional, requires Docker Compose and listens on loopback port 15432. |  |  |  |  |  |  |
-| prepares | sqlmodel |  | . | docker, compose, up, --wait, --wait-timeout, 120, mysql | ci | dichiarato | .github/workflows/test.yml:104 | docker compose up --wait | Starts the selected integration-test database fixture. | not measured | MySQL test database is optional, requires Docker Compose and listens on loopback port 13306. |  |  |  |  |  |  |
-| prepares | sqlmodel |  | . | docker, compose, up, --wait, --wait-timeout, 120, mariadb | ci | dichiarato | .github/workflows/test.yml:104 | docker compose up --wait | Starts the selected integration-test database fixture. | not measured | MariaDB test database is optional, requires Docker Compose and listens on loopback port 13307. |  |  |  |  |  |  |
-| tests | sqlmodel |  | . | uv, run, bash, scripts/test.sh | ci | dichiarato | .github/workflows/test.yml:107 | uv run bash scripts/test.sh | Runs pytest under coverage, combines results and writes reports. | not measured | Default test configuration uses SQLite. Set DATABASE_URL for the selected optional Compose fixture. CI runs both highest and lowest-direct dependency resolutions. | coverage run -m pytest | integration |  |  |  |  |
-| prepares | sqlmodel |  | . | uv, sync, --locked, --no-dev, --group, docs | ci | dichiarato | .github/workflows/build-docs.yml:67 | uv sync --locked --no-dev --group docs | Prepares the locked documentation dependencies. | not measured |  |  |  |  |  |  |  |
-| builds | sqlmodel |  | . | uv, run, ./scripts/docs.py, build | ci | dichiarato | .github/workflows/build-docs.yml:69 | uv run ./scripts/docs.py build | Builds the Zensical documentation. | not measured |  |  |  |  |  |  |  |
-| builds | sqlmodel |  | . | uv, build | ci | dichiarato | .github/workflows/publish.yml:41 | uv build | Builds the source distribution and wheel using the PDM backend. | not measured |  |  |  |  |  |  |  |
-| prepares | sqlmodel |  | . | uv, add, sqlmodel | project | dichiarato | README.md:70 | uv add sqlmodel | Adds the published library to a consumer project. | not measured | Run inside the consumer project. |  |  | yes |  |  |  |
-| prepares | sqlmodel |  | . | uv, add, fastapi, uvicorn[standard] | project | dichiarato | docs/tutorial/fastapi/simple-hero-api.md:16 | uv add fastapi "uvicorn[standard]" | Adds the documented FastAPI tutorial dependencies to a consumer project. | not measured | Run inside the consumer project after adding SQLModel. |  |  | yes |  |  |  |
-| starts | sqlmodel | FastAPI tutorial application | . | uv, run, fastapi, dev, main.py | project | dichiarato | docs/tutorial/fastapi/simple-hero-api.md:148 | uv run fastapi dev main.py | Runs the tutorial FastAPI app with reload. | not measured | Consumer example: create main.py from the tutorial and install the documented dependencies first. |  |  | yes | web | 8000 | docs/tutorial/fastapi/simple-hero-api.md:150 |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | note | runner | scope | from_docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | sqlmodel | . | uv, sync, --no-dev, --group, tests | ci | dichiarato | .github/workflows/test.yml:101 | uv sync --no-dev --group tests | Prepares the test dependency group for SQLite, MySQL and MariaDB. | not measured |  |  |  |  |
+| prepares | sqlmodel | . | uv, sync, --no-dev, --group, tests, --group, tests-postgres | ci | dichiarato | .github/workflows/test.yml:101 | --group tests-postgres | Adds Psycopg for the PostgreSQL matrix jobs. | not measured |  |  |  |  |
+| prepares | sqlmodel | . | docker, compose, up, --wait, --wait-timeout, 120, postgres | ci | dichiarato | .github/workflows/test.yml:104 | docker compose up --wait | Starts the selected integration-test database fixture. | not measured | PostgreSQL test database is optional, requires Docker Compose and listens on loopback port 15432. |  |  |  |
+| prepares | sqlmodel | . | docker, compose, up, --wait, --wait-timeout, 120, mysql | ci | dichiarato | .github/workflows/test.yml:104 | docker compose up --wait | Starts the selected integration-test database fixture. | not measured | MySQL test database is optional, requires Docker Compose and listens on loopback port 13306. |  |  |  |
+| prepares | sqlmodel | . | docker, compose, up, --wait, --wait-timeout, 120, mariadb | ci | dichiarato | .github/workflows/test.yml:104 | docker compose up --wait | Starts the selected integration-test database fixture. | not measured | MariaDB test database is optional, requires Docker Compose and listens on loopback port 13307. |  |  |  |
+| tests | sqlmodel | . | uv, run, bash, scripts/test.sh | ci | dichiarato | .github/workflows/test.yml:107 | uv run bash scripts/test.sh | Runs pytest under coverage, combines results and writes reports. | not measured | Default test configuration uses SQLite. Set DATABASE_URL for the selected optional Compose fixture. CI runs both highest and lowest-direct dependency resolutions. | pytest | integration |  |
+| prepares | sqlmodel | . | uv, sync, --locked, --no-dev, --group, docs | ci | dichiarato | .github/workflows/build-docs.yml:67 | uv sync --locked --no-dev --group docs | Prepares the locked documentation dependencies. | not measured |  |  |  |  |
+| builds | sqlmodel | . | uv, run, ./scripts/docs.py, build | ci | dichiarato | .github/workflows/build-docs.yml:69 | uv run ./scripts/docs.py build | Builds the Zensical documentation. | not measured |  |  |  |  |
+| builds | sqlmodel | . | uv, build | ci | dichiarato | .github/workflows/publish.yml:41 | uv build | Builds the source distribution and wheel using the PDM backend. | not measured |  |  |  |  |
+| prepares | sqlmodel | . | uv, add, sqlmodel | project | dichiarato | README.md:70 | uv add sqlmodel | Adds the published library to a consumer project. | not measured | Run inside the consumer project. |  |  | yes |
+| prepares | sqlmodel | . | uv, add, fastapi, uvicorn[standard] | project | dichiarato | docs/tutorial/fastapi/simple-hero-api.md:16 | uv add fastapi "uvicorn[standard]" | Adds the documented FastAPI tutorial dependencies to a consumer project. | not measured | Run inside the consumer project after adding SQLModel. |  |  | yes |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | rests_on | in_daodan | note | surface | port | port_in |
+| kind | unit | interface | root | argv | source | grade | what | why | rests_on | in_daodan | surface | port | port_in | note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | sqlmodel |  | . | uv, run, python, docs_src/tutorial/insert/tutorial002.py | proposal | proposto | Runs the checked-in SQLite insert tutorial. | Uses the tracked version of the insert tutorial code instead of a consumer-created app.py. | docs/tutorial/insert.md:250, docs_src/tutorial/insert/tutorial002.py:34, docs_src/tutorial/insert/tutorial002.py:39 | not measured | Run from a writable working directory. It creates or updates database.db. |  |  |  |
-| starts | sqlmodel | Documentation preview | . | uv, run, ./scripts/docs.py, live | proposal | proposto | Serves the documentation locally with live reload. | The build workflow invokes the same helper and the source declares the live subcommand. | .github/workflows/build-docs.yml:69, scripts/docs.py:100, scripts/docs.py:105 | not measured | Requires the docs dependency group. | web | 8008 | scripts/docs.py:105 |
+| starts | sqlmodel | Documentation preview | . | uv, run, ./scripts/docs.py, live | proposal | proposto | Serves the documentation locally with live reload. | The build workflow invokes the same helper and the source declares the live subcommand. | .github/workflows/build-docs.yml:69, scripts/docs.py:100, scripts/docs.py:105 | not measured | web | 8008 | scripts/docs.py:105 | Requires the docs dependency group. |
 
 ## 16. Environment variables and credentials
 
@@ -253,6 +251,4 @@ None.
 
 ### Of the commands
 
-| unit | what | why | class |
-| --- | --- | --- | --- |
-| sqlmodel | No standalone SQLModel service. | The package provides imported models and sessions. The runnable HTTP and SQLite examples are tutorials. | not_started |
+None.

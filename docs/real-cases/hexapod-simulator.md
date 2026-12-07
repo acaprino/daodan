@@ -435,9 +435,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | . | pip | requirements.txt |  | python, css, shell, yaml | `[{"tool": "python", "version": "3.8.1", "declared_in": ".travis.yml:6"}]` | python, dash, dash-core-components, dash-html-components, dash-daq, dash-renderer, dash-table, plotly, flask, flask-compress, werkzeug, jinja2, numpy, gunicorn, pytest, coverage, codecov, flake8, pylint, black, travisci, codeclimate, github-pages, google-fonts, bash, css | `{"command": "python index.py", "declared_in": "README.md:58", "port": 8050}` | `{"command": "python -m pytest", "declared_in": "checker:3", "runner": "pytest", "source": "project"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | web | . | pip | requirements.txt |  | python, css, shell, yaml | `[{"tool": "python", "version": "3.8.1", "declared_in": ".travis.yml:6"}]` | python, dash, dash-core-components, dash-html-components, dash-daq, dash-renderer, dash-table, plotly, flask, flask-compress, werkzeug, jinja2, numpy, gunicorn, pytest, coverage, codecov, flake8, pylint, black, travisci, codeclimate, github-pages, google-fonts, bash, css | `{"command": "python index.py", "declared_in": "README.md:58", "port": 8050}` | `{"command": "python -m pytest", "declared_in": "checker:3", "runner": "pytest", "source": "project"}` | yes | Plotly Dash web app that simulates a hexapod robot in 3D with forward and inverse kinematics and leg pattern controls. |
 
 ## 7. Edges between modules
 

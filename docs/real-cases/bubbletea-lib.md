@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 4 |
 | stores | 2 |
 | declared commands | 13 |
-| proposed commands | 5 |
+| proposed commands | 0 |
 | environment variables | 16 |
 | of which secret | 0 |
 | logins | 0 |
@@ -311,11 +311,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| charm.land/bubbletea/v2 | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:5"}]` | ansi, bubbletea, cancelreader, colorprofile, go, go-colorful, ultraviolet |
-| examples | examples | go | examples/go.mod | examples/go.sum | go | `[{"tool": "go", "version": "1.26.7", "declared_in": "examples/go.mod:3"}]` | ansi, bubbles, bubbletea, colorprofile, glamour, go, go-colorful, harmonica, ksuid, lipgloss |
-| tutorial | tutorials | go | tutorials/go.mod | tutorials/go.sum | go | `[{"tool": "go", "version": "1.24.2", "declared_in": "tutorials/go.mod:3"}, {"tool": "go", "version": "go1.24.10", "declared_in": "tutorials/go.mod:5"}]` | bubbletea, go |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| charm.land/bubbletea/v2 | library | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:5"}]` | ansi, bubbletea, cancelreader, colorprofile, go, go-colorful, ultraviolet | no | Bubble Tea, a Go framework for terminal user interfaces based on The Elm Architecture. |
+| examples | example | examples | go | examples/go.mod | examples/go.sum | go | `[{"tool": "go", "version": "1.26.7", "declared_in": "examples/go.mod:3"}]` | ansi, bubbles, bubbletea, colorprofile, glamour, go, go-colorful, harmonica, ksuid, lipgloss | no | Go module of example terminal apps built with Bubble Tea. |
+| tutorial | example | tutorials | go | tutorials/go.mod | tutorials/go.sum | go | `[{"tool": "go", "version": "1.24.2", "declared_in": "tutorials/go.mod:3"}, {"tool": "go", "version": "go1.24.10", "declared_in": "tutorials/go.mod:5"}]` | bubbletea, go | no | Go module of the two tutorial apps of the Bubble Tea README. |
 
 ## 7. Edges between modules
 
@@ -485,13 +485,7 @@ None.
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | surface | interactive | rests_on | in_daodan | port | port_in | needs | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | examples | Example TUI applications | examples | go, run, ./simple | proposal | proposto | Run the minimal countdown Bubble Tea example TUI application. | examples/simple/main.go defines a minimal standalone main package under the examples Go module that runs a 5-second countdown TUI without external network access. | tui | yes | examples/go.mod:1, examples/simple/main.go:14 | not measured |  |  |  |  |
-| debug | examples | Example TUI applications | examples/simple | dlv, debug, --headless, --api-version=2, --listen=127.0.0.1:43000, . | proposal | proposto | Starts the simple TUI under Delve with a loopback listener. | The README documents a headless Delve server so the debugger client and TUI can use separate terminals. This proposal sets the directory of the existing main package. | tui |  | examples/go.mod:1, examples/simple/main.go:14, README.md:283, README.md:287 | not measured | 43000 | README.md:283 | `{"tools": [{"name": "Delve", "at": "README.md:276"}]}` | Connect from a second terminal with dlv connect 127.0.0.1:43000. |
-| starts | tutorial | Tutorial TUI applications | tutorials | go, run, ./basics | proposal | proposto | Run the Bubble Tea basics shopping-list tutorial TUI application. | tutorials/basics/main.go defines the standalone shopping-list tutorial main package inside the tutorial Go module. | tui | yes | tutorials/go.mod:1, tutorials/basics/main.go:84 | not measured |  |  |  |  |
-| starts | tutorial | Tutorial TUI applications | tutorials | go, run, ./commands | proposal | proposto | Run the Bubble Tea commands HTTP-check tutorial TUI application. | tutorials/commands/main.go defines the standalone HTTP command tutorial main package inside the tutorial Go module. | tui | yes | tutorials/go.mod:1, tutorials/commands/main.go:73 | not measured |  |  |  |  |
-| debug | tutorial | Tutorial TUI applications | tutorials/basics | dlv, debug, --headless, --api-version=2, --listen=127.0.0.1:43000, . | proposal | proposto | Starts the basics TUI under Delve with a loopback listener. | The README documents a headless Delve server so the debugger client and TUI can use separate terminals. This proposal sets the directory of the existing main package. | tui |  | tutorials/go.mod:1, tutorials/basics/main.go:84, README.md:283, README.md:287 | not measured | 43000 | README.md:283 | `{"tools": [{"name": "Delve", "at": "README.md:276"}]}` | Connect from a second terminal with dlv connect 127.0.0.1:43000. |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -540,12 +534,7 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| charm.land/bubbletea/v2 | Root module is a Go library with no main package | charm.land/bubbletea/v2 is imported by host applications and exposes no executable entrypoint of its own. | not_started |
 | charm.land/bubbletea/v2 | No standalone debug launch command for the root library | The root module is a library without a runnable main package; debugging happens through go test or a host application. | no_debug |
-| examples | No active automated tests in the examples module | The only test file, examples/simple/main_test.go, has its entire body commented out inside a /* ... */ block comment. | no_tests |
-| examples | No active TUI UI tests for Example TUI applications | The teatest-based tests in examples/simple/main_test.go are disabled and commented out. | no_ui_tests |
-| tutorial | No test files in the tutorial module | tutorials/ contains only main.go files and README.md files with no *_test.go files. | no_tests |
-| tutorial | No TUI UI tests for Tutorial TUI applications | tutorials/ has no automated UI test suite. | no_ui_tests |
 |  | No authentication or user login flows | Bubble Tea and its bundled example/tutorial apps require no login or user accounts (GitHub API and charm.sh calls are unauthenticated GET requests). | no_login |
 | charm.land/bubbletea/v2 | Non-lifecycle Taskfile tasks: lint (golangci-lint run), release (semver git tag/push), and fetch-tags (git fetch --tags) | Declared in Taskfile.yaml lines 6-38; linting and git tag release tasks fall outside tests, starts, builds, prepares, and debug. | other_kind |
 | charm.land/bubbletea/v2 | Reusable CI workflows and GoReleaser configuration in charmbracelet/meta | .github/workflows/build.yml, lint.yml, release.yml, dependabot-sync.yml, lint-sync.yml, and .goreleaser.yml delegate native build, lint, sync, and release steps to charmbracelet/meta outside this checkout. | outside_repository |

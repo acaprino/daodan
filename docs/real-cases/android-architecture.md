@@ -631,11 +631,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| : | . | gradle | build.gradle.kts |  | kotlin, shell, batchfile | `[{"tool": "gradle", "version": "8.11.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"}, {"tool": "java", "version": "17", "declared_in": ".github/workflows/build_test.yaml:37"}]` | gradle, kotlin, android-gradle-plugin, ksp, hilt, compose-compiler, spotless, ktlint, github-actions, renovate |
-| :app | app | gradle | app/build.gradle.kts |  | kotlin, xml | `[{"tool": "java", "version": "17", "declared_in": "app/build.gradle.kts:86"}, {"tool": "android-sdk", "version": "35", "declared_in": "gradle/libs.versions.toml:34"}]` | kotlin, android, jetpack-compose, material3, navigation-compose, room, sqlite, hilt, ksp, kotlinx-coroutines, androidx-lifecycle, androidx-activity-compose, accompanist, timber, junit4, androidx-test, espresso, google-truth, proguard |
-| :shared-test | shared-test | gradle | shared-test/build.gradle.kts |  | kotlin, xml | `[{"tool": "java", "version": "17", "declared_in": "shared-test/build.gradle.kts:31"}, {"tool": "android-sdk", "version": "35", "declared_in": "gradle/libs.versions.toml:34"}]` | kotlin, android, room, sqlite, hilt, ksp, kotlinx-coroutines, junit4, androidx-test |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| : | workspace | . | gradle | build.gradle.kts |  | kotlin, shell, batchfile | `[{"tool": "gradle", "version": "8.11.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"}, {"tool": "java", "version": "17", "declared_in": ".github/workflows/build_test.yaml:37"}]` | gradle, kotlin, android-gradle-plugin, ksp, hilt, compose-compiler, spotless, ktlint, github-actions, renovate | no | Root Gradle build that declares the plugin versions and includes the app and shared-test modules. |
+| :app | android | app | gradle | app/build.gradle.kts |  | kotlin, xml | `[{"tool": "java", "version": "17", "declared_in": "app/build.gradle.kts:86"}, {"tool": "android-sdk", "version": "35", "declared_in": "gradle/libs.versions.toml:34"}]` | kotlin, android, jetpack-compose, material3, navigation-compose, room, sqlite, hilt, ksp, kotlinx-coroutines, androidx-lifecycle, androidx-activity-compose, accompanist, timber, junit4, androidx-test, espresso, google-truth, proguard | yes | Jetpack Compose to-do Android app with tasks list, detail, add/edit and statistics screens, backed by Room and Hilt. |
+| :shared-test | test | shared-test | gradle | shared-test/build.gradle.kts |  | kotlin, xml | `[{"tool": "java", "version": "17", "declared_in": "shared-test/build.gradle.kts:31"}, {"tool": "android-sdk", "version": "35", "declared_in": "gradle/libs.versions.toml:34"}]` | kotlin, android, room, sqlite, hilt, ksp, kotlinx-coroutines, junit4, androidx-test | no | Android library of test doubles, Hilt test modules and the custom test runner shared by the app's tests. |
 
 ## 7. Edges between modules
 
@@ -943,12 +943,6 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| : | Root Gradle project (:) is not started | build.gradle.kts is a virtual workspace root that only declares plugin versions with apply false. | not_started |
-| :shared-test | :shared-test module is not started | shared-test/build.gradle.kts defines an Android library of test doubles, CustomTestRunner, and Hilt test replacement modules rather than a runnable application. | not_started |
-| : | Root Gradle project (:) has no tests of its own | All unit and instrumentation tests live under app/src/test and app/src/androidTest. | no_tests |
-| :shared-test | :shared-test has no test classes of its own | shared-test/src/main/java provides shared fakes and Hilt test modules consumed by :app tests; there is no shared-test/src/test or shared-test/src/androidTest. | no_tests |
-| : | No debug command for root project (:) | Virtual Gradle root is not started. | no_debug |
-| :shared-test | No debug command for :shared-test | Test helper Android library is not started on its own. | no_debug |
 | :app | The Android app has no login or authentication | All four screens are accessible directly on launch without accounts or credentials (confirmed by source and README.md:26). | no_login |
 | : | Spotless code formatting and license checks (gradle/init.gradle.kts:37, run with --init-script gradle/init.gradle.kts --no-configuration-cache) and main-to-master branch mirroring (.github/workflows/copy-branch.yml:28) | Code formatting and Git branch mirroring are outside the five command kinds. | other_kind |
 | :app | Location of the local Android SDK (compileSdk 35) | Android Gradle Plugin requires ANDROID_HOME or an untracked local.properties (sdk.dir, excluded by .gitignore:3), neither of which is committed to the repository. | not_established |
