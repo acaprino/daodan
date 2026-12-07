@@ -308,11 +308,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "no_tests",
-      "what": "Project test launcher",
-      "why": "The package manifest and pinned packaging workflow do not declare test suites."
-    },
-    {
       "class": "outside_repository",
       "what": "External service configuration",
       "why": "Enabled translation and OCR providers are chosen and configured inside the desktop app."
@@ -321,6 +316,18 @@
       "class": "other_kind",
       "what": "Additional release build variants",
       "why": "The Windows updater command is representative. The workflow also declares signed macOS builds at .github/workflows/package.yml:130, an additional Windows variant at line 282, and uses the Linux Docker action at line 332."
+    },
+    {
+      "class": "no_tests",
+      "unit": "pot-webview",
+      "what": "The front end has no tests.",
+      "why": "package.json declares no test script and the project holds no test file."
+    },
+    {
+      "class": "no_tests",
+      "unit": "pot-native",
+      "what": "The Tauri crate has no tests.",
+      "why": "No file under src-tauri/src holds a test function."
     }
   ]
 }

@@ -96,7 +96,9 @@ def test_a_module_says_whether_it_starts_and_has_a_command_that_builds_tests_or_
     command = {"root": ".", "argv": ["make"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:1",
                "has": "all:", "what": "It.", "in_daodan": "not measured"}
     commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d", "environment": [],
-                "logins": [], "gaps": [{"class": "not_started", "unit": "old", "what": "w", "why": "y"}],
+                "logins": [], "gaps": [{"class": "not_started", "unit": "old", "what": "w", "why": "y"},
+                                       {"class": "no_tests", "unit": "api", "what": "w", "why": "y"},
+                                       {"class": "no_tests", "unit": None, "what": "w", "why": "y"}],
                 "commands": [{**command, "kind": "starts", "unit": "api"}, {**command, "kind": "prepares", "unit": "types"},
                              {**command, "kind": "builds", "unit": "api", "targets": ["shell", "docs"]},
                              {**command, "kind": "tests", "unit": None, "whole_system": True, "runner": "make"},
@@ -104,7 +106,9 @@ def test_a_module_says_whether_it_starts_and_has_a_command_that_builds_tests_or_
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     monkeypatch.setattr(real_references, "_system", lambda case: {"nodes": []})
     assert real_references.commands_shape("x") == [  # neither a command of the whole system nor a gap stands for a module's own
-        f"x: module {name}: no command builds, tests or starts it" for name in ("old", "scripts", "tool", "types")]
+        *(f"x: module {name}: no command builds, tests or starts it" for name in ("old", "scripts", "tool", "types")),
+        *(f"x: module {name}: it runs, with no {kind} command and no gap of its own that says why"
+          for name in ("shell", "tool") for kind in ("starts", "tests"))]  # api starts, and its gap says why it has no tests
 
 
 def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_lists(monkeypatch):

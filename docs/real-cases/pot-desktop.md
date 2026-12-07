@@ -314,8 +314,9 @@ None.
 
 ### Of the commands
 
-| what | why | class |
-| --- | --- | --- |
-| Project test launcher | The package manifest and pinned packaging workflow do not declare test suites. | no_tests |
-| External service configuration | Enabled translation and OCR providers are chosen and configured inside the desktop app. | outside_repository |
-| Additional release build variants | The Windows updater command is representative. The workflow also declares signed macOS builds at .github/workflows/package.yml:130, an additional Windows variant at line 282, and uses the Linux Docker action at line 332. | other_kind |
+| unit | what | why | class |
+| --- | --- | --- | --- |
+|  | External service configuration | Enabled translation and OCR providers are chosen and configured inside the desktop app. | outside_repository |
+|  | Additional release build variants | The Windows updater command is representative. The workflow also declares signed macOS builds at .github/workflows/package.yml:130, an additional Windows variant at line 282, and uses the Linux Docker action at line 332. | other_kind |
+| pot-webview | The front end has no tests. | package.json declares no test script and the project holds no test file. | no_tests |
+| pot-native | The Tauri crate has no tests. | No file under src-tauri/src holds a test function. | no_tests |

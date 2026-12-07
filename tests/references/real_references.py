@@ -18,7 +18,9 @@ line of that file, the name after `path::` is written in that file, and a route'
 Where the case has `commands.json` (`commands-brief.md`: what tests, starts, builds, prepares or debugs each module
 and interface), its shape is checked with the graph's, and in a checkout every line it cites holds its `has`. Every
 module of the graph has at least one command that builds, tests or starts it (`MODULE_KINDS`), its own or one that
-names it among its `targets` (the owner's rule, 7 December 2026).
+names it among its `targets` (the owner's rule, 7 December 2026). A reference is the answer of an ideal Daodan, so it
+follows the boxes' own criteria: a module that runs has a start and a test, or a gap of its own that says why
+(`commands.LABELLED_GAPS`).
 """
 from __future__ import annotations
 
@@ -30,8 +32,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, system_map  # noqa: E402
-from daodan.core.boxes.commands import (GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
-                                        SOURCES as COMMAND_GRADES, TEST_SCOPES)
+from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
+                                        LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
 from daodan.core.boxes.runnable import KINDS as MODULE_TYPES, TYPES  # noqa: E402 - a module's `type`, in the box's words
 from reference import Project  # noqa: E402
 
@@ -182,10 +184,14 @@ def commands_shape(case: str) -> list[str]:
     for index, one in enumerate(commands.get("commands", [])):
         where = f"{case}: command {index} ({one.get('kind')} of {one.get('unit')})"
         problems += [f"{where}: {problem}" for problem in _command_problems(one, units, interfaces)]
-    acted = {unit for one in commands.get("commands", []) if one.get("kind") in MODULE_KINDS
+    acted = {(one.get("kind"), unit) for one in commands.get("commands", [])
              for unit in (one.get("unit"), *(one.get("targets") or ()))}
     problems += [f"{case}: module {unit}: no command {', '.join(MODULE_KINDS[:-1])} or {MODULE_KINDS[-1]} it"
-                 for unit in sorted(units - acted)]
+                 for unit in sorted(units) if not any((kind, unit) in acted for kind in MODULE_KINDS)]
+    told = {(LABELLED_GAPS.get(gap.get("class")), gap.get("unit")) for gap in commands.get("gaps", [])}
+    runs = {module["name"] or module["root"] for module in _load(case)["modules"] if module.get("runnable")}
+    problems += [f"{case}: module {unit}: it runs, with no {kind} command and no gap of its own that says why"
+                 for unit in sorted(runs) for kind in ASKED if (kind, unit) not in acted | told]
     names = [one.get("name") for one in commands.get("environment", [])]
     problems += [f"{case}: variable {one.get('name')}: one entry per name, with secret, required, read_in, a default_in "
                  f"(a place or null), its units among the modules and what"
