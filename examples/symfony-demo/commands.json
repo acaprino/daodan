@@ -1,1737 +1,366 @@
 {
-  "schema": "daodan/real-commands-expected/v1",
-  "case": "symfony-demo",
-  "commit": "f42980c690b4bf335fa41bbafdb075bb67b719c2",
-  "made": "2026-11-29",
-  "commands": [
-    {
-      "kind": "tests",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "vendor/bin/phpunit"
-      ],
-      "runner": "phpunit",
-      "scope": "integration",
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/tests.yaml:50",
-      "has": "run: vendor/bin/phpunit",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install",
-            "--ansi",
-            "--no-interaction",
-            "--no-progress"
-          ],
-          "declared_in": ".github/workflows/tests.yaml:47"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php 8.4 or 8.5 with intl, mbstring, pdo_sqlite and zip",
-            "at": ".github/workflows/tests.yaml:39"
-          },
-          {
-            "name": "composer v2",
-            "at": ".github/workflows/tests.yaml:41"
-          }
-        ],
-        "files": [
-          {
-            "name": "vendor/autoload.php",
-            "at": "tests/bootstrap.php:14"
-          },
-          {
-            "name": "data/database_test.sqlite",
-            "at": "data/database_test.sqlite"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "phpunit.dist.xml:16"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          },
-          {
-            "name": "KERNEL_CLASS",
-            "at": "tests/Command/AbstractCommandTestCase.php:18"
-          }
-        ]
-      },
-      "what": "Runs the whole PHPUnit suite on Ubuntu with PHP 8.4 and 8.5, macOS and Windows.",
-      "note": "One suite for the unit tests (validator, Twig extension, tag transformer), the console command tests and the functional tests of the controllers with the in-process client. On Windows the tests of app:add-user are skipped. No step prepares a test database; that the suite uses the tracked data/database_test.sqlite is inferred from its name, because the address is in .env.test, which was not opened.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "vendor/bin/phpunit"
-      ],
-      "runner": "phpunit",
-      "scope": "integration",
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "phpunit.dist.xml:20",
-      "has": "<testsuites>",
-      "needs": {
-        "files": [
-          {
-            "name": "vendor/autoload.php",
-            "at": "tests/bootstrap.php:14"
-          },
-          {
-            "name": "data/database_test.sqlite",
-            "at": "data/database_test.sqlite"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "phpunit.dist.xml:16"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          },
-          {
-            "name": "KERNEL_CLASS",
-            "at": "tests/Command/AbstractCommandTestCase.php:18"
-          }
-        ]
-      },
-      "what": "The runner's own command on the configuration of the project, which takes every test of the folder tests.",
-      "note": "The configuration does not write the words of the command: they are PHPUnit's own.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "./bin/phpunit"
-      ],
-      "runner": "phpunit",
-      "scope": "integration",
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "README.md:73",
-      "has": "./bin/phpunit",
-      "from_docs": true,
-      "configured_in": "phpunit.dist.xml:20",
-      "needs": {
-        "files": [
-          {
-            "name": "vendor/phpunit/phpunit/phpunit",
-            "at": "bin/phpunit:4"
-          },
-          {
-            "name": "data/database_test.sqlite",
-            "at": "data/database_test.sqlite"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "phpunit.dist.xml:16"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          },
-          {
-            "name": "KERNEL_CLASS",
-            "at": "tests/Command/AbstractCommandTestCase.php:18"
-          }
-        ]
-      },
-      "what": "Runs the whole PHPUnit suite through the wrapper of the project.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [
-        "curl",
-        "--fail",
-        "--max-time",
-        "5",
-        "--no-progress-meter",
-        "--output",
-        "home.html",
-        "-v",
-        "http://127.0.0.1:8000/"
-      ],
-      "runner": "curl",
-      "scope": "integration",
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/end_to_end_tests.yaml:133",
-      "has": "curl --fail --max-time 5",
-      "also_in": [
-        ".github/workflows/end_to_end_tests.yaml:42",
-        ".github/workflows/end_to_end_tests.yaml:89"
-      ],
-      "port": 8000,
-      "port_in": ".github/workflows/end_to_end_tests.yaml:133",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "git",
-            "clone",
-            "https://github.com/symfony/demo.git",
-            "${{ github.job }}"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:124"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:126"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "php",
-            "bin/console",
-            "about"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:131"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "symfony",
-            "server:start",
-            "-d",
-            "--no-tls"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:132"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php 8.4 with pdo_sqlite, intl and the other extensions listed",
-            "at": ".github/workflows/end_to_end_tests.yaml:118"
-          },
-          {
-            "name": "symfony-cli",
-            "at": ".github/workflows/end_to_end_tests.yaml:120"
-          }
-        ]
-      },
-      "what": "Smoke test of an installation: the home page of the started application must answer within five seconds.",
-      "note": "It runs in the folder of the clone (working-directory ${{ github.job }}), which is the project's root; also_in runs the same words on the demo installed with symfony new --demo and with composer create-project.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Blog",
-      "root": ".",
-      "argv": [
-        "symfony",
-        "server:start",
-        "-d",
-        "--no-tls"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/end_to_end_tests.yaml:132",
-      "has": "symfony server:start -d --no-tls",
-      "also_in": [
-        ".github/workflows/end_to_end_tests.yaml:41",
-        ".github/workflows/end_to_end_tests.yaml:88"
-      ],
-      "surface": "web",
-      "port": 8000,
-      "port_in": ".github/workflows/end_to_end_tests.yaml:133",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "git",
-            "clone",
-            "https://github.com/symfony/demo.git",
-            "${{ github.job }}"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:124"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:126"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "php",
-            "bin/console",
-            "about"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:131"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php 8.4 with pdo_sqlite, intl and the other extensions listed",
-            "at": ".github/workflows/end_to_end_tests.yaml:118"
-          },
-          {
-            "name": "symfony-cli",
-            "at": ".github/workflows/end_to_end_tests.yaml:120"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "Starts the Symfony CLI's local server in the background, without TLS, and leaves it running.",
-      "note": "The same server serves the Backend, under /{_locale}/admin/post/; the workflow only fetches the home page.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Blog",
-      "root": ".",
-      "argv": [
-        "symfony",
-        "server:start"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".devcontainer/devcontainer.json:13",
-      "has": "symfony server:start",
-      "surface": "web",
-      "port": 8000,
-      "port_in": "README.md:54",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": ".devcontainer/devcontainer.json:10"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "symfony-cli",
-            "at": ".devcontainer/devcontainer.json:4"
-          },
-          {
-            "name": "php 8.4",
-            "at": ".devcontainer/devcontainer.json:6"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "Starts the Symfony CLI's local server when a person attaches to the dev container.",
-      "note": "The dev container names no port: 8000 is the default the README gives for the same tool.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Blog",
-      "root": ".",
-      "argv": [
-        "symfony",
-        "serve"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "README.md:51",
-      "has": "symfony serve",
-      "from_docs": true,
-      "surface": "web",
-      "port": 8000,
-      "port_in": "README.md:54",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": "README.md:38"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "symfony-cli",
-            "at": "README.md:47"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "Starts the Symfony CLI's local server, the first way of the README.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Blog",
-      "root": ".",
-      "argv": [
-        "php",
-        "-S",
-        "localhost:8000",
-        "-t",
-        "public/"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "README.md:63",
-      "has": "php -S localhost:8000 -t public/",
-      "from_docs": true,
-      "configured_in": "public/index.php:7",
-      "surface": "web",
-      "port": 8000,
-      "port_in": "README.md:63",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": "README.md:38"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php >=8.4",
-            "at": "composer.json:9"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "Starts PHP's built-in web server on the public folder, the README's way without the Symfony CLI.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Backend",
-      "root": ".",
-      "argv": [
-        "symfony",
-        "server:start"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".devcontainer/devcontainer.json:13",
-      "has": "symfony server:start",
-      "surface": "web",
-      "port": 8000,
-      "port_in": "README.md:54",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": ".devcontainer/devcontainer.json:10"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "symfony-cli",
-            "at": ".devcontainer/devcontainer.json:4"
-          },
-          {
-            "name": "php 8.4",
-            "at": ".devcontainer/devcontainer.json:6"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Backend",
-      "root": ".",
-      "argv": [
-        "symfony",
-        "serve"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "README.md:51",
-      "has": "symfony serve",
-      "from_docs": true,
-      "surface": "web",
-      "port": 8000,
-      "port_in": "README.md:54",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": "README.md:38"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "symfony-cli",
-            "at": "README.md:47"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Backend",
-      "root": ".",
-      "argv": [
-        "php",
-        "-S",
-        "localhost:8000",
-        "-t",
-        "public/"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "README.md:63",
-      "has": "php -S localhost:8000 -t public/",
-      "from_docs": true,
-      "configured_in": "public/index.php:7",
-      "surface": "web",
-      "port": 8000,
-      "port_in": "README.md:63",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": "README.md:38"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php >=8.4",
-            "at": "composer.json:9"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "symfony/symfony-demo",
-      "interface": "Backend",
-      "root": ".",
-      "argv": [
-        "symfony",
-        "server:start",
-        "-d",
-        "--no-tls"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/end_to_end_tests.yaml:132",
-      "has": "symfony server:start -d --no-tls",
-      "also_in": [
-        ".github/workflows/end_to_end_tests.yaml:41",
-        ".github/workflows/end_to_end_tests.yaml:88"
-      ],
-      "surface": "web",
-      "port": 8000,
-      "port_in": ".github/workflows/end_to_end_tests.yaml:133",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "git",
-            "clone",
-            "https://github.com/symfony/demo.git",
-            "${{ github.job }}"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:124"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:126"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "php",
-            "bin/console",
-            "about"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:131"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php 8.4 with pdo_sqlite, intl and the other extensions listed",
-            "at": ".github/workflows/end_to_end_tests.yaml:118"
-          },
-          {
-            "name": "symfony-cli",
-            "at": ".github/workflows/end_to_end_tests.yaml:120"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "public/index.php:8"
-          },
-          {
-            "name": "APP_SECRET",
-            "at": "config/packages/framework.yaml:3"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          },
-          {
-            "name": "DEFAULT_URI",
-            "at": "config/packages/routing.yaml:5"
-          }
-        ]
-      },
-      "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
-      "note": "The workflow itself never opens the backend.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [
-        "symfony",
-        "server:start"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".devcontainer/devcontainer.json:13",
-      "has": "symfony server:start",
-      "port": 8000,
-      "port_in": "README.md:54",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": ".devcontainer/devcontainer.json:10"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "symfony-cli",
-            "at": ".devcontainer/devcontainer.json:4"
-          },
-          {
-            "name": "php 8.4",
-            "at": ".devcontainer/devcontainer.json:6"
-          }
-        ]
-      },
-      "what": "Starts the whole system: one Symfony application over a database file, with no other part to start.",
-      "note": "The same command as the start of the module. The dev container starts it on attach together with the Sass watcher of line 14.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "sass:build"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "composer.json:104",
-      "has": "\"sass:build\": \"symfony-cmd\"",
-      "inside": "composer.json",
-      "what": "Compiles assets/styles/app.scss to CSS after an install or an update.",
-      "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "symfony",
-        "console",
-        "sass:build",
-        "-w"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".devcontainer/devcontainer.json:14",
-      "has": "\"sass:build\", \"-w\"",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": ".devcontainer/devcontainer.json:10"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "symfony-cli",
-            "at": ".devcontainer/devcontainer.json:4"
-          }
-        ]
-      },
-      "what": "Compiles the Sass again at every change, when a person attaches to the dev container.",
-      "note": "A watcher: it does not end by itself.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "composer",
-        "install",
-        "--ansi",
-        "--no-interaction",
-        "--no-progress"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/tests.yaml:47",
-      "has": "composer install --ansi --no-interaction --no-progress",
-      "also_in": [
-        ".github/workflows/lint.yaml:52",
-        ".github/workflows/lint.yaml:97"
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php 8.4 or 8.5",
-            "at": ".github/workflows/tests.yaml:40"
-          },
-          {
-            "name": "composer v2",
-            "at": ".github/workflows/tests.yaml:41"
-          }
-        ],
-        "files": [
-          {
-            "name": "composer.lock",
-            "at": "composer.lock"
-          }
-        ]
-      },
-      "what": "Installs the PHP packages of the lock file and, through the post-install hook, runs the auto-scripts.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "composer",
-        "install"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/end_to_end_tests.yaml:126",
-      "has": "composer install",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "git",
-            "clone",
-            "https://github.com/symfony/demo.git",
-            "${{ github.job }}"
-          ],
-          "declared_in": ".github/workflows/end_to_end_tests.yaml:124"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php 8.4",
-            "at": ".github/workflows/end_to_end_tests.yaml:119"
-          }
-        ],
-        "files": [
-          {
-            "name": "composer.lock",
-            "at": "composer.lock"
-          }
-        ]
-      },
-      "what": "Installs the dependencies of a fresh clone of the repository.",
-      "note": "It runs in the folder of the clone, which is the project's root.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "composer",
-        "install"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".devcontainer/devcontainer.json:10",
-      "has": "\"composer\", \"install\"",
-      "also_in": [
-        "README.md:38"
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "php 8.4",
-            "at": ".devcontainer/devcontainer.json:6"
-          }
-        ],
-        "files": [
-          {
-            "name": "composer.lock",
-            "at": "composer.lock"
-          }
-        ]
-      },
-      "what": "Installs the dependencies when the content of the dev container is updated.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "@auto-scripts"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "composer.json:107",
-      "has": "@auto-scripts",
-      "also_in": [
-        "composer.json:110"
-      ],
-      "inside": "composer.json",
-      "what": "The call of the auto-scripts, which Composer makes after an install (post-install-cmd) and an update (post-update-cmd).",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "-r",
-        "@rename('.env.local.demo', '.env.local');"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "composer.json:100",
-      "has": "@rename('.env.local.demo', '.env.local')",
-      "inside": "composer.json",
-      "needs": {
-        "files": [
-          {
-            "name": ".env.local.demo",
-            "at": ".env.local.demo"
-          }
-        ]
-      },
-      "what": "Renames .env.local.demo to .env.local, so that the local environment has its secret.",
-      "note": "A php-script: Symfony Flex runs these words with the PHP interpreter. It moves a tracked file: after it the checkout shows .env.local.demo as deleted.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "cache:clear"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "composer.json:101",
-      "has": "\"cache:clear\": \"symfony-cmd\"",
-      "inside": "composer.json",
-      "what": "Clears and warms up the Symfony cache of the environment.",
-      "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "assets:install",
-        "%PUBLIC_DIR%"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "composer.json:102",
-      "has": "assets:install %PUBLIC_DIR%",
-      "inside": "composer.json",
-      "what": "Puts the public files of the bundles in the public folder.",
-      "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console and replaces %PUBLIC_DIR%.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "importmap:install"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "composer.json:103",
-      "has": "\"importmap:install\": \"symfony-cmd\"",
-      "inside": "composer.json",
-      "needs": {
-        "files": [
-          {
-            "name": "importmap.php",
-            "at": "importmap.php:14"
-          }
-        ]
-      },
-      "what": "Downloads into assets/vendor the JavaScript and CSS packages the import map lists by version.",
-      "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "php",
-        "bin/console",
-        "doctrine:fixtures:load"
-      ],
-      "interactive": true,
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "templates/security/login.html.twig:95",
-      "has": "php bin/console doctrine:fixtures:load",
-      "from_docs": true,
-      "configured_in": "src/DataFixtures/AppFixtures.php:35",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": "README.md:38"
-        }
-      ],
-      "needs": {
-        "files": [
-          {
-            "name": "vendor/autoload_runtime.php",
-            "at": "bin/console:11"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "config/bundles.php:12"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          }
-        ]
-      },
-      "what": "Empties the database and loads the sample data: three users (jane_admin, tom_admin, john_user), nine tags and the sample posts with their comments.",
-      "note": "Only the help text of the login page writes the command. It exists only in dev and test (config/bundles.php:12), it asks before it empties the database, and it writes random texts: the posts differ at every load.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "symfony/symfony-demo",
-      "root": ".",
-      "argv": [
-        "php",
-        "bin/console",
-        "app:add-user"
-      ],
-      "interactive": true,
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "src/Command/AddUserCommand.php:37",
-      "has": "php bin/console app:add-user",
-      "from_docs": true,
-      "configured_in": "src/Command/AddUserCommand.php:52",
-      "also_in": [
-        "templates/security/login.html.twig:101"
-      ],
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "composer",
-            "install"
-          ],
-          "declared_in": "README.md:38"
-        }
-      ],
-      "needs": {
-        "files": [
-          {
-            "name": "vendor/autoload_runtime.php",
-            "at": "bin/console:11"
-          }
-        ],
-        "env": [
-          {
-            "name": "APP_ENV",
-            "at": "bin/console:18"
-          },
-          {
-            "name": "DATABASE_URL",
-            "at": "config/packages/doctrine.yaml:3"
-          }
-        ]
-      },
-      "what": "Creates a user, or an administrator with --admin, asking for what is not given as an argument.",
-      "in_daodan": "not measured"
-    }
-  ],
-  "environment": [
-    {
-      "name": "APP_ENV",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests",
-        "starts",
-        "builds",
-        "prepares"
-      ],
-      "read_in": "public/index.php:8",
-      "required": false,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": ".env",
-          "how": "literal"
-        },
-        {
-          "where": "script",
-          "at": "phpunit.dist.xml:16",
-          "how": "literal"
-        }
-      ],
-      "what": "The Symfony environment: dev, prod or test.",
-      "note": "Also read at bin/console:18 and tests/object-manager.php:19. Without it the Symfony Runtime, vendor code, has its own default."
-    },
-    {
-      "name": "APP_DEBUG",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests",
-        "starts",
-        "prepares"
-      ],
-      "read_in": "public/index.php:8",
-      "required": false,
-      "default_in": null,
-      "set_in": [],
-      "what": "Whether the kernel runs in debug mode.",
-      "note": "Also read at bin/console:18 and tests/bootstrap.php:20. No file of the project sets it: Symfony's Dotenv and Runtime, vendor code, derive it from APP_ENV."
-    },
-    {
-      "name": "APP_SECRET",
-      "secret": true,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests",
-        "starts",
-        "prepares"
-      ],
-      "read_in": "config/packages/framework.yaml:3",
-      "required": true,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": ".env",
-          "how": "literal"
-        },
-        {
-          "where": "env file",
-          "at": ".env.local.demo",
-          "how": "literal"
-        },
-        {
-          "where": "env file",
-          "at": ".env.test",
-          "how": "literal"
-        }
-      ],
-      "what": "The secret of the kernel, which also signs the remember-me cookie (config/packages/security.yaml:46)."
-    },
-    {
-      "name": "APP_SHARE_DIR",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": "src/Kernel.php:19",
-      "required": false,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": ".env",
-          "how": "literal"
-        }
-      ],
-      "what": "The folder for the data the servers of one application share.",
-      "note": "Read by the framework: read_in is the line of the project that binds it (the kernel trait)."
-    },
-    {
-      "name": "DATABASE_URL",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests",
-        "starts",
-        "prepares"
-      ],
-      "read_in": "config/packages/doctrine.yaml:3",
-      "required": true,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": ".env",
-          "how": "literal"
-        },
-        {
-          "where": "env file",
-          "at": ".env.test",
-          "how": "literal"
-        }
-      ],
-      "what": "The address of the database.",
-      "note": "Not a secret by default here: composer.json:12, src/EventSubscriber/CheckRequirementsSubscriber.php:25 and src/Controller/Admin/BlogController.php:172 state the application uses an SQLite database file by default. With a client-server database it would hold a password."
-    },
-    {
-      "name": "MAILER_DSN",
-      "secret": true,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": "config/packages/mailer.yaml:3",
-      "required": false,
-      "feature": "outgoing e-mail",
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": ".env",
-          "how": "literal"
-        }
-      ],
-      "what": "The address of the transport of the outgoing e-mail.",
-      "note": "Dev and test override it with a literal that disables delivery (config/packages/mailer.yaml:9 and :15); only prod reads MAILER_DSN, where a real mail transport DSN carries credentials (.env was not opened)."
-    },
-    {
-      "name": "DEFAULT_URI",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests",
-        "starts",
-        "prepares"
-      ],
-      "read_in": "config/packages/routing.yaml:5",
-      "required": true,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": ".env",
-          "how": "literal"
-        }
-      ],
-      "what": "The address the router builds absolute links from outside of a request."
-    },
-    {
-      "name": "KERNEL_CLASS",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests"
-      ],
-      "read_in": "tests/Command/AbstractCommandTestCase.php:18",
-      "required": true,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": ".env.test",
-          "how": "literal"
-        }
-      ],
-      "what": "The kernel class the functional tests boot.",
-      "note": "Read by the framework's KernelTestCase: read_in is a line of the project that extends it."
-    },
-    {
-      "name": "TEST_TOKEN",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests"
-      ],
-      "read_in": "config/packages/doctrine.yaml:30",
-      "required": false,
-      "default_in": "config/packages/doctrine.yaml:30",
-      "set_in": [],
-      "what": "The suffix of the test database of one parallel process, typically set by ParaTest."
-    },
-    {
-      "name": "VAR_DUMPER_SERVER",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "starts",
-        "prepares"
-      ],
-      "read_in": "config/packages/debug.yaml:5",
-      "required": false,
-      "feature": "dumps sent to a central server",
-      "default_in": null,
-      "set_in": [],
-      "what": "The address of the dump server in dev.",
-      "note": "No file of the project sets it; the default is the debug bundle's, vendor code."
-    },
-    {
-      "name": "FRANKENPHP_HOT_RELOAD",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": "templates/base.html.twig:27",
-      "required": false,
-      "feature": "hot reload of the pages in the browser",
-      "default_in": null,
-      "set_in": [],
-      "what": "The address of the hot-reload stream, which FrankenPHP sets when it serves the application with that feature."
-    },
-    {
-      "name": "SHELL_VERBOSITY",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "tests"
-      ],
-      "read_in": "src/Kernel.php:17",
-      "required": false,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "script",
-          "at": "phpunit.dist.xml:17",
-          "how": "literal"
-        }
-      ],
-      "what": "The verbosity of the kernel and of the console, lowered in the tests.",
-      "note": "Read by the framework: read_in is the line of the project that binds it (the base kernel)."
-    },
-    {
-      "name": "SYMFONY_TRUSTED_PROXIES",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": "config/bundles.php:4",
-      "required": false,
-      "feature": "requests forwarded by a proxy",
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "script",
-          "at": ".devcontainer/devcontainer.json:17",
-          "how": "literal"
-        }
-      ],
-      "what": "The proxies whose forwarded headers the application trusts.",
-      "note": "Read by the framework: read_in is the line of the project that registers it."
-    },
-    {
-      "name": "SYMFONY_TRUSTED_HEADERS",
-      "secret": false,
-      "units": [
-        "symfony/symfony-demo"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": "config/bundles.php:4",
-      "required": false,
-      "feature": "requests forwarded by a proxy",
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "script",
-          "at": ".devcontainer/devcontainer.json:18",
-          "how": "literal"
-        }
-      ],
-      "what": "The forwarded headers the application trusts.",
-      "note": "Read by the framework: read_in is the line of the project that registers it."
-    }
-  ],
-  "logins": [
-    {
-      "interface": "Secure Sign in",
-      "unit": "symfony/symfony-demo",
-      "method": "form",
-      "at": "templates/security/login.html.twig:20",
-      "has": "path('security_login')",
-      "checked_at": "config/packages/security.yaml:30",
-      "account": {
-        "from": "seed",
-        "env": [],
-        "at": "src/DataFixtures/AppFixtures.php:107",
-        "user": "jane_admin",
-        "documented_in": "templates/security/login.html.twig:78"
-      },
-      "needed_for": [
-        "tests of symfony/symfony-demo",
-        "Publication of a comment",
-        "Sign-in with username and password",
-        "Sign-out",
-        "Change of the password",
-        "Editing of the user profile",
-        "Listing of the administrator's posts",
-        "Creation of a post",
-        "Display of a post in the backend",
-        "Editing of a post",
-        "Deletion of a post"
-      ],
-      "what": "The sample administrator of the fixtures, author of the first post, signs in with the form.",
-      "note": "The password is written in the fixtures and shown on the login page: see the gaps secret_in_source. The functional tests sign in as this user through the test client (loginUser), without the form, and need it in the test database. Whether the tracked database files already hold it was not established."
-    },
-    {
-      "interface": "Secure Sign in",
-      "unit": "symfony/symfony-demo",
-      "method": "form",
-      "at": "templates/security/login.html.twig:20",
-      "has": "path('security_login')",
-      "checked_at": "config/packages/security.yaml:30",
-      "account": {
-        "from": "seed",
-        "env": [],
-        "at": "src/DataFixtures/AppFixtures.php:109",
-        "user": "john_user",
-        "documented_in": "templates/security/login.html.twig:68"
-      },
-      "needed_for": [
-        "tests of symfony/symfony-demo"
-      ],
-      "what": "The sample user without the administrator's role signs in with the form.",
-      "note": "It comments and edits its profile, and gets the 403 page from the backend; the test of the denied access signs in as this user through the test client. Without redirect_to a sign-in sends it to the backend, hence to that page."
-    },
-    {
-      "interface": "Secure Sign in",
-      "unit": "symfony/symfony-demo",
-      "method": "form",
-      "at": "templates/security/login.html.twig:20",
-      "has": "path('security_login')",
-      "checked_at": "config/packages/security.yaml:30",
-      "account": {
-        "from": "seed",
-        "env": [],
-        "at": "src/DataFixtures/AppFixtures.php:108",
-        "user": "tom_admin"
-      },
-      "needed_for": [],
-      "what": "The second sample administrator signs in with the form; it shows that an administrator cannot open the posts of another."
-    },
-    {
-      "interface": "Secure Sign in",
-      "unit": "symfony/symfony-demo",
-      "method": "form",
-      "at": "templates/security/login.html.twig:20",
-      "has": "path('security_login')",
-      "checked_at": "config/packages/security.yaml:30",
-      "account": {
-        "from": "seed",
-        "env": [],
-        "at": "src/Command/AddUserCommand.php:181",
-        "documented_in": "templates/security/login.html.twig:101"
-      },
-      "needed_for": [],
-      "what": "An account created on demand with app:add-user, with the name and the password its arguments give, signs in with the form.",
-      "note": "There is no registration page."
-    },
-    {
-      "interface": null,
-      "unit": "symfony/symfony-demo",
-      "method": "basic",
-      "at": "config/packages/security.yaml:83",
-      "has": "http_basic",
-      "checked_at": "config/packages/security.yaml:83",
-      "account": {
-        "from": "seed",
-        "env": [],
-        "at": "src/DataFixtures/AppFixtures.php:107",
-        "user": "jane_admin"
-      },
-      "needed_for": [],
-      "what": "HTTP Basic with the users of the database, in the test environment only.",
-      "note": "No test of the project uses it: they sign in through loginUser."
-    }
-  ],
-  "gaps": [
-    {
-      "class": "no_ui_tests",
-      "unit": "symfony/symfony-demo",
-      "what": "The Blog has no test driven by a browser.",
-      "why": "The functional tests use the in-process client of WebTestCase, which opens no browser; the Panther extension is commented out in phpunit.dist.xml:48."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "symfony/symfony-demo",
-      "what": "The Backend has no test driven by a browser.",
-      "why": "As for the Blog: tests/Controller/Admin/BlogControllerTest.php uses the in-process client, so the confirmation dialog and the tags field of assets/admin.js are never exercised."
-    },
-    {
-      "class": "no_debug",
-      "unit": "symfony/symfony-demo",
-      "what": "No debug command or debug configuration.",
-      "why": "No launch configuration, no Xdebug setting and no such script in the checkout; the profiler, the toolbar and the dump server of the dev environment (config/packages/debug.yaml:4) observe the application and attach no debugger, and the commands brief gives no attach convention for PHP."
-    },
-    {
-      "class": "other_kind",
-      "unit": "symfony/symfony-demo",
-      "what": "Linters, audits and operations: PHP-CS-Fixer (check --diff --using-cache=no), composer validate, lint:yaml, lint:twig, lint:xliff, lint:translations, lint:container, doctrine:schema:validate, composer audit and phpstan analyze; php bin/console about and symfony server:stop; app:list-users and app:delete-user.",
-      "why": ".github/workflows/lint.yaml:26, :48, :56, :60, :64, :68, :72, :76, :80 and :100; .github/workflows/end_to_end_tests.yaml:131 and :134; src/Command/ListUsersCommand.php:33 and src/Command/DeleteUserCommand.php:33. None of them tests, starts, builds, prepares or debugs."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env is a tracked file of values: APP_ENV, APP_SECRET, APP_SHARE_DIR, DATABASE_URL, MAILER_DSN, DEFAULT_URI.",
-      "why": "Its names were read, its values were not: what is empty there and what is not was not established."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env.dev is a tracked file with no variable.",
-      "why": "The listing of its names is empty; the file was not opened."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env.local.demo is a tracked file of values: APP_SECRET.",
-      "why": "Its names were read, its values were not. Composer renames it to .env.local at installation (composer.json:100)."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env.test is a tracked file of values: KERNEL_CLASS, APP_SECRET, DATABASE_URL.",
-      "why": "Its names were read, its values were not."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "symfony/symfony-demo",
-      "what": "The password of the three sample users is written in the fixtures.",
-      "why": "src/DataFixtures/AppFixtures.php:107, :108 and :109: sample credentials of a demo, by design."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "symfony/symfony-demo",
-      "what": "The password of two sample users is written in the login page.",
-      "why": "templates/security/login.html.twig:69 and :79: the help table shows it to whoever opens the page."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "symfony/symfony-demo",
-      "what": "The password of two sample users is written in the Stimulus controller that prefills the login form.",
-      "why": "assets/controllers/login-controller.js:21 and :26."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "symfony/symfony-demo",
-      "what": "Passwords of test users are written in the tests.",
-      "why": "tests/Controller/UserControllerTest.php:93 and :98, tests/Command/AddUserCommandTest.php:25."
-    },
-    {
-      "class": "outside_repository",
-      "unit": "symfony/symfony-demo",
-      "what": "What symfony new --demo and composer create-project install is not this checkout.",
-      "why": ".github/workflows/end_to_end_tests.yaml:35 and :82 (README.md:25 and :33) download the published demo into a new folder, so they are not preparations of this one."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "That the starts use the tracked data/database.sqlite and the tests data/database_test.sqlite, and whether the two files hold the schema, the sample users and the sample posts.",
-      "why": "The addresses are in .env and .env.test, which were not opened: the link is inferred from the files' names. The files are binary and were not opened either. The README says that nothing has to be configured before a start (README.md:44) and no CI step creates or fills a database, so the tests and the starts must find it ready."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "How the schema is created from nothing.",
-      "why": "There are no migrations and no file declares the commands; src/EventSubscriber/CheckRequirementsSubscriber.php:61 only names doctrine:database:create, doctrine:schema:create and doctrine:database:drop to give a better error."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "A build for production.",
-      "why": "No file declares one (asset-map:compile and dotenv dump are written nowhere); config/preload.php:3 and the when@prod blocks of config/packages only configure the environment."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "How APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read, and the defaults of APP_ENV, APP_DEBUG and VAR_DUMPER_SERVER.",
-      "why": "Only vendor code, which is not tracked, reads or defaults them: read_in is the line of the project that binds the reader, and what each is for is Symfony's documented meaning."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "The variables only the workflow steps read are not in environment: NEEDS_CONTEXT, GITHUB_SERVER_URL, GITHUB_REPOSITORY and GITHUB_RUN_ID in the issue script, HOME, XDG_DATA_HOME and XDG_CONFIG_HOME in the diagnostics.",
-      "why": ".github/workflows/end_to_end_tests.yaml:166-169, :182 and :57-58: the runner gives them and no test, start, build, preparation or release of the project needs them; so for the workflow variable fail-fast (tests.yaml:10, lint.yaml:10), which nothing reads."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "How Apache or Nginx serve the application.",
-      "why": "README.md:56 names them and public/.htaccess configures Apache's rewriting, but no file gives a start command or a port."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "The PHP version a person needs, by the documentation.",
-      "why": "README.md:12 says 8.2.0 or higher and composer.json:9 requires 8.4 or higher: the commands follow the manifest."
-    }
-  ]
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "symfony-demo",
+ "commit": "f42980c690b4bf335fa41bbafdb075bb67b719c2",
+ "made": "2026-11-29",
+ "commands": [
+  {
+   "kind": "tests", "unit": "symfony/symfony-demo", "root": ".", "argv": ["vendor/bin/phpunit"], "runner": "phpunit", "scope": "integration",
+   "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yaml:50", "has": "run: vendor/bin/phpunit",
+   "before": [{"root": ".", "argv": ["composer", "install", "--ansi", "--no-interaction", "--no-progress"], "declared_in": ".github/workflows/tests.yaml:47"}],
+   "needs": {
+    "tools": [{"name": "php 8.4 or 8.5 with intl, mbstring, pdo_sqlite and zip", "at": ".github/workflows/tests.yaml:39"}, {"name": "composer v2", "at": ".github/workflows/tests.yaml:41"}],
+    "files": [{"name": "vendor/autoload.php", "at": "tests/bootstrap.php:14"}, {"name": "data/database_test.sqlite", "at": "data/database_test.sqlite"}],
+    "env": [{"name": "APP_ENV", "at": "phpunit.dist.xml:16"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}, {"name": "KERNEL_CLASS", "at": "tests/Command/AbstractCommandTestCase.php:18"}]
+   },
+   "what": "Runs the whole PHPUnit suite on Ubuntu with PHP 8.4 and 8.5, macOS and Windows.",
+   "note": "One suite for the unit tests (validator, Twig extension, tag transformer), the console command tests and the functional tests of the controllers with the in-process client. On Windows the tests of app:add-user are skipped. No step prepares a test database; that the suite uses the tracked data/database_test.sqlite is inferred from its name, because the address is in .env.test, which was not opened.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "symfony/symfony-demo", "root": ".", "argv": ["vendor/bin/phpunit"], "runner": "phpunit", "scope": "integration",
+   "source": "project", "grade": "dichiarato", "declared_in": "phpunit.dist.xml:20", "has": "<testsuites>",
+   "needs": {
+    "files": [{"name": "vendor/autoload.php", "at": "tests/bootstrap.php:14"}, {"name": "data/database_test.sqlite", "at": "data/database_test.sqlite"}],
+    "env": [{"name": "APP_ENV", "at": "phpunit.dist.xml:16"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}, {"name": "KERNEL_CLASS", "at": "tests/Command/AbstractCommandTestCase.php:18"}]
+   },
+   "what": "The runner's own command on the configuration of the project, which takes every test of the folder tests.",
+   "note": "The configuration does not write the words of the command: they are PHPUnit's own.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "symfony/symfony-demo", "root": ".", "argv": ["./bin/phpunit"], "runner": "phpunit", "scope": "integration",
+   "source": "project", "grade": "dichiarato", "declared_in": "README.md:73", "has": "./bin/phpunit", "from_docs": true, "configured_in": "phpunit.dist.xml:20",
+   "needs": {
+    "files": [{"name": "vendor/phpunit/phpunit/phpunit", "at": "bin/phpunit:4"}, {"name": "data/database_test.sqlite", "at": "data/database_test.sqlite"}],
+    "env": [{"name": "APP_ENV", "at": "phpunit.dist.xml:16"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}, {"name": "KERNEL_CLASS", "at": "tests/Command/AbstractCommandTestCase.php:18"}]
+   },
+   "what": "Runs the whole PHPUnit suite through the wrapper of the project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": null, "whole_system": true, "root": ".", "argv": ["curl", "--fail", "--max-time", "5", "--no-progress-meter", "--output", "home.html", "-v", "http://127.0.0.1:8000/"], "runner": "curl", "scope": "integration",
+   "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/end_to_end_tests.yaml:133", "has": "curl --fail --max-time 5",
+   "also_in": [".github/workflows/end_to_end_tests.yaml:42", ".github/workflows/end_to_end_tests.yaml:89"],
+   "port": 8000, "port_in": ".github/workflows/end_to_end_tests.yaml:133",
+   "before": [
+    {"root": ".", "argv": ["git", "clone", "https://github.com/symfony/demo.git", "${{ github.job }}"], "declared_in": ".github/workflows/end_to_end_tests.yaml:124"},
+    {"root": ".", "argv": ["composer", "install"], "declared_in": ".github/workflows/end_to_end_tests.yaml:126"},
+    {"root": ".", "argv": ["php", "bin/console", "about"], "declared_in": ".github/workflows/end_to_end_tests.yaml:131"},
+    {"root": ".", "argv": ["symfony", "server:start", "-d", "--no-tls"], "declared_in": ".github/workflows/end_to_end_tests.yaml:132"}
+   ],
+   "needs": {"tools": [{"name": "php 8.4 with pdo_sqlite, intl and the other extensions listed", "at": ".github/workflows/end_to_end_tests.yaml:118"}, {"name": "symfony-cli", "at": ".github/workflows/end_to_end_tests.yaml:120"}]},
+   "what": "Smoke test of an installation: the home page of the started application must answer within five seconds.",
+   "note": "It runs in the folder of the clone (working-directory ${{ github.job }}), which is the project's root; also_in runs the same words on the demo installed with symfony new --demo and with composer create-project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Blog", "root": ".", "argv": ["symfony", "server:start", "-d", "--no-tls"],
+   "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/end_to_end_tests.yaml:132", "has": "symfony server:start -d --no-tls",
+   "also_in": [".github/workflows/end_to_end_tests.yaml:41", ".github/workflows/end_to_end_tests.yaml:88"],
+   "surface": "web", "port": 8000, "port_in": ".github/workflows/end_to_end_tests.yaml:133",
+   "before": [
+    {"root": ".", "argv": ["git", "clone", "https://github.com/symfony/demo.git", "${{ github.job }}"], "declared_in": ".github/workflows/end_to_end_tests.yaml:124"},
+    {"root": ".", "argv": ["composer", "install"], "declared_in": ".github/workflows/end_to_end_tests.yaml:126"},
+    {"root": ".", "argv": ["php", "bin/console", "about"], "declared_in": ".github/workflows/end_to_end_tests.yaml:131"}
+   ],
+   "needs": {
+    "tools": [{"name": "php 8.4 with pdo_sqlite, intl and the other extensions listed", "at": ".github/workflows/end_to_end_tests.yaml:118"}, {"name": "symfony-cli", "at": ".github/workflows/end_to_end_tests.yaml:120"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "Starts the Symfony CLI's local server in the background, without TLS, and leaves it running.",
+   "note": "The same server serves the Backend, under /{_locale}/admin/post/; the workflow only fetches the home page.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Blog", "root": ".", "argv": ["symfony", "server:start"],
+   "source": "project", "grade": "dichiarato", "declared_in": ".devcontainer/devcontainer.json:13", "has": "symfony server:start",
+   "surface": "web", "port": 8000, "port_in": "README.md:54",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": ".devcontainer/devcontainer.json:10"}],
+   "needs": {
+    "tools": [{"name": "symfony-cli", "at": ".devcontainer/devcontainer.json:4"}, {"name": "php 8.4", "at": ".devcontainer/devcontainer.json:6"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "Starts the Symfony CLI's local server when a person attaches to the dev container.",
+   "note": "The dev container names no port: 8000 is the default the README gives for the same tool.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Blog", "root": ".", "argv": ["symfony", "serve"],
+   "source": "project", "grade": "dichiarato", "declared_in": "README.md:51", "has": "symfony serve", "from_docs": true,
+   "surface": "web", "port": 8000, "port_in": "README.md:54",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": "README.md:38"}],
+   "needs": {
+    "tools": [{"name": "symfony-cli", "at": "README.md:47"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "Starts the Symfony CLI's local server, the first way of the README.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Blog", "root": ".", "argv": ["php", "-S", "localhost:8000", "-t", "public/"],
+   "source": "project", "grade": "dichiarato", "declared_in": "README.md:63", "has": "php -S localhost:8000 -t public/", "from_docs": true, "configured_in": "public/index.php:7",
+   "surface": "web", "port": 8000, "port_in": "README.md:63",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": "README.md:38"}],
+   "needs": {
+    "tools": [{"name": "php >=8.4", "at": "composer.json:9"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "Starts PHP's built-in web server on the public folder, the README's way without the Symfony CLI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Backend", "root": ".", "argv": ["symfony", "server:start"],
+   "source": "project", "grade": "dichiarato", "declared_in": ".devcontainer/devcontainer.json:13", "has": "symfony server:start",
+   "surface": "web", "port": 8000, "port_in": "README.md:54",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": ".devcontainer/devcontainer.json:10"}],
+   "needs": {
+    "tools": [{"name": "symfony-cli", "at": ".devcontainer/devcontainer.json:4"}, {"name": "php 8.4", "at": ".devcontainer/devcontainer.json:6"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Backend", "root": ".", "argv": ["symfony", "serve"],
+   "source": "project", "grade": "dichiarato", "declared_in": "README.md:51", "has": "symfony serve", "from_docs": true,
+   "surface": "web", "port": 8000, "port_in": "README.md:54",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": "README.md:38"}],
+   "needs": {
+    "tools": [{"name": "symfony-cli", "at": "README.md:47"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Backend", "root": ".", "argv": ["php", "-S", "localhost:8000", "-t", "public/"],
+   "source": "project", "grade": "dichiarato", "declared_in": "README.md:63", "has": "php -S localhost:8000 -t public/", "from_docs": true, "configured_in": "public/index.php:7",
+   "surface": "web", "port": 8000, "port_in": "README.md:63",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": "README.md:38"}],
+   "needs": {
+    "tools": [{"name": "php >=8.4", "at": "composer.json:9"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "symfony/symfony-demo", "interface": "Backend", "root": ".", "argv": ["symfony", "server:start", "-d", "--no-tls"],
+   "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/end_to_end_tests.yaml:132", "has": "symfony server:start -d --no-tls",
+   "also_in": [".github/workflows/end_to_end_tests.yaml:41", ".github/workflows/end_to_end_tests.yaml:88"],
+   "surface": "web", "port": 8000, "port_in": ".github/workflows/end_to_end_tests.yaml:133",
+   "before": [
+    {"root": ".", "argv": ["git", "clone", "https://github.com/symfony/demo.git", "${{ github.job }}"], "declared_in": ".github/workflows/end_to_end_tests.yaml:124"},
+    {"root": ".", "argv": ["composer", "install"], "declared_in": ".github/workflows/end_to_end_tests.yaml:126"},
+    {"root": ".", "argv": ["php", "bin/console", "about"], "declared_in": ".github/workflows/end_to_end_tests.yaml:131"}
+   ],
+   "needs": {
+    "tools": [{"name": "php 8.4 with pdo_sqlite, intl and the other extensions listed", "at": ".github/workflows/end_to_end_tests.yaml:118"}, {"name": "symfony-cli", "at": ".github/workflows/end_to_end_tests.yaml:120"}],
+    "env": [{"name": "APP_ENV", "at": "public/index.php:8"}, {"name": "APP_SECRET", "at": "config/packages/framework.yaml:3"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}, {"name": "DEFAULT_URI", "at": "config/packages/routing.yaml:5"}]
+   },
+   "what": "The same start serves the backend, under /{_locale}/admin/post/, behind the sign-in.",
+   "note": "The workflow itself never opens the backend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": null, "whole_system": true, "root": ".", "argv": ["symfony", "server:start"],
+   "source": "project", "grade": "dichiarato", "declared_in": ".devcontainer/devcontainer.json:13", "has": "symfony server:start",
+   "port": 8000, "port_in": "README.md:54",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": ".devcontainer/devcontainer.json:10"}],
+   "needs": {"tools": [{"name": "symfony-cli", "at": ".devcontainer/devcontainer.json:4"}, {"name": "php 8.4", "at": ".devcontainer/devcontainer.json:6"}]},
+   "what": "Starts the whole system: one Symfony application over a database file, with no other part to start.",
+   "note": "The same command as the start of the module. The dev container starts it on attach together with the Sass watcher of line 14.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "symfony/symfony-demo", "root": ".", "argv": ["sass:build"],
+   "source": "project", "grade": "dichiarato", "declared_in": "composer.json:104", "has": "\"sass:build\": \"symfony-cmd\"", "inside": "composer.json",
+   "what": "Compiles assets/styles/app.scss to CSS after an install or an update.",
+   "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "symfony/symfony-demo", "root": ".", "argv": ["symfony", "console", "sass:build", "-w"],
+   "source": "project", "grade": "dichiarato", "declared_in": ".devcontainer/devcontainer.json:14", "has": "\"sass:build\", \"-w\"",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": ".devcontainer/devcontainer.json:10"}],
+   "needs": {"tools": [{"name": "symfony-cli", "at": ".devcontainer/devcontainer.json:4"}]},
+   "what": "Compiles the Sass again at every change, when a person attaches to the dev container.",
+   "note": "A watcher: it does not end by itself.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["composer", "install", "--ansi", "--no-interaction", "--no-progress"],
+   "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yaml:47", "has": "composer install --ansi --no-interaction --no-progress",
+   "also_in": [".github/workflows/lint.yaml:52", ".github/workflows/lint.yaml:97"],
+   "needs": {"tools": [{"name": "php 8.4 or 8.5", "at": ".github/workflows/tests.yaml:40"}, {"name": "composer v2", "at": ".github/workflows/tests.yaml:41"}], "files": [{"name": "composer.lock", "at": "composer.lock"}]},
+   "what": "Installs the PHP packages of the lock file and, through the post-install hook, runs the auto-scripts.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["composer", "install"],
+   "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/end_to_end_tests.yaml:126", "has": "composer install",
+   "before": [{"root": ".", "argv": ["git", "clone", "https://github.com/symfony/demo.git", "${{ github.job }}"], "declared_in": ".github/workflows/end_to_end_tests.yaml:124"}],
+   "needs": {"tools": [{"name": "php 8.4", "at": ".github/workflows/end_to_end_tests.yaml:119"}], "files": [{"name": "composer.lock", "at": "composer.lock"}]},
+   "what": "Installs the dependencies of a fresh clone of the repository.",
+   "note": "It runs in the folder of the clone, which is the project's root.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["composer", "install"],
+   "source": "project", "grade": "dichiarato", "declared_in": ".devcontainer/devcontainer.json:10", "has": "\"composer\", \"install\"",
+   "also_in": ["README.md:38"],
+   "needs": {"tools": [{"name": "php 8.4", "at": ".devcontainer/devcontainer.json:6"}], "files": [{"name": "composer.lock", "at": "composer.lock"}]},
+   "what": "Installs the dependencies when the content of the dev container is updated.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["@auto-scripts"],
+   "source": "project", "grade": "dichiarato", "declared_in": "composer.json:107", "has": "@auto-scripts", "also_in": ["composer.json:110"], "inside": "composer.json",
+   "what": "The call of the auto-scripts, which Composer makes after an install (post-install-cmd) and an update (post-update-cmd).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["-r", "@rename('.env.local.demo', '.env.local');"],
+   "source": "project", "grade": "dichiarato", "declared_in": "composer.json:100", "has": "@rename('.env.local.demo', '.env.local')", "inside": "composer.json",
+   "needs": {"files": [{"name": ".env.local.demo", "at": ".env.local.demo"}]},
+   "what": "Renames .env.local.demo to .env.local, so that the local environment has its secret.",
+   "note": "A php-script: Symfony Flex runs these words with the PHP interpreter. It moves a tracked file: after it the checkout shows .env.local.demo as deleted.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["cache:clear"],
+   "source": "project", "grade": "dichiarato", "declared_in": "composer.json:101", "has": "\"cache:clear\": \"symfony-cmd\"", "inside": "composer.json",
+   "what": "Clears and warms up the Symfony cache of the environment.",
+   "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["assets:install", "%PUBLIC_DIR%"],
+   "source": "project", "grade": "dichiarato", "declared_in": "composer.json:102", "has": "assets:install %PUBLIC_DIR%", "inside": "composer.json",
+   "what": "Puts the public files of the bundles in the public folder.",
+   "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console and replaces %PUBLIC_DIR%.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["importmap:install"],
+   "source": "project", "grade": "dichiarato", "declared_in": "composer.json:103", "has": "\"importmap:install\": \"symfony-cmd\"", "inside": "composer.json",
+   "needs": {"files": [{"name": "importmap.php", "at": "importmap.php:14"}]},
+   "what": "Downloads into assets/vendor the JavaScript and CSS packages the import map lists by version.",
+   "note": "A symfony-cmd: Symfony Flex runs it as a command of bin/console.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["php", "bin/console", "doctrine:fixtures:load"], "interactive": true,
+   "source": "project", "grade": "dichiarato", "declared_in": "templates/security/login.html.twig:95", "has": "php bin/console doctrine:fixtures:load", "from_docs": true, "configured_in": "src/DataFixtures/AppFixtures.php:35",
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": "README.md:38"}],
+   "needs": {
+    "files": [{"name": "vendor/autoload_runtime.php", "at": "bin/console:11"}],
+    "env": [{"name": "APP_ENV", "at": "config/bundles.php:12"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}]
+   },
+   "what": "Empties the database and loads the sample data: three users (jane_admin, tom_admin, john_user), nine tags and the sample posts with their comments.",
+   "note": "Only the help text of the login page writes the command. It exists only in dev and test (config/bundles.php:12), it asks before it empties the database, and it writes random texts: the posts differ at every load.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "symfony/symfony-demo", "root": ".", "argv": ["php", "bin/console", "app:add-user"], "interactive": true,
+   "source": "project", "grade": "dichiarato", "declared_in": "src/Command/AddUserCommand.php:37", "has": "php bin/console app:add-user", "from_docs": true, "configured_in": "src/Command/AddUserCommand.php:52",
+   "also_in": ["templates/security/login.html.twig:101"],
+   "before": [{"root": ".", "argv": ["composer", "install"], "declared_in": "README.md:38"}],
+   "needs": {
+    "files": [{"name": "vendor/autoload_runtime.php", "at": "bin/console:11"}],
+    "env": [{"name": "APP_ENV", "at": "bin/console:18"}, {"name": "DATABASE_URL", "at": "config/packages/doctrine.yaml:3"}]
+   },
+   "what": "Creates a user, or an administrator with --admin, asking for what is not given as an argument.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {"name": "APP_ENV", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["tests", "starts", "builds", "prepares"], "read_in": "public/index.php:8", "required": false, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "script", "at": "phpunit.dist.xml:16", "how": "literal"}],
+   "what": "The Symfony environment: dev, prod or test.", "note": "Also read at bin/console:18 and tests/object-manager.php:19. Without it the Symfony Runtime, vendor code, has its own default."},
+  {"name": "APP_DEBUG", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["tests", "starts", "prepares"], "read_in": "public/index.php:8", "required": false, "default_in": null, "set_in": [],
+   "what": "Whether the kernel runs in debug mode.", "note": "Also read at bin/console:18 and tests/bootstrap.php:20. No file of the project sets it: Symfony's Dotenv and Runtime, vendor code, derive it from APP_ENV."},
+  {"name": "APP_SECRET", "secret": true, "units": ["symfony/symfony-demo"], "used_for": ["tests", "starts", "prepares"], "read_in": "config/packages/framework.yaml:3", "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.local.demo", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}],
+   "what": "The secret of the kernel, which also signs the remember-me cookie (config/packages/security.yaml:46)."},
+  {"name": "APP_SHARE_DIR", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["starts"], "read_in": "src/Kernel.php:19", "required": false, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}],
+   "what": "The folder for the data the servers of one application share.", "note": "Read by the framework: read_in is the line of the project that binds it (the kernel trait)."},
+  {"name": "DATABASE_URL", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["tests", "starts", "prepares"], "read_in": "config/packages/doctrine.yaml:3", "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}],
+   "what": "The address of the database.", "note": "Not a secret by default here: composer.json:12, src/EventSubscriber/CheckRequirementsSubscriber.php:25 and src/Controller/Admin/BlogController.php:172 state the application uses an SQLite database file by default. With a client-server database it would hold a password."},
+  {"name": "MAILER_DSN", "secret": true, "units": ["symfony/symfony-demo"], "used_for": ["starts"], "read_in": "config/packages/mailer.yaml:3", "required": false, "feature": "outgoing e-mail", "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}],
+   "what": "The address of the transport of the outgoing e-mail.", "note": "Dev and test override it with a literal that disables delivery (config/packages/mailer.yaml:9 and :15); only prod reads MAILER_DSN, where a real mail transport DSN carries credentials (.env was not opened)."},
+  {"name": "DEFAULT_URI", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["tests", "starts", "prepares"], "read_in": "config/packages/routing.yaml:5", "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}],
+   "what": "The address the router builds absolute links from outside of a request."},
+  {"name": "KERNEL_CLASS", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["tests"], "read_in": "tests/Command/AbstractCommandTestCase.php:18", "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env.test", "how": "literal"}],
+   "what": "The kernel class the functional tests boot.", "note": "Read by the framework's KernelTestCase: read_in is a line of the project that extends it."},
+  {"name": "TEST_TOKEN", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["tests"], "read_in": "config/packages/doctrine.yaml:30", "required": false, "default_in": "config/packages/doctrine.yaml:30", "set_in": [],
+   "what": "The suffix of the test database of one parallel process, typically set by ParaTest."},
+  {"name": "VAR_DUMPER_SERVER", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["starts", "prepares"], "read_in": "config/packages/debug.yaml:5", "required": false, "feature": "dumps sent to a central server", "default_in": null, "set_in": [],
+   "what": "The address of the dump server in dev.", "note": "No file of the project sets it; the default is the debug bundle's, vendor code."},
+  {"name": "FRANKENPHP_HOT_RELOAD", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["starts"], "read_in": "templates/base.html.twig:27", "required": false, "feature": "hot reload of the pages in the browser", "default_in": null, "set_in": [],
+   "what": "The address of the hot-reload stream, which FrankenPHP sets when it serves the application with that feature."},
+  {"name": "SHELL_VERBOSITY", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["tests"], "read_in": "src/Kernel.php:17", "required": false, "default_in": null,
+   "set_in": [{"where": "script", "at": "phpunit.dist.xml:17", "how": "literal"}],
+   "what": "The verbosity of the kernel and of the console, lowered in the tests.", "note": "Read by the framework: read_in is the line of the project that binds it (the base kernel)."},
+  {"name": "SYMFONY_TRUSTED_PROXIES", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["starts"], "read_in": "config/bundles.php:4", "required": false, "feature": "requests forwarded by a proxy", "default_in": null,
+   "set_in": [{"where": "script", "at": ".devcontainer/devcontainer.json:17", "how": "literal"}],
+   "what": "The proxies whose forwarded headers the application trusts.", "note": "Read by the framework: read_in is the line of the project that registers it."},
+  {"name": "SYMFONY_TRUSTED_HEADERS", "secret": false, "units": ["symfony/symfony-demo"], "used_for": ["starts"], "read_in": "config/bundles.php:4", "required": false, "feature": "requests forwarded by a proxy", "default_in": null,
+   "set_in": [{"where": "script", "at": ".devcontainer/devcontainer.json:18", "how": "literal"}],
+   "what": "The forwarded headers the application trusts.", "note": "Read by the framework: read_in is the line of the project that registers it."}
+ ],
+ "logins": [
+  {"interface": "Secure Sign in", "unit": "symfony/symfony-demo", "method": "form", "at": "templates/security/login.html.twig:20", "has": "path('security_login')", "checked_at": "config/packages/security.yaml:30",
+   "account": {"from": "seed", "env": [], "at": "src/DataFixtures/AppFixtures.php:107", "user": "jane_admin", "documented_in": "templates/security/login.html.twig:78"},
+   "needed_for": ["tests of symfony/symfony-demo", "Publication of a comment", "Sign-in with username and password", "Sign-out", "Change of the password", "Editing of the user profile", "Listing of the administrator's posts", "Creation of a post", "Display of a post in the backend", "Editing of a post", "Deletion of a post"],
+   "what": "The sample administrator of the fixtures, author of the first post, signs in with the form.",
+   "note": "The password is written in the fixtures and shown on the login page: see the gaps secret_in_source. The functional tests sign in as this user through the test client (loginUser), without the form, and need it in the test database. Whether the tracked database files already hold it was not established."},
+  {"interface": "Secure Sign in", "unit": "symfony/symfony-demo", "method": "form", "at": "templates/security/login.html.twig:20", "has": "path('security_login')", "checked_at": "config/packages/security.yaml:30",
+   "account": {"from": "seed", "env": [], "at": "src/DataFixtures/AppFixtures.php:109", "user": "john_user", "documented_in": "templates/security/login.html.twig:68"},
+   "needed_for": ["tests of symfony/symfony-demo"],
+   "what": "The sample user without the administrator's role signs in with the form.",
+   "note": "It comments and edits its profile, and gets the 403 page from the backend; the test of the denied access signs in as this user through the test client. Without redirect_to a sign-in sends it to the backend, hence to that page."},
+  {"interface": "Secure Sign in", "unit": "symfony/symfony-demo", "method": "form", "at": "templates/security/login.html.twig:20", "has": "path('security_login')", "checked_at": "config/packages/security.yaml:30",
+   "account": {"from": "seed", "env": [], "at": "src/DataFixtures/AppFixtures.php:108", "user": "tom_admin"},
+   "needed_for": [],
+   "what": "The second sample administrator signs in with the form; it shows that an administrator cannot open the posts of another."},
+  {"interface": "Secure Sign in", "unit": "symfony/symfony-demo", "method": "form", "at": "templates/security/login.html.twig:20", "has": "path('security_login')", "checked_at": "config/packages/security.yaml:30",
+   "account": {"from": "seed", "env": [], "at": "src/Command/AddUserCommand.php:181", "documented_in": "templates/security/login.html.twig:101"},
+   "needed_for": [],
+   "what": "An account created on demand with app:add-user, with the name and the password its arguments give, signs in with the form.",
+   "note": "There is no registration page."},
+  {"interface": null, "unit": "symfony/symfony-demo", "method": "basic", "at": "config/packages/security.yaml:83", "has": "http_basic", "checked_at": "config/packages/security.yaml:83",
+   "account": {"from": "seed", "env": [], "at": "src/DataFixtures/AppFixtures.php:107", "user": "jane_admin"},
+   "needed_for": [],
+   "what": "HTTP Basic with the users of the database, in the test environment only.",
+   "note": "No test of the project uses it: they sign in through loginUser."}
+ ],
+ "gaps": [
+  {"class": "no_ui_tests", "unit": "symfony/symfony-demo", "what": "The Blog has no test driven by a browser.", "why": "The functional tests use the in-process client of WebTestCase, which opens no browser; the Panther extension is commented out in phpunit.dist.xml:48."},
+  {"class": "no_ui_tests", "unit": "symfony/symfony-demo", "what": "The Backend has no test driven by a browser.", "why": "As for the Blog: tests/Controller/Admin/BlogControllerTest.php uses the in-process client, so the confirmation dialog and the tags field of assets/admin.js are never exercised."},
+  {"class": "no_debug", "unit": "symfony/symfony-demo", "what": "No debug command or debug configuration.", "why": "No launch configuration, no Xdebug setting and no such script in the checkout; the profiler, the toolbar and the dump server of the dev environment (config/packages/debug.yaml:4) observe the application and attach no debugger, and the commands brief gives no attach convention for PHP."},
+  {"class": "other_kind", "unit": "symfony/symfony-demo", "what": "Linters, audits and operations: PHP-CS-Fixer (check --diff --using-cache=no), composer validate, lint:yaml, lint:twig, lint:xliff, lint:translations, lint:container, doctrine:schema:validate, composer audit and phpstan analyze; php bin/console about and symfony server:stop; app:list-users and app:delete-user.", "why": ".github/workflows/lint.yaml:26, :48, :56, :60, :64, :68, :72, :76, :80 and :100; .github/workflows/end_to_end_tests.yaml:131 and :134; src/Command/ListUsersCommand.php:33 and src/Command/DeleteUserCommand.php:33. None of them tests, starts, builds, prepares or debugs."},
+  {"class": "environment_file", "unit": "symfony/symfony-demo", "what": ".env is a tracked file of values: APP_ENV, APP_SECRET, APP_SHARE_DIR, DATABASE_URL, MAILER_DSN, DEFAULT_URI.", "why": "Its names were read, its values were not: what is empty there and what is not was not established."},
+  {"class": "environment_file", "unit": "symfony/symfony-demo", "what": ".env.dev is a tracked file with no variable.", "why": "The listing of its names is empty; the file was not opened."},
+  {"class": "environment_file", "unit": "symfony/symfony-demo", "what": ".env.local.demo is a tracked file of values: APP_SECRET.", "why": "Its names were read, its values were not. Composer renames it to .env.local at installation (composer.json:100)."},
+  {"class": "environment_file", "unit": "symfony/symfony-demo", "what": ".env.test is a tracked file of values: KERNEL_CLASS, APP_SECRET, DATABASE_URL.", "why": "Its names were read, its values were not."},
+  {"class": "secret_in_source", "unit": "symfony/symfony-demo", "what": "The password of the three sample users is written in the fixtures.", "why": "src/DataFixtures/AppFixtures.php:107, :108 and :109: sample credentials of a demo, by design."},
+  {"class": "secret_in_source", "unit": "symfony/symfony-demo", "what": "The password of two sample users is written in the login page.", "why": "templates/security/login.html.twig:69 and :79: the help table shows it to whoever opens the page."},
+  {"class": "secret_in_source", "unit": "symfony/symfony-demo", "what": "The password of two sample users is written in the Stimulus controller that prefills the login form.", "why": "assets/controllers/login-controller.js:21 and :26."},
+  {"class": "secret_in_source", "unit": "symfony/symfony-demo", "what": "Passwords of test users are written in the tests.", "why": "tests/Controller/UserControllerTest.php:93 and :98, tests/Command/AddUserCommandTest.php:25."},
+  {"class": "outside_repository", "unit": "symfony/symfony-demo", "what": "What symfony new --demo and composer create-project install is not this checkout.", "why": ".github/workflows/end_to_end_tests.yaml:35 and :82 (README.md:25 and :33) download the published demo into a new folder, so they are not preparations of this one."},
+  {"class": "not_established", "unit": "symfony/symfony-demo", "what": "That the starts use the tracked data/database.sqlite and the tests data/database_test.sqlite, and whether the two files hold the schema, the sample users and the sample posts.", "why": "The addresses are in .env and .env.test, which were not opened: the link is inferred from the files' names. The files are binary and were not opened either. The README says that nothing has to be configured before a start (README.md:44) and no CI step creates or fills a database, so the tests and the starts must find it ready."},
+  {"class": "not_established", "unit": "symfony/symfony-demo", "what": "How the schema is created from nothing.", "why": "There are no migrations and no file declares the commands; src/EventSubscriber/CheckRequirementsSubscriber.php:61 only names doctrine:database:create, doctrine:schema:create and doctrine:database:drop to give a better error."},
+  {"class": "not_established", "unit": "symfony/symfony-demo", "what": "A build for production.", "why": "No file declares one (asset-map:compile and dotenv dump are written nowhere); config/preload.php:3 and the when@prod blocks of config/packages only configure the environment."},
+  {"class": "not_established", "unit": "symfony/symfony-demo", "what": "How APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read, and the defaults of APP_ENV, APP_DEBUG and VAR_DUMPER_SERVER.", "why": "Only vendor code, which is not tracked, reads or defaults them: read_in is the line of the project that binds the reader, and what each is for is Symfony's documented meaning."},
+  {"class": "not_established", "unit": "symfony/symfony-demo", "what": "The variables only the workflow steps read are not in environment: NEEDS_CONTEXT, GITHUB_SERVER_URL, GITHUB_REPOSITORY and GITHUB_RUN_ID in the issue script, HOME, XDG_DATA_HOME and XDG_CONFIG_HOME in the diagnostics.", "why": ".github/workflows/end_to_end_tests.yaml:166-169, :182 and :57-58: the runner gives them and no test, start, build, preparation or release of the project needs them; so for the workflow variable fail-fast (tests.yaml:10, lint.yaml:10), which nothing reads."},
+  {"class": "not_established", "unit": "symfony/symfony-demo", "what": "How Apache or Nginx serve the application.", "why": "README.md:56 names them and public/.htaccess configures Apache's rewriting, but no file gives a start command or a port."},
+  {"class": "not_established", "unit": "symfony/symfony-demo", "what": "The PHP version a person needs, by the documentation.", "why": "README.md:12 says 8.2.0 or higher and composer.json:9 requires 8.4 or higher: the commands follow the manifest."}
+ ]
 }

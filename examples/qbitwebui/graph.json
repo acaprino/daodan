@@ -144,7 +144,7 @@
       "test": null,
       "runnable": true,
       "type": "service",
-      "description": "Go HTTP agent that runs network diagnostics (speed test, DNS, interfaces, routes) beside a qBittorrent instance."
+      "description": "Go HTTP agent that runs network diagnostics (public IP, speed test, DNS, interfaces) beside a qBittorrent instance."
     }
   ],
   "module_edges": [

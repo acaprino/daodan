@@ -8,36 +8,13 @@
       "kind": "prepares",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "install",
-        "--frozen-lockfile"
-      ],
+      "argv": ["bun", "install", "--frozen-lockfile"],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/tests.yml:18",
       "has": "bun install --frozen-lockfile",
-      "also_in": [
-        ".github/workflows/docs.yml:28"
-      ],
-      "needs": {
-        "files": [
-          {
-            "name": "package.json",
-            "at": "Dockerfile:3"
-          },
-          {
-            "name": "bun.lock",
-            "at": "Dockerfile:3"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": ".github/workflows/tests.yml:17"
-          }
-        ]
-      },
+      "also_in": [".github/workflows/docs.yml:28"],
+      "needs": {"files": [{"name": "package.json", "at": "Dockerfile:3"}, {"name": "bun.lock", "at": "Dockerfile:3"}], "tools": [{"name": "bun", "at": ".github/workflows/tests.yml:17"}]},
       "what": "Installs locked JavaScript and TypeScript dependencies with Bun in CI.",
       "in_daodan": "not measured"
     },
@@ -45,33 +22,12 @@
       "kind": "prepares",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "install",
-        "--frozen-lockfile"
-      ],
+      "argv": ["bun", "install", "--frozen-lockfile"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:4",
       "has": "bun install --frozen-lockfile",
-      "needs": {
-        "files": [
-          {
-            "name": "package.json",
-            "at": "Dockerfile:3"
-          },
-          {
-            "name": "bun.lock",
-            "at": "Dockerfile:3"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": "Dockerfile:1"
-          }
-        ]
-      },
+      "needs": {"files": [{"name": "package.json", "at": "Dockerfile:3"}, {"name": "bun.lock", "at": "Dockerfile:3"}], "tools": [{"name": "bun", "at": "Dockerfile:1"}]},
       "what": "Installs locked JavaScript and TypeScript dependencies in the container builder image.",
       "in_daodan": "not measured"
     },
@@ -79,45 +35,24 @@
       "kind": "prepares",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "install"
-      ],
+      "argv": ["bun", "install"],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:86",
       "has": "bun install",
-      "needs": {
-        "files": [
-          {
-            "name": "package.json",
-            "at": "package.json:1"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": "package.json:6"
-          }
-        ]
-      },
+      "needs": {"files": [{"name": "package.json", "at": "package.json:1"}], "tools": [{"name": "bun", "at": "package.json:6"}]},
       "what": "Installs dependencies for local development.",
       "note": "package.json:11 runs preinstall 'npx only-allow bun' to reject non-Bun package managers.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "tests",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "run",
-        "test"
-      ],
-      "env": {
-        "CI": "true"
-      },
+      "argv": ["bun", "run", "test"],
+      "env": {"CI": "true"},
       "runner": "vitest",
       "scope": "unit",
       "source": "ci",
@@ -126,52 +61,11 @@
       "has": "bun run test",
       "configured_in": "vitest.config.ts",
       "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": ".github/workflows/tests.yml:18"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "run",
-            "lint"
-          ],
-          "declared_in": ".github/workflows/tests.yml:19"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "run",
-            "build"
-          ],
-          "declared_in": ".github/workflows/tests.yml:20"
-        }
+        {"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/tests.yml:18"},
+        {"root": ".", "argv": ["bun", "run", "lint"], "declared_in": ".github/workflows/tests.yml:19"},
+        {"root": ".", "argv": ["bun", "run", "build"], "declared_in": ".github/workflows/tests.yml:20"}
       ],
-      "needs": {
-        "env": [
-          {
-            "name": "CI",
-            "at": ".github/workflows/tests.yml:23"
-          }
-        ],
-        "tools": [
-          {
-            "name": "node",
-            "at": ".github/workflows/tests.yml:14"
-          },
-          {
-            "name": "bun",
-            "at": ".github/workflows/tests.yml:17"
-          }
-        ]
-      },
+      "needs": {"env": [{"name": "CI", "at": ".github/workflows/tests.yml:23"}], "tools": [{"name": "node", "at": ".github/workflows/tests.yml:14"}, {"name": "bun", "at": ".github/workflows/tests.yml:17"}]},
       "what": "Runs the Vitest unit test suite in CI with the default reporter.",
       "in_daodan": "not measured"
     },
@@ -179,10 +73,7 @@
       "kind": "tests",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "vitest",
-        "run"
-      ],
+      "argv": ["vitest", "run"],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -190,14 +81,7 @@
       "declared_in": "package.json:21",
       "has": "\"test\": \"vitest run\"",
       "configured_in": "vitest.config.ts",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun install", "at": "README.md:86"}]},
       "what": "Runs all 24 Vitest unit test suites once under jsdom with bun:sqlite mocked.",
       "in_daodan": "not measured"
     },
@@ -205,9 +89,7 @@
       "kind": "tests",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "vitest"
-      ],
+      "argv": ["vitest"],
       "runner": "vitest",
       "scope": "unit",
       "interactive": true,
@@ -216,14 +98,7 @@
       "declared_in": "package.json:22",
       "has": "\"test:watch\": \"vitest\"",
       "configured_in": "vitest.config.ts",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun install", "at": "README.md:86"}]},
       "what": "Starts Vitest in interactive watch mode.",
       "in_daodan": "not measured"
     },
@@ -231,11 +106,7 @@
       "kind": "tests",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "vitest",
-        "run",
-        "--coverage"
-      ],
+      "argv": ["vitest", "run", "--coverage"],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -243,62 +114,25 @@
       "declared_in": "package.json:23",
       "has": "\"test:coverage\": \"vitest run --coverage\"",
       "configured_in": "vitest.config.ts",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun install", "at": "README.md:86"}]},
       "what": "Runs the Vitest test suite and generates V8 code coverage reports.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "builds",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "run",
-        "build"
-      ],
+      "argv": ["bun", "run", "build"],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/tests.yml:20",
       "has": "bun run build",
       "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": ".github/workflows/tests.yml:18"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "run",
-            "lint"
-          ],
-          "declared_in": ".github/workflows/tests.yml:19"
-        }
+        {"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/tests.yml:18"},
+        {"root": ".", "argv": ["bun", "run", "lint"], "declared_in": ".github/workflows/tests.yml:19"}
       ],
-      "needs": {
-        "tools": [
-          {
-            "name": "node",
-            "at": ".github/workflows/tests.yml:14"
-          },
-          {
-            "name": "bun",
-            "at": ".github/workflows/tests.yml:17"
-          }
-        ]
-      },
+      "needs": {"tools": [{"name": "node", "at": ".github/workflows/tests.yml:14"}, {"name": "bun", "at": ".github/workflows/tests.yml:17"}]},
       "what": "Type-checks and builds the React SPA in CI.",
       "in_daodan": "not measured"
     },
@@ -306,34 +140,13 @@
       "kind": "builds",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "run",
-        "build"
-      ],
+      "argv": ["bun", "run", "build"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:6",
       "has": "RUN bun run build",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": "Dockerfile:4"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "bun",
-            "at": "Dockerfile:1"
-          }
-        ]
-      },
+      "before": [{"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Dockerfile:4"}],
+      "needs": {"tools": [{"name": "bun", "at": "Dockerfile:1"}]},
       "what": "Builds the frontend assets into dist/ inside the container build stage.",
       "in_daodan": "not measured"
     },
@@ -341,27 +154,14 @@
       "kind": "builds",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "tsc",
-        "-b",
-        "&&",
-        "vite",
-        "build"
-      ],
+      "argv": ["tsc", "-b", "&&", "vite", "build"],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:15",
       "has": "\"build\": \"tsc -b && vite build\"",
       "configured_in": "vite.config.ts",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun install", "at": "README.md:86"}]},
       "what": "Type-checks all TypeScript project references and bundles the React SPA with Vite.",
       "in_daodan": "not measured"
     },
@@ -369,35 +169,14 @@
       "kind": "builds",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "run",
-        "docs:build"
-      ],
+      "argv": ["bun", "run", "docs:build"],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docs.yml:30",
       "has": "bun run docs:build",
       "configured_in": "docs/.vitepress/config.ts",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": ".github/workflows/docs.yml:28"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "bun",
-            "at": ".github/workflows/docs.yml:26"
-          }
-        ]
-      },
+      "before": [{"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/docs.yml:28"}],
+      "needs": {"tools": [{"name": "bun", "at": ".github/workflows/docs.yml:26"}]},
       "what": "Builds the VitePress documentation site for GitHub Pages deployment.",
       "in_daodan": "not measured"
     },
@@ -405,24 +184,13 @@
       "kind": "builds",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "vitepress",
-        "build",
-        "docs"
-      ],
+      "argv": ["vitepress", "build", "docs"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:25",
       "has": "\"docs:build\": \"vitepress build docs\"",
       "configured_in": "docs/.vitepress/config.ts",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun install", "at": "README.md:86"}]},
       "what": "Builds static HTML output for the documentation site under docs/.vitepress/dist.",
       "in_daodan": "not measured"
     },
@@ -430,72 +198,35 @@
       "kind": "builds",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "docker",
-        "build",
-        "."
-      ],
+      "argv": ["docker", "build", "."],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:1",
       "has": "FROM oven/bun:alpine AS builder",
-      "needs": {
-        "tools": [
-          {
-            "name": "docker",
-            "at": "Dockerfile:1"
-          }
-        ]
-      },
+      "needs": {"tools": [{"name": "docker", "at": "Dockerfile:1"}]},
       "what": "Builds the production qbitwebui container image from the root Dockerfile.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "starts",
       "unit": "qbitwebui",
       "interface": "Web app",
       "root": ".",
-      "argv": [
-        "concurrently",
-        "bun run dev:server",
-        "vite"
-      ],
+      "argv": ["concurrently", "bun run dev:server", "vite"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:12",
       "has": "\"dev\": \"concurrently \\\"bun run dev:server\\\" \\\"vite\\\"\"",
       "ports": [
-        {
-          "service": "Server",
-          "port": 3000,
-          "port_in": "src/server/index.ts:55"
-        },
-        {
-          "service": "Web app",
-          "port": 5173,
-          "port_in": "src/server/index.ts:28"
-        }
+        {"service": "Server", "port": 3000, "port_in": "src/server/index.ts:55"},
+        {"service": "Web app", "port": 5173, "port_in": "src/server/index.ts:28"}
       ],
       "surface": "web",
       "needs": {
-        "env": [
-          {
-            "name": "ENCRYPTION_KEY",
-            "at": "src/server/utils/crypto.ts:12"
-          }
-        ],
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": "package.json:6"
-          }
-        ]
+        "env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}],
+        "commands": [{"name": "bun install", "at": "README.md:86"}],
+        "tools": [{"name": "bun", "at": "package.json:6"}]
       },
       "what": "Starts the Bun Hono backend in watch mode alongside the Vite development server.",
       "in_daodan": "not measured"
@@ -504,12 +235,7 @@
       "kind": "starts",
       "unit": "qbitwebui",
       "root": ".",
-      "argv": [
-        "bun",
-        "run",
-        "--watch",
-        "src/server/index.ts"
-      ],
+      "argv": ["bun", "run", "--watch", "src/server/index.ts"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:13",
@@ -517,24 +243,9 @@
       "port": 3000,
       "port_in": "src/server/index.ts:55",
       "needs": {
-        "env": [
-          {
-            "name": "ENCRYPTION_KEY",
-            "at": "src/server/utils/crypto.ts:12"
-          }
-        ],
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": "package.json:6"
-          }
-        ]
+        "env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}],
+        "commands": [{"name": "bun install", "at": "README.md:86"}],
+        "tools": [{"name": "bun", "at": "package.json:6"}]
       },
       "what": "Starts only the Bun Hono API server with live reload on port 3000.",
       "in_daodan": "not measured"
@@ -544,9 +255,7 @@
       "unit": "qbitwebui",
       "interface": "Web app",
       "root": ".",
-      "argv": [
-        "vite"
-      ],
+      "argv": ["vite"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:14",
@@ -555,14 +264,7 @@
       "port": 5173,
       "port_in": "src/server/index.ts:28",
       "surface": "web",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun install", "at": "README.md:86"}]},
       "what": "Starts the Vite dev server for the React SPA and proxies /api to localhost:3000.",
       "in_daodan": "not measured"
     },
@@ -571,40 +273,19 @@
       "unit": "qbitwebui",
       "interface": "Web app",
       "root": ".",
-      "argv": [
-        "bun",
-        "run",
-        "src/server/index.ts"
-      ],
+      "argv": ["bun", "run", "src/server/index.ts"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:16",
       "has": "\"start\": \"bun run src/server/index.ts\"",
-      "also_in": [
-        "Dockerfile:23"
-      ],
+      "also_in": ["Dockerfile:23"],
       "port": 3000,
       "port_in": "src/server/index.ts:55",
       "surface": "web",
       "needs": {
-        "env": [
-          {
-            "name": "ENCRYPTION_KEY",
-            "at": "src/server/utils/crypto.ts:12"
-          }
-        ],
-        "commands": [
-          {
-            "name": "bun run build",
-            "at": "Dockerfile:6"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": "package.json:6"
-          }
-        ]
+        "env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}],
+        "commands": [{"name": "bun run build", "at": "Dockerfile:6"}],
+        "tools": [{"name": "bun", "at": "package.json:6"}]
       },
       "what": "Starts the Bun Hono server on port 3000; serves built ./dist assets when NODE_ENV=production.",
       "in_daodan": "not measured"
@@ -614,10 +295,7 @@
       "unit": "qbitwebui",
       "interface": "Web app",
       "root": ".",
-      "argv": [
-        "vite",
-        "preview"
-      ],
+      "argv": ["vite", "preview"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:20",
@@ -625,14 +303,7 @@
       "configured_in": "vite.config.ts",
       "port": null,
       "surface": "web",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun run build",
-            "at": "package.json:15"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun run build", "at": "package.json:15"}]},
       "what": "Serves the production Vite bundle locally for preview.",
       "in_daodan": "not measured"
     },
@@ -641,11 +312,7 @@
       "unit": "qbitwebui",
       "interface": "Documentation site",
       "root": ".",
-      "argv": [
-        "vitepress",
-        "dev",
-        "docs"
-      ],
+      "argv": ["vitepress", "dev", "docs"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:24",
@@ -653,14 +320,7 @@
       "configured_in": "docs/.vitepress/config.ts",
       "port": null,
       "surface": "web",
-      "needs": {
-        "commands": [
-          {
-            "name": "bun install",
-            "at": "README.md:86"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "bun install", "at": "README.md:86"}]},
       "what": "Starts the VitePress development server for the documentation site.",
       "in_daodan": "not measured"
     },
@@ -669,11 +329,7 @@
       "unit": "qbitwebui",
       "interface": "Documentation site",
       "root": ".",
-      "argv": [
-        "vitepress",
-        "preview",
-        "docs"
-      ],
+      "argv": ["vitepress", "preview", "docs"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:26",
@@ -681,85 +337,41 @@
       "configured_in": "docs/.vitepress/config.ts",
       "port": null,
       "surface": "web",
-      "needs": {
-        "commands": [
-          {
-            "name": "vitepress build docs",
-            "at": "package.json:25"
-          }
-        ]
-      },
+      "needs": {"commands": [{"name": "vitepress build docs", "at": "package.json:25"}]},
       "what": "Previews the built VitePress documentation site locally.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "debug",
       "unit": "qbitwebui",
       "interface": "Web app",
       "root": ".",
-      "argv": [
-        "bun",
-        "--inspect",
-        "src/server/index.ts"
-      ],
+      "argv": ["bun", "--inspect", "src/server/index.ts"],
       "source": "proposal",
       "grade": "proposto",
       "surface": "web",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "install"
-          ],
-          "declared_in": "README.md:86"
-        }
-      ],
+      "before": [{"root": ".", "argv": ["bun", "install"], "declared_in": "README.md:86"}],
       "needs": {
-        "env": [
-          {
-            "name": "ENCRYPTION_KEY",
-            "at": "src/server/utils/crypto.ts:12"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": "package.json:6"
-          }
-        ]
+        "env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}],
+        "tools": [{"name": "bun", "at": "package.json:6"}]
       },
-      "rests_on": [
-        "package.json:16",
-        "src/server/index.ts:55"
-      ],
+      "rests_on": ["package.json:16", "src/server/index.ts:55"],
       "why": "Bun's documented inspector flag --inspect attaches a debugger to the declared server entrypoint src/server/index.ts.",
       "what": "Starts the Bun Hono server with the WebKit inspector enabled.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "builds",
       "unit": "github.com/mac-torreon/qbitwebui/net-agent",
       "root": "net-agent",
-      "argv": [
-        "go",
-        "build",
-        "-o",
-        "/dev/null",
-        "."
-      ],
+      "argv": ["go", "build", "-o", "/dev/null", "."],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/tests.yml:32",
       "has": "go build -o /dev/null .",
-      "needs": {
-        "tools": [
-          {
-            "name": "go",
-            "at": ".github/workflows/tests.yml:29"
-          }
-        ]
-      },
+      "needs": {"tools": [{"name": "go", "at": ".github/workflows/tests.yml:29"}]},
       "what": "Verifies compilation of the Go net-agent binary in CI.",
       "in_daodan": "not measured"
     },
@@ -767,35 +379,13 @@
       "kind": "builds",
       "unit": "github.com/mac-torreon/qbitwebui/net-agent",
       "root": "net-agent",
-      "argv": [
-        "go",
-        "build",
-        "-ldflags=-s -w",
-        "-o",
-        "net-agent",
-        "."
-      ],
-      "env": {
-        "CGO_ENABLED": "0"
-      },
+      "argv": ["go", "build", "-ldflags=-s -w", "-o", "net-agent", "."],
+      "env": {"CGO_ENABLED": "0"},
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "net-agent/Dockerfile:7",
       "has": "RUN CGO_ENABLED=0 go build",
-      "needs": {
-        "env": [
-          {
-            "name": "CGO_ENABLED",
-            "at": "net-agent/Dockerfile:7"
-          }
-        ],
-        "tools": [
-          {
-            "name": "go",
-            "at": "net-agent/Dockerfile:1"
-          }
-        ]
-      },
+      "needs": {"env": [{"name": "CGO_ENABLED", "at": "net-agent/Dockerfile:7"}], "tools": [{"name": "go", "at": "net-agent/Dockerfile:1"}]},
       "what": "Compiles a stripped static Linux binary for net-agent.",
       "in_daodan": "not measured"
     },
@@ -803,54 +393,29 @@
       "kind": "builds",
       "unit": "github.com/mac-torreon/qbitwebui/net-agent",
       "root": "net-agent",
-      "argv": [
-        "docker",
-        "build",
-        "-t",
-        "qbitwebui-agent",
-        "."
-      ],
+      "argv": ["docker", "build", "-t", "qbitwebui-agent", "."],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "net-agent/README.md:55",
       "has": "docker build -t qbitwebui-agent .",
-      "needs": {
-        "tools": [
-          {
-            "name": "docker",
-            "at": "net-agent/Dockerfile:1"
-          }
-        ]
-      },
+      "needs": {"tools": [{"name": "docker", "at": "net-agent/Dockerfile:1"}]},
       "what": "Builds the Alpine container image bundling net-agent, networking tools, and Ookla Speedtest CLI.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "starts",
       "unit": "github.com/mac-torreon/qbitwebui/net-agent",
       "root": "net-agent",
-      "argv": [
-        "/usr/local/bin/net-agent"
-      ],
+      "argv": ["/usr/local/bin/net-agent"],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "net-agent/Dockerfile:39",
       "has": "ENTRYPOINT [\"/usr/local/bin/net-agent\"]",
       "port": 9876,
       "port_in": "net-agent/Dockerfile:34",
-      "needs": {
-        "env": [
-          {
-            "name": "PORT",
-            "at": "net-agent/Dockerfile:34"
-          },
-          {
-            "name": "QBT_URL",
-            "at": "net-agent/Dockerfile:35"
-          }
-        ]
-      },
+      "needs": {"env": [{"name": "PORT", "at": "net-agent/Dockerfile:34"}, {"name": "QBT_URL", "at": "net-agent/Dockerfile:35"}]},
       "what": "Starts the compiled net-agent HTTP diagnostic server inside its container.",
       "in_daodan": "not measured"
     },
@@ -858,11 +423,7 @@
       "kind": "starts",
       "unit": "github.com/mac-torreon/qbitwebui/net-agent",
       "root": "net-agent",
-      "argv": [
-        "go",
-        "run",
-        "main.go"
-      ],
+      "argv": ["go", "run", "main.go"],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -870,131 +431,51 @@
       "has": "go run main.go",
       "port": 9876,
       "port_in": "net-agent/main.go:27",
-      "needs": {
-        "tools": [
-          {
-            "name": "go",
-            "at": "net-agent/go.mod:3"
-          }
-        ]
-      },
+      "needs": {"tools": [{"name": "go", "at": "net-agent/go.mod:3"}]},
       "what": "Runs the net-agent HTTP server locally on port 9876.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "debug",
       "unit": "github.com/mac-torreon/qbitwebui/net-agent",
       "root": "net-agent",
-      "argv": [
-        "dlv",
-        "debug",
-        "."
-      ],
+      "argv": ["dlv", "debug", "."],
       "source": "proposal",
       "grade": "proposto",
-      "needs": {
-        "tools": [
-          {
-            "name": "go",
-            "at": "net-agent/go.mod:3"
-          },
-          {
-            "name": "dlv",
-            "at": "net-agent/go.mod:3"
-          }
-        ]
-      },
-      "rests_on": [
-        "net-agent/go.mod:1",
-        "net-agent/main.go:22",
-        "net-agent/README.md:61"
-      ],
+      "needs": {"tools": [{"name": "go", "at": "net-agent/go.mod:3"}, {"name": "dlv", "at": "net-agent/go.mod:3"}]},
+      "rests_on": ["net-agent/go.mod:1", "net-agent/main.go:22", "net-agent/README.md:61"],
       "why": "Delve (dlv debug) is the standard Go debugger convention for attaching to net-agent's main package.",
       "what": "Compiles and launches net-agent under the Delve debugger.",
       "note": "Delve (dlv) is not declared by the repository and must be installed on the host.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": [
-        "bun",
-        "run",
-        "dev"
-      ],
+      "argv": ["bun", "run", "dev"],
       "source": "proposal",
       "grade": "proposto",
       "ports": [
-        {
-          "service": "Network agent",
-          "port": 9876,
-          "port_in": "net-agent/main.go:27"
-        },
-        {
-          "service": "Server",
-          "port": 3000,
-          "port_in": "src/server/index.ts:55"
-        },
-        {
-          "service": "Web app",
-          "port": 5173,
-          "port_in": "src/server/index.ts:28"
-        }
+        {"service": "Network agent", "port": 9876, "port_in": "net-agent/main.go:27"},
+        {"service": "Server", "port": 3000, "port_in": "src/server/index.ts:55"},
+        {"service": "Web app", "port": 5173, "port_in": "src/server/index.ts:28"}
       ],
       "surface": "web",
       "before": [
-        {
-          "root": ".",
-          "argv": [
-            "bun",
-            "install"
-          ],
-          "declared_in": "README.md:86"
-        },
-        {
-          "root": "net-agent",
-          "argv": [
-            "go",
-            "run",
-            "main.go"
-          ],
-          "declared_in": "net-agent/README.md:61"
-        }
+        {"root": ".", "argv": ["bun", "install"], "declared_in": "README.md:86"},
+        {"root": "net-agent", "argv": ["go", "run", "main.go"], "declared_in": "net-agent/README.md:61"}
       ],
       "needs": {
-        "env": [
-          {
-            "name": "ENCRYPTION_KEY",
-            "at": "src/server/utils/crypto.ts:12"
-          }
-        ],
-        "services": [
-          {
-            "name": "qBittorrent",
-            "at": "src/server/utils/qbt.ts:35"
-          }
-        ],
-        "tools": [
-          {
-            "name": "bun",
-            "at": "package.json:6"
-          },
-          {
-            "name": "go",
-            "at": "net-agent/go.mod:3"
-          }
-        ]
+        "env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}],
+        "services": [{"name": "qBittorrent", "at": "src/server/utils/qbt.ts:35"}],
+        "tools": [{"name": "bun", "at": "package.json:6"}, {"name": "go", "at": "net-agent/go.mod:3"}]
       },
-      "rests_on": [
-        "package.json:12",
-        "README.md:86",
-        "net-agent/README.md:61",
-        "src/server/index.ts:55",
-        "net-agent/main.go:27"
-      ],
+      "rests_on": ["package.json:12", "README.md:86", "net-agent/README.md:61", "src/server/index.ts:55", "net-agent/main.go:27"],
       "why": "No compose file is committed in the repository; running net-agent alongside bun run dev starts all local processes (Go agent, Bun Hono server, and Vite SPA).",
       "what": "Starts net-agent in the background and launches the Bun server plus Vite dev server.",
       "note": "An external qBittorrent instance is needed for torrent operations and net-agent SID verification.",
@@ -1005,13 +486,8 @@
     {
       "name": "ENCRYPTION_KEY",
       "secret": true,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts", "debug"],
       "read_in": "src/server/utils/crypto.ts:12",
       "required": true,
       "default_in": null,
@@ -1021,343 +497,167 @@
     {
       "name": "PORT",
       "secret": false,
-      "units": [
-        "qbitwebui",
-        "github.com/mac-torreon/qbitwebui/net-agent"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
-      "read_in": [
-        "src/server/index.ts:55",
-        "net-agent/main.go:25"
-      ],
+      "units": ["qbitwebui", "github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_for": ["starts", "debug"],
+      "read_in": ["src/server/index.ts:55", "net-agent/main.go:25"],
       "required": false,
-      "default_in": [
-        "src/server/index.ts:55",
-        "net-agent/main.go:27"
-      ],
+      "default_in": ["src/server/index.ts:55", "net-agent/main.go:27"],
       "set_in": [
-        {
-          "where": "dockerfile",
-          "at": "Dockerfile:16",
-          "how": "literal"
-        },
-        {
-          "where": "dockerfile",
-          "at": "net-agent/Dockerfile:34",
-          "how": "literal"
-        },
-        {
-          "where": "docs",
-          "at": "docs/guide/configuration.md:20",
-          "how": "literal"
-        },
-        {
-          "where": "docs",
-          "at": "net-agent/README.md:48",
-          "how": "literal"
-        }
+        {"where": "dockerfile", "at": "Dockerfile:16", "how": "literal"},
+        {"where": "dockerfile", "at": "net-agent/Dockerfile:34", "how": "literal"},
+        {"where": "docs", "at": "docs/guide/configuration.md:20", "how": "literal"},
+        {"where": "docs", "at": "net-agent/README.md:48", "how": "literal"}
       ],
       "what": "HTTP listening port (defaults to 3000 for the Bun server and 9876 for net-agent)."
     },
     {
       "name": "NODE_ENV",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": [
-        "src/server/index.ts:50",
-        "src/server/index.ts:56"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts"],
+      "read_in": ["src/server/index.ts:50", "src/server/index.ts:56"],
       "required": false,
       "feature": "serving built static ./dist SPA directly from Hono",
       "default_in": "src/server/index.ts:56",
-      "set_in": [
-        {
-          "where": "dockerfile",
-          "at": "Dockerfile:15",
-          "how": "literal"
-        }
-      ],
+      "set_in": [{"where": "dockerfile", "at": "Dockerfile:15", "how": "literal"}],
       "what": "Runtime environment name; when set to production, Hono serves the compiled SPA from ./dist."
     },
     {
       "name": "DATABASE_PATH",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts", "debug"],
       "read_in": "src/server/db/index.ts:4",
       "required": false,
       "default_in": "src/server/db/index.ts:4",
       "set_in": [
-        {
-          "where": "dockerfile",
-          "at": "Dockerfile:17",
-          "how": "literal"
-        },
-        {
-          "where": "docs",
-          "at": "docs/guide/configuration.md:21",
-          "how": "literal"
-        }
+        {"where": "dockerfile", "at": "Dockerfile:17", "how": "literal"},
+        {"where": "docs", "at": "docs/guide/configuration.md:21", "how": "literal"}
       ],
       "what": "Filesystem path to the SQLite database file (defaults to ./data/qbitwebui.db)."
     },
     {
       "name": "SALT_PATH",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts", "debug"],
       "read_in": "src/server/utils/crypto.ts:5",
       "required": false,
       "default_in": "src/server/utils/crypto.ts:5",
       "set_in": [
-        {
-          "where": "dockerfile",
-          "at": "Dockerfile:18",
-          "how": "literal"
-        },
-        {
-          "where": "docs",
-          "at": "docs/guide/configuration.md:22",
-          "how": "literal"
-        }
+        {"where": "dockerfile", "at": "Dockerfile:18", "how": "literal"},
+        {"where": "docs", "at": "docs/guide/configuration.md:22", "how": "literal"}
       ],
       "what": "Filesystem path to the 32-byte PBKDF2 salt file (defaults to ./data/.salt)."
     },
     {
       "name": "DATA_PATH",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts",
-        "debug",
-        "tests"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts", "debug", "tests"],
       "read_in": "src/server/utils/crossSeedCache.ts:9",
       "required": false,
       "default_in": "src/server/utils/crossSeedCache.ts:9",
-      "set_in": [
-        {
-          "where": "script",
-          "at": "__tests__/server/crossSeedCache.test.ts:7",
-          "how": "reference"
-        }
-      ],
+      "set_in": [{"where": "script", "at": "__tests__/server/crossSeedCache.test.ts:7", "how": "reference"}],
       "what": "Base directory for cross-seed-cache/ and cross-seeds/ torrent directories (defaults to ./data)."
     },
     {
       "name": "DISABLE_AUTH",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts", "debug"],
       "read_in": "src/server/db/index.ts:330",
       "required": false,
       "feature": "single-user mode without login (auto-seeds guest user id 1)",
       "default_in": null,
-      "set_in": [
-        {
-          "where": "docs",
-          "at": "docs/guide/configuration.md:37",
-          "how": "literal"
-        }
-      ],
+      "set_in": [{"where": "docs", "at": "docs/guide/configuration.md:37", "how": "literal"}],
       "what": "When set to true, bypasses session authentication and signs every request in as the guest user."
     },
     {
       "name": "DISABLE_REGISTRATION",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts", "debug"],
       "read_in": "src/server/db/index.ts:331",
       "required": false,
       "feature": "disabling self-registration and seeding a default admin account",
       "default_in": null,
-      "set_in": [
-        {
-          "where": "docs",
-          "at": "docs/guide/configuration.md:50",
-          "how": "literal"
-        }
-      ],
+      "set_in": [{"where": "docs", "at": "docs/guide/configuration.md:50", "how": "literal"}],
       "what": "When set to true, blocks POST /api/auth/register and generates a one-time random admin password on an empty database."
     },
     {
       "name": "DOWNLOADS_PATH",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
-      "read_in": [
-        "src/server/index.ts:37",
-        "src/server/routes/files.ts:9"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["starts", "debug"],
+      "read_in": ["src/server/index.ts:37", "src/server/routes/files.ts:9"],
       "required": false,
       "feature": "File Browser tool over host downloads directory",
       "default_in": null,
-      "set_in": [
-        {
-          "where": "docs",
-          "at": "docs/guide/configuration.md:66",
-          "how": "literal"
-        }
-      ],
+      "set_in": [{"where": "docs", "at": "docs/guide/configuration.md:66", "how": "literal"}],
       "what": "Host directory exposed through /api/files when configured."
     },
     {
       "name": "ALLOW_SELF_SIGNED_CERTS",
       "secret": false,
-      "units": [
-        "qbitwebui",
-        "github.com/mac-torreon/qbitwebui/net-agent"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
-      "read_in": [
-        "src/server/utils/fetch.ts:1",
-        "net-agent/main.go:34"
-      ],
+      "units": ["qbitwebui", "github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_for": ["starts", "debug"],
+      "read_in": ["src/server/utils/fetch.ts:1", "net-agent/main.go:34"],
       "required": false,
       "feature": "accepting self-signed TLS certificates for qBittorrent, Prowlarr, and net-agent",
       "default_in": null,
-      "set_in": [
-        {
-          "where": "docs",
-          "at": "docs/guide/configuration.md:79",
-          "how": "literal"
-        }
-      ],
+      "set_in": [{"where": "docs", "at": "docs/guide/configuration.md:79", "how": "literal"}],
       "what": "When set to true, disables TLS certificate verification on outbound HTTP clients."
     },
     {
       "name": "QBT_URL",
       "secret": false,
-      "units": [
-        "github.com/mac-torreon/qbitwebui/net-agent"
-      ],
-      "used_for": [
-        "starts",
-        "debug"
-      ],
+      "units": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_for": ["starts", "debug"],
       "read_in": "net-agent/main.go:29",
       "required": false,
       "default_in": "net-agent/main.go:31",
       "set_in": [
-        {
-          "where": "dockerfile",
-          "at": "net-agent/Dockerfile:35",
-          "how": "literal"
-        },
-        {
-          "where": "docs",
-          "at": "net-agent/README.md:21",
-          "how": "literal"
-        }
+        {"where": "dockerfile", "at": "net-agent/Dockerfile:35", "how": "literal"},
+        {"where": "docs", "at": "net-agent/README.md:21", "how": "literal"}
       ],
       "what": "Base URL of the local qBittorrent WebUI queried by net-agent to validate SID sessions (defaults to http://localhost:8080)."
     },
     {
       "name": "CI",
       "secret": false,
-      "units": [
-        "qbitwebui"
-      ],
-      "used_for": [
-        "tests"
-      ],
+      "units": ["qbitwebui"],
+      "used_for": ["tests"],
       "read_in": "vitest.config.ts:7",
       "required": false,
       "feature": "standard Vitest reporter instead of custom local reporter",
       "default_in": null,
-      "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/tests.yml:23",
-          "how": "literal"
-        }
-      ],
+      "set_in": [{"where": "ci", "at": ".github/workflows/tests.yml:23", "how": "literal"}],
       "what": "Switches Vitest from ./__tests__/reporter.ts to the default reporter when set to true."
     },
     {
       "name": "CGO_ENABLED",
       "secret": false,
-      "units": [
-        "github.com/mac-torreon/qbitwebui/net-agent"
-      ],
-      "used_for": [
-        "builds"
-      ],
+      "units": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_for": ["builds"],
       "read_in": "net-agent/Dockerfile:7",
       "required": false,
       "feature": "static Go binary build without CGO",
       "default_in": null,
-      "set_in": [
-        {
-          "where": "dockerfile",
-          "at": "net-agent/Dockerfile:7",
-          "how": "literal"
-        }
-      ],
+      "set_in": [{"where": "dockerfile", "at": "net-agent/Dockerfile:7", "how": "literal"}],
       "what": "Disables CGO during net-agent container compilation."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [
-        "release"
-      ],
-      "read_in": [
-        ".github/workflows/docker.yml:25",
-        ".github/workflows/docker.yml:62"
-      ],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/docker.yml:25", ".github/workflows/docker.yml:62"],
       "required": true,
       "default_in": null,
       "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/docker.yml:25",
-          "how": "secret"
-        },
-        {
-          "where": "ci",
-          "at": ".github/workflows/docker.yml:62",
-          "how": "secret"
-        }
+        {"where": "ci", "at": ".github/workflows/docker.yml:25", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/docker.yml:62", "how": "secret"}
       ],
       "what": "GitHub Actions token authenticating docker/login-action to push images to ghcr.io."
     }
@@ -1370,11 +670,7 @@
       "at": "src/components/AuthForm.tsx:62",
       "has": "onSubmit={handleSubmit}",
       "checked_at": "src/server/routes/auth.ts:85",
-      "account": {
-        "from": "registration",
-        "env": [],
-        "at": "src/server/routes/auth.ts:50"
-      },
+      "account": {"from": "registration", "env": [], "at": "src/server/routes/auth.ts:50"},
       "needed_for": [
         "User sign-in",
         "User sign-out",
@@ -1404,18 +700,8 @@
       "at": "src/components/AuthForm.tsx:62",
       "has": "onSubmit={handleSubmit}",
       "checked_at": "src/server/routes/auth.ts:85",
-      "account": {
-        "from": "seed",
-        "user": "admin",
-        "env": [
-          "DISABLE_REGISTRATION"
-        ],
-        "at": "src/server/db/index.ts:368",
-        "documented_in": "docs/guide/configuration.md:46"
-      },
-      "needed_for": [
-        "User sign-in"
-      ],
+      "account": {"from": "seed", "user": "admin", "env": ["DISABLE_REGISTRATION"], "at": "src/server/db/index.ts:368", "documented_in": "docs/guide/configuration.md:46"},
+      "needed_for": ["User sign-in"],
       "what": "When DISABLE_REGISTRATION=true on an empty database, server startup seeds user 'admin' with a randomly generated password printed once to stdout."
     },
     {
@@ -1426,15 +712,8 @@
       "at": "net-agent/main.go:100",
       "has": "X-QBT-SID",
       "checked_at": "net-agent/main.go:121",
-      "account": {
-        "from": "external",
-        "env": [],
-        "at": "net-agent/main.go:121",
-        "documented_in": "net-agent/README.md:26"
-      },
-      "needed_for": [
-        "Network diagnostics via agent"
-      ],
+      "account": {"from": "external", "env": [], "at": "net-agent/main.go:121", "documented_in": "net-agent/README.md:26"},
+      "needed_for": ["Network diagnostics via agent"],
       "what": "net-agent endpoints other than /health require a valid qBittorrent SID passed in header X-QBT-SID or cookie SID, verified against QBT_URL unless qBittorrent localhost auth bypass is detected."
     }
   ],

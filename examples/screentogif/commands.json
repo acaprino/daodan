@@ -18,73 +18,43 @@
         "Translator"
       ],
       "root": ".",
-      "argv": [
-        "dotnet",
-        "restore",
-        "GifRecorder.sln"
-      ],
+      "argv": ["dotnet", "restore", "GifRecorder.sln"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "GifRecorder.sln:1",
       "has": "Microsoft Visual Studio Solution File",
       "needs": {
         "files": [
-          {
-            "name": "Directory.Packages.props",
-            "at": "Directory.Packages.props:3"
-          },
-          {
-            "name": "Directory.Build.props",
-            "at": "Directory.Build.props:1"
-          }
+          {"name": "Directory.Packages.props", "at": "Directory.Packages.props:3"},
+          {"name": "Directory.Build.props", "at": "Directory.Build.props:1"}
         ],
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif/ScreenToGif.csproj:1"
-          }
+          {"name": "dotnet", "at": "ScreenToGif/ScreenToGif.csproj:1"}
         ]
       },
       "what": "Restores NuGet dependencies for all seven .NET projects in the solution using Central Package Management.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "builds",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [
-        "dotnet",
-        "build",
-        "GifRecorder.sln"
-      ],
+      "argv": ["dotnet", "build", "GifRecorder.sln"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "GifRecorder.sln:1",
       "has": "Microsoft Visual Studio Solution File",
       "before": [
-        {
-          "root": ".",
-          "argv": [
-            "dotnet",
-            "restore",
-            "GifRecorder.sln"
-          ],
-          "declared_in": "GifRecorder.sln:1"
-        }
+        {"root": ".", "argv": ["dotnet", "restore", "GifRecorder.sln"], "declared_in": "GifRecorder.sln:1"}
       ],
       "needs": {
         "env": [
-          {
-            "name": "DevEnvDir",
-            "at": "ScreenToGif/ScreenToGif.csproj:150"
-          }
+          {"name": "DevEnvDir", "at": "ScreenToGif/ScreenToGif.csproj:150"}
         ],
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif/ScreenToGif.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif/ScreenToGif.csproj:3"}
         ]
       },
       "what": "Builds all seven .NET projects in GifRecorder.sln (six net9.0-windows7.0 projects and one net8.0-windows project).",
@@ -95,26 +65,17 @@
       "kind": "builds",
       "unit": "ScreenToGif",
       "root": "ScreenToGif",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
+      "argv": ["dotnet", "build"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ScreenToGif/ScreenToGif.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "needs": {
         "env": [
-          {
-            "name": "DevEnvDir",
-            "at": "ScreenToGif/ScreenToGif.csproj:150"
-          }
+          {"name": "DevEnvDir", "at": "ScreenToGif/ScreenToGif.csproj:150"}
         ],
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif/ScreenToGif.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif/ScreenToGif.csproj:3"}
         ]
       },
       "what": "Builds the main ScreenToGif WPF desktop executable and its referenced libraries.",
@@ -124,20 +85,14 @@
       "kind": "builds",
       "unit": "ScreenToGif.Domain",
       "root": "ScreenToGif.Model",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
+      "argv": ["dotnet", "build"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ScreenToGif.Model/ScreenToGif.Domain.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif.Model/ScreenToGif.Domain.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif.Model/ScreenToGif.Domain.csproj:3"}
         ]
       },
       "what": "Builds the ScreenToGif.Domain class library.",
@@ -147,20 +102,14 @@
       "kind": "builds",
       "unit": "ScreenToGif.Native",
       "root": "ScreenToGif.Native",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
+      "argv": ["dotnet", "build"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ScreenToGif.Native/ScreenToGif.Native.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif.Native/ScreenToGif.Native.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif.Native/ScreenToGif.Native.csproj:3"}
         ]
       },
       "what": "Builds the ScreenToGif.Native Win32 interop library.",
@@ -170,20 +119,14 @@
       "kind": "builds",
       "unit": "ScreenToGif.Util",
       "root": "ScreenToGif.Util",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
+      "argv": ["dotnet", "build"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif.Util/ScreenToGif.Util.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif.Util/ScreenToGif.Util.csproj:3"}
         ]
       },
       "what": "Builds the ScreenToGif.Util codecs, settings, and IPC library.",
@@ -193,20 +136,14 @@
       "kind": "builds",
       "unit": "ScreenToGif.ViewModel",
       "root": "ScreenToGif.ViewModel",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
+      "argv": ["dotnet", "build"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:3"}
         ]
       },
       "what": "Builds the ScreenToGif.ViewModel library.",
@@ -216,20 +153,14 @@
       "kind": "builds",
       "unit": "ScreenToGif.Test",
       "root": "ScreenToGif.Test",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
+      "argv": ["dotnet", "build"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}
         ]
       },
       "what": "Builds the ScreenToGif.Test xUnit test assembly.",
@@ -239,34 +170,26 @@
       "kind": "builds",
       "unit": "Translator",
       "root": "Other/Translator",
-      "argv": [
-        "dotnet",
-        "build"
-      ],
+      "argv": ["dotnet", "build"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Other/Translator/Translator.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "Other/Translator/Translator.csproj:3"
-          }
+          {"name": "dotnet", "at": "Other/Translator/Translator.csproj:3"}
         ]
       },
       "what": "Builds the standalone .NET 8 WPF Translator utility.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "starts",
       "unit": "ScreenToGif",
       "interface": "Desktop app",
       "root": "ScreenToGif",
-      "argv": [
-        "dotnet",
-        "run"
-      ],
+      "argv": ["dotnet", "run"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "ScreenToGif/ScreenToGif.csproj:5",
@@ -275,28 +198,13 @@
       "surface": "windows",
       "needs": {
         "env": [
-          {
-            "name": "TEMP",
-            "at": "ScreenToGif.Util/Settings/UserSettings.cs:1470"
-          },
-          {
-            "name": "APPDATA",
-            "at": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:302"
-          },
-          {
-            "name": "ProgramData",
-            "at": "ScreenToGif.Util/PathHelper.cs:78"
-          },
-          {
-            "name": "PATH",
-            "at": "ScreenToGif.Util/PathHelper.cs:94"
-          }
+          {"name": "TEMP", "at": "ScreenToGif.Util/Settings/UserSettings.cs:1470"},
+          {"name": "APPDATA", "at": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:302"},
+          {"name": "ProgramData", "at": "ScreenToGif.Util/PathHelper.cs:78"},
+          {"name": "PATH", "at": "ScreenToGif.Util/PathHelper.cs:94"}
         ],
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif/ScreenToGif.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif/ScreenToGif.csproj:3"}
         ]
       },
       "what": "Starts the ScreenToGif Windows WPF desktop application.",
@@ -308,10 +216,7 @@
       "unit": "Translator",
       "interface": "Translator app",
       "root": "Other/Translator",
-      "argv": [
-        "dotnet",
-        "run"
-      ],
+      "argv": ["dotnet", "run"],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Other/Translator/Translator.csproj:4",
@@ -320,10 +225,7 @@
       "surface": "windows",
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "Other/Translator/Translator.csproj:3"
-          }
+          {"name": "dotnet", "at": "Other/Translator/Translator.csproj:3"}
         ]
       },
       "what": "Starts the standalone ScreenToGif Translator WPF desktop utility.",
@@ -336,26 +238,13 @@
       "whole_system": true,
       "interface": "Desktop app",
       "root": ".",
-      "argv": [
-        "dotnet",
-        "run",
-        "--project",
-        "ScreenToGif/ScreenToGif.csproj"
-      ],
+      "argv": ["dotnet", "run", "--project", "ScreenToGif/ScreenToGif.csproj"],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "surface": "windows",
       "before": [
-        {
-          "root": ".",
-          "argv": [
-            "dotnet",
-            "restore",
-            "GifRecorder.sln"
-          ],
-          "declared_in": "GifRecorder.sln:1"
-        }
+        {"root": ".", "argv": ["dotnet", "restore", "GifRecorder.sln"], "declared_in": "GifRecorder.sln:1"}
       ],
       "rests_on": [
         "GifRecorder.sln:16",
@@ -367,14 +256,12 @@
       "note": "Other/Translator is an independent companion app for translators and is not needed to run ScreenToGif.",
       "in_daodan": "not measured"
     },
+
     {
       "kind": "tests",
       "unit": "ScreenToGif.Test",
       "root": "ScreenToGif.Test",
-      "argv": [
-        "dotnet",
-        "test"
-      ],
+      "argv": ["dotnet", "test"],
       "runner": "xunit",
       "scope": "unit",
       "source": "convention",
@@ -388,10 +275,7 @@
       ],
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}
         ]
       },
       "what": "Runs the xUnit test suite covering WPF theme WCAG contrast, bitmap frame difference, and Yandex.Disk upload.",
@@ -403,11 +287,7 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [
-        "dotnet",
-        "test",
-        "GifRecorder.sln"
-      ],
+      "argv": ["dotnet", "test", "GifRecorder.sln"],
       "runner": "xunit",
       "scope": "unit",
       "source": "convention",
@@ -419,10 +299,7 @@
       ],
       "needs": {
         "tools": [
-          {
-            "name": "dotnet",
-            "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"
-          }
+          {"name": "dotnet", "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}
         ]
       },
       "what": "Runs the solution test suite via GifRecorder.sln.",
@@ -434,18 +311,12 @@
       "name": "DISCORD_WEBHOOK_ID",
       "secret": true,
       "units": [],
-      "used_for": [
-        "release"
-      ],
+      "used_for": ["release"],
       "read_in": ".github/workflows/discord-releases.yml:30",
       "required": true,
       "default_in": null,
       "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/discord-releases.yml:30",
-          "how": "secret"
-        }
+        {"where": "ci", "at": ".github/workflows/discord-releases.yml:30", "how": "secret"}
       ],
       "what": "Discord webhook ID used by the GitHub Actions release announcement workflow."
     },
@@ -453,30 +324,20 @@
       "name": "DISCORD_WEBHOOK_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [
-        "release"
-      ],
+      "used_for": ["release"],
       "read_in": ".github/workflows/discord-releases.yml:31",
       "required": true,
       "default_in": null,
       "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/discord-releases.yml:31",
-          "how": "secret"
-        }
+        {"where": "ci", "at": ".github/workflows/discord-releases.yml:31", "how": "secret"}
       ],
       "what": "Discord webhook token used by the GitHub Actions release announcement workflow."
     },
     {
       "name": "TEMP",
       "secret": false,
-      "units": [
-        "ScreenToGif.Util"
-      ],
-      "used_for": [
-        "starts"
-      ],
+      "units": ["ScreenToGif.Util"],
+      "used_for": ["starts"],
       "read_in": "ScreenToGif.Util/Settings/UserSettings.cs:1470",
       "required": false,
       "default_in": "ScreenToGif.Util/Settings/UserSettings.cs:1468",
@@ -486,12 +347,8 @@
     {
       "name": "APPDATA",
       "secret": false,
-      "units": [
-        "ScreenToGif.ViewModel"
-      ],
-      "used_for": [
-        "starts"
-      ],
+      "units": ["ScreenToGif.ViewModel"],
+      "used_for": ["starts"],
       "read_in": [
         "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:302",
         "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:335"
@@ -505,12 +362,8 @@
     {
       "name": "ProgramData",
       "secret": false,
-      "units": [
-        "ScreenToGif.Util"
-      ],
-      "used_for": [
-        "starts"
-      ],
+      "units": ["ScreenToGif.Util"],
+      "used_for": ["starts"],
       "read_in": "ScreenToGif.Util/PathHelper.cs:78",
       "required": false,
       "feature": "auto-detecting shared FFmpeg installation",
@@ -521,12 +374,8 @@
     {
       "name": "PATH",
       "secret": false,
-      "units": [
-        "ScreenToGif.Util"
-      ],
-      "used_for": [
-        "starts"
-      ],
+      "units": ["ScreenToGif.Util"],
+      "used_for": ["starts"],
       "read_in": [
         "ScreenToGif.Util/PathHelper.cs:94",
         "ScreenToGif.Util/PathHelper.cs:95",
@@ -542,12 +391,8 @@
     {
       "name": "DevEnvDir",
       "secret": false,
-      "units": [
-        "ScreenToGif"
-      ],
-      "used_for": [
-        "builds"
-      ],
+      "units": ["ScreenToGif"],
+      "used_for": ["builds"],
       "read_in": "ScreenToGif/ScreenToGif.csproj:150",
       "required": false,
       "feature": "running editbin /largeaddressaware in PostBuildEvent",
@@ -598,131 +443,26 @@
     }
   ],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "ScreenToGif.Domain",
-      "what": "no start command for ScreenToGif.Domain",
-      "why": "class library without WinExe/Exe OutputType or entry point"
-    },
-    {
-      "class": "not_started",
-      "unit": "ScreenToGif.Native",
-      "what": "no start command for ScreenToGif.Native",
-      "why": "Win32 P/Invoke class library"
-    },
-    {
-      "class": "not_started",
-      "unit": "ScreenToGif.Util",
-      "what": "no start command for ScreenToGif.Util",
-      "why": "utilities and codecs class library"
-    },
-    {
-      "class": "not_started",
-      "unit": "ScreenToGif.ViewModel",
-      "what": "no start command for ScreenToGif.ViewModel",
-      "why": "MVVM view-model class library"
-    },
-    {
-      "class": "not_started",
-      "unit": "ScreenToGif.Test",
-      "what": "no start command for ScreenToGif.Test",
-      "why": "xUnit test library executed via dotnet test"
-    },
-    {
-      "class": "no_tests",
-      "unit": "ScreenToGif",
-      "what": "no tests inside ScreenToGif module",
-      "why": "tests live in the separate ScreenToGif.Test project"
-    },
-    {
-      "class": "no_tests",
-      "unit": "ScreenToGif.Domain",
-      "what": "no tests for ScreenToGif.Domain",
-      "why": "no test files exist in ScreenToGif.Model"
-    },
-    {
-      "class": "no_tests",
-      "unit": "ScreenToGif.Native",
-      "what": "no tests for ScreenToGif.Native",
-      "why": "no test files exist in ScreenToGif.Native"
-    },
-    {
-      "class": "no_tests",
-      "unit": "ScreenToGif.Util",
-      "what": "no tests for ScreenToGif.Util",
-      "why": "no test files exist in ScreenToGif.Util"
-    },
-    {
-      "class": "no_tests",
-      "unit": "ScreenToGif.ViewModel",
-      "what": "no tests for ScreenToGif.ViewModel",
-      "why": "no test files exist in ScreenToGif.ViewModel"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Translator",
-      "what": "no tests for Translator",
-      "why": "no test project or test files cover Other/Translator"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "ScreenToGif",
-      "what": "no automated Windows GUI / UI automation tests for Desktop app",
-      "why": "ScreenToGif.Test only loads theme XAML color dictionaries in ThemeContrastTests and runs no WinAppDriver/UIAutomation window tests"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "Translator",
-      "what": "no automated UI tests for Translator app",
-      "why": "Other/Translator has no tests"
-    },
-    {
-      "class": "no_debug",
-      "unit": "ScreenToGif",
-      "what": "no declared debug launch configuration for ScreenToGif",
-      "why": "no .vscode/launch.json or Properties/launchSettings.json exists; debugging attaches via Visual Studio or vsdbg using embedded PDBs"
-    },
-    {
-      "class": "no_debug",
-      "unit": "Translator",
-      "what": "no declared debug launch configuration for Translator",
-      "why": "no .vscode/launch.json or Properties/launchSettings.json exists"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ScreenToGif.Test",
-      "what": "hardcoded Yandex.Disk test OAuthToken literal at ScreenToGif.Test/Facts/YandexUpload.cs:21 (and invalid token literal at line 44)",
-      "why": "credential literal committed directly in test source instead of read from an environment variable; value was masked and not read"
-    },
-    {
-      "class": "external_account_required",
-      "unit": "ScreenToGif",
-      "what": "Imgur OAuth app keys, Yandex.Disk OAuth client/account, Feedback relay API / SMTP credentials, and Discord release webhook",
-      "why": "cloud upload flows, feedback delivery, YandexUpload live tests, and Discord release posting require real third-party accounts/credentials"
-    },
-    {
-      "class": "outside_repository",
-      "unit": "ScreenToGif.Util",
-      "what": "real compile-time credentials for ScreenToGif.Util/Secret.cs",
-      "why": "ServerAddress, Email, Password, Port, Host, ImgurId, ImgurSecret, and YandexId are empty/zero in this checkout and populated outside the repository for official builds"
-    },
-    {
-      "class": "outside_repository",
-      "unit": "ScreenToGif",
-      "what": "UWP/MSIX packaging project at ../ScreenToGif.UWP/win32/ and MSI/Chocolatey release scripts",
-      "why": "referenced by ScreenToGif/ScreenToGif.csproj:141 AfterBuild target and README.md but absent from this repository"
-    },
-    {
-      "class": "other_kind",
-      "unit": "ScreenToGif",
-      "what": "nine Visual Studio release PublishProfiles under ScreenToGif/Properties/PublishProfiles/*.pubxml (x64, x86, ARM64 in light, self-contained, and single-file variants) and .github/workflows/discord-releases.yml",
-      "why": "release packaging profiles and release announcement automation are outside the five command kinds"
-    },
-    {
-      "class": "not_established",
-      "unit": "ScreenToGif.Test",
-      "what": "whether ImageComparison.CanCalculateDifference resolves ./Data/b1.bmp and ./Data/b2.bmp at test runtime",
-      "why": "the tracked bitmaps live at ScreenToGif.Test/Data/ImageComparison/b1.bmp and b2.bmp and ScreenToGif.Test.csproj only copies Data/Upload/Test.txt to the output directory"
-    }
+    {"class": "not_started", "unit": "ScreenToGif.Domain", "what": "no start command for ScreenToGif.Domain", "why": "class library without WinExe/Exe OutputType or entry point"},
+    {"class": "not_started", "unit": "ScreenToGif.Native", "what": "no start command for ScreenToGif.Native", "why": "Win32 P/Invoke class library"},
+    {"class": "not_started", "unit": "ScreenToGif.Util", "what": "no start command for ScreenToGif.Util", "why": "utilities and codecs class library"},
+    {"class": "not_started", "unit": "ScreenToGif.ViewModel", "what": "no start command for ScreenToGif.ViewModel", "why": "MVVM view-model class library"},
+    {"class": "not_started", "unit": "ScreenToGif.Test", "what": "no start command for ScreenToGif.Test", "why": "xUnit test library executed via dotnet test"},
+    {"class": "no_tests", "unit": "ScreenToGif", "what": "no tests inside ScreenToGif module", "why": "tests live in the separate ScreenToGif.Test project"},
+    {"class": "no_tests", "unit": "ScreenToGif.Domain", "what": "no tests for ScreenToGif.Domain", "why": "no test files exist in ScreenToGif.Model"},
+    {"class": "no_tests", "unit": "ScreenToGif.Native", "what": "no tests for ScreenToGif.Native", "why": "no test files exist in ScreenToGif.Native"},
+    {"class": "no_tests", "unit": "ScreenToGif.Util", "what": "no tests for ScreenToGif.Util", "why": "no test files exist in ScreenToGif.Util"},
+    {"class": "no_tests", "unit": "ScreenToGif.ViewModel", "what": "no tests for ScreenToGif.ViewModel", "why": "no test files exist in ScreenToGif.ViewModel"},
+    {"class": "no_tests", "unit": "Translator", "what": "no tests for Translator", "why": "no test project or test files cover Other/Translator"},
+    {"class": "no_ui_tests", "unit": "ScreenToGif", "what": "no automated Windows GUI / UI automation tests for Desktop app", "why": "ScreenToGif.Test only loads theme XAML color dictionaries in ThemeContrastTests and runs no WinAppDriver/UIAutomation window tests"},
+    {"class": "no_ui_tests", "unit": "Translator", "what": "no automated UI tests for Translator app", "why": "Other/Translator has no tests"},
+    {"class": "no_debug", "unit": "ScreenToGif", "what": "no declared debug launch configuration for ScreenToGif", "why": "no .vscode/launch.json or Properties/launchSettings.json exists; debugging attaches via Visual Studio or vsdbg using embedded PDBs"},
+    {"class": "no_debug", "unit": "Translator", "what": "no declared debug launch configuration for Translator", "why": "no .vscode/launch.json or Properties/launchSettings.json exists"},
+    {"class": "secret_in_source", "unit": "ScreenToGif.Test", "what": "hardcoded Yandex.Disk test OAuthToken literal at ScreenToGif.Test/Facts/YandexUpload.cs:21 (and invalid token literal at line 44)", "why": "credential literal committed directly in test source instead of read from an environment variable; value was masked and not read"},
+    {"class": "external_account_required", "unit": "ScreenToGif", "what": "Imgur OAuth app keys, Yandex.Disk OAuth client/account, Feedback relay API / SMTP credentials, and Discord release webhook", "why": "cloud upload flows, feedback delivery, YandexUpload live tests, and Discord release posting require real third-party accounts/credentials"},
+    {"class": "outside_repository", "unit": "ScreenToGif.Util", "what": "real compile-time credentials for ScreenToGif.Util/Secret.cs", "why": "ServerAddress, Email, Password, Port, Host, ImgurId, ImgurSecret, and YandexId are empty/zero in this checkout and populated outside the repository for official builds"},
+    {"class": "outside_repository", "unit": "ScreenToGif", "what": "UWP/MSIX packaging project at ../ScreenToGif.UWP/win32/ and MSI/Chocolatey release scripts", "why": "referenced by ScreenToGif/ScreenToGif.csproj:141 AfterBuild target and README.md but absent from this repository"},
+    {"class": "other_kind", "unit": "ScreenToGif", "what": "nine Visual Studio release PublishProfiles under ScreenToGif/Properties/PublishProfiles/*.pubxml (x64, x86, ARM64 in light, self-contained, and single-file variants) and .github/workflows/discord-releases.yml", "why": "release packaging profiles and release announcement automation are outside the five command kinds"},
+    {"class": "not_established", "unit": "ScreenToGif.Test", "what": "whether ImageComparison.CanCalculateDifference resolves ./Data/b1.bmp and ./Data/b2.bmp at test runtime", "why": "the tracked bitmaps live at ScreenToGif.Test/Data/ImageComparison/b1.bmp and b2.bmp and ScreenToGif.Test.csproj only copies Data/Upload/Test.txt to the output directory"}
   ]
 }
