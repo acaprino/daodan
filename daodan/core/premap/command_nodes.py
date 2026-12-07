@@ -145,6 +145,20 @@ def _errors(root) -> list[str]:
     return [error] if error else []
 
 
+def computed_rules(text: str) -> dict[int, int]:
+    """The rules of a makefile with a target whose name a variable computes (`$(STATICLIB):`), which `_make` names
+    none of: the line of each one's first recipe line (where GNU Make's database places a rule) -> its target's."""
+    root, _said, picked = _tree("make", text)
+    found = {}
+    for rule in picked(root, ["rule"]):
+        targets = next((part.named_children for part in rule.named_children if part.type == "targets"), ())
+        recipe = next((part for part in rule.named_children if part.type == "recipe"), None)
+        lines = picked(recipe, ["recipe_line"]) if recipe is not None else []
+        if lines and any(word.type != "word" for word in targets):
+            found[_line(lines[0])] = _line(targets[0])
+    return found
+
+
 def _make(file: str, text: str, npm: str):
     root, said, picked = _tree("make", text)
 

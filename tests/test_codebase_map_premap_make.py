@@ -108,6 +108,34 @@ def test_the_goals_of_a_makefile_a_configure_writes_are_cited_in_its_makefile_in
         "Makefile.in:demo", ".", ["make", "demo"])
 
 
+def test_a_goal_whose_name_a_variable_computes_in_the_template_is_cited_at_its_rule():
+    """zlib's Makefile.in writes `$(STATICLIB): $(OBJZ)`, and its configure substitutes line for line: make's rule
+    for `libz.a`, whose recipe is at the template's line, is cited at that rule's target; a recipe at a line where the
+    template has no such rule stays uncited (the listing is partial)."""
+    template = "STATICLIB=libz.a\n\nall: $(STATICLIB)\n\n$(STATICLIB): adler32.o\n\tar rc $@ adler32.o\n"
+
+    class Inventory:
+        @staticmethod
+        def text(rel):
+            return template
+
+    class Context:
+        inventory = Inventory()
+
+    def rule(line):
+        return {"from": "Makefile", "line": line, "phony": False, "prerequisites": ["adler32.o"], "order_only": [],
+                "recipe": ["ar rc $@ adler32.o"]}
+
+    result = {"returncode": 0, "root": "/work", "stdout": f"{make.START}\n# Files\n{make.END}"}
+    listing = make._command_file(Context(), "Makefile.in", {"libz.a": rule(6)}, result, {"Makefile.in"},
+                                 ("Makefile", "Makefile.in"))
+    assert [(node["name"], node["file"], node["line"]) for node in listing["nodes"]] == [("libz.a", "Makefile.in", 5)]
+    assert listing["partial"] is False
+    listing = make._command_file(Context(), "Makefile.in", {"libz.a": rule(4)}, result, {"Makefile.in"},
+                                 ("Makefile", "Makefile.in"))
+    assert listing["nodes"] == [] and listing["partial"] is True
+
+
 def test_a_configure_that_fails_is_the_folders_gap_with_its_own_words():
     context = _configured_context()
     [command] = make.commands(context)

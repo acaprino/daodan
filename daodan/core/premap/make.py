@@ -115,16 +115,17 @@ def _command_file(context, entry: str, rules: dict[str, dict], result: dict, fil
     from daodan.core.premap import command_nodes
 
     @cache
-    def declared(file: str) -> tuple[int, dict[str, dict]]:
+    def declared(file: str) -> tuple[int, dict[str, dict], dict[int, int]]:
         try:
             text = context.inventory.text(file)
         except (OSError, ValueError):
-            return 0, {}
+            return 0, {}, {}
         try:
             nodes, _, _ = command_nodes._make(file, text, "")
+            computed = command_nodes.computed_rules(text)
         except (ImportError, LookupError, RecursionError, ValueError):
-            nodes = []
-        return len(text.splitlines()), {node["name"]: node for node in nodes}
+            nodes, computed = [], {}
+        return len(text.splitlines()), {node["name"]: node for node in nodes}, computed
 
     root = PurePosixPath(result.get("root") or WORKDIR)
     stdout = result["stdout"]
@@ -143,10 +144,14 @@ def _command_file(context, entry: str, rules: dict[str, dict], result: dict, fil
         generated = written_from is not None and file == written_from[0]
         if generated:
             file, line = written_from[1], None  # the template's line, found by the name below
-        size, definitions = declared(file) if file in files else (0, {})
+        size, definitions, computed = declared(file) if file in files else (0, {}, {})
         written = definitions.get(name)
         if line is None and written:
             line = written["line"]
+        elif line is None and rule["line"] in computed:
+            # a configure substitutes in place (zlib's sed, Autoconf's @VAR@): the template's rule whose recipe is at
+            # the written Makefile's line, and whose target a variable computes, is the one Make read
+            line = computed[rule["line"]]
         if line is None or not 1 <= line <= size:
             partial = True
             continue

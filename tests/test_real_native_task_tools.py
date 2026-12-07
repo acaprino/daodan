@@ -600,7 +600,7 @@ def test_real_task_runner_recipe_is_started_by_the_dynamic_step(tmp_path, source
            gap="" if run else str(record.get("gaps"))[-2000:])
     assert run, record.get("gaps")
     entry = {"root": ".", "mode": "start", "runner": source.NAME, "argv": run["call"], "port": port,
-             "declared_in": f"{file}:{run['line']}"}
+             "declared_in": f"{file}:{run['line']}", "needs_build": False}
     planned = app.plan({**record, "starts": [entry], "builds": []}, project=project)
     assert [one["family"] for one in planned["apps"]] == [source.NAME], planned
     observed = app.observe(project, planned, tmp_path / "observe")
