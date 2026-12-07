@@ -34,26 +34,27 @@ flowchart LR
 | 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` | [Module Discovery](docs/modules/04-module-discovery.md) |
 | 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.ensure` and `entry_points.bound`) | [Entry Points](docs/modules/05-entry-points.md) |
 | 6. `link_calls` | Resolves calls to their targets | Only inside the container | Step `LinkCalls` (`resolve_edges.run_pass`) | [Call Resolution](docs/modules/06-call-resolution.md) |
-| 7. `run_and_observe` | Runs selected tests and apps and records calls and UI interactions | Only inside the container | Step `RunAndObserve` (`dynamic.run`) | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
+| 7. `run_and_observe` | On request (`run_commands`, off by default): runs selected tests and apps and records calls and UI interactions | Only inside the container | Step `RunAndObserve` (`dynamic.run`) | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
 | 8. `assemble_graph` | Derives edges between modules, links HTTP calls to routes, and reports gaps | No | Step `AssembleGraph` (`modules.ensure_graph`, `flows.cached_links`) | [Graph Assembly](docs/modules/08-graph-assembly.md) |
 
-The plan is not a step: it is the function `pipeline.plan` (`daodan/core/pipeline/plan.py`), which—together with `CatalogRouter` (`daodan/core/router.py`)—composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Dynamic Planner & Router](docs/modules/dynamic-planner.md)).
+The plan is not a step: it is the function `plan` of `pipeline.plan` (`daodan/core/pipeline/plan.py`), which—together with `CatalogRouter` (`daodan/core/router.py`)—composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Dynamic Planner & Router](docs/modules/dynamic-planner.md)).
 
 For a progressive, step-by-step walkthrough with a concrete repository trace, read **[How Daodan Works](docs/how-daodan-works.md)** and the **[Module Technical Index](docs/modules/README.md)**. After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user actions. [The pipeline stages, tools and examples](docs/plugins/codebase-map.md#pipeline).
 
 ## How Daodan identifies the stack
 
-Only [stack-analyser-daodan](https://github.com/acaprino/stack-analyser-daodan), a fork of Specfy's
+Only [stack-analyzer-daodan](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's
 stack-analyser, recognizes frameworks, libraries, tools and services, in the fast and the full scan alike. Daodan
 runs a pinned release, checked by sha256, with its own Node: it reads files and executes nothing of the project.
-It receives the packages and images Daodan already read, each with its source, and reads the project's files itself.
-Each sign keeps its file, its line when known, its source and the scan it comes from; a scan keeps the signs of the
-sources it did not run. A URL host in the sources is a mention. For example, a Spring Boot starter in a Maven module
+It receives only the perimeter of what to skip and reads the project's files itself. Each sign keeps its file, its
+line when known and its source; in `technologies.json` it also keeps the scan it comes from, and a scan keeps the
+signs of the source that did not run. A URL host in the sources is a mention. For example, a Spring Boot starter in a Maven module
 identifies Spring Boot in that module.
 
-The technology registry ([service-registry.json](daodan/data/service-registry.json)) only names: name, category,
-type, site, mark. It is generated from the release's catalogue; [registry-additions.json](daodan/data/registry-additions.json)
-adds names, sites, categories and marks, never rules. [How a scan goes, step by step](docs/plugins/codebase-map.md#lo-step-recognize_stack).
+The technology registry ([service-registry.json](daodan/data/service-registry.json)) only names: name, kind, category,
+type, site, mark, surface, support and the sources an entry comes from (`from`), plus the hosts of a rule. It is generated
+from the release's catalogue, the CNCF Landscape and the mark collections; [registry-additions.json](daodan/data/registry-additions.json)
+adds names, kinds, types, sites, categories, surfaces and marks, never rules. [How a scan goes, step by step](docs/plugins/codebase-map.md#lo-step-recognize_stack).
 
 ## Package registries of the preparation
 
@@ -63,10 +64,9 @@ a proxy, which opens the package registries and the hosts the user approved, and
 [List of software package management systems](https://en.wikipedia.org/w/index.php?title=List_of_software_package_management_systems&oldid=1379970373),
 revision 1379970373 of 13 October 2026, read on 24 November 2026. Only the managers a Linux container restores
 dependencies with are kept, plus Go modules; `toolchains` lists the downloads of the language toolchains that
-Daodan's tools fetch. Wikipedia gives no hosts: they were written by hand and are probed by
-[registry-hosts](benchmarks/registry-hosts/README.md). Hosts that take uploads beyond a package publish, such as
-GitHub and container registries, stay out: like any other host, they open only once the user approves them in the
-app, for the project or for one analysis.
+Daodan's tools fetch. Wikipedia gives no hosts: they were written by hand. Hosts that take uploads beyond a package
+publish, such as GitHub and container registries, stay out: like any other host, they open only once the user approves
+them in the app, for the project or for one analysis.
 
 ## Plugins
 
@@ -133,8 +133,7 @@ the wheel.
 
 ## Requirements
 
-- Python ≥ 3.12. The installation carries `mcp`, `tree-sitter` and `sqlglot`;
-  `scip`/`jedi` are optional, for higher-fidelity resolution.
+- Python ≥ 3.12. The installation carries `mcp`, `tree-sitter` and `sqlglot`.
 - No Node of your own: on first use Daodan downloads its pinned Node from nodejs.org and the stack-analyser
   release from github.com, into its shared folder. Offline, the stack step keeps its previous results and says why.
 - A host that can run shell commands and dispatch isolated agent contexts.
