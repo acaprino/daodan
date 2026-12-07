@@ -38,7 +38,7 @@ HELM = (
 )
 
 KUSTOMIZE_NAMES = frozenset({"kustomization.yaml", "kustomization.yml", "Kustomization"})
-WORKLOAD_KINDS = frozenset({"Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob"})
+WORKLOAD_KINDS = frozenset({"Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "Pod"})
 MAX_KUSTOMIZE = 30
 MAX_HELM_VALUES = 30
 _SECRET_KEY_WORDS = ("password", "passwd", "secret", "token", "apikey", "api_key")
@@ -105,6 +105,10 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
     env_from: dict[str, list[str]] = {}
     env_keys: dict[str, list[str]] = {}
     configmaps: dict[str, dict[str, str]] = {}
+    ports: dict[str, list[int]] = {}
+    labels: dict[str, dict] = {}  # a workload's pod labels, which a Service's selector picks
+    selectors: dict[str, dict] = {}
+    service_ports: dict[str, list[dict[str, Any]]] = {}
 
     for doc in _yaml_docs(text):
         kind = _text(doc.get("kind"))
@@ -114,15 +118,19 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
         if kind in WORKLOAD_KINDS:
             units.add(name)
             spec = doc.get("spec") or {}
-            pod_spec = (
-                (spec.get("template") or {}).get("spec")
-                or ((spec.get("jobTemplate") or {}).get("spec") or {}).get("template", {}).get("spec")
-                or {}
-            )
+            template = doc if kind == "Pod" else (  # a Pod is its own template
+                spec.get("template") or ((spec.get("jobTemplate") or {}).get("spec") or {}).get("template") or {})
+            pod_spec = template.get("spec") or {} if isinstance(template, dict) else {}
+            held = ((template.get("metadata") or {}).get("labels") if isinstance(template, dict) else None) or {}
+            labels[name] = held if isinstance(held, dict) else {}
             containers = [c for c in (pod_spec.get("containers") or ()) if isinstance(c, dict)]
             imgs = [c["image"] for c in containers if _text(c.get("image"))]
             if imgs:
                 images[name] = imgs
+            opened = sorted({int(port["containerPort"]) for c in containers for port in (c.get("ports") or ())
+                             if isinstance(port, dict) and _text(port.get("containerPort")).isdigit()})
+            if opened:
+                ports[name] = opened
             refs = sorted({
                 _text((ef.get("configMapRef") or {}).get("name") or (ef.get("secretRef") or {}).get("name"))
                 for c in containers
@@ -141,6 +149,16 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
                 env_keys[name] = keys
         elif kind == "Service":
             services.add(name)
+            spec = doc.get("spec") or {}
+            chosen = spec.get("selector")
+            selectors[name] = chosen if isinstance(chosen, dict) and chosen else {}
+            listed = [{"port": int(item["port"]),
+                       **({"target": _text(item.get("targetPort"))} if _text(item.get("targetPort")) else {}),
+                       **({"name": _text(item.get("name"))} if _text(item.get("name")) else {})}
+                      for item in (spec.get("ports") or ()) if isinstance(item, dict)
+                      and _text(item.get("port")).isdigit()]
+            if listed:
+                service_ports[name] = listed
         elif kind == "ConfigMap":
             data = doc.get("data")
             if isinstance(data, dict):
@@ -150,11 +168,18 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
                     if isinstance(v, str)  # a value that is no scalar is none of a ConfigMap's
                 }
 
+    # A Service exposes the workloads whose pod labels hold its whole selector (Kubernetes' own rule).
+    targets = {svc: sorted(work for work, held in labels.items() if all(held.get(k) == v for k, v in chosen.items()))
+               for svc, chosen in selectors.items() if chosen}
+    targets = {svc: works for svc, works in targets.items() if works}
     return {
         "units": sorted(units),
         "config": {
             **({"images": dict(sorted(images.items()))} if images else {}),
             **({"services": sorted(services)} if services else {}),
+            **({"ports": dict(sorted(ports.items()))} if ports else {}),
+            **({"service_ports": dict(sorted(service_ports.items()))} if service_ports else {}),
+            **({"service_targets": dict(sorted(targets.items()))} if targets else {}),
             **({"configmaps": dict(sorted(configmaps.items()))} if configmaps else {}),
             **({"env_from": dict(sorted(env_from.items()))} if env_from else {}),
             **({"env_keys": dict(sorted(env_keys.items()))} if env_keys else {}),
@@ -162,7 +187,13 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
     }
 
 
+DIAGNOSED = "\x1eskaffold-diagnose"  # the line before `skaffold diagnose`'s answer in a Skaffold command's output
+
+
 def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
+    """The base configuration (`skaffold render` with no `-p`) and each profile, each rendered offline and then
+    described by `skaffold diagnose --yaml-only`, the effective configuration Skaffold resolves (its artifacts with
+    their contexts as absolute paths)."""
     skaffold_files = [
         rel for rel in files
         if PurePosixPath(rel).name.lower().startswith("skaffold")
@@ -173,10 +204,12 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
 
     root_files: list[str] = []
     all_profiles: set[str] = set()
+    found = False
     for rel in skaffold_files:
         docs = _yaml_docs(read_text(rel))
         if not any(_text(d.get("apiVersion")).startswith("skaffold/") for d in docs):
             continue
+        found = True
         if "/" not in rel:
             root_files.append(rel)
         for doc in docs:
@@ -184,7 +217,7 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
                 if isinstance(item, dict) and _text(item.get("name")):
                     all_profiles.add(item["name"])
 
-    if not all_profiles:
+    if not found:
         return []
     entry_file = "skaffold.yaml" if "skaffold.yaml" in root_files else (
         root_files[0] if root_files else skaffold_files[0]
@@ -193,12 +226,15 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
     fname = posixpath.basename(entry_file)
     base_env = {"SKAFFOLD_UPDATE_CHECK": "false", "SKAFFOLD_COLLECT_METRICS": "false"}
     out: list[dict[str, Any]] = []
-    for prof in sorted(all_profiles):
+    for prof in [None, *sorted(all_profiles)]:
+        chosen = f" -p {shlex.quote(prof)}" if prof else ""
         # Checked in `T2.F.2`: `--output=<tmp> >/dev/null && cat <tmp>` strips Skaffold's stdout banner.
         script = (
             "skaffold render --verbosity=error --offline=true --digest-source=none "
-            f"-f {shlex.quote(fname)} -p {shlex.quote(prof)} "
+            f"-f {shlex.quote(fname)}{chosen} "
             "--output=/tmp/daodan-skaffold.yaml >/dev/null && cat /tmp/daodan-skaffold.yaml"
+            " && { printf '\\036skaffold-diagnose\\n'"  # `DIAGNOSED`; its failure leaves the rendering
+            f" && skaffold diagnose --yaml-only -f {shlex.quote(fname)}{chosen} 2>/dev/null || true; }}"
         )
         out.append({
             "tool": NAME,
@@ -207,10 +243,32 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
             "env": base_env,
             "phase": "execute",
             "_kind": "skaffold",
-            "_profile": prof,
+            "_profile": prof or "default",
             "_declared_in": entry_file,
         })
     return out
+
+
+def _artifacts(text: str) -> list[dict[str, str]]:
+    """The artifacts of `skaffold diagnose --yaml-only`: each image with its context (from the project's root; Skaffold
+    writes it absolute, under the container's checkout) and, for a Docker build, its Dockerfile from that root."""
+    from daodan.core.container import WORKDIR
+    found: dict[str, dict[str, str]] = {}
+    for doc in _yaml_docs(text):
+        build = doc.get("build")
+        for item in (build.get("artifacts") or ()) if isinstance(build, dict) else ():
+            if not isinstance(item, dict) or not _text(item.get("image")):
+                continue
+            context = posixpath.normpath(_text(item.get("context")) or WORKDIR)
+            if context != WORKDIR and not context.startswith(WORKDIR + "/"):
+                continue
+            rel = context[len(WORKDIR) + 1:] or "."
+            docker = item.get("docker")
+            dockerfile = (_text(docker.get("dockerfile")) or "Dockerfile") if isinstance(docker, dict) else ""
+            found.setdefault(item["image"], {
+                "image": item["image"], "context": rel,
+                **({"dockerfile": posixpath.normpath(posixpath.join(rel, dockerfile))} if dockerfile else {})})
+    return [found[image] for image in sorted(found)]
 
 
 def _kustomize_commands(files: list[str], read_text) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -254,18 +312,53 @@ def _kustomize_commands(files: list[str], read_text) -> tuple[list[dict[str, Any
     return out, gaps
 
 
-def _helm_commands(files: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+VALUES_FOLDERS = ("values", "env", "environments")  # a chart's folders of values files, beside `values-*.yaml`
+HELM_COPY = "/tmp/daodan-helm"  # where a chart with local subcharts is copied to build them (the checkout stays)
+
+
+def _local_dependencies(chart: str, files: set[str], read_text) -> list[str] | None:
+    """The folders of the subcharts a chart takes from the project (`repository: file://`), from the root, as Helm
+    reads them: `dependencies` of Chart.yaml and, for an `apiVersion: v1` chart, of its `requirements.yaml`. None
+    when it has none or another repository serves one (that one needs the network, the render a gap)."""
+    folder = posixpath.dirname(chart) or "."
+    wanted = []
+    for rel in (chart, posixpath.normpath(posixpath.join(folder, "requirements.yaml"))):
+        docs = _yaml_docs(read_text(rel)) if rel in files else []
+        listed = docs[0].get("dependencies") if docs else None
+        wanted += [item for item in listed or () if isinstance(item, dict)] if isinstance(listed, list) else []
+    places = [_text(item.get("repository")) for item in wanted]
+    if not wanted or not all(place.startswith("file://") for place in places):
+        return None
+    return [posixpath.normpath(posixpath.join(folder, place[len("file://"):])) for place in places]
+
+
+def _helm_template(chart_dir: str, local: list[str] | None, extra: list[str]) -> list[str]:
+    """`helm template` of a chart; one with local subcharts is copied with them, their layout kept, to `HELM_COPY`,
+    where `helm dependency build --skip-refresh` packs them offline into its `charts/`."""
+    if not local:
+        return ["helm", "template", "daodan", chart_dir, *extra]
+    copies = " && ".join(f"mkdir -p {shlex.quote(posixpath.dirname(posixpath.join(HELM_COPY, path)))}"
+                         f" && cp -r {shlex.quote(path)} {shlex.quote(posixpath.join(HELM_COPY, path))}"
+                         for path in dict.fromkeys([chart_dir, *local]))
+    copied = shlex.quote(posixpath.join(HELM_COPY, chart_dir))
+    return ["sh", "-c", f"rm -rf {HELM_COPY} && {copies} && helm dependency build --skip-refresh {copied} >&2"
+                        f" && helm template daodan {copied} {shlex.join(extra)}".rstrip()]
+
+
+def _helm_commands(files: list[str], read_text) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     charts = sorted(rel for rel in files if PurePosixPath(rel).name == "Chart.yaml")
     if not charts:
         return [], []
+    known = set(files)
     out: list[dict[str, Any]] = []
     gaps: list[dict[str, Any]] = []
     for chart in charts:
         chart_dir = posixpath.dirname(chart) or "."
         chart_label = PurePosixPath(chart_dir).name if chart_dir != "." else "default"
+        local = _local_dependencies(chart, known, read_text)
         out.append({
             "tool": NAME,
-            "argv": ["helm", "template", "daodan", chart_dir],
+            "argv": _helm_template(chart_dir, local, []),
             "cwd": ".",
             "env": {},
             "phase": "execute",
@@ -277,16 +370,16 @@ def _helm_commands(files: list[str]) -> tuple[list[dict[str, Any]], list[dict[st
         overlays = sorted(
             rel for rel in files
             if rel.startswith(prefix)
-            and "/" not in rel[len(prefix):]
-            and PurePosixPath(rel).name.lower().startswith("values-")
             and PurePosixPath(rel).suffix.lower() in (".yaml", ".yml")
+            and (("/" not in rel[len(prefix):] and PurePosixPath(rel).name.lower().startswith("values-"))
+                 or posixpath.dirname(rel[len(prefix):]) in VALUES_FOLDERS)
         )
         for ov in overlays:
             stem = PurePosixPath(ov).stem
             val_name = stem[len("values-"):] if stem.lower().startswith("values-") else stem
             out.append({
                 "tool": NAME,
-                "argv": ["helm", "template", "daodan", chart_dir, "-f", ov],
+                "argv": _helm_template(chart_dir, local, ["-f", ov]),
                 "cwd": ".",
                 "env": {},
                 "phase": "execute",
@@ -313,7 +406,7 @@ def commands(context) -> list[dict[str, Any]] | None:
     read_text = context.inventory.text
     sk_cmds = _skaffold_commands(files, read_text)
     ku_cmds, _ = _kustomize_commands(files, read_text)
-    hm_cmds, _ = _helm_commands(files)
+    hm_cmds, _ = _helm_commands(files, read_text)
     all_cmds = [*sk_cmds, *ku_cmds, *hm_cmds]
     if not all_cmds:
         return None
@@ -326,7 +419,7 @@ def read(context, described: list[dict[str, Any]], results: list[dict[str, Any]]
     read_text = context.inventory.text
     sk_cmds = _skaffold_commands(files, read_text)
     ku_cmds, ku_gaps = _kustomize_commands(files, read_text)
-    hm_cmds, hm_gaps = _helm_commands(files)
+    hm_cmds, hm_gaps = _helm_commands(files, read_text)
     meta = [*sk_cmds, *ku_cmds, *hm_cmds]
 
     facts: list[dict[str, Any]] = []
@@ -343,7 +436,11 @@ def read(context, described: list[dict[str, Any]], results: list[dict[str, Any]]
                 "detail": f"{declared_in} ({tool} profile {prof}): {detail}",
             })
             continue
-        parsed = _parse_k8s_manifests(res.get("stdout") or "")
+        rendered, _, described = (res.get("stdout") or "").partition(DIAGNOSED + "\n")
+        parsed = _parse_k8s_manifests(rendered)
+        artifacts = _artifacts(described) if tool == "skaffold" else []
+        if artifacts:
+            parsed["config"]["artifacts"] = artifacts
         if not parsed["units"] and not parsed["config"]:
             continue
         facts.append({

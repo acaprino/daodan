@@ -271,6 +271,15 @@ def _envelope_profiles(envelope: dict) -> list[str]:
     return sorted(names)
 
 
+def _deployments(envelope: dict, profile: str) -> list[dict]:
+    """What `profile` deploys, per tool that declares it (`profile_flows.deployment`): its workloads, Services and
+    built artifacts, each tied to the module that builds its image; a declaration with none of them is left out."""
+    keys = ("workloads", "services", "artifacts")
+    return [{key: item[key] for key in ("tool", "declared_in", *keys) if key in item}
+            for item in envelope.get("profiles") or ()
+            if isinstance(item, dict) and item.get("profile") == profile and any(key in item for key in keys)]
+
+
 def _check_profile(profile: str | None) -> str | None:
     if profile is None:
         return None
@@ -298,7 +307,8 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     natures and contracts the arrows through the hidden ones; a nature no node has is `absent`.
 
     With `profile`, only relations common to all profiles (`profile` absent/None) or matching `profile` enter the view;
-    without `profile`, every profile's relations remain visible, kept distinct per profile."""
+    without `profile`, every profile's relations remain visible, kept distinct per profile. With `profile`, what it
+    deploys (`_deployments`) comes too."""
     if mode not in MODES:
         raise ValueError(f"mode is one of {', '.join(MODES)}")
     profile = _check_profile(profile)
@@ -321,8 +331,10 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
         gaps += lost
         filtered = {"natures": asked, "mode": mode, "absent": absent}
     profs = _envelope_profiles(envelope)
+    deployed = _deployments(envelope, profile) if profile is not None else []
     return {"levels": list(effective_shown), **filtered,
             **({"profile": profile} if profile is not None else {}),
+            **({"deployments": deployed} if deployed else {}),
             **({"profiles": profs} if profs else {}),
             "grouping": grouping, "open": opened,
             "nodes": sorted(nodes.values(), key=lambda item: item["name"]),

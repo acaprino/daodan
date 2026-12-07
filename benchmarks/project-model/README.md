@@ -113,3 +113,24 @@ Tutte le 24 prove girano in container Docker reale (`buildpack-deps:noble`, `--n
 - **Artefatto completo:** [`results/profile-tools-probe.json`](results/profile-tools-probe.json) (prodotto da [`profile_tools_driver.py`](profile_tools_driver.py)).
 
 
+
+## Profili Kubernetes a 5/5 (7 dicembre 2026)
+
+### Parametri e regola di decisione (scritta prima della misura)
+
+- **Parametri:** Helm `4.3.2`, Kustomize `5.8.3`, Skaffold `2.25.0` nel container di Daodan (`TOOLS["profiles"]`), offline; i moduli sono quelli di `module_derive.derive` sullo stesso snapshot.
+- **Passa** se: Skaffold renderizza la base senza `-p` e ogni profilo, e lega ad almeno i moduli `contacts`, `frontend`, `userservice` di `bank-of-anthos` gli artefatti con Dockerfile e i workload che li eseguono (`production` e `staging`); un `skaffold.yaml` senza `profiles:` dà il profilo `default` col suo artefatto; Kustomize dà su `bank-of-anthos` almeno 10 overlay con i workload scelti dai Service e almeno 3 con le porte dei container; Helm costruisce offline i subchart `file://` e renderizza i file values, con porte di container e Service.
+- **Comando:** `modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_k8s_profiles.py -q" --report benchmarks/tool-coverage/results/k8s-profiles.json`.
+
+### Risultati misurati (corsa Modal `ap-S9JXb71ExKwoFKS7ScbHeX`, 5/5 prove)
+
+| Strumento | Progetto | Esito |
+| --- | --- | --- |
+| Skaffold | `bank-of-anthos` `db35fea9` | base e 7 profili; in `production`/`staging` gli artefatti e i workload `contacts`, `frontend`, `userservice` legati ai moduli omonimi, 6 Service con i workload scelti. `development` è `model_failed`: chiede `iac/.../jwt-secret.yaml`, che lo snapshot trattiene come segreto (in `T2.F.2`, col repository montato intero, rendeva 59 doc). Gli artefatti Jib con contesto alla radice (`balancereader`, `ledgerwriter`, `transactionhistory`) non si legano a un modulo. |
+| Skaffold | `GoogleContainerTools/skaffold` `v2.25.0`, `examples/getting-started` | senza `profiles:`: base renderizzata (Pod `getting-started`), artefatto `skaffold-example` legato al modulo del Dockerfile. |
+| Kustomize | `bank-of-anthos` `db35fea9` | 27 overlay renderizzati (tetto 30 su 52), 19 con i workload scelti dai Service, 6 anche con le porte dei container (es. `accounts-db`: `5432`). |
+| Helm | `linkerd/linkerd2` `stable-2.14.10` (`charts/`, `viz/charts/`) | subchart `file://../partials` costruiti offline (`Chart.yaml` e `requirements.yaml`); `linkerd-viz` col default e con `values-ha.yaml`; `linkerd-control-plane` resta `model_failed` per il certificato che il chart pretende. |
+| Helm | `elastic/cloud-on-k8s` `v2.16.0` (`deploy/`) | `eck-operator`: porta `9443`, Service `elastic-operator-webhook` `443 → 9443` che sceglie `elastic-operator`. |
+
+- **Valutato, non adottato:** `helm dependency build` per i repository di chart remoti (ogni host andrebbe approvato; il render non sarebbe più offline). Le dipendenze remote restano `model_failed`.
+- **Artefatto:** [`../tool-coverage/results/k8s-profiles.json`](../tool-coverage/results/k8s-profiles.json), prova [`tests/test_real_k8s_profiles.py`](../../tests/test_real_k8s_profiles.py).

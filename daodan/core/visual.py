@@ -323,7 +323,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         found["species"] = node_model.species_of(found)
         found.setdefault("concrete", node_model.concrete(found["species"]))
     from daodan.core import profile_flows
-    declared_profiles = profile_flows.summary(manifest)
+    declared_profiles = profile_flows.summary(manifest, graph.get("modules", []), by_id)
     return {
         "schema": SCHEMA,
         "meta": {"project_root": root, "run_id": run_dir.name, "target": target,

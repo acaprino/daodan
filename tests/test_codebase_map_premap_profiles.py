@@ -177,8 +177,10 @@ def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile
         cmds = profiles.commands(context)
         assert cmds is not None
         assert all(c["tool"] == "profiles" and c["phase"] == "execute" for c in cmds)
-        # 3 skaffold profiles + 1 non-Component kustomize overlay + 2 helm (default + values-native)
-        assert len(cmds) == 6
+        # skaffold's base + 3 profiles + 1 non-Component kustomize overlay + 2 helm (default + values-native)
+        assert len(cmds) == 7
+        assert [" -p development " in c["argv"][2] for c in cmds[:2]] == [False, True]
+        assert " -p " not in cmds[0]["argv"][2] and "skaffold diagnose --yaml-only -f skaffold.yaml 2>" in cmds[0]["argv"][2]
         # Verify shell quoting protects against metacharacter injection in profile names
         odd_cmd = next(c for c in cmds if "odd" in " ".join(c["argv"]))
         assert "'odd$(id)'" in odd_cmd["argv"][2]
@@ -196,6 +198,7 @@ def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile
             "spec:\n  template:\n    spec:\n      containers:\n        - name: app\n          image: app:native\n"
         )
         results = [
+            {"returncode": 0, "stdout": "", "stderr": "", "root": "/work"},  # the base renders nothing
             {"returncode": 0, "stdout": rendered_dev, "stderr": "", "root": "/work"},  # development
             {"returncode": 1, "stdout": "", "stderr": "skaffold failed", "root": "/work"},  # odd$(id)
             {"returncode": 0, "stdout": rendered_dev, "stderr": "", "root": "/work"},  # production
@@ -278,3 +281,86 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
     assert len(unsupported) == 2
     assert any("terraform_tfvars" in g["detail"] for g in unsupported)
     assert any("spring_profiles" in g["detail"] for g in unsupported)
+
+
+def test_manifests_give_the_ports_workloads_open_and_the_workloads_each_service_selects():
+    parsed = profiles._parse_k8s_manifests(
+        "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: frontend\nspec:\n  template:\n"
+        "    metadata:\n      labels: {app: frontend, tier: web}\n    spec:\n      containers:\n"
+        "        - name: server\n          image: frontend:1\n          ports: [{containerPort: 8080}, {name: x}]\n"
+        "---\napiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: sweep\nspec:\n  jobTemplate:\n    spec:\n"
+        "      template:\n        metadata:\n          labels: {app: frontend}\n        spec:\n          containers:\n"
+        "            - name: sweep\n              image: sweep:1\n"
+        "---\napiVersion: v1\nkind: Service\nmetadata:\n  name: frontend\nspec:\n"
+        "  selector: {app: frontend, tier: web}\n  ports: [{name: http, port: 80, targetPort: 8080}]\n"
+        "---\napiVersion: v1\nkind: Service\nmetadata:\n  name: nobody\nspec:\n  selector: {app: gone}\n"
+        "  ports: [{port: 5432}]\n"
+        "---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: lone\n  labels: {app: frontend, tier: web}\nspec:\n"
+        "  containers: [{name: app, image: lone:1, ports: [{containerPort: 3000}]}]\n")
+    config = parsed["config"]
+    assert parsed["units"] == ["frontend", "lone", "sweep"]
+    assert config["ports"] == {"frontend": [8080], "lone": [3000]}
+    assert config["service_ports"] == {"frontend": [{"port": 80, "target": "8080", "name": "http"}],
+                                       "nobody": [{"port": 5432}]}
+    assert config["service_targets"] == {"frontend": ["frontend", "lone"]}
+
+
+def test_skaffold_without_profiles_renders_its_base_and_reads_the_artifacts_diagnose_resolves(tmp_path):
+    manifest = _manifest_of(tmp_path, {
+        "skaffold.yaml": "apiVersion: skaffold/v4beta11\nkind: Config\nbuild:\n  artifacts:\n"
+                         "    - image: skaffold-example\n",
+        "Dockerfile": "FROM scratch\n",
+    })
+    diagnosed = ("apiVersion: skaffold/v4beta11\nkind: Config\nbuild:\n  artifacts:\n"
+                 "    - image: skaffold-example\n      context: /work\n      docker:\n        dockerfile: Dockerfile\n"
+                 "    - image: api\n      context: /work/src/api/\n      docker: {dockerfile: build/Dockerfile}\n"
+                 "    - image: tool\n      context: /work/tools\n      ko: {}\n"
+                 "    - image: away\n      context: /elsewhere\n")
+    rendered = ("apiVersion: v1\nkind: Pod\nmetadata:\n  name: getting-started\nspec:\n  containers:\n"
+                "    - name: app\n      image: skaffold-example\n")
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        [cmd] = profiles.commands(context)
+        assert " -p " not in cmd["argv"][2]
+        out = profiles.read(context, [cmd], [{"returncode": 0, "root": "/work", "stderr": "",
+                                              "stdout": rendered + profiles.DIAGNOSED + "\n" + diagnosed}])
+    [fact] = out["facts"]["profiles"]
+    assert (fact["profile"], fact["tool"], fact["declared_in"]) == ("default", "skaffold", "skaffold.yaml")
+    assert fact["config"]["artifacts"] == [
+        {"image": "api", "context": "src/api", "dockerfile": "src/api/build/Dockerfile"},
+        {"image": "skaffold-example", "context": ".", "dockerfile": "Dockerfile"},
+        {"image": "tool", "context": "tools"}]
+    assert "skaffold-diagnose" not in json.dumps(fact)
+
+
+def test_helm_reads_values_folders_and_builds_local_subcharts_offline_in_a_copy(tmp_path):
+    manifest = _manifest_of(tmp_path, {
+        "charts/hbase/Chart.yaml": "apiVersion: v2\nname: hbase\nversion: 1.0.0\ndependencies:\n"
+                                   "  - name: hdfs\n    version: 0.1.0\n    repository: file://../hdfs\n",
+        "charts/hbase/values.yaml": "a: 1\n",
+        "charts/hbase/values/prod.yaml": "a: 2\n",
+        "charts/hbase/environments/stage.yml": "a: 3\n",
+        "charts/hbase/templates/values-x.yaml": "kind: ConfigMap\n",
+        "charts/hdfs/Chart.yaml": "apiVersion: v2\nname: hdfs\nversion: 0.1.0\n",
+        "remote/Chart.yaml": "apiVersion: v2\nname: remote\nversion: 1.0.0\ndependencies:\n"
+                             "  - name: redis\n    repository: https://charts.example.com\n"
+                             "  - name: local\n    repository: file://./local\n",
+    })
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        cmds, _ = profiles._helm_commands(sorted(context.inventory.files), context.inventory.text)
+    hbase = {c["_profile"]: c["argv"] for c in cmds if c["_declared_in"].startswith("charts/hbase")}
+    assert set(hbase) == {"hbase:default", "hbase:prod", "hbase:stage"}
+    script = hbase["hbase:prod"][2]
+    assert hbase["hbase:prod"][:2] == ["sh", "-c"]
+    assert "cp -r charts/hbase /tmp/daodan-helm/charts/hbase" in script
+    assert "cp -r charts/hdfs /tmp/daodan-helm/charts/hdfs" in script
+    assert "helm dependency build --skip-refresh /tmp/daodan-helm/charts/hbase >&2" in script
+    assert script.endswith("helm template daodan /tmp/daodan-helm/charts/hbase -f charts/hbase/values/prod.yaml")
+    [remote] = [c["argv"] for c in cmds if c["_declared_in"] == "remote/Chart.yaml"]
+    assert remote == ["helm", "template", "daodan", "remote"]
+    assert profiles._local_dependencies("charts/hdfs/Chart.yaml", {"charts/hdfs/Chart.yaml"},
+                                        lambda rel: "apiVersion: v2\n") is None
+    old = {"cni/Chart.yaml": "apiVersion: v1\nname: cni\n",
+           "cni/requirements.yaml": "dependencies:\n  - name: partials\n    repository: file://../partials\n"}
+    assert profiles._local_dependencies("cni/Chart.yaml", set(old), old.__getitem__) == ["partials"]
