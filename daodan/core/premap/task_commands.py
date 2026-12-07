@@ -89,8 +89,8 @@ class Source:
     COMMAND_NODES = True
 
     def commands(self, context) -> list[dict]:
-        folders = {posixpath.dirname(file) or "." for file in context.inventory.files
-                   if posixpath.basename(file) in self.files}
+        folders = {command_nodes.folder(file) for file in context.inventory.files
+                   if command_nodes.named(self.files, file)}
         commands = []
         for folder in sorted(folders):
             held = [name for name in self.files if _file(folder, name) in context.inventory.headers]
@@ -107,7 +107,7 @@ class Source:
         return next(_file(cwd, name) for name in self.files if _file(cwd, name) in inventory.headers)
 
     def _nodes(self, inventory, entry: str, output: str) -> tuple[list[dict], list[dict]]:
-        cwd = posixpath.dirname(entry) or "."
+        cwd = command_nodes.folder(entry)
         peers = sum(_file(cwd, name) in inventory.headers for name in self.files)
         call = [self.NAME, *([self.option, posixpath.basename(entry)] if self.option and peers > 1 else []),
                 *self.subcommand]

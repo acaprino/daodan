@@ -86,10 +86,14 @@ TAR = ("CHOWN", "FOWNER")
 IMAGE_NEEDS = ("git",)  # the recipes that install into the image: in the preparation, which then runs as root
 ANDROID_HOME = f"{T}/android"  # the Android SDK: sdkmanager where Google's layout puts it, the packages it installs
 SDKMANAGER = f"{ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"  # it reads HTTPS_PROXY itself
+MISE = ("https://github.com/jdx/mise/releases/download/v2026.11.8/mise-v2026.11.8-linux-x64",
+        "32b6abe844efa43d37d7ac4ed21d2ec41e9479d66feb19b0db8d2c548cd6e36d", "mise")
 NEEDS = {
     "node": {"files": [NODE], "setup": [f"tar -xzf {IN}/node.tar.gz -C {T} && mv {T}/node-v24.22.3-linux-x64 {T}/node"],
              "version": "24.22.3", "caps": TAR},
     "go": {"files": [GO], "setup": [f"tar -xzf {IN}/go.tar.gz -C {T}"], "version": "1.27.3"},
+    # mise on `PATH`, the task runner (`mise run`); the toolchains it installs are `toolchains()`'s
+    "mise": {"files": [MISE], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"], "version": "2026.11.8"},
     "cmake": {"files": [(CMAKE[1], CMAKE[2], "cmake.tar.gz")],
               "setup": [f"tar -xzf {IN}/cmake.tar.gz -C {T} && mv {T}/cmake-{CMAKE[0]}-linux-x86_64 {T}/cmake"],  # on `PATH`
               "version": CMAKE[0], "caps": TAR},
@@ -151,8 +155,6 @@ NEEDS = {
         "registries": True, "hosts": ("dl.google.com",), "version": "15859902"},
 }
 COMPILERS = {f"arm-none-eabi-{c}": "arm-none-eabi" for c in ("gcc", "g++", "cc", "c++")}
-MISE = ("https://github.com/jdx/mise/releases/download/v2026.11.8/mise-v2026.11.8-linux-x64",
-        "32b6abe844efa43d37d7ac4ed21d2ec41e9479d66feb19b0db8d2c548cd6e36d", "mise")
 MISE_HOSTS = {  # mise's tool -> the hosts its backend downloads from, beside mise's own version lists
     # java: the catalog of vendor builds (`mise-java.jdx.dev`, src/plugins/core/java.rs) and Temurin's, GitHub's
     "node": ("nodejs.org",), "go": ("go.dev", "dl.google.com"), "python": GITHUB, "java": ("mise-java.jdx.dev",

@@ -42,6 +42,10 @@ TASK_CASES = (
 )
 MONGOOSE = ("cesanta/mongoose", "c80fbf29c820418b070e803fbcc57e68a385085f")  # 7.20
 ZLIB = ("madler/zlib", "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf")  # v1.3.1: a configure of its own, Makefile.in
+# mise.toml's own tasks: brunost's zig 0.16.0 builds the interpreter (`build`) and serves its demo (`demo:start`, 8765);
+# the outage checker's `serve` serves docs/ with the image's Python (8000, its usage flag's default)
+BRUNOST = ("atomfinger/brunost", "648174e1ef3d2a7453adf47d31e8ecd547489875")
+OUTAGES = ("NeckBeardPrince/nes-outage-status-checker", "c1b92f9542e27df7ef8f352d089a084b3009164c")
 COMPOSE_REPOSITORY = "docker/awesome-compose"
 COMPOSE_COMMIT = "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959"
 OTEL_DEMO = ("open-telemetry/opentelemetry-demo", "b825c7c257268081dcfeff52d0f053fce1ef2561")
@@ -535,3 +539,40 @@ def test_real_make_check_runs_under_callgrind_after_the_projects_own_configure(t
                                   f"call sites in {', '.join(sited[:6])}" if ran else "",
            gap="" if ran else json.dumps(observed.get("gaps") or [])[-2400:])
     assert ran, observed
+
+
+@pytest.mark.parametrize(("case", "start", "build", "port"), [
+    (BRUNOST, "demo:start", "build", 8765),
+    (OUTAGES, "serve", None, 8000),
+], ids=["brunost", "outages"])
+def test_real_mise_task_is_built_and_started_by_the_dynamic_step(tmp_path, case, start, build, port):
+    """mise's own listing gives the tasks, Renovate's mise manager the toolchains mise.toml states; the dynamic step
+    installs the exact ones with mise in the preparation, then runs `mise run <build>` and `mise run <start>` in the
+    mise family, offline and with no install, until the port answers."""
+    project = tmp_path / "project"
+    checkout(project, *case)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.renovate, task_commands.mise),
+                          runner=container_runner.runner(manifest))
+    run = _find_target(record, "mise.toml", start)
+    made = _find_target(record, "mise.toml", build) if build else None
+    found = bool(run and (made or not build))
+    report("mise", *case, "discovery", ["mise", "tasks", "ls", "--json", "--hidden"], returncode=0 if found else None,
+           evidence=f"{start} at mise.toml:{run['line']}" + (f", {build} at mise.toml:{made['line']}" if made else "")
+           if found else "", gap="" if found else str(record.get("gaps"))[-2000:])
+    assert found, record.get("gaps")
+    entry = {"root": ".", "mode": "start", "runner": "mise", "argv": run["call"], "port": port,
+             "declared_in": f"mise.toml:{run['line']}", "needs_build": bool(made)}
+    builds = [{"root": ".", "runner": "mise", "argv": made["call"], "declared_in": f"mise.toml:{made['line']}"}] \
+        if made else []
+    planned = app.plan({**record, "starts": [entry], "builds": builds}, project=project)
+    assert [one["family"] for one in planned["apps"]] == ["mise"], planned
+    observed = app.observe(project, planned, tmp_path / "observe")
+    ready = next((one for one in observed.get("apps") or () if one["state"] == "ready"), None)
+    words = [*(made["call"] + ["&&"] if made else []), *run["call"]]
+    installed = ", ".join(f"{item['tool']} {item['version']}" for item in planned["toolchains"]) or "none"
+    report("mise", *case, "start", words, returncode=0 if ready else None, verified=bool(ready),
+           evidence=f"mise family, toolchains installed by mise: {installed}; port {ready['port']} answered"
+           if ready else "", gap="" if ready else str(observed)[-2400:])
+    assert ready and ready["port"] == port, observed

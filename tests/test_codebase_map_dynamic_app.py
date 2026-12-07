@@ -28,6 +28,7 @@ from daodan.core import dynamic  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import make as premap_make  # noqa: E402
 from daodan.core.dynamic import app, rust  # noqa: E402
+from daodan.core.dynamic import runner as runner_module  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
 
@@ -182,6 +183,26 @@ def test_a_make_goal_is_a_start_and_a_build_of_the_make_family_with_the_configur
     assert f"( cd /work/srv && {premap_make.CONFIGURE} )" in prepare and prepare.count(premap_make.CONFIGURE) == 1
     assert "( cd /work/srv && timeout -k 30 900 make server )" in execute and "'make run'" in execute
     assert premap_make.CONFIGURE not in app.scripts(planned, [], app._restored(Path("/nowhere"), planned))[0]
+
+
+def test_a_mise_task_is_a_start_and_a_build_of_the_mise_family_on_the_toolchains_its_configuration_states():
+    """`mise run <task>` from mise's nodes: mise at Daodan's pin on `PATH`, the exact toolchains the folder's mise
+    configuration states installed in the preparation (`toolchains()`), and the execution offline with no install."""
+    stated = [{"tool": "zig", "version": "0.16.0", "declared_in": "web/.config/mise/config.toml"},
+              {"tool": "python", "version": "3.12.4", "declared_in": "other/mise.toml"}]
+    record = {"starts": [{"root": "web", "mode": "start", "runner": "mise", "argv": ["mise", "run", "demo:start"],
+                          "port": 8765, "declared_in": "web/.config/mise/config.toml:23", "needs_build": True}],
+              "builds": [{"root": "web", "runner": "mise", "argv": ["mise", "run", "build"],
+                          "declared_in": "web/.config/mise/config.toml:5"}], "toolchains": stated}
+    planned = app.plan(record)
+    [one] = planned["apps"]
+    assert one["family"] == "mise" and planned["gaps"] == [] and planned["toolchains"] == stated[:1]
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert all(line in prepare for line in preparation.setup(["mise"])["lines"])
+    assert "mise install zig@0.16.0" in prepare and "python@3.12.4" not in prepare
+    assert runner_module.MISE_ENV in execute and "MISE_TASK_RUN_AUTO_INSTALL=false" in runner_module.MISE_ENV
+    assert "( cd /work/web && timeout -k 30 900 mise run build )" in execute and "'mise run demo:start'" in execute
 
 
 def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_started_from_its_build_folder():

@@ -264,6 +264,20 @@ def test_a_compose_file_gives_its_services_with_the_file_named_unless_compose_fi
     assert by_name("compose.yaml", COMPOSE)["db"]["call"] == ["docker", "compose", "up", "db"]
 
 
+def test_a_mise_configuration_in_a_subfolder_runs_its_tasks_in_the_folder_mise_reads_it_from():
+    """mise reads `.config/mise/config.toml` and `mise/config.toml` of a folder as its own (mise.jdx.dev's
+    configuration): their tasks run there, and another `config.toml` is no mise file."""
+    text = '[tasks.serve]\nrun = "python3 -m http.server"\n'
+    for rel, root in ((".config/mise/config.toml", "."), ("svc/mise/config.toml", "svc"),
+                      ("svc/.config/mise.toml", "svc"), ("svc/mise.toml", "svc")):
+        [node] = command_nodes.read(rel, text)[0]
+        assert (node["id"], node["root"], node["call"], node["line"]) == (
+            f"{rel}:serve", root, ["mise", "run", "serve"], 1), rel
+        assert command_nodes.folder(rel) == root
+    assert command_nodes.reader("conf/config.toml") is None and command_nodes.reader("mise/other.toml") is None
+    assert command_nodes.folder("svc/Makefile") == "svc" and command_nodes.folder("justfile") == "."
+
+
 def test_a_file_of_no_format_has_no_reader_and_one_its_parser_refuses_is_a_gap():
     assert command_nodes.reader("docs/README.md") is None and command_nodes.read("README.md", "x") == ([], {}, [])
     assert command_nodes.reader("src/GNUmakefile") and command_nodes.reader(".justfile")

@@ -48,7 +48,9 @@ from daodan.core.premap import compose, make
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
 JUSTFILES = ("justfile", "Justfile", ".justfile")
-MISEFILES = ("mise.toml", ".mise.toml")
+# The project configurations mise reads in a folder (mise.jdx.dev/configuration.html), a local one aside: a path from
+# the folder, whose tasks run in that folder (`folder`). `.config` is a folder the snapshot reads (`file-formats.json`).
+MISEFILES = ("mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml")
 TASKFILES = ("Taskfile.yml", "Taskfile.yaml")
 
 
@@ -70,9 +72,21 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
+def named(names, rel: str) -> str | None:
+    """The one of `names` (each a path from its folder) that `rel` is, None for none."""
+    return next((name for name in names if rel == name or rel.endswith("/" + name)), None)
+
+
+def folder(file: str) -> str:
+    """The folder a command file's commands run in: its own, or for a configuration mise reads from a subfolder of
+    it (`MISEFILES`), that folder's parent."""
+    name = named(MISEFILES, file)
+    return (file[:-len(name)].rstrip("/") if name else posixpath.dirname(file)) or "."
+
+
 def _node(file: str, line, name: str, call: list[str], runs, *, needs=(), opens=(), params=(), **more) -> dict:
     return {"id": f"{file}:{name}", "by": "static", "file": file, "line": line, "name": name, "params": list(params),
-            "root": posixpath.dirname(file) or ".", "call": call,
+            "root": folder(file), "call": call,
             "runs": [[at, _flat(said)] for at, said in runs if said.strip()],
             "needs": list(dict.fromkeys(needs)), "open": list(dict.fromkeys(opens)), **more}
 
@@ -82,7 +96,7 @@ def tool_node(entry: str, file: str, line: int | None, name: str, call: list[str
     """Keep the invocation's file and folder distinct from the source cited for an included command."""
     node = declared or _node(file, line, name, call, [])
     return {**node, "id": f"{entry}:{name}", "by": "tool", "file": file, "line": line, "name": name,
-            "root": posixpath.dirname(entry) or ".", "call": call,
+            "root": folder(entry), "call": call,
             "needs": node["needs"] if needs is None else list(dict.fromkeys(needs))}
 
 
@@ -447,7 +461,7 @@ READERS = (
     (JUSTFILES.__contains__, _just),
     (("package.json",).__contains__, _npm),
     (("pyproject.toml",).__contains__, _pyproject),
-    (MISEFILES.__contains__, _mise),
+    (lambda rel: named(MISEFILES, rel) is not None, _mise),
     (TASKFILES.__contains__, _taskfile),
     (("tox.ini",).__contains__, _tox),
     (compose.is_compose_file, _compose),
@@ -456,9 +470,10 @@ READERS = (
 
 
 def reader(rel: str):
-    """The reader of the format `rel` is a file of, by its name; None for a file of no format here."""
+    """The reader of the format `rel` is a file of, by its name (mise's, by its path from its folder); None for a
+    file of no format here."""
     name = posixpath.basename(rel)
-    return next((one for named, one in READERS if named(name)), None)
+    return next((one for test, one in READERS if test(rel if one is _mise else name)), None)
 
 
 def read(rel: str, text: str, *, npm: str = "npm") -> tuple[list[dict], dict, list[str]]:

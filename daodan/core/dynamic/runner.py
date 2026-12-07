@@ -2,7 +2,7 @@
 
 Handles the generic container lifecycle extracted from `daodan.core.dynamic.app`:
 - runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `ant`, `cmake`, `make`,
-  `image`)
+  `mise`, `image`)
 - toolchain and dependency restoration scripts (`prepare`)
 - optional BuildKit rootless image builds and pod service specs (`container.build_image`, `container.beside`)
 - process start, port/address readiness wait, and clean process-group shutdown via `app.cjs`
@@ -27,7 +27,7 @@ from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import rust
 from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
-from daodan.core.premap import make as premap_make
+from daodan.core.premap import command_nodes, make as premap_make
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
@@ -44,7 +44,11 @@ COREPACK = tuple(
 )
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "make", "image")
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "make", "mise", "image")
+# A `mise run <task>`'s execution: the toolchains the preparation installed (`toolchains()`, into `MISE_DATA_DIR`), the
+# project's configuration trusted, and no install where the execution has no network (mise.jdx.dev/configuration).
+MISE_ENV = (f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false"
+            " MISE_YES=1")
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -69,7 +73,7 @@ def family(entry: dict, record: dict) -> str | None:
         return JVM[program]
     if runner == "ant":
         return "ant"
-    if runner in ("cmake", "make"):  # CMake at Daodan's pin; GNU Make and the compilers of the image
+    if runner in ("cmake", "make", "mise"):  # CMake and mise at Daodan's pins; GNU Make and the image's compilers
         return runner
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
@@ -121,6 +125,10 @@ def stated_toolchains(record: dict, one: dict) -> list[dict]:
     stated = record.get("toolchains") or []
     if (crates := crates_root(one)) is not None:
         return rust._toolchain(stated, crates)
+    if one["family"] == "mise":  # what the folder's mise configurations state (Renovate's mise manager)
+        root = posixpath.normpath(one["root"] or ".")
+        return [item for item in stated if command_nodes.named(command_nodes.MISEFILES, path := str(
+            item.get("declared_in") or "").partition("#")[0]) and command_nodes.folder(path) == root]
     if one["family"] not in OWN:
         return []
     tool = preparation.RESTORES[one["family"]]["needs"][0]
@@ -295,8 +303,9 @@ def restored(project: Path, planned: dict) -> dict:
         for root in dict.fromkeys(posixpath.normpath(run["root"] or ".") for one in planned["apps"]
                                   for run in (one, one.get("build")) if run and run.get("runner") == "make")
         if unwritten(Path(project) / root)]
-    if any(one.get("family") == "ant" or (one.get("build") or {}).get("runner") == "ant" for one in planned["apps"]):
-        needs.add("ant")
+    for tool in ("ant", "mise"):
+        if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
+            needs.add(tool)
     tools = preparation.setup(needs)
     std = "rust" in needs
     venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)
@@ -418,8 +427,9 @@ def build_scripts(
         *tc["lines"], *extra_prepare, "cd /work || exit 70", *restores, *corepack, *own["lines"],
         *own["jvm"], *windowed_prepare(piloted),
     ]
+    mised = any(run.get("runner") == "mise" for one in planned["apps"] for run in (one, one.get("build")) if run)
     execute = [
-        "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
+        "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []), *([MISE_ENV] if mised else []),
         *extra_execute, *xvfb_execute(piloted),
     ]
     for idx, one in enumerate(planned["apps"]):

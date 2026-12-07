@@ -124,6 +124,23 @@ def test_native_task_lists_run_in_daodan_container(tmp_path, folder):
     assert not (project / name("make-read-marker")).exists()
 
 
+@pytest.mark.skipif(os.environ.get("DAODAN_PREMAP_SMOKE") != "1", reason="requires Daodan's container engine")
+@pytest.mark.parametrize("config", [".config/mise/config.toml", "mise/config.toml"])
+def test_mise_lists_the_tasks_of_a_configuration_it_reads_from_a_subfolder(tmp_path, config):
+    """The snapshot and the container's copy hold `.config` (`file-formats.json`): mise, run in the folder, lists the
+    tasks of its configuration there, and each runs in that folder."""
+    project = tmp_path / "project"
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    _write(project, {config: '[tasks.serve]\nrun = "echo serve"\n'})
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(task_commands.mise,), runner=container_runner.runner(manifest))
+    assert not [gap for gap in record["gaps"] if gap["kind"] in {"model_failed", "command_origin_missing"}], record
+    [listing] = record["command_files"]
+    [node] = listing["nodes"]
+    assert (listing["path"], node["file"], node["line"], node["root"], node["call"]) == (
+        config, config, 1, ".", ["mise", "run", "serve"])
+
+
 def _answered(stdout: dict | None) -> dict:
     return {"returncode": 0 if stdout is not None else 1, "stdout": json.dumps(stdout or {}),
             "stderr": "" if stdout is not None else 'service "checkout" has neither an image nor a build context',

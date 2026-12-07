@@ -172,7 +172,7 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                         f" && chmod 755 {T}/bin/meson", UNPACK["ninja"]]},
     "make": {"files": [], "setup": []},  # the image's GNU Make
     "just": {"files": [task_commands.JUST], "setup": [f"tar -xzf {IN}/just.tar.gz -C {T}/bin just"]},
-    "mise": {"files": [preparation.MISE], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"]},
+    "mise": {key: preparation.NEEDS["mise"][key] for key in ("files", "setup")},
     "task": {"files": [task_commands.TASK], "setup": [f"tar -xzf {IN}/task.tar.gz -C {T}/bin task"]},
     # the JVM build tools: on the base with Temurin's JDK (`preparation.UNPACK_JDK`, first), each command with
     # Java's proxy settings
