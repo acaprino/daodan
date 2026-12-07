@@ -13,7 +13,7 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 |---|---|
 | **Step ID** | `assemble_graph` (`AssembleGraph` in `daodan/core/pipeline/__init__.py`) |
 | **Inputs** | `snapshot`, `modules` (`modules.json`), `entry_points` (`entry-points.json`), `edges` (`engine-edges.sqlite`), `observed` (Step 7 results) |
-| **Outputs** | Completed inter-module edges in `modules.json` (`modules.ensure_graph`), the static links (`flows.cached_links`, cached in `flow-links.json`) with their route counts (`offered`, `called`, `linked`, `observed`) in the step's result, gap events, and the `graph.ready` or `graph.failed` event. `pipeline._run` then writes the step's `assembly` (verdict and gaps) and `pipeline_complete: true` into `engine-report.json` when `link_calls` returned its pass report and `assemble_graph` did not fail |
+| **Outputs** | Completed inter-module edges in `modules.json` (`modules.ensure_graph`), the static links (`flows.cached_links`, cached in `flow-links.json`) with their route counts (`offered`, `called`, `linked`, `observed`) in the step's result, gap events, and the `graph.ready` or `graph.failed` event. `pipeline._run` then writes into `engine-report.json` the step's `assembly` (verdict and gaps), `module_graph`, `failed_steps`, `complete` and `pipeline_complete: true` when `link_calls` returned its pass report and `assemble_graph` returned. A `graph.failed` verdict is written too, with `complete` false |
 | **Executes project code?** | Never (`EXECUTES = "no"`, host only) |
 | **Failure policy** | Fatal at step boundary (`WITHOUT = None`), while individual sub-reports (one language's coverage read or static route link computation) catch errors and record them as gaps (`unreadable-language-report`, `routes-unavailable`) without discarding the rest of the graph; a module graph that is not fresh after `ensure_graph` is the gap `module-graph-unavailable`: the step goes on and ends with `graph.failed` |
 | **Freshness** | Always runs (`_fresh` does not skip `assemble_graph`), because `pipeline.runtime()` reads runtime gaps from the journal's latest `graph.ready` or `graph.failed` span |
@@ -32,9 +32,9 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 
 ## Mechanics
 
-1. `modules.ensure_graph` reads the module structure written in Step 4 and attaches inter-module `imports` and `calls` edges derived from the snapshot and proven engine edges. The call is not the step's alone: Step 7's commands box and every reader of the module graph make it too (`visual`, `flows`, `system_map`, `system_brief`, `mcp_service`), and the first one completes the file.
+1. `modules.ensure_graph` reads the module structure written in Step 4 and attaches inter-module `imports` and `calls` edges derived from the snapshot and proven engine edges. The call is not the step's alone: Step 7's commands box and some readers of the module graph make it too (`visual`, `flows`, `system_map`, `system_brief`, `mcp_service`), and the first one completes the file.
 2. `AssembleGraph.routes` (`flows.cached_links`) joins static HTTP calls to routes:
-   - Loads routes bound in Step 5 (`entry-points.json`) and any project flow rules (`flow-rules.json`); a route only an API specification declares is offered too (`flows._spec_routes`). On a cache miss the host tree-sitter entry readers of `entries.py` run here (`entries._cached_rows`, called only by `flows.link_facts`; see [05 · Entry Points](05-entry-points.md)).
+   - Loads routes bound in Step 5 (`entry-points.json`) and any project flow rules (`flow-rules.json`); a route only an API specification declares is offered too (`flows._spec_routes`). On a cache miss `flows.link_facts` reads the candidates of the host tree-sitter entry readers of `entries.py` (`entries._cached_rows`; see [05 · Entry Points](05-entry-points.md)). The readers run only when their own cache, `entry-candidates.json`, is missing or stale, so another reader of the entries (`entries.candidates`, `entries.cached_syntax`) may have run them first.
    - Finds calls that Step 6 resolved to `daodan/data/http-clients.json`, along with calls to project-local HTTP wrappers that `http_wrappers.py` proved through the compiler (including named keyword arguments resolved by the indexer).
    - Matches each caller and offered route by service, HTTP method and normalized REST path schema (`REST`; an offered route may stand for any service or any method, `ANY_SERVICE`, `ANY_METHOD`). It picks the best route: exact service first, then explicit method, then the most literal segments. None or several best leave no edge and a gap inside the links (`no handler`, `several handlers`), unless the pre-map's deployment profiles choose among several: then one edge per profile (`profile_flows.resolve_route_by_profiles`).
    - The same pass also joins Tauri IPC (`invoke` to `#[tauri::command]`) through the link router of `link_strategies.py`, not only HTTP.
@@ -49,7 +49,7 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
    - `no-analyzer`: repeats snapshot languages with no analyzer.
    - `not-joined`: checks `AssembleGraph.APART`, the pairs of separately indexed languages that can call each other (`java/kotlin`, `go/c`, `python/c`, `python/cpp`, `java/c`, `java/cpp`), and warns that cross-boundary symbols may appear external.
 5. `AssembleGraph` emits `graph.ready` (its `assembly` is `ready`, or `partial` when gaps remain), or `graph.failed` when the module graph is not fresh, with per-language `{state, engine}` and Step 7's `ui_controls` / `ui_gaps`.
-6. `pipeline._run` then sets `pipeline_complete = true` in `engine-report.json`.
+6. `pipeline._run` then sets `pipeline_complete = true` in `engine-report.json` when `link_calls` returned its pass report and `assemble_graph` returned, a `graph.failed` verdict included.
 
 ## Current state vs. target architecture
 
