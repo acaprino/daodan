@@ -102,6 +102,31 @@ modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_re
 
 **Su Modal, 6 test passati in 127,05 secondi.** Il normale comando Ionic registra 1.817 siti in 36 file, di cui 195 raggiungono una funzione collocata nei sorgenti TypeScript del progetto. Su NestJS Config, l'intera suite registra 2.861 siti in 52 file e colloca la chiamata `cache.spec.ts:27` a `ConfigService.get` in `config.service.ts:178`. [Risultati](results/vitest-standard-tests.json) · [Corsa Modal](https://modal.com/apps/alfio-caprino/main/ap-7nIxgHbn1NPtd7qtyObEn8)
 
+## Prova dell'inspector Bun
+
+La fixture `tests/fixtures/dynamic/bun-inspector` esegue `bun test` con il fallback Bun fissato da Daodan. Il test seleziona a runtime una di due funzioni omonime in file distinti. La prova confronta l'uscita senza debugger con quella osservata dall'inspector WebKit su una porta temporanea del loopback del container. Riesce quando il chiamante e il bersaglio corrispondono ai sorgenti della chiamata eseguita e il test continua a passare. [Protocollo WebKit di Bun 1.4.4](https://github.com/oven-sh/bun/blob/bun-v1.4.4/packages/bun-inspector-protocol/src/protocol/jsc/protocol.json#L1159-L1174)
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k real_bun_inspector -q" --report benchmarks/tool-coverage/results/bun-inspector.json
+```
+
+**Su Modal, 1 test passato in 16,20 secondi.** Con Bun `1.4.4`, `test/calls.test.ts:9` raggiunge `src/first.ts:1` o `src/second.ts:3` a seconda del bersaglio scelto a runtime. Le quattro esecuzioni di `bun test` escono con codice `0`. La sonda riconduce le posizioni generate ai sorgenti tramite le mappe inline e verifica `sourcesContent` contro la copia nel container. [Risultato](results/bun-inspector.json) · [Corsa Modal](https://modal.com/apps/alfio-caprino/main/ap-cudysc2YubeHxMsH7QvoaI)
+
+### Registrazione senza pause su due progetti
+
+La prova confronta ciascun comando originale con lo stesso comando eseguito dallo Step 7 su Bun `1.4.4`. Il registratore usa l'hook ufficiale di caricamento Bun e consulta le posizioni delle funzioni tramite l'inspector WebKit su un socket Unix privato del container. Il criterio richiede uscita `0` in entrambe le esecuzioni e la chiamata collocata nei sorgenti.
+
+| Progetto | Commit | Selezione | Chiamata attesa |
+|---|---|---|---|
+| Elysia | `e212071ad419` | `bun test` con il caso `returns properties for Object schema` | `test/schema/schema-utils.test.ts:13` → `src/schema.ts:1143` (`getSchemaProperties`) |
+| IDR Exchange Rates | `a439f70bac50` | `npm run test` che esegue `bun test --isolate` | `test/utils/errors.test.ts:7` → `src/utils/errors.ts:34` (`mapErrorToHttp`) |
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k real_bun_records_calls_without_pausing -q" --report benchmarks/tool-coverage/results/bun-recorded-tests.json
+```
+
+**Su Modal, entrambi i progetti hanno prodotto la chiamata attesa.** Lo Step 7 ha registrato 39 siti in Elysia e 47 in IDR Exchange Rates. Entrambi i comandi sono usciti con codice `0` con e senza registratore. [Risultato](results/bun-recorded-tests.json) · [Corsa Modal](https://modal.com/apps/alfio-caprino/main/ap-SH7eemfT5cgvfhu5WZJcWw)
+
 ## Prova Zig
 
 Il [test](../../tests/test_zig_build_steps.py) usa Zig 0.16.0 per Linux x86-64, con SHA-256 dell'[indice ufficiale](https://ziglang.org/download/index.json), in due checkout con commit fissati. La fase di esecuzione gira nel container di Daodan. Il criterio della prova richiede che `zig build --list-steps` esca con codice 0, mostri `install`, `uninstall` e almeno i target dichiarati qui sotto, e lasci assente `zig-out`.

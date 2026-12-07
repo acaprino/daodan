@@ -1,0 +1,21 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k real_bun_inspector -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "bun",
+      "repository": "tests/fixtures/dynamic/bun-inspector",
+      "commit": "",
+      "phase": "inspector",
+      "cwd": ".",
+      "argv": [
+        "node",
+        "/daodan/state/in/bun-inspector-probe.cjs"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"coordinate_base\":0,\"cases\":[{\"target\":\"first\",\"baseline\":{\"exit_code\":0,\"signal\":null},\"function_location\":{\"scriptId\":\"2\",\"lineNumber\":0,\"columnNumber\":22},\"callee\":{\"file\":\"src/first.ts\",\"line\":0,\"column\":22,\"mapping\":\"source_map\",\"reported_source\":\"/src/first.ts\"},\"caller_location\":{\"scriptId\":\"4\",\"lineNumber\":7,\"columnNumber\":24},\"caller\":{\"file\":\"test/calls.test.ts\",\"line\":8,\"column\":16,\"mapping\":\"source_map\",\"reported_source\":\"/test/calls.test.ts\"},\"instrumented\":{\"exit_code\":0,\"signal\":null}},{\"target\":\"second\",\"baseline\":{\"exit_code\":0,\"signal\":null},\"function_location\":{\"scriptId\":\"3\",\"lineNumber\":1,\"columnNumber\":22},\"callee\":{\"file\":\"src/second.ts\",\"line\":2,\"column\":22,\"mapping\":\"source_map\",\"reported_source\":\"/src/second.ts\"},\"caller_location\":{\"scriptId\":\"4\",\"lineNumber\":7,\"columnNumber\":24},\"caller\":{\"file\":\"test/calls.test.ts\",\"line\":8,\"column\":16,\"mapping\":\"source_map\",\"reported_source\":\"/test/calls.test.ts\"},\"instrumented\":{\"exit_code\":0,\"signal\":null}}],\"bun\":\"1.4.4\"}",
+      "gap": ""
+    }
+  ]
+}

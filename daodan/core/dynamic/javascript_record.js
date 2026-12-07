@@ -173,7 +173,7 @@ export async function load(url, context, nextLoad) { return own.esm(url, await n
 
 // The plugin where the code is compiled: see the head of the file. A project file whose
 // code runs as it is goes to `unobserved`; `starts` is the cache of the function it returns.
-function hook(babelPath, unobserved, starts) {
+function hook(babelPath, unobserved) {
   const Module = require('module');
   const vm = require('vm');
   const own = require(babelPath);
@@ -233,18 +233,22 @@ function hook(babelPath, unobserved, starts) {
     }
     return wrapped.get(core);
   };
-  // Where each function and class of a project file as written starts and where its body starts: [line, column,
-  // byte column, type, body line, body column]; nothing for a file this Babel does not read (a .vue file).
+  return functionStarts(own);
+}
+
+// Positions in the source as written: line, column, byte column, type, body line, body column.
+function functionStarts(babel) {
+  const starts = new Map();
   return file => {
     if (!starts.has(file)) {
       const found = [];
       const text = written(file);
       try {
         const syntax = /\.[cm]?tsx?$/.test(file) ? ['typescript', ...(/x$/.test(file) ? ['jsx'] : [])] : ['jsx'];
-        const ast = own.parseSync(text, { filename: ROOT + file, babelrc: false, configFile: false, sourceType: 'unambiguous',
+        const ast = babel.parseSync(text, { filename: ROOT + file, babelrc: false, configFile: false, sourceType: 'unambiguous',
           parserOpts: { plugins: [...syntax, 'decorators-legacy', 'importAttributes'], allowReturnOutsideFunction: true } });
         const rows = text.split('\n');
-        own.traverse(ast, {
+        babel.traverse(ast, {
           'Function|Class'(nodePath) {
             const { start } = nodePath.node.loc, body = nodePath.node.body.loc.start;
             found.push([start.line - 1, start.column, bytes(rows, start.line - 1, start.column),
@@ -256,6 +260,45 @@ function hook(babelPath, unobserved, starts) {
     }
     return starts.get(file);
   };
+}
+
+function declarationAt(startsOf, file, line, column) {
+  const place = [line, column];
+  const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]);
+  let start;
+  for (const item of startsOf(file)) {
+    if (before(item, place) && before(place, [item[4], item[5]]) && (!start || before(start, item))) start = item;
+  }
+  return start ? { line: start[0], column: start[2], type: start[3] } : null;
+}
+
+function callHooks(record, mark) {
+  const bind = Function.prototype.bind;
+  const { isProxy } = require('util').types;
+  const dynC = (id, fn) => { if (typeof fn === 'function') record(id, fn); return fn; };
+  // A bound function adds no frame to the stack. A proxy may refuse the name and length reads of bind().
+  const dynM = (id, object, key) => {
+    const fn = object[key];
+    if (typeof fn !== 'function') return fn;
+    record(id, fn);
+    return isProxy(fn) ? (...args) => Reflect.apply(fn, object, args) : bind.call(fn, object);
+  };
+  return target => {
+    for (const [name, value] of [['__dynC', dynC], ['__dynM', dynM], ['__dynF', mark]]) {
+      Object.defineProperty(target, name, { value, configurable: true, writable: true });
+    }
+  };
+}
+
+function serializeSites(table, calleeAt) {
+  const out = [];
+  for (const [id, seen] of table) {
+    const callees = [...seen].map(calleeAt).filter(Boolean);
+    if (!callees.length) continue;
+    const [file, line, column, ...name] = id.split('|');
+    out.push({ file, line: Number(line), column: Number(column), name: name.join('|'), callees });
+  }
+  return out;
 }
 
 function install(outFile) {
@@ -351,16 +394,10 @@ function install(outFile) {
       && located(callee.file, origin.originalSource, map.payload.sourceRoot);
     const kind = mapped ? calleeKind(mapped) : null;
     if (kind && kind.kind === 'package') { delete callee.file; Object.assign(callee, kind); }
-    let start = null;
     if (kind && kind.kind === 'project' && lines(kind.file) !== null) {
       callee.file = kind.file;
-      const place = [origin.originalLine, origin.originalColumn];
-      const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]);
-      for (const item of startsOf(callee.file)) {
-        if (before(item, place) && before(place, [item[4], item[5]]) && (!start || before(start, item))) start = item;
-      }
+      Object.assign(callee, declarationAt(startsOf, callee.file, origin.originalLine, origin.originalColumn));
     }
-    if (start) Object.assign(callee, { line: start[0], column: start[2], type: start[3] });
     const key = `${callee.kind}|${callee.file || callee.module || ''}|${name}|${callee.line}|${callee.column}`;
     if (!calleeIndex.has(key)) { calleeIndex.set(key, callees.length); callees.push(callee); }
     return calleeIndex.get(key);
@@ -377,23 +414,7 @@ function install(outFile) {
       else part.add(index);
     }
   }
-  const bind = Function.prototype.bind;
-  const { isProxy } = require('util').types;
-  const dynC = (id, fn) => { if (typeof fn === 'function') record(id, fn); return fn; };
-  // A bound function adds no frame to the stack, which code that finds its caller there counts on; binding reads
-  // the function's length and name, which a proxy (Chai's matchers) may refuse.
-  const dynM = (id, object, key) => {
-    const fn = object[key];
-    if (typeof fn !== 'function') return fn;
-    record(id, fn);
-    return isProxy(fn) ? (...args) => Reflect.apply(fn, object, args) : bind.call(fn, object);
-  };
-  const dynF = file => { marked.add(file); };
-  const define = target => {
-    for (const [name, value] of [['__dynC', dynC], ['__dynM', dynM], ['__dynF', dynF]]) {
-      Object.defineProperty(target, name, { value, configurable: true, writable: true });
-    }
-  };
+  const define = callHooks(record, file => marked.add(file));
   define(globalThis);
   // Jest runs each test file in a context of its own: the recorders go there too.
   const createContext = vm.createContext;
@@ -403,23 +424,15 @@ function install(outFile) {
     return context;
   };
   known.set(vm.createContext, locate(createContext));   // a call of it is a call of Node's
-  if (process.env.DYN_BABEL) startsOf = hook(process.env.DYN_BABEL, unobserved, new Map());
+  if (process.env.DYN_BABEL) startsOf = hook(process.env.DYN_BABEL, unobserved);
 
   // The file is written whole and renamed into place: a reader never sees half of one, nor does a kill leave one.
   // `final`: written at the process's exit, else a write while it ran (`EVERY`).
-  const serializeSites = table => {
-    const out = [];
-    for (const [id, seen] of table) {
-      const parts = id.split('|');
-      out.push({ file: parts[0], line: Number(parts[1]), column: Number(parts[2]), name: parts.slice(3).join('|'),
-        callees: [...seen].map(index => callees[index]) });
-    }
-    return out;
-  };
+  const atIndex = index => callees[index];
   const target = outFile ? outFile.replace('%p', `${process.pid}-${threadId}`) : null;
   const write = final => {
     if (!target) return;
-    const out = serializeSites(sites);
+    const out = serializeSites(sites, atIndex);
     fs.writeFileSync(`${target}.tmp`,
       JSON.stringify({ exact: true, final, node: process.versions.node,
         stats: { sites: out.length, callees: callees.length, lookups, writes, writing_ms: writing },
@@ -462,7 +475,7 @@ function install(outFile) {
       let seq = '';
       try { seq = fs.readFileSync(path.join(intervalDir, 'seq'), 'utf8').trim(); } catch (error) { /* fallback */ }
       if (!seq) seq = String(localSeq++);
-      const out = serializeSites(intervalSites);
+      const out = serializeSites(intervalSites, atIndex);
       intervalSites.clear();
       const dest = path.join(intervalDir, `interval-${seq}-${process.pid}-${threadId}.json`);
       try {
@@ -561,4 +574,4 @@ function plugin({ types: t }) {
 
 if ((process.env.DYN_OUT || process.env.DYN_INTERVAL_DIR) && ROOT && !globalThis.__dynC && !globalThis.__dynHooks) install(process.env.DYN_OUT || '');
 
-module.exports = Object.assign(plugin, { printer, esm });   // the plugin, and what the hooks' thread prints with
+module.exports = Object.assign(plugin, { printer, esm, functionStarts, declarationAt, callHooks, calleeKind, serializeSites });

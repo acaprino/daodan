@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
+import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -22,6 +24,7 @@ ZUSTAND = ("pmndrs/zustand", "5d66d53be80363b94491868b41325ea058fd16bb")
 SEMVER = ("python-semver/python-semver", "b6e83e3e40d3a7570386e8d694ae8011477a55c1")
 YARN_EXAMPLE = ("yarnpkg/example-yarn-package", "0b8f43f77361ff7739bcb42de7787b09208bcece")
 BUN_APP = ("elysiajs/elysia", "e212071ad4197cadcb9d95027ba8b9d1dea9dd20")
+BUN_IDR = ("k-ardliyan/idr-exchange-rates", "a439f70bac5071a72a4570478870175e1821cb5c")
 ANGULAR_APP = ("gothinkster/angular-realworld-example-app", "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c")
 ANGULAR_SPEC = ("realworld-apps/realworld", "4248dbe042138a357578c15a655a38c12abba353")
 IONIC_APP = ("ionic-team/ionic-conference-app", "bfc859271135290d6f448e16ab3a7c40069a6374")  # unit-test: Vitest, jsdom
@@ -140,6 +143,70 @@ def test_real_bun_builds_elysia(tmp_path):
            evidence=f"{len(files['stdout'].splitlines())} dist files\n{said}", verified=built,
            gap="" if built else "no build artifacts under dist")
     assert result["returncode"] == files["returncode"] == 0 and files["stdout"].strip(), (said, files)
+
+
+def test_real_bun_inspector_locates_a_test_call(tmp_path):
+    fixture = Path(__file__).with_name("fixtures") / "dynamic" / "bun-inspector"
+    project = tmp_path / "project"
+    for folder in ("src", "test"):
+        shutil.copytree(fixture / folder, project / folder)
+    (project / "package.json").write_text(json.dumps({
+        "name": "bun-inspector-probe", "private": True, "packageManager": f"bun@{preparation.BUN}",
+    }), encoding="utf-8")
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    name = "bun-inspector-probe.cjs"
+    argv = ["node", f"{container_runner.IN}/{name}"]
+    run = container_runner.runner(manifest)
+    result, = run([{"tool": "tsc", "argv": argv, "inputs": {name: (fixture / "probe.cjs").read_text(encoding="utf-8")}}])
+    prefix = "BUN_INSPECTOR_RESULT "
+    evidence = next((line.removeprefix(prefix) for line in result["stdout"].splitlines()
+                     if line.startswith(prefix)), "")
+    details = json.loads(evidence) if evidence else {}
+    verified = result["returncode"] == 0 and details.get("bun") == preparation.BUN
+    report("bun", "tests/fixtures/dynamic/bun-inspector", "", "inspector", argv, returncode=result["returncode"],
+           verified=verified, evidence=evidence,
+           gap="" if verified else details.get("error") or result["stderr"][-3000:])
+    assert verified, result
+
+
+@pytest.mark.parametrize("case,argv,test_file,call", [
+    (BUN_APP, ["bun", "test", "./test/schema/schema-utils.test.ts", "-t", "returns properties for Object schema"],
+     "test/schema/schema-utils.test.ts", (12, "getSchemaProperties", "src/schema.ts", 1142)),
+    (BUN_IDR, ["npm", "run", "test"], "test/utils/errors.test.ts", (6, "mapErrorToHttp", "src/utils/errors.ts", 33)),
+], ids=["elysia", "idr"])
+def test_real_bun_records_calls_without_pausing(tmp_path, case, argv, test_file, call):
+    from daodan.core.dynamic import javascript
+
+    project, run, record = _read(tmp_path, case, (premap.npm, premap.npm_tests))
+    normal, = run([{"tool": "tsc", "argv": argv}])
+    if argv[0] == "bun":
+        # Exercise the observer's explicitly confirmed command path with one Elysia test.
+        record["tests"] = [{"root": ".", "runner": "bun", "argv": argv, "declared_in": test_file, "source": "user"}]
+    planned = javascript.plan(record, [], lambda rel: None)
+    [planned_run] = planned["runs"]
+    assert planned_run["runner"] == "bun"
+    if argv[0] == "bun":
+        assert javascript._command(planned_run) == shlex.join(argv)
+    else:
+        assert not planned_run.get("script") and planned_run["declared_in"] == "package.json#scripts.test"
+    output = tmp_path / "observe"
+    traced = javascript.observe(project, planned, output)
+    outcome, = traced.get("runs") or [{}]
+    line, name, target, target_line = call
+    sites = traced.get("sites") or ()
+    found = [site for site in sites
+             if (site["file"], site["line"], site["name"]) == (test_file, line, name)
+             and any((callee.get("file"), callee.get("line")) == (target, target_line)
+                     and callee.get("kind") == "project" and callee.get("column") is not None
+                     for callee in site["callees"])]
+    exit_code = outcome.get("exit_code")
+    seen = {"baseline_exit": normal["returncode"], "recorded_exit": exit_code, "sites": len(sites), "expected_call": found}
+    verified = normal["returncode"] == exit_code == 0 and bool(found)
+    said = str(traced.get("gaps"))[-2000:] if not verified else ""
+    report("bun", *case, "recorded-tests", argv, returncode=exit_code, verified=verified,
+           evidence=json.dumps(seen), gap=said)
+    assert verified, (seen, normal["stderr"], said)
 
 
 def test_real_angular_workspace_resolves_build_and_serve(tmp_path):

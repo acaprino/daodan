@@ -212,13 +212,15 @@ def test_no_declared_test_script_is_a_gap_and_nothing_runs():
     assert gap["kind"] == "no_test_command" and "test script" in gap["detail"]
 
 
-def test_a_runner_the_recorder_cannot_observe_is_a_gap_with_its_cause():
-    planned = observer.plan(record([entry(".", "bun"), entry("b", "node:test"), entry("v", "vitest")],
-                                   units=(".", "b", "v")), [], None)
-    assert [run["root"] for run in planned["runs"]] == ["b", "v"]  # Vitest's Vite prints with a map: it runs
-    [gap] = planned["gaps"]
-    assert gap["kind"] == "runner_not_observed" and gap["path"] == "package.json#scripts.test"
-    assert gap["runner"] == "bun" and "JavaScriptCore" in gap["detail"]
+def test_bun_test_preserves_package_scripts_and_confirmed_commands():
+    direct = {**entry("api", "bun"), "source": "user", "argv": ["bun", "test", "--isolate", "test/api.test.ts"]}
+    planned = observer.plan(record([entry(".", "bun"), direct], units=(".", "api")), [], None)
+    assert planned["gaps"] == []
+    assert planned["runs"] == [
+        {"root": ".", "runner": "bun", "declared_in": "package.json#scripts.test"},
+        {"root": "api", "runner": "bun", "declared_in": "api/package.json#scripts.test",
+         "argv": direct["argv"], "script": True},
+    ]
 
 
 def test_a_runner_a_ci_step_starts_itself_is_a_gap_and_does_not_run():
@@ -517,11 +519,28 @@ def test_the_recorder_opens_no_inspector_in_a_shared_service_namespace(tmp_path)
     assert "DYN_TEST_INSPECTOR=0" in execute
 
 
+def test_bun_shim_is_scoped_to_native_test_runs(tmp_path):
+    runs = [entry(".", "bun"), entry(".", "node:test")]
+    played = Played({"tests-0.log": "parallel\nDAODAN-BUN-UNOBSERVED debugger\n", "tests-1.log": "ok\n"},
+                    {"execute.log": "DAODAN-DYNAMIC 0 exit 0 1\nDAODAN-DYNAMIC 1 exit 0 1\n"})
+    result = observe(tmp_path, played, runs=runs)
+    assert f"bun@{preparation.BUN}" in played.given["prepare"][-1]
+    execute = played.given["command"][-1]
+    assert "\nbun_run 0 . 'exec npm run test'\n" in execute and "\nrun 1 . test\n" in execute
+    for path in (observer.BUN_RECORDER, observer.BUN_LAUNCHER):
+        assert played.inputs[f"{observer.IN}/{path.name}"] == path
+    [gap] = [gap for gap in result["gaps"] if gap.get("path") == "." and gap["kind"] == "not_observed"]
+    assert "configures its own inspector" in gap["detail"]
+
+
 def test_the_sites_of_every_process_are_one_observation(tmp_path):
     native = {"kind": "native", "name": "map", "line": 0}
+    bun_runtime = {"kind": "runtime", "module": "bun:test", "name": "expect"}
     mocked = {"kind": "package", "module": "jest-mock", "version": "29.7.0", "name": "mockConstructor", "line": 3}
     unplaced = {"kind": "project", "file": "src/index.js", "name": "first", "line": 2}
     played = Played({
+        "observed-0-10-0.json": json.dumps({"exact": True, "final": True, "bun": preparation.BUN,
+                                           "sites": [site("a.js", 4, 0, "expect", bun_runtime)]}),
         "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST), site("a.js", 2, 0, "map", native)),
         "observed-0-8-0.json": observed(site("a.js", 1, 2, "f", LODASH, mocked), site("a.js", 3, 0, "g", unplaced)),
         "observed-0-9-0.json": '{"exact": true, "sites": [',  # a process killed while it wrote
@@ -535,11 +554,13 @@ def test_the_sites_of_every_process_are_one_observation(tmp_path):
     assert observer.external(native | {"version": "24.22.3"}) == {"manager": "node", "package": "node",
                                                                   "version": "24.22.3"}
     assert observer.external(LODASH) == {"manager": "npm", "package": "lodash", "version": "4.17.21"}
+    [runtime] = by_place[(4, "expect")]["callees"]
+    assert observer.external(runtime) == {"manager": "node", "package": "bun", "version": preparation.BUN}
     # a project callee the recorder could not place in its source keeps its line, and it is said
     assert by_place[(3, "g")]["callees"] == [{**unplaced, "column": None, "type": "function"}]
     [gap] = result["gaps"]
     assert gap["kind"] == "callee_unplaced" and gap["count"] == 1
-    assert result["runs"][0]["processes"] == 3
+    assert result["runs"][0]["processes"] == 4
 
 
 def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_path, monkeypatch):
