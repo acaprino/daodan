@@ -224,7 +224,7 @@
         "tsx"
       ],
       "runnable": false,
-      "type": "workspace",
+      "type": "tooling",
       "description": "Private wrapper that runs the email command line from its TypeScript source with tsx."
     },
     {

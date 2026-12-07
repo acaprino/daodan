@@ -86,6 +86,7 @@ def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_wh
                {"name": "guide", "root": "guide", **said(False, "docs")}, {"name": "tsconfig", "root": "tsconfig", **said(False, "config")},
                {"name": "root", "root": ".", **said(False, "workspace")}, {"name": "bench", "root": "bench", **said(False, "benchmark")},
                {"name": "demo", "root": "demo", **said(False, "example")}, {"name": "api.tests", "root": "tests", **said(False, "test")},
+               {"name": "dev", "root": "dev", **said(False, "tooling")}, {"name": "rules", "root": "rules", **said(False, "plugin")},
                {"name": "docs", "root": "docs", **said(True, "docs")}, {"name": "cfg", "root": "cfg", **said(False, None)},
                {"name": "tool", "root": "tool", **said(False, "cli")}, {"name": None, "root": "scripts", **said(False, "config", "")},
                {"name": "old", "root": "old"}]
@@ -106,14 +107,14 @@ def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_wh
                              {**command, "kind": "tests", "unit": "api.tests", "runner": "xunit", "targets": ["shell"]},
                              {**command, "kind": "builds", "unit": None, "whole_system": True},
                              {**command, "kind": "debug", "unit": "guide"}]}
-    graph["modules"] = modules[:10]  # the units whose tags hold
+    graph["modules"] = modules[:12]  # the units whose tags hold
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     monkeypatch.setattr(real_references, "_system", lambda case: {"nodes": []})
     # api starts and says why it has no tests; shell is tested through the test unit's targets; core says why it has no
     # command; the support units need none; a prepare, a debug or a command of the whole system is no module's own
     assert real_references.commands_shape("x") == [
         "x: module shell: it runs, with no starts command and no gap of its own that says why",
-        *(f"x: module {name}: no command builds or tests it, and no gap of its own that says why" for name in ("guide", "types"))]
+        *(f"x: module {name}: no command builds or tests it, and no gap of its own that says why" for name in ("rules", "types"))]
 
 
 def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_lists(monkeypatch):

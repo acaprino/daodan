@@ -468,6 +468,14 @@
             "--prefer-offline"
           ],
           "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
       "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
@@ -503,6 +511,14 @@
             "--prefer-offline"
           ],
           "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
       "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
@@ -775,12 +791,6 @@
       "class": "other_kind",
       "what": "Independent mail provider examples",
       "why": "These examples are tracked but outside the pnpm workspace globs and require separate provider setup."
-    },
-    {
-      "class": "not_established",
-      "unit": "docs",
-      "what": "No build or test of the documentation site",
-      "why": "apps/docs/package.json has only the Mintlify dev script, and no test file or build script exists for the docs."
     }
   ]
 }

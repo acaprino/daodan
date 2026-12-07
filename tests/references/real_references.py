@@ -22,7 +22,7 @@ and interface), its shape is checked with the graph's, and in a checkout every l
 reference is the answer of an ideal Daodan, so it follows the boxes' own criteria (the owner's rule, 7 December 2026); a
 command counts for a module when it is its own (`unit`) or names it among its `targets`:
 - an active module that runs has a start and a test, or a gap of its own that says why (`commands.LABELLED_GAPS`);
-- an active module that does not run (a library, a plugin, documentation) has a command that builds or tests it
+- an active module that does not run (a library, a plugin) has a command that builds or tests it
   (`MODULE_KINDS`), or a gap of its own that says why;
 - a support unit needs no command: zero is its normal state, and what it declares is kept.
 """
@@ -53,7 +53,7 @@ PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middlew
 # A support unit: a build unit outside the flows, never runnable. `config`: configuration alone, or a manifest with no
 # code; `workspace`: a root or an orchestrator of the others with no product code of its own; `test`: a suite that
 # exercises other units; `benchmark`; `example`: an example, demo, playground or sample of the delivered modules.
-SUPPORT = ("config", "workspace", "test", "benchmark", "example")
+SUPPORT = ("workspace", "config", "tooling", "test", "benchmark", "example", "docs")
 NOT_STARTED = (*MODULE_TYPES[MODULE_TYPES.index("library"):], *SUPPORT)  # the types of a unit that does not start
 UNIT_TYPES = (*TYPES, *SUPPORT)
 MODULE_KINDS = ("builds", "tests", "starts")  # what an active module that does not run needs one of
