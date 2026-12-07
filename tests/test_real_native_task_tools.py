@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import json
+import posixpath
 import os
 from pathlib import Path
 import re
@@ -612,26 +613,30 @@ def test_real_task_runner_recipe_is_started_by_the_dynamic_step(tmp_path, source
 
 
 def test_real_just_recipe_a_justfile_imports_is_cited_in_the_imported_file(tmp_path):
-    """pipely: its justfile imports `just/*.just`, and `just/fly.just` imports `flyctl.just`, which imports `op.just`;
-    `just --dump` flattens their recipes into the justfile's module, and the pre-map cites each in the file that
-    declares it, found through the imports in breadth."""
+    """pipely: `fly.io/cdn-2025-12-06/justfile` imports `../../just/fly.just`, which imports `flyctl.just`, which
+    imports `op.just`; `just --dump` flattens their recipes into the justfile's module, and the pre-map cites each in
+    the file that declares it, found through the imports in breadth. The tree-sitter grammar of Just (the language
+    pack's) reads no attribute before an assignment (`[private]` over a variable): the recipes of such a file stay
+    `command_origin_missing`, the listing partial."""
     project = tmp_path / "project"
     checkout(project, *PIPELY)
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     record = premap.write(manifest, sources=(task_commands.just,), runner=container_runner.runner(manifest))
-    [listing] = [one for one in record.get("command_files", ()) if one["path"] == "justfile"]
-    imported = {node["name"]: f"{node['file']}:{node['line']}" for node in listing["nodes"]
-                if node["file"] != "justfile"}
-    missing = [gap for gap in record.get("gaps", ()) if gap["kind"] == "command_origin_missing"]
-    found = bool(imported) and all(at.startswith("just/") for at in imported.values()) and not missing
-    first = next(iter(sorted(imported.items())), ("", ""))
-    report("just", *PIPELY, "discovery", ["just", *task_commands.just.listing], returncode=0 if found else None,
-           verified=found, evidence=f"{len(imported)} imported recipes cited in their files "
-                                    f"({len({at.split(':')[0] for at in imported.values()})} files), {first[0]} at "
-                                    f"{first[1]}" if found else "",
-           gap="" if found else json.dumps(missing or imported)[-2000:])
-    assert found and not listing["partial"], (imported, missing)
+    entry = "fly.io/cdn-2025-12-06/justfile"
+    [listing] = [one for one in record.get("command_files", ()) if one["path"] == entry]
+    imported = {node["name"]: f"{node['file']}:{node['line']}" for node in listing["nodes"] if node["file"] != entry}
+    missing = [gap for gap in record.get("gaps", ()) if gap["kind"] == "command_origin_missing"
+               and gap["path"] == entry]
+    found = imported.get("deploy") == "just/fly.just:5" and all(at.startswith("just/fly.just:")
+                                                                 for at in imported.values())
+    report("just", *PIPELY, "discovery", ["just", *task_commands.just.listing], cwd=posixpath.dirname(entry),
+           returncode=0 if found else None, verified=found,
+           evidence=f"{len(imported)} recipes of ../../just/fly.just cited there, deploy at {imported.get('deploy')}"
+           if found else "",
+           gap=f"{len(missing)} recipes of flyctl.just and op.just uncited: the grammar reads no [private] over a "
+               "variable" if found else json.dumps(missing or imported)[-2000:])
+    assert found and listing["partial"] and missing, (imported, missing)
 
 
 def test_real_task_reads_a_lower_case_taskfile(tmp_path):
