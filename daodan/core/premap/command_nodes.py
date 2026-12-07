@@ -75,8 +75,9 @@ def _flat(text: str) -> str:
 
 
 def named(names, rel: str) -> str | None:
-    """The one of `names` (each a path from its folder) that `rel` is, None for none."""
-    return next((name for name in names if rel == name or rel.endswith("/" + name)), None)
+    """The longest of `names` (each a path from its folder) that `rel` is, None for none: `svc/.config/mise.toml`
+    is `.config/mise.toml` from `svc`, not `mise.toml` from `svc/.config`."""
+    return max((name for name in names if rel == name or rel.endswith("/" + name)), key=len, default=None)
 
 
 def folder(file: str) -> str:
