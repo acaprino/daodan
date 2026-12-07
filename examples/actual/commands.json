@@ -1001,7 +1001,10 @@
       "declared_in": "package.json:54",
       "has": "@actual-app/web run e2e",
       "what": "Forwards to the functional tests of the client.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/web"
+      ]
     },
     {
       "kind": "tests",
@@ -1025,7 +1028,10 @@
       "declared_in": "package.json:57",
       "has": "@actual-app/web run vrt",
       "what": "Forwards to the visual tests of the client.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/web"
+      ]
     },
     {
       "kind": "tests",
@@ -1059,7 +1065,10 @@
         ]
       },
       "what": "Visual tests in the Playwright container against a running client.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/web"
+      ]
     },
     {
       "kind": "tests",
@@ -1129,7 +1138,10 @@
         ]
       },
       "what": "Functional and visual tests of the desktop app on Linux, under a virtual display.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "desktop-electron"
+      ]
     },
     {
       "kind": "tests",
@@ -1149,7 +1161,10 @@
       "declared_in": "package.json:55",
       "has": "yarn workspace desktop-electron e2e",
       "what": "Builds the desktop app without installers and tests it.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "desktop-electron"
+      ]
     },
     {
       "kind": "tests",
@@ -1363,7 +1378,10 @@
       "declared_in": "package.json:21",
       "has": "yarn start:browser",
       "what": "Starts the web client for development.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/web"
+      ]
     },
     {
       "kind": "starts",
@@ -1384,7 +1402,10 @@
       "declared_in": "package.json:32",
       "has": "npm-run-all --parallel 'start:browser-*'",
       "what": "The client and the watch of the plugin worker together.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/web"
+      ]
     },
     {
       "kind": "starts",
@@ -1405,7 +1426,10 @@
       "declared_in": "package.json:34",
       "has": "@actual-app/web start:browser",
       "what": "Forwards to the client.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/web"
+      ]
     },
     {
       "kind": "starts",
@@ -1642,7 +1666,10 @@
       "declared_in": "package.json:22",
       "has": "@actual-app/sync-server start",
       "what": "Forwards to the server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/sync-server"
+      ]
     },
     {
       "kind": "starts",
@@ -1661,7 +1688,11 @@
       "declared_in": "package.json:23",
       "has": "@actual-app/sync-server start-monitor",
       "what": "Forwards to the server with reload.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "web",
+      "targets": [
+        "@actual-app/sync-server"
+      ]
     },
     {
       "kind": "starts",
@@ -1711,7 +1742,8 @@
       "declared_in": "packages/sync-server/package.json:78",
       "has": "nodemon --exec",
       "what": "The server, rebuilt at every change.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "web"
     },
     {
       "kind": "starts",
@@ -1853,7 +1885,12 @@
       "declared_in": "package.json:25",
       "has": "npm-run-all --parallel 'start:desktop-*'",
       "what": "The desktop app for development, on Windows, macOS and Linux: core watch, client, built client for the server and Electron.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "desktop-electron",
+        "@actual-app/web",
+        "@actual-app/core"
+      ]
     },
     {
       "kind": "starts",
@@ -1874,7 +1911,10 @@
       "declared_in": "package.json:31",
       "has": "yarn workspace desktop-electron watch",
       "what": "Forwards to the shell.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "desktop-electron"
+      ]
     },
     {
       "kind": "starts",
@@ -1895,7 +1935,10 @@
       "declared_in": "package.json:29",
       "has": "@actual-app/web watch",
       "what": "Forwards to the page of the desktop app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/web"
+      ]
     },
     {
       "kind": "starts",
@@ -1949,7 +1992,10 @@
       "declared_in": "package.json:38",
       "has": "yarn workspace mobile-client start:android",
       "what": "Builds the mobile client and starts the Android app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "app"
+      ]
     },
     {
       "kind": "starts",
@@ -1993,25 +2039,6 @@
     },
     {
       "kind": "starts",
-      "unit": "mobile-client",
-      "interface": "Web client",
-      "root": "packages/mobile-client",
-      "argv": [
-        "yarn build:android && cap run android --live-reload --port 3001"
-      ],
-      "shell": true,
-      "surface": "webview",
-      "port": 3001,
-      "port_in": "packages/mobile-client/package.json:18",
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "packages/mobile-client/package.json:18",
-      "has": "cap run android --live-reload --port 3001",
-      "what": "The page of the client inside the Android shell.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
       "unit": "actual",
       "interface": "iOS app",
       "root": ".",
@@ -2026,7 +2053,11 @@
       "declared_in": "package.json:37",
       "has": "yarn workspace mobile-client start:ios",
       "what": "Builds the mobile client and starts the iOS app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "packages/mobile-client/ios/App"
+      ]
     },
     {
       "kind": "starts",
@@ -2120,7 +2151,10 @@
       "declared_in": "package.json:35",
       "has": "@actual-app/components start:storybook",
       "what": "Forwards to the catalogue.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@actual-app/components"
+      ]
     },
     {
       "kind": "starts",
@@ -2161,7 +2195,10 @@
       "declared_in": "package.json:26",
       "has": "yarn workspace docs start",
       "what": "Forwards to the documentation.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "starts",
@@ -5980,12 +6017,6 @@
     },
     {
       "class": "no_ui_tests",
-      "unit": "mobile-client",
-      "what": "The Android app and the iOS app have no interface tests.",
-      "why": "The instrumented test drives no interface; the mobile layouts are tested in a browser by the *.mobile.test.ts files."
-    },
-    {
-      "class": "no_ui_tests",
       "unit": "@actual-app/components",
       "what": "The Component catalogue has no interface tests.",
       "why": "Its stories are shown, not driven."
@@ -5998,27 +6029,9 @@
     },
     {
       "class": "no_debug",
-      "unit": "actual",
-      "what": "No debug command.",
-      "why": "Its starts forward to the packages."
-    },
-    {
-      "class": "no_debug",
       "unit": "@actual-app/components",
       "what": "No debug command.",
       "why": "The catalogue is a development server read with the browser's tools."
-    },
-    {
-      "class": "no_debug",
-      "unit": "docs",
-      "what": "No debug command.",
-      "why": "A static site."
-    },
-    {
-      "class": "no_debug",
-      "unit": "mobile-client",
-      "what": "No debug command.",
-      "why": "Nothing is declared; the native debuggers attach to the running app."
     },
     {
       "class": "no_debug",
@@ -6031,12 +6044,6 @@
       "unit": "@actual-app/core",
       "what": "No debug command.",
       "why": "It is debugged inside the program that holds it."
-    },
-    {
-      "class": "port_not_declared",
-      "unit": "docs",
-      "what": "The port of the Documentation site.",
-      "why": "docusaurus start and serve use their default, which no file names."
     },
     {
       "class": "port_not_declared",
@@ -6091,6 +6098,18 @@
       "unit": "@actual-app/web",
       "what": "REVIEW_ID, BRANCH and COMMIT_REF are set by Netlify.",
       "why": "The Netlify project of the previews is configured outside the checkout."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "app",
+      "what": "The Android app has no interface tests.",
+      "why": "The instrumented test drives no interface; the mobile layouts are tested in a browser by the *.mobile.test.ts files."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "packages/mobile-client/ios/App",
+      "what": "The iOS app has no interface tests.",
+      "why": "The Xcode project has no test target; the mobile layouts are tested in a browser by the *.mobile.test.ts files."
     }
   ]
 }

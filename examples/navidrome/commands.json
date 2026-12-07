@@ -336,7 +336,7 @@
       "grade": "dichiarato",
       "declared_in": "plugins/pdk/go/go.mod:1",
       "has": "module github.com/navidrome/navidrome/plugins/pdk/go",
-      "evidence": "plugins/pdk/go/pdk/example_test.go",
+      "evidence": "plugins/pdk/go/pdk/example_test.go:39",
       "what": "Runs the Go plugin development kit's tests; no workflow or Makefile runs them.",
       "in_daodan": "not measured"
     },
@@ -1858,28 +1858,6 @@
       "declared_in": "Makefile:173",
       "has": "migration-go:",
       "what": "Creates an empty goose Go migration in db/migrations (needs name=...).",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
-      "root": "plugins/cmd/ndpgen",
-      "argv": [
-        "go",
-        "run",
-        ".",
-        "-shared-types",
-        "-input=../../types",
-        "-output=../../pdk",
-        "-go",
-        "-rust"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "Makefile:156",
-      "has": "go run . -shared-types -input=../../types -output=../../pdk -go -rust",
-      "inside": "Makefile:154",
-      "what": "Runs the ndpgen code generator CLI from source; make gen runs it five times with different modes (Makefile:156-160).",
       "in_daodan": "not measured"
     },
     {

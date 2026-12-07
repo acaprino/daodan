@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 35 |
 | stores | 20 |
 | declared commands | 25 |
-| proposed commands | 3 |
+| proposed commands | 2 |
 | environment variables | 14 |
 | of which secret | 2 |
 | logins | 3 |
@@ -1422,11 +1422,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | surface | before | needs | rests_on | in_daodan | note | whole_system | ports |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| debug | qbitwebui | Web app | . | bun, --inspect, src/server/index.ts | proposal | proposto | Starts the Bun Hono server with the WebKit inspector enabled. | Bun's documented inspector flag --inspect attaches a debugger to the declared server entrypoint src/server/index.ts. | web | `[{"root": ".", "argv": ["bun", "install"], "declared_in": "README.md:86"}]` | `{"env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}], "tools": [{"name": "bun", "at": "package.json:6"}]}` | package.json:16, src/server/index.ts:55 | not measured |  |  |  |
-| debug | github.com/mac-torreon/qbitwebui/net-agent |  | net-agent | dlv, debug, . | proposal | proposto | Compiles and launches net-agent under the Delve debugger. | Delve (dlv debug) is the standard Go debugger convention for attaching to net-agent's main package. |  |  | `{"tools": [{"name": "go", "at": "net-agent/go.mod:3"}, {"name": "dlv", "at": "net-agent/go.mod:3"}]}` | net-agent/go.mod:1, net-agent/main.go:22, net-agent/README.md:61 | not measured | Delve (dlv) is not declared by the repository and must be installed on the host. |  |  |
-| starts |  | Web app | . | bun, run, dev | proposal | proposto | Starts net-agent in the background and launches the Bun server plus Vite dev server. | No compose file is committed in the repository; running net-agent alongside bun run dev starts all local processes (Go agent, Bun Hono server, and Vite SPA). | web | `[{"root": ".", "argv": ["bun", "install"], "declared_in": "README.md:86"}, {"root": "net-agent", "argv": ["go", "run", "main.go"], "declared_in": "net-agent/README.md:61"}]` | `{"env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}], "services": [{"name": "qBittorrent", "at": "src/server/utils/qbt.ts:35"}], "tools": [{"name": "bun", "at": "package.json:6"}, {"name": "go", "at": "net-agent/go.mod:3"}]}` | package.json:12, README.md:86, net-agent/README.md:61, src/server/index.ts:55, net-agent/main.go:27 | not measured | An external qBittorrent instance is needed for torrent operations and net-agent SID verification. | yes | `[{"service": "Network agent", "port": 9876, "port_in": "net-agent/main.go:27"}, {"service": "Server", "port": 3000, "port_in": "src/server/index.ts:55"}, {"service": "Web app", "port": 5173, "port_in": "src/server/index.ts:28"}]` |
+| kind | unit | interface | root | argv | source | grade | what | why | surface | before | needs | rests_on | in_daodan | note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| debug | qbitwebui | Web app | . | bun, --inspect, src/server/index.ts | proposal | proposto | Starts the Bun Hono server with the WebKit inspector enabled. | Bun's documented inspector flag --inspect attaches a debugger to the declared server entrypoint src/server/index.ts. | web | `[{"root": ".", "argv": ["bun", "install"], "declared_in": "README.md:86"}]` | `{"env": [{"name": "ENCRYPTION_KEY", "at": "src/server/utils/crypto.ts:12"}], "tools": [{"name": "bun", "at": "package.json:6"}]}` | package.json:16, src/server/index.ts:55 | not measured |  |
+| debug | github.com/mac-torreon/qbitwebui/net-agent |  | net-agent | dlv, debug, . | proposal | proposto | Compiles and launches net-agent under the Delve debugger. | Delve (dlv debug) is the standard Go debugger convention for attaching to net-agent's main package. |  |  | `{"tools": [{"name": "go", "at": "net-agent/go.mod:3"}, {"name": "dlv", "at": "net-agent/go.mod:3"}]}` | net-agent/go.mod:1, net-agent/main.go:22, net-agent/README.md:61 | not measured | Delve (dlv) is not declared by the repository and must be installed on the host. |
 
 ## 16. Environment variables and credentials
 

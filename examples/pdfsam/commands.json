@@ -1957,12 +1957,6 @@
       "why": "Unlike the other seven tool modules, pdfsam-tools/pdfsam-alternate-mix/pom.xml declares no TestFX dependencies and its 3 tests are non-TestFX JUnit/ArchUnit tests."
     },
     {
-      "class": "no_debug",
-      "unit": "org.pdfsam:pdfsam-parent",
-      "what": "No standalone debug command for the 21 non-started library, aggregator, and installer modules",
-      "why": "Library and tool modules execute inside the org.pdfsam:pdfsam-basic JVM (debugged via its proposed JDWP start) or under Maven Surefire tests."
-    },
-    {
       "class": "secret_in_source",
       "unit": "org.pdfsam:pdfsam-core",
       "what": "Hardcoded AES key constant T_KEY at pdfsam-core/src/main/java/org/pdfsam/core/support/EncryptionUtils.java:41",

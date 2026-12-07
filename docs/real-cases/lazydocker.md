@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 4 |
 | stores | 2 |
-| declared commands | 10 |
-| proposed commands | 1 |
+| declared commands | 8 |
+| proposed commands | 0 |
 | environment variables | 12 |
 | of which secret | 0 |
 | logins | 0 |
@@ -284,24 +284,20 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | from_docs | in_daodan | runner | needs | env | surface | before | also_in |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | from_docs | in_daodan | runner | needs | env | scope | also_in | surface |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | prepares | github.com/jesseduffield/lazydocker |  | . | go, install | project | dichiarato | README.md:228 | go install | Installs the pinned local CLI in the Go binary directory. | yes | not measured |  |  |  |  |  |  |
-| tests | github.com/jesseduffield/lazydocker |  | . | bash, ./test.sh | ci | dichiarato | .github/workflows/ci.yml:40 | bash ./test.sh | Run per-directory Go tests with the race detector and atomic coverage, using the checked-in vendor tree. The script selects gotest when installed and otherwise uses go test. |  | not measured | Go testing (gotest optional) and Go race detector | `{"tools": [{"name": "Go 1.24.x used by GitHub Actions", "at": ".github/workflows/ci.yml:30"}, {"name": "Bash and shell utilities used by the test wrapper", "at": "test.sh:13"}, {"name": "Platform C compiler and cgo support for the Go race detector", "at": "test.sh:15"}]}` | `{"GOFLAGS": "-mod=vendor"}` |  |  |  |
-| tests | github.com/jesseduffield/lazydocker |  | . | go, test, -v, ./... | ci | dichiarato | .circleci/config.yml:26 | go test -v ./... | Run the verbose Go package suite from the CircleCI configuration. |  | not measured | Go testing | `{"tools": [{"name": "Go toolchain satisfying the manifest version", "at": "go.mod:3"}]}` | `{"GOFLAGS": "-mod=vendor"}` |  |  |  |
+| tests | github.com/jesseduffield/lazydocker |  | . | bash, ./test.sh | ci | dichiarato | .github/workflows/ci.yml:40 | bash ./test.sh | Run per-directory Go tests with the race detector and atomic coverage, using the checked-in vendor tree. The script selects gotest when installed and otherwise uses go test. |  | not measured | go test | `{"tools": [{"name": "Go 1.24.x used by GitHub Actions", "at": ".github/workflows/ci.yml:30"}, {"name": "Bash and shell utilities used by the test wrapper", "at": "test.sh:13"}, {"name": "Platform C compiler and cgo support for the Go race detector", "at": "test.sh:15"}]}` | `{"GOFLAGS": "-mod=vendor"}` | unit |  |  |
+| tests | github.com/jesseduffield/lazydocker |  | . | go, test, -v, ./... | ci | dichiarato | .circleci/config.yml:26 | go test -v ./... | Run the verbose Go package suite from the CircleCI configuration. |  | not measured | go test | `{"tools": [{"name": "Go toolchain satisfying the manifest version", "at": "go.mod:3"}]}` | `{"GOFLAGS": "-mod=vendor"}` | unit |  |  |
 | builds | github.com/jesseduffield/lazydocker |  | . | go, build | ci | dichiarato | .github/workflows/ci.yml:62 | GOOS=linux go build | Build the linux/amd64 binary on the Ubuntu CI runner using vendored dependencies. |  | not measured |  | `{"tools": [{"name": "Go 1.24.x used by GitHub Actions", "at": ".github/workflows/ci.yml:30"}]}` | `{"GOOS": "linux", "GOARCH": "amd64", "GOFLAGS": "-mod=vendor"}` |  |  |  |
 | builds | github.com/jesseduffield/lazydocker |  | . | go, build | ci | dichiarato | .github/workflows/ci.yml:65 | GOOS=windows go build | Build the windows/amd64 binary on the Ubuntu CI runner using vendored dependencies. |  | not measured |  | `{"tools": [{"name": "Go 1.24.x used by GitHub Actions", "at": ".github/workflows/ci.yml:30"}]}` | `{"GOOS": "windows", "GOARCH": "amd64", "GOFLAGS": "-mod=vendor"}` |  |  |  |
 | builds | github.com/jesseduffield/lazydocker |  | . | go, build | ci | dichiarato | .github/workflows/ci.yml:68 | GOOS=darwin go build | Build the darwin/amd64 binary on the Ubuntu CI runner using vendored dependencies. |  | not measured |  | `{"tools": [{"name": "Go 1.24.x used by GitHub Actions", "at": ".github/workflows/ci.yml:30"}]}` | `{"GOOS": "darwin", "GOARCH": "amd64", "GOFLAGS": "-mod=vendor"}` |  |  |  |
-| starts | github.com/jesseduffield/lazydocker | Terminal display | . | lazydocker | convention | dichiarato | main.go:48 | flaggy.SetName("lazydocker") | Open the installed terminal program against the Docker endpoint selected by its configuration. |  | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "pkg/gui/gui.go:275"}], "services": [{"name": "Authorized Docker Engine connection for resource views", "at": "pkg/commands/docker.go:378"}], "tools": [{"name": "Docker Compose CLI for project and service views", "at": "pkg/commands/docker.go:182"}]}` |  | tui | `[{"root": ".", "argv": ["go", "install"], "declared_in": "README.md:228"}]` |  |
-| debug | github.com/jesseduffield/lazydocker |  | . | lazydocker, --config | project | dichiarato | main.go:52 | "config", "Print the current default config" | Print built-in config defaults and exit before creating a Docker connection. |  | not measured |  |  |  |  |  | main.go:63, main.go:68 |
-| debug | github.com/jesseduffield/lazydocker | Terminal display | . | lazydocker, --debug | project | dichiarato | main.go:53 | flaggy.Bool(&debuggingFlag, "d", "debug" | Start the terminal UI and write application debug output to development.log inside the selected config directory. |  | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "pkg/gui/gui.go:275"}], "services": [{"name": "Authorized Docker Engine connection for resource views", "at": "pkg/commands/docker.go:378"}], "tools": [{"name": "Docker Compose CLI for project and service views", "at": "pkg/commands/docker.go:182"}]}` |  | tui |  | pkg/config/app_config.go:516, pkg/log/log.go:46 |
-| starts | github.com/jesseduffield/lazydocker |  | . | go, run, main.go | project | dichiarato | README.md:231 | go run main.go | Compiles and runs the terminal interface from source. | yes | not measured |  |  |  | tui |  | CONTRIBUTING.md:35 |
+| debug | github.com/jesseduffield/lazydocker | Terminal display | . | lazydocker, --debug | project | dichiarato | main.go:53 | flaggy.Bool(&debuggingFlag, "d", "debug" | Start the terminal UI and write application debug output to development.log inside the selected config directory. |  | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "pkg/gui/gui.go:275"}], "services": [{"name": "Authorized Docker Engine connection for resource views", "at": "pkg/commands/docker.go:378"}], "tools": [{"name": "Docker Compose CLI for project and service views", "at": "pkg/commands/docker.go:182"}]}` |  |  | pkg/config/app_config.go:516, pkg/log/log.go:46 | tui |
+| starts | github.com/jesseduffield/lazydocker |  | . | go, run, main.go | project | dichiarato | README.md:231 | go run main.go | Compiles and runs the terminal interface from source. | yes | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "pkg/gui/gui.go:275"}], "services": [{"name": "Authorized Docker Engine connection for resource views", "at": "pkg/commands/docker.go:378"}], "tools": [{"name": "Docker Compose CLI for project and service views", "at": "pkg/commands/docker.go:182"}]}` |  |  | CONTRIBUTING.md:35 | tui |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | in_daodan | rests_on | needs |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| debug | github.com/jesseduffield/lazydocker | . | docker, compose, -f, test/docker-compose.yml, config, --services | proposal | proposto | List the service names in the checked-in sample Compose configuration without launching the fixture containers. | The app already probes Compose service names. The proposal applies the same inspection to the explicit local fixture. | not measured | test/docker-compose.yml:2, pkg/config/app_config.go:388, pkg/commands/docker.go:439 | `{"tools": [{"name": "Docker Compose CLI for project and service views", "at": "pkg/commands/docker.go:182"}]}` |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -342,7 +338,6 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-|  | Docker daemon setup and access | The application connects to an existing Docker Engine through the configured socket, context or endpoint. It does not enroll Docker users. | outside_repository |
-|  | Container image packaging and tag publishing flow | The Dockerfile and GoReleaser workflow define packaging. This command inventory documents local runtime and source build/test workflows. | outside_repository |
 | github.com/jesseduffield/lazydocker | Linting is a separate CI diagnostics step. | .github/workflows/ci.yml:126 invokes golangci-lint without running the Go tests. | other_kind |
+| github.com/jesseduffield/lazydocker | Docker daemon setup and access | The application connects to an existing Docker Engine through the configured socket, context or endpoint. It does not enroll Docker users. | outside_repository |
 | github.com/jesseduffield/lazydocker | Dedicated end-to-end TUI test launcher | The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing. | no_ui_tests |

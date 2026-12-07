@@ -173,7 +173,8 @@
           "declared_in": ".github/workflows/test.yml:37"
         }
       ],
-      "runner": "Vitest"
+      "runner": "Vitest",
+      "scope": "unit"
     },
     {
       "unit": "Responsively-App",
@@ -349,38 +350,6 @@
     },
     {
       "unit": "@responsively/mcp",
-      "kind": "starts",
-      "argv": [
-        "npx",
-        "-y",
-        "@responsively/mcp"
-      ],
-      "declared_in": "responsively-mcp/README.md:24",
-      "has": "npx -y @responsively/mcp",
-      "what": "Starts the installed-app MCP bootstrap from a configured client.",
-      "source": "project",
-      "root": "responsively-mcp",
-      "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "from_docs": true,
-      "note": "The installed Responsively app supplies the actual bridge.",
-      "needs": {
-        "tools": [
-          {
-            "name": "Node.js >=18 and npx",
-            "at": "responsively-mcp/package.json:47"
-          }
-        ],
-        "files": [
-          {
-            "name": "Installed desktop application, launched once for bridge discovery",
-            "at": "responsively-mcp/README.md:19"
-          }
-        ]
-      }
-    },
-    {
-      "unit": "@responsively/mcp",
       "kind": "tests",
       "argv": [
         "npm",
@@ -393,7 +362,8 @@
       "root": "responsively-mcp",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "runner": "node --test"
+      "runner": "node --test",
+      "scope": "unit"
     },
     {
       "kind": "builds",
@@ -433,6 +403,23 @@
           "declared_in": "browser-extension/README.md:10"
         }
       ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@responsively/mcp",
+      "root": "responsively-mcp",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "source": "proposal",
+      "rests_on": [
+        "responsively-mcp/package.json:37"
+      ],
+      "why": "The manifest names index.js as the binary and no script starts it.",
+      "what": "Runs the stdio MCP bootstrap from the checkout.",
+      "grade": "proposto",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

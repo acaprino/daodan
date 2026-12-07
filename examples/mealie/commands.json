@@ -668,12 +668,13 @@
       ],
       "runner": "pytest",
       "scope": "integration",
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pyproject.toml:100",
       "has": "[tool.pytest.ini_options]",
       "what": "The runner's own command on the configured test paths.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "evidence": "tests/unit_tests/core/security/auth_cache/test_auth_cache.py:16"
     },
     {
       "kind": "prepares",
@@ -5401,24 +5402,6 @@
       "unit": "e2e",
       "what": "docker compose down --volumes (mise.toml:238, e2e.yml:87), docker logs mealie-e2e (e2e.yml:84)",
       "why": "stop and logs of the test environment"
-    },
-    {
-      "class": "no_debug",
-      "unit": "e2e",
-      "what": "no debug command",
-      "why": "the module is not started"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": ".",
-      "what": "the interface Documentation site has no tests",
-      "why": "Markdown pages built by a tool"
-    },
-    {
-      "class": "no_debug",
-      "unit": ".",
-      "what": "the interface Documentation site has no debug command",
-      "why": "a static site server, nothing to attach to"
     },
     {
       "class": "port_not_declared",

@@ -7525,20 +7525,6 @@
     },
     {
       "class": "no_debug",
-      "unit": "tauri-app",
-      "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
-      "what": "no debug command",
-      "why": "an example"
-    },
-    {
-      "class": "no_debug",
-      "unit": "tauri-app",
-      "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
-      "what": "no debug command",
-      "why": "an example"
-    },
-    {
-      "class": "no_debug",
       "unit": "hoppscotch-app",
       "what": "no debug command",
       "why": "a virtual root"
@@ -7728,6 +7714,12 @@
       "unit": null,
       "what": "the publication of the installers and of the update manifest to releases.hoppscotch.com and to the hoppscotch/releases repository",
       "why": "the workflows only upload artifacts (.github/workflows/build-hoppscotch-desktop.yml:498)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "hoppscotch-app",
+      "what": "aio_run.mjs has no test",
+      "why": "No test file covers aio_run.mjs, and the root test script only forwards to the members (package.json:20)."
     }
   ]
 }

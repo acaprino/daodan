@@ -775,7 +775,6 @@
       "has": "dev:worktree",
       "interface": "Web app",
       "surface": "web",
-      "port_in": "scripts/dev-worktree.sh:11",
       "before": [
         {
           "root": ".",
@@ -1711,27 +1710,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "debug",
-      "unit": "@karakeep/compare-models",
-      "root": "tools/compare-models",
-      "argv": [
-        "node",
-        "--inspect",
-        "--env-file=./.env",
-        "--import",
-        "tsx",
-        "src/index.ts"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "tools/compare-models/package.json:10"
-      ],
-      "why": "The tool runs with node --env-file=./.env --import tsx src/index.ts; --inspect on the same command attaches the debugger.",
-      "what": "compare-models under the Node inspector.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "starts",
       "unit": "@karakeep/web",
       "interface": "Web app",
@@ -1839,7 +1817,6 @@
       "inside": "scripts/dev-worktree.sh",
       "surface": "web",
       "port": null,
-      "port_in": "scripts/dev-worktree.sh:11",
       "what": "Start next dev on the PORT the script picked, with NEXTAUTH_URL set to it (dev-worktree.sh:122).",
       "grade": "dichiarato",
       "in_daodan": "not measured"
@@ -8052,12 +8029,6 @@
     },
     {
       "class": "port_not_declared",
-      "unit": "@karakeep/docs",
-      "what": "docusaurus start (docs/package.json:7) listens on Docusaurus's default port.",
-      "why": "No port in the script or in the configuration files that were read."
-    },
-    {
-      "class": "port_not_declared",
       "unit": "@karakeep/mobile",
       "what": "expo start (apps/mobile/package.json:8) runs Metro on Expo's default port.",
       "why": "No port in the script or in the configuration files that were read."
@@ -8072,12 +8043,6 @@
       "class": "no_debug",
       "unit": "@karakeep/landing",
       "what": "No debug command for the static Astro site.",
-      "why": "No debug script or launch configuration in the repository."
-    },
-    {
-      "class": "no_debug",
-      "unit": "@karakeep/docs",
-      "what": "No debug command for the static Docusaurus site.",
       "why": "No debug script or launch configuration in the repository."
     },
     {
@@ -8169,12 +8134,6 @@
       "unit": "@karakeep/browser-extension",
       "what": "vite preview (apps/browser-extension/package.json:13) listens on Vite's default preview port; vite.config.ts:23 sets only the dev server port.",
       "why": "No preview port in the configuration."
-    },
-    {
-      "class": "port_not_declared",
-      "unit": "@karakeep/docs",
-      "what": "docusaurus serve (docs/package.json:12) listens on Docusaurus's default port.",
-      "why": "No port in the script or in the files that were read."
     },
     {
       "class": "secret_in_source",

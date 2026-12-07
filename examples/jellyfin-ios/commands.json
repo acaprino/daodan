@@ -492,7 +492,8 @@
       "port": null,
       "what": "Builds and opens the app on Android.",
       "note": "Declared, but app.json lists only the platform ios (app.json:7) and there is no android project.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "android"
     },
     {
       "kind": "starts",
@@ -1168,12 +1169,6 @@
       "unit": "jellyfin-ios",
       "what": "No debug command for the JavaScript.",
       "why": "No launch configuration is tracked (.vscode holds only settings and extensions), and attaching to the JavaScript goes through the developer menu of the app on the device, not through a command."
-    },
-    {
-      "class": "no_debug",
-      "unit": ".",
-      "what": "No debug command for the module of the Gemfile.",
-      "why": "It is not started."
     },
     {
       "class": "port_not_declared",

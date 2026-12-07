@@ -1163,10 +1163,8 @@
     "supersonic",
     "-play-pause"
    ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "backend/cmdlineoptions.go:28",
-   "has": "\"play-pause\"",
+   "source": "proposal",
+   "grade": "proposto",
    "interface": "Command-line remote",
    "port": null,
    "note": "The flags are declared in backend/cmdlineoptions.go:26-108 and dispatched in backend/app.go:705; the binary name is the module's last element, as make build writes it.",
@@ -1179,40 +1177,12 @@
     ]
    },
    "what": "Sends play/pause to the running instance through the IPC socket and exits; the other control flags work the same way.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": null,
-   "root": ".",
-   "argv": [
-    "./supersonic"
-   ],
-   "source": "proposal",
-   "grade": "proposto",
-   "whole_system": true,
-   "interface": "Main window",
-   "surface": "desktop",
-   "port": null,
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "make",
-      "build"
-     ],
-     "declared_in": "Makefile:1"
-    }
-   ],
+   "in_daodan": "not measured",
    "rests_on": [
-    "Makefile:2",
-    "main.go:30",
-    ".devcontainer/DEVCONTAINER.md:3",
-    "backend/servermanager.go:216"
+    "backend/cmdlineoptions.go:28",
+    "backend/app.go:705"
    ],
-   "why": "The repository holds one executable and no server; make build produces ./supersonic and the music server is the user's own (the dev container seeds demo servers in .devcontainer/default-config.toml:7).",
-   "what": "Builds and starts the whole system: the desktop app, which reaches an external Subsonic-compatible or Jellyfin server configured in its first dialog.",
-   "in_daodan": "not measured"
+   "why": "The flag is declared in code and the binary is named after the module; no file writes the invocation."
   },
   {
    "kind": "debug",
@@ -1242,6 +1212,31 @@
    ],
    "why": "DEVCONTAINER.md:11 says the app can be started from the VS Code debugger, but no launch configuration is committed (.gitignore ignores .vscode/); Delve is the Go debugger convention.",
    "what": "Starts the desktop app under the Delve debugger.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "./supersonic"
+   ],
+   "source": "project",
+   "declared_in": ".devcontainer/DEVCONTAINER.md:3",
+   "has": "`./supersonic`",
+   "surface": "desktop",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "make"
+     ],
+     "declared_in": ".devcontainer/DEVCONTAINER.md:3"
+    }
+   ],
+   "what": "Starts the whole system: the desktop app built by make.",
+   "grade": "dichiarato",
    "in_daodan": "not measured"
   }
  ],

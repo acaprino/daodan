@@ -195,7 +195,21 @@
       },
       "what": "Runs the macOS NetNewsWire-CI test plan (NetNewsWireTests minus ScriptingTests plus 11 Swift package test targets) without code signing in CI.",
       "note": "CI pipes output through xcbeautify and validates zero project warnings with ./buildscripts/fail_on_warnings.sh.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NetNewsWire",
+        "RSParser",
+        "RSCore",
+        "Account",
+        "RSDatabase",
+        "RSWeb",
+        "ErrorLog",
+        "Articles",
+        "ActivityLog",
+        "ArticlesDatabase",
+        "SyncDatabase",
+        "FeedFinder"
+      ]
     },
     {
       "kind": "tests",
@@ -431,7 +445,19 @@
       "what": "Runs the full local macOS NetNewsWire test plan (NetNewsWireTests including ScriptingTests plus 12 Swift package test targets including ImagesTests).",
       "in_daodan": "not measured",
       "targets": [
-        "NetNewsWire"
+        "NetNewsWire",
+        "RSWeb",
+        "RSCore",
+        "ErrorLog",
+        "Account",
+        "RSDatabase",
+        "ActivityLog",
+        "RSParser",
+        "Articles",
+        "ArticlesDatabase",
+        "SyncDatabase",
+        "FeedFinder",
+        "Images"
       ]
     },
     {
@@ -1576,12 +1602,6 @@
       "unit": "NetNewsWire-iOS",
       "what": "iOS app has no XCUITest target",
       "why": "Tests/NetNewsWire-iOSTests contains only three Swift Testing unit test files."
-    },
-    {
-      "class": "no_debug",
-      "unit": "Account",
-      "what": "Local Swift packages, test bundles, and Safari/Share/Widget extensions declare no standalone debugger launch configuration",
-      "why": "Only NetNewsWire.xcscheme and NetNewsWire-iOS.xcscheme configure LLDB launch actions (NetNewsWire iOS Share Extension.xcscheme has an empty selectedDebuggerIdentifier and spaces in its filename)."
     },
     {
       "class": "other_kind",

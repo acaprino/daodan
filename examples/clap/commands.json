@@ -29,8 +29,13 @@
             "rustup",
             "update",
             "--no-self-update",
-            "${{ matrix.rust }}",
-            "&&",
+            "${{ matrix.rust }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:76"
+        },
+        {
+          "root": ".",
+          "argv": [
             "rustup",
             "default",
             "${{ matrix.rust }}"
@@ -87,8 +92,13 @@
             "rustup",
             "update",
             "--no-self-update",
-            "${{ matrix.rust }}",
-            "&&",
+            "${{ matrix.rust }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:76"
+        },
+        {
+          "root": ".",
+          "argv": [
             "rustup",
             "default",
             "${{ matrix.rust }}"
@@ -262,8 +272,13 @@
             "rustup",
             "update",
             "--no-self-update",
-            "$RUST_TOOLCHAIN_STABLE",
-            "&&",
+            "$RUST_TOOLCHAIN_STABLE"
+          ],
+          "declared_in": ".github/workflows/ci.yml:99"
+        },
+        {
+          "root": ".",
+          "argv": [
             "rustup",
             "default",
             "$RUST_TOOLCHAIN_STABLE"
@@ -347,8 +362,13 @@
             "rustup",
             "update",
             "--no-self-update",
-            "$RUST_TOOLCHAIN_STABLE",
-            "&&",
+            "$RUST_TOOLCHAIN_STABLE"
+          ],
+          "declared_in": ".github/workflows/ci.yml:116"
+        },
+        {
+          "root": ".",
+          "argv": [
             "rustup",
             "default",
             "$RUST_TOOLCHAIN_STABLE"
@@ -397,8 +417,13 @@
             "install",
             "$RUST_TOOLCHAIN_STABLE",
             "--target",
-            "${{ matrix.target }}",
-            "&&",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:155"
+        },
+        {
+          "root": ".",
+          "argv": [
             "rustup",
             "default",
             "$RUST_TOOLCHAIN_STABLE"
@@ -454,8 +479,13 @@
             "rustup",
             "update",
             "--no-self-update",
-            "$RUST_TOOLCHAIN_STABLE",
-            "&&",
+            "$RUST_TOOLCHAIN_STABLE"
+          ],
+          "declared_in": ".github/workflows/ci.yml:175"
+        },
+        {
+          "root": ".",
+          "argv": [
             "rustup",
             "default",
             "$RUST_TOOLCHAIN_STABLE"
@@ -1264,9 +1294,7 @@
         "--example",
         "completion",
         "--",
-        "--generate=zsh",
-        ">",
-        "/usr/local/share/zsh/site-functions/_completion$"
+        "--generate=zsh"
       ],
       "shell": true,
       "source": "project",
@@ -1288,8 +1316,8 @@
           }
         ]
       },
-      "what": "Builds the completion example and writes its zsh completion script into the system site-functions folder.",
-      "note": "Written in the example's doc comment; the target path ends in $ as written and needs write access to /usr/local. Run from clap_complete so cargo selects that package.",
+      "what": "Builds the completion example and prints its zsh completion script.",
+      "note": "Written in the example's doc comment, which redirects the output into the system zsh site-functions folder. Run from clap_complete so cargo selects that package.",
       "in_daodan": "not measured"
     },
     {
@@ -1303,9 +1331,7 @@
         "--example",
         "completion",
         "--",
-        "--generate=fish",
-        ">",
-        "completion.fish"
+        "--generate=fish"
       ],
       "shell": true,
       "source": "project",
@@ -1327,7 +1353,7 @@
           }
         ]
       },
-      "what": "Builds the completion example and writes its fish completion script to completion.fish.",
+      "what": "Builds the completion example and prints its fish completion script.",
       "in_daodan": "not measured"
     },
     {
@@ -1341,9 +1367,7 @@
         "--example",
         "completion-derive",
         "--",
-        "--generate=zsh",
-        ">",
-        "/usr/local/share/zsh/site-functions/_completion_derive"
+        "--generate=zsh"
       ],
       "shell": true,
       "source": "project",
@@ -1361,7 +1385,7 @@
           }
         ]
       },
-      "what": "Builds the derive-based completion example and writes its zsh completion script.",
+      "what": "Builds the derive-based completion example and prints its zsh completion script.",
       "in_daodan": "not measured"
     },
     {
@@ -1375,9 +1399,7 @@
         "--example",
         "completion-derive",
         "--",
-        "--generate=fish",
-        ">",
-        "completion_derive.fish"
+        "--generate=fish"
       ],
       "shell": true,
       "source": "project",
@@ -1395,7 +1417,7 @@
           }
         ]
       },
-      "what": "Builds the derive-based completion example and writes its fish completion script.",
+      "what": "Builds the derive-based completion example and prints its fish completion script.",
       "in_daodan": "not measured"
     },
     {

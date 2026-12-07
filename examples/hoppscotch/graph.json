@@ -41,9 +41,9 @@
         "http-server"
       ],
       "note": "the virtual root of the pnpm workspace: it holds only the scripts that forward to the members (pnpm -r do-*), the container files and aio_run.mjs",
-      "runnable": false,
-      "type": "workspace",
-      "description": "Root of the pnpm workspace: the scripts that forward to the members, the container files and the shared configuration."
+      "runnable": true,
+      "type": "service",
+      "description": "Root of the pnpm workspace, with aio_run.mjs, the all-in-one container process that starts Caddy, the back end and the webapp server."
     },
     {
       "name": "@hoppscotch/codemirror-lang-graphql",

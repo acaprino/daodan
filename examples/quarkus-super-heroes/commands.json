@@ -2324,8 +2324,8 @@
       ],
       "from_docs": true,
       "configured_in": "ui-super-heroes/pom.xml:143",
-      "port": 8080,
-      "port_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:100",
+      "port": 3000,
+      "port_in": "ui-super-heroes/README.md:15",
       "needs": {
         "tools": [
           {
@@ -2357,8 +2357,8 @@
       "has": "./mvnw quarkus:dev",
       "from_docs": true,
       "configured_in": "ui-super-heroes/pom.xml:143",
-      "port": 8080,
-      "port_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:100",
+      "port": 3000,
+      "port_in": "ui-super-heroes/README.md:15",
       "needs": {
         "tools": [
           {
@@ -2391,8 +2391,8 @@
       "has": "quarkus dev -Dquarkus.profile=no-microcks",
       "from_docs": true,
       "configured_in": "ui-super-heroes/src/main/resources/application.properties:36",
-      "port": 8080,
-      "port_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:100",
+      "port": 3000,
+      "port_in": "ui-super-heroes/README.md:15",
       "needs": {
         "services": [
           {
@@ -3466,7 +3466,8 @@
       },
       "what": "Starts the whole system from the published JVM images.",
       "note": "The databases publish their ports on free ports of the host.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "web"
     },
     {
       "kind": "starts",
@@ -3545,7 +3546,8 @@
         ]
       },
       "what": "Starts the whole system from the published native images.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "web"
     },
     {
       "kind": "starts",
@@ -3745,28 +3747,6 @@
         ]
       },
       "what": "Runs the load test of the fight service.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "io.quarkus.sample.super-heroes:jmeter-scripts",
-      "root": "scripts/jmeter",
-      "argv": [
-        "./mvnw",
-        "jmeter:configure",
-        "jmeter:gui",
-        "-DguiTestFile=src/test/jmeter/fight.jmx"
-      ],
-      "runner": "jmeter",
-      "scope": "integration",
-      "interactive": true,
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "scripts/jmeter/README.md:8",
-      "has": "./mvnw jmeter:configure jmeter:gui",
-      "from_docs": true,
-      "configured_in": "scripts/jmeter/pom.xml:16",
-      "what": "Opens the load test in the window of JMeter.",
       "in_daodan": "not measured"
     },
     {
@@ -6201,12 +6181,6 @@
       "why": "None is declared, and it is debugged in the browser."
     },
     {
-      "class": "no_debug",
-      "unit": "io.quarkus.sample.super-heroes:docs",
-      "what": "No debug command of the documentation.",
-      "why": "None is declared; dev mode opens a debug port of its own that no file names."
-    },
-    {
       "class": "other_kind",
       "unit": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
       "what": "The script eject (package.json:19).",
@@ -6337,6 +6311,12 @@
       "unit": null,
       "what": "The RUN lines of the Dockerfiles (crypto policies in Dockerfile.jvm:87, folder rights in Dockerfile.native:22) are not entries.",
       "why": "They set up the image and build nothing of the project."
+    },
+    {
+      "class": "other_kind",
+      "unit": "io.quarkus.sample.super-heroes:jmeter-scripts",
+      "what": "./mvnw jmeter:configure jmeter:gui -DguiTestFile=src/test/jmeter/fight.jmx (scripts/jmeter/README.md:8) opens the JMeter GUI to view the test plan.",
+      "why": "It runs no test; ./mvnw clean verify (README.md:9) runs the load test."
     }
   ]
 }
