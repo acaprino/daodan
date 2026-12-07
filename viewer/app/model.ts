@@ -737,8 +737,6 @@ export function createModel(host: Host) {
     set({ retrying: true });
     try { await act('/api/app/retry'); } finally { set({ retrying: false }); }
   }
-  const queueSteering = (text: string) => act('/api/app/steering', { action: 'queue', text });
-  const interruptSteering = (text: string, id?: string) => act('/api/app/steering', { action: 'interrupt', text, ...(id ? { id } : {}) });
   async function askSource(file: string): Promise<void> {
     const asked: Source = { file, loading: true };
     const mine = () => now.source === asked;  // not asked again, nor dropped with the run it was asked on
@@ -758,7 +756,6 @@ export function createModel(host: Host) {
     navigate('code');
   }
 
-  const removeSteering = (id: string) => act('/api/app/steering', { action: 'remove', id });
 
   return {
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -782,7 +779,7 @@ export function createModel(host: Host) {
     showNode, showFullGraph, clearGraphFilters,
     loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, openCode,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
-    analyseAgain, queueSteering, interruptSteering, removeSteering, findLinks: () => act('/api/app/link'),
+    analyseAgain, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,

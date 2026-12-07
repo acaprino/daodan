@@ -1,7 +1,6 @@
 // The plan of the run, in words: its steps for the path, the actions of each, the one under way, what is missing and the status row.
 // All of it is read from the server's state (`run.plan`, the one `codebase_map_status` gives): the order and the presence of the
 // steps are the plan's, their words are those of the page of the pipeline (`STEPS`, by `id`), and nothing is counted from the events.
-import type { SteeringStep } from '@acaprino/sigrid/assemblies';
 import type { BadgeTone, IconName } from '@acaprino/sigrid/primitives';
 import { STEPS } from '../pipeline/data.ts';
 import { number, plural } from '../src/words.ts';
@@ -85,28 +84,6 @@ export function planSteps(s: Run, now = Date.now()): StepRow[] {
     return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), brief: said + far, said, why, tone,
       count, progress: stepProgress, time: step.started_at && (step.ended_at || step.state === 'running') ? duration(step.started_at, step.ended_at, now) : '' };
   });
-}
-
-// The steps of the plan shaped for Sigrid's `AgentSteering`, with any steering notes taken by each step.
-export function steeringSteps(s: Run, now = Date.now()): SteeringStep[] {
-  const applied = s.server?.steering?.applied ?? {};
-  return planSteps(s, now).map(row => ({
-    id: row.id, label: row.label, status: row.status,
-    meta: row.count || row.time || undefined,
-    progress: row.progress,
-    notes: applied[row.id],
-  }));
-}
-
-// Total elapsed duration of the current plan from the first started step.
-export function steeringElapsed(s: Run, now = Date.now()): string {
-  const steps = planOf(s)?.steps ?? [];
-  const starts = steps.map(step => step.started_at).filter((at): at is string => Boolean(at)).sort();
-  if (!starts.length) return '';
-  const running = steps.some(step => step.state === 'running');
-  const ends = running ? [] : steps.map(step => step.ended_at).filter((at): at is string => Boolean(at)).sort();
-  if (!running && !ends.length) return '';
-  return duration(starts[0], ends.at(-1), now);
 }
 
 // What an action does, by its kind (the closed list `plan.ACTIONS`), with what it is on.

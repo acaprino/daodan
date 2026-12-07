@@ -136,7 +136,6 @@ class App:
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
         self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
-        self._steering = {"queue": [], "applied": {}, "seq": 0, "last_step": None}
         self.marks = service_registry.Marks()  # the logos the two pages ask for
         self._lock, self._stop = threading.Lock(), threading.Event()
         self._views = view_cache.ViewCache(LEVELS)  # shared graph/flow/symbols cache for the active run or file
@@ -160,7 +159,6 @@ class App:
             self.linked = {"state": "idle", "cause": None}
             self.mapped = {"state": "idle", "cause": None}
             self.recorded = {"state": "idle", "rev": None, "cause": None}
-            self._steering = {"queue": [], "applied": {}, "seq": 0, "last_step": None}
             self.mcp_ready = "not prepared"
         threading.Thread(target=self._prepare, args=(found["url"], branch), daemon=True).start()
         return self.state({})
@@ -299,14 +297,13 @@ class App:
             mapped = dict(self.mapped)
             recorded = dict(self.recorded)
             offered = dict(self.offered)
-            steering = self._steering_snapshot()
             engine = self.engine
         has_checkout = context is not None and bool(context.get("path"))
         mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
         return {"job": job, "context": context, "engine": engines.described(engine), "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
-                "offer": offered, "steering": steering,
+                "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
                 "commands": commands.listed(project) if project is not None else []}
 
@@ -394,75 +391,10 @@ class App:
         self._start(service.index(run_id, run_commands="chosen")["engine"], "; the choice is kept for the next run")
         return self.state({})
 
-    def _steering_snapshot(self) -> dict:
-        """Caller holds `self._lock`."""
-        return {
-            "queue": [dict(note) for note in self._steering["queue"]],
-            "applied": {step: [dict(note) for note in notes] for step, notes in self._steering["applied"].items()},
-        }
-
-    def _advance_steering(self, plan: dict | None) -> None:
-        """When the pipeline enters a new running step, hand it any queued steering notes."""
-        running = next((step.get("id") for step in (plan or {}).get("steps", []) if step.get("state") == "running"), None)
-        if not running:
-            return
-        with self._lock:
-            if running != self._steering["last_step"]:
-                self._steering["last_step"] = running
-                if self._steering["queue"]:
-                    self._steering["applied"].setdefault(running, []).extend(self._steering["queue"])
-                    self._steering["queue"] = []
-
-    def steering(self, body: dict) -> dict:
-        """Queue, apply immediately to the running step, or remove a steering note for the active analysis:
-        `{"action": "queue", "text": ...}`, `{"action": "interrupt", "text": ..., "id"?: ...}`, or `{"action": "remove", "id": ...}`."""
-        action = body.get("action")
-        if action in ("queue", "interrupt"):
-            raw = body.get("text")
-            if not isinstance(raw, str) or not raw.strip():
-                raise ValueError("serve il testo della nota")
-            text = raw.strip()
-            if len(text) > 2000:
-                raise ValueError("la nota supera i 2000 caratteri")
-            queued_id = body.get("id") if action == "interrupt" else None
-            if queued_id is not None and not isinstance(queued_id, str):
-                raise ValueError("l'id della nota deve essere una stringa")
-            running = None
-            if action == "interrupt":
-                with self._lock:
-                    service, context = self.service, self.context
-                if service is not None and context is not None:
-                    plan = (service.status(context["run_id"]) or {}).get("plan") or {}
-                    running = next((step.get("id") for step in plan.get("steps", []) if step.get("state") == "running"), None)
-            with self._lock:
-                if queued_id is not None:
-                    self._steering["queue"] = [n for n in self._steering["queue"] if n["id"] != queued_id]
-                if queued_id:
-                    note_id = queued_id
-                else:
-                    self._steering["seq"] += 1
-                    note_id = f"note-{self._steering['seq']}"
-                note = {"id": note_id, "text": text}
-                if action == "interrupt" and running:
-                    self._steering["last_step"] = running
-                    self._steering["applied"].setdefault(running, []).append(note)
-                else:
-                    self._steering["queue"].append(note)
-        elif action == "remove":
-            note_id = body.get("id")
-            if not isinstance(note_id, str) or not note_id:
-                raise ValueError("serve l'id della nota da rimuovere")
-            with self._lock:
-                self._steering["queue"] = [n for n in self._steering["queue"] if n["id"] != note_id]
-        else:
-            raise ValueError(f"action must be queue, interrupt or remove: {action!r}")
-        return self.state({})
-
     def state(self, query: dict) -> dict:
         with self._lock:
             service, context = self.service, self.context
         status = service.status(context["run_id"], delivery=False) if service is not None and context is not None else {}
-        self._advance_steering(status.get("plan") if status else None)
         engine = status.get("engine") or {}
         pass_state = {key: engine.get(key) for key in ("state", "reason", "memory")}
         if assembly := engine.get("assembly"):
@@ -1277,7 +1209,7 @@ class App:
                   "/api/app/project/network": self.project_network}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
-                   "/api/app/run": self.run, "/api/app/steering": self.steering,
+                   "/api/app/run": self.run,
                    "/api/app/engine": self.configure, "/api/app/probe": self.probe, "/api/app/ask": self.ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
                    "/api/app/project/release": self.project_release,

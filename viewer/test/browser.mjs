@@ -342,6 +342,8 @@ try {
     assert.equal(await details('Modulo').count(), 0);
     await treeRow('web').click();
     await counted('2 dipendenze di web').waitFor();
+    await details('Modulo').getByRole('heading', { name: 'web', exact: true }).waitFor();
+    await folded('Dipendenze', 'Moduli').click();  // its details are beside it: the tree is folded above the list again
     await treeRow('Tutti i moduli').click();
     await counted('2 dipendenze').waitFor();
     await details('Modulo').waitFor({ state: 'hidden' });
