@@ -327,6 +327,26 @@ def test_flow_steps_match_view_edges_when_system_nodes_realize_modules_or_extern
     assert orders_to_stripe["edge"] is not None
     assert orders_to_stripe["edge"] in view_edge_ids
     assert "edge_reason" not in orders_to_stripe
-    # Step 2 is Billing (unseen) -> Orders; Billing has no code members so its reason stays accurate.
+    # Step 2 is Billing (external unseen, visible in view) -> Orders (lifted); also matches a view edge!
     billing_step = next(s for s in fl["steps"] if s["relation"]["source"] == "node:Billing")
-    assert billing_step["edge"] is None and billing_step["edge_reason"] == "estremo fuori dalla vista"
+    assert billing_step["edge"] is not None and billing_step["edge"] in view_edge_ids
+    # An `attore` node (outside the code view) accurately reports `estremo fuori dalla vista`.
+    sys_actor = {
+        **SYSTEM,
+        "nodes": [*SYSTEM["nodes"], {"name": "Customer", "type": "attore", "position": "external", "what": "w", "proof": PROOF}],
+        "flows": [{
+            **SYSTEM["flows"][0],
+            "nodes": ["Customer", *SYSTEM["flows"][0]["nodes"]],
+            "arrows": [{"from": "Customer", "to": "Orders", "data": "click", "kind": "attiva", "cite": "app.py:1", "has": "x"},
+                       *SYSTEM["flows"][0]["arrows"]],
+        }],
+    }
+    rows_a = project_files.rows_of({"repo": "r", "commit": "c"}, sys_actor, GRAPH, COMMANDS, frozenset({"web"}))
+    path_a = tmp_path / "flow_actor.daodan"
+    project_file.create(path_a, name="Shop", author="reference", rows=project_rows.assign(rows_a, {}),
+                        source={"repository_uri": "r", "git_commit": "c" * 40},
+                        analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path_a)) as db:
+        fl_a = app_view.flow(project_rows.to_envelope(db), "flow:Purchase")
+    actor_step = next(s for s in fl_a["steps"] if s["relation"]["source"] == "node:Customer")
+    assert actor_step["edge"] is None and actor_step["edge_reason"] == "estremo fuori dalla vista"
