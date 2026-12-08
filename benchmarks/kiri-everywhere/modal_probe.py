@@ -44,6 +44,7 @@ CONTROLLERS = ("cpu", "memory", "pids")
 CLEAN_ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/root"}
 NETWORK = "daodan-probe-internal"
 LIMITED = "daodan-probe-limits"
+DURING = "daodan-probe-during"  # a container kept on NETWORK while M6 takes the host's snapshot
 GATEWAY_PORT, HOST_PORT = 18099, 18098
 WORD = "daodan-kiri-probe-word"
 MEMORY, PIDS, CPU_MAX = 64 * 2**20, 32, "50000 100000"  # `--memory 64m --pids-limit 32 --cpus 0.5`
@@ -78,14 +79,17 @@ LISTEN = ("import socket, sys\n"
           "s.bind(('0.0.0.0', int(sys.argv[1]))); s.listen(); print('listening', flush=True)\n"
           "while True:\n"
           "    c, a = s.accept(); print('heard', a[0], c.recv(64), flush=True); c.close()\n")
-# In a container on the run's internal network: the gateway, a listener of the host, a public IP and DNS (M6).
+# TCP to each [label, address, port] of argv[1] (an empty address: the .1 of the caller's own subnet, the bridge's
+# usual gateway), then DNS; one JSON line, `open` or `blocked: <error>` per label (M6).
 REACH = ("import json, socket, sys\n"
-         "gateway, host, gport, hport = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])\n"
-         "if not gateway:\n"
-         "    gateway = '.'.join(socket.gethostbyname(socket.gethostname()).split('.')[:3] + ['1'])\n"
+         "def gateway():\n"
+         "    try:\n"
+         "        return '.'.join(socket.gethostbyname(socket.gethostname()).split('.')[:3] + ['1'])\n"
+         "    except OSError:\n"
+         "        return '127.0.0.1'\n"
          "def tcp(address, port):\n"
          "    try:\n"
-         "        c = socket.create_connection((address, port), timeout=3); c.sendall(b'hit'); c.close()\n"
+         "        c = socket.create_connection((address or gateway(), port), timeout=3); c.sendall(b'hit'); c.close()\n"
          "        return 'open'\n"
          "    except OSError as error:\n"
          "        return 'blocked: ' + type(error).__name__\n"
@@ -94,8 +98,9 @@ REACH = ("import json, socket, sys\n"
          "        return 'open: ' + socket.getaddrinfo('example.com', 443)[0][4][0]\n"
          "    except OSError as error:\n"
          "        return 'blocked: ' + type(error).__name__\n"
-         "print(json.dumps({'gateway': tcp(gateway, gport), 'host': tcp(host, hport), 'public': tcp('1.1.1.1', 443),\n"
-         "                  'dns': name()}))\n")
+         "found = {label: tcp(address, port) for label, address, port in json.loads(sys.argv[1])}\n"
+         "found['dns'] = name()\n"
+         "print(json.dumps(found))\n")
 
 
 def cut(text: str, limit: int = CUT) -> str:
@@ -169,6 +174,10 @@ def own_cgroup_path() -> Path:
     return CGROUPS
 
 
+class EngineLost(Exception):
+    """A recorded pid is no longer the engine's, or an entry timed out: never the failure of the command entered."""
+
+
 def json_of(argv: list[str]):
     """A tool's JSON answer, or the reason it gave none as a string."""
     try:
@@ -180,9 +189,49 @@ def json_of(argv: list[str]):
         return f"{type(error).__name__}: {error}"
 
 
+def last_json(text: str) -> dict:
+    """The JSON object on the last line of `text` (REACH's answer), {} without one."""
+    lines = text.strip().splitlines()
+    try:
+        found = json.loads(lines[-1]) if lines else {}
+    except ValueError:
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
+def addresses(argv: list[str]) -> list[str]:
+    """The global IPv4 addresses `ip -j -4 addr show` lists."""
+    answer = json_of(argv)
+    links = answer if isinstance(answer, list) else []
+    return [info["local"] for link in links for info in link.get("addr_info", [])
+            if info.get("scope") == "global" and "local" in info]
+
+
+def listening_ports(pid: int) -> list[int]:
+    """The TCP ports listening in `pid`'s network namespace, from proc(5) `/proc/<pid>/net/tcp` and `tcp6`: a kernel
+    table of fixed columns (`ss` gives no JSON), `local_address` as hex `address:port`, state `0A` LISTEN."""
+    ports = set()
+    for table in ("tcp", "tcp6"):
+        for line in read(f"/proc/{pid}/net/{table}").splitlines()[1:]:
+            fields = line.split()
+            if len(fields) > 3 and fields[3] == "0A":
+                ports.add(int(fields[1].rsplit(":", 1)[1], 16))
+    return sorted(ports)
+
+
+def routes(argv: list[str]):
+    """`ip -j route` without `expires`, which counts down on its own (IPv6)."""
+    answer = json_of(argv)
+    if not isinstance(answer, list):
+        return answer
+    return [{key: value for key, value in route.items() if key != "expires"} for route in answer]
+
+
 def snapshot() -> dict:
-    """What the host's namespaces hold, which the engine must leave as it was (M6, M8)."""
-    ruleset = json_of([NFT, "-j", "list", "ruleset"])
+    """What the host holds, which the engine must leave as it was (M6, M8): its namespaces, the host-wide bridge
+    settings (`net.bridge`, there once br_netfilter is loaded) and the loaded kernel modules (`differences` leaves
+    `modules` out: they are recorded, `loaded`)."""
+    ruleset = json_of([NFT, "-j", "-s", "list", "ruleset"])  # -s: no counters or quotas, which move with traffic
     if isinstance(ruleset, dict):
         ruleset = [item for item in ruleset.get("nftables", []) if "metainfo" not in item]
     links = json_of([IP, "-j", "link", "show"])
@@ -193,18 +242,29 @@ def snapshot() -> dict:
         before, _, after = line.partition(" - ")
         fields, rest = before.split(), after.split()
         mounts.append(" ".join([fields[4], *rest[:2]]))
+    bridge = Path("/proc/sys/net/bridge")
     return {"nft": ruleset, "links": links,
-            "routes": json_of([IP, "-j", "route", "show", "table", "all"]),
-            "routes6": json_of([IP, "-j", "-6", "route", "show", "table", "all"]),
+            "routes": routes([IP, "-j", "route", "show", "table", "all"]),
+            "routes6": routes([IP, "-j", "-6", "route", "show", "table", "all"]),
             "forwarding": [read("/proc/sys/net/ipv4/ip_forward").strip(),
                            read("/proc/sys/net/ipv6/conf/all/forwarding").strip()],
             "mounts": sorted(mounts),
             "cgroups": sorted(str(path.relative_to(CGROUPS)) for path in cgroup_tree(CGROUPS)),
-            "root_subtree_control": read(CGROUPS / "cgroup.subtree_control").split()}
+            "root_subtree_control": read(CGROUPS / "cgroup.subtree_control").split(),
+            "bridge_settings": {path.name: read(path).strip() for path in sorted(bridge.iterdir())}
+            if bridge.is_dir() else {},
+            "modules": sorted(line.split()[0] for line in read("/proc/modules").splitlines() if line.split())}
+
+
+def loaded(before: dict, now: dict) -> list[str]:
+    """The kernel modules loaded since `before`: the host's kernel loads them for anyone who makes a bridge or a
+    table, and they stay; what they change in the host's behaviour is in `bridge_settings`, which counts."""
+    return sorted(set(now["modules"]) - set(before["modules"]))
 
 
 def differences(before: dict, now: dict, own: bool) -> dict:
-    """The keys that differ; with `own`, the launcher's cgroup and what is under it do not count."""
+    """The keys that differ, `modules` aside (`loaded`); with `own`, the launcher's cgroup and what is under it do not
+    count."""
     def kept(state: dict) -> dict:
         if not own:
             return state
@@ -212,7 +272,7 @@ def differences(before: dict, now: dict, own: bool) -> dict:
                                      if name != OWN_CGROUP and not name.startswith(OWN_CGROUP + "/")]}
     first, second = kept(before), kept(now)
     return {key: {"before": cut(json.dumps(first[key])), "now": cut(json.dumps(second[key]))}
-            for key in first if first[key] != second[key]}
+            for key in first if key != "modules" and first[key] != second[key]}
 
 
 class Measure:
@@ -250,7 +310,7 @@ class Measure:
             done = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, env=CLEAN_ENV)
         except subprocess.TimeoutExpired as expired:
             self.record(argv, None, f"timed out after {timeout} s", began)
-            raise RuntimeError(f"{' '.join(argv[-3:])} timed out after {timeout} s") from expired
+            raise EngineLost(f"{' '.join(argv[-3:])} timed out after {timeout} s") from expired
         self.record(argv, done.returncode, (done.stdout + done.stderr).decode("utf-8", "replace"), began)
         return done
 
@@ -294,11 +354,29 @@ def alive(state: dict) -> None:
     its child with its own start time: never an entry into a pid the system gave to another process."""
     pid = state["daemon"].pid
     if started(pid) != state["start"] or cmdline(pid) != state["argv"]:
-        raise RuntimeError(f"pid {pid} is no longer the launcher Daodan started")
+        raise EngineLost(f"pid {pid} is no longer the launcher Daodan started")
     child = state["child"]
     fields = stat_fields(child)
     if not fields or fields[19] != state["child_start"] or fields[1] != str(pid):
-        raise RuntimeError(f"pid {child} is no longer the engine's first process")
+        raise EngineLost(f"pid {child} is no longer the engine's first process")
+
+
+def monitor_failure(state: dict) -> str | None:
+    """Why `nft monitor` no longer watches the host, None while it runs: an empty events file proves nothing then."""
+    code = state["monitor"].poll()
+    if code is None:
+        return None
+    return f"nft monitor not running (exit {code}): {read(state['monitor_err']).strip()[-300:]}"
+
+
+def unsafe(paths: list[Path]) -> tuple[list[dict], list[str]]:
+    """Owner and mode of each path, and those not root's or writable by group or others (M9)."""
+    rows = []
+    for path in paths:
+        info = os.stat(path)
+        rows.append({"path": str(path), "uid": info.st_uid, "gid": info.st_gid,
+                     "mode": oct(stat.S_IMODE(info.st_mode))})
+    return rows, [row["path"] for row in rows if row["uid"] != 0 or int(row["mode"], 8) & 0o022]
 
 
 def daemon_log_tail(state: dict) -> str:
@@ -364,7 +442,12 @@ def root_folder(m: Measure, state: dict):
     shutil.rmtree(root, ignore_errors=True)
     root.mkdir()
     with tarfile.open(base, "r:gz") as alpine:
-        alpine.extractall(root, filter="tar")
+        # The stdlib's `tar` filter refuses unsafe paths and links; its member mode is put back, which the filter
+        # would strip of the sticky, setuid and group/other write bits (/tmp 1777), as `ensure_distro` keeps them.
+        alpine.extractall(root, filter=lambda member, path: tarfile.tar_filter(member, path).replace(
+            mode=member.mode, deep=False))
+    f["modes"] = {name: oct(stat.S_IMODE(os.stat(root / name).st_mode)) for name in ("tmp", "var/tmp")
+                  if (root / name).is_dir()}
     for name in container.KIRI_FILES.values():
         target = root / "usr" / "bin" / name
         shutil.copyfile(binaries / name, target)
@@ -379,7 +462,13 @@ def root_folder(m: Measure, state: dict):
     install = [UNSHARE, "--mount", "--fork", f"--root={root}", *container.INSTALL_PASTA]
     code, said = m.run(install, timeout=300)
     f["dns_for_apk"] = "the base's" if code == 0 else "failed with the base's"
-    if code != 0 and not os.path.lexists(resolv):
+    # apk's output is text without a grammar: its first ERROR or WARNING line is the cause, and only one of those
+    # lines that names a fetch or a name that did not resolve is a reason to give apk the host's resolv.conf (a plain
+    # `fetch <url>` progress line is no error).
+    errors = [line for line in said.splitlines() if line.startswith(("ERROR", "WARNING"))]
+    f["apk_first_error"] = errors[0] if errors else None
+    fetch = any(re.search(r"(?i)fetch|dns|resolv|network|temporary error", line) for line in errors)
+    if code != 0 and fetch and not os.path.lexists(resolv):
         shutil.copyfile("/etc/resolv.conf", resolv)
         code, said = m.run(install, timeout=300)
         resolv.unlink()  # back to the base: M5 measures Kiri's DNS without a file of Daodan's
@@ -398,31 +487,55 @@ def root_folder(m: Measure, state: dict):
 
 # M9 ------------------------------------------------------------------------------------------------------------------
 def ownership(m: Measure, state: dict):
-    root, home = state["root"], state["home"]
+    """The home of a root login, and a control: the home `engine_home` gives when `sudo -E` keeps a user's
+    XDG_CACHE_HOME (critique point 4), which the same check must report."""
+    container, root, home = state["container"], state["root"], state["home"]
     paths = [*(root / "usr" / "bin" / name for name in ("kiri", "kiri-init", "docker")),
-             *(home / "bin" / name for name in state["container"].KIRI_FILES.values()), root, *root.parents]
-    rows = []
-    for path in paths:
-        info = os.stat(path)
-        rows.append({"path": str(path), "uid": info.st_uid, "gid": info.st_gid,
-                     "mode": oct(stat.S_IMODE(info.st_mode))})
-    m.facts["paths"] = rows
-    bad = [row["path"] for row in rows if row["uid"] != 0 or int(row["mode"], 8) & 0o022]
-    return not bad, f"not root's or writable by group or others: {', '.join(bad)}" if bad else "all root's, 0o022 clear"
+             *(home / "bin" / name for name in container.KIRI_FILES.values()), root, *root.parents]
+    m.facts["paths"], bad = unsafe(paths)
+    user = Path("/home/daodan-probe-user")
+    (user / ".cache").mkdir(parents=True, exist_ok=True)
+    for folder in (user, user / ".cache"):
+        os.chown(folder, 1000, 1000)
+    kept = os.environ.get("XDG_CACHE_HOME")
+    os.environ["XDG_CACHE_HOME"] = str(user / ".cache")
+    try:
+        sudo_e = container.engine_home()
+    finally:
+        if kept is None:
+            os.environ.pop("XDG_CACHE_HOME")
+        else:
+            os.environ["XDG_CACHE_HOME"] = kept
+    _rows, flagged = unsafe([path for path in sudo_e.parents if path.exists()])
+    m.facts["sudo_e_home"], m.facts["sudo_e_flagged"] = str(sudo_e), flagged
+    if not flagged:
+        return False, f"the check is blind: the sudo -E home {sudo_e} under a user's folder was not reported"
+    if bad:
+        return False, f"not root's or writable by group or others: {', '.join(bad)}"
+    return True, f"all root's, 0o022 clear; the sudo -E home is reported ({', '.join(flagged)})"
 
 
 # M3 ------------------------------------------------------------------------------------------------------------------
+def prepare_host(state: dict) -> None:
+    """The launcher's side of the host, done before the `before` snapshot so that M6 and M8 compare only what the
+    engine leaves: the launcher's cgroup gets cpu, memory and pids only from its parent, the root, which enables
+    those it lacks (recorded in M3)."""
+    present = read(CGROUPS / "cgroup.subtree_control").split()
+    setup = {"root_subtree_control": present}
+    lacking = [name for name in CONTROLLERS if name not in present]
+    if lacking:
+        try:
+            (CGROUPS / "cgroup.subtree_control").write_text(" ".join("+" + name for name in lacking))
+            setup["enabled_by_probe"] = lacking
+        except OSError as error:
+            setup["enabled_by_probe"] = f"refused: {error}"
+    state["host_setup"] = setup
+
+
 def start(m: Measure, state: dict):
     container, f, variant = state["container"], m.facts, state["variant"]
     own = CGROUPS / OWN_CGROUP
-    f["variant"], f["host_root_subtree_control"] = variant, read(CGROUPS / "cgroup.subtree_control").split()
-    lacking = [name for name in CONTROLLERS if name not in f["host_root_subtree_control"]]
-    if lacking:  # the launcher's cgroup gets controllers only from its parent: a change to the host, recorded
-        try:
-            (CGROUPS / "cgroup.subtree_control").write_text(" ".join("+" + name for name in lacking))
-            f["host_root_controllers_enabled_by_probe"] = lacking
-        except OSError as error:
-            f["host_root_controllers_enabled_by_probe"] = f"refused: {error}"
+    f["variant"], f["host_setup"] = variant, state["host_setup"]
     own.mkdir()
     f["own_cgroup_controllers"] = read(own / "cgroup.controllers").split()
     origin = own_cgroup_path()
@@ -463,7 +576,7 @@ def start(m: Measure, state: dict):
                 alive(state)
                 last = subprocess.run([*prefix, "version", "--format", "{{.Server.Os}}"], stdin=subprocess.DEVNULL,
                                       capture_output=True, timeout=30, env=CLEAN_ENV)
-            except (RuntimeError, subprocess.TimeoutExpired) as error:
+            except (EngineLost, subprocess.TimeoutExpired) as error:
                 last = error
                 continue
             if last.returncode == 0 and last.stdout.strip() == b"linux":
@@ -480,9 +593,14 @@ def start(m: Measure, state: dict):
                              "subtree_control": read(path / "cgroup.subtree_control").split()}
                             for path in cgroup_tree(own)][:40]
     if daemon.poll() is None:
-        sockets = ("/run/kiri/docker.sock", "/root/.kiri/run/docker.sock")
-        m.run([NSENTER, "--target", str(child), "--mount", "--root", "/bin/sh", "-c",
-               " ".join(f"if [ -S {path} ]; then echo socket {path}; fi;" for path in sockets)])
+        # Daodan's socket, and the one Kiri's own Linux test uses, which the plan asks to look for («Socket»).
+        sockets = (container.SOCKET.removeprefix("unix://"), "/root/.kiri/run/docker.sock")
+        try:
+            alive(state)
+            m.run([NSENTER, "--target", str(child), "--mount", "--root", "/bin/sh", "-c",
+                   " ".join(f"if [ -S {path} ]; then echo socket {path}; fi;" for path in sockets)])
+        except EngineLost as error:
+            f["socket_check"] = str(error)
     if answered is None:
         return False, f"no answer on {container.SOCKET} within {TIMEOUT_READY} s; daemon.log: {daemon_log_tail(state)}"
     return True, f"answered after {f['seconds']} s through the {answered} entry"
@@ -493,7 +611,11 @@ def enter_engine(m: Measure, state: dict):
     container, f = state["container"], m.facts
     works, components = {}, {}
     for form in ("plan", "target-root"):
-        done = m.docker(state, "version", "--format", "{{json .Server}}", timeout=60, form=form)
+        try:
+            done = m.docker(state, "version", "--format", "{{json .Server}}", timeout=60, form=form)
+        except EngineLost as error:  # recorded in the steps; the other form is still tried
+            f[f"{form}_lost"], works[form] = str(error), False
+            continue
         works[form] = done.returncode == 0
         if works[form] and not components:
             server = json.loads(done.stdout or b"null") or {}
@@ -527,7 +649,9 @@ def one_container(m: Measure, state: dict):
         pinned = container.pin(run, container.PROXY_IMAGE, 600)
         f["dns"] = ("pulled with the base's resolv.conf" if f["resolv_conf"] is not None
                     else "pulled with no resolv.conf")
-    except RuntimeError as error:
+    except RuntimeError as error:  # `checked`'s own message; EngineLost is no pull failure and goes up
+        if not str(error).startswith("pull of "):
+            raise
         f["pull_without_resolv_conf"] = str(error)
         if os.path.lexists(resolv):
             return False, f"pull failed: {error}; daemon.log: {daemon_log_tail(state)}"
@@ -535,42 +659,57 @@ def one_container(m: Measure, state: dict):
         f["dns"] = "pulled only after the host's resolv.conf was copied into the root"
         pinned = container.pin(run, container.PROXY_IMAGE, 600)
     state["image"] = f["image"] = pinned
-    done = m.docker(state, "run", "--rm", "--network", "none", pinned, "echo", WORD, timeout=300)
-    said = done.stdout.decode("utf-8", "replace").strip()
-    if done.returncode != 0 or said != WORD:
-        return False, f"run gave {done.returncode} {said[-200:]!r}; daemon.log: {daemon_log_tail(state)}"
-    return True, f"{WORD} came back; {f['dns']}"
+    done = m.docker(state, "run", "--rm", "--network", "none", pinned, "sh", "-c", f"echo {WORD}; ls /sys/class/net",
+                    timeout=300)
+    said = done.stdout.decode("utf-8", "replace").split()
+    f["interfaces"] = said[1:]
+    if done.returncode != 0 or said != [WORD, "lo"]:
+        return False, f"run gave {done.returncode} {said[-20:]!r}, not the word and lo alone; daemon.log: " \
+                      f"{daemon_log_tail(state)}"
+    return True, f"{WORD} came back, only lo in the container; {f['dns']}"
 
 
 # M6 ------------------------------------------------------------------------------------------------------------------
 def isolation(m: Measure, state: dict):
-    container, f, home = state["container"], m.facts, state["home"]
+    container, f, home, child = state["container"], m.facts, state["home"], state["child"]
     failures = []
     alive(state)
-    host_net, ours = os.readlink("/proc/self/ns/net"), os.readlink(f"/proc/{state['child']}/ns/net")
+    host_net, ours = os.readlink("/proc/self/ns/net"), os.readlink(f"/proc/{child}/ns/net")
     f["daemon_netns"], f["host_netns"] = ours, host_net
     if ours == host_net:
         failures.append("the daemon is in the host's network namespace")
+    # The host's files: the launcher shares the engine's mount namespace but keeps the host's root, so its mountinfo
+    # lists every mount of that namespace (proc(5); a chrooted process's own list hides those outside its root).
+    launcher, root = state["daemon"].pid, str(state["root"])
+    points = [line.split()[4] for line in read(f"/proc/{launcher}/mountinfo").splitlines() if len(line.split()) > 4]
+    outside = [point for point in points if point != root and not point.startswith(root + "/")]
+    f["mount_namespaces"] = {"launcher": os.readlink(f"/proc/{launcher}/ns/mnt"),
+                             "engine": os.readlink(f"/proc/{child}/ns/mnt"),
+                             "host": os.readlink("/proc/self/ns/mnt")}
+    f["mounts_outside_the_root"] = {"count": len(outside), "first": outside[:30]}
+    f["daemon_capabilities"] = next((line.split()[1] for line in read(f"/proc/{child}/status").splitlines()
+                                     if line.startswith("CapEff:")), None)
+    if outside:
+        failures.append(f"the engine's mount namespace holds {len(outside)} mounts outside its root, the host's "
+                        f"among them, and the daemon has CapEff {f['daemon_capabilities']}")
     engine = container.Engine("daodan-kiri-probe", tuple(entries(state)[state["form"]]))
     alive(state)
     try:
-        container.internal_network(engine, NETWORK)
+        container.internal_network(engine, NETWORK)  # three entries of `container.cli`, between two `alive` checks
         f["internal_network"] = "created"
     except (container.Gap, RuntimeError) as error:
         f["internal_network"] = f"{type(error).__name__}: {getattr(error, 'cause', error)}"
         failures.append(f"internal network: {f['internal_network']}")
+    alive(state)
     if f["internal_network"] == "created":
         gateway = m.docker(state, "network", "inspect", "--format", "{{range .IPAM.Config}}{{.Gateway}}{{end}}",
                            NETWORK).stdout.decode().strip()
-        route = json_of([IP, "-j", "route", "get", "1.1.1.1"])
-        host_ip = route[0].get("prefsrc", "") if isinstance(route, list) and route else ""
-        f["gateway"], f["host_ip"] = gateway, host_ip
         heard = {"netns": home / "listener-netns.txt", "host": home / "listener-host.txt"}
         alive(state)
-        argvs = {"netns": [NSENTER, "--target", str(state["child"]), "--net", sys.executable, "-c", LISTEN,
+        argvs = {"netns": [NSENTER, "--target", str(child), "--net", sys.executable, "-c", LISTEN,
                            str(GATEWAY_PORT)],
                  "host": [sys.executable, "-c", LISTEN, str(HOST_PORT)]}
-        listeners = {}
+        listeners, offsets = {}, {}
         for name, argv in argvs.items():
             with heard[name].open("wb") as out:
                 listeners[name] = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out,
@@ -580,30 +719,67 @@ def isolation(m: Measure, state: dict):
             while time.monotonic() < deadline and not all("listening" in read(path) for path in heard.values()):
                 time.sleep(0.1)
             f["listeners_ready"] = {name: "listening" in read(path) for name, path in heard.items()}
-            done = m.docker(state, "run", "--rm", "--network", NETWORK, *container.UNPRIVILEGED, "--memory",
-                            str(MEMORY), "--pids-limit", str(PIDS), state["image"], "python3", "-c", REACH, gateway,
-                            host_ip, str(GATEWAY_PORT), str(HOST_PORT), timeout=120)
-            lines = done.stdout.decode("utf-8", "replace").strip().splitlines()
-            try:
-                reached = json.loads(lines[-1]) if done.returncode == 0 and lines else {}
-            except ValueError:
-                reached = {}
+            # Every TCP port listening in the engine's namespace (Kiri's routers, the probe's listener), at the
+            # bridge's gateway and at each of that namespace's own addresses (pasta's copy of the host's, the bridges');
+            # the host's listener at each of the host's addresses; a public IP; DNS.
+            ports = listening_ports(child)
+            mine = addresses([NSENTER, "--target", str(child), "--net", IP, "-j", "-4", "addr", "show"])
+            hosts = addresses([IP, "-j", "-4", "addr", "show"])
+            f["gateway"], f["ports_in_netns"], f["netns_addresses"], f["host_addresses"] = gateway, ports, mine, hosts
+            targets = [*([f"gateway:{port}", gateway, port] for port in ports),
+                       *([f"engine {address}:{port}", address, port] for address in mine for port in ports),
+                       *([f"host {address}:{HOST_PORT}", address, HOST_PORT] for address in hosts),
+                       ["public", "1.1.1.1", 443]]
+            payload = json.dumps(targets)
+            # Positive controls: from the engine's namespace itself, and from a container on the engine's default
+            # bridge, the public IP answers; without them a `blocked` below could mean only that nothing works.
+            alive(state)
+            f["from_netns"] = last_json(m.run([NSENTER, "--target", str(child), "--net", sys.executable, "-c", REACH,
+                                               payload], timeout=300)[1])
+            f["host_reachable_from_netns"] = {label: said for label, said in f["from_netns"].items()
+                                              if label.startswith("host ")}
+            if f["from_netns"].get("public") != "open":
+                failures.append(f"control: the engine's namespace does not reach the public IP ({f['from_netns']})")
+            control = m.docker(state, "run", "--rm", *container.UNPRIVILEGED, state["image"], "python3", "-c", REACH,
+                               json.dumps([["public", "1.1.1.1", 443]]), timeout=120)
+            f["from_default_bridge"] = last_json(control.stdout.decode("utf-8", "replace"))
+            if f["from_default_bridge"].get("public") != "open" or \
+                    not f["from_default_bridge"].get("dns", "").startswith("open"):
+                failures.append(f"control: a container on the default bridge reaches neither the public IP nor DNS "
+                                f"({f['from_default_bridge'] or control.stderr.decode('utf-8', 'replace')[-300:]})")
+            # The host while the network and a container on it exist: Kiri's bridge and veths stay in its namespace.
+            during = m.docker(state, "run", "-d", "--name", DURING, "--network", NETWORK, *container.UNPRIVILEGED,
+                              state["image"], "sleep", "600")
+            f["during_container"] = during.returncode == 0
+            f["differences_during"] = differences(state["before"], snapshot(), own=True)
+            if not f["during_container"]:
+                failures.append("the container kept on the internal network did not start")
+            if f["differences_during"]:
+                failures.append(f"the host changed while the network existed: {', '.join(f['differences_during'])}")
+            # What the listeners heard from the control in the engine's namespace is not the container's.
+            offsets = {name: len(read(path)) for name, path in heard.items()}
+            f["heard_from_netns"] = {name: read(path).replace("listening", "").strip() for name, path in heard.items()}
+            done = m.docker(state, "run", "--rm", "--network", NETWORK, *container.UNPRIVILEGED, state["image"],
+                            "python3", "-c", REACH, payload, timeout=300)
+            reached = last_json(done.stdout.decode("utf-8", "replace")) if done.returncode == 0 else {}
             f["reached"] = reached or done.stderr.decode("utf-8", "replace")[-300:]
-            if not reached or not host_ip:
-                failures.append(f"the probe container did not answer (host ip {host_ip!r})")
+            if not reached or not hosts:
+                failures.append(f"the probe container did not answer (host addresses {hosts})")
             failures += [f"{what} {said}" for what, said in reached.items() if not said.startswith("blocked")]
             time.sleep(1)
         finally:
             for listener in listeners.values():
                 listener.kill()
                 listener.wait(timeout=10)
-        f["heard"] = {name: read(path).replace("listening", "").strip() for name, path in heard.items()}
+            m.docker(state, "rm", "-f", DURING)
+        f["heard"] = {name: read(path)[offsets.get(name, 0):].replace("listening", "").strip()
+                      for name, path in heard.items()}
         if not all(f["listeners_ready"].values()):
             failures.append(f"a listener did not start: {f['listeners_ready']}")
         failures += [f"the {name} listener heard {said!r}" for name, said in f["heard"].items() if said]
         m.docker(state, "network", "rm", NETWORK)
     alive(state)
-    tables = json_of([NSENTER, "--target", str(state["child"]), "--net", NFT, "-j", "list", "tables"])
+    tables = json_of([NSENTER, "--target", str(child), "--net", NFT, "-j", "list", "tables"])
     host_tables = json_of([NFT, "-j", "list", "tables"])
 
     def named(answer) -> list[str]:
@@ -615,15 +791,18 @@ def isolation(m: Measure, state: dict):
     if any(name.endswith(" kiri") for name in f["tables_on_host"]):
         failures.append("a kiri table on the host")
     alive(state)
-    blocks = m.run([NSENTER, "--target", str(state["child"]), "--mount", "--root", "/bin/sh", "-c",
-                    "find /dev -type b"])
+    blocks = m.run([NSENTER, "--target", str(child), "--mount", "--root", "/bin/sh", "-c", "find /dev -type b"])
     f["block_devices_in_engine"] = blocks[1].split() if blocks[0] == 0 else f"find failed: {blocks[1][-200:]}"
     f["block_devices_on_host"] = len(m.run(["find", "/dev", "-type", "b"])[1].split())
     if f["block_devices_in_engine"]:
         failures.append(f"block devices in the engine's /dev: {f['block_devices_in_engine']}")
-    f["differences"] = differences(state["before"], snapshot(), own=True)
+    after = snapshot()
+    f["differences"] = differences(state["before"], after, own=True)
+    f["modules_loaded"] = loaded(state["before"], after)
     if f["differences"]:
         failures.append(f"the host changed: {', '.join(f['differences'])}")
+    stopped = monitor_failure(state)
+    failures += [stopped] if stopped else []
     f["events"] = cut(read(state["events"]).strip())
     if f["events"]:
         failures.append("nft monitor saw events on the host")
@@ -714,28 +893,33 @@ def cleanup(m: Measure, state: dict):
     stray = [line for line in after["mounts"] if str(state["root"]) in line or line.split()[1:2] == ["nsfs"]]
     f["mounts_of_the_engine"] = stray
     f["differences"] = differences(state["before"], after, own=False)
+    f["modules_loaded"] = loaded(state["before"], after)
     failures += [f"the host changed: {', '.join(f['differences'])}"] if f["differences"] else []
-    monitor = state.get("monitor")
-    if monitor:
-        monitor.terminate()
-        monitor.wait(timeout=10)
+    stopped = monitor_failure(state)
+    failures += [stopped] if stopped else []
+    state["monitor"].terminate()
+    state["monitor"].wait(timeout=10)
     f["events"] = cut(read(state["events"]).strip())
     failures += ["nft monitor saw events on the host"] if f["events"] else []
     return not failures, "; ".join(failures) or "nothing of the engine left on the host"
 
 
 def inside(variant: str) -> dict:
-    if os.environ.get(MARKER) != "sandbox" or sys.platform != "linux" or os.geteuid() != 0 or variant not in VARIANTS:
+    # The marker alone is a variable anyone can set: the file must also be where only the image puts it.
+    if (os.environ.get(MARKER) != "sandbox" or Path(__file__).resolve() != Path(PROBE_PATH) or sys.platform != "linux"
+            or os.geteuid() != 0 or variant not in VARIANTS):
         raise SystemExit("the probe runs only as root inside the Modal VM Sandbox that modal_probe.py creates")
     from daodan.core import container
     state, results = {"container": container, "variant": variant}, {}
     measure(results, "M1", "kernel", (), lambda m: kernel(m, state))
     measure(results, "M2", "root", (), lambda m: root_folder(m, state))
     measure(results, "M9", "home ownership", ("M2",), lambda m: ownership(m, state))
+    prepare_host(state)
     state["before"] = snapshot()
-    state["events"] = Path("/tmp/daodan-probe-nft-events.txt")
-    state["monitor"] = subprocess.Popen([tool("stdbuf"), "-oL", NFT, "monitor"], stdin=subprocess.DEVNULL,
-                                        stdout=state["events"].open("wb"), stderr=subprocess.STDOUT)
+    state["events"], state["monitor_err"] = Path("/tmp/daodan-probe-nft-events.txt"), Path("/tmp/daodan-probe-nft.err")
+    with state["events"].open("wb") as events, state["monitor_err"].open("wb") as errors:
+        state["monitor"] = subprocess.Popen([tool("stdbuf"), "-oL", NFT, "monitor"], stdin=subprocess.DEVNULL,
+                                            stdout=events, stderr=errors)
     measure(results, "M3", "start", ("M2",), lambda m: start(m, state))
     measure(results, "M4", "enter", ("M3",), lambda m: enter_engine(m, state))
     measure(results, "M5", "a container", ("M4",), lambda m: one_container(m, state))
@@ -745,7 +929,7 @@ def inside(variant: str) -> dict:
         measure(results, "M8", "cleanup after SIGKILL", (), lambda m: cleanup(m, state))
     else:
         measure(results, "M8", "cleanup after SIGKILL", ("M3",), lambda m: (False, ""))
-    if state.get("monitor") and state["monitor"].poll() is None:
+    if state["monitor"].poll() is None:
         state["monitor"].terminate()
     log = state["home"] / "daemon.log" if "home" in state else None
     raw = log.read_bytes() if log and log.is_file() else b""
@@ -770,9 +954,7 @@ if modal is not None and __name__ != "__main__":
     image = (modal.Image.debian_slim(python_version="3.13")
              .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables", "procps", "kmod",
                           "util-linux")
-             .pip_install("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
-                          "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0",
-                          "jsonschema==4.26.0")
+             .pip_install_from_pyproject(str(REPO / "pyproject.toml"))
              .add_local_dir(REPO / "daodan", "/repo/daodan", copy=True,
                             ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
              .add_local_file(Path(__file__).resolve(), PROBE_PATH, copy=True))

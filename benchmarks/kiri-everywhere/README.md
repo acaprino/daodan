@@ -10,8 +10,9 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
 
 ## Regola di decisione (scritta prima della misura)
 
-1. La sonda passa solo se ognuna delle misure M1-M9 dà `pass` in due corse separate, ognuna in una VM Sandbox nuova,
-   con gli stessi parametri. Una misura `fail`, `error` o `skipped` in una delle due basta a non passare.
+1. Ogni variante di `--cgroup` (`leaf`, `plan`) è un insieme di parametri a sé e si corre due volte, ognuna in una VM
+   Sandbox nuova. Una variante passa solo se ognuna delle misure M1-M9 dà `pass` in entrambe le sue corse; una misura
+   `fail`, `error` o `skipped` in una delle due basta a non passare. La sonda passa se passa almeno una variante.
 2. Dal piano, testuale: «il percorso Linux entra solo se `RealEngineSmokeTest` (`tests/test_codebase_map_container.py:1994`,
    `:2010`, `:2041`) e il test di namespace generalizzato passano in due corse separate. Altrimenti resta una lacuna con
    la causa che nomina `daemon.log`.» I numeri di riga sono quelli del piano; nel file di oggi la classe comincia alla
@@ -19,20 +20,33 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
    anche questa regola.
 3. Le aggiunte della critica al piano, ognuna una condizione in più:
    - **cgroup (punto 2).** Il demone crea cgroup figli con i controller `memory`, `pids` e `cpu`, e un container ha in
-     effetto i limiti chiesti (M7). Il codice segue la variante di `--cgroup` che passa; se passa solo `leaf`, il codice
-     mette il demone in una foglia del suo cgroup; se non passa nessuna, resta una lacuna.
+     effetto i limiti chiesti (M7). Se passano entrambe le varianti, il codice segue `plan`, la sequenza del piano senza
+     passi in più; se passa solo `leaf`, il codice mette il demone in una foglia del suo cgroup; se non passa nessuna,
+     resta una lacuna.
    - **/dev (punto 3).** Nessun devtmpfs: il `/dev` del motore è un tmpfs con i soli dispositivi elencati sotto, e
      nessun dispositivo a blocchi è visibile (M6).
+   - **File dell'host (proprietà 6).** Il namespace di mount del motore non contiene mount fuori dalla sua radice (M6).
+     `unshare --root` fa un `chroot`: il namespace resta una copia di quello dell'host, e il demone, root con le sue
+     capability, può uscire dalla radice o creare un dispositivo. Con la sequenza del piano questa condizione è attesa
+     `fail`: la sonda la misura (i mount fuori dalla radice, `CapEff` del demone) perché il risultato lo dica. Passa
+     solo una sequenza con `pivot_root` e lo smontaggio della vecchia radice, che il piano non ha; finché manca, è una
+     lacuna aperta del piano.
    - **Home (punto 4).** La radice del motore e le cartelle sopra sono di root e non scrivibili da gruppo o altri (M9);
-     altrimenti lacuna.
+     altrimenti lacuna. La sonda misura la home di un login di root; il caso di `sudo -E`, che tiene l'`XDG_CACHE_HOME`
+     o il `DAODAN_SHARED_DIR` di un utente, è un controllo: lo stesso esame deve segnalare la home che `engine_home` dà
+     sotto la cartella di un utente. Il codice fa quell'esame a ogni avvio.
    - **AppArmor e SELinux (punto 5).** La corsa vale solo per lo stato che M1 registra. Un host con AppArmor attivo
      (Ubuntu 24.04) o SELinux enforcing (Fedora), se questa sonda non l'ha misurato, resta una lacuna con la causa.
    - **util-linux (punto 6).** `unshare` dell'host conosce `--root` e `--kill-child`, `nsenter` conosce `--root` (M1);
-     un host senza resta una lacuna. Prima di ogni ingresso il pid registrato ha lo stesso tempo di avvio e la stessa
-     riga di comando del lancio (M4-M8).
+     un host senza resta una lacuna. Prima di ogni ingresso della sonda il pid registrato ha lo stesso tempo di avvio e
+     la stessa riga di comando del lancio (M3-M8); i tre ingressi di `internal_network` (da `container.cli`) stanno tra
+     due di questi controlli, prima e dopo.
    - **Avanzi (punto 7).** Dopo SIGKILL non resta sull'host nessun processo, namespace, mount o cgroup di kiri o di
      daodan (M8).
-4. Ogni misura che non passa resta, nel codice, una lacuna la cui causa nomina la misura fallita e `daemon.log`.
+4. L'host è uguale a prima anche nelle impostazioni dei bridge valide per tutto l'host (`/proc/sys/net/bridge`, che
+   compaiono con br_netfilter). I moduli del kernel caricati durante la corsa si registrano e non bastano a non
+   passare: il kernel dell'host li carica per chiunque crei un bridge o una tabella, e restano.
+5. Ogni misura che non passa resta, nel codice, una lacuna la cui causa nomina la misura fallita e `daemon.log`.
 
 ## Parametri
 
@@ -46,8 +60,10 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
 - **Home.** `engine_home()` di Daodan come root (`/root/.cache/daodan/engines/kiri/0.3.0`); la radice del motore è la
   cartella `root/` lì dentro.
 - **Sequenza di avvio (B1).**
-  1. Radice: l'Alpine estratto con `tarfile.extractall(filter="tar")`, i file di Kiri (`KIRI_FILES`) in `usr/bin` di
-     root con modo 0755, `INSTALL_PASTA` eseguito con `unshare --mount --fork --root=<radice>`.
+  1. Radice: l'Alpine estratto con il filtro `tar` della libreria standard, che rifiuta percorsi e collegamenti
+     insicuri, rimettendo il modo del membro che il filtro toglierebbe (`/tmp` 1777, come in `ensure_distro`); i file
+     di Kiri (`KIRI_FILES`) in `usr/bin` di root con modo 0755; `INSTALL_PASTA` eseguito con `unshare --mount --fork
+     --root=<radice>`.
   2. Avvio: `unshare --mount --pid --cgroup --uts --ipc --fork --kill-child --propagation private --root=<radice>`; dentro,
      prima di `DAEMON` (invariato): proc, sysfs, cgroup2, un tmpfs su `/dev` e un tmpfs su `/run`.
   3. Ingresso: `nsenter --target <pid> --mount --root=<radice> /usr/bin/env -i HOME=/root /usr/bin/docker -H SOCKET`.
@@ -56,7 +72,8 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
   sono creati con `mknod` dentro la radice, con i numeri fissi del kernel: dopo `--root` il `/dev` dell'host non si
   vede, quindi un bind mount non è possibile senza lasciare un mount sull'host.
 - **`--cgroup`.** Il cgroup in cui parte il lanciatore è sempre `daodan-kiri-probe`, figlio della radice dei cgroup
-  dell'host, che fa le veci dello scope di sessione da cui un utente lancia `sudo daodan`.
+  dell'host, che fa le veci dello scope di sessione da cui un utente lancia `sudo daodan`. Se la radice non abilita
+  `cpu`, `memory` e `pids` per i figli, la sonda li abilita prima della fotografia dell'host e lo registra in M3.
   - `plan`: la sequenza del piano così com'è; il demone sta nella radice del suo namespace cgroup, accanto al lanciatore.
   - `leaf` (predefinito): la correzione della critica; dentro il namespace il primo processo si sposta nella foglia
     `daemon`, il lanciatore torna nel suo cgroup di partenza, e la radice del namespace abilita `memory`, `pids` e `cpu`
@@ -74,37 +91,50 @@ Ogni misura registra i comandi, i codici d'uscita, l'output utile (tagliato a po
 `daemon.log` torna intero, tagliato a 64 KB.
 
 1. **M1, kernel.** `uname -r`; cgroup v2 su `/sys/fs/cgroup` e il suo `cgroup.controllers`; nf_tables (`nft -j list
-   ruleset`); overlay in `/proc/filesystems`; tun (`/dev/net/tun` o `tun` in `/proc/misc`); veth (una coppia creata in un namespace di rete usa e
-   getta); namespace utente; lo stato di AppArmor e SELinux; versione di util-linux e se `unshare` e `nsenter` conoscono
+   ruleset`); overlay in `/proc/filesystems`; tun (`/dev/net/tun` o `tun` in `/proc/misc`); veth (una coppia creata
+   in un namespace di rete usa e getta); namespace utente; lo stato di AppArmor e SELinux; versione di util-linux e se `unshare` e `nsenter` conoscono
    `--root` e `--kill-child`. Passa con cgroup2, i controller `memory`, `pids` e `cpu`, nf_tables, overlay, tun, veth,
    `unshare --root`, `unshare --kill-child` e `nsenter --root`.
 2. **M2, radice.** Alpine e l'rpm di Kiri scaricati e verificati per sha256, la radice costruita come sopra. Passa
-   quando `/usr/bin/kiri`, `kiri-init`, `docker` e `pasta` esistono nella radice. Registra se apk risolve i nomi con il
-   `resolv.conf` della base e, se no, che cosa è servito (una copia di quello dell'host, tolta subito dopo).
+   quando `/usr/bin/kiri`, `kiri-init`, `docker` e `pasta` esistono nella radice. Registra i modi di `tmp` e `var/tmp`,
+   la prima riga d'errore di apk e se apk risolve i nomi con il `resolv.conf` della base; se no, e solo se l'errore
+   nomina un download o un nome non risolto, che cosa è servito (una copia di quello dell'host, tolta subito dopo).
 3. **M3, avvio.** Il demone avviato come sopra, nel cgroup del lanciatore; registra il pid di `unshare` e del primo
    processo del namespace, con tempo di avvio e riga di comando. Passa quando il socket risponde (`docker version`,
    `Server.Os` uguale a `linux`) entro 90 s.
 4. **M4, ingresso.** `docker version` con le due forme d'ingresso. Passa quando i componenti del server comprendono
    `Kiri` ≥ 0.3.0 (`KIRI_ISOLATED`) con almeno una forma; registra quale.
-5. **M5, un container.** `pin` di `PROXY_IMAGE`, poi `docker run --rm --network none` che stampa una parola. Passa
-   quando la parola torna. Registra se il pull riesce senza un `resolv.conf` scritto da Daodan e che cosa è servito.
+5. **M5, un container.** `pin` di `PROXY_IMAGE`, poi `docker run --rm --network none` che stampa una parola e le sue
+   interfacce. Passa quando tornano la parola e solo `lo`. Registra se il pull riesce senza un `resolv.conf` scritto
+   da Daodan e che cosa è servito.
 6. **M6, isolamento.** Il test di Windows (`test_own_engine_leaves_the_network_wsl_shares_as_it_was`) portato al
-   namespace dell'host. Passa quando, tra prima dell'avvio e dopo le prove: ruleset nft, link, rotte, forwarding, mount
-   e albero dei cgroup dell'host sono uguali, salvo il cgroup del demone; `nft monitor` sull'host non vede eventi; il
-   demone ha un namespace di rete suo; `table ip kiri` esiste nel suo namespace (`NETNS`) e non sull'host; la rete fatta
-   da `internal_network` (`INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE`) nasce senza lacuna e un container su di essa non
-   raggiunge il gateway, un ascoltatore sull'host, un IP pubblico né il DNS, e i due ascoltatori non sentono nulla;
-   nessun dispositivo a blocchi nel `/dev` del motore.
+   namespace dell'host. Passa quando tutto questo vale:
+   - ruleset nft (senza contatori, `nft -s`), link, rotte, forwarding, impostazioni dei bridge, mount e albero dei
+     cgroup dell'host sono uguali a prima dell'avvio, salvo il cgroup del demone, sia mentre la rete interna esiste con
+     un container sopra sia dopo le prove;
+   - `nft monitor` sull'host gira ancora e non vede eventi;
+   - il demone ha un namespace di rete suo; `table ip kiri` esiste nel suo namespace (`NETNS`) e non sull'host;
+   - il namespace di mount del motore, letto dal lanciatore, non ha mount fuori dalla radice (si registra `CapEff`);
+   - la rete fatta da `internal_network` (`INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE`) nasce senza lacuna;
+   - un container senza privilegi su quella rete non raggiunge: ogni porta TCP in ascolto nel namespace del motore
+     (i router di Kiri, un ascoltatore della sonda), né al gateway né agli indirizzi del namespace; un ascoltatore
+     dell'host a ogni indirizzo dell'host; un IP pubblico; il DNS; e i due ascoltatori non sentono nulla da lui;
+   - i controlli positivi rispondono: dal namespace del motore stesso l'IP pubblico è raggiungibile, e un container sul
+     bridge predefinito del motore raggiunge l'IP pubblico e il DNS. Si registra anche se l'ascoltatore dell'host si
+     raggiunge dal namespace del motore: se no (pasta copia l'indirizzo dell'host), la prova dell'host dal container
+     non aggiunge nulla;
+   - nessun dispositivo a blocchi nel `/dev` del motore.
 7. **M7, cgroup.** Un container con `--memory 64m --pids-limit 32 --cpus 0.5`. Passa quando dentro il container
    `memory.max`, `pids.max` e `cpu.max` sono quelli chiesti e sotto il cgroup del demone c'è un cgroup creato da Kiri con
    i controller `memory`, `pids` e `cpu` e quegli stessi valori.
 8. **M8, pulizia.** SIGKILL del pid di `unshare` registrato, dopo il controllo di tempo di avvio e riga di comando. Passa
    quando non resta nessun processo kiri o pasta, nessun processo nei namespace di rete e di mount del demone, nessun
    processo nei cgroup del demone, i cgroup rimasti si tolgono con `rmdir` (ciò che farebbe lo `stop` del lanciatore),
-   non resta nessun cgroup di nome kiri o daodan, `nft monitor` non ha visto eventi e l'host è di nuovo uguale a prima
-   dell'avvio.
+   non resta nessun cgroup di nome kiri o daodan, `nft monitor` gira ancora e non ha visto eventi e l'host è di nuovo
+   uguale a prima dell'avvio.
 9. **M9, proprietà della home.** Proprietario e modo della radice, delle cartelle sopra e dei binari di Kiri. Passa
-   quando tutto è di root e nulla è scrivibile da gruppo o altri.
+   quando tutto è di root e nulla è scrivibile da gruppo o altri, e quando lo stesso esame segnala la home che
+   `engine_home` dà con l'`XDG_CACHE_HOME` di un utente (uid 1000), come con `sudo -E`.
 
 ## Comando
 
@@ -114,8 +144,9 @@ modal run benchmarks/kiri-everywhere/modal_probe.py --cgroup plan --out benchmar
 ```
 
 Il punto d'ingresso locale crea la sandbox, le passa la sonda e scrive il JSON che torna: data, id della sandbox,
-kernel, versioni e misure. La sonda gira solo nella sandbox, come root, e rifiuta di partire altrove. Da una sessione
-cloud, dietro il proxy dell'ambiente, serve `pip install 'modal[api-proxy-support]'`. Ogni corsa costa una VM.
+kernel, versioni e misure. La sonda gira solo nella sandbox, come root, e rifiuta di partire altrove: oltre alla
+variabile che il punto d'ingresso imposta, il file deve stare dove lo mette solo l'immagine (`/repo/kiri_probe.py`).
+Da una sessione cloud, dietro il proxy dell'ambiente, serve `pip install 'modal[api-proxy-support]'`. Ogni corsa costa una VM.
 
 ## Risultati
 
