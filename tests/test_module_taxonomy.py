@@ -1,0 +1,149 @@
+"""Canonical module taxonomy, identity keys, and validation (`daodan.core.module_taxonomy`)."""
+from __future__ import annotations
+
+from daodan.core import module_taxonomy as mt
+from daodan.core.registry_build import SURFACES
+
+
+def test_taxonomy_constants_and_expected_runnable():
+    assert mt.CATEGORIES == ("module", "support")
+    assert mt.MODULE_KINDS == ("app", "service", "worker", "cli", "library", "plugin")
+    assert mt.SUPPORT_KINDS == ("workspace", "config", "tooling", "test", "benchmark", "example", "docs")
+    assert mt.RUNNABLE_KINDS == frozenset({"app", "service", "worker", "cli"})
+    assert mt.SURFACES == SURFACES
+    assert "engine" not in mt.MODULE_KINDS
+    assert "engine" not in mt.SUPPORT_KINDS
+    assert len(set(mt.MODULE_EDGE_KINDS)) == len(mt.MODULE_EDGE_KINDS) == 18
+
+    for kind in ("app", "service", "worker", "cli"):
+        assert mt.expected_runnable("module", kind) is True
+    for kind in ("library", "plugin"):
+        assert mt.expected_runnable("module", kind) is False
+    for kind in mt.SUPPORT_KINDS:
+        assert mt.expected_runnable("support", kind) is False
+
+
+def test_valid_and_invalid_classifications():
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "app", "surfaces": ["android", "ios", "web"], "runnable": True}
+    ) == []
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "service", "surfaces": [], "runnable": True}
+    ) == []
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "library", "surfaces": [], "runnable": False}
+    ) == []
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "plugin", "surfaces": [], "runnable": False}
+    ) == []
+    assert mt.validate_module_classification(
+        {"category": "support", "kind": "workspace", "surfaces": [], "runnable": False}
+    ) == []
+
+    # Removed kind `engine`
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "engine", "surfaces": [], "runnable": True}
+    )
+    # `app` requires at least one surface
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "app", "surfaces": [], "runnable": True}
+    )
+    # Non-app module cannot declare surfaces
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "service", "surfaces": ["web"], "runnable": True}
+    )
+    # Duplicate or unknown surfaces are rejected
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "app", "surfaces": ["web", "web"], "runnable": True}
+    )
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "app", "surfaces": ["mobile"], "runnable": True}
+    )
+    # Support never has surfaces and is never runnable
+    assert mt.validate_module_classification(
+        {"category": "support", "kind": "docs", "surfaces": ["web"], "runnable": False}
+    )
+    assert mt.validate_module_classification(
+        {"category": "support", "kind": "workspace", "surfaces": [], "runnable": True}
+    )
+    # Passive module cannot be runnable; active module cannot be non-runnable
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "library", "surfaces": [], "runnable": True}
+    )
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "cli", "surfaces": [], "runnable": False}
+    )
+    # Cross-category kind mismatch
+    assert mt.validate_module_classification(
+        {"category": "module", "kind": "workspace", "surfaces": [], "runnable": False}
+    )
+    assert mt.validate_module_classification(
+        {"category": "support", "kind": "library", "surfaces": [], "runnable": False}
+    )
+
+
+def test_same_root_module_identity_and_merging():
+    # Review Focus #1: same-ecosystem dual manifest vs multi-ecosystem same root
+    assert mt.same_ecosystem("npm", "angular") is True
+    assert mt.same_ecosystem("pnpm", "npm") is True
+    assert mt.same_ecosystem("uv", "pip") is True
+    assert mt.same_ecosystem("composer", "npm") is False
+    assert mt.same_ecosystem("cargo", "npm") is False
+    assert mt.same_ecosystem(None, "npm") is False
+
+    units = [
+        {"name": "bookstack", "root": ".", "tool": "composer"},
+        {"name": None, "root": ".", "tool": "npm"},
+        {"name": "codex-monitor", "root": ".", "tool": "npm"},
+        {"name": "codex-monitor", "root": "src-tauri", "tool": "cargo"},
+    ]
+    assert mt.unit_key("bookstack", ".", "composer", all_units=units) == "bookstack"
+    assert mt.unit_key("codex-monitor", ".", "npm", all_units=units) == "codex-monitor@."
+    assert mt.unit_key("codex-monitor", "src-tauri", "cargo", all_units=units) == "codex-monitor@src-tauri"
+    assert mt.unit_key(None, ".", "npm", all_units=units) == ".@npm"
+    assert mt.duplicate_unit_identities(units) == []
+
+    # Same-root, same-ecosystem duplicate (jhipster-sample package.json + angular.json) must be flagged
+    jhipster_dup = [
+        {"name": "jhipster-sample-application", "root": ".", "tool": "npm"},
+        {"name": "jhipster-sample-application", "root": ".", "tool": "angular"},
+        {"name": "io.github.jhipster.sample:jhipster-sample-application", "root": ".", "tool": "maven"},
+    ]
+    assert len(mt.duplicate_unit_identities(jhipster_dup)) == 1
+
+    # Same-root, same-ecosystem distinct targets (Xcode / CMake / Meson multi-target) are valid
+    xcode_multi = [
+        {"name": "IceCubesApp", "root": ".", "tool": "xcodebuild"},
+        {"name": "IceCubesNotifications", "root": ".", "tool": "xcodebuild"},
+    ]
+    assert mt.duplicate_unit_identities(xcode_multi) == []
+
+    # Same-root, different ecosystems that happen to share the same name get disambiguated by tool
+    same_name_diff_eco = [
+        {"name": "demo", "root": ".", "tool": "composer"},
+        {"name": "demo", "root": ".", "tool": "npm"},
+    ]
+    assert mt.unit_key("demo", ".", "composer", all_units=same_name_diff_eco) == "demo@.@composer"
+    assert mt.unit_key("demo", ".", "npm", all_units=same_name_diff_eco) == "demo@.@npm"
+    assert mt.duplicate_unit_identities(same_name_diff_eco) == []
+
+    # Single unnamed module at root keeps plain "."
+    single = [{"name": None, "root": ".", "tool": "go"}]
+    assert mt.unit_key(None, ".", "go", all_units=single) == "."
+
+
+def test_from_legacy_type_mapping():
+    assert mt.from_legacy_type("web") == {
+        "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True
+    }
+    assert mt.from_legacy_type("service") == {
+        "category": "module", "kind": "service", "surfaces": [], "runnable": True
+    }
+    assert mt.from_legacy_type("library") == {
+        "category": "module", "kind": "library", "surfaces": [], "runnable": False
+    }
+    assert mt.from_legacy_type("workspace") == {
+        "category": "support", "kind": "workspace", "surfaces": [], "runnable": False
+    }
+    assert mt.from_legacy_type("engine") is None
+    assert mt.from_legacy_type("unknown") is None

@@ -14,7 +14,7 @@
         "cd viewer && npx --no sigrid-check start",
         "cd viewer && npx --no sigrid-check pipeline",
         "cd viewer && npx --no imago-check",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py -q"
+        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_module_taxonomy.py tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py -q"
       ]
     },
     "windows": {
