@@ -1456,8 +1456,8 @@ dependencies = [
 
 [[package]]
 name = "imago-shell"
-version = "0.0.3"
-source = "git+https://github.com/acaprino/imago?tag=v0.0.3#0150de25818b51bbdfff40ec1fcac57e60ae791c"
+version = "0.0.4"
+source = "git+https://github.com/acaprino/imago?tag=v0.0.4#900401e54437ff763f9eb061584ccaf8ef078ede"
 dependencies = [
  "serde",
  "serde_json",
