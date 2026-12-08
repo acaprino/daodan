@@ -44,6 +44,7 @@ this table. An absent example row cannot suppress a selected reviewer.
 | B | Application security | `senior-review:security-auditor` |
 | B2 | Source and workspace cleanup | `senior-review:cleanup-auditor`, only when selected; its `workspace-hygiene-auditor` member owns filesystem/git facts |
 | C | UI timing and races | `senior-review:ui-race-auditor` |
+| C2 | UI–state–intent coherence (backend producer → state → UI copy → actions) | `senior-review:ui-coherence-auditor` |
 | F | Test protection and suite quality | `senior-review:testing-auditor` |
 | G | API contracts | `senior-review:api-contract-auditor` |
 | H / M | Migration data validity and persistent-state integrity | `senior-review:data-integrity-auditor`, one delivery |
@@ -54,7 +55,7 @@ this table. An absent example row cannot suppress a selected reviewer.
 | P | General performance, queries and cost | `senior-review:performance-auditor` |
 | Q | Operability, rollout and recovery | `senior-review:operability-auditor` |
 | Other selected roles | Startup cycles, distributed flows, logic and premises | Their registered `senior-review` bodies |
-| Stack bindings | React, TypeScript, Tauri, other client platforms, Python and dependencies | Preparation's `references/stack-dimensions.md`; React, TypeScript and Tauri have their own `senior-review` bodies |
+| Stack bindings | React, TypeScript, Tauri, other client platforms, Python, Stripe and dependencies | Preparation's `references/stack-dimensions.md`; React, TypeScript, Tauri, Python and Stripe have their own `senior-review` bodies |
 
 The code auditor retains the generalist floor and its canonical local correctness
 checks. Specialist selection adds focused inspection; it does not paste the

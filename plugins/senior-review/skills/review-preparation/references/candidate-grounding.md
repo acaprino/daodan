@@ -81,7 +81,7 @@ a gap with its cause.
 |---|---|
 | Python | `ruff check` and `ruff format --check`; `mypy` or `pyright`; `vulture --min-confidence 80`; `complexipy` or `radon cc`; `pytest` on the tests that import the changed modules |
 | TypeScript, JavaScript | `tsc --noEmit`; `eslint`; `knip`; the configured test runner on the affected packages |
-| Manifests and lockfiles | The ecosystem audit, outdated and license tools named by `dependency-audit:dependency-audit` |
+| Manifests and lockfiles | The ecosystem audit and outdated-package tools for the changed manifests/lockfiles (e.g. `pip-audit`, `npm audit`, `cargo audit`) |
 | Any | The project's declared build, lint and test commands; secret detection on the diff when a scanner is configured |
 
 Record `tool`, `version`, `command`, exit status, output path and exercised
@@ -153,7 +153,7 @@ generalist's boundary floor survives opaque calls and unavailable graph packets.
 
 | Kind | Roles and their question |
 |---|---|
-| `changeset` | The rigor's set and the stack and content signals, which team review treats as leads for Phase 1. React and TypeScript bind through `LANGUAGE_ROLE`, Tauri, testing and workspace signals through `SIGNAL_ROLE`; other stack specialists do not exist; dependency changes use `senior-review:dependency-auditor`. |
+| `changeset` | The rigor's set and the stack and content signals, which team review treats as leads for Phase 1. React, TypeScript and Python bind through `LANGUAGE_ROLE`, React/Tauri/Stripe through `TECHNOLOGY_ROLE`, and Tauri, Stripe, UI coherence, testing and workspace signals through `SIGNAL_ROLE`; other stack specialists do not exist; dependency changes use `senior-review:dependency-auditor`. |
 | `plan` | `premise-auditor`, claim check: every cited path, symbol and caller exists; `chicken-egg-detector`: initialization order and wave dependencies. Test and reuse claims add `testing-auditor` and `prior-art-auditor` when the plan makes them. |
 | `spec` | `premise-auditor`, claim check: every statement about existing code; `logic-integrity-auditor`: state machines, invariants, missing boundary and rejection examples, conflicts with active records not declared superseded. Trust boundaries, persistence, contracts, cross-service flows, test and reuse claims in the text add their senior-review auditors. |
 | `doc` | `premise-auditor`, claim check: every statement about the code against the source and the map. This review reports drift; documentation rewriting belongs to an explicitly authorized host workflow, not to senior-review. |

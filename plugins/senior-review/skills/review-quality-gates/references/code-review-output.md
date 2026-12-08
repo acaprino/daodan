@@ -194,7 +194,7 @@ cat > .code-review-tmp/temp_summary_comment.md << 'SUMMARY_EOF'
 [top 3 recommended actions]
 
 ---
-*Reviewed by: code-auditor, security-auditor, dead-code-and-lint-detector, ui-race-auditor, git-history-analyzer | Findings verified by independent adversarial verifier*
+*Reviewed by: code-auditor, security-auditor, ui-race-auditor, ui-coherence-auditor | Findings verified by independent adversarial verifier*
 SUMMARY_EOF
 
 gh pr comment {number} -F .code-review-tmp/temp_summary_comment.md

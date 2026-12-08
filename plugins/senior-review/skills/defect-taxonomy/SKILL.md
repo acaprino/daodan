@@ -1,8 +1,8 @@
 ---
 name: defect-taxonomy
 description: >
-  16 macro-categories and 140+ subcategories of source-code failure modes, with CWE and OWASP mappings, fix patterns, and review frameworks.
-  TRIGGER WHEN: an audit needs structured defect classification, a detection strategy, or severity calibration; loaded by code-auditor, security-auditor, and ui-race-auditor.
+  Domain defect taxonomy references with CWE/OWASP mappings and fix patterns, loaded on demand by specialist reviewer roles in `daodan/review/roles/`.
+  TRIGGER WHEN: a reviewer role needs structured defect patterns or severity calibration for its assigned domain.
 ---
 
 # Defect Taxonomy Knowledge Base
@@ -18,34 +18,25 @@ Load relevant references based on the code domain under review. Do NOT load all 
 | Reference | When to load |
 |-----------|-------------|
 | `references/concurrency-state.md` | Concurrent/parallel code, shared state, async patterns, closures, variable scoping |
+| `references/logic-integrity.md` | Cross-component contracts, invariants, assumptions, domain rules, ordering, idempotency, state machines, serialization boundaries |
 | `references/logic-types.md` | Comparisons, boolean logic, type conversions, generics, serialization |
 | `references/memory-resources.md` | Memory management (C/C++/Rust), resource lifecycle, error handling, performance bottlenecks |
-| `references/security.md` | Security review -- injection, auth, crypto, secrets, CORS, SSRF, input validation |
+| `references/security.md` | Security review -- injection, auth, crypto, secrets, CORS, SSRF, input validation, credential churn |
 | `references/distributed-integration.md` | Microservices, APIs, distributed state, message queues, service mesh, migrations |
 | `references/data-design-ops.md` | Database/ORM, design patterns, build/deploy, testing, observability |
-| `references/ui-state-intent.md` | UI/frontend views, view models, status labels, tooltips, and user-facing actions/commands |
-| `references/detection-matrix.md` | Cross-cutting: detection channels per category, language-weighted focus, ROI prioritization |
-
-### Review Frameworks (analysis methodology)
-
-| Reference | When to load |
-|-----------|-------------|
-| `references/review-frameworks.md` | Always load for code-auditor. Contains cognitive models, failure flow methodology, anti-pattern checklist, mental models, severity/scoring system |
+| `references/ui-state-intent.md` | UI/frontend views, view models, status labels, tooltips, and user-facing actions/commands (`ui-coherence-auditor`) |
 
 ## Language-Weighted Category Focus
 
 - **C/C++**: concurrency-state.md + memory-resources.md (categories 1, 5)
 - **JVM (Java/Kotlin/Scala)**: concurrency-state.md + logic-types.md + memory-resources.md (categories 2, 7, 8)
-- **JavaScript/TypeScript**: concurrency-state.md + logic-types.md + security.md (categories 2, 4, 6)
+- **JavaScript/TypeScript**: concurrency-state.md + logic-types.md + security.md + ui-state-intent.md
 - **Python**: logic-types.md + security.md + memory-resources.md (categories 4, 6, 7)
 - **Go/Rust**: concurrency-state.md + memory-resources.md (categories 1, 5, 7)
 - **Microservices (any)**: distributed-integration.md + data-design-ops.md (categories 8-12)
 
 ## Usage Instructions
 
-1. Identify the language(s) and domain of the code under review
-2. Load the review-frameworks.md reference (for code-auditor agent)
-3. Load 1-3 taxonomy references matching the language/domain
-4. Apply detection strategies from the loaded references during analysis
-5. Map findings to CWE identifiers where applicable
-6. Use the detection-matrix.md to prioritize detection approach
+1. Load only the reference file named by the active reviewer role's mandate.
+2. Treat taxonomy patterns and fix directions as leads under `reviewer-common.md` evidence rules (every finding still requires `file:line` evidence and a falsifiable premise).
+3. Map findings to CWE identifiers where applicable.

@@ -24,6 +24,7 @@
 | Codebase hygiene (full pass: dead code, assets, deps, docs, lifecycle archaeology) | `senior-review:cleanup-auditor` |
 | Workspace hygiene (garbage, tracked build output, .gitignore, scratch, doc-assets, git state) | `senior-review:workspace-hygiene-auditor`, also a member of `cleanup-auditor` |
 | UI race conditions | `senior-review:ui-race-auditor` |
+| UI–state–intent coherence (backend producer → state → UI copy → actions) | `senior-review:ui-coherence-auditor` |
 | Accessibility and usable interaction paths | `senior-review:accessibility-auditor` |
 | General performance and cost | `senior-review:performance-auditor` |
 | Service operability, rollout and recovery | `senior-review:operability-auditor` |

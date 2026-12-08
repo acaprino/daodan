@@ -15,7 +15,7 @@ one dispatch round and ledger, no extra roles or clean skips for unknown signals
 | stripe | Target calls Stripe (`SIGNAL_PATTERNS`), or its build unit declares it (`TECHNOLOGY_ROLE`) and a changed file or a one-hop neighbour imports `stripe` or `@stripe/*` (`TECHNOLOGY_IMPORTS`); with imports unknown the declaration alone adds it | `senior-review:stripe-auditor` |
 | dependencies | The candidate changes a manifest or lockfile: `pyproject.toml`, `uv.lock`, `poetry.lock`, `requirements*.txt`, `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `Cargo.toml`, `Cargo.lock`, `go.mod`, `go.sum`, `Gemfile.lock`, `composer.lock`, `pom.xml`, `build.gradle*`, `*.csproj` | `senior-review:dependency-auditor` (usage and provenance members); license tooling does not exist and remains a declared gap |
 
-Dependencies bind through `senior-review:dependency-usage-auditor`. Any future
+Dependencies bind through `senior-review:dependency-auditor` (which expands to `dependency-usage-auditor` and `dependency-provenance-auditor`). Any future
 stack specialist uses the host isolated-worker binding when available.
 Carry skill identities, audit-only mode, evidence-pack paths and the report
 path in its brief, as for other inline lenses.

@@ -82,5 +82,9 @@ multiplicity evidence just as a defect claim does.
 
 Keep mechanism-specific notes for security, API contracts, data integrity,
 startup, distributed flow, resource lifetime, temporal progress and UI timing.
-A finding here concerns the domain rule they serve; do not duplicate the same
-root cause merely by assigning it another category.
+Semantic alignment of backend causes and states with UI labels, status text and
+exposed actions belongs to `ui-coherence-auditor`; when reviewing a backend-only
+change that alters user-facing status/error projections without it, record the
+lossy-projection lead for that owner. A finding here concerns the domain rule
+they serve; do not duplicate the same root cause merely by assigning it another
+category.
