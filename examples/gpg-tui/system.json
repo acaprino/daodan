@@ -6,6 +6,20 @@
  "made": "2026-12-02",
  "nodes": [
   {
+   "name": "gpg-tui",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Terminal user interface for managing GnuPG keys.",
+   "proof": [
+    {
+     "at": "src/main.rs:76",
+     "has": "tui.draw(&mut app)"
+    }
+   ]
+  },
+  {
    "name": "GPG TUI app",
    "type": "applicazione",
    "members": [
@@ -21,7 +35,8 @@
      "at": "src/main.rs:76",
      "has": "tui.draw(&mut app)"
     }
-   ]
+   ],
+   "inside": "gpg-tui"
   },
   {
    "name": "Configuration loader",
@@ -36,7 +51,8 @@
      "at": "src/config.rs:193",
      "has": "toml::from_str"
     }
-   ]
+   ],
+   "inside": "gpg-tui"
   },
   {
    "name": "GPGME adapter",
@@ -50,7 +66,8 @@
      "at": "src/gpg/context.rs:39",
      "has": "Context::from_protocol(Protocol::OpenPgp)"
     }
-   ]
+   ],
+   "inside": "gpg-tui"
   },
   {
    "name": "Build and test automation",
@@ -68,7 +85,8 @@
      "at": ".github/workflows/ci.yml:72",
      "has": "cargo tarpaulin"
     }
-   ]
+   ],
+   "inside": "gpg-tui"
   },
   {
    "name": "Terminal user",

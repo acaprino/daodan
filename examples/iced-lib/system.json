@@ -1,778 +1,797 @@
 {
-  "case": "iced-lib",
-  "root": "iced-lib",
-  "scope": "sistema",
-  "commit": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "iced-lib",
+ "root": "iced-lib",
+ "scope": "sistema",
+ "commit": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Iced",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Cross-platform GUI library for Rust with runtime, renderers, and examples.",
+   "proof": [
     {
-      "name": "Iced application API",
-      "type": "funzionalità",
-      "members": [
-        "src"
-      ],
-      "what": "Combines boot, update and view functions to construct and run an application.",
-      "proof": [
-        {
-          "at": "src/application.rs:82",
-          "has": "pub fn application"
-        }
-      ]
-    },
-    {
-      "name": "Window and event runtime",
-      "type": "funzionalità",
-      "members": [
-        "winit/src",
-        "runtime/src",
-        "program/src"
-      ],
-      "what": "Runs native window events and updates the widget interface.",
-      "proof": [
-        {
-          "at": "winit/src/lib.rs:423",
-          "has": "event_loop.run_app"
-        }
-      ]
-    },
-    {
-      "name": "Widgets and rendering",
-      "type": "funzionalità",
-      "members": [
-        "widget/src",
-        "renderer/src",
-        "wgpu/src",
-        "vello_cpu/src"
-      ],
-      "what": "Renders composed widgets using the selected GPU or CPU backend.",
-      "proof": [
-        {
-          "at": "runtime/src/user_interface.rs:557",
-          "has": "pub fn draw"
-        }
-      ]
-    },
-    {
-      "name": "Todos example",
-      "type": "applicazione",
-      "members": [
-        "examples/todos"
-      ],
-      "what": "Desktop or browser task tracker with asynchronous state persistence.",
-      "proof": [
-        {
-          "at": "examples/todos/src/main.rs:23",
-          "has": "iced::application(Todos::new, Todos::update, Todos::view)"
-        }
-      ]
-    },
-    {
-      "name": "Workspace test automation",
-      "type": "altro",
-      "members": [
-        ".github/workflows",
-        "test/src",
-        "tester/src"
-      ],
-      "what": "Runs workspace targets on a cross-platform Rust matrix using a software backend.",
-      "proof": [
-        {
-          "at": ".github/workflows/test.yml:8",
-          "has": "ICED_TEST_BACKEND: vello_cpu"
-        }
-      ]
-    },
-    {
-      "name": "Example user",
-      "type": "attore",
-      "position": "external",
-      "what": "Starts the example and interacts with its widgets.",
-      "proof": [
-        {
-          "at": "examples/README.md:41",
-          "has": "cargo run --package todos"
-        }
-      ]
-    },
-    {
-      "name": "Native GUI display",
-      "type": "dispositivo",
-      "position": "external",
-      "what": "Shows the rendered widget tree and provides window events.",
-      "proof": [
-        {
-          "at": "winit/src/lib.rs:176",
-          "has": "ApplicationHandler"
-        }
-      ]
-    },
-    {
-      "name": "Todos JSON file",
-      "type": "filesystem",
-      "position": "external",
-      "what": "Holds the example's native tasks in the user data directory.",
-      "proof": [
-        {
-          "at": "examples/todos/src/main.rs:508",
-          "has": "path.push(\"todos.json\")"
-        }
-      ]
-    },
-    {
-      "name": "Browser local storage",
-      "type": "filesystem",
-      "position": "external",
-      "what": "Holds example tasks under the state key in a browser.",
-      "proof": [
-        {
-          "at": "examples/todos/src/main.rs:552",
-          "has": "window.local_storage()"
-        }
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "position": "external",
-      "what": "Builds examples and validates the workspace.",
-      "proof": [
-        {
-          "at": ".github/workflows/test.yml:1",
-          "has": "name: Test"
-        }
-      ],
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "Rust builds and tests",
-      "mode": "GitHub Actions workflow"
+     "at": "src/application.rs:82",
+     "has": "pub fn application"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Iced application API",
+   "type": "funzionalità",
+   "members": [
+    "src"
+   ],
+   "what": "Combines boot, update and view functions to construct and run an application.",
+   "proof": [
     {
-      "name": "Launch and render the Todos example",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Example user",
-        "Todos example",
-        "Iced application API",
-        "Window and event runtime",
-        "Widgets and rendering",
-        "Native GUI display"
-      ],
-      "arrows": [
-        {
-          "from": "Example user",
-          "to": "Todos example",
-          "kind": "attiva",
-          "data": "Launch the native example",
-          "cite": "examples/README.md:41",
-          "has": "cargo run --package todos"
-        },
-        {
-          "from": "Todos example",
-          "to": "Iced application API",
-          "kind": "chiama",
-          "data": "Register boot, update and view callbacks",
-          "cite": "examples/todos/src/main.rs:23",
-          "has": "iced::application(Todos::new, Todos::update, Todos::view)"
-        },
-        {
-          "from": "Iced application API",
-          "to": "Window and event runtime",
-          "kind": "chiama",
-          "data": "Run the native window loop",
-          "cite": "winit/src/lib.rs:423",
-          "has": "event_loop.run_app"
-        },
-        {
-          "from": "Window and event runtime",
-          "to": "Widgets and rendering",
-          "kind": "chiama",
-          "data": "Draw the current widget layout",
-          "cite": "winit/src/lib.rs:905",
-          "has": "interface.draw"
-        },
-        {
-          "from": "Widgets and rendering",
-          "to": "Native GUI display",
-          "kind": "scrive",
-          "data": "Render the visible widgets",
-          "cite": "runtime/src/user_interface.rs:557",
-          "has": "pub fn draw"
-        }
-      ],
-      "entries": [
-        {
-          "node": "Example user",
-          "kind": "comando",
-          "what": "Run the Todos example"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Native GUI display",
-          "what": "Todos window displayed"
-        }
-      ]
-    },
-    {
-      "name": "Persist native Todos state",
-      "area": "dati dell'utente",
-      "types": [
-        "dati"
-      ],
-      "nodes": [
-        "Example user",
-        "Todos example",
-        "Todos JSON file"
-      ],
-      "arrows": [
-        {
-          "from": "Example user",
-          "to": "Todos example",
-          "kind": "attiva",
-          "data": "Open or change the list",
-          "cite": "examples/todos/src/main.rs:77",
-          "has": "fn update"
-        },
-        {
-          "from": "Todos JSON file",
-          "to": "Todos example",
-          "kind": "legge",
-          "data": "Restore task records from the native data path",
-          "cite": "examples/todos/src/main.rs:514",
-          "has": "tokio::fs::read_to_string"
-        },
-        {
-          "from": "Todos example",
-          "to": "Todos JSON file",
-          "kind": "scrive",
-          "data": "Persist local task state as JSON",
-          "cite": "examples/todos/src/main.rs:535",
-          "has": "tokio::fs::write"
-        }
-      ],
-      "entries": [
-        {
-          "node": "Example user",
-          "kind": "controllo dell'interfaccia",
-          "what": "Open or modify a native list"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Todos JSON file",
-          "what": "Native tasks available on restart"
-        }
-      ]
-    },
-    {
-      "name": "Persist browser Todos state",
-      "area": "dati dell'utente",
-      "types": [
-        "dati"
-      ],
-      "nodes": [
-        "Example user",
-        "Todos example",
-        "Browser local storage"
-      ],
-      "arrows": [
-        {
-          "from": "Example user",
-          "to": "Todos example",
-          "kind": "attiva",
-          "data": "Open or change the browser example",
-          "cite": "examples/todos/src/main.rs:77",
-          "has": "fn update"
-        },
-        {
-          "from": "Browser local storage",
-          "to": "Todos example",
-          "kind": "legge",
-          "data": "Read saved state from the browser",
-          "cite": "examples/todos/src/main.rs:559",
-          "has": ".get_item(\"state\")"
-        },
-        {
-          "from": "Todos example",
-          "to": "Browser local storage",
-          "kind": "scrive",
-          "data": "Write the updated example list",
-          "cite": "examples/todos/src/main.rs:572",
-          "has": ".set_item(\"state\", &json)"
-        }
-      ],
-      "entries": [
-        {
-          "node": "Example user",
-          "kind": "controllo dell'interfaccia",
-          "what": "Open or modify a browser list"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Browser local storage",
-          "what": "Browser task state persisted"
-        }
-      ]
-    },
-    {
-      "name": "Run the Rust workspace test matrix",
-      "area": "esercizio",
-      "types": [
-        "devops"
-      ],
-      "nodes": [
-        "Github Actions",
-        "Workspace test automation",
-        "Widgets and rendering"
-      ],
-      "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "Workspace test automation",
-          "kind": "attiva",
-          "data": "Select the test matrix and run workspace suites",
-          "cite": ".github/workflows/test.yml:26",
-          "has": "cargo test --verbose --workspace"
-        },
-        {
-          "from": "Workspace test automation",
-          "to": "Widgets and rendering",
-          "kind": "chiama",
-          "data": "Test using the vello_cpu software backend",
-          "cite": ".github/workflows/test.yml:8",
-          "has": "ICED_TEST_BACKEND: vello_cpu"
-        }
-      ],
-      "entries": [
-        {
-          "node": "Github Actions",
-          "kind": "evento del repository",
-          "what": "Run CI on push or pull request"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Workspace test automation",
-          "what": "Test outcomes for three suites and platform/toolchain matrix"
-        }
-      ]
+     "at": "src/application.rs:82",
+     "has": "pub fn application"
     }
-  ],
-  "areas": [
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Window and event runtime",
+   "type": "funzionalità",
+   "members": [
+    "winit/src",
+    "runtime/src",
+    "program/src"
+   ],
+   "what": "Runs native window events and updates the widget interface.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": true
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "winit/src/lib.rs:423",
+     "has": "event_loop.run_app"
     }
-  ],
-  "packages": [
-    {
-      "path": ".",
-      "manifest": "Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "beacon",
-      "manifest": "beacon/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "core",
-      "manifest": "core/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "debug",
-      "manifest": "debug/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "devtools",
-      "manifest": "devtools/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/arc",
-      "manifest": "examples/arc/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/bezier_tool",
-      "manifest": "examples/bezier_tool/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/changelog",
-      "manifest": "examples/changelog/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/checkbox",
-      "manifest": "examples/checkbox/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/clock",
-      "manifest": "examples/clock/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/color_palette",
-      "manifest": "examples/color_palette/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/combo_box",
-      "manifest": "examples/combo_box/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/component",
-      "manifest": "examples/component/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/counter",
-      "manifest": "examples/counter/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/custom_quad",
-      "manifest": "examples/custom_quad/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/custom_shader",
-      "manifest": "examples/custom_shader/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/custom_widget",
-      "manifest": "examples/custom_widget/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/delineate",
-      "manifest": "examples/delineate/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/download_progress",
-      "manifest": "examples/download_progress/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/editor",
-      "manifest": "examples/editor/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/events",
-      "manifest": "examples/events/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/exit",
-      "manifest": "examples/exit/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/ferris",
-      "manifest": "examples/ferris/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/gallery",
-      "manifest": "examples/gallery/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/game_of_life",
-      "manifest": "examples/game_of_life/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/geometry",
-      "manifest": "examples/geometry/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/gradient",
-      "manifest": "examples/gradient/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/integration",
-      "manifest": "examples/integration/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/layout",
-      "manifest": "examples/layout/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/lazy",
-      "manifest": "examples/lazy/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/loading_spinners",
-      "manifest": "examples/loading_spinners/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/loupe",
-      "manifest": "examples/loupe/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/markdown",
-      "manifest": "examples/markdown/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/modal",
-      "manifest": "examples/modal/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/multi_window",
-      "manifest": "examples/multi_window/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/multitouch",
-      "manifest": "examples/multitouch/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/pane_grid",
-      "manifest": "examples/pane_grid/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/pick_list",
-      "manifest": "examples/pick_list/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/pokedex",
-      "manifest": "examples/pokedex/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/progress_bar",
-      "manifest": "examples/progress_bar/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/qr_code",
-      "manifest": "examples/qr_code/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/sandpiles",
-      "manifest": "examples/sandpiles/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/screenshot",
-      "manifest": "examples/screenshot/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/scrollable",
-      "manifest": "examples/scrollable/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/sierpinski_triangle",
-      "manifest": "examples/sierpinski_triangle/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/slider",
-      "manifest": "examples/slider/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/solar_system",
-      "manifest": "examples/solar_system/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/stopwatch",
-      "manifest": "examples/stopwatch/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/styling",
-      "manifest": "examples/styling/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/svg",
-      "manifest": "examples/svg/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/system_information",
-      "manifest": "examples/system_information/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/table",
-      "manifest": "examples/table/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/text",
-      "manifest": "examples/text/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/the_matrix",
-      "manifest": "examples/the_matrix/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/toast",
-      "manifest": "examples/toast/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/todos",
-      "manifest": "examples/todos/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/tour",
-      "manifest": "examples/tour/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/url_handler",
-      "manifest": "examples/url_handler/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/vectorial_text",
-      "manifest": "examples/vectorial_text/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "examples/websocket",
-      "manifest": "examples/websocket/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "futures",
-      "manifest": "futures/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "graphics",
-      "manifest": "graphics/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "highlighter",
-      "manifest": "highlighter/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "program",
-      "manifest": "program/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "renderer",
-      "manifest": "renderer/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "runtime",
-      "manifest": "runtime/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "selector",
-      "manifest": "selector/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "test",
-      "manifest": "test/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "tester",
-      "manifest": "tester/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "vello_cpu",
-      "manifest": "vello_cpu/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "wgpu",
-      "manifest": "wgpu/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "widget",
-      "manifest": "widget/Cargo.toml",
-      "kind": "cargo-crate"
-    },
-    {
-      "path": "winit",
-      "manifest": "winit/Cargo.toml",
-      "kind": "cargo-crate"
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Widgets and rendering",
+   "type": "funzionalità",
+   "members": [
+    "widget/src",
+    "renderer/src",
+    "wgpu/src",
+    "vello_cpu/src"
+   ],
+   "what": "Renders composed widgets using the selected GPU or CPU backend.",
+   "proof": [
+    {
+     "at": "runtime/src/user_interface.rs:557",
+     "has": "pub fn draw"
     }
-  ],
-  "gaps": [
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Todos example",
+   "type": "applicazione",
+   "members": [
+    "examples/todos"
+   ],
+   "what": "Desktop or browser task tracker with asynchronous state persistence.",
+   "proof": [
     {
-      "what": "Full example catalog and external endpoints",
-      "why": "The module graph includes the Cargo examples. The representative flows use Todos rather than drawing each demonstration's behaviors."
+     "at": "examples/todos/src/main.rs:23",
+     "has": "iced::application(Todos::new, Todos::update, Todos::view)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Workspace test automation",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    "test/src",
+    "tester/src"
+   ],
+   "what": "Runs workspace targets on a cross-platform Rust matrix using a software backend.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:8",
+     "has": "ICED_TEST_BACKEND: vello_cpu"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Example user",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts the example and interacts with its widgets.",
+   "proof": [
+    {
+     "at": "examples/README.md:41",
+     "has": "cargo run --package todos"
+    }
+   ]
+  },
+  {
+   "name": "Native GUI display",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Shows the rendered widget tree and provides window events.",
+   "proof": [
+    {
+     "at": "winit/src/lib.rs:176",
+     "has": "ApplicationHandler"
+    }
+   ]
+  },
+  {
+   "name": "Todos JSON file",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Holds the example's native tasks in the user data directory.",
+   "proof": [
+    {
+     "at": "examples/todos/src/main.rs:508",
+     "has": "path.push(\"todos.json\")"
+    }
+   ]
+  },
+  {
+   "name": "Browser local storage",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Holds example tasks under the state key in a browser.",
+   "proof": [
+    {
+     "at": "examples/todos/src/main.rs:552",
+     "has": "window.local_storage()"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Builds examples and validates the workspace.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:1",
+     "has": "name: Test"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "Rust builds and tests",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Launch and render the Todos example",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Todos example",
+    "Iced application API",
+    "Window and event runtime",
+    "Widgets and rendering",
+    "Native GUI display"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Todos example",
+     "kind": "attiva",
+     "data": "Launch the native example",
+     "cite": "examples/README.md:41",
+     "has": "cargo run --package todos"
     },
     {
-      "what": "Separate notices for the bundled icon fonts are not established.",
-      "why": "The Fira Sans font metadata states OFL 1.1 or later. The bundled icon fonts do not expose an embedded license description."
+     "from": "Todos example",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Register boot, update and view callbacks",
+     "cite": "examples/todos/src/main.rs:23",
+     "has": "iced::application(Todos::new, Todos::update, Todos::view)"
+    },
+    {
+     "from": "Iced application API",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Run the native window loop",
+     "cite": "winit/src/lib.rs:423",
+     "has": "event_loop.run_app"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Draw the current widget layout",
+     "cite": "winit/src/lib.rs:905",
+     "has": "interface.draw"
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Native GUI display",
+     "kind": "scrive",
+     "data": "Render the visible widgets",
+     "cite": "runtime/src/user_interface.rs:557",
+     "has": "pub fn draw"
     }
-  ]
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "comando",
+     "what": "Run the Todos example"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Todos window displayed"
+    }
+   ]
+  },
+  {
+   "name": "Persist native Todos state",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Example user",
+    "Todos example",
+    "Todos JSON file"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Todos example",
+     "kind": "attiva",
+     "data": "Open or change the list",
+     "cite": "examples/todos/src/main.rs:77",
+     "has": "fn update"
+    },
+    {
+     "from": "Todos JSON file",
+     "to": "Todos example",
+     "kind": "legge",
+     "data": "Restore task records from the native data path",
+     "cite": "examples/todos/src/main.rs:514",
+     "has": "tokio::fs::read_to_string"
+    },
+    {
+     "from": "Todos example",
+     "to": "Todos JSON file",
+     "kind": "scrive",
+     "data": "Persist local task state as JSON",
+     "cite": "examples/todos/src/main.rs:535",
+     "has": "tokio::fs::write"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open or modify a native list"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Todos JSON file",
+     "what": "Native tasks available on restart"
+    }
+   ]
+  },
+  {
+   "name": "Persist browser Todos state",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Example user",
+    "Todos example",
+    "Browser local storage"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Todos example",
+     "kind": "attiva",
+     "data": "Open or change the browser example",
+     "cite": "examples/todos/src/main.rs:77",
+     "has": "fn update"
+    },
+    {
+     "from": "Browser local storage",
+     "to": "Todos example",
+     "kind": "legge",
+     "data": "Read saved state from the browser",
+     "cite": "examples/todos/src/main.rs:559",
+     "has": ".get_item(\"state\")"
+    },
+    {
+     "from": "Todos example",
+     "to": "Browser local storage",
+     "kind": "scrive",
+     "data": "Write the updated example list",
+     "cite": "examples/todos/src/main.rs:572",
+     "has": ".set_item(\"state\", &json)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open or modify a browser list"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser local storage",
+     "what": "Browser task state persisted"
+    }
+   ]
+  },
+  {
+   "name": "Run the Rust workspace test matrix",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Workspace test automation",
+    "Widgets and rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Workspace test automation",
+     "kind": "attiva",
+     "data": "Select the test matrix and run workspace suites",
+     "cite": ".github/workflows/test.yml:26",
+     "has": "cargo test --verbose --workspace"
+    },
+    {
+     "from": "Workspace test automation",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Test using the vello_cpu software backend",
+     "cite": ".github/workflows/test.yml:8",
+     "has": "ICED_TEST_BACKEND: vello_cpu"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Run CI on push or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workspace test automation",
+     "what": "Test outcomes for three suites and platform/toolchain matrix"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "beacon",
+   "manifest": "beacon/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "core",
+   "manifest": "core/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "debug",
+   "manifest": "debug/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "devtools",
+   "manifest": "devtools/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/arc",
+   "manifest": "examples/arc/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/bezier_tool",
+   "manifest": "examples/bezier_tool/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/changelog",
+   "manifest": "examples/changelog/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/checkbox",
+   "manifest": "examples/checkbox/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/clock",
+   "manifest": "examples/clock/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/color_palette",
+   "manifest": "examples/color_palette/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/combo_box",
+   "manifest": "examples/combo_box/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/component",
+   "manifest": "examples/component/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/counter",
+   "manifest": "examples/counter/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/custom_quad",
+   "manifest": "examples/custom_quad/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/custom_shader",
+   "manifest": "examples/custom_shader/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/custom_widget",
+   "manifest": "examples/custom_widget/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/delineate",
+   "manifest": "examples/delineate/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/download_progress",
+   "manifest": "examples/download_progress/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/editor",
+   "manifest": "examples/editor/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/events",
+   "manifest": "examples/events/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/exit",
+   "manifest": "examples/exit/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/ferris",
+   "manifest": "examples/ferris/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/gallery",
+   "manifest": "examples/gallery/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/game_of_life",
+   "manifest": "examples/game_of_life/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/geometry",
+   "manifest": "examples/geometry/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/gradient",
+   "manifest": "examples/gradient/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/integration",
+   "manifest": "examples/integration/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/layout",
+   "manifest": "examples/layout/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/lazy",
+   "manifest": "examples/lazy/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/loading_spinners",
+   "manifest": "examples/loading_spinners/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/loupe",
+   "manifest": "examples/loupe/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/markdown",
+   "manifest": "examples/markdown/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/modal",
+   "manifest": "examples/modal/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/multi_window",
+   "manifest": "examples/multi_window/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/multitouch",
+   "manifest": "examples/multitouch/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/pane_grid",
+   "manifest": "examples/pane_grid/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/pick_list",
+   "manifest": "examples/pick_list/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/pokedex",
+   "manifest": "examples/pokedex/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/progress_bar",
+   "manifest": "examples/progress_bar/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/qr_code",
+   "manifest": "examples/qr_code/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/sandpiles",
+   "manifest": "examples/sandpiles/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/screenshot",
+   "manifest": "examples/screenshot/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/scrollable",
+   "manifest": "examples/scrollable/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/sierpinski_triangle",
+   "manifest": "examples/sierpinski_triangle/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/slider",
+   "manifest": "examples/slider/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/solar_system",
+   "manifest": "examples/solar_system/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/stopwatch",
+   "manifest": "examples/stopwatch/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/styling",
+   "manifest": "examples/styling/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/svg",
+   "manifest": "examples/svg/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/system_information",
+   "manifest": "examples/system_information/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/table",
+   "manifest": "examples/table/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/text",
+   "manifest": "examples/text/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/the_matrix",
+   "manifest": "examples/the_matrix/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/toast",
+   "manifest": "examples/toast/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/todos",
+   "manifest": "examples/todos/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/tour",
+   "manifest": "examples/tour/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/url_handler",
+   "manifest": "examples/url_handler/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/vectorial_text",
+   "manifest": "examples/vectorial_text/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "examples/websocket",
+   "manifest": "examples/websocket/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "futures",
+   "manifest": "futures/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "graphics",
+   "manifest": "graphics/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "highlighter",
+   "manifest": "highlighter/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "program",
+   "manifest": "program/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "renderer",
+   "manifest": "renderer/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "runtime",
+   "manifest": "runtime/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "selector",
+   "manifest": "selector/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "test",
+   "manifest": "test/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "tester",
+   "manifest": "tester/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "vello_cpu",
+   "manifest": "vello_cpu/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "wgpu",
+   "manifest": "wgpu/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "widget",
+   "manifest": "widget/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "winit",
+   "manifest": "winit/Cargo.toml",
+   "kind": "cargo-crate"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Full example catalog and external endpoints",
+   "why": "The module graph includes the Cargo examples. The representative flows use Todos rather than drawing each demonstration's behaviors."
+  },
+  {
+   "what": "Separate notices for the bundled icon fonts are not established.",
+   "why": "The Fira Sans font metadata states OFL 1.1 or later. The bundled icon fonts do not expose an embedded license description."
+  }
+ ]
 }

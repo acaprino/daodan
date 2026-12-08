@@ -1,335 +1,354 @@
 {
-  "case": "react-email",
-  "root": "react-email",
-  "scope": "sistema",
-  "commit": "02cbb444c3a8ba1d338ea20ad82fdfada0852b46",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "react-email",
+ "root": "react-email",
+ "scope": "sistema",
+ "commit": "02cbb444c3a8ba1d338ea20ad82fdfada0852b46",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "React Email",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Components, CLI, preview server, and renderers for building emails in React.",
+   "proof": [
     {
-      "name": "Template developer",
-      "type": "attore",
-      "what": "Develops a template, previews it in a browser or exports HTML.",
-      "proof": [
-        {
-          "at": "apps/demo/package.json:7",
-          "has": "email-dev dev"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Email CLI",
-      "type": "applicazione",
-      "what": "Implements dev, build, start and export command dispatch.",
-      "proof": [
-        {
-          "at": "packages/react-email/src/cli/index.ts:69",
-          "has": ".command('dev')"
-        }
-      ],
-      "members": [
-        "packages/react-email/src/cli"
-      ]
-    },
-    {
-      "name": "Template preview server",
-      "type": "applicazione",
-      "what": "Runs the hot-reloading local preview server for email templates.",
-      "proof": [
-        {
-          "at": "packages/react-email/src/cli/commands/dev.ts:31",
-          "has": "setupHotreloading("
-        }
-      ],
-      "members": [
-        "apps/demo",
-        "playground"
-      ]
-    },
-    {
-      "name": "HTML renderer",
-      "type": "funzionalità",
-      "what": "Renders React elements through streamed react-dom output and converts the resulting markup.",
-      "proof": [
-        {
-          "at": "packages/render/src/node/render.tsx:49",
-          "has": "renderToPipeableStream"
-        }
-      ],
-      "members": [
-        "packages/render"
-      ]
-    },
-    {
-      "name": "Local templates and output",
-      "type": "filesystem",
-      "what": "Local input components and rendered output files.",
-      "proof": [
-        {
-          "at": "packages/react-email/src/cli/commands/export.ts:131",
-          "has": "writeFileSync(htmlPath, rendered)"
-        }
-      ],
-      "members": [
-        "apps/demo/emails"
-      ]
-    },
-    {
-      "name": "Workspace tests",
-      "type": "funzionalità",
-      "what": "Runs the workspace test suite and browser-backed integration checks.",
-      "proof": [
-        {
-          "at": ".github/workflows/tests.yml:44",
-          "has": "pnpm test"
-        }
-      ],
-      "members": [
-        ".github/workflows"
-      ]
+     "at": "packages/react-email/src/cli/index.ts:69",
+     "has": ".command('dev')"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Template developer",
+   "type": "attore",
+   "what": "Develops a template, previews it in a browser or exports HTML.",
+   "proof": [
     {
-      "name": "Preview templates on a local server",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Template developer",
-        "Email CLI",
-        "Template preview server"
-      ],
-      "entries": [
-        {
-          "node": "Template developer",
-          "kind": "avvio di un processo",
-          "what": "Runs the demo package's dev command."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Template preview server",
-          "what": "Starts the preview server with live template reload."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Template developer",
-          "to": "Email CLI",
-          "kind": "attiva",
-          "data": "Call the CLI through the demo wrapper",
-          "cite": "apps/demo/package.json:7",
-          "has": "email-dev dev"
-        },
-        {
-          "from": "Email CLI",
-          "to": "Template preview server",
-          "kind": "attiva",
-          "data": "Start the preview for the selected template directory",
-          "cite": "packages/react-email/src/cli/commands/dev.ts:23",
-          "has": "startDevServer("
-        }
-      ]
-    },
-    {
-      "name": "Export a template to a local HTML file",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Template developer",
-        "Email CLI",
-        "HTML renderer",
-        "Local templates and output"
-      ],
-      "entries": [
-        {
-          "node": "Template developer",
-          "kind": "comando",
-          "what": "Invokes the local template export command."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Local templates and output",
-          "what": "Writes the rendered HTML artifact."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Template developer",
-          "to": "Email CLI",
-          "kind": "attiva",
-          "data": "Dispatch the export subcommand",
-          "cite": "packages/react-email/src/cli/index.ts:112",
-          "has": ".command('export')"
-        },
-        {
-          "from": "Email CLI",
-          "to": "HTML renderer",
-          "kind": "chiama",
-          "data": "Bundle the template with the renderer utility exports",
-          "cite": "packages/react-email/src/cli/commands/export.ts:248",
-          "has": "renderingUtilitiesExporter(batch)"
-        },
-        {
-          "from": "HTML renderer",
-          "to": "Local templates and output",
-          "kind": "scrive",
-          "data": "Write the rendered template into the export output",
-          "cite": "packages/react-email/src/cli/commands/export.ts:131",
-          "has": "writeFileSync(htmlPath, rendered)"
-        }
-      ]
-    },
-    {
-      "name": "Build and test the workspace",
-      "area": "esercizio",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Template developer",
-        "Workspace tests"
-      ],
-      "entries": [
-        {
-          "node": "Template developer",
-          "kind": "comando",
-          "what": "Runs CI for the pinned workspace."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Workspace tests",
-          "what": "Validates package builds and test suites."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Template developer",
-          "to": "Workspace tests",
-          "kind": "attiva",
-          "data": "Run the workspace test orchestrator",
-          "cite": ".github/workflows/tests.yml:44",
-          "has": "pnpm test"
-        }
-      ]
+     "at": "apps/demo/package.json:7",
+     "has": "email-dev dev"
     }
-  ],
-  "areas": [
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Email CLI",
+   "type": "applicazione",
+   "what": "Implements dev, build, start and export command dispatch.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": false
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "packages/react-email/src/cli/index.ts:69",
+     "has": ".command('dev')"
     }
-  ],
-  "packages": [
+   ],
+   "members": [
+    "packages/react-email/src/cli"
+   ],
+   "inside": "React Email"
+  },
+  {
+   "name": "Template preview server",
+   "type": "applicazione",
+   "what": "Runs the hot-reloading local preview server for email templates.",
+   "proof": [
     {
-      "path": ".",
-      "manifest": "package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "apps/demo",
-      "manifest": "apps/demo/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "apps/docs",
-      "manifest": "apps/docs/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "apps/web",
-      "manifest": "apps/web/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "benchmarks/tailwind",
-      "manifest": "benchmarks/tailwind/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "benchmarks/ui",
-      "manifest": "benchmarks/ui/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "packages/create-email",
-      "manifest": "packages/create-email/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "packages/editor",
-      "manifest": "packages/editor/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "packages/react-email",
-      "manifest": "packages/react-email/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "packages/render",
-      "manifest": "packages/render/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "packages/tsconfig",
-      "manifest": "packages/tsconfig/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "packages/ui",
-      "manifest": "packages/ui/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "packages/react-email/dev",
-      "manifest": "packages/react-email/dev/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "playground",
-      "manifest": "playground/package.json",
-      "kind": "npm-package"
+     "at": "packages/react-email/src/cli/commands/dev.ts:31",
+     "has": "setupHotreloading("
     }
-  ],
-  "gaps": [
+   ],
+   "members": [
+    "apps/demo",
+    "playground"
+   ],
+   "inside": "React Email"
+  },
+  {
+   "name": "HTML renderer",
+   "type": "funzionalità",
+   "what": "Renders React elements through streamed react-dom output and converts the resulting markup.",
+   "proof": [
     {
-      "what": "Deployment and mail delivery are outside the template development path.",
-      "why": "The recorded local CLI previews and exports templates. The examples directory contains independent consumers outside the workspace."
+     "at": "packages/render/src/node/render.tsx:49",
+     "has": "renderToPipeableStream"
     }
-  ]
+   ],
+   "members": [
+    "packages/render"
+   ],
+   "inside": "React Email"
+  },
+  {
+   "name": "Local templates and output",
+   "type": "filesystem",
+   "what": "Local input components and rendered output files.",
+   "proof": [
+    {
+     "at": "packages/react-email/src/cli/commands/export.ts:131",
+     "has": "writeFileSync(htmlPath, rendered)"
+    }
+   ],
+   "members": [
+    "apps/demo/emails"
+   ],
+   "inside": "React Email"
+  },
+  {
+   "name": "Workspace tests",
+   "type": "funzionalità",
+   "what": "Runs the workspace test suite and browser-backed integration checks.",
+   "proof": [
+    {
+     "at": ".github/workflows/tests.yml:44",
+     "has": "pnpm test"
+    }
+   ],
+   "members": [
+    ".github/workflows"
+   ],
+   "inside": "React Email"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Preview templates on a local server",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Template developer",
+    "Email CLI",
+    "Template preview server"
+   ],
+   "entries": [
+    {
+     "node": "Template developer",
+     "kind": "avvio di un processo",
+     "what": "Runs the demo package's dev command."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Template preview server",
+     "what": "Starts the preview server with live template reload."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Template developer",
+     "to": "Email CLI",
+     "kind": "attiva",
+     "data": "Call the CLI through the demo wrapper",
+     "cite": "apps/demo/package.json:7",
+     "has": "email-dev dev"
+    },
+    {
+     "from": "Email CLI",
+     "to": "Template preview server",
+     "kind": "attiva",
+     "data": "Start the preview for the selected template directory",
+     "cite": "packages/react-email/src/cli/commands/dev.ts:23",
+     "has": "startDevServer("
+    }
+   ]
+  },
+  {
+   "name": "Export a template to a local HTML file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Template developer",
+    "Email CLI",
+    "HTML renderer",
+    "Local templates and output"
+   ],
+   "entries": [
+    {
+     "node": "Template developer",
+     "kind": "comando",
+     "what": "Invokes the local template export command."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local templates and output",
+     "what": "Writes the rendered HTML artifact."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Template developer",
+     "to": "Email CLI",
+     "kind": "attiva",
+     "data": "Dispatch the export subcommand",
+     "cite": "packages/react-email/src/cli/index.ts:112",
+     "has": ".command('export')"
+    },
+    {
+     "from": "Email CLI",
+     "to": "HTML renderer",
+     "kind": "chiama",
+     "data": "Bundle the template with the renderer utility exports",
+     "cite": "packages/react-email/src/cli/commands/export.ts:248",
+     "has": "renderingUtilitiesExporter(batch)"
+    },
+    {
+     "from": "HTML renderer",
+     "to": "Local templates and output",
+     "kind": "scrive",
+     "data": "Write the rendered template into the export output",
+     "cite": "packages/react-email/src/cli/commands/export.ts:131",
+     "has": "writeFileSync(htmlPath, rendered)"
+    }
+   ]
+  },
+  {
+   "name": "Build and test the workspace",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Template developer",
+    "Workspace tests"
+   ],
+   "entries": [
+    {
+     "node": "Template developer",
+     "kind": "comando",
+     "what": "Runs CI for the pinned workspace."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workspace tests",
+     "what": "Validates package builds and test suites."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Template developer",
+     "to": "Workspace tests",
+     "kind": "attiva",
+     "data": "Run the workspace test orchestrator",
+     "cite": ".github/workflows/tests.yml:44",
+     "has": "pnpm test"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "apps/demo",
+   "manifest": "apps/demo/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "apps/docs",
+   "manifest": "apps/docs/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "apps/web",
+   "manifest": "apps/web/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "benchmarks/tailwind",
+   "manifest": "benchmarks/tailwind/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "benchmarks/ui",
+   "manifest": "benchmarks/ui/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/create-email",
+   "manifest": "packages/create-email/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/editor",
+   "manifest": "packages/editor/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/react-email",
+   "manifest": "packages/react-email/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/render",
+   "manifest": "packages/render/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/tsconfig",
+   "manifest": "packages/tsconfig/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/ui",
+   "manifest": "packages/ui/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/react-email/dev",
+   "manifest": "packages/react-email/dev/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "playground",
+   "manifest": "playground/package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Deployment and mail delivery are outside the template development path.",
+   "why": "The recorded local CLI previews and exports templates. The examples directory contains independent consumers outside the workspace."
+  }
+ ]
 }

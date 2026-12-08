@@ -220,7 +220,14 @@ def _command_problems(one: dict, units: set, interfaces: set) -> list[str]:
 
 def _unit_index(modules: list[dict]) -> tuple[dict[str, dict], set[str], set[str]]:
     """Return `(by_unit_key, unique_aliases, ambiguous_names)` for a case's modules."""
+    by_key, _, accepted, ambiguous = _unit_lookup(modules)
+    return by_key, accepted, ambiguous
+
+
+def _unit_lookup(modules: list[dict]) -> tuple[dict[str, dict], dict[str, str], set[str], set[str]]:
+    """Precompute O(1) unit resolution maps `(by_key, ref_to_key, accepted, ambiguous)` once per case."""
     by_key: dict[str, dict] = {}
+    ref_to_key: dict[str, str] = {}
     name_counts: dict[str, int] = {}
     root_counts: dict[str, int] = {}
     for mod in modules:
@@ -235,41 +242,33 @@ def _unit_index(modules: list[dict]) -> tuple[dict[str, dict], set[str], set[str
         ukey = unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
         by_key[ukey] = mod
         accepted.add(ukey)
+        ref_to_key[ukey] = ukey
         name = mod.get("name")
         root = norm_root(mod.get("root"))
         if isinstance(name, str) and name.strip() and name_counts[name] == 1:
             accepted.add(name)
+            ref_to_key.setdefault(name, ukey)
         if root_counts[root] == 1:
             accepted.add(root)
-    return by_key, accepted, ambiguous
+            ref_to_key.setdefault(root, ukey)
+    return by_key, ref_to_key, accepted, ambiguous
+
+
+def _lookup_ref(ref: object, ref_to_key: dict[str, str]) -> str | None:
+    if not isinstance(ref, str) or not ref.strip():
+        return None
+    hit = ref_to_key.get(ref)
+    if hit is not None:
+        return hit
+    if "/" in ref or ref == ".":
+        return ref_to_key.get(norm_root(ref))
+    return None
 
 
 def _resolve_unit_key(ref: object, modules: list[dict]) -> str | None:
     """Resolve an unambiguous module reference (`unit_key`, unique `name`, or unique `root`) to its `unit_key`."""
-    if not isinstance(ref, str) or not ref.strip():
-        return None
-    name_counts: dict[str, int] = {}
-    root_counts: dict[str, int] = {}
-    for mod in modules:
-        name = mod.get("name")
-        root = norm_root(mod.get("root"))
-        if isinstance(name, str) and name.strip():
-            name_counts[name] = name_counts.get(name, 0) + 1
-        root_counts[root] = root_counts.get(root, 0) + 1
-    for mod in modules:
-        ukey = unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
-        if ref == ukey:
-            return ukey
-    for mod in modules:
-        name = mod.get("name")
-        if isinstance(name, str) and name == ref and name_counts.get(name) == 1:
-            return unit_key(name, mod.get("root"), mod.get("tool"), all_units=modules)
-    norm = norm_root(ref)
-    for mod in modules:
-        root = norm_root(mod.get("root"))
-        if (ref == root or (norm == root and ("/" in ref or ref == "."))) and root_counts.get(root) == 1:
-            return unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
-    return None
+    _, ref_to_key, _, _ = _unit_lookup(modules)
+    return _lookup_ref(ref, ref_to_key)
 
 
 def strict_shape(case: str, graph: dict | None = None) -> list[str]:
@@ -280,6 +279,7 @@ def strict_shape(case: str, graph: dict | None = None) -> list[str]:
         problems.append(f"{case}: schema {GRAPH_SCHEMA}, its case and the fields {', '.join(sorted(GRAPH_FIELDS))}")
     reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
     modules = graph.get("modules", [])
+    _, ref_to_key, _, _ = _unit_lookup(modules)
     problems += [f"{case}: {err}" for err in duplicate_unit_identities(modules)]
 
     for m in modules:
@@ -297,7 +297,7 @@ def strict_shape(case: str, graph: dict | None = None) -> list[str]:
         if edge.get("kind") not in MODULE_EDGE_KINDS:
             problems.append(f"{case}: module_edges[{idx}]: kind {edge.get('kind')!r} not in MODULE_EDGE_KINDS")
         for side in ("from", "to"):
-            if _resolve_unit_key(edge.get(side), modules) is None:
+            if _lookup_ref(edge.get(side), ref_to_key) is None:
                 problems.append(f"{case}: module_edges[{idx}].{side}: unresolved or ambiguous module {edge.get(side)!r}")
 
     for ext in graph.get("externals", []):
@@ -313,7 +313,7 @@ def strict_shape(case: str, graph: dict | None = None) -> list[str]:
     for entries in graph.get("entry_points", {}).values():
         for entry in entries:
             mod_ref = entry.get("module")
-            if mod_ref is not None and _resolve_unit_key(mod_ref, modules) is None:
+            if mod_ref is not None and _lookup_ref(mod_ref, ref_to_key) is None:
                 problems.append(f"{case}: entry_point module {mod_ref!r} is unresolved or ambiguous")
     return problems
 
@@ -326,7 +326,7 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
     graph = _load(case) if graph is None else graph
     system = _system(case) if system is None else system
     modules = graph.get("modules", [])
-    by_key, accepted, ambiguous = _unit_index(modules)
+    by_key, ref_to_key, accepted, ambiguous = _unit_lookup(modules)
     problems: list[str] = []
     if commands.get("schema") != COMMANDS_SCHEMA or commands.get("case") != case or set(commands) != COMMANDS_FIELDS:
         problems.append(f"{case}: commands: schema {COMMANDS_SCHEMA}, its case and the fields {', '.join(sorted(COMMANDS_FIELDS))}")
@@ -336,7 +336,7 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
         problems += [f"{where}: {problem}" for problem in _command_problems(one, accepted, interfaces)]
         unit_ref = one.get("unit")
         if not one.get("whole_system") and isinstance(unit_ref, str):
-            resolved = _resolve_unit_key(unit_ref, modules)
+            resolved = _lookup_ref(unit_ref, ref_to_key)
             if resolved is None:
                 if unit_ref in ambiguous:
                     problems.append(f"{where}: ambiguous unit {unit_ref!r}; use unit_key")
@@ -345,22 +345,22 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
                 if one.get("kind") == "starts" and mod.get("kind") == "workspace":
                     problems.append(f"{where}: workspace unit cannot own a 'starts' command; use whole_system or targets")
         for tgt in one.get("targets") or ():
-            if _resolve_unit_key(tgt, modules) is None:
+            if _lookup_ref(tgt, ref_to_key) is None:
                 problems.append(f"{where}: target {tgt!r} is unresolved or ambiguous")
     for gap in commands.get("gaps", []):
         unit_ref = gap.get("unit")
-        if unit_ref is not None and _resolve_unit_key(unit_ref, modules) is None:
+        if unit_ref is not None and _lookup_ref(unit_ref, ref_to_key) is None:
             problems.append(f"{case}: gap unit {unit_ref!r} is unresolved or ambiguous")
     for env in commands.get("environment", []):
         for u in env.get("units") or ():
-            if _resolve_unit_key(u, modules) is None:
+            if _lookup_ref(u, ref_to_key) is None:
                 problems.append(f"{case}: env {env.get('name')!r} unit {u!r} is unresolved or ambiguous")
-    acted = {(one.get("kind"), _resolve_unit_key(u, modules))
+    acted = {(one.get("kind"), _lookup_ref(u, ref_to_key))
              for one in commands.get("commands", [])
              for u in (one.get("unit"), *(one.get("targets") or ())) if u}
-    told = {(LABELLED_GAPS.get(gap.get("class")), _resolve_unit_key(gap.get("unit"), modules))
+    told = {(LABELLED_GAPS.get(gap.get("class")), _lookup_ref(gap.get("unit"), ref_to_key))
             for gap in commands.get("gaps", []) if gap.get("unit")}
-    gapped = {_resolve_unit_key(gap.get("unit"), modules) for gap in commands.get("gaps", []) if gap.get("unit")}
+    gapped = {_lookup_ref(gap.get("unit"), ref_to_key) for gap in commands.get("gaps", []) if gap.get("unit")}
     runs = sorted(ukey for ukey, mod in by_key.items() if mod.get("runnable"))
     passive = sorted(ukey for ukey, mod in by_key.items()
                      if not mod.get("runnable") and mod.get("category") != "support" and mod.get("type") not in SUPPORT)
@@ -380,7 +380,7 @@ def commands_shape(case: str) -> list[str]:
     if commands.get("schema") != COMMANDS_SCHEMA or commands.get("case") != case or set(commands) != COMMANDS_FIELDS:
         problems.append(f"{case}: commands: schema {COMMANDS_SCHEMA}, its case and the fields {', '.join(sorted(COMMANDS_FIELDS))}")
     raw_modules = _load(case)["modules"]
-    by_key, accepted, _ = _unit_index(raw_modules)
+    by_key, ref_to_key, accepted, _ = _unit_lookup(raw_modules)
     units = accepted | {module["name"] or module["root"] for module in raw_modules}
     interfaces = {node["name"] for node in _system(case)["nodes"]}
     for index, one in enumerate(commands.get("commands", [])):
@@ -392,7 +392,7 @@ def commands_shape(case: str) -> list[str]:
         for u in (one.get("unit"), *(one.get("targets") or ())):
             if u:
                 acted.add((one.get("kind"), u))
-                if (resolved := _resolve_unit_key(u, raw_modules)) is not None:
+                if (resolved := _lookup_ref(u, ref_to_key)) is not None:
                     acted.add((one.get("kind"), resolved))
     told, gapped = set(), set()
     for gap in commands.get("gaps", []):
@@ -400,7 +400,7 @@ def commands_shape(case: str) -> list[str]:
         if u:
             told.add((LABELLED_GAPS.get(gap.get("class")), u))
             gapped.add(u)
-            if (resolved := _resolve_unit_key(u, raw_modules)) is not None:
+            if (resolved := _lookup_ref(u, ref_to_key)) is not None:
                 told.add((LABELLED_GAPS.get(gap.get("class")), resolved))
                 gapped.add(resolved)
     runs = sorted(ukey for ukey, module in by_key.items() if module.get("runnable"))

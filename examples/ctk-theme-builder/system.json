@@ -939,7 +939,7 @@
    "position": "external",
    "evidence": [
     "ctk_tb/utils/launcher_generator.py:88",
-    "ctk_tb/utils/launcher_generator.py:105"
+    "ctk_tb/utils/launcher_generator.py:107"
    ],
    "what": "~/.local/share/applications, ~/Applications or the Start Menu, and the user's Desktop, where launchers are installed.",
    "proof": [

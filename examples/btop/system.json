@@ -1,740 +1,1780 @@
 {
-  "case": "btop",
-  "root": "btop-dff655f5-git",
-  "scope": "sistema",
-  "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
-  "made": "2026-12-01",
-  "nodes": [
+ "case": "btop",
+ "root": "btop-dff655f5-git",
+ "scope": "sistema",
+ "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "btop++",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Cross-platform C++23 interactive terminal resource monitor (TUI) displaying live CPU, GPU, memory, disk, network, and process metrics, with interactive process control, themeable configuration, GoogleTest unit tests, parallel Make/CMake/Snap builds, and multi-OS CI.",
+   "proof": [
     {
-      "name": "btop++",
-      "type": "altro",
-      "members": ["."],
-      "what": "Cross-platform C++23 interactive terminal resource monitor (TUI) displaying live CPU, GPU, memory, disk, network, and process metrics, with interactive process control, themeable configuration, GoogleTest unit tests, parallel Make/CMake/Snap builds, and multi-OS CI.",
-      "proof": [
-        {"at": "CMakeLists.txt:13", "has": "project(\"btop\""},
-        {"at": "src/btop.cpp:97", "has": "const string Version = \"1.4.8\";"}
-      ]
+     "at": "CMakeLists.txt:13",
+     "has": "project(\"btop\""
     },
     {
-      "name": "Resource monitor",
-      "type": "applicazione",
-      "inside": "btop++",
-      "on": ["Terminal"],
-      "members": ["src", "themes", "btop.desktop"],
-      "what": "The interactive btop terminal application combining CLI flag parsing, multi-platform system telemetry collection, ANSI/UTF-8 box and graph rendering, interactive menus, process signaling and renicing, theme loading, and diagnostic file logging.",
-      "proof": [
-        {"at": "src/main.cpp:10", "has": "auto main(int argc, const char* argv[]) -> int"},
-        {"at": "btop.desktop:14", "has": "Exec=btop"}
-      ]
-    },
-    {
-      "name": "Unit test suite",
-      "type": "altro",
-      "inside": "btop++",
-      "members": ["tests"],
-      "what": "GoogleTest unit test executable (btop_test) verifying CPU model name trimming and string/humanizer formatting utilities against libbtop.",
-      "proof": [
-        {"at": "tests/CMakeLists.txt:16", "has": "add_executable(btop_test cpu_names.cpp tools.cpp)"},
-        {"at": "tests/CMakeLists.txt:20", "has": "gtest_discover_tests(btop_test)"}
-      ]
-    },
-    {
-      "name": "Build and packaging",
-      "type": "altro",
-      "inside": "btop++",
-      "members": ["CMakeLists.txt", "Makefile", "cmake", "snap", "manpage.md", "ansi_banner.utf8", "Img"],
-      "what": "Parallel CMake and GNU Make build definitions, custom BSD CMake Find modules, Snapcraft strict-confinement recipe, manpage Markdown source, ANSI build banner, and desktop/icon assets.",
-      "proof": [
-        {"at": "CMakeLists.txt:47", "has": "add_executable(btop src/main.cpp)"},
-        {"at": "Makefile:288", "has": "all: | info rocm_smi info-quiet directories btop.1 config.h btop"},
-        {"at": "snap/snapcraft.yaml:1", "has": "name: btop"}
-      ]
-    },
-    {
-      "name": "Repository automation",
-      "type": "altro",
-      "inside": "btop++",
-      "members": [".github"],
-      "what": "GitHub Actions workflows for multi-OS Make and CMake builds, Snap build/review checks, zizmor workflow security analysis, path filters, and Renovate dependency update configuration.",
-      "proof": [
-        {"at": ".github/workflows/ci.yml:1", "has": "name: CI"},
-        {"at": ".github/workflows/cmake.yml:1", "has": "name: CI (CMake)"},
-        {"at": ".github/renovate.json5:2", "has": "renovate-schema.json"}
-      ]
-    },
-    {
-      "name": "CLI parser",
-      "type": "funzionalità",
-      "inside": "Resource monitor",
-      "members": ["src/main.cpp", "src/btop_cli.hpp", "src/btop_cli.cpp", "src/config.h.in"],
-      "what": "Parses command-line options (--config, --debug, --filter, --force-utf, --low-color, --preset, --tty, --no-tty, --themes-dir, --update) and prints immediate --help, --version (with build info from config.h), and --default-config output.",
-      "proof": [
-        {"at": "src/btop_cli.cpp:54", "has": "auto parse(const std::span<const std::string_view> args)"},
-        {"at": "src/btop_cli.cpp:201", "has": "auto default_config() noexcept -> Result"}
-      ]
-    },
-    {
-      "name": "Monitoring dashboard",
-      "type": "schermata",
-      "inside": "Resource monitor",
-      "on": ["Terminal"],
-      "members": [
-        "src/btop.cpp",
-        "src/btop.hpp",
-        "src/btop_draw.hpp",
-        "src/btop_draw.cpp",
-        "src/btop_input.hpp",
-        "src/btop_input.cpp",
-        "src/btop_tools.hpp",
-        "src/btop_tools.cpp",
-        "src/btop_shared.hpp",
-        "src/btop_shared.cpp"
-      ],
-      "what": "Main full-screen TUI view and event loop coordinating the async Runner worker thread, CPU/GPU/memory/disk/network/process box drawing, process detail/tree/filter controls, keyboard and SGR mouse input handling, and terminal/signal lifecycle.",
-      "proof": [
-        {"at": "src/btop.cpp:827", "has": "auto btop_main(const std::span<const std::string_view> args) -> int"},
-        {"at": "src/btop_draw.cpp:2248", "has": "void calcSizes()"},
-        {"at": "src/btop_input.cpp:214", "has": "void process(const std::string_view key)"}
-      ]
-    },
-    {
-      "name": "Main menu",
-      "type": "schermata",
-      "inside": "Resource monitor",
-      "on": ["Terminal"],
-      "members": ["src/btop_menu.cpp::mainMenu", "src/btop_menu.hpp"],
-      "what": "Centered game-style modal overlay opened with Esc or m offering Options, Help, and Quit actions with keyboard and mouse hitboxes.",
-      "proof": [
-        {"at": "src/btop_menu.cpp:1233", "has": "static int mainMenu(const string& key)"},
-        {"at": "src/btop_input.cpp:228", "has": "Menu::show(Menu::Menus::Main);"}
-      ]
-    },
-    {
-      "name": "Options menu",
-      "type": "schermata",
-      "inside": "Resource monitor",
-      "on": ["Terminal"],
-      "members": ["src/btop_menu.cpp::optionsMenu", "src/btop_menu.hpp"],
-      "what": "Categorized configuration editor overlay opened with F2 or o allowing users to browse themes, edit presets and intervals, toggle display options, change log level, and trigger immediate config writes.",
-      "proof": [
-        {"at": "src/btop_menu.cpp:1312", "has": "static int optionsMenu(const string& key)"},
-        {"at": "src/btop_input.cpp:236", "has": "Menu::show(Menu::Menus::Options);"}
-      ]
-    },
-    {
-      "name": "Help menu",
-      "type": "schermata",
-      "inside": "Resource monitor",
-      "on": ["Terminal"],
-      "members": ["src/btop_menu.cpp::helpMenu", "src/btop_menu.hpp"],
-      "what": "Paginated keybinding and mouse control reference overlay opened with F1, ?, or h.",
-      "proof": [
-        {"at": "src/btop_menu.cpp:1757", "has": "static int helpMenu(const string& key)"},
-        {"at": "src/btop_input.cpp:232", "has": "Menu::show(Menu::Menus::Help);"}
-      ]
-    },
-    {
-      "name": "Process control dialogs",
-      "type": "schermata",
-      "inside": "Resource monitor",
-      "on": ["Terminal"],
-      "members": [
-        "src/btop_menu.cpp::signalChoose",
-        "src/btop_menu.cpp::signalSend",
-        "src/btop_menu.cpp::signalReturn",
-        "src/btop_menu.cpp::reniceMenu",
-        "src/btop_menu.cpp::sizeError"
-      ],
-      "what": "Interactive modal dialogs for confirming SIGTERM/SIGKILL, choosing any POSIX signal number, displaying signal failure feedback, setting a process nice priority, and reporting insufficient terminal size.",
-      "proof": [
-        {"at": "src/btop_menu.cpp:1015", "has": "static int signalChoose(const string& key)"},
-        {"at": "src/btop_menu.cpp:1153", "has": "static int signalSend(const string& key)"},
-        {"at": "src/btop_menu.cpp:1810", "has": "static int reniceMenu(const string& key)"}
-      ]
-    },
-    {
-      "name": "Configuration and theme engine",
-      "type": "funzionalità",
-      "inside": "Resource monitor",
-      "members": ["src/btop_config.hpp", "src/btop_config.cpp", "src/btop_theme.hpp", "src/btop_theme.cpp"],
-      "what": "Manages thread-safe config locking, validation, preset parsing, btop.conf loading/writing, theme directory discovery, and 24-bit/256-color/TTY color gradient generation.",
-      "proof": [
-        {"at": "src/btop_config.cpp:768", "has": "void load(const fs::path& conf_file, vector<string>& load_warnings)"},
-        {"at": "src/btop_config.cpp:840", "has": "void write()"},
-        {"at": "src/btop_theme.cpp:451", "has": "void setTheme()"}
-      ]
-    },
-    {
-      "name": "Diagnostic logger",
-      "type": "funzionalità",
-      "inside": "Resource monitor",
-      "members": ["src/btop_log.hpp", "src/btop_log.cpp"],
-      "what": "Thread-safe leveled logger writing UTC timestamped messages to btop.log with automatic 1 MiB rotation (.1) and temporary SUID privilege drop.",
-      "proof": [
-        {"at": "src/btop_log.cpp:93", "has": "void init(const fs::path& path)"},
-        {"at": "src/btop_log.cpp:120", "has": "void log_write(Level level, const std::string_view msg)"}
-      ]
-    },
-    {
-      "name": "System telemetry collectors",
-      "type": "funzionalità",
-      "inside": "Resource monitor",
-      "members": ["src/linux", "src/osx", "src/freebsd", "src/openbsd", "src/netbsd"],
-      "what": "Platform-specific collector implementations selected at compile time for Linux, macOS, FreeBSD, OpenBSD, and NetBSD to sample CPU, GPU, memory, disks, network interfaces, and processes.",
-      "proof": [
-        {"at": "CMakeLists.txt:69", "has": "if(APPLE)"},
-        {"at": "CMakeLists.txt:77", "has": "elseif(LINUX)"}
-      ]
-    },
-    {
-      "name": "Linux collector",
-      "type": "funzionalità",
-      "inside": "System telemetry collectors",
-      "members": ["src/linux/btop_collect.cpp", "src/linux/intel_gpu_top"],
-      "what": "Linux telemetry backend reading /proc, /sys, /etc/fstab, /etc/mtab, /etc/passwd, RAPL energy counters, amdgpu sysfs, Intel i915 PMU counters via the C igt sub-library, and dynamically loaded NVIDIA NVML and AMD ROCm SMI libraries.",
-      "proof": [
-        {"at": "src/linux/btop_collect.cpp:333", "has": "void init()"},
-        {"at": "src/linux/btop_collect.cpp:1104", "has": "auto collect(bool no_update) -> cpu_info&"},
-        {"at": "src/linux/intel_gpu_top/CMakeLists.txt:3", "has": "add_library(igt OBJECT"}
-      ]
-    },
-    {
-      "name": "macOS collector",
-      "type": "funzionalità",
-      "inside": "System telemetry collectors",
-      "members": ["src/osx"],
-      "what": "macOS telemetry backend reading sysctl, Mach host/VM statistics, CoreFoundation/IOKit, SMC and HID thermal sensors, Apple Silicon IOReport GPU channels, getifaddrs, and libproc process stats.",
-      "proof": [
-        {"at": "src/osx/btop_collect.cpp:659", "has": "void init()"},
-        {"at": "src/osx/btop_collect.cpp:294", "has": "IOReportCopyChannelsInGroup"},
-        {"at": "src/osx/smc.cpp:19", "has": "#include \"smc.hpp\""}
-      ]
-    },
-    {
-      "name": "BSD collectors",
-      "type": "funzionalità",
-      "inside": "System telemetry collectors",
-      "members": ["src/freebsd", "src/openbsd", "src/netbsd"],
-      "what": "FreeBSD, OpenBSD, and NetBSD telemetry backends querying sysctl, libkvm, libdevstat, NetBSD proplib envsys sensors, ZFS kstat, getmntinfo, and getifaddrs, including an OpenBSD sysctlbyname shim.",
-      "proof": [
-        {"at": "src/freebsd/btop_collect.cpp:608", "has": "sysctl(mib, 4, &(memActive), &len, nullptr, 0);"},
-        {"at": "src/openbsd/btop_collect.cpp:1098", "has": "kvm_openfiles"},
-        {"at": "src/netbsd/btop_collect.cpp:242", "has": "prop_dictionary_recv_ioctl"}
-      ]
-    },
-    {
-      "name": "Configuration file",
-      "type": "filesystem",
-      "inside": "Resource monitor",
-      "members": [
-        "src/btop_config.cpp::get_config_dir",
-        "src/btop_config.cpp::load",
-        "src/btop_config.cpp::write",
-        "store:btop-config/btop.conf"
-      ],
-      "what": "User configuration file ($XDG_CONFIG_HOME/btop/btop.conf, $HOME/.config/btop/btop.conf, or --config <file>) storing display, graph, filter, theme, preset, and logging preferences.",
-      "proof": [
-        {"at": "src/btop.cpp:869", "has": "Config::conf_file = Config::conf_dir / \"btop.conf\";"},
-        {"at": "src/btop_config.cpp:844", "has": "std::ofstream cwrite(conf_file, std::ios::trunc);"}
-      ]
-    },
-    {
-      "name": "Theme files",
-      "type": "filesystem",
-      "inside": "Resource monitor",
-      "members": [
-        "themes",
-        "src/btop_theme.cpp::updateThemes",
-        "src/btop_theme.cpp::loadFile",
-        "store:btop-themes/themes"
-      ],
-      "what": "Color palette .theme files bundled under themes/ (installed to share/btop/themes) plus user themes in $XDG_CONFIG_HOME/btop/themes and optional --themes-dir overrides.",
-      "proof": [
-        {"at": "src/btop.cpp:914", "has": "Theme::theme_dir = fs::canonical(Global::self_path / \"../share/btop/themes\", ec);"},
-        {"at": "src/btop_theme.cpp:394", "has": "std::ifstream themefile(filepath);"}
-      ]
-    },
-    {
-      "name": "Diagnostic log file",
-      "type": "filesystem",
-      "inside": "Resource monitor",
-      "members": [
-        "src/btop_config.cpp::get_log_file",
-        "src/btop_log.cpp::log_write",
-        "store:btop-state/btop.log"
-      ],
-      "what": "Persistent diagnostic log ($XDG_STATE_HOME/btop.log or $HOME/.local/state/btop.log) and rotated backup btop.log.1 written by Logger.",
-      "proof": [
-        {"at": "src/btop_config.cpp:878", "has": "return state_home / \"btop.log\";"},
-        {"at": "src/btop_log.cpp:150", "has": "auto file = std::ofstream { path, std::ios::app };"}
-      ]
-    },
-    {
-      "name": "User",
-      "type": "attore",
-      "position": "external",
-      "evidence": ["src/btop_cli.cpp:246", "src/btop_input.cpp:214"],
-      "what": "Person running btop interactively in a terminal to monitor host resources, adjust settings, or signal and renice processes.",
-      "proof": [
-        {"at": "src/btop_cli.cpp:246", "has": "Usage:"},
-        {"at": "src/btop_input.cpp:224", "has": "if (key == \"q\")"}
-      ]
-    },
-    {
-      "name": "Developer",
-      "type": "attore",
-      "position": "external",
-      "evidence": ["README.md:508", "README.md:1292", ".github/workflows/ci.yml:5"],
-      "what": "Contributor or maintainer compiling btop with Make or CMake, running GoogleTest unit tests, and pushing changes to GitHub.",
-      "proof": [
-        {"at": "README.md:611", "has": "cmake -B build -G Ninja"},
-        {"at": "README.md:1292", "has": "ctest --test-dir <build>"}
-      ]
-    },
-    {
-      "name": "Terminal",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": ["src/btop_tools.cpp:150", "btop.desktop:15"],
-      "what": "Interactive POSIX TTY or terminal emulator providing raw stdin keystrokes, SGR mouse events, window size ioctls, SIGWINCH/SIGTSTP/SIGCONT signals, and alternate-screen ANSI/UTF-8 output.",
-      "proof": [
-        {"at": "src/btop_tools.cpp:152", "has": "initialized = (bool)isatty(STDIN_FILENO);"},
-        {"at": "btop.desktop:15", "has": "Terminal=true"}
-      ]
-    },
-    {
-      "name": "Host operating system and hardware",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": [
-        "src/linux/btop_collect.cpp:336",
-        "src/osx/btop_collect.cpp:254",
-        "src/freebsd/btop_collect.cpp:608",
-        "src/btop_menu.cpp:1176",
-        "src/btop_shared.cpp:98"
-      ],
-      "what": "Monitored host kernel, CPUs, GPUs, sensors, batteries, memory, mounted disks, network interfaces, /proc and /sys pseudo-filesystems, and running OS processes controlled via kill() and setpriority().",
-      "proof": [
-        {"at": "src/linux/btop_collect.cpp:336", "has": "fs::path(\"/proc\")"},
-        {"at": "src/btop_menu.cpp:1176", "has": "if (kill(s_pid.value(), signalToSend) != 0)"},
-        {"at": "src/btop_shared.cpp:98", "has": "setpriority(PRIO_PROCESS, pid, priority)"}
-      ]
-    },
-    {
-      "name": "GPU vendor libraries",
-      "type": "servizio o API",
-      "position": "external",
-      "evidence": [
-        "src/linux/btop_collect.cpp:1265",
-        "src/linux/btop_collect.cpp:1578",
-        "CMakeLists.txt:179"
-      ],
-      "family": "provider",
-      "role": "optional host NVIDIA NVML and AMD ROCm SMI telemetry libraries",
-      "mode": "runtime dynamic loading via dlopen/dlsym or optional static link for ROCm SMI",
-      "what": "Optional vendor GPU management libraries (libnvidia-ml.so and librocm_smi64.so) probed at runtime on Linux for GPU utilization, VRAM, temperature, power, clock, and PCIe metrics.",
-      "proof": [
-        {"at": "src/linux/btop_collect.cpp:1265", "has": "nvml_dl_handle = dlopen(l, RTLD_LAZY);"},
-        {"at": "src/linux/btop_collect.cpp:1578", "has": "rsmi_dl_handle = dlopen(l, RTLD_LAZY);"}
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github.actions",
-      "evidence": [
-        ".github/workflows/ci.yml:1",
-        ".github/workflows/cmake.yml:1",
-        ".github/workflows/test-snap-can-build.yml:1",
-        ".github/workflows/zizmor.yml:1"
-      ],
-      "family": "provider",
-      "role": "multi-OS CI build, Snap packaging check, and workflow security auditing",
-      "mode": "GitHub Actions workflows triggered on push, pull request, and manual dispatch",
-      "what": "Executes cross-platform Make and CMake builds across Linux, macOS, and BSD VMs, verifies Snap package creation/review, and runs zizmor workflow security scans.",
-      "proof": [
-        {"at": ".github/workflows/ci.yml:1", "has": "name: CI"},
-        {"at": ".github/workflows/cmake.yml:1", "has": "name: CI (CMake)"},
-        {"at": ".github/workflows/zizmor.yml:28", "has": "zizmorcore/zizmor-action"}
-      ]
-    },
-    {
-      "name": "GitHub",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github",
-      "evidence": [
-        "tests/CMakeLists.txt:6",
-        ".github/workflows/ci.yml:88",
-        "snap/snapcraft.yaml:45"
-      ],
-      "family": "provider",
-      "role": "repository host and build-time dependency and toolchain download source",
-      "mode": "Git fetch via CMake FetchContent and HTTPS release archive downloads",
-      "what": "Hosts the btop repository, supplies GoogleTest v1.17.0 for CMake FetchContent, and serves musl-cross toolchain tarballs during Linux CI builds.",
-      "proof": [
-        {"at": "tests/CMakeLists.txt:6", "has": "https://github.com/google/googletest.git"},
-        {"at": ".github/workflows/ci.yml:88", "has": "https://github.com/cross-tools/musl-cross/releases/download/"}
-      ]
-    },
-    {
-      "name": "Renovate",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "renovate",
-      "evidence": [".github/renovate.json5:2"],
-      "family": "provider",
-      "role": "automated dependency and GitHub Actions version updates",
-      "mode": "repository configuration file (.github/renovate.json5)",
-      "what": "Monitors pinned GitHub Actions and dependency versions according to .github/renovate.json5.",
-      "proof": [
-        {"at": ".github/renovate.json5:2", "has": "https://docs.renovatebot.com/renovate-schema.json"}
-      ]
+     "at": "src/btop.cpp:97",
+     "has": "const string Version = \"1.4.8\";"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Resource monitor",
+   "type": "applicazione",
+   "inside": "btop++",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "src",
+    "themes",
+    "btop.desktop"
+   ],
+   "what": "The interactive btop terminal application combining CLI flag parsing, multi-platform system telemetry collection, ANSI/UTF-8 box and graph rendering, interactive menus, process signaling and renicing, theme loading, and diagnostic file logging.",
+   "proof": [
     {
-      "name": "CLI inspection and argument parsing",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Terminal", "CLI parser", "Configuration and theme engine"],
-      "entries": [
-        {"node": "User", "kind": "comando", "what": "User invokes btop with CLI flags such as --help, --version, or --default-config"}
-      ],
-      "effects": [
-        {"node": "Terminal", "what": "Prints usage, version/build metadata, default btop.conf, or argument error to stdout"}
-      ],
-      "arrows": [
-        {"from": "User", "to": "Terminal", "data": "btop CLI invocation and options", "kind": "attiva", "cite": "src/btop_cli.cpp:246", "has": "Usage:"},
-        {"from": "Terminal", "to": "CLI parser", "data": "argc and argv string span", "kind": "chiama", "cite": "src/main.cpp:11", "has": "return btop_main("},
-        {"from": "CLI parser", "to": "Configuration and theme engine", "data": "request for serialized default config", "kind": "chiama", "cite": "src/btop_cli.cpp:204", "has": "auto config = Config::current_config();"},
-        {"from": "Configuration and theme engine", "to": "CLI parser", "data": "default btop.conf key-value buffer", "kind": "trasferisce", "cite": "src/btop_config.cpp:881", "has": "auto current_config() -> std::string"},
-        {"from": "CLI parser", "to": "Terminal", "data": "help, version, build info, or default config text", "kind": "scrive", "cite": "src/btop_cli.cpp:238", "has": "fmt::print(\"{}\", buffer);"}
-      ]
+     "at": "src/main.cpp:10",
+     "has": "auto main(int argc, const char* argv[]) -> int"
     },
     {
-      "name": "Startup initialization and theme loading",
-      "area": "dati dell'utente",
-      "types": ["funzionale", "tecnico"],
-      "nodes": [
-        "CLI parser",
-        "Monitoring dashboard",
-        "Configuration and theme engine",
-        "Configuration file",
-        "Theme files",
-        "Diagnostic logger",
-        "Diagnostic log file",
-        "System telemetry collectors",
-        "Terminal"
-      ],
-      "entries": [
-        {"node": "CLI parser", "kind": "avvio di un processo", "what": "Parsed CLI options start interactive btop_main initialization"}
-      ],
-      "effects": [
-        {"node": "Terminal", "what": "Alternate screen, raw input mode, mouse tracking, and initial box outlines active"},
-        {"node": "Diagnostic log file", "what": "Startup diagnostics written to btop.log when logging is enabled"}
-      ],
-      "arrows": [
-        {"from": "CLI parser", "to": "Monitoring dashboard", "data": "parsed Cli options struct", "kind": "trasferisce", "cite": "src/btop.cpp:847", "has": "auto result = Cli::parse(args);"},
-        {"from": "Configuration file", "to": "Configuration and theme engine", "data": "saved key-value settings from btop.conf", "kind": "legge", "cite": "src/btop_config.cpp:780", "has": "std::ifstream cread(conf_file);"},
-        {"from": "Monitoring dashboard", "to": "Configuration and theme engine", "data": "initial config load and theme selection", "kind": "chiama", "cite": "src/btop.cpp:934", "has": "init_config(cli.low_color, cli.filter);"},
-        {"from": "Theme files", "to": "Configuration and theme engine", "data": "discovered .theme file color definitions", "kind": "legge", "cite": "src/btop_theme.cpp:394", "has": "std::ifstream themefile(filepath);"},
-        {"from": "Configuration and theme engine", "to": "Monitoring dashboard", "data": "active config settings, presets, and ANSI color/gradient palette", "kind": "trasferisce", "cite": "src/btop_theme.cpp:468", "has": "Term::fg = colors.at(\"main_fg\");"},
-        {"from": "Monitoring dashboard", "to": "Diagnostic logger", "data": "log file path and configured log level", "kind": "chiama", "cite": "src/btop.cpp:873", "has": "Logger::init(log_file.value());"},
-        {"from": "Diagnostic logger", "to": "Diagnostic log file", "data": "startup log header and diagnostics", "kind": "scrive", "cite": "src/btop_log.cpp:154", "has": "file << buffer;"},
-        {"from": "Monitoring dashboard", "to": "System telemetry collectors", "data": "platform probe and initial hardware snapshot", "kind": "chiama", "cite": "src/btop.cpp:1031", "has": "Shared::init();"},
-        {"from": "System telemetry collectors", "to": "Monitoring dashboard", "data": "detected CPU cores, sensors, GPUs, and initial memory stats", "kind": "trasferisce", "cite": "src/linux/btop_collect.cpp:383", "has": "Cpu::cpuName = Cpu::get_cpuName();"},
-        {"from": "Monitoring dashboard", "to": "Terminal", "data": "termios raw mode, alt screen, mouse mode, and initial box frames", "kind": "scrive", "cite": "src/btop_tools.cpp:169", "has": "cout << alt_screen << hide_cursor"}
-      ]
-    },
-    {
-      "name": "Periodic system telemetry collection and rendering",
-      "area": "funzioni principali",
-      "types": ["funzionale", "operativo", "hardware"],
-      "nodes": [
-        "Monitoring dashboard",
-        "System telemetry collectors",
-        "Linux collector",
-        "macOS collector",
-        "BSD collectors",
-        "Host operating system and hardware",
-        "Terminal"
-      ],
-      "entries": [
-        {"node": "Monitoring dashboard", "kind": "orario", "what": "Main loop triggers Runner::run(\"all\") at the update_ms interval"}
-      ],
-      "effects": [
-        {"node": "Terminal", "what": "Synchronized ANSI/UTF-8 CPU, GPU, memory, disk, network, and process frames rendered"}
-      ],
-      "arrows": [
-        {"from": "Monitoring dashboard", "to": "System telemetry collectors", "data": "collection trigger on secondary _runner thread", "kind": "attiva", "cite": "src/btop.cpp:1153", "has": "Runner::run(\"all\");"},
-        {"from": "System telemetry collectors", "to": "Linux collector", "data": "Linux build-time collector dispatch", "kind": "chiama", "cite": "CMakeLists.txt:78", "has": "target_sources(libbtop PRIVATE src/linux/btop_collect.cpp)"},
-        {"from": "System telemetry collectors", "to": "macOS collector", "data": "macOS build-time collector dispatch", "kind": "chiama", "cite": "CMakeLists.txt:70", "has": "target_sources(libbtop PRIVATE src/osx/btop_collect.cpp src/osx/sensors.cpp src/osx/smc.cpp)"},
-        {"from": "System telemetry collectors", "to": "BSD collectors", "data": "FreeBSD/OpenBSD/NetBSD build-time collector dispatch", "kind": "chiama", "cite": "CMakeLists.txt:72", "has": "target_sources(libbtop PRIVATE src/freebsd/btop_collect.cpp)"},
-        {"from": "Host operating system and hardware", "to": "Linux collector", "data": "CPU, sensors, battery, RAPL, drm/i915 PMU, meminfo, mounts, net, and /proc pid stats", "kind": "legge", "cite": "src/linux/btop_collect.cpp:1120", "has": "cread.open(Shared::procPath / \"stat\");"},
-        {"from": "Host operating system and hardware", "to": "macOS collector", "data": "sysctl, Mach VM, IOKit/SMC/HID sensors, Apple Silicon IOReport GPU, and process stats", "kind": "legge", "cite": "src/osx/btop_collect.cpp:294", "has": "IOReportCopyChannelsInGroup"},
-        {"from": "Host operating system and hardware", "to": "BSD collectors", "data": "sysctl, libkvm processes, libdevstat/ZFS disks, envsys proplib sensors, and getifaddrs stats", "kind": "legge", "cite": "src/openbsd/btop_collect.cpp:1098", "has": "kvm_openfiles"},
-        {"from": "Linux collector", "to": "Monitoring dashboard", "data": "Linux cpu_info, gpu_info, mem_info, net_info, and proc_info snapshots", "kind": "trasferisce", "cite": "src/btop.cpp:538", "has": "auto cpu = Cpu::collect(conf.no_update);"},
-        {"from": "macOS collector", "to": "Monitoring dashboard", "data": "macOS resource and process metric snapshots", "kind": "trasferisce", "cite": "src/btop.cpp:592", "has": "auto mem = Mem::collect(conf.no_update);"},
-        {"from": "BSD collectors", "to": "Monitoring dashboard", "data": "BSD resource and process metric snapshots", "kind": "trasferisce", "cite": "src/btop.cpp:632", "has": "auto proc = Proc::collect(conf.no_update);"},
-        {"from": "Monitoring dashboard", "to": "Terminal", "data": "ANSI-styled boxes, braille/block/tty graphs, clock, and optional debug timing overlay", "kind": "scrive", "cite": "src/btop.cpp:721", "has": "cout << (term_sync ? Term::sync_start : \"\")"}
-      ]
-    },
-    {
-      "name": "Linux GPU vendor library telemetry",
-      "area": "integrazioni esterne",
-      "types": ["funzionale", "hardware"],
-      "nodes": ["Linux collector", "GPU vendor libraries", "Monitoring dashboard", "Terminal"],
-      "entries": [
-        {"node": "Linux collector", "kind": "avvio di un processo", "what": "Shared::init and Gpu::collect probe and poll NVIDIA NVML and AMD ROCm SMI libraries"}
-      ],
-      "effects": [
-        {"node": "Terminal", "what": "GPU utilization, VRAM, temperature, clock, power, and PCIe metrics drawn in GPU and CPU boxes"}
-      ],
-      "arrows": [
-        {"from": "Linux collector", "to": "GPU vendor libraries", "data": "dlopen/dlsym symbol binding and NVML/ROCm SMI metric queries", "kind": "chiama", "cite": "src/linux/btop_collect.cpp:1265", "has": "nvml_dl_handle = dlopen(l, RTLD_LAZY);"},
-        {"from": "GPU vendor libraries", "to": "Linux collector", "data": "NVIDIA and AMD GPU utilization, VRAM, temperature, power, and PCIe telemetry", "kind": "trasferisce", "cite": "src/linux/btop_collect.cpp:1421", "has": "result = nvmlDeviceGetUtilizationRates(devices[i], &utilization);"},
-        {"from": "Linux collector", "to": "Monitoring dashboard", "data": "collected Gpu::gpu_info vector", "kind": "trasferisce", "cite": "src/btop.cpp:526", "has": "gpus = Gpu::collect(conf.no_update);"},
-        {"from": "Monitoring dashboard", "to": "Terminal", "data": "rendered GPU panel ANSI output", "kind": "scrive", "cite": "src/btop.cpp:577", "has": "output += Gpu::draw(gpus_ref[gpu_panels[i]]"}
-      ]
-    },
-    {
-      "name": "Interactive dashboard filtering and layout control",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Terminal", "Monitoring dashboard", "Configuration and theme engine"],
-      "entries": [
-        {"node": "User", "kind": "controllo dell'interfaccia", "what": "User presses dashboard keys (1-9, 0, p, f, /, e, u, F, i, d, b, n, z, +, -) or clicks/scrolls with mouse"}
-      ],
-      "effects": [
-        {"node": "Terminal", "what": "Updated box layout, preset, sort order, process tree/filter, or network/disk view redrawn"}
-      ],
-      "arrows": [
-        {"from": "User", "to": "Terminal", "data": "keyboard keystrokes and SGR mouse clicks or scroll wheel events", "kind": "attiva", "cite": "src/btop_input.cpp:113", "has": "read(STDIN_FILENO, buf, sizeof(buf))"},
-        {"from": "Terminal", "to": "Monitoring dashboard", "data": "parsed key name or mouse hit-tested action", "kind": "trasferisce", "cite": "src/btop.cpp:1174", "has": "else Input::process(Input::get());"},
-        {"from": "Monitoring dashboard", "to": "Configuration and theme engine", "data": "runtime toggle of shown_boxes, presets, proc_filter, proc_sorting, io_mode, or update_ms", "kind": "chiama", "cite": "src/btop_input.cpp:252", "has": "Config::toggle_box(boxes.at(intKey))"},
-        {"from": "Configuration and theme engine", "to": "Monitoring dashboard", "data": "updated active box list, presets, filter, and sort state for layout calculation", "kind": "trasferisce", "cite": "src/btop_input.cpp:257", "has": "Draw::calcSizes();"},
-        {"from": "Monitoring dashboard", "to": "Terminal", "data": "recalculated geometry and redrawn dashboard frame", "kind": "scrive", "cite": "src/btop_input.cpp:259", "has": "Runner::run(\"all\", false, true);"}
-      ]
-    },
-    {
-      "name": "Process signaling and priority adjustment",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Terminal", "Monitoring dashboard", "Process control dialogs", "Host operating system and hardware"],
-      "entries": [
-        {"node": "User", "kind": "controllo dell'interfaccia", "what": "User selects a process and presses t (SIGTERM), k (SIGKILL), s (choose signal), or N (renice)"}
-      ],
-      "effects": [
-        {"node": "Host operating system and hardware", "what": "Target PID receives the chosen POSIX signal via kill() or new scheduling priority via setpriority()"},
-        {"node": "Terminal", "what": "Confirmation dialog, signal picker, renice prompt, or errno error box displayed"}
-      ],
-      "arrows": [
-        {"from": "User", "to": "Terminal", "data": "process signal or renice shortcut and confirmation keystrokes", "kind": "attiva", "cite": "src/btop_input.cpp:504", "has": "else if (is_in(key, \"t\", kill_key)"},
-        {"from": "Terminal", "to": "Monitoring dashboard", "data": "dispatched process action key", "kind": "trasferisce", "cite": "src/btop.cpp:1173", "has": "if (Menu::active) Menu::process(Input::get());"},
-        {"from": "Monitoring dashboard", "to": "Process control dialogs", "data": "target PID and requested dialog (SignalSend, SignalChoose, or Renice)", "kind": "attiva", "cite": "src/btop_input.cpp:507", "has": "Menu::show(Menu::Menus::SignalSend"},
-        {"from": "Process control dialogs", "to": "Host operating system and hardware", "data": "POSIX kill(pid, signal) or setpriority(PRIO_PROCESS, pid, nice)", "kind": "chiama", "cite": "src/btop_menu.cpp:1176", "has": "if (kill(s_pid.value(), signalToSend) != 0)"},
-        {"from": "Process control dialogs", "to": "Terminal", "data": "signal confirmation, signal grid, renice input, or failure overlay", "kind": "scrive", "cite": "src/btop_menu.cpp:1171", "has": "Global::overlay = messageBox();"}
-      ]
-    },
-    {
-      "name": "Menu navigation and interactive option persistence",
-      "area": "dati dell'utente",
-      "types": ["funzionale", "dati"],
-      "nodes": [
-        "User",
-        "Terminal",
-        "Monitoring dashboard",
-        "Main menu",
-        "Options menu",
-        "Help menu",
-        "Configuration and theme engine",
-        "Theme files",
-        "Configuration file",
-        "Diagnostic logger",
-        "Diagnostic log file"
-      ],
-      "entries": [
-        {"node": "User", "kind": "controllo dell'interfaccia", "what": "User opens Main menu (Esc/m), Options menu (F2/o), or Help menu (F1/?/h)"}
-      ],
-      "effects": [
-        {"node": "Configuration file", "what": "Updated preferences saved to btop.conf immediately on save_config_on_exit toggle or on exit"},
-        {"node": "Diagnostic log file", "what": "Records log_level change notice in btop.log"},
-        {"node": "Terminal", "what": "Active menu overlay and newly selected theme rendered"}
-      ],
-      "arrows": [
-        {"from": "User", "to": "Terminal", "data": "menu open, category navigation, option edits, and selection keys", "kind": "attiva", "cite": "src/btop_input.cpp:227", "has": "else if (is_in(key, \"escape\", \"m\"))"},
-        {"from": "Terminal", "to": "Monitoring dashboard", "data": "menu shortcut event", "kind": "trasferisce", "cite": "src/btop.cpp:1173", "has": "if (Menu::active) Menu::process(Input::get());"},
-        {"from": "Monitoring dashboard", "to": "Main menu", "data": "Main menu activation", "kind": "attiva", "cite": "src/btop_input.cpp:228", "has": "Menu::show(Menu::Menus::Main);"},
-        {"from": "Main menu", "to": "Options menu", "data": "switch to Options menu", "kind": "attiva", "cite": "src/btop_menu.cpp:1273", "has": "currentMenu = Menus::Options;"},
-        {"from": "Main menu", "to": "Help menu", "data": "switch to Help menu", "kind": "attiva", "cite": "src/btop_menu.cpp:1277", "has": "currentMenu = Menus::Help;"},
-        {"from": "Options menu", "to": "Configuration and theme engine", "data": "validated option changes, theme switch, and manual save trigger", "kind": "chiama", "cite": "src/btop_menu.cpp:1402", "has": "Config::set(option, editor.text);"},
-        {"from": "Theme files", "to": "Configuration and theme engine", "data": "reloaded .theme color values", "kind": "legge", "cite": "src/btop_menu.cpp:1735", "has": "Theme::setTheme();"},
-        {"from": "Configuration and theme engine", "to": "Configuration file", "data": "serialized btop.conf key-value settings", "kind": "scrive", "cite": "src/btop_menu.cpp:1538", "has": "Config::write();"},
-        {"from": "Options menu", "to": "Diagnostic logger", "data": "updated runtime log_level threshold", "kind": "chiama", "cite": "src/btop_menu.cpp:1584", "has": "Logger::set_log_level(optList.at(i));"},
-        {"from": "Diagnostic logger", "to": "Diagnostic log file", "data": "INFO record of updated log level", "kind": "scrive", "cite": "src/btop_menu.cpp:1585", "has": "Logger::info(\"Logger set to {}\", optList.at(i));"},
-        {"from": "Options menu", "to": "Terminal", "data": "rendered categorized options overlay and warnings", "kind": "scrive", "cite": "src/btop_menu.cpp:1962", "has": "Runner::run(\"overlay\");"},
-        {"from": "Help menu", "to": "Terminal", "data": "rendered paginated keybindings help overlay", "kind": "scrive", "cite": "src/btop_menu.cpp:1798", "has": "cjust(\"Key:\", 20)"}
-      ]
-    },
-    {
-      "name": "Configuration hot reload via shortcut or SIGUSR2",
-      "area": "dati dell'utente",
-      "types": ["operativo", "dati"],
-      "nodes": [
-        "User",
-        "Terminal",
-        "Monitoring dashboard",
-        "Configuration file",
-        "Theme files",
-        "Configuration and theme engine"
-      ],
-      "entries": [
-        {"node": "User", "kind": "controllo dell'interfaccia", "what": "User presses Ctrl+R or sends SIGUSR2 to reload btop.conf and themes without restarting"}
-      ],
-      "effects": [
-        {"node": "Terminal", "what": "Dashboard redrawn with reloaded configuration and theme palette"}
-      ],
-      "arrows": [
-        {"from": "User", "to": "Terminal", "data": "Ctrl+R keystroke or external SIGUSR2 signal", "kind": "attiva", "cite": "src/btop_input.cpp:285", "has": "else if (is_in(key, \"ctrl_r\"))"},
-        {"from": "Terminal", "to": "Monitoring dashboard", "data": "SIGUSR2 sets Global::reload_conf flag", "kind": "attiva", "cite": "src/btop.cpp:318", "has": "Global::reload_conf = true;"},
-        {"from": "Configuration file", "to": "Configuration and theme engine", "data": "updated btop.conf contents from disk", "kind": "legge", "cite": "src/btop.cpp:1126", "has": "init_config(cli.low_color, cli.filter);"},
-        {"from": "Theme files", "to": "Configuration and theme engine", "data": "re-scanned and reloaded .theme files", "kind": "legge", "cite": "src/btop.cpp:1127", "has": "Theme::updateThemes();"},
-        {"from": "Monitoring dashboard", "to": "Configuration and theme engine", "data": "unlock and re-initialize config and theme caches", "kind": "chiama", "cite": "src/btop.cpp:1128", "has": "Theme::setTheme();"},
-        {"from": "Configuration and theme engine", "to": "Monitoring dashboard", "data": "refreshed settings and regenerated ANSI theme palette", "kind": "trasferisce", "cite": "src/btop_theme.cpp:468", "has": "Term::fg = colors.at(\"main_fg\");"},
-        {"from": "Monitoring dashboard", "to": "Terminal", "data": "forced full resize and redraw output", "kind": "scrive", "cite": "src/btop.cpp:1142", "has": "else Runner::run(\"all\", true, true);"}
-      ]
-    },
-    {
-      "name": "Terminal resize, suspend, clean shutdown, and log rotation",
-      "area": "esercizio",
-      "types": ["operativo", "tecnico"],
-      "nodes": [
-        "Terminal",
-        "Monitoring dashboard",
-        "Configuration and theme engine",
-        "Configuration file",
-        "GPU vendor libraries",
-        "Diagnostic logger",
-        "Diagnostic log file"
-      ],
-      "entries": [
-        {"node": "Terminal", "kind": "evento del sistema operativo", "what": "OS delivers SIGWINCH, SIGTSTP, SIGCONT, SIGINT, or crash signal, or user quits with q"}
-      ],
-      "effects": [
-        {"node": "Terminal", "what": "Resized layout or restored normal screen, cursor, and original termios settings"},
-        {"node": "Configuration file", "what": "Pending setting changes flushed to btop.conf on clean exit"},
-        {"node": "GPU vendor libraries", "what": "NVML and ROCm SMI handles shut down cleanly on exit"},
-        {"node": "Diagnostic log file", "what": "Rotated (>1 MiB -> .1) and appended runtime/exit log entries"}
-      ],
-      "arrows": [
-        {"from": "Terminal", "to": "Monitoring dashboard", "data": "POSIX SIGWINCH, SIGTSTP, SIGCONT, SIGINT, or crash signal", "kind": "attiva", "cite": "src/btop.cpp:290", "has": "static void _signal_handler(const int sig)"},
-        {"from": "Monitoring dashboard", "to": "GPU vendor libraries", "data": "NVML and ROCm SMI shutdown calls on exit", "kind": "chiama", "cite": "src/btop.cpp:229", "has": "Gpu::Nvml::shutdown();"},
-        {"from": "Monitoring dashboard", "to": "Configuration and theme engine", "data": "save_config_on_exit flush request", "kind": "chiama", "cite": "src/btop.cpp:239", "has": "Config::write();"},
-        {"from": "Configuration and theme engine", "to": "Configuration file", "data": "updated btop.conf written under dropped privileges", "kind": "scrive", "cite": "src/btop_config.cpp:847", "has": "cwrite << current_config();"},
-        {"from": "Monitoring dashboard", "to": "Diagnostic logger", "data": "runtime summary and error/warning diagnostic messages", "kind": "chiama", "cite": "src/btop.cpp:252", "has": "Logger::info(\"Quitting! Runtime: {}\""},
-        {"from": "Diagnostic logger", "to": "Diagnostic log file", "data": "size-checked rotation (.1) and appended UTC log entries", "kind": "scrive", "cite": "src/btop_log.cpp:57", "has": "fs::rename(path, old_path, errc);"},
-        {"from": "Monitoring dashboard", "to": "Terminal", "data": "resize warning/redraw or Term::restore() normal-screen reset", "kind": "scrive", "cite": "src/btop.cpp:244", "has": "Term::restore();"}
-      ]
-    },
-    {
-      "name": "GoogleTest unit test build and execution",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Developer",
-        "Build and packaging",
-        "GitHub",
-        "Unit test suite",
-        "Monitoring dashboard",
-        "Configuration and theme engine"
-      ],
-      "entries": [
-        {"node": "Developer", "kind": "comando", "what": "Developer runs CMake configure/build (with BUILD_TESTING=ON) and ctest --test-dir build"}
-      ],
-      "effects": [
-        {"node": "Unit test suite", "what": "Executes cpu_names and tools GoogleTest cases against libbtop"}
-      ],
-      "arrows": [
-        {"from": "Developer", "to": "Build and packaging", "data": "cmake configure, build, and ctest commands", "kind": "attiva", "cite": "README.md:1292", "has": "ctest --test-dir <build>"},
-        {"from": "Build and packaging", "to": "GitHub", "data": "FetchContent git fetch of googletest v1.17.0 when GTest is not installed", "kind": "chiama", "cite": "tests/CMakeLists.txt:4", "has": "FetchContent_Declare("},
-        {"from": "GitHub", "to": "Build and packaging", "data": "GoogleTest v1.17.0 sources and GTest::gtest_main target", "kind": "trasferisce", "cite": "tests/CMakeLists.txt:10", "has": "FetchContent_MakeAvailable(googletest)"},
-        {"from": "Build and packaging", "to": "Unit test suite", "data": "compiled btop_test binary and discovered GoogleTest cases", "kind": "attiva", "cite": "tests/CMakeLists.txt:20", "has": "gtest_discover_tests(btop_test)"},
-        {"from": "Unit test suite", "to": "Monitoring dashboard", "data": "calls Cpu::trim_name, Tools::ssplit, and Tools::floating_humanizer", "kind": "chiama", "cite": "tests/cpu_names.cpp:8", "has": "Cpu::trim_name("},
-        {"from": "Unit test suite", "to": "Configuration and theme engine", "data": "sets base_10_sizes and base_10_bitrate during parameterized humanizer tests", "kind": "chiama", "cite": "tests/tools.cpp:57", "has": "Config::set(\"base_10_sizes\", test.base10_sizes);"},
-        {"from": "Configuration and theme engine", "to": "Monitoring dashboard", "data": "base_10_sizes and base_10_bitrate settings read by Tools::floating_humanizer", "kind": "trasferisce", "cite": "src/btop_tools.cpp:423", "has": "bool mega = Config::getB(\"base_10_sizes\");"},
-        {"from": "Monitoring dashboard", "to": "Unit test suite", "data": "trimmed CPU names, split vectors, and humanized size strings verified by EXPECT_EQ", "kind": "trasferisce", "cite": "tests/tools.cpp:69", "has": "EXPECT_EQ(actual, test.expected);"}
-      ]
-    },
-    {
-      "name": "Multi-OS CI compilation, Snap verification, and security audit",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Developer",
-        "GitHub",
-        "Github Actions",
-        "Repository automation",
-        "Build and packaging",
-        "Renovate"
-      ],
-      "entries": [
-        {"node": "Developer", "kind": "evento del repository", "what": "Push to main, pull request, or workflow_dispatch event on GitHub"},
-        {"node": "Renovate", "kind": "orario", "what": "Scheduled Renovate check against .github/renovate.json5"}
-      ],
-      "effects": [
-        {"node": "Github Actions", "what": "Uploads compiled btop artifacts, validates Snap build/review, and uploads zizmor SARIF security findings"},
-        {"node": "Repository automation", "what": "Path-filtered CI matrix and automated dependency update PRs maintained"}
-      ],
-      "arrows": [
-        {"from": "Developer", "to": "GitHub", "data": "Git push or pull request", "kind": "attiva", "cite": ".github/workflows/ci.yml:6", "has": "push:"},
-        {"from": "GitHub", "to": "Github Actions", "data": "workflow trigger for ci.yml, cmake.yml, test-snap-can-build.yml, and zizmor.yml", "kind": "attiva", "cite": ".github/workflows/cmake.yml:5", "has": "on:"},
-        {"from": "Github Actions", "to": "Repository automation", "data": "path-filter evaluation and zizmor workflow audit", "kind": "chiama", "cite": ".github/workflows/ci.yml:41", "has": "filters: .github/filters.yml"},
-        {"from": "Github Actions", "to": "GitHub", "data": "HTTPS download of musl-cross toolchain release archives and SHA-256 checksums", "kind": "chiama", "cite": ".github/workflows/ci.yml:88", "has": "https://github.com/cross-tools/musl-cross/releases/download/"},
-        {"from": "Repository automation", "to": "Build and packaging", "data": "invokes make, gmake, cmake/ninja, and snapcraft builds across Linux, macOS, and BSD targets", "kind": "attiva", "cite": ".github/workflows/cmake.yml:96", "has": "run: cmake --build build --verbose"},
-        {"from": "Build and packaging", "to": "Github Actions", "data": "compiled bin/btop artifacts uploaded via actions/upload-artifact", "kind": "trasferisce", "cite": ".github/workflows/ci.yml:97", "has": "actions/upload-artifact"},
-        {"from": "Repository automation", "to": "Renovate", "data": "Renovate preset configuration (.github/renovate.json5)", "kind": "legge", "cite": ".github/renovate.json5:3", "has": "extends: [\"config:recommended\"]"}
-      ]
+     "at": "btop.desktop:14",
+     "has": "Exec=btop"
     }
-  ],
-  "areas": [
-    {"name": "accesso e identità", "present": false},
-    {"name": "funzioni principali", "present": true},
-    {"name": "pagamenti e abbonamenti", "present": false},
-    {"name": "dati dell'utente", "present": true},
-    {"name": "integrazioni esterne", "present": true},
-    {"name": "comunicazioni", "present": false},
-    {"name": "amministrazione", "present": false},
-    {"name": "esercizio", "present": true}
-  ],
-  "packages": [
-    {"path": ".", "manifest": "CMakeLists.txt", "kind": "cmake-project"},
-    {"path": ".", "manifest": "Makefile", "kind": "make-project"},
-    {"path": "src/linux/intel_gpu_top", "manifest": "src/linux/intel_gpu_top/CMakeLists.txt", "kind": "cmake-target"},
-    {"path": "tests", "manifest": "tests/CMakeLists.txt", "kind": "cmake-target"},
-    {"path": "snap", "manifest": "snap/snapcraft.yaml", "kind": "snapcraft-package"}
-  ],
-  "gaps": [
+   ]
+  },
+  {
+   "name": "Unit test suite",
+   "type": "altro",
+   "inside": "btop++",
+   "members": [
+    "tests"
+   ],
+   "what": "GoogleTest unit test executable (btop_test) verifying CPU model name trimming and string/humanizer formatting utilities against libbtop.",
+   "proof": [
     {
-      "what": "include/ (include/fmt/ v12.0.0 and include/widechar_width.hpp for Unicode 17.0.0)",
-      "why": "vendored third-party header-only libraries included at compile time rather than runtime project subsystems"
+     "at": "tests/CMakeLists.txt:16",
+     "has": "add_executable(btop_test cpu_names.cpp tools.cpp)"
     },
     {
-      "what": "Root documentation and repository metadata files (README.md, CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, LICENSE, .editorconfig, .gitignore, .github/FUNDING.yml, .github/ISSUE_TEMPLATE/)",
-      "why": "documentation and repository configuration files outside runtime flows"
-    },
-    {
-      "what": "Optional static ROCm SMI source tree (lib/rocm_smi_lib)",
-      "why": "referenced conditionally by CMakeLists.txt:179 (BTOP_RSMI_STATIC) and Makefile:423 (RSMI_STATIC=true) but absent from the checkout unless cloned separately by the user"
-    },
-    {
-      "what": "Runtime binding of NVIDIA NVML (libnvidia-ml.so) and AMD ROCm SMI (librocm_smi64.so) GPU libraries",
-      "why": "loaded dynamically via dlopen/dlsym at runtime depending on host drivers installed outside the repository"
-    },
-    {
-      "what": "Host OS pseudo-filesystems and kernel APIs across five platforms (/proc, /sys, /etc/fstab, /etc/mtab, /etc/passwd, sysctl, libkvm, libdevstat, proplib, IOKit/SMC/IOReport, perf_event_open)",
-      "why": "compile-time platform selection chooses a single OS collector per binary, and exact accessible files/sensors depend on host OS, kernel privileges (setcap/setuid/root), and hardware"
+     "at": "tests/CMakeLists.txt:20",
+     "has": "gtest_discover_tests(btop_test)"
     }
-  ]
+   ]
+  },
+  {
+   "name": "Build and packaging",
+   "type": "altro",
+   "inside": "btop++",
+   "members": [
+    "CMakeLists.txt",
+    "Makefile",
+    "cmake",
+    "snap",
+    "manpage.md",
+    "ansi_banner.utf8",
+    "Img"
+   ],
+   "what": "Parallel CMake and GNU Make build definitions, custom BSD CMake Find modules, Snapcraft strict-confinement recipe, manpage Markdown source, ANSI build banner, and desktop/icon assets.",
+   "proof": [
+    {
+     "at": "CMakeLists.txt:47",
+     "has": "add_executable(btop src/main.cpp)"
+    },
+    {
+     "at": "Makefile:288",
+     "has": "all: | info rocm_smi info-quiet directories btop.1 config.h btop"
+    },
+    {
+     "at": "snap/snapcraft.yaml:1",
+     "has": "name: btop"
+    }
+   ]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "btop++",
+   "members": [
+    ".github"
+   ],
+   "what": "GitHub Actions workflows for multi-OS Make and CMake builds, Snap build/review checks, zizmor workflow security analysis, path filters, and Renovate dependency update configuration.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: CI"
+    },
+    {
+     "at": ".github/workflows/cmake.yml:1",
+     "has": "name: CI (CMake)"
+    },
+    {
+     "at": ".github/renovate.json5:2",
+     "has": "renovate-schema.json"
+    }
+   ]
+  },
+  {
+   "name": "CLI parser",
+   "type": "funzionalità",
+   "inside": "Resource monitor",
+   "members": [
+    "src/main.cpp",
+    "src/btop_cli.hpp",
+    "src/btop_cli.cpp",
+    "src/config.h.in"
+   ],
+   "what": "Parses command-line options (--config, --debug, --filter, --force-utf, --low-color, --preset, --tty, --no-tty, --themes-dir, --update) and prints immediate --help, --version (with build info from config.h), and --default-config output.",
+   "proof": [
+    {
+     "at": "src/btop_cli.cpp:54",
+     "has": "auto parse(const std::span<const std::string_view> args)"
+    },
+    {
+     "at": "src/btop_cli.cpp:201",
+     "has": "auto default_config() noexcept -> Result"
+    }
+   ]
+  },
+  {
+   "name": "Monitoring dashboard",
+   "type": "schermata",
+   "inside": "Resource monitor",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "src/btop.cpp",
+    "src/btop.hpp",
+    "src/btop_draw.hpp",
+    "src/btop_draw.cpp",
+    "src/btop_input.hpp",
+    "src/btop_input.cpp",
+    "src/btop_tools.hpp",
+    "src/btop_tools.cpp",
+    "src/btop_shared.hpp",
+    "src/btop_shared.cpp"
+   ],
+   "what": "Main full-screen TUI view and event loop coordinating the async Runner worker thread, CPU/GPU/memory/disk/network/process box drawing, process detail/tree/filter controls, keyboard and SGR mouse input handling, and terminal/signal lifecycle.",
+   "proof": [
+    {
+     "at": "src/btop.cpp:827",
+     "has": "auto btop_main(const std::span<const std::string_view> args) -> int"
+    },
+    {
+     "at": "src/btop_draw.cpp:2248",
+     "has": "void calcSizes()"
+    },
+    {
+     "at": "src/btop_input.cpp:214",
+     "has": "void process(const std::string_view key)"
+    }
+   ]
+  },
+  {
+   "name": "Main menu",
+   "type": "schermata",
+   "inside": "Resource monitor",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "src/btop_menu.cpp::mainMenu",
+    "src/btop_menu.hpp"
+   ],
+   "what": "Centered game-style modal overlay opened with Esc or m offering Options, Help, and Quit actions with keyboard and mouse hitboxes.",
+   "proof": [
+    {
+     "at": "src/btop_menu.cpp:1233",
+     "has": "static int mainMenu(const string& key)"
+    },
+    {
+     "at": "src/btop_input.cpp:228",
+     "has": "Menu::show(Menu::Menus::Main);"
+    }
+   ]
+  },
+  {
+   "name": "Options menu",
+   "type": "schermata",
+   "inside": "Resource monitor",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "src/btop_menu.cpp::optionsMenu",
+    "src/btop_menu.hpp"
+   ],
+   "what": "Categorized configuration editor overlay opened with F2 or o allowing users to browse themes, edit presets and intervals, toggle display options, change log level, and trigger immediate config writes.",
+   "proof": [
+    {
+     "at": "src/btop_menu.cpp:1312",
+     "has": "static int optionsMenu(const string& key)"
+    },
+    {
+     "at": "src/btop_input.cpp:236",
+     "has": "Menu::show(Menu::Menus::Options);"
+    }
+   ]
+  },
+  {
+   "name": "Help menu",
+   "type": "schermata",
+   "inside": "Resource monitor",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "src/btop_menu.cpp::helpMenu",
+    "src/btop_menu.hpp"
+   ],
+   "what": "Paginated keybinding and mouse control reference overlay opened with F1, ?, or h.",
+   "proof": [
+    {
+     "at": "src/btop_menu.cpp:1757",
+     "has": "static int helpMenu(const string& key)"
+    },
+    {
+     "at": "src/btop_input.cpp:232",
+     "has": "Menu::show(Menu::Menus::Help);"
+    }
+   ]
+  },
+  {
+   "name": "Process control dialogs",
+   "type": "schermata",
+   "inside": "Resource monitor",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "src/btop_menu.cpp::signalChoose",
+    "src/btop_menu.cpp::signalSend",
+    "src/btop_menu.cpp::signalReturn",
+    "src/btop_menu.cpp::reniceMenu",
+    "src/btop_menu.cpp::sizeError"
+   ],
+   "what": "Interactive modal dialogs for confirming SIGTERM/SIGKILL, choosing any POSIX signal number, displaying signal failure feedback, setting a process nice priority, and reporting insufficient terminal size.",
+   "proof": [
+    {
+     "at": "src/btop_menu.cpp:1015",
+     "has": "static int signalChoose(const string& key)"
+    },
+    {
+     "at": "src/btop_menu.cpp:1153",
+     "has": "static int signalSend(const string& key)"
+    },
+    {
+     "at": "src/btop_menu.cpp:1810",
+     "has": "static int reniceMenu(const string& key)"
+    }
+   ]
+  },
+  {
+   "name": "Configuration and theme engine",
+   "type": "funzionalità",
+   "inside": "Resource monitor",
+   "members": [
+    "src/btop_config.hpp",
+    "src/btop_config.cpp",
+    "src/btop_theme.hpp",
+    "src/btop_theme.cpp"
+   ],
+   "what": "Manages thread-safe config locking, validation, preset parsing, btop.conf loading/writing, theme directory discovery, and 24-bit/256-color/TTY color gradient generation.",
+   "proof": [
+    {
+     "at": "src/btop_config.cpp:768",
+     "has": "void load(const fs::path& conf_file, vector<string>& load_warnings)"
+    },
+    {
+     "at": "src/btop_config.cpp:840",
+     "has": "void write()"
+    },
+    {
+     "at": "src/btop_theme.cpp:451",
+     "has": "void setTheme()"
+    }
+   ]
+  },
+  {
+   "name": "Diagnostic logger",
+   "type": "funzionalità",
+   "inside": "Resource monitor",
+   "members": [
+    "src/btop_log.hpp",
+    "src/btop_log.cpp"
+   ],
+   "what": "Thread-safe leveled logger writing UTC timestamped messages to btop.log with automatic 1 MiB rotation (.1) and temporary SUID privilege drop.",
+   "proof": [
+    {
+     "at": "src/btop_log.cpp:93",
+     "has": "void init(const fs::path& path)"
+    },
+    {
+     "at": "src/btop_log.cpp:120",
+     "has": "void log_write(Level level, const std::string_view msg)"
+    }
+   ]
+  },
+  {
+   "name": "System telemetry collectors",
+   "type": "funzionalità",
+   "inside": "Resource monitor",
+   "members": [
+    "src/linux",
+    "src/osx",
+    "src/freebsd",
+    "src/openbsd",
+    "src/netbsd"
+   ],
+   "what": "Platform-specific collector implementations selected at compile time for Linux, macOS, FreeBSD, OpenBSD, and NetBSD to sample CPU, GPU, memory, disks, network interfaces, and processes.",
+   "proof": [
+    {
+     "at": "CMakeLists.txt:69",
+     "has": "if(APPLE)"
+    },
+    {
+     "at": "CMakeLists.txt:77",
+     "has": "elseif(LINUX)"
+    }
+   ]
+  },
+  {
+   "name": "Linux collector",
+   "type": "funzionalità",
+   "inside": "System telemetry collectors",
+   "members": [
+    "src/linux/btop_collect.cpp",
+    "src/linux/intel_gpu_top"
+   ],
+   "what": "Linux telemetry backend reading /proc, /sys, /etc/fstab, /etc/mtab, /etc/passwd, RAPL energy counters, amdgpu sysfs, Intel i915 PMU counters via the C igt sub-library, and dynamically loaded NVIDIA NVML and AMD ROCm SMI libraries.",
+   "proof": [
+    {
+     "at": "src/linux/btop_collect.cpp:333",
+     "has": "void init()"
+    },
+    {
+     "at": "src/linux/btop_collect.cpp:1104",
+     "has": "auto collect(bool no_update) -> cpu_info&"
+    },
+    {
+     "at": "src/linux/intel_gpu_top/CMakeLists.txt:3",
+     "has": "add_library(igt OBJECT"
+    }
+   ]
+  },
+  {
+   "name": "macOS collector",
+   "type": "funzionalità",
+   "inside": "System telemetry collectors",
+   "members": [
+    "src/osx"
+   ],
+   "what": "macOS telemetry backend reading sysctl, Mach host/VM statistics, CoreFoundation/IOKit, SMC and HID thermal sensors, Apple Silicon IOReport GPU channels, getifaddrs, and libproc process stats.",
+   "proof": [
+    {
+     "at": "src/osx/btop_collect.cpp:659",
+     "has": "void init()"
+    },
+    {
+     "at": "src/osx/btop_collect.cpp:294",
+     "has": "IOReportCopyChannelsInGroup"
+    },
+    {
+     "at": "src/osx/smc.cpp:19",
+     "has": "#include \"smc.hpp\""
+    }
+   ]
+  },
+  {
+   "name": "BSD collectors",
+   "type": "funzionalità",
+   "inside": "System telemetry collectors",
+   "members": [
+    "src/freebsd",
+    "src/openbsd",
+    "src/netbsd"
+   ],
+   "what": "FreeBSD, OpenBSD, and NetBSD telemetry backends querying sysctl, libkvm, libdevstat, NetBSD proplib envsys sensors, ZFS kstat, getmntinfo, and getifaddrs, including an OpenBSD sysctlbyname shim.",
+   "proof": [
+    {
+     "at": "src/freebsd/btop_collect.cpp:608",
+     "has": "sysctl(mib, 4, &(memActive), &len, nullptr, 0);"
+    },
+    {
+     "at": "src/openbsd/btop_collect.cpp:1098",
+     "has": "kvm_openfiles"
+    },
+    {
+     "at": "src/netbsd/btop_collect.cpp:242",
+     "has": "prop_dictionary_recv_ioctl"
+    }
+   ]
+  },
+  {
+   "name": "Configuration file",
+   "type": "filesystem",
+   "inside": "Resource monitor",
+   "members": [
+    "src/btop_config.cpp::get_config_dir",
+    "src/btop_config.cpp::load",
+    "src/btop_config.cpp::write",
+    "store:files/btop-conf"
+   ],
+   "what": "User configuration file ($XDG_CONFIG_HOME/btop/btop.conf, $HOME/.config/btop/btop.conf, or --config <file>) storing display, graph, filter, theme, preset, and logging preferences.",
+   "proof": [
+    {
+     "at": "src/btop.cpp:869",
+     "has": "Config::conf_file = Config::conf_dir / \"btop.conf\";"
+    },
+    {
+     "at": "src/btop_config.cpp:844",
+     "has": "std::ofstream cwrite(conf_file, std::ios::trunc);"
+    }
+   ]
+  },
+  {
+   "name": "Theme files",
+   "type": "filesystem",
+   "inside": "Resource monitor",
+   "members": [
+    "themes",
+    "src/btop_theme.cpp::updateThemes",
+    "src/btop_theme.cpp::loadFile",
+    "store:files/themes"
+   ],
+   "what": "Color palette .theme files bundled under themes/ (installed to share/btop/themes) plus user themes in $XDG_CONFIG_HOME/btop/themes and optional --themes-dir overrides.",
+   "proof": [
+    {
+     "at": "src/btop.cpp:914",
+     "has": "Theme::theme_dir = fs::canonical(Global::self_path / \"../share/btop/themes\", ec);"
+    },
+    {
+     "at": "src/btop_theme.cpp:394",
+     "has": "std::ifstream themefile(filepath);"
+    }
+   ]
+  },
+  {
+   "name": "Diagnostic log file",
+   "type": "filesystem",
+   "inside": "Resource monitor",
+   "members": [
+    "src/btop_config.cpp::get_log_file",
+    "src/btop_log.cpp::log_write",
+    "store:files/btop-log"
+   ],
+   "what": "Persistent diagnostic log ($XDG_STATE_HOME/btop.log or $HOME/.local/state/btop.log) and rotated backup btop.log.1 written by Logger.",
+   "proof": [
+    {
+     "at": "src/btop_config.cpp:878",
+     "has": "return state_home / \"btop.log\";"
+    },
+    {
+     "at": "src/btop_log.cpp:150",
+     "has": "auto file = std::ofstream { path, std::ios::app };"
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "src/btop_cli.cpp:246",
+    "src/btop_input.cpp:214"
+   ],
+   "what": "Person running btop interactively in a terminal to monitor host resources, adjust settings, or signal and renice processes.",
+   "proof": [
+    {
+     "at": "src/btop_cli.cpp:246",
+     "has": "Usage:"
+    },
+    {
+     "at": "src/btop_input.cpp:224",
+     "has": "if (key == \"q\")"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "README.md:508",
+    "README.md:1292",
+    ".github/workflows/ci.yml:5"
+   ],
+   "what": "Contributor or maintainer compiling btop with Make or CMake, running GoogleTest unit tests, and pushing changes to GitHub.",
+   "proof": [
+    {
+     "at": "README.md:611",
+     "has": "cmake -B build -G Ninja"
+    },
+    {
+     "at": "README.md:1292",
+     "has": "ctest --test-dir <build>"
+    }
+   ]
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src/btop_tools.cpp:150",
+    "btop.desktop:15"
+   ],
+   "what": "Interactive POSIX TTY or terminal emulator providing raw stdin keystrokes, SGR mouse events, window size ioctls, SIGWINCH/SIGTSTP/SIGCONT signals, and alternate-screen ANSI/UTF-8 output.",
+   "proof": [
+    {
+     "at": "src/btop_tools.cpp:152",
+     "has": "initialized = (bool)isatty(STDIN_FILENO);"
+    },
+    {
+     "at": "btop.desktop:15",
+     "has": "Terminal=true"
+    }
+   ]
+  },
+  {
+   "name": "Host operating system and hardware",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src/linux/btop_collect.cpp:336",
+    "src/osx/btop_collect.cpp:254",
+    "src/freebsd/btop_collect.cpp:608",
+    "src/btop_menu.cpp:1176",
+    "src/btop_shared.cpp:98"
+   ],
+   "what": "Monitored host kernel, CPUs, GPUs, sensors, batteries, memory, mounted disks, network interfaces, /proc and /sys pseudo-filesystems, and running OS processes controlled via kill() and setpriority().",
+   "proof": [
+    {
+     "at": "src/linux/btop_collect.cpp:336",
+     "has": "fs::path(\"/proc\")"
+    },
+    {
+     "at": "src/btop_menu.cpp:1176",
+     "has": "if (kill(s_pid.value(), signalToSend) != 0)"
+    },
+    {
+     "at": "src/btop_shared.cpp:98",
+     "has": "setpriority(PRIO_PROCESS, pid, priority)"
+    }
+   ]
+  },
+  {
+   "name": "GPU vendor libraries",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "src/linux/btop_collect.cpp:1265",
+    "src/linux/btop_collect.cpp:1578",
+    "CMakeLists.txt:179"
+   ],
+   "family": "provider",
+   "role": "optional host NVIDIA NVML and AMD ROCm SMI telemetry libraries",
+   "mode": "runtime dynamic loading via dlopen/dlsym or optional static link for ROCm SMI",
+   "what": "Optional vendor GPU management libraries (libnvidia-ml.so and librocm_smi64.so) probed at runtime on Linux for GPU utilization, VRAM, temperature, power, clock, and PCIe metrics.",
+   "proof": [
+    {
+     "at": "src/linux/btop_collect.cpp:1265",
+     "has": "nvml_dl_handle = dlopen(l, RTLD_LAZY);"
+    },
+    {
+     "at": "src/linux/btop_collect.cpp:1578",
+     "has": "rsmi_dl_handle = dlopen(l, RTLD_LAZY);"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "evidence": [
+    ".github/workflows/ci.yml:1",
+    ".github/workflows/cmake.yml:1",
+    ".github/workflows/test-snap-can-build.yml:1",
+    ".github/workflows/zizmor.yml:1"
+   ],
+   "family": "provider",
+   "role": "multi-OS CI build, Snap packaging check, and workflow security auditing",
+   "mode": "GitHub Actions workflows triggered on push, pull request, and manual dispatch",
+   "what": "Executes cross-platform Make and CMake builds across Linux, macOS, and BSD VMs, verifies Snap package creation/review, and runs zizmor workflow security scans.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: CI"
+    },
+    {
+     "at": ".github/workflows/cmake.yml:1",
+     "has": "name: CI (CMake)"
+    },
+    {
+     "at": ".github/workflows/zizmor.yml:28",
+     "has": "zizmorcore/zizmor-action"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": [
+    "tests/CMakeLists.txt:6",
+    ".github/workflows/ci.yml:88",
+    "snap/snapcraft.yaml:45"
+   ],
+   "family": "provider",
+   "role": "repository host and build-time dependency and toolchain download source",
+   "mode": "Git fetch via CMake FetchContent and HTTPS release archive downloads",
+   "what": "Hosts the btop repository, supplies GoogleTest v1.17.0 for CMake FetchContent, and serves musl-cross toolchain tarballs during Linux CI builds.",
+   "proof": [
+    {
+     "at": "tests/CMakeLists.txt:6",
+     "has": "https://github.com/google/googletest.git"
+    },
+    {
+     "at": ".github/workflows/ci.yml:88",
+     "has": "https://github.com/cross-tools/musl-cross/releases/download/"
+    }
+   ]
+  },
+  {
+   "name": "Renovate",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "renovate",
+   "evidence": [
+    ".github/renovate.json5:2"
+   ],
+   "family": "provider",
+   "role": "automated dependency and GitHub Actions version updates",
+   "mode": "repository configuration file (.github/renovate.json5)",
+   "what": "Monitors pinned GitHub Actions and dependency versions according to .github/renovate.json5.",
+   "proof": [
+    {
+     "at": ".github/renovate.json5:2",
+     "has": "https://docs.renovatebot.com/renovate-schema.json"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "CLI inspection and argument parsing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "CLI parser",
+    "Configuration and theme engine"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "comando",
+     "what": "User invokes btop with CLI flags such as --help, --version, or --default-config"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Prints usage, version/build metadata, default btop.conf, or argument error to stdout"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "btop CLI invocation and options",
+     "kind": "attiva",
+     "cite": "src/btop_cli.cpp:246",
+     "has": "Usage:"
+    },
+    {
+     "from": "Terminal",
+     "to": "CLI parser",
+     "data": "argc and argv string span",
+     "kind": "chiama",
+     "cite": "src/main.cpp:11",
+     "has": "return btop_main("
+    },
+    {
+     "from": "CLI parser",
+     "to": "Configuration and theme engine",
+     "data": "request for serialized default config",
+     "kind": "chiama",
+     "cite": "src/btop_cli.cpp:204",
+     "has": "auto config = Config::current_config();"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "CLI parser",
+     "data": "default btop.conf key-value buffer",
+     "kind": "trasferisce",
+     "cite": "src/btop_config.cpp:881",
+     "has": "auto current_config() -> std::string"
+    },
+    {
+     "from": "CLI parser",
+     "to": "Terminal",
+     "data": "help, version, build info, or default config text",
+     "kind": "scrive",
+     "cite": "src/btop_cli.cpp:238",
+     "has": "fmt::print(\"{}\", buffer);"
+    }
+   ]
+  },
+  {
+   "name": "Startup initialization and theme loading",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "CLI parser",
+    "Monitoring dashboard",
+    "Configuration and theme engine",
+    "Configuration file",
+    "Theme files",
+    "Diagnostic logger",
+    "Diagnostic log file",
+    "System telemetry collectors",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI parser",
+     "kind": "avvio di un processo",
+     "what": "Parsed CLI options start interactive btop_main initialization"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Alternate screen, raw input mode, mouse tracking, and initial box outlines active"
+    },
+    {
+     "node": "Diagnostic log file",
+     "what": "Startup diagnostics written to btop.log when logging is enabled"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI parser",
+     "to": "Monitoring dashboard",
+     "data": "parsed Cli options struct",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:847",
+     "has": "auto result = Cli::parse(args);"
+    },
+    {
+     "from": "Configuration file",
+     "to": "Configuration and theme engine",
+     "data": "saved key-value settings from btop.conf",
+     "kind": "legge",
+     "cite": "src/btop_config.cpp:780",
+     "has": "std::ifstream cread(conf_file);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "initial config load and theme selection",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:934",
+     "has": "init_config(cli.low_color, cli.filter);"
+    },
+    {
+     "from": "Theme files",
+     "to": "Configuration and theme engine",
+     "data": "discovered .theme file color definitions",
+     "kind": "legge",
+     "cite": "src/btop_theme.cpp:394",
+     "has": "std::ifstream themefile(filepath);"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Monitoring dashboard",
+     "data": "active config settings, presets, and ANSI color/gradient palette",
+     "kind": "trasferisce",
+     "cite": "src/btop_theme.cpp:468",
+     "has": "Term::fg = colors.at(\"main_fg\");"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Diagnostic logger",
+     "data": "log file path and configured log level",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:873",
+     "has": "Logger::init(log_file.value());"
+    },
+    {
+     "from": "Diagnostic logger",
+     "to": "Diagnostic log file",
+     "data": "startup log header and diagnostics",
+     "kind": "scrive",
+     "cite": "src/btop_log.cpp:154",
+     "has": "file << buffer;"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "System telemetry collectors",
+     "data": "platform probe and initial hardware snapshot",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:1031",
+     "has": "Shared::init();"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "Monitoring dashboard",
+     "data": "detected CPU cores, sensors, GPUs, and initial memory stats",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:383",
+     "has": "Cpu::cpuName = Cpu::get_cpuName();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "termios raw mode, alt screen, mouse mode, and initial box frames",
+     "kind": "scrive",
+     "cite": "src/btop_tools.cpp:169",
+     "has": "cout << alt_screen << hide_cursor"
+    }
+   ]
+  },
+  {
+   "name": "Periodic system telemetry collection and rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo",
+    "hardware"
+   ],
+   "nodes": [
+    "Monitoring dashboard",
+    "System telemetry collectors",
+    "Linux collector",
+    "macOS collector",
+    "BSD collectors",
+    "Host operating system and hardware",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Monitoring dashboard",
+     "kind": "orario",
+     "what": "Main loop triggers Runner::run(\"all\") at the update_ms interval"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Synchronized ANSI/UTF-8 CPU, GPU, memory, disk, network, and process frames rendered"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Monitoring dashboard",
+     "to": "System telemetry collectors",
+     "data": "collection trigger on secondary _runner thread",
+     "kind": "attiva",
+     "cite": "src/btop.cpp:1153",
+     "has": "Runner::run(\"all\");"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "Linux collector",
+     "data": "Linux build-time collector dispatch",
+     "kind": "chiama",
+     "cite": "CMakeLists.txt:78",
+     "has": "target_sources(libbtop PRIVATE src/linux/btop_collect.cpp)"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "macOS collector",
+     "data": "macOS build-time collector dispatch",
+     "kind": "chiama",
+     "cite": "CMakeLists.txt:70",
+     "has": "target_sources(libbtop PRIVATE src/osx/btop_collect.cpp src/osx/sensors.cpp src/osx/smc.cpp)"
+    },
+    {
+     "from": "System telemetry collectors",
+     "to": "BSD collectors",
+     "data": "FreeBSD/OpenBSD/NetBSD build-time collector dispatch",
+     "kind": "chiama",
+     "cite": "CMakeLists.txt:72",
+     "has": "target_sources(libbtop PRIVATE src/freebsd/btop_collect.cpp)"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "Linux collector",
+     "data": "CPU, sensors, battery, RAPL, drm/i915 PMU, meminfo, mounts, net, and /proc pid stats",
+     "kind": "legge",
+     "cite": "src/linux/btop_collect.cpp:1120",
+     "has": "cread.open(Shared::procPath / \"stat\");"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "macOS collector",
+     "data": "sysctl, Mach VM, IOKit/SMC/HID sensors, Apple Silicon IOReport GPU, and process stats",
+     "kind": "legge",
+     "cite": "src/osx/btop_collect.cpp:294",
+     "has": "IOReportCopyChannelsInGroup"
+    },
+    {
+     "from": "Host operating system and hardware",
+     "to": "BSD collectors",
+     "data": "sysctl, libkvm processes, libdevstat/ZFS disks, envsys proplib sensors, and getifaddrs stats",
+     "kind": "legge",
+     "cite": "src/openbsd/btop_collect.cpp:1098",
+     "has": "kvm_openfiles"
+    },
+    {
+     "from": "Linux collector",
+     "to": "Monitoring dashboard",
+     "data": "Linux cpu_info, gpu_info, mem_info, net_info, and proc_info snapshots",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:538",
+     "has": "auto cpu = Cpu::collect(conf.no_update);"
+    },
+    {
+     "from": "macOS collector",
+     "to": "Monitoring dashboard",
+     "data": "macOS resource and process metric snapshots",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:592",
+     "has": "auto mem = Mem::collect(conf.no_update);"
+    },
+    {
+     "from": "BSD collectors",
+     "to": "Monitoring dashboard",
+     "data": "BSD resource and process metric snapshots",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:632",
+     "has": "auto proc = Proc::collect(conf.no_update);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "ANSI-styled boxes, braille/block/tty graphs, clock, and optional debug timing overlay",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:721",
+     "has": "cout << (term_sync ? Term::sync_start : \"\")"
+    }
+   ]
+  },
+  {
+   "name": "Linux GPU vendor library telemetry",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Linux collector",
+    "GPU vendor libraries",
+    "Monitoring dashboard",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Linux collector",
+     "kind": "avvio di un processo",
+     "what": "Shared::init and Gpu::collect probe and poll NVIDIA NVML and AMD ROCm SMI libraries"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "GPU utilization, VRAM, temperature, clock, power, and PCIe metrics drawn in GPU and CPU boxes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Linux collector",
+     "to": "GPU vendor libraries",
+     "data": "dlopen/dlsym symbol binding and NVML/ROCm SMI metric queries",
+     "kind": "chiama",
+     "cite": "src/linux/btop_collect.cpp:1265",
+     "has": "nvml_dl_handle = dlopen(l, RTLD_LAZY);"
+    },
+    {
+     "from": "GPU vendor libraries",
+     "to": "Linux collector",
+     "data": "NVIDIA and AMD GPU utilization, VRAM, temperature, power, and PCIe telemetry",
+     "kind": "trasferisce",
+     "cite": "src/linux/btop_collect.cpp:1421",
+     "has": "result = nvmlDeviceGetUtilizationRates(devices[i], &utilization);"
+    },
+    {
+     "from": "Linux collector",
+     "to": "Monitoring dashboard",
+     "data": "collected Gpu::gpu_info vector",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:526",
+     "has": "gpus = Gpu::collect(conf.no_update);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "rendered GPU panel ANSI output",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:577",
+     "has": "output += Gpu::draw(gpus_ref[gpu_panels[i]]"
+    }
+   ]
+  },
+  {
+   "name": "Interactive dashboard filtering and layout control",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration and theme engine"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User presses dashboard keys (1-9, 0, p, f, /, e, u, F, i, d, b, n, z, +, -) or clicks/scrolls with mouse"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Updated box layout, preset, sort order, process tree/filter, or network/disk view redrawn"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "keyboard keystrokes and SGR mouse clicks or scroll wheel events",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:113",
+     "has": "read(STDIN_FILENO, buf, sizeof(buf))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "parsed key name or mouse hit-tested action",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1174",
+     "has": "else Input::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "runtime toggle of shown_boxes, presets, proc_filter, proc_sorting, io_mode, or update_ms",
+     "kind": "chiama",
+     "cite": "src/btop_input.cpp:252",
+     "has": "Config::toggle_box(boxes.at(intKey))"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Monitoring dashboard",
+     "data": "updated active box list, presets, filter, and sort state for layout calculation",
+     "kind": "trasferisce",
+     "cite": "src/btop_input.cpp:257",
+     "has": "Draw::calcSizes();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "recalculated geometry and redrawn dashboard frame",
+     "kind": "scrive",
+     "cite": "src/btop_input.cpp:259",
+     "has": "Runner::run(\"all\", false, true);"
+    }
+   ]
+  },
+  {
+   "name": "Process signaling and priority adjustment",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Process control dialogs",
+    "Host operating system and hardware"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User selects a process and presses t (SIGTERM), k (SIGKILL), s (choose signal), or N (renice)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system and hardware",
+     "what": "Target PID receives the chosen POSIX signal via kill() or new scheduling priority via setpriority()"
+    },
+    {
+     "node": "Terminal",
+     "what": "Confirmation dialog, signal picker, renice prompt, or errno error box displayed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "process signal or renice shortcut and confirmation keystrokes",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:504",
+     "has": "else if (is_in(key, \"t\", kill_key)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "dispatched process action key",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1173",
+     "has": "if (Menu::active) Menu::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Process control dialogs",
+     "data": "target PID and requested dialog (SignalSend, SignalChoose, or Renice)",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:507",
+     "has": "Menu::show(Menu::Menus::SignalSend"
+    },
+    {
+     "from": "Process control dialogs",
+     "to": "Host operating system and hardware",
+     "data": "POSIX kill(pid, signal) or setpriority(PRIO_PROCESS, pid, nice)",
+     "kind": "chiama",
+     "cite": "src/btop_menu.cpp:1176",
+     "has": "if (kill(s_pid.value(), signalToSend) != 0)"
+    },
+    {
+     "from": "Process control dialogs",
+     "to": "Terminal",
+     "data": "signal confirmation, signal grid, renice input, or failure overlay",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1171",
+     "has": "Global::overlay = messageBox();"
+    }
+   ]
+  },
+  {
+   "name": "Menu navigation and interactive option persistence",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Main menu",
+    "Options menu",
+    "Help menu",
+    "Configuration and theme engine",
+    "Theme files",
+    "Configuration file",
+    "Diagnostic logger",
+    "Diagnostic log file"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User opens Main menu (Esc/m), Options menu (F2/o), or Help menu (F1/?/h)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration file",
+     "what": "Updated preferences saved to btop.conf immediately on save_config_on_exit toggle or on exit"
+    },
+    {
+     "node": "Diagnostic log file",
+     "what": "Records log_level change notice in btop.log"
+    },
+    {
+     "node": "Terminal",
+     "what": "Active menu overlay and newly selected theme rendered"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "menu open, category navigation, option edits, and selection keys",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:227",
+     "has": "else if (is_in(key, \"escape\", \"m\"))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "menu shortcut event",
+     "kind": "trasferisce",
+     "cite": "src/btop.cpp:1173",
+     "has": "if (Menu::active) Menu::process(Input::get());"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Main menu",
+     "data": "Main menu activation",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:228",
+     "has": "Menu::show(Menu::Menus::Main);"
+    },
+    {
+     "from": "Main menu",
+     "to": "Options menu",
+     "data": "switch to Options menu",
+     "kind": "attiva",
+     "cite": "src/btop_menu.cpp:1273",
+     "has": "currentMenu = Menus::Options;"
+    },
+    {
+     "from": "Main menu",
+     "to": "Help menu",
+     "data": "switch to Help menu",
+     "kind": "attiva",
+     "cite": "src/btop_menu.cpp:1277",
+     "has": "currentMenu = Menus::Help;"
+    },
+    {
+     "from": "Options menu",
+     "to": "Configuration and theme engine",
+     "data": "validated option changes, theme switch, and manual save trigger",
+     "kind": "chiama",
+     "cite": "src/btop_menu.cpp:1402",
+     "has": "Config::set(option, editor.text);"
+    },
+    {
+     "from": "Theme files",
+     "to": "Configuration and theme engine",
+     "data": "reloaded .theme color values",
+     "kind": "legge",
+     "cite": "src/btop_menu.cpp:1735",
+     "has": "Theme::setTheme();"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Configuration file",
+     "data": "serialized btop.conf key-value settings",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1538",
+     "has": "Config::write();"
+    },
+    {
+     "from": "Options menu",
+     "to": "Diagnostic logger",
+     "data": "updated runtime log_level threshold",
+     "kind": "chiama",
+     "cite": "src/btop_menu.cpp:1584",
+     "has": "Logger::set_log_level(optList.at(i));"
+    },
+    {
+     "from": "Diagnostic logger",
+     "to": "Diagnostic log file",
+     "data": "INFO record of updated log level",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1585",
+     "has": "Logger::info(\"Logger set to {}\", optList.at(i));"
+    },
+    {
+     "from": "Options menu",
+     "to": "Terminal",
+     "data": "rendered categorized options overlay and warnings",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1962",
+     "has": "Runner::run(\"overlay\");"
+    },
+    {
+     "from": "Help menu",
+     "to": "Terminal",
+     "data": "rendered paginated keybindings help overlay",
+     "kind": "scrive",
+     "cite": "src/btop_menu.cpp:1798",
+     "has": "cjust(\"Key:\", 20)"
+    }
+   ]
+  },
+  {
+   "name": "Configuration hot reload via shortcut or SIGUSR2",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration file",
+    "Theme files",
+    "Configuration and theme engine"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "User presses Ctrl+R or sends SIGUSR2 to reload btop.conf and themes without restarting"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Dashboard redrawn with reloaded configuration and theme palette"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Terminal",
+     "data": "Ctrl+R keystroke or external SIGUSR2 signal",
+     "kind": "attiva",
+     "cite": "src/btop_input.cpp:285",
+     "has": "else if (is_in(key, \"ctrl_r\"))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "SIGUSR2 sets Global::reload_conf flag",
+     "kind": "attiva",
+     "cite": "src/btop.cpp:318",
+     "has": "Global::reload_conf = true;"
+    },
+    {
+     "from": "Configuration file",
+     "to": "Configuration and theme engine",
+     "data": "updated btop.conf contents from disk",
+     "kind": "legge",
+     "cite": "src/btop.cpp:1126",
+     "has": "init_config(cli.low_color, cli.filter);"
+    },
+    {
+     "from": "Theme files",
+     "to": "Configuration and theme engine",
+     "data": "re-scanned and reloaded .theme files",
+     "kind": "legge",
+     "cite": "src/btop.cpp:1127",
+     "has": "Theme::updateThemes();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "unlock and re-initialize config and theme caches",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:1128",
+     "has": "Theme::setTheme();"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Monitoring dashboard",
+     "data": "refreshed settings and regenerated ANSI theme palette",
+     "kind": "trasferisce",
+     "cite": "src/btop_theme.cpp:468",
+     "has": "Term::fg = colors.at(\"main_fg\");"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "forced full resize and redraw output",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:1142",
+     "has": "else Runner::run(\"all\", true, true);"
+    }
+   ]
+  },
+  {
+   "name": "Terminal resize, suspend, clean shutdown, and log rotation",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal",
+    "Monitoring dashboard",
+    "Configuration and theme engine",
+    "Configuration file",
+    "GPU vendor libraries",
+    "Diagnostic logger",
+    "Diagnostic log file"
+   ],
+   "entries": [
+    {
+     "node": "Terminal",
+     "kind": "evento del sistema operativo",
+     "what": "OS delivers SIGWINCH, SIGTSTP, SIGCONT, SIGINT, or crash signal, or user quits with q"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Resized layout or restored normal screen, cursor, and original termios settings"
+    },
+    {
+     "node": "Configuration file",
+     "what": "Pending setting changes flushed to btop.conf on clean exit"
+    },
+    {
+     "node": "GPU vendor libraries",
+     "what": "NVML and ROCm SMI handles shut down cleanly on exit"
+    },
+    {
+     "node": "Diagnostic log file",
+     "what": "Rotated (>1 MiB -> .1) and appended runtime/exit log entries"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal",
+     "to": "Monitoring dashboard",
+     "data": "POSIX SIGWINCH, SIGTSTP, SIGCONT, SIGINT, or crash signal",
+     "kind": "attiva",
+     "cite": "src/btop.cpp:290",
+     "has": "static void _signal_handler(const int sig)"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "GPU vendor libraries",
+     "data": "NVML and ROCm SMI shutdown calls on exit",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:229",
+     "has": "Gpu::Nvml::shutdown();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Configuration and theme engine",
+     "data": "save_config_on_exit flush request",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:239",
+     "has": "Config::write();"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Configuration file",
+     "data": "updated btop.conf written under dropped privileges",
+     "kind": "scrive",
+     "cite": "src/btop_config.cpp:847",
+     "has": "cwrite << current_config();"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Diagnostic logger",
+     "data": "runtime summary and error/warning diagnostic messages",
+     "kind": "chiama",
+     "cite": "src/btop.cpp:252",
+     "has": "Logger::info(\"Quitting! Runtime: {}\""
+    },
+    {
+     "from": "Diagnostic logger",
+     "to": "Diagnostic log file",
+     "data": "size-checked rotation (.1) and appended UTC log entries",
+     "kind": "scrive",
+     "cite": "src/btop_log.cpp:57",
+     "has": "fs::rename(path, old_path, errc);"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Terminal",
+     "data": "resize warning/redraw or Term::restore() normal-screen reset",
+     "kind": "scrive",
+     "cite": "src/btop.cpp:244",
+     "has": "Term::restore();"
+    }
+   ]
+  },
+  {
+   "name": "GoogleTest unit test build and execution",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Build and packaging",
+    "GitHub",
+    "Unit test suite",
+    "Monitoring dashboard",
+    "Configuration and theme engine"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Developer runs CMake configure/build (with BUILD_TESTING=ON) and ctest --test-dir build"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Unit test suite",
+     "what": "Executes cpu_names and tools GoogleTest cases against libbtop"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Build and packaging",
+     "data": "cmake configure, build, and ctest commands",
+     "kind": "attiva",
+     "cite": "README.md:1292",
+     "has": "ctest --test-dir <build>"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "GitHub",
+     "data": "FetchContent git fetch of googletest v1.17.0 when GTest is not installed",
+     "kind": "chiama",
+     "cite": "tests/CMakeLists.txt:4",
+     "has": "FetchContent_Declare("
+    },
+    {
+     "from": "GitHub",
+     "to": "Build and packaging",
+     "data": "GoogleTest v1.17.0 sources and GTest::gtest_main target",
+     "kind": "trasferisce",
+     "cite": "tests/CMakeLists.txt:10",
+     "has": "FetchContent_MakeAvailable(googletest)"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Unit test suite",
+     "data": "compiled btop_test binary and discovered GoogleTest cases",
+     "kind": "attiva",
+     "cite": "tests/CMakeLists.txt:20",
+     "has": "gtest_discover_tests(btop_test)"
+    },
+    {
+     "from": "Unit test suite",
+     "to": "Monitoring dashboard",
+     "data": "calls Cpu::trim_name, Tools::ssplit, and Tools::floating_humanizer",
+     "kind": "chiama",
+     "cite": "tests/cpu_names.cpp:8",
+     "has": "Cpu::trim_name("
+    },
+    {
+     "from": "Unit test suite",
+     "to": "Configuration and theme engine",
+     "data": "sets base_10_sizes and base_10_bitrate during parameterized humanizer tests",
+     "kind": "chiama",
+     "cite": "tests/tools.cpp:57",
+     "has": "Config::set(\"base_10_sizes\", test.base10_sizes);"
+    },
+    {
+     "from": "Configuration and theme engine",
+     "to": "Monitoring dashboard",
+     "data": "base_10_sizes and base_10_bitrate settings read by Tools::floating_humanizer",
+     "kind": "trasferisce",
+     "cite": "src/btop_tools.cpp:423",
+     "has": "bool mega = Config::getB(\"base_10_sizes\");"
+    },
+    {
+     "from": "Monitoring dashboard",
+     "to": "Unit test suite",
+     "data": "trimmed CPU names, split vectors, and humanized size strings verified by EXPECT_EQ",
+     "kind": "trasferisce",
+     "cite": "tests/tools.cpp:69",
+     "has": "EXPECT_EQ(actual, test.expected);"
+    }
+   ]
+  },
+  {
+   "name": "Multi-OS CI compilation, Snap verification, and security audit",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "Repository automation",
+    "Build and packaging",
+    "Renovate"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "Push to main, pull request, or workflow_dispatch event on GitHub"
+    },
+    {
+     "node": "Renovate",
+     "kind": "orario",
+     "what": "Scheduled Renovate check against .github/renovate.json5"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Uploads compiled btop artifacts, validates Snap build/review, and uploads zizmor SARIF security findings"
+    },
+    {
+     "node": "Repository automation",
+     "what": "Path-filtered CI matrix and automated dependency update PRs maintained"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "data": "Git push or pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:6",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "workflow trigger for ci.yml, cmake.yml, test-snap-can-build.yml, and zizmor.yml",
+     "kind": "attiva",
+     "cite": ".github/workflows/cmake.yml:5",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Repository automation",
+     "data": "path-filter evaluation and zizmor workflow audit",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:41",
+     "has": "filters: .github/filters.yml"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "HTTPS download of musl-cross toolchain release archives and SHA-256 checksums",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:88",
+     "has": "https://github.com/cross-tools/musl-cross/releases/download/"
+    },
+    {
+     "from": "Repository automation",
+     "to": "Build and packaging",
+     "data": "invokes make, gmake, cmake/ninja, and snapcraft builds across Linux, macOS, and BSD targets",
+     "kind": "attiva",
+     "cite": ".github/workflows/cmake.yml:96",
+     "has": "run: cmake --build build --verbose"
+    },
+    {
+     "from": "Build and packaging",
+     "to": "Github Actions",
+     "data": "compiled bin/btop artifacts uploaded via actions/upload-artifact",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:97",
+     "has": "actions/upload-artifact"
+    },
+    {
+     "from": "Repository automation",
+     "to": "Renovate",
+     "data": "Renovate preset configuration (.github/renovate.json5)",
+     "kind": "legge",
+     "cite": ".github/renovate.json5:3",
+     "has": "extends: [\"config:recommended\"]"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "CMakeLists.txt",
+   "kind": "cmake-project"
+  },
+  {
+   "path": ".",
+   "manifest": "Makefile",
+   "kind": "make-project"
+  },
+  {
+   "path": "src/linux/intel_gpu_top",
+   "manifest": "src/linux/intel_gpu_top/CMakeLists.txt",
+   "kind": "cmake-target"
+  },
+  {
+   "path": "tests",
+   "manifest": "tests/CMakeLists.txt",
+   "kind": "cmake-target"
+  },
+  {
+   "path": "snap",
+   "manifest": "snap/snapcraft.yaml",
+   "kind": "snapcraft-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "include/ (include/fmt/ v12.0.0 and include/widechar_width.hpp for Unicode 17.0.0)",
+   "why": "vendored third-party header-only libraries included at compile time rather than runtime project subsystems"
+  },
+  {
+   "what": "Root documentation and repository metadata files (README.md, CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, LICENSE, .editorconfig, .gitignore, .github/FUNDING.yml, .github/ISSUE_TEMPLATE/)",
+   "why": "documentation and repository configuration files outside runtime flows"
+  },
+  {
+   "what": "Optional static ROCm SMI source tree (lib/rocm_smi_lib)",
+   "why": "referenced conditionally by CMakeLists.txt:179 (BTOP_RSMI_STATIC) and Makefile:423 (RSMI_STATIC=true) but absent from the checkout unless cloned separately by the user"
+  },
+  {
+   "what": "Runtime binding of NVIDIA NVML (libnvidia-ml.so) and AMD ROCm SMI (librocm_smi64.so) GPU libraries",
+   "why": "loaded dynamically via dlopen/dlsym at runtime depending on host drivers installed outside the repository"
+  },
+  {
+   "what": "Host OS pseudo-filesystems and kernel APIs across five platforms (/proc, /sys, /etc/fstab, /etc/mtab, /etc/passwd, sysctl, libkvm, libdevstat, proplib, IOKit/SMC/IOReport, perf_event_open)",
+   "why": "compile-time platform selection chooses a single OS collector per binary, and exact accessible files/sensors depend on host OS, kernel privileges (setcap/setuid/root), and hardware"
+  }
+ ]
 }

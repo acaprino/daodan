@@ -6,6 +6,20 @@
  "made": "2026-12-02",
  "nodes": [
   {
+   "name": "Ionic React Conference",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Ionic React conference schedule, speakers, map, and account sample app.",
+   "proof": [
+    {
+     "at": "src/main.tsx:7",
+     "has": "ReactDOM.createRoot"
+    }
+   ]
+  },
+  {
    "name": "Ionic conference app",
    "type": "applicazione",
    "members": [
@@ -20,7 +34,8 @@
      "at": "src/main.tsx:7",
      "has": "ReactDOM.createRoot"
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "Schedule and speaker screens",
@@ -38,7 +53,8 @@
      "at": "src/pages/MainTabs.tsx:24",
      "has": "path=\"schedule\""
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "Demo profile and tutorial",
@@ -55,7 +71,8 @@
      "at": "src/pages/Login.tsx:39",
      "has": "setIsLoggedIn(true)"
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "Conference data and preferences",
@@ -69,7 +86,8 @@
      "at": "src/data/dataApi.ts:19",
      "has": "Promise.all([fetch(dataUrl), fetch(locationsUrl)])"
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "Conference data files",
@@ -83,7 +101,8 @@
      "at": "src/data/dataApi.ts:9",
      "has": "/assets/data/data.json"
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "Venue map",
@@ -97,7 +116,8 @@
      "at": "src/pages/MapView.tsx:61",
      "has": "L.tileLayer"
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "Capacitor native shells",
@@ -112,7 +132,8 @@
      "at": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java:5",
      "has": "extends BridgeActivity"
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "CI validation and sync",
@@ -129,7 +150,8 @@
      "at": ".github/workflows/capacitor-sync.yml:38",
      "has": "npx cap sync"
     }
-   ]
+   ],
+   "inside": "Ionic React Conference"
   },
   {
    "name": "Conference demo visitor",

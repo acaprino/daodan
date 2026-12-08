@@ -5,681 +5,3036 @@
  "commit": "7a6311da0c617e7d2759b59036442c6ef26ced3d",
  "made": "2026-12-02",
  "nodes": [
-  {"name": "GraphiQL", "type": "altro", "members": ["."],
+  {
+   "name": "GraphiQL",
+   "type": "altro",
+   "members": [
+    "."
+   ],
    "what": "The GraphiQL suite: the in-browser GraphQL IDE with its SDK, toolkit and plugins, the GraphQL language service, server and CLI, editor modes, VS Code extensions, a demo app, examples and the build and release automation.",
-   "proof": [{"at": "package.json:2", "has": "graphiql-monorepo"}]},
-
-  {"name": "GraphQL developer", "type": "attore", "position": "external",
-   "evidence": ["packages/graphiql-react/src/components/execute-button/index.tsx:138", "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:43"],
+   "proof": [
+    {
+     "at": "package.json:2",
+     "has": "graphiql-monorepo"
+    }
+   ]
+  },
+  {
+   "name": "GraphQL developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "packages/graphiql-react/src/components/execute-button/index.tsx:138",
+    "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:43"
+   ],
    "what": "A person who writes and runs GraphQL operations in GraphiQL, in an editor or in VS Code.",
-   "proof": [{"at": "packages/graphiql-react/src/components/execute-button/index.tsx:138", "has": "onClick={isRunning ? onStop : onRun}"}]},
-  {"name": "Maintainer", "type": "attore", "position": "external",
-   "evidence": ["package.json:45", ".changeset/config.json"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/components/execute-button/index.tsx:138",
+     "has": "onClick={isRunning ? onStop : onRun}"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "package.json:45",
+    ".changeset/config.json"
+   ],
    "what": "Who builds, versions and releases the packages and the extensions.",
-   "proof": [{"at": "package.json:45", "has": "pnpm changeset publish"}]},
-  {"name": "Browser", "type": "dispositivo", "position": "external",
-   "evidence": [".browserslistrc", "packages/graphiql-e2e/cypress.config.ts:17"],
+   "proof": [
+    {
+     "at": "package.json:45",
+     "has": "pnpm changeset publish"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    ".browserslistrc",
+    "packages/graphiql-e2e/cypress.config.ts:17"
+   ],
    "what": "The web browser that runs GraphiQL, the demo page, the Storybooks and the examples, and keeps their localStorage.",
-   "proof": [{"at": "packages/graphiql-e2e/package.json:17", "has": "cypress run --browser chrome"}]},
-  {"name": "VS Code", "type": "dispositivo", "position": "external",
-   "evidence": ["packages/vscode-graphql/package.json:36", "packages/vscode-graphql-execution/package.json:10", "packages/vscode-graphql-syntax/package.json:10"],
+   "proof": [
+    {
+     "at": "packages/graphiql-e2e/package.json:17",
+     "has": "cypress run --browser chrome"
+    }
+   ]
+  },
+  {
+   "name": "VS Code",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "packages/vscode-graphql/package.json:36",
+    "packages/vscode-graphql-execution/package.json:10",
+    "packages/vscode-graphql-syntax/package.json:10"
+   ],
    "what": "The desktop editor that hosts the three GraphQL extensions.",
-   "proof": [{"at": "packages/vscode-graphql/package.json:36", "has": "\"vscode\": \"^1.63.0\""}]},
-  {"name": "GraphQL API", "type": "servizio o API", "position": "external",
-   "evidence": ["packages/graphiql-toolkit/src/create-fetcher/lib.ts:194", "packages/graphiql-toolkit/src/create-transport/createTransport.ts:422", "packages/vscode-graphql-execution/src/helpers/network.ts:76"],
-   "family": "piattaforma di integrazione", "role": "the GraphQL endpoint the operations and the introspection run against",
+   "proof": [
+    {
+     "at": "packages/vscode-graphql/package.json:36",
+     "has": "\"vscode\": \"^1.63.0\""
+    }
+   ]
+  },
+  {
+   "name": "GraphQL API",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194",
+    "packages/graphiql-toolkit/src/create-transport/createTransport.ts:422",
+    "packages/vscode-graphql-execution/src/helpers/network.ts:76"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "the GraphQL endpoint the operations and the introspection run against",
    "mode": "GraphQL over HTTP (multipart for incremental delivery) and subscriptions over graphql-ws",
    "what": "Any GraphQL server a user points GraphiQL or the execution extension at.",
-   "proof": [{"at": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194", "has": "await httpFetch(url, {"}]},
-  {"name": "Countries GraphQL API", "type": "servizio o API", "position": "external",
-   "evidence": ["examples/graphiql-webpack/src/index.jsx:13", "examples/graphiql-cdn/index.html:111", "examples/monaco-graphql-nextjs/src/constants.ts:8"],
-   "family": "piattaforma di integrazione", "role": "public sample GraphQL endpoint of the webpack, CDN and Monaco examples",
+   "proof": [
+    {
+     "at": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194",
+     "has": "await httpFetch(url, {"
+    }
+   ]
+  },
+  {
+   "name": "Countries GraphQL API",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "examples/graphiql-webpack/src/index.jsx:13",
+    "examples/graphiql-cdn/index.html:111",
+    "examples/monaco-graphql-nextjs/src/constants.ts:8"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "public sample GraphQL endpoint of the webpack, CDN and Monaco examples",
    "mode": "GraphQL over HTTP from the page",
    "what": "The public countries.trevorblades.com GraphQL API.",
-   "proof": [{"at": "examples/monaco-graphql-nextjs/src/constants.ts:8", "has": "https://countries.trevorblades.com"}]},
-  {"name": "NASA Earthdata GraphQL API", "type": "servizio o API", "position": "external",
-   "evidence": ["examples/graphiql-vite/src/App.jsx:6", "examples/graphiql-nextjs/src/app/graphiql.tsx:11", "examples/graphiql-vite-react-router/app/routes/_index/graphiql.client.tsx:16"],
-   "family": "piattaforma di integrazione", "role": "public sample GraphQL endpoint of the Vite, Next.js and React Router examples",
+   "proof": [
+    {
+     "at": "examples/monaco-graphql-nextjs/src/constants.ts:8",
+     "has": "https://countries.trevorblades.com"
+    }
+   ]
+  },
+  {
+   "name": "NASA Earthdata GraphQL API",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "examples/graphiql-vite/src/App.jsx:6",
+    "examples/graphiql-nextjs/src/app/graphiql.tsx:11",
+    "examples/graphiql-vite-react-router/app/routes/_index/graphiql.client.tsx:16"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "public sample GraphQL endpoint of the Vite, Next.js and React Router examples",
    "mode": "GraphQL over HTTP from the page",
    "what": "The public graphql.earthdata.nasa.gov GraphQL API.",
-   "proof": [{"at": "examples/graphiql-vite/src/App.jsx:6", "has": "graphql.earthdata.nasa.gov"}]},
-  {"name": "GitHub GraphQL API", "type": "servizio o API", "position": "external", "registry": "github",
-   "evidence": ["examples/monaco-graphql-webpack/src/schema.ts:11", "examples/monaco-graphql-webpack/src/schema.ts:83"],
-   "family": "piattaforma di integrazione", "role": "default schema and endpoint of the Monaco webpack example",
+   "proof": [
+    {
+     "at": "examples/graphiql-vite/src/App.jsx:6",
+     "has": "graphql.earthdata.nasa.gov"
+    }
+   ]
+  },
+  {
+   "name": "GitHub GraphQL API",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": [
+    "examples/monaco-graphql-webpack/src/schema.ts:11",
+    "examples/monaco-graphql-webpack/src/schema.ts:83"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "default schema and endpoint of the Monaco webpack example",
    "mode": "introspection and operations over HTTP with a GitHub OAuth token",
    "what": "GitHub's GraphQL API, reached from the Monaco webpack example.",
-   "proof": [{"at": "examples/monaco-graphql-webpack/src/schema.ts:11", "has": "https://api.github.com/graphql"}]},
-  {"name": "SpaceX GraphQL API", "type": "servizio o API", "position": "external",
-   "evidence": ["examples/monaco-graphql-webpack/src/schema.ts:24"],
-   "family": "piattaforma di integrazione", "role": "second schema to choose in the Monaco webpack example",
+   "proof": [
+    {
+     "at": "examples/monaco-graphql-webpack/src/schema.ts:11",
+     "has": "https://api.github.com/graphql"
+    }
+   ]
+  },
+  {
+   "name": "SpaceX GraphQL API",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "examples/monaco-graphql-webpack/src/schema.ts:24"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "second schema to choose in the Monaco webpack example",
    "mode": "introspection over HTTP",
    "what": "The api.spacex.land GraphQL API offered by the schema picker.",
-   "proof": [{"at": "examples/monaco-graphql-webpack/src/schema.ts:24", "has": "https://api.spacex.land/graphql"}]},
-  {"name": "esm.sh", "type": "servizio o API", "position": "external",
-   "evidence": ["examples/graphiql-cdn/index.html:76", ".github/scripts/update-cdn-versions.mjs:58"],
-   "family": "provider", "role": "CDN that serves GraphiQL, React and graphql as ES modules to the CDN example",
+   "proof": [
+    {
+     "at": "examples/monaco-graphql-webpack/src/schema.ts:24",
+     "has": "https://api.spacex.land/graphql"
+    }
+   ]
+  },
+  {
+   "name": "esm.sh",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "examples/graphiql-cdn/index.html:76",
+    ".github/scripts/update-cdn-versions.mjs:58"
+   ],
+   "family": "provider",
+   "role": "CDN that serves GraphiQL, React and graphql as ES modules to the CDN example",
    "mode": "import map of module URLs with integrity hashes",
    "what": "The esm.sh module CDN.",
-   "proof": [{"at": "examples/graphiql-cdn/index.html:79", "has": "https://esm.sh/react@19.3.1"}]},
-  {"name": "npm registry", "type": "servizio o API", "position": "external",
-   "evidence": ["package.json:45", ".github/scripts/update-cdn-versions.mjs:40"],
-   "family": "provider", "role": "where the packages are published and where the CDN script reads the latest versions",
+   "proof": [
+    {
+     "at": "examples/graphiql-cdn/index.html:79",
+     "has": "https://esm.sh/react@19.3.1"
+    }
+   ]
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "package.json:45",
+    ".github/scripts/update-cdn-versions.mjs:40"
+   ],
+   "family": "provider",
+   "role": "where the packages are published and where the CDN script reads the latest versions",
    "mode": "changeset publish, and HTTP reads of dist-tags",
    "what": "The public npm registry.",
-   "proof": [{"at": ".github/scripts/update-cdn-versions.mjs:40", "has": "https://registry.npmjs.org/"}]},
-  {"name": "Netlify", "type": "servizio o API", "position": "external", "registry": "netlify",
-   "evidence": ["netlify.toml:4", "packages/graphiql-e2e/src/e2e.ts:77"],
-   "family": "provider", "role": "hosting of the demo site and its GraphQL function",
+   "proof": [
+    {
+     "at": ".github/scripts/update-cdn-versions.mjs:40",
+     "has": "https://registry.npmjs.org/"
+    }
+   ]
+  },
+  {
+   "name": "Netlify",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "netlify",
+   "evidence": [
+    "netlify.toml:4",
+    "packages/graphiql-e2e/src/e2e.ts:77"
+   ],
+   "family": "provider",
+   "role": "hosting of the demo site and its GraphQL function",
    "mode": "builds with the command of netlify.toml, serves packages/graphiql and runs the function",
    "what": "Netlify, which builds and hosts the demo site.",
-   "proof": [{"at": "netlify.toml:4", "has": "publish = \"packages/graphiql\""}]},
-  {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions",
-   "evidence": [".github/workflows/pr.yml:1", ".github/workflows/release.yml:1", ".github/workflows/update-cdn-example.yml:6"],
-   "family": "provider", "role": "continuous integration, release and scheduled jobs",
+   "proof": [
+    {
+     "at": "netlify.toml:4",
+     "has": "publish = \"packages/graphiql\""
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "evidence": [
+    ".github/workflows/pr.yml:1",
+    ".github/workflows/release.yml:1",
+    ".github/workflows/update-cdn-example.yml:6"
+   ],
+   "family": "provider",
+   "role": "continuous integration, release and scheduled jobs",
    "mode": "workflows of .github/workflows",
    "what": "GitHub's CI service that runs the four workflows.",
-   "proof": [{"at": ".github/workflows/pr.yml:1", "has": "name: PR"}]},
-  {"name": "GitHub Releases", "type": "servizio o API", "position": "external", "registry": "github",
-   "evidence": ["scripts/release-vscode.mts:93", ".github/workflows/release.yml:79"],
-   "family": "provider", "role": "where the .vsix files of the extensions are attached",
+   "proof": [
+    {
+     "at": ".github/workflows/pr.yml:1",
+     "has": "name: PR"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Releases",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": [
+    "scripts/release-vscode.mts:93",
+    ".github/workflows/release.yml:79"
+   ],
+   "family": "provider",
+   "role": "where the .vsix files of the extensions are attached",
    "mode": "gh release upload from the release workflow",
    "what": "The GitHub releases of the repository.",
-   "proof": [{"at": "scripts/release-vscode.mts:93", "has": "['release', 'upload', tag, path, '--clobber']"}]},
-  {"name": "Visual Studio Marketplace", "type": "servizio o API", "position": "external",
-   "evidence": ["scripts/release-vscode.mts:108", ".github/workflows/release.yml:99"],
-   "family": "provider", "role": "store of the VS Code extensions",
+   "proof": [
+    {
+     "at": "scripts/release-vscode.mts:93",
+     "has": "['release', 'upload', tag, path, '--clobber']"
+    }
+   ]
+  },
+  {
+   "name": "Visual Studio Marketplace",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "scripts/release-vscode.mts:108",
+    ".github/workflows/release.yml:99"
+   ],
+   "family": "provider",
+   "role": "store of the VS Code extensions",
    "mode": "vsce publish with a personal access token",
    "what": "Microsoft's marketplace of VS Code extensions.",
-   "proof": [{"at": "scripts/release-vscode.mts:108", "has": "publishVSIX(path, { pat, skipDuplicate: true })"}]},
-  {"name": "Open VSX Registry", "type": "servizio o API", "position": "external",
-   "evidence": ["scripts/release-vscode.mts:118", ".github/workflows/release.yml:101"],
-   "family": "provider", "role": "open registry of the VS Code extensions",
+   "proof": [
+    {
+     "at": "scripts/release-vscode.mts:108",
+     "has": "publishVSIX(path, { pat, skipDuplicate: true })"
+    }
+   ]
+  },
+  {
+   "name": "Open VSX Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "scripts/release-vscode.mts:118",
+    ".github/workflows/release.yml:101"
+   ],
+   "family": "provider",
+   "role": "open registry of the VS Code extensions",
    "mode": "ovsx publish with a personal access token",
    "what": "The Open VSX registry of editor extensions.",
-   "proof": [{"at": "scripts/release-vscode.mts:118", "has": "ovsxPublish({"}]},
-  {"name": "pkg.pr.new", "type": "servizio o API", "position": "external",
-   "evidence": [".github/workflows/pr.yml:221"],
-   "family": "provider", "role": "preview packages of each pull request",
+   "proof": [
+    {
+     "at": "scripts/release-vscode.mts:118",
+     "has": "ovsxPublish({"
+    }
+   ]
+  },
+  {
+   "name": "pkg.pr.new",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/pr.yml:221"
+   ],
+   "family": "provider",
+   "role": "preview packages of each pull request",
    "mode": "pnpm dlx pkg-pr-new publish from CI",
    "what": "The pkg.pr.new service of installable pull-request builds.",
-   "proof": [{"at": ".github/workflows/pr.yml:221", "has": "pkg-pr-new publish"}]},
-  {"name": "Workspace GraphQL project", "type": "filesystem", "position": "external",
-   "evidence": ["packages/graphql-language-service-server/src/GraphQLCache.ts:98", "packages/vscode-graphql-execution/src/providers/exec-content.ts:254", "packages/graphql-language-service-cli/src/client.ts:177"],
+   "proof": [
+    {
+     "at": ".github/workflows/pr.yml:221",
+     "has": "pkg-pr-new publish"
+    }
+   ]
+  },
+  {
+   "name": "Workspace GraphQL project",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "packages/graphql-language-service-server/src/GraphQLCache.ts:98",
+    "packages/vscode-graphql-execution/src/providers/exec-content.ts:254",
+    "packages/graphql-language-service-cli/src/client.ts:177"
+   ],
    "what": "The user's project on disk: its graphql-config file, schema files and documents with GraphQL.",
-   "proof": [{"at": "packages/graphql-language-service-server/src/GraphQLCache.ts:98", "has": "loadConfig({"}]},
-  {"name": "Schema cache folder", "type": "filesystem", "position": "external",
-   "evidence": ["packages/graphql-language-service-server/src/MessageProcessor.ts:137", "packages/graphql-language-service-server/src/MessageProcessor.ts:1208"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service-server/src/GraphQLCache.ts:98",
+     "has": "loadConfig({"
+    }
+   ]
+  },
+  {
+   "name": "Schema cache folder",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "packages/graphql-language-service-server/src/MessageProcessor.ts:137",
+    "packages/graphql-language-service-server/src/MessageProcessor.ts:1208"
+   ],
    "what": "The graphql-language-service folder under the system's temporary directory where the server writes each project's schema as a file.",
-   "proof": [{"at": "packages/graphql-language-service-server/src/MessageProcessor.ts:137", "has": "'graphql-language-service'"}]},
-  {"name": "Collections JSON file", "type": "filesystem", "position": "external",
-   "evidence": ["packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31", "packages/graphiql-plugin-collections/src/components/import-dialog.tsx:53"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service-server/src/MessageProcessor.ts:137",
+     "has": "'graphql-language-service'"
+    }
+   ]
+  },
+  {
+   "name": "Collections JSON file",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31",
+    "packages/graphiql-plugin-collections/src/components/import-dialog.tsx:53"
+   ],
    "what": "The graphiql-collections.json file a person downloads and imports again.",
-   "proof": [{"at": "packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31", "has": "graphiql-collections.json"}]},
-
-  {"name": "GraphiQL IDE", "type": "applicazione", "inside": "GraphiQL", "members": ["packages/graphiql"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31",
+     "has": "graphiql-collections.json"
+    }
+   ]
+  },
+  {
+   "name": "GraphiQL IDE",
+   "type": "applicazione",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/graphiql"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "The ready-made IDE component (package graphiql): the React SDK's editors with the documentation explorer, history, query builder and collections plugins.",
-   "proof": [{"at": "packages/graphiql/src/GraphiQL.tsx:140", "has": "<GraphiQLProvider"}, {"at": "packages/graphiql/src/GraphiQL.tsx:56", "has": "DEFAULT_PLUGINS"}]},
-  {"name": "Editor workspace", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-react/src/components/operation-editor.tsx", "packages/graphiql-react/src/components/variables-editor.tsx",
-               "packages/graphiql-react/src/components/request-headers-editor.tsx", "packages/graphiql-react/src/components/tabs",
-               "packages/graphiql-react/src/components/execute-button", "packages/graphiql-react/src/components/top-bar",
-               "packages/graphiql-react/src/components/var-headers-strip", "packages/graphiql/src/ui"],
+   "proof": [
+    {
+     "at": "packages/graphiql/src/GraphiQL.tsx:140",
+     "has": "<GraphiQLProvider"
+    },
+    {
+     "at": "packages/graphiql/src/GraphiQL.tsx:57",
+     "has": "DEFAULT_PLUGINS"
+    }
+   ]
+  },
+  {
+   "name": "Editor workspace",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-react/src/components/operation-editor.tsx",
+    "packages/graphiql-react/src/components/variables-editor.tsx",
+    "packages/graphiql-react/src/components/request-headers-editor.tsx",
+    "packages/graphiql-react/src/components/tabs",
+    "packages/graphiql-react/src/components/execute-button",
+    "packages/graphiql-react/src/components/top-bar",
+    "packages/graphiql-react/src/components/var-headers-strip",
+    "packages/graphiql/src/ui"
+   ],
    "what": "The tabs with the operation, variables and headers editors, the Run button and the activity bar.",
-   "proof": [{"at": "packages/graphiql-react/src/components/operation-editor.tsx:94", "has": "export const OperationEditor"}]},
-  {"name": "Response pane", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-react/src/components/response-editor"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/components/operation-editor.tsx:94",
+     "has": "export const OperationEditor"
+    }
+   ]
+  },
+  {
+   "name": "Response pane",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-react/src/components/response-editor"
+   ],
    "what": "The response of the last run as JSON or as a table, with status, headers and timing.",
-   "proof": [{"at": "packages/graphiql-react/src/components/response-editor/index.tsx:41", "has": "export const ResponseEditor"}]},
-  {"name": "Settings dialog", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-react/src/components/settings-dialog", "packages/graphiql-react/src/hooks/use-graphiql-settings.ts"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/components/response-editor/index.tsx:41",
+     "has": "export const ResponseEditor"
+    }
+   ]
+  },
+  {
+   "name": "Settings dialog",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-react/src/components/settings-dialog",
+    "packages/graphiql-react/src/hooks/use-graphiql-settings.ts"
+   ],
    "what": "Theme, density, font size and header persistence.",
-   "proof": [{"at": "packages/graphiql-react/src/components/settings-dialog/index.tsx:181", "has": "onChange={setTheme}"}]},
-  {"name": "Documentation explorer", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-plugin-doc-explorer/src"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/components/settings-dialog/index.tsx:181",
+     "has": "onChange={setTheme}"
+    }
+   ]
+  },
+  {
+   "name": "Documentation explorer",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-plugin-doc-explorer/src"
+   ],
    "what": "The browsable and searchable documentation of the schema's types, fields and directives.",
-   "proof": [{"at": "packages/graphiql-plugin-doc-explorer/src/components/doc-explorer.tsx:24", "has": "'schema'"}]},
-  {"name": "History", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-plugin-history/src"],
+   "proof": [
+    {
+     "at": "packages/graphiql-plugin-doc-explorer/src/components/doc-explorer.tsx:24",
+     "has": "'schema'"
+    }
+   ]
+  },
+  {
+   "name": "History",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-plugin-history/src"
+   ],
    "what": "The list of operations run, with favourites.",
-   "proof": [{"at": "packages/graphiql-plugin-history/src/components.tsx:21", "has": "useHistory()"}]},
-  {"name": "Collections", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-plugin-collections/src"],
+   "proof": [
+    {
+     "at": "packages/graphiql-plugin-history/src/components.tsx:21",
+     "has": "useHistory()"
+    }
+   ]
+  },
+  {
+   "name": "Collections",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-plugin-collections/src"
+   ],
    "what": "Named collections of saved operations, with save, open, export and import.",
-   "proof": [{"at": "packages/graphiql-plugin-collections/src/components/save-dialog.tsx:37", "has": "commitSaveDialog"}]},
-  {"name": "Query builder", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-plugin-query-builder/src"],
+   "proof": [
+    {
+     "at": "packages/graphiql-plugin-collections/src/components/save-dialog.tsx:37",
+     "has": "commitSaveDialog"
+    }
+   ]
+  },
+  {
+   "name": "Query builder",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-plugin-query-builder/src"
+   ],
    "what": "A tree of the schema's fields whose checkboxes write the operation.",
-   "proof": [{"at": "packages/graphiql-plugin-query-builder/src/components/use-working-document.ts:151", "has": "queryEditor.setValue(printed)"}]},
-  {"name": "Code exporter", "type": "schermata", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-plugin-code-exporter/src"],
+   "proof": [
+    {
+     "at": "packages/graphiql-plugin-query-builder/src/components/use-working-document.ts:151",
+     "has": "queryEditor.setValue(printed)"
+    }
+   ]
+  },
+  {
+   "name": "Code exporter",
+   "type": "schermata",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-plugin-code-exporter/src"
+   ],
    "what": "An optional plugin that shows the current operations as code snippets.",
-   "proof": [{"at": "packages/graphiql-plugin-code-exporter/src/index.tsx:18", "has": "query={operationsString}"}]},
-  {"name": "Editor tabs", "type": "entità", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-react/src/utility/tabs.ts", "store:localStorage/graphiql:tabState", "store:localStorage/graphiql:query",
-               "store:localStorage/graphiql:variables", "store:localStorage/graphiql:headers"],
+   "proof": [
+    {
+     "at": "packages/graphiql-plugin-code-exporter/src/index.tsx:18",
+     "has": "query={operationsString}"
+    }
+   ]
+  },
+  {
+   "name": "Editor tabs",
+   "type": "entità",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-react/src/utility/tabs.ts",
+    "store:localStorage/graphiql:tabState",
+    "store:localStorage/graphiql:query",
+    "store:localStorage/graphiql:variables",
+    "store:localStorage/graphiql:headers"
+   ],
    "what": "The open tabs with their operation, variables and headers, kept in localStorage.",
-   "proof": [{"at": "packages/graphiql-react/src/constants.ts:55", "has": "tabs: 'tabState'"}]},
-  {"name": "IDE preferences", "type": "entità", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-react/src/constants.ts", "store:localStorage/graphiql:settings", "store:localStorage/graphiql:theme",
-               "store:localStorage/graphiql:visiblePlugin", "store:localStorage/graphiql:shouldPersistHeaders",
-               "store:localStorage/graphiql:responseView", "store:localStorage/graphiql:transportUpgradeBannerDismissed"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/constants.ts:55",
+     "has": "tabs: 'tabState'"
+    }
+   ]
+  },
+  {
+   "name": "IDE preferences",
+   "type": "entità",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-react/src/constants.ts",
+    "store:localStorage/graphiql:settings",
+    "store:localStorage/graphiql:theme",
+    "store:localStorage/graphiql:visiblePlugin",
+    "store:localStorage/graphiql:shouldPersistHeaders",
+    "store:localStorage/graphiql:responseView",
+    "store:localStorage/graphiql:transportUpgradeBannerDismissed"
+   ],
    "what": "Theme, density, font size, open plugin, response view and header persistence.",
-   "proof": [{"at": "packages/graphiql-react/src/hooks/use-graphiql-settings.ts:17", "has": "'graphiql:settings'"}]},
-  {"name": "Operation history", "type": "entità", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-toolkit/src/storage/history.ts", "packages/graphiql-toolkit/src/storage/query.ts",
-               "store:localStorage/graphiql:queries", "store:localStorage/graphiql:favorites"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/hooks/use-graphiql-settings.ts:17",
+     "has": "'graphiql:settings'"
+    }
+   ]
+  },
+  {
+   "name": "Operation history",
+   "type": "entità",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-toolkit/src/storage/history.ts",
+    "packages/graphiql-toolkit/src/storage/query.ts",
+    "store:localStorage/graphiql:queries",
+    "store:localStorage/graphiql:favorites"
+   ],
    "what": "The operations run and the favourites.",
-   "proof": [{"at": "packages/graphiql-toolkit/src/storage/history.ts:22", "has": "'queries'"}]},
-  {"name": "Collection", "type": "entità", "inside": "GraphiQL IDE", "on": ["Browser"],
-   "members": ["packages/graphiql-plugin-collections/src/storage", "packages/graphiql-plugin-collections/src/types.ts",
-               "store:localStorage/graphiql:collections", "store:localStorage/graphiql:collections:tab-links"],
+   "proof": [
+    {
+     "at": "packages/graphiql-toolkit/src/storage/history.ts:22",
+     "has": "'queries'"
+    }
+   ]
+  },
+  {
+   "name": "Collection",
+   "type": "entità",
+   "inside": "GraphiQL IDE",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-plugin-collections/src/storage",
+    "packages/graphiql-plugin-collections/src/types.ts",
+    "store:localStorage/graphiql:collections",
+    "store:localStorage/graphiql:collections:tab-links"
+   ],
    "what": "A named group of saved operations, and the links of tabs to saved items.",
-   "proof": [{"at": "packages/graphiql-plugin-collections/src/storage/local-storage.ts:3", "has": "'graphiql:collections'"}]},
-
-  {"name": "React SDK", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/graphiql-react"],
+   "proof": [
+    {
+     "at": "packages/graphiql-plugin-collections/src/storage/local-storage.ts:3",
+     "has": "'graphiql:collections'"
+    }
+   ]
+  },
+  {
+   "name": "React SDK",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/graphiql-react"
+   ],
    "what": "@graphiql/react: the provider, the zustand stores, the Monaco editors and the UI components GraphiQL is built from.",
-   "proof": [{"at": "packages/graphiql-react/package.json:2", "has": "@graphiql/react"}]},
-  {"name": "GraphiQL provider", "type": "funzionalità", "inside": "React SDK", "members": ["packages/graphiql-react/src/components/provider.tsx"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/package.json:2",
+     "has": "@graphiql/react"
+    }
+   ]
+  },
+  {
+   "name": "GraphiQL provider",
+   "type": "funzionalità",
+   "inside": "React SDK",
+   "members": [
+    "packages/graphiql-react/src/components/provider.tsx"
+   ],
    "what": "Creates the stores from the props and from storage, restores the tabs and starts the introspection.",
-   "proof": [{"at": "packages/graphiql-react/src/components/provider.tsx:400", "has": "void actions.introspect();"}]},
-  {"name": "Execution store", "type": "funzionalità", "inside": "React SDK", "members": ["packages/graphiql-react/src/stores/execution.ts"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/components/provider.tsx:400",
+     "has": "void actions.introspect();"
+    }
+   ]
+  },
+  {
+   "name": "Execution store",
+   "type": "funzionalità",
+   "inside": "React SDK",
+   "members": [
+    "packages/graphiql-react/src/stores/execution.ts"
+   ],
    "what": "Runs the active operation through the transport or the legacy fetcher and writes the response.",
-   "proof": [{"at": "packages/graphiql-react/src/stores/execution.ts:347", "has": "async run()"}]},
-  {"name": "Schema store", "type": "funzionalità", "inside": "React SDK", "members": ["packages/graphiql-react/src/stores/schema.ts"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/stores/execution.ts:347",
+     "has": "async run()"
+    }
+   ]
+  },
+  {
+   "name": "Schema store",
+   "type": "funzionalità",
+   "inside": "React SDK",
+   "members": [
+    "packages/graphiql-react/src/stores/schema.ts"
+   ],
    "what": "Sends the introspection query and builds the client schema.",
-   "proof": [{"at": "packages/graphiql-react/src/stores/schema.ts:60", "has": "async introspect()"}]},
-  {"name": "Editor store", "type": "funzionalità", "inside": "React SDK",
-   "members": ["packages/graphiql-react/src/stores/editor.ts", "packages/graphiql-react/src/stores/theme.ts", "packages/graphiql-react/src/stores/plugin.ts", "packages/graphiql-react/src/stores/storage.ts"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/stores/schema.ts:60",
+     "has": "async introspect()"
+    }
+   ]
+  },
+  {
+   "name": "Editor store",
+   "type": "funzionalità",
+   "inside": "React SDK",
+   "members": [
+    "packages/graphiql-react/src/stores/editor.ts",
+    "packages/graphiql-react/src/stores/theme.ts",
+    "packages/graphiql-react/src/stores/plugin.ts",
+    "packages/graphiql-react/src/stores/storage.ts"
+   ],
    "what": "The state of tabs, editors, plugins and theme, and their writes to storage.",
-   "proof": [{"at": "packages/graphiql-react/src/stores/editor.ts:554", "has": "storage.set(STORAGE_KEY.tabs, serializedTabs)"}]},
-  {"name": "Monaco setup", "type": "funzionalità", "inside": "React SDK",
-   "members": ["packages/graphiql-react/src/stores/monaco.ts", "packages/graphiql-react/src/setup-workers"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/stores/editor.ts:554",
+     "has": "storage.set(STORAGE_KEY.tabs, serializedTabs)"
+    }
+   ]
+  },
+  {
+   "name": "Monaco setup",
+   "type": "funzionalità",
+   "inside": "React SDK",
+   "members": [
+    "packages/graphiql-react/src/stores/monaco.ts",
+    "packages/graphiql-react/src/setup-workers"
+   ],
    "what": "Loads Monaco and monaco-graphql and wires the web workers for Vite, webpack and esm.sh.",
-   "proof": [{"at": "packages/graphiql-react/src/stores/monaco.ts:85", "has": "initializeMode({"}]},
-
-  {"name": "Toolkit", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/graphiql-toolkit"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/src/stores/monaco.ts:85",
+     "has": "initializeMode({"
+    }
+   ]
+  },
+  {
+   "name": "Toolkit",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/graphiql-toolkit"
+   ],
    "what": "@graphiql/toolkit: transports and fetchers, storage API and GraphQL helpers.",
-   "proof": [{"at": "packages/graphiql-toolkit/package.json:2", "has": "@graphiql/toolkit"}]},
-  {"name": "Transport", "type": "funzionalità", "inside": "Toolkit",
-   "members": ["packages/graphiql-toolkit/src/create-transport", "packages/graphiql-toolkit/src/create-fetcher"],
+   "proof": [
+    {
+     "at": "packages/graphiql-toolkit/package.json:2",
+     "has": "@graphiql/toolkit"
+    }
+   ]
+  },
+  {
+   "name": "Transport",
+   "type": "funzionalità",
+   "inside": "Toolkit",
+   "members": [
+    "packages/graphiql-toolkit/src/create-transport",
+    "packages/graphiql-toolkit/src/create-fetcher"
+   ],
    "what": "Sends operations over HTTP (with method discovery and multipart incremental delivery) and subscriptions through a graphql-ws or graphql-sse client.",
-   "proof": [{"at": "packages/graphiql-toolkit/src/create-transport/createTransport.ts:85", "has": "export function createTransport"}]},
-  {"name": "Storage API", "type": "funzionalità", "inside": "Toolkit", "members": ["packages/graphiql-toolkit/src/storage"],
+   "proof": [
+    {
+     "at": "packages/graphiql-toolkit/src/create-transport/createTransport.ts:85",
+     "has": "export function createTransport"
+    }
+   ]
+  },
+  {
+   "name": "Storage API",
+   "type": "funzionalità",
+   "inside": "Toolkit",
+   "members": [
+    "packages/graphiql-toolkit/src/storage"
+   ],
    "what": "A namespaced wrapper of localStorage, and the history and favourites stores.",
-   "proof": [{"at": "packages/graphiql-toolkit/src/storage/base.ts:141", "has": "STORAGE_NAMESPACE = 'graphiql'"}]},
-
-  {"name": "Language service", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/graphql-language-service"],
+   "proof": [
+    {
+     "at": "packages/graphiql-toolkit/src/storage/base.ts:141",
+     "has": "STORAGE_NAMESPACE = 'graphiql'"
+    }
+   ]
+  },
+  {
+   "name": "Language service",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/graphql-language-service"
+   ],
    "what": "graphql-language-service: the online parser and the diagnostics, autocomplete, hover, definition and outline shared by every editor integration.",
-   "proof": [{"at": "packages/graphql-language-service/src/interface/getDiagnostics.ts:58", "has": "export function getDiagnostics"}]},
-  {"name": "Monaco GraphQL mode", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/monaco-graphql"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service/src/interface/getDiagnostics.ts:58",
+     "has": "export function getDiagnostics"
+    }
+   ]
+  },
+  {
+   "name": "Monaco GraphQL mode",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/monaco-graphql"
+   ],
    "what": "monaco-graphql: the GraphQL language for the Monaco editor, with its providers and worker manager.",
-   "proof": [{"at": "packages/monaco-graphql/src/languageFeatures.ts:127", "has": "worker.doValidation"}]},
-  {"name": "GraphQL worker", "type": "funzionalità", "inside": "Monaco GraphQL mode",
-   "members": ["packages/monaco-graphql/src/GraphQLWorker.ts", "packages/monaco-graphql/src/graphql.worker.ts", "packages/monaco-graphql/src/LanguageService.ts"],
+   "proof": [
+    {
+     "at": "packages/monaco-graphql/src/languageFeatures.ts:127",
+     "has": "worker.doValidation"
+    }
+   ]
+  },
+  {
+   "name": "GraphQL worker",
+   "type": "funzionalità",
+   "inside": "Monaco GraphQL mode",
+   "members": [
+    "packages/monaco-graphql/src/GraphQLWorker.ts",
+    "packages/monaco-graphql/src/graphql.worker.ts",
+    "packages/monaco-graphql/src/LanguageService.ts"
+   ],
    "what": "The web worker that validates, completes and hovers GraphQL documents against the schema.",
-   "proof": [{"at": "packages/monaco-graphql/src/GraphQLWorker.ts:38", "has": "public async doValidation"}]},
-  {"name": "CodeMirror 5 mode", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/codemirror-graphql"],
+   "proof": [
+    {
+     "at": "packages/monaco-graphql/src/GraphQLWorker.ts:38",
+     "has": "public async doValidation"
+    }
+   ]
+  },
+  {
+   "name": "CodeMirror 5 mode",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/codemirror-graphql"
+   ],
    "what": "codemirror-graphql: GraphQL mode, hint, lint, info and jump add-ons for CodeMirror 5, with a legacy CodeMirror 6 mode.",
-   "proof": [{"at": "packages/codemirror-graphql/src/hint.ts:20", "has": "getAutocompleteSuggestions"}]},
-  {"name": "CodeMirror 6 extension", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/cm6-graphql"],
+   "proof": [
+    {
+     "at": "packages/codemirror-graphql/src/hint.ts:20",
+     "has": "getAutocompleteSuggestions"
+    }
+   ]
+  },
+  {
+   "name": "CodeMirror 6 extension",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/cm6-graphql"
+   ],
    "what": "cm6-graphql: a Lezer grammar and completion, lint and jump extensions for CodeMirror 6.",
-   "proof": [{"at": "packages/cm6-graphql/src/completions.ts:3", "has": "getAutocompleteSuggestions"}]},
-
-  {"name": "Language server", "type": "servizio o API", "inside": "GraphiQL", "members": ["packages/graphql-language-service-server"],
+   "proof": [
+    {
+     "at": "packages/cm6-graphql/src/completions.ts:3",
+     "has": "getAutocompleteSuggestions"
+    }
+   ]
+  },
+  {
+   "name": "Language server",
+   "type": "servizio o API",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/graphql-language-service-server"
+   ],
    "what": "graphql-language-service-server: the GraphQL Language Server Protocol server over node IPC, stdio or a socket.",
-   "proof": [{"at": "packages/graphql-language-service-server/src/startServer.ts:99", "has": "switch (finalOptions.method)"}]},
-  {"name": "Message processor", "type": "servizio o API", "inside": "Language server",
-   "members": ["packages/graphql-language-service-server/src/startServer.ts", "packages/graphql-language-service-server/src/MessageProcessor.ts", "packages/graphql-language-service-server/src/GraphQLLanguageService.ts"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service-server/src/startServer.ts:99",
+     "has": "switch (finalOptions.method)"
+    }
+   ]
+  },
+  {
+   "name": "Message processor",
+   "type": "servizio o API",
+   "inside": "Language server",
+   "members": [
+    "packages/graphql-language-service-server/src/startServer.ts",
+    "packages/graphql-language-service-server/src/MessageProcessor.ts",
+    "packages/graphql-language-service-server/src/GraphQLLanguageService.ts"
+   ],
    "what": "Handles the LSP requests and notifications: diagnostics, completion, hover, definition, symbols.",
-   "proof": [{"at": "packages/graphql-language-service-server/src/startServer.ts:259", "has": "messageProcessor.handleCompletionRequest(params)"}]},
-  {"name": "Project cache", "type": "funzionalità", "inside": "Language server",
-   "members": ["packages/graphql-language-service-server/src/GraphQLCache.ts"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service-server/src/startServer.ts:259",
+     "has": "messageProcessor.handleCompletionRequest(params)"
+    }
+   ]
+  },
+  {
+   "name": "Project cache",
+   "type": "funzionalità",
+   "inside": "Language server",
+   "members": [
+    "packages/graphql-language-service-server/src/GraphQLCache.ts"
+   ],
    "what": "Loads graphql-config and keeps each project's schema and fragments.",
-   "proof": [{"at": "packages/graphql-language-service-server/src/GraphQLCache.ts:635", "has": "await projectConfig.getSchema()"}]},
-  {"name": "Embedded GraphQL extraction", "type": "funzionalità", "inside": "Language server",
-   "members": ["packages/graphql-language-service-server/src/findGraphQLTags.ts", "packages/graphql-language-service-server/src/parsers"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service-server/src/GraphQLCache.ts:635",
+     "has": "await projectConfig.getSchema()"
+    }
+   ]
+  },
+  {
+   "name": "Embedded GraphQL extraction",
+   "type": "funzionalità",
+   "inside": "Language server",
+   "members": [
+    "packages/graphql-language-service-server/src/findGraphQLTags.ts",
+    "packages/graphql-language-service-server/src/parsers"
+   ],
    "what": "Finds GraphQL in JavaScript, TypeScript, Vue, Svelte and Astro files.",
-   "proof": [{"at": "packages/graphql-language-service-server/src/findGraphQLTags.ts:30", "has": "export async function findGraphQLTags"}]},
-  {"name": "Language server CLI", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/graphql-language-service-cli"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service-server/src/findGraphQLTags.ts:30",
+     "has": "export async function findGraphQLTags"
+    }
+   ]
+  },
+  {
+   "name": "Language server CLI",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/graphql-language-service-cli"
+   ],
    "what": "The graphql-lsp command: server, validate, autocomplete and outline.",
-   "proof": [{"at": "packages/graphql-language-service-cli/src/cli.ts:40", "has": ".command('server'"}]},
-
-  {"name": "VS Code GraphQL extension", "type": "applicazione", "inside": "GraphiQL", "members": ["packages/vscode-graphql"], "on": ["VS Code"],
+   "proof": [
+    {
+     "at": "packages/graphql-language-service-cli/src/cli.ts:40",
+     "has": ".command('server'"
+    }
+   ]
+  },
+  {
+   "name": "VS Code GraphQL extension",
+   "type": "applicazione",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/vscode-graphql"
+   ],
+   "on": [
+    "VS Code"
+   ],
    "what": "vscode-graphql: starts the language server for the workspace and shows its diagnostics, completion and status.",
-   "proof": [{"at": "packages/vscode-graphql/src/extension.ts:121", "has": "new LanguageClient("}]},
-  {"name": "VS Code execution extension", "type": "applicazione", "inside": "GraphiQL", "members": ["packages/vscode-graphql-execution"], "on": ["VS Code"],
+   "proof": [
+    {
+     "at": "packages/vscode-graphql/src/extension.ts:121",
+     "has": "new LanguageClient("
+    }
+   ]
+  },
+  {
+   "name": "VS Code execution extension",
+   "type": "applicazione",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/vscode-graphql-execution"
+   ],
+   "on": [
+    "VS Code"
+   ],
    "what": "vscode-graphql-execution: runs the operations of a file against an endpoint of graphql-config.",
-   "proof": [{"at": "packages/vscode-graphql-execution/src/extension.ts:67", "has": "vscode-graphql-execution.contentProvider"}]},
-  {"name": "Execute CodeLens", "type": "schermata", "inside": "VS Code execution extension", "on": ["VS Code"],
-   "members": ["packages/vscode-graphql-execution/src/providers/exec-codelens.ts", "packages/vscode-graphql-execution/src/helpers/source.ts"],
+   "proof": [
+    {
+     "at": "packages/vscode-graphql-execution/src/extension.ts:67",
+     "has": "vscode-graphql-execution.contentProvider"
+    }
+   ]
+  },
+  {
+   "name": "Execute CodeLens",
+   "type": "schermata",
+   "inside": "VS Code execution extension",
+   "on": [
+    "VS Code"
+   ],
+   "members": [
+    "packages/vscode-graphql-execution/src/providers/exec-codelens.ts",
+    "packages/vscode-graphql-execution/src/helpers/source.ts"
+   ],
    "what": "The Execute Query, Mutation or Subscription link above each operation.",
-   "proof": [{"at": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:43", "has": "Execute ${capitalize"}]},
-  {"name": "Execution result panel", "type": "schermata", "inside": "VS Code execution extension", "on": ["VS Code"],
-   "members": ["packages/vscode-graphql-execution/src/providers/exec-content.ts", "packages/vscode-graphql-execution/src/helpers/network.ts"],
+   "proof": [
+    {
+     "at": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:43",
+     "has": "Execute ${capitalize"
+    }
+   ]
+  },
+  {
+   "name": "Execution result panel",
+   "type": "schermata",
+   "inside": "VS Code execution extension",
+   "on": [
+    "VS Code"
+   ],
+   "members": [
+    "packages/vscode-graphql-execution/src/providers/exec-content.ts",
+    "packages/vscode-graphql-execution/src/helpers/network.ts"
+   ],
    "what": "The webview that asks for variables, picks the endpoint, sends the operation and shows the result.",
-   "proof": [{"at": "packages/vscode-graphql-execution/src/extension.ts:71", "has": "createWebviewPanel"}]},
-  {"name": "VS Code syntax extension", "type": "funzionalità", "inside": "GraphiQL", "members": ["packages/vscode-graphql-syntax"],
+   "proof": [
+    {
+     "at": "packages/vscode-graphql-execution/src/extension.ts:71",
+     "has": "createWebviewPanel"
+    }
+   ]
+  },
+  {
+   "name": "VS Code syntax extension",
+   "type": "funzionalità",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/vscode-graphql-syntax"
+   ],
    "what": "vscode-graphql-syntax: TextMate grammars for GraphQL files and GraphQL embedded in JavaScript, Markdown, PHP, Python, Reason, ReScript and Scala.",
-   "proof": [{"at": "packages/vscode-graphql-syntax/package.json:51", "has": "\"grammars\""}]},
-
-  {"name": "Demo app", "type": "applicazione", "inside": "GraphiQL", "members": ["packages/graphiql-e2e"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/vscode-graphql-syntax/package.json:51",
+     "has": "\"grammars\""
+    }
+   ]
+  },
+  {
+   "name": "Demo app",
+   "type": "applicazione",
+   "inside": "GraphiQL",
+   "members": [
+    "packages/graphiql-e2e"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "graphiql-e2e: the GraphiQL page of the Netlify demo, of the Vite dev server and of the Cypress tests, with its test GraphQL server.",
-   "proof": [{"at": "packages/graphiql-e2e/package.json:2", "has": "graphiql-e2e"}]},
-  {"name": "Demo page", "type": "schermata", "inside": "Demo app", "on": ["Browser"],
-   "members": ["packages/graphiql-e2e/src", "packages/graphiql-e2e/index.html"],
+   "proof": [
+    {
+     "at": "packages/graphiql-e2e/package.json:2",
+     "has": "graphiql-e2e"
+    }
+   ]
+  },
+  {
+   "name": "Demo page",
+   "type": "schermata",
+   "inside": "Demo app",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-e2e/src",
+    "packages/graphiql-e2e/index.html"
+   ],
    "what": "GraphiQL with query, variables and headers mirrored in the URL, pointed at /graphql locally and at the Netlify function when deployed.",
-   "proof": [{"at": "packages/graphiql-e2e/src/e2e.ts:91", "has": "transport: createTransport({"}]},
-  {"name": "E2E test server", "type": "servizio o API", "inside": "Demo app", "members": ["packages/graphiql-e2e/test"],
-   "routes": ["GET /graphql", "POST /graphql", "GET /subscriptions", "GET /resources", "GET /"],
+   "proof": [
+    {
+     "at": "packages/graphiql-e2e/src/e2e.ts:91",
+     "has": "transport: createTransport({"
+    }
+   ]
+  },
+  {
+   "name": "E2E test server",
+   "type": "servizio o API",
+   "inside": "Demo app",
+   "members": [
+    "packages/graphiql-e2e/test"
+   ],
+   "routes": [
+    "GET /graphql",
+    "POST /graphql",
+    "GET /subscriptions",
+    "GET /resources",
+    "GET /"
+   ],
    "what": "Express server with the test schema over HTTP (graphql-helix) and WebSocket (graphql-ws), serving the built demo or redirecting to Vite.",
-   "proof": [{"at": "packages/graphiql-e2e/test/e2e-server.js:55", "has": "app.post('/graphql', handler);"}, {"at": "packages/graphiql-e2e/test/e2e-server.js:96", "has": "path: '/subscriptions'"}]},
-  {"name": "Cypress suite", "type": "altro", "inside": "Demo app",
-   "members": ["packages/graphiql-e2e/cypress", "packages/graphiql-e2e/cypress.config.ts"],
+   "proof": [
+    {
+     "at": "packages/graphiql-e2e/test/e2e-server.js:55",
+     "has": "app.post('/graphql', handler);"
+    },
+    {
+     "at": "packages/graphiql-e2e/test/e2e-server.js:96",
+     "has": "path: '/subscriptions'"
+    }
+   ]
+  },
+  {
+   "name": "Cypress suite",
+   "type": "altro",
+   "inside": "Demo app",
+   "members": [
+    "packages/graphiql-e2e/cypress",
+    "packages/graphiql-e2e/cypress.config.ts"
+   ],
    "what": "The end-to-end and accessibility tests that drive the demo page in Chrome.",
-   "proof": [{"at": "packages/graphiql-e2e/cypress.config.ts:17", "has": "baseUrl: `http://localhost:${port}`"}]},
-  {"name": "Netlify GraphQL function", "type": "servizio o API", "inside": "GraphiQL", "members": ["functions"], "on": ["Netlify"],
-   "routes": ["GET /.netlify/functions/graphql", "POST /.netlify/functions/graphql", "OPTIONS /.netlify/functions/graphql"],
+   "proof": [
+    {
+     "at": "packages/graphiql-e2e/cypress.config.ts:17",
+     "has": "baseUrl: `http://localhost:${port}`"
+    }
+   ]
+  },
+  {
+   "name": "Netlify GraphQL function",
+   "type": "servizio o API",
+   "inside": "GraphiQL",
+   "members": [
+    "functions"
+   ],
+   "on": [
+    "Netlify"
+   ],
+   "routes": [
+    "GET /.netlify/functions/graphql",
+    "POST /.netlify/functions/graphql",
+    "OPTIONS /.netlify/functions/graphql"
+   ],
    "what": "The serverless GraphQL endpoint of the deployed demo, with the test schema and buffered incremental delivery and no subscriptions.",
-   "proof": [{"at": "functions/graphql.ts:137", "has": "export const handler = createHandler({"}]},
-  {"name": "Component Storybooks", "type": "applicazione", "inside": "GraphiQL", "on": ["Browser"],
-   "members": ["packages/graphiql-react/.storybook", "packages/graphiql-plugin-doc-explorer/.storybook", "packages/graphiql-plugin-query-builder/.storybook"],
+   "proof": [
+    {
+     "at": "functions/graphql.ts:137",
+     "has": "export const handler = createHandler({"
+    }
+   ]
+  },
+  {
+   "name": "Component Storybooks",
+   "type": "applicazione",
+   "inside": "GraphiQL",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/graphiql-react/.storybook",
+    "packages/graphiql-plugin-doc-explorer/.storybook",
+    "packages/graphiql-plugin-query-builder/.storybook"
+   ],
    "what": "Storybooks of the React SDK (with the history and query builder stories) and of the documentation explorer and query builder plugins.",
-   "proof": [{"at": "packages/graphiql-react/.storybook/main.ts:6", "has": "graphiql-plugin-history/src"}]},
-
-  {"name": "Examples", "type": "altro", "inside": "GraphiQL", "members": ["examples"],
+   "proof": [
+    {
+     "at": "packages/graphiql-react/.storybook/main.ts:6",
+     "has": "graphiql-plugin-history/src"
+    }
+   ]
+  },
+  {
+   "name": "Examples",
+   "type": "altro",
+   "inside": "GraphiQL",
+   "members": [
+    "examples"
+   ],
    "what": "Ten integration examples, six in the pnpm workspace and four standalone.",
-   "proof": [{"at": "pnpm-workspace.yaml:8", "has": "examples/graphiql-vite"}]},
-  {"name": "GraphiQL Vite example", "type": "applicazione", "inside": "Examples", "members": ["examples/graphiql-vite"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "pnpm-workspace.yaml:8",
+     "has": "examples/graphiql-vite"
+    }
+   ]
+  },
+  {
+   "name": "GraphiQL Vite example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/graphiql-vite"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "GraphiQL in a Vite app against the NASA Earthdata API.",
-   "proof": [{"at": "examples/graphiql-vite/src/App.jsx:6", "has": "graphql.earthdata.nasa.gov"}]},
-  {"name": "GraphiQL React Router example", "type": "applicazione", "inside": "Examples", "members": ["examples/graphiql-vite-react-router"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/graphiql-vite/src/App.jsx:6",
+     "has": "graphql.earthdata.nasa.gov"
+    }
+   ]
+  },
+  {
+   "name": "GraphiQL React Router example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/graphiql-vite-react-router"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "GraphiQL rendered on the client in a React Router framework app.",
-   "proof": [{"at": "examples/graphiql-vite-react-router/app/routes/_index/graphiql.client.tsx:16", "has": "graphql.earthdata.nasa.gov"}]},
-  {"name": "GraphiQL Next.js example", "type": "applicazione", "inside": "Examples", "members": ["examples/graphiql-nextjs"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/graphiql-vite-react-router/app/routes/_index/graphiql.client.tsx:16",
+     "has": "graphql.earthdata.nasa.gov"
+    }
+   ]
+  },
+  {
+   "name": "GraphiQL Next.js example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/graphiql-nextjs"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "Standalone Next.js App Router example outside the workspace.",
-   "proof": [{"at": "examples/graphiql-nextjs/src/app/graphiql.tsx:11", "has": "graphql.earthdata.nasa.gov"}]},
-  {"name": "GraphiQL webpack example", "type": "applicazione", "inside": "Examples", "members": ["examples/graphiql-webpack"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/graphiql-nextjs/src/app/graphiql.tsx:11",
+     "has": "graphql.earthdata.nasa.gov"
+    }
+   ]
+  },
+  {
+   "name": "GraphiQL webpack example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/graphiql-webpack"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "GraphiQL built with webpack, with a server-select plugin and the code exporter; staged into the demo site.",
-   "proof": [{"at": "examples/graphiql-webpack/src/index.jsx:62", "has": "createTransport({ url: currentUrl })"}]},
-  {"name": "GraphiQL CDN example", "type": "applicazione", "inside": "Examples", "members": ["examples/graphiql-cdn"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/graphiql-webpack/src/index.jsx:62",
+     "has": "createTransport({ url: currentUrl })"
+    }
+   ]
+  },
+  {
+   "name": "GraphiQL CDN example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/graphiql-cdn"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "A single HTML page that loads GraphiQL from esm.sh through an import map.",
-   "proof": [{"at": "examples/graphiql-cdn/index.html:76", "has": "type=\"importmap\""}]},
-  {"name": "Monaco GraphQL webpack example", "type": "applicazione", "inside": "Examples", "members": ["examples/monaco-graphql-webpack"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/graphiql-cdn/index.html:76",
+     "has": "type=\"importmap\""
+    }
+   ]
+  },
+  {
+   "name": "Monaco GraphQL webpack example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/monaco-graphql-webpack"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "monaco-graphql editors over the GitHub or SpaceX schema, with GitHub OAuth login via Netlify; staged into the demo site.",
-   "proof": [{"at": "examples/monaco-graphql-webpack/src/index.ts:20", "has": "renderGithubLoginButton()"}]},
-  {"name": "Monaco GraphQL Next.js example", "type": "applicazione", "inside": "Examples", "members": ["examples/monaco-graphql-nextjs"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/monaco-graphql-webpack/src/index.ts:20",
+     "has": "renderGithubLoginButton()"
+    }
+   ]
+  },
+  {
+   "name": "Monaco GraphQL Next.js example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/monaco-graphql-nextjs"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "monaco-graphql in a Next.js app against the Countries API.",
-   "proof": [{"at": "examples/monaco-graphql-nextjs/src/editor.tsx:29", "has": "createTransport({"}]},
-  {"name": "Monaco GraphQL Vite example", "type": "applicazione", "inside": "Examples", "members": ["examples/monaco-graphql-react-vite"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/monaco-graphql-nextjs/src/editor.tsx:29",
+     "has": "createTransport({"
+    }
+   ]
+  },
+  {
+   "name": "Monaco GraphQL Vite example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/monaco-graphql-react-vite"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "The same editor as the Next.js example, its sources symbolic links to it, built with Vite.",
-   "proof": [{"at": "examples/monaco-graphql-react-vite/index.html:23", "has": "/src/index.tsx"}]},
-  {"name": "CodeMirror 6 Parcel example", "type": "applicazione", "inside": "Examples", "members": ["examples/cm6-graphql-parcel"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/monaco-graphql-react-vite/index.html:23",
+     "has": "/src/index.tsx"
+    }
+   ]
+  },
+  {
+   "name": "CodeMirror 6 Parcel example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/cm6-graphql-parcel"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "Standalone Parcel page with a CodeMirror 6 editor using cm6-graphql.",
-   "proof": [{"at": "examples/cm6-graphql-parcel/package.json:8", "has": "parcel src/index.html -p 8080"}]},
-  {"name": "CodeMirror legacy Parcel example", "type": "applicazione", "inside": "Examples", "members": ["examples/cm6-graphql-legacy-parcel"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "examples/cm6-graphql-parcel/package.json:8",
+     "has": "parcel src/index.html -p 8080"
+    }
+   ]
+  },
+  {
+   "name": "CodeMirror legacy Parcel example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/cm6-graphql-legacy-parcel"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "Standalone Parcel page with the legacy codemirror-graphql mode in CodeMirror 6.",
-   "proof": [{"at": "examples/cm6-graphql-legacy-parcel/package.json:8", "has": "parcel src/index.html -p 8080"}]},
-
-  {"name": "Build and release automation", "type": "altro", "inside": "GraphiQL",
-   "members": [".github", "scripts", "resources", "turbo.json", "netlify.toml", ".changeset", "typedoc.json", "babel.config.js"],
+   "proof": [
+    {
+     "at": "examples/cm6-graphql-legacy-parcel/package.json:8",
+     "has": "parcel src/index.html -p 8080"
+    }
+   ]
+  },
+  {
+   "name": "Build and release automation",
+   "type": "altro",
+   "inside": "GraphiQL",
+   "members": [
+    ".github",
+    "scripts",
+    "resources",
+    "turbo.json",
+    "netlify.toml",
+    ".changeset",
+    "typedoc.json",
+    "babel.config.js"
+   ],
    "what": "Turbo tasks, CI and release workflows, release and maintenance scripts, shared configuration and the Netlify build.",
-   "proof": [{"at": "turbo.json:11", "has": "\"build\": {"}]},
-  {"name": "PR workflow", "type": "altro", "inside": "Build and release automation", "members": [".github/workflows/pr.yml", ".github/actions/turbo-cache"], "on": ["Github Actions"],
+   "proof": [
+    {
+     "at": "turbo.json:11",
+     "has": "\"build\": {"
+    }
+   ]
+  },
+  {
+   "name": "PR workflow",
+   "type": "altro",
+   "inside": "Build and release automation",
+   "members": [
+    ".github/workflows/pr.yml",
+    ".github/actions/turbo-cache"
+   ],
+   "on": [
+    "Github Actions"
+   ],
    "what": "Build, spelling, format, lint, unit tests, type checks, package consumers, GraphQL 16 compatibility, Cypress, licence check and canary packages on every pull request.",
-   "proof": [{"at": ".github/workflows/pr.yml:3", "has": "pull_request:"}]},
-  {"name": "Release workflow", "type": "altro", "inside": "Build and release automation", "members": [".github/workflows/release.yml", "scripts/release-vscode.mts", "scripts/prepublish.sh"], "on": ["Github Actions"],
+   "proof": [
+    {
+     "at": ".github/workflows/pr.yml:3",
+     "has": "pull_request:"
+    }
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "inside": "Build and release automation",
+   "members": [
+    ".github/workflows/release.yml",
+    "scripts/release-vscode.mts",
+    "scripts/prepublish.sh"
+   ],
+   "on": [
+    "Github Actions"
+   ],
    "what": "Changesets version pull request or npm publish, then .vsix build, GitHub release upload and marketplace publication.",
-   "proof": [{"at": ".github/workflows/release.yml:57", "has": "changesets/action@v2"}]},
-  {"name": "GraphQL compatibility workflow", "type": "altro", "inside": "Build and release automation", "members": [".github/workflows/pr-graphql-compat-check.yml", "scripts/set-resolution.mts"], "on": ["Github Actions"],
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:57",
+     "has": "changesets/action@v2"
+    }
+   ]
+  },
+  {
+   "name": "GraphQL compatibility workflow",
+   "type": "altro",
+   "inside": "Build and release automation",
+   "members": [
+    ".github/workflows/pr-graphql-compat-check.yml",
+    "scripts/set-resolution.mts"
+   ],
+   "on": [
+    "Github Actions"
+   ],
    "what": "Builds and tests against graphql ^16, 16.11.0 and ^17 on every push to main.",
-   "proof": [{"at": ".github/workflows/pr-graphql-compat-check.yml:51", "has": "pnpm repo:resolve graphql@"}]},
-  {"name": "CDN example update", "type": "lavoro a orario", "inside": "Build and release automation", "members": [".github/workflows/update-cdn-example.yml", ".github/scripts/update-cdn-versions.mjs"], "on": ["Github Actions"],
+   "proof": [
+    {
+     "at": ".github/workflows/pr-graphql-compat-check.yml:51",
+     "has": "pnpm repo:resolve graphql@"
+    }
+   ]
+  },
+  {
+   "name": "CDN example update",
+   "type": "lavoro a orario",
+   "inside": "Build and release automation",
+   "members": [
+    ".github/workflows/update-cdn-example.yml",
+    ".github/scripts/update-cdn-versions.mjs"
+   ],
+   "on": [
+    "Github Actions"
+   ],
    "what": "Every Monday at 10:00 UTC, on a release or by hand: regenerates the CDN example with the latest versions and hashes and opens a pull request.",
-   "proof": [{"at": ".github/workflows/update-cdn-example.yml:6", "has": "cron: '0 10 * * 1'"}]},
-  {"name": "Demo site build", "type": "altro", "inside": "Build and release automation", "members": ["netlify.toml", "scripts/stage-demo.mts", "typedoc.json"], "on": ["Netlify"],
+   "proof": [
+    {
+     "at": ".github/workflows/update-cdn-example.yml:6",
+     "has": "cron: '0 10 * * 1'"
+    }
+   ]
+  },
+  {
+   "name": "Demo site build",
+   "type": "altro",
+   "inside": "Build and release automation",
+   "members": [
+    "netlify.toml",
+    "scripts/stage-demo.mts",
+    "typedoc.json"
+   ],
+   "on": [
+    "Netlify"
+   ],
    "what": "Builds the packages, the extension bundles, the API docs and the demos into packages/graphiql for Netlify.",
-   "proof": [{"at": "netlify.toml:7", "has": "pnpm build-demo"}]}
+   "proof": [
+    {
+     "at": "netlify.toml:7",
+     "has": "pnpm build-demo"
+    }
+   ]
+  }
  ],
  "flows": [
-  {"name": "Operation run", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "Editor workspace", "Execution store", "Transport", "GraphQL API", "Response pane"],
+  {
+   "name": "Operation run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Editor workspace",
+    "Execution store",
+    "Transport",
+    "GraphQL API",
+    "Response pane"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Editor workspace", "data": "click on Run or Ctrl-Enter", "kind": "attiva",
-     "cite": "packages/graphiql-react/src/components/execute-button/index.tsx:138", "has": "onClick={isRunning ? onStop : onRun}"},
-    {"from": "Editor workspace", "to": "Execution store", "data": "run of the active operation", "kind": "chiama",
-     "cite": "packages/graphiql-react/src/components/execute-button/index.tsx:38", "has": "onRun={run}"},
-    {"from": "Execution store", "to": "Transport", "data": "query, variables, operation name and headers", "kind": "chiama",
-     "cite": "packages/graphiql-react/src/stores/execution.ts:522", "has": "transport.send({"},
-    {"from": "Transport", "to": "GraphQL API", "data": "GraphQL request over HTTP, or a subscription through graphql-ws", "kind": "chiama",
-     "cite": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194", "has": "await httpFetch(url, {"},
-    {"from": "Execution store", "to": "Response pane", "data": "formatted response or stream of results", "kind": "scrive",
-     "cite": "packages/graphiql-react/src/stores/execution.ts:411", "has": "responseEditor?.setValue(value)"}],
-   "entries": [{"node": "Editor workspace", "kind": "controllo dell'interfaccia", "what": "Run button"}],
-   "effects": [{"node": "GraphQL API", "kind": "chiamata", "what": "the operation runs on the server"},
-               {"node": "Response pane", "kind": "valore mostrato", "what": "the response is shown"}]},
-  {"name": "Schema introspection", "area": "funzioni principali", "types": ["funzionale", "tecnico"],
-   "nodes": ["GraphiQL provider", "Schema store", "Transport", "GraphQL API", "Documentation explorer", "Editor workspace", "GraphQL worker"],
+    {
+     "from": "GraphQL developer",
+     "to": "Editor workspace",
+     "data": "click on Run or Ctrl-Enter",
+     "kind": "attiva",
+     "cite": "packages/graphiql-react/src/components/execute-button/index.tsx:138",
+     "has": "onClick={isRunning ? onStop : onRun}"
+    },
+    {
+     "from": "Editor workspace",
+     "to": "Execution store",
+     "data": "run of the active operation",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/components/execute-button/index.tsx:38",
+     "has": "onRun={run}"
+    },
+    {
+     "from": "Execution store",
+     "to": "Transport",
+     "data": "query, variables, operation name and headers",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/stores/execution.ts:522",
+     "has": "transport.send({"
+    },
+    {
+     "from": "Transport",
+     "to": "GraphQL API",
+     "data": "GraphQL request over HTTP, or a subscription through graphql-ws",
+     "kind": "chiama",
+     "cite": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194",
+     "has": "await httpFetch(url, {"
+    },
+    {
+     "from": "Execution store",
+     "to": "Response pane",
+     "data": "formatted response or stream of results",
+     "kind": "scrive",
+     "cite": "packages/graphiql-react/src/stores/execution.ts:411",
+     "has": "responseEditor?.setValue(value)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Editor workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GraphQL API",
+     "kind": "chiamata",
+     "what": "the operation runs on the server"
+    },
+    {
+     "node": "Response pane",
+     "kind": "valore mostrato",
+     "what": "the response is shown"
+    }
+   ]
+  },
+  {
+   "name": "Schema introspection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "GraphiQL provider",
+    "Schema store",
+    "Transport",
+    "GraphQL API",
+    "Documentation explorer",
+    "Editor workspace",
+    "GraphQL worker"
+   ],
    "arrows": [
-    {"from": "GraphiQL provider", "to": "Schema store", "data": "introspection on mount and on Shift-Ctrl-R", "kind": "chiama",
-     "cite": "packages/graphiql-react/src/components/provider.tsx:400", "has": "void actions.introspect();"},
-    {"from": "Schema store", "to": "Transport", "data": "introspection query", "kind": "chiama",
-     "cite": "packages/graphiql-react/src/stores/schema.ts:107", "has": "transport.send({"},
-    {"from": "Transport", "to": "GraphQL API", "data": "introspection request", "kind": "chiama",
-     "cite": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194", "has": "await httpFetch(url, {"},
-    {"from": "Schema store", "to": "Documentation explorer", "data": "client schema", "kind": "legge",
-     "cite": "packages/graphiql-plugin-doc-explorer/src/components/doc-explorer.tsx:24", "has": "'schema'"},
-    {"from": "Schema store", "to": "Editor workspace", "data": "client schema", "kind": "legge",
-     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:125", "has": "'schema'"},
-    {"from": "Editor workspace", "to": "GraphQL worker", "data": "schema configuration of the operation model", "kind": "chiama",
-     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:381", "has": "monacoGraphQL.setSchemaConfig(["}],
-   "entries": [{"node": "GraphiQL provider", "kind": "avvio di un processo", "what": "the IDE mounts, or the schema is reloaded"}],
-   "effects": [{"node": "Documentation explorer", "kind": "valore mostrato", "what": "types and fields listed"},
-               {"node": "GraphQL worker", "kind": "cambio di stato", "what": "completion and validation use the schema"}]},
-  {"name": "Live validation and completion", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "Editor workspace", "Monaco GraphQL mode", "GraphQL worker", "Language service"],
+    {
+     "from": "GraphiQL provider",
+     "to": "Schema store",
+     "data": "introspection on mount and on Shift-Ctrl-R",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/components/provider.tsx:400",
+     "has": "void actions.introspect();"
+    },
+    {
+     "from": "Schema store",
+     "to": "Transport",
+     "data": "introspection query",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/stores/schema.ts:107",
+     "has": "transport.send({"
+    },
+    {
+     "from": "Transport",
+     "to": "GraphQL API",
+     "data": "introspection request",
+     "kind": "chiama",
+     "cite": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194",
+     "has": "await httpFetch(url, {"
+    },
+    {
+     "from": "Schema store",
+     "to": "Documentation explorer",
+     "data": "client schema",
+     "kind": "legge",
+     "cite": "packages/graphiql-plugin-doc-explorer/src/components/doc-explorer.tsx:24",
+     "has": "'schema'"
+    },
+    {
+     "from": "Schema store",
+     "to": "Editor workspace",
+     "data": "client schema",
+     "kind": "legge",
+     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:125",
+     "has": "'schema'"
+    },
+    {
+     "from": "Editor workspace",
+     "to": "GraphQL worker",
+     "data": "schema configuration of the operation model",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:381",
+     "has": "monacoGraphQL.setSchemaConfig(["
+    }
+   ],
+   "entries": [
+    {
+     "node": "GraphiQL provider",
+     "kind": "avvio di un processo",
+     "what": "the IDE mounts, or the schema is reloaded"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation explorer",
+     "kind": "valore mostrato",
+     "what": "types and fields listed"
+    },
+    {
+     "node": "GraphQL worker",
+     "kind": "cambio di stato",
+     "what": "completion and validation use the schema"
+    }
+   ]
+  },
+  {
+   "name": "Live validation and completion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Editor workspace",
+    "Monaco GraphQL mode",
+    "GraphQL worker",
+    "Language service"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Editor workspace", "data": "typing in the operation editor", "kind": "attiva",
-     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:326", "has": "const query = editor.getValue();"},
-    {"from": "Editor workspace", "to": "Monaco GraphQL mode", "data": "diagnostic settings of the operation model", "kind": "chiama",
-     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:313", "has": "monacoGraphQL.setDiagnosticSettings"},
-    {"from": "Monaco GraphQL mode", "to": "GraphQL worker", "data": "validation request for the model", "kind": "chiama",
-     "cite": "packages/monaco-graphql/src/languageFeatures.ts:127", "has": "worker.doValidation"},
-    {"from": "GraphQL worker", "to": "Language service", "data": "document and schema", "kind": "chiama",
-     "cite": "packages/monaco-graphql/src/LanguageService.ts:248", "has": "return getDiagnostics("},
-    {"from": "Monaco GraphQL mode", "to": "Editor workspace", "data": "diagnostic markers", "kind": "scrive",
-     "cite": "packages/monaco-graphql/src/languageFeatures.ts:128", "has": "editor.setModelMarkers"}],
-   "entries": [{"node": "Editor workspace", "kind": "controllo dell'interfaccia", "what": "text typed in the operation editor"}],
-   "effects": [{"node": "Editor workspace", "kind": "valore mostrato", "what": "errors underlined in the editor"}]},
-  {"name": "Tab persistence", "area": "dati dell'utente", "types": ["funzionale", "dati"],
-   "nodes": ["Editor workspace", "GraphiQL provider", "Editor store", "Editor tabs"],
+    {
+     "from": "GraphQL developer",
+     "to": "Editor workspace",
+     "data": "typing in the operation editor",
+     "kind": "attiva",
+     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:326",
+     "has": "const query = editor.getValue();"
+    },
+    {
+     "from": "Editor workspace",
+     "to": "Monaco GraphQL mode",
+     "data": "diagnostic settings of the operation model",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:313",
+     "has": "monacoGraphQL.setDiagnosticSettings"
+    },
+    {
+     "from": "Monaco GraphQL mode",
+     "to": "GraphQL worker",
+     "data": "validation request for the model",
+     "kind": "chiama",
+     "cite": "packages/monaco-graphql/src/languageFeatures.ts:127",
+     "has": "worker.doValidation"
+    },
+    {
+     "from": "GraphQL worker",
+     "to": "Language service",
+     "data": "document and schema",
+     "kind": "chiama",
+     "cite": "packages/monaco-graphql/src/LanguageService.ts:248",
+     "has": "return getDiagnostics("
+    },
+    {
+     "from": "Monaco GraphQL mode",
+     "to": "Editor workspace",
+     "data": "diagnostic markers",
+     "kind": "scrive",
+     "cite": "packages/monaco-graphql/src/languageFeatures.ts:128",
+     "has": "editor.setModelMarkers"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Editor workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "text typed in the operation editor"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Editor workspace",
+     "kind": "valore mostrato",
+     "what": "errors underlined in the editor"
+    }
+   ]
+  },
+  {
+   "name": "Tab persistence",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Editor workspace",
+    "GraphiQL provider",
+    "Editor store",
+    "Editor tabs"
+   ],
    "arrows": [
-    {"from": "Editor workspace", "to": "Editor tabs", "data": "text of the operation", "kind": "scrive",
-     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:327", "has": "storage.set(STORAGE_KEY.query, query)"},
-    {"from": "GraphiQL provider", "to": "Editor store", "data": "tabs and active tab", "kind": "chiama",
-     "cite": "packages/graphiql-react/src/components/provider.tsx:351", "has": "actions.storeTabs({ activeTabIndex, tabs })"},
-    {"from": "Editor store", "to": "Editor tabs", "data": "serialized tabs", "kind": "scrive",
-     "cite": "packages/graphiql-react/src/stores/editor.ts:554", "has": "storage.set(STORAGE_KEY.tabs, serializedTabs)"},
-    {"from": "Editor tabs", "to": "GraphiQL provider", "data": "stored query, variables, headers and tabs", "kind": "legge",
-     "cite": "packages/graphiql-react/src/components/provider.tsx:245", "has": "storage.get(STORAGE_KEY.query)"}],
-   "entries": [{"node": "Editor workspace", "kind": "controllo dell'interfaccia", "what": "an editor changes"},
-               {"node": "GraphiQL provider", "kind": "avvio di un processo", "what": "the IDE mounts"}],
-   "effects": [{"node": "Editor tabs", "kind": "cambio di stato", "what": "tabs saved in localStorage"},
-               {"node": "GraphiQL provider", "kind": "valore mostrato", "what": "the tabs come back on the next visit"}]},
-  {"name": "Display preferences", "area": "dati dell'utente", "types": ["funzionale", "dati"],
-   "nodes": ["GraphQL developer", "Settings dialog", "IDE preferences"],
+    {
+     "from": "Editor workspace",
+     "to": "Editor tabs",
+     "data": "text of the operation",
+     "kind": "scrive",
+     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:327",
+     "has": "storage.set(STORAGE_KEY.query, query)"
+    },
+    {
+     "from": "GraphiQL provider",
+     "to": "Editor store",
+     "data": "tabs and active tab",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/components/provider.tsx:351",
+     "has": "actions.storeTabs({ activeTabIndex, tabs })"
+    },
+    {
+     "from": "Editor store",
+     "to": "Editor tabs",
+     "data": "serialized tabs",
+     "kind": "scrive",
+     "cite": "packages/graphiql-react/src/stores/editor.ts:554",
+     "has": "storage.set(STORAGE_KEY.tabs, serializedTabs)"
+    },
+    {
+     "from": "Editor tabs",
+     "to": "GraphiQL provider",
+     "data": "stored query, variables, headers and tabs",
+     "kind": "legge",
+     "cite": "packages/graphiql-react/src/components/provider.tsx:245",
+     "has": "storage.get(STORAGE_KEY.query)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Editor workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "an editor changes"
+    },
+    {
+     "node": "GraphiQL provider",
+     "kind": "avvio di un processo",
+     "what": "the IDE mounts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Editor tabs",
+     "kind": "cambio di stato",
+     "what": "tabs saved in localStorage"
+    },
+    {
+     "node": "GraphiQL provider",
+     "kind": "valore mostrato",
+     "what": "the tabs come back on the next visit"
+    }
+   ]
+  },
+  {
+   "name": "Display preferences",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Settings dialog",
+    "IDE preferences"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Settings dialog", "data": "chosen theme, density or font size", "kind": "attiva",
-     "cite": "packages/graphiql-react/src/components/settings-dialog/index.tsx:181", "has": "onChange={setTheme}"},
-    {"from": "Settings dialog", "to": "IDE preferences", "data": "settings as JSON", "kind": "scrive",
-     "cite": "packages/graphiql-react/src/hooks/use-graphiql-settings.ts:83", "has": "localStorage.setItem(SETTINGS_STORAGE_KEY, raw)"},
-    {"from": "IDE preferences", "to": "Settings dialog", "data": "stored settings", "kind": "legge",
-     "cite": "packages/graphiql-react/src/hooks/use-graphiql-settings.ts:27", "has": "localStorage.getItem(SETTINGS_STORAGE_KEY)"}],
-   "entries": [{"node": "Settings dialog", "kind": "controllo dell'interfaccia", "what": "a setting changes"}],
-   "effects": [{"node": "IDE preferences", "kind": "cambio di stato", "what": "settings kept across visits and tabs"}]},
-  {"name": "Operation history", "area": "dati dell'utente", "types": ["funzionale", "dati"],
-   "nodes": ["Execution store", "History", "Operation history"],
+    {
+     "from": "GraphQL developer",
+     "to": "Settings dialog",
+     "data": "chosen theme, density or font size",
+     "kind": "attiva",
+     "cite": "packages/graphiql-react/src/components/settings-dialog/index.tsx:181",
+     "has": "onChange={setTheme}"
+    },
+    {
+     "from": "Settings dialog",
+     "to": "IDE preferences",
+     "data": "settings as JSON",
+     "kind": "scrive",
+     "cite": "packages/graphiql-react/src/hooks/use-graphiql-settings.ts:83",
+     "has": "localStorage.setItem(SETTINGS_STORAGE_KEY, raw)"
+    },
+    {
+     "from": "IDE preferences",
+     "to": "Settings dialog",
+     "data": "stored settings",
+     "kind": "legge",
+     "cite": "packages/graphiql-react/src/hooks/use-graphiql-settings.ts:27",
+     "has": "localStorage.getItem(SETTINGS_STORAGE_KEY)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Settings dialog",
+     "kind": "controllo dell'interfaccia",
+     "what": "a setting changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "IDE preferences",
+     "kind": "cambio di stato",
+     "what": "settings kept across visits and tabs"
+    }
+   ]
+  },
+  {
+   "name": "Operation history",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Execution store",
+    "History",
+    "Operation history"
+   ],
    "arrows": [
-    {"from": "Execution store", "to": "History", "data": "end of a run and the active tab", "kind": "legge",
-     "cite": "packages/graphiql-plugin-history/src/context.ts:121", "has": "pick('isFetching', 'tabs', 'activeTabIndex', 'storage')"},
-    {"from": "History", "to": "Operation history", "data": "query, variables, headers and operation name", "kind": "scrive",
-     "cite": "packages/graphiql-toolkit/src/storage/query.ts:119", "has": "this.storage.set(this.key"},
-    {"from": "Operation history", "to": "History", "data": "saved and favourite operations", "kind": "legge",
-     "cite": "packages/graphiql-toolkit/src/storage/history.ts:29", "has": "this.history.fetchAll()"}],
-   "entries": [{"node": "Execution store", "kind": "cambio di un dato", "what": "a run ends"}],
-   "effects": [{"node": "History", "kind": "valore mostrato", "what": "the run is listed"},
-               {"node": "Operation history", "kind": "cambio di stato", "what": "the operation is kept in localStorage"}]},
-  {"name": "Operation saving to a collection", "area": "funzioni principali", "types": ["funzionale", "dati"],
-   "nodes": ["GraphQL developer", "Collections", "Collection", "Editor workspace"],
+    {
+     "from": "Execution store",
+     "to": "History",
+     "data": "end of a run and the active tab",
+     "kind": "legge",
+     "cite": "packages/graphiql-plugin-history/src/context.ts:121",
+     "has": "pick('isFetching', 'tabs', 'activeTabIndex', 'storage')"
+    },
+    {
+     "from": "History",
+     "to": "Operation history",
+     "data": "query, variables, headers and operation name",
+     "kind": "scrive",
+     "cite": "packages/graphiql-toolkit/src/storage/query.ts:119",
+     "has": "this.storage.set(this.key"
+    },
+    {
+     "from": "Operation history",
+     "to": "History",
+     "data": "saved and favourite operations",
+     "kind": "legge",
+     "cite": "packages/graphiql-toolkit/src/storage/history.ts:29",
+     "has": "this.history.fetchAll()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Execution store",
+     "kind": "cambio di un dato",
+     "what": "a run ends"
+    }
+   ],
+   "effects": [
+    {
+     "node": "History",
+     "kind": "valore mostrato",
+     "what": "the run is listed"
+    },
+    {
+     "node": "Operation history",
+     "kind": "cambio di stato",
+     "what": "the operation is kept in localStorage"
+    }
+   ]
+  },
+  {
+   "name": "Operation saving to a collection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Collections",
+    "Collection",
+    "Editor workspace"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Collections", "data": "Save with a name and a collection", "kind": "attiva",
-     "cite": "packages/graphiql-plugin-collections/src/components/save-dialog.tsx:37", "has": "commitSaveDialog"},
-    {"from": "Collections", "to": "Collection", "data": "collections with the new item", "kind": "scrive",
-     "cite": "packages/graphiql-plugin-collections/src/storage/local-storage.ts:39", "has": "localStorage.setItem("},
-    {"from": "Collection", "to": "Collections", "data": "stored collections", "kind": "legge",
-     "cite": "packages/graphiql-plugin-collections/src/storage/local-storage.ts:17", "has": "localStorage.getItem(storageKey)"},
-    {"from": "Collections", "to": "Editor workspace", "data": "saved operation opened in a tab", "kind": "scrive",
-     "cite": "packages/graphiql-plugin-collections/src/components/collections-panel.tsx:269", "has": "updateActiveTabValues({"}],
-   "entries": [{"node": "Collections", "kind": "controllo dell'interfaccia", "what": "Save, or a click on a saved item"}],
-   "effects": [{"node": "Collection", "kind": "cambio di stato", "what": "the operation is saved"},
-               {"node": "Editor workspace", "kind": "valore mostrato", "what": "the saved operation is open"}]},
-  {"name": "Collections export and import", "area": "dati dell'utente", "types": ["funzionale", "dati"],
-   "nodes": ["GraphQL developer", "Collections", "Collections JSON file"],
+    {
+     "from": "GraphQL developer",
+     "to": "Collections",
+     "data": "Save with a name and a collection",
+     "kind": "attiva",
+     "cite": "packages/graphiql-plugin-collections/src/components/save-dialog.tsx:37",
+     "has": "commitSaveDialog"
+    },
+    {
+     "from": "Collections",
+     "to": "Collection",
+     "data": "collections with the new item",
+     "kind": "scrive",
+     "cite": "packages/graphiql-plugin-collections/src/storage/local-storage.ts:39",
+     "has": "localStorage.setItem("
+    },
+    {
+     "from": "Collection",
+     "to": "Collections",
+     "data": "stored collections",
+     "kind": "legge",
+     "cite": "packages/graphiql-plugin-collections/src/storage/local-storage.ts:17",
+     "has": "localStorage.getItem(storageKey)"
+    },
+    {
+     "from": "Collections",
+     "to": "Editor workspace",
+     "data": "saved operation opened in a tab",
+     "kind": "scrive",
+     "cite": "packages/graphiql-plugin-collections/src/components/collections-panel.tsx:269",
+     "has": "updateActiveTabValues({"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Collections",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save, or a click on a saved item"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collection",
+     "kind": "cambio di stato",
+     "what": "the operation is saved"
+    },
+    {
+     "node": "Editor workspace",
+     "kind": "valore mostrato",
+     "what": "the saved operation is open"
+    }
+   ]
+  },
+  {
+   "name": "Collections export and import",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Collections",
+    "Collections JSON file"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Collections", "data": "file chosen to import", "kind": "attiva",
-     "cite": "packages/graphiql-plugin-collections/src/components/import-dialog.tsx:81", "has": "type=\"file\""},
-    {"from": "Collections", "to": "Collections JSON file", "data": "all collections as JSON", "kind": "scrive",
-     "cite": "packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31", "has": "a.download = 'graphiql-collections.json'"},
-    {"from": "Collections JSON file", "to": "Collections", "data": "collections to merge", "kind": "legge",
-     "cite": "packages/graphiql-plugin-collections/src/components/import-dialog.tsx:53", "has": "new FileReader()"}],
-   "entries": [{"node": "Collections", "kind": "controllo dell'interfaccia", "what": "Export or Import"}],
-   "effects": [{"node": "Collections JSON file", "kind": "cambio di stato", "what": "the file is downloaded"},
-               {"node": "Collections", "kind": "valore mostrato", "what": "imported collections listed, conflicts resolved"}]},
-  {"name": "Query building from the schema", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "Query builder", "Schema store", "Editor workspace"],
+    {
+     "from": "GraphQL developer",
+     "to": "Collections",
+     "data": "file chosen to import",
+     "kind": "attiva",
+     "cite": "packages/graphiql-plugin-collections/src/components/import-dialog.tsx:81",
+     "has": "type=\"file\""
+    },
+    {
+     "from": "Collections",
+     "to": "Collections JSON file",
+     "data": "all collections as JSON",
+     "kind": "scrive",
+     "cite": "packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31",
+     "has": "a.download = 'graphiql-collections.json'"
+    },
+    {
+     "from": "Collections JSON file",
+     "to": "Collections",
+     "data": "collections to merge",
+     "kind": "legge",
+     "cite": "packages/graphiql-plugin-collections/src/components/import-dialog.tsx:53",
+     "has": "new FileReader()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Collections",
+     "kind": "controllo dell'interfaccia",
+     "what": "Export or Import"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collections JSON file",
+     "kind": "cambio di stato",
+     "what": "the file is downloaded"
+    },
+    {
+     "node": "Collections",
+     "kind": "valore mostrato",
+     "what": "imported collections listed, conflicts resolved"
+    }
+   ]
+  },
+  {
+   "name": "Query building from the schema",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Query builder",
+    "Schema store",
+    "Editor workspace"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Query builder", "data": "field ticked or unticked", "kind": "attiva",
-     "cite": "packages/graphiql-plugin-query-builder/src/components/field-row.tsx:111", "has": "onChange={() => onToggle(fullPath)}"},
-    {"from": "Schema store", "to": "Query builder", "data": "client schema", "kind": "legge",
-     "cite": "packages/graphiql-plugin-query-builder/src/components/use-working-document.ts:106", "has": "state.schema"},
-    {"from": "Query builder", "to": "Editor workspace", "data": "printed operation", "kind": "scrive",
-     "cite": "packages/graphiql-plugin-query-builder/src/components/use-working-document.ts:151", "has": "queryEditor.setValue(printed)"}],
-   "entries": [{"node": "Query builder", "kind": "controllo dell'interfaccia", "what": "a field checkbox"}],
-   "effects": [{"node": "Editor workspace", "kind": "valore mostrato", "what": "the operation text is rewritten"}]},
-  {"name": "Language server session", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "VS Code GraphQL extension", "Message processor", "Project cache", "Workspace GraphQL project", "Language service"],
+    {
+     "from": "GraphQL developer",
+     "to": "Query builder",
+     "data": "field ticked or unticked",
+     "kind": "attiva",
+     "cite": "packages/graphiql-plugin-query-builder/src/components/field-row.tsx:111",
+     "has": "onChange={() => onToggle(fullPath)}"
+    },
+    {
+     "from": "Schema store",
+     "to": "Query builder",
+     "data": "client schema",
+     "kind": "legge",
+     "cite": "packages/graphiql-plugin-query-builder/src/components/use-working-document.ts:106",
+     "has": "state.schema"
+    },
+    {
+     "from": "Query builder",
+     "to": "Editor workspace",
+     "data": "printed operation",
+     "kind": "scrive",
+     "cite": "packages/graphiql-plugin-query-builder/src/components/use-working-document.ts:151",
+     "has": "queryEditor.setValue(printed)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Query builder",
+     "kind": "controllo dell'interfaccia",
+     "what": "a field checkbox"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Editor workspace",
+     "kind": "valore mostrato",
+     "what": "the operation text is rewritten"
+    }
+   ]
+  },
+  {
+   "name": "Language server session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "VS Code GraphQL extension",
+    "Message processor",
+    "Project cache",
+    "Workspace GraphQL project",
+    "Language service"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "VS Code GraphQL extension", "data": "opens a workspace with a graphql-config file", "kind": "attiva",
-     "cite": "packages/vscode-graphql/package.json:46", "has": "workspaceContains:**/.graphqlrc"},
-    {"from": "VS Code GraphQL extension", "to": "Message processor", "data": "LSP requests over node IPC: open, change, completion, hover", "kind": "chiama",
-     "cite": "packages/vscode-graphql/src/extension.ts:121", "has": "new LanguageClient("},
-    {"from": "Message processor", "to": "Project cache", "data": "schema of the project", "kind": "chiama",
-     "cite": "packages/graphql-language-service-server/src/GraphQLLanguageService.ts:236", "has": "this._graphQLCache.getSchema"},
-    {"from": "Workspace GraphQL project", "to": "Project cache", "data": "graphql-config, schema and documents", "kind": "legge",
-     "cite": "packages/graphql-language-service-server/src/GraphQLCache.ts:98", "has": "loadConfig({"},
-    {"from": "Message processor", "to": "Language service", "data": "document, position and schema", "kind": "chiama",
-     "cite": "packages/graphql-language-service-server/src/GraphQLLanguageService.ts:249", "has": "return getAutocompleteSuggestions("},
-    {"from": "Message processor", "to": "VS Code GraphQL extension", "data": "diagnostics", "kind": "chiama",
-     "cite": "packages/graphql-language-service-server/src/startServer.ts:166", "has": "connection.sendNotification("}],
-   "entries": [{"node": "VS Code GraphQL extension", "kind": "avvio di un processo", "what": "VS Code activates the extension"}],
-   "effects": [{"node": "VS Code GraphQL extension", "kind": "valore mostrato", "what": "diagnostics, completion and hover in the editor"}]},
-  {"name": "Schema file cache", "area": "esercizio", "types": ["tecnico"],
-   "nodes": ["Message processor", "Project cache", "Schema cache folder"],
+    {
+     "from": "GraphQL developer",
+     "to": "VS Code GraphQL extension",
+     "data": "opens a workspace with a graphql-config file",
+     "kind": "attiva",
+     "cite": "packages/vscode-graphql/package.json:46",
+     "has": "workspaceContains:**/.graphqlrc"
+    },
+    {
+     "from": "VS Code GraphQL extension",
+     "to": "Message processor",
+     "data": "LSP requests over node IPC: open, change, completion, hover",
+     "kind": "chiama",
+     "cite": "packages/vscode-graphql/src/extension.ts:121",
+     "has": "new LanguageClient("
+    },
+    {
+     "from": "Message processor",
+     "to": "Project cache",
+     "data": "schema of the project",
+     "kind": "chiama",
+     "cite": "packages/graphql-language-service-server/src/GraphQLLanguageService.ts:236",
+     "has": "this._graphQLCache.getSchema"
+    },
+    {
+     "from": "Workspace GraphQL project",
+     "to": "Project cache",
+     "data": "graphql-config, schema and documents",
+     "kind": "legge",
+     "cite": "packages/graphql-language-service-server/src/GraphQLCache.ts:98",
+     "has": "loadConfig({"
+    },
+    {
+     "from": "Message processor",
+     "to": "Language service",
+     "data": "document, position and schema",
+     "kind": "chiama",
+     "cite": "packages/graphql-language-service-server/src/GraphQLLanguageService.ts:249",
+     "has": "return getAutocompleteSuggestions("
+    },
+    {
+     "from": "Message processor",
+     "to": "VS Code GraphQL extension",
+     "data": "diagnostics",
+     "kind": "chiama",
+     "cite": "packages/graphql-language-service-server/src/startServer.ts:166",
+     "has": "connection.sendNotification("
+    }
+   ],
+   "entries": [
+    {
+     "node": "VS Code GraphQL extension",
+     "kind": "avvio di un processo",
+     "what": "VS Code activates the extension"
+    }
+   ],
+   "effects": [
+    {
+     "node": "VS Code GraphQL extension",
+     "kind": "valore mostrato",
+     "what": "diagnostics, completion and hover in the editor"
+    }
+   ]
+  },
+  {
+   "name": "Schema file cache",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Message processor",
+    "Project cache",
+    "Schema cache folder"
+   ],
    "arrows": [
-    {"from": "Message processor", "to": "Project cache", "data": "schema of the project", "kind": "chiama",
-     "cite": "packages/graphql-language-service-server/src/MessageProcessor.ts:1183", "has": "this._graphQLCache.getSchema(project.name)"},
-    {"from": "Message processor", "to": "Schema cache folder", "data": "printed schema", "kind": "scrive",
-     "cite": "packages/graphql-language-service-server/src/MessageProcessor.ts:1208", "has": "await writeFile(fsPath, schemaText, {"}],
-   "entries": [{"node": "Message processor", "kind": "avvio di un processo", "what": "a project is loaded"}],
-   "effects": [{"node": "Schema cache folder", "kind": "cambio di stato", "what": "the schema is a file that go-to-definition can open"}]},
-  {"name": "Operation execution in VS Code", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "Execute CodeLens", "Execution result panel", "Workspace GraphQL project", "GraphQL API"],
+    {
+     "from": "Message processor",
+     "to": "Project cache",
+     "data": "schema of the project",
+     "kind": "chiama",
+     "cite": "packages/graphql-language-service-server/src/MessageProcessor.ts:1183",
+     "has": "this._graphQLCache.getSchema(project.name)"
+    },
+    {
+     "from": "Message processor",
+     "to": "Schema cache folder",
+     "data": "printed schema",
+     "kind": "scrive",
+     "cite": "packages/graphql-language-service-server/src/MessageProcessor.ts:1208",
+     "has": "await writeFile(fsPath, schemaText, {"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message processor",
+     "kind": "avvio di un processo",
+     "what": "a project is loaded"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Schema cache folder",
+     "kind": "cambio di stato",
+     "what": "the schema is a file that go-to-definition can open"
+    }
+   ]
+  },
+  {
+   "name": "Operation execution in VS Code",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Execute CodeLens",
+    "Execution result panel",
+    "Workspace GraphQL project",
+    "GraphQL API"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Execute CodeLens", "data": "click on Execute Query", "kind": "attiva",
-     "cite": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:43", "has": "Execute ${capitalize"},
-    {"from": "Execute CodeLens", "to": "Execution result panel", "data": "operation literal", "kind": "chiama",
-     "cite": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:44", "has": "vscode-graphql-execution.contentProvider"},
-    {"from": "Workspace GraphQL project", "to": "Execution result panel", "data": "endpoints of graphql-config", "kind": "legge",
-     "cite": "packages/vscode-graphql-execution/src/providers/exec-content.ts:254", "has": "await loadConfig({"},
-    {"from": "Execution result panel", "to": "GraphQL API", "data": "operation and variables over HTTP or graphql-ws", "kind": "chiama",
-     "cite": "packages/vscode-graphql-execution/src/helpers/network.ts:166", "has": "urqlClient.query(parsedOperation, variables)"}],
-   "entries": [{"node": "Execute CodeLens", "kind": "controllo dell'interfaccia", "what": "Execute Query, Mutation or Subscription"}],
-   "effects": [{"node": "Execution result panel", "kind": "valore mostrato", "what": "the result in a webview"}]},
-  {"name": "Command-line validation", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "Language server CLI", "Workspace GraphQL project", "Language service"],
+    {
+     "from": "GraphQL developer",
+     "to": "Execute CodeLens",
+     "data": "click on Execute Query",
+     "kind": "attiva",
+     "cite": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:43",
+     "has": "Execute ${capitalize"
+    },
+    {
+     "from": "Execute CodeLens",
+     "to": "Execution result panel",
+     "data": "operation literal",
+     "kind": "chiama",
+     "cite": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:44",
+     "has": "vscode-graphql-execution.contentProvider"
+    },
+    {
+     "from": "Workspace GraphQL project",
+     "to": "Execution result panel",
+     "data": "endpoints of graphql-config",
+     "kind": "legge",
+     "cite": "packages/vscode-graphql-execution/src/providers/exec-content.ts:254",
+     "has": "await loadConfig({"
+    },
+    {
+     "from": "Execution result panel",
+     "to": "GraphQL API",
+     "data": "operation and variables over HTTP or graphql-ws",
+     "kind": "chiama",
+     "cite": "packages/vscode-graphql-execution/src/helpers/network.ts:166",
+     "has": "urqlClient.query(parsedOperation, variables)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Execute CodeLens",
+     "kind": "controllo dell'interfaccia",
+     "what": "Execute Query, Mutation or Subscription"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Execution result panel",
+     "kind": "valore mostrato",
+     "what": "the result in a webview"
+    }
+   ]
+  },
+  {
+   "name": "Command-line validation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Language server CLI",
+    "Workspace GraphQL project",
+    "Language service"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Language server CLI", "data": "graphql-lsp validate with a file and a schema", "kind": "attiva",
-     "cite": "packages/graphql-language-service-cli/src/cli.ts:140", "has": "client(command as string"},
-    {"from": "Workspace GraphQL project", "to": "Language server CLI", "data": "query file and schema file", "kind": "legge",
-     "cite": "packages/graphql-language-service-cli/src/client.ts:177", "has": "fs.readFileSync(schemaPath, 'utf8')"},
-    {"from": "Language server CLI", "to": "Language service", "data": "query text and schema", "kind": "chiama",
-     "cite": "packages/graphql-language-service-cli/src/client.ts:131", "has": "getDiagnostics(queryText, schema)"}],
-   "entries": [{"node": "Language server CLI", "kind": "comando", "what": "graphql-lsp validate"}],
-   "effects": [{"node": "Language server CLI", "kind": "valore mostrato", "what": "diagnostics printed as JSON"}]},
-  {"name": "Demo operation run", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "Demo page", "E2E test server", "Netlify GraphQL function"],
+    {
+     "from": "GraphQL developer",
+     "to": "Language server CLI",
+     "data": "graphql-lsp validate with a file and a schema",
+     "kind": "attiva",
+     "cite": "packages/graphql-language-service-cli/src/cli.ts:140",
+     "has": "client(command as string"
+    },
+    {
+     "from": "Workspace GraphQL project",
+     "to": "Language server CLI",
+     "data": "query file and schema file",
+     "kind": "legge",
+     "cite": "packages/graphql-language-service-cli/src/client.ts:177",
+     "has": "fs.readFileSync(schemaPath, 'utf8')"
+    },
+    {
+     "from": "Language server CLI",
+     "to": "Language service",
+     "data": "query text and schema",
+     "kind": "chiama",
+     "cite": "packages/graphql-language-service-cli/src/client.ts:131",
+     "has": "getDiagnostics(queryText, schema)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Language server CLI",
+     "kind": "comando",
+     "what": "graphql-lsp validate"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Language server CLI",
+     "kind": "valore mostrato",
+     "what": "diagnostics printed as JSON"
+    }
+   ]
+  },
+  {
+   "name": "Demo operation run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Demo page",
+    "E2E test server",
+    "Netlify GraphQL function"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Demo page", "data": "opens the demo, with query and variables in the URL", "kind": "attiva",
-     "cite": "packages/graphiql-e2e/src/e2e.ts:25", "has": "new URLSearchParams(location.search)"},
-    {"from": "Demo page", "to": "E2E test server", "data": "GraphQL over /graphql and /subscriptions on localhost", "kind": "chiama",
-     "cite": "packages/graphiql-e2e/src/e2e.ts:75", "has": "return '/graphql';"},
-    {"from": "Demo page", "to": "Netlify GraphQL function", "data": "GraphQL over HTTP on the deployed site", "kind": "chiama",
-     "cite": "packages/graphiql-e2e/src/e2e.ts:77", "has": "/.netlify/functions/graphql"}],
-   "entries": [{"node": "Demo page", "kind": "controllo dell'interfaccia", "what": "Run in the demo"}],
-   "effects": [{"node": "E2E test server", "kind": "valore mostrato", "what": "result from the test schema"},
-               {"node": "Netlify GraphQL function", "kind": "valore mostrato", "what": "result from the test schema, incremental parts buffered"}]},
-  {"name": "Test schema", "area": "esercizio", "types": ["dati"],
-   "nodes": ["E2E test server", "Netlify GraphQL function"],
+    {
+     "from": "GraphQL developer",
+     "to": "Demo page",
+     "data": "opens the demo, with query and variables in the URL",
+     "kind": "attiva",
+     "cite": "packages/graphiql-e2e/src/e2e.ts:25",
+     "has": "new URLSearchParams(location.search)"
+    },
+    {
+     "from": "Demo page",
+     "to": "E2E test server",
+     "data": "GraphQL over /graphql and /subscriptions on localhost",
+     "kind": "chiama",
+     "cite": "packages/graphiql-e2e/src/e2e.ts:75",
+     "has": "return '/graphql';"
+    },
+    {
+     "from": "Demo page",
+     "to": "Netlify GraphQL function",
+     "data": "GraphQL over HTTP on the deployed site",
+     "kind": "chiama",
+     "cite": "packages/graphiql-e2e/src/e2e.ts:77",
+     "has": "/.netlify/functions/graphql"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Demo page",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run in the demo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "E2E test server",
+     "kind": "valore mostrato",
+     "what": "result from the test schema"
+    },
+    {
+     "node": "Netlify GraphQL function",
+     "kind": "valore mostrato",
+     "what": "result from the test schema, incremental parts buffered"
+    }
+   ]
+  },
+  {
+   "name": "Test schema",
+   "area": "esercizio",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "E2E test server",
+    "Netlify GraphQL function"
+   ],
    "arrows": [
-    {"from": "E2E test server", "to": "Netlify GraphQL function", "data": "the same test schema and execute function", "kind": "stessa informazione",
-     "cite": "functions/graphql.ts:12", "has": "../packages/graphiql-e2e/test/schema.js"}],
-   "entries": [{"node": "E2E test server", "kind": "cambio di un dato", "what": "the test schema changes"}],
-   "effects": [{"node": "Netlify GraphQL function", "kind": "cambio di stato", "what": "the deployed demo serves the same schema"}]},
-  {"name": "Public API queries in the examples", "area": "integrazioni esterne", "types": ["funzionale"],
-   "nodes": ["GraphiQL Vite example", "GraphiQL webpack example", "GraphiQL CDN example", "Monaco GraphQL Next.js example", "NASA Earthdata GraphQL API", "Countries GraphQL API", "esm.sh"],
+    {
+     "from": "E2E test server",
+     "to": "Netlify GraphQL function",
+     "data": "the same test schema and execute function",
+     "kind": "stessa informazione",
+     "cite": "functions/graphql.ts:12",
+     "has": "../packages/graphiql-e2e/test/schema.js"
+    }
+   ],
+   "entries": [
+    {
+     "node": "E2E test server",
+     "kind": "cambio di un dato",
+     "what": "the test schema changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Netlify GraphQL function",
+     "kind": "cambio di stato",
+     "what": "the deployed demo serves the same schema"
+    }
+   ]
+  },
+  {
+   "name": "Public API queries in the examples",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphiQL Vite example",
+    "GraphiQL webpack example",
+    "GraphiQL CDN example",
+    "Monaco GraphQL Next.js example",
+    "NASA Earthdata GraphQL API",
+    "Countries GraphQL API",
+    "esm.sh"
+   ],
    "arrows": [
-    {"from": "GraphiQL Vite example", "to": "NASA Earthdata GraphQL API", "data": "GraphQL operations", "kind": "chiama",
-     "cite": "examples/graphiql-vite/src/App.jsx:6", "has": "graphql.earthdata.nasa.gov"},
-    {"from": "GraphiQL webpack example", "to": "Countries GraphQL API", "data": "GraphQL operations to the selected server", "kind": "chiama",
-     "cite": "examples/graphiql-webpack/src/index.jsx:62", "has": "createTransport({ url: currentUrl })"},
-    {"from": "GraphiQL CDN example", "to": "Countries GraphQL API", "data": "GraphQL operations", "kind": "chiama",
-     "cite": "examples/graphiql-cdn/index.html:111", "has": "https://countries.trevorblades.com"},
-    {"from": "esm.sh", "to": "GraphiQL CDN example", "data": "GraphiQL, React and graphql modules", "kind": "trasferisce",
-     "cite": "examples/graphiql-cdn/index.html:83", "has": "https://esm.sh/graphiql@6.0.1"},
-    {"from": "Monaco GraphQL Next.js example", "to": "Countries GraphQL API", "data": "GraphQL operations", "kind": "chiama",
-     "cite": "examples/monaco-graphql-nextjs/src/editor.tsx:30", "has": "url: GRAPHQL_URL"}],
-   "entries": [{"node": "GraphiQL Vite example", "kind": "controllo dell'interfaccia", "what": "Run"},
-               {"node": "GraphiQL webpack example", "kind": "controllo dell'interfaccia", "what": "Run"},
-               {"node": "GraphiQL CDN example", "kind": "avvio di un processo", "what": "the page loads"},
-               {"node": "Monaco GraphQL Next.js example", "kind": "controllo dell'interfaccia", "what": "Run"}],
-   "effects": [{"node": "NASA Earthdata GraphQL API", "kind": "chiamata", "what": "the operation runs"},
-               {"node": "Countries GraphQL API", "kind": "chiamata", "what": "the operation runs"}]},
-  {"name": "GitHub token in the Monaco example", "area": "accesso e identità", "types": ["funzionale"],
-   "nodes": ["GraphQL developer", "Monaco GraphQL webpack example", "GitHub GraphQL API"],
+    {
+     "from": "GraphiQL Vite example",
+     "to": "NASA Earthdata GraphQL API",
+     "data": "GraphQL operations",
+     "kind": "chiama",
+     "cite": "examples/graphiql-vite/src/App.jsx:6",
+     "has": "graphql.earthdata.nasa.gov"
+    },
+    {
+     "from": "GraphiQL webpack example",
+     "to": "Countries GraphQL API",
+     "data": "GraphQL operations to the selected server",
+     "kind": "chiama",
+     "cite": "examples/graphiql-webpack/src/index.jsx:62",
+     "has": "createTransport({ url: currentUrl })"
+    },
+    {
+     "from": "GraphiQL CDN example",
+     "to": "Countries GraphQL API",
+     "data": "GraphQL operations",
+     "kind": "chiama",
+     "cite": "examples/graphiql-cdn/index.html:111",
+     "has": "https://countries.trevorblades.com"
+    },
+    {
+     "from": "esm.sh",
+     "to": "GraphiQL CDN example",
+     "data": "GraphiQL, React and graphql modules",
+     "kind": "trasferisce",
+     "cite": "examples/graphiql-cdn/index.html:83",
+     "has": "https://esm.sh/graphiql@6.0.1"
+    },
+    {
+     "from": "Monaco GraphQL Next.js example",
+     "to": "Countries GraphQL API",
+     "data": "GraphQL operations",
+     "kind": "chiama",
+     "cite": "examples/monaco-graphql-nextjs/src/editor.tsx:30",
+     "has": "url: GRAPHQL_URL"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GraphiQL Vite example",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run"
+    },
+    {
+     "node": "GraphiQL webpack example",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run"
+    },
+    {
+     "node": "GraphiQL CDN example",
+     "kind": "avvio di un processo",
+     "what": "the page loads"
+    },
+    {
+     "node": "Monaco GraphQL Next.js example",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run"
+    }
+   ],
+   "effects": [
+    {
+     "node": "NASA Earthdata GraphQL API",
+     "kind": "chiamata",
+     "what": "the operation runs"
+    },
+    {
+     "node": "Countries GraphQL API",
+     "kind": "chiamata",
+     "what": "the operation runs"
+    }
+   ]
+  },
+  {
+   "name": "GitHub token in the Monaco example",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Monaco GraphQL webpack example",
+    "GitHub GraphQL API"
+   ],
    "arrows": [
-    {"from": "GraphQL developer", "to": "Monaco GraphQL webpack example", "data": "click on GitHub Login (GitHub OAuth via Netlify)", "kind": "attiva",
-     "cite": "examples/monaco-graphql-webpack/src/index.ts:308", "has": "authenticator.authenticate("},
-    {"from": "Monaco GraphQL webpack example", "to": "GitHub GraphQL API", "data": "introspection with the token as authorization", "kind": "chiama",
-     "cite": "examples/monaco-graphql-webpack/src/schema.ts:83", "has": "await fetch(url, {"}],
-   "entries": [{"node": "Monaco GraphQL webpack example", "kind": "controllo dell'interfaccia", "what": "the GitHub Login button"}],
-   "effects": [{"node": "GitHub GraphQL API", "kind": "chiamata", "what": "the schema is returned for the editors"}]},
-  {"name": "Pull request checks", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Github Actions", "PR workflow", "Cypress suite", "Demo page", "pkg.pr.new"],
+    {
+     "from": "GraphQL developer",
+     "to": "Monaco GraphQL webpack example",
+     "data": "click on GitHub Login (GitHub OAuth via Netlify)",
+     "kind": "attiva",
+     "cite": "examples/monaco-graphql-webpack/src/index.ts:308",
+     "has": "authenticator.authenticate("
+    },
+    {
+     "from": "Monaco GraphQL webpack example",
+     "to": "GitHub GraphQL API",
+     "data": "introspection with the token as authorization",
+     "kind": "chiama",
+     "cite": "examples/monaco-graphql-webpack/src/schema.ts:83",
+     "has": "await fetch(url, {"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Monaco GraphQL webpack example",
+     "kind": "controllo dell'interfaccia",
+     "what": "the GitHub Login button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub GraphQL API",
+     "kind": "chiamata",
+     "what": "the schema is returned for the editors"
+    }
+   ]
+  },
+  {
+   "name": "Pull request checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "PR workflow",
+    "Cypress suite",
+    "Demo page",
+    "pkg.pr.new"
+   ],
    "arrows": [
-    {"from": "Github Actions", "to": "PR workflow", "data": "pull request opened or updated", "kind": "attiva",
-     "cite": ".github/workflows/pr.yml:3", "has": "pull_request:"},
-    {"from": "PR workflow", "to": "Cypress suite", "data": "Cypress against the built demo", "kind": "chiama",
-     "cite": ".github/workflows/pr.yml:190", "has": "pnpm --filter graphiql-e2e e2e:built"},
-    {"from": "Cypress suite", "to": "Demo page", "data": "browser actions on localhost:8080", "kind": "chiama",
-     "cite": "packages/graphiql-e2e/cypress.config.ts:17", "has": "baseUrl"},
-    {"from": "PR workflow", "to": "pkg.pr.new", "data": "built packages of ./packages/*", "kind": "trasferisce",
-     "cite": ".github/workflows/pr.yml:221", "has": "pkg-pr-new publish"}],
-   "entries": [{"node": "PR workflow", "kind": "evento del repository", "what": "pull request"}],
-   "effects": [{"node": "Demo page", "kind": "valore mostrato", "what": "end-to-end behaviour checked"},
-               {"node": "pkg.pr.new", "kind": "cambio di stato", "what": "preview packages installable"}]},
-  {"name": "Package and extension release", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Github Actions", "Release workflow", "npm registry", "GitHub Releases", "Visual Studio Marketplace", "Open VSX Registry"],
+    {
+     "from": "Github Actions",
+     "to": "PR workflow",
+     "data": "pull request opened or updated",
+     "kind": "attiva",
+     "cite": ".github/workflows/pr.yml:3",
+     "has": "pull_request:"
+    },
+    {
+     "from": "PR workflow",
+     "to": "Cypress suite",
+     "data": "Cypress against the built demo",
+     "kind": "chiama",
+     "cite": ".github/workflows/pr.yml:190",
+     "has": "pnpm --filter graphiql-e2e e2e:built"
+    },
+    {
+     "from": "Cypress suite",
+     "to": "Demo page",
+     "data": "browser actions on localhost:8080",
+     "kind": "chiama",
+     "cite": "packages/graphiql-e2e/cypress.config.ts:17",
+     "has": "baseUrl"
+    },
+    {
+     "from": "PR workflow",
+     "to": "pkg.pr.new",
+     "data": "built packages of ./packages/*",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/pr.yml:221",
+     "has": "pkg-pr-new publish"
+    }
+   ],
+   "entries": [
+    {
+     "node": "PR workflow",
+     "kind": "evento del repository",
+     "what": "pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Demo page",
+     "kind": "valore mostrato",
+     "what": "end-to-end behaviour checked"
+    },
+    {
+     "node": "pkg.pr.new",
+     "kind": "cambio di stato",
+     "what": "preview packages installable"
+    }
+   ]
+  },
+  {
+   "name": "Package and extension release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Release workflow",
+    "npm registry",
+    "GitHub Releases",
+    "Visual Studio Marketplace",
+    "Open VSX Registry"
+   ],
    "arrows": [
-    {"from": "Github Actions", "to": "Release workflow", "data": "push to main or a maintenance branch", "kind": "attiva",
-     "cite": ".github/workflows/release.yml:6", "has": "- main"},
-    {"from": "Release workflow", "to": "npm registry", "data": "new package versions", "kind": "trasferisce",
-     "cite": ".github/workflows/release.yml:61", "has": "publish-script: pnpm release"},
-    {"from": "Release workflow", "to": "GitHub Releases", "data": ".vsix files", "kind": "trasferisce",
-     "cite": "scripts/release-vscode.mts:93", "has": "'release', 'upload'"},
-    {"from": "Release workflow", "to": "Visual Studio Marketplace", "data": ".vsix files", "kind": "trasferisce",
-     "cite": "scripts/release-vscode.mts:108", "has": "publishVSIX(path"},
-    {"from": "Release workflow", "to": "Open VSX Registry", "data": ".vsix files", "kind": "trasferisce",
-     "cite": "scripts/release-vscode.mts:118", "has": "ovsxPublish({"}],
-   "entries": [{"node": "Release workflow", "kind": "evento del repository", "what": "push to main"}],
-   "effects": [{"node": "npm registry", "kind": "cambio di stato", "what": "packages published"},
-               {"node": "Visual Studio Marketplace", "kind": "cambio di stato", "what": "extensions published"},
-               {"node": "Open VSX Registry", "kind": "cambio di stato", "what": "extensions published"},
-               {"node": "GitHub Releases", "kind": "cambio di stato", "what": ".vsix attached"}]},
-  {"name": "Demo site deployment", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Netlify", "Demo site build", "Demo app", "GraphiQL webpack example", "GraphiQL IDE"],
+    {
+     "from": "Github Actions",
+     "to": "Release workflow",
+     "data": "push to main or a maintenance branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "- main"
+    },
+    {
+     "from": "Release workflow",
+     "to": "npm registry",
+     "data": "new package versions",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:61",
+     "has": "publish-script: pnpm release"
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub Releases",
+     "data": ".vsix files",
+     "kind": "trasferisce",
+     "cite": "scripts/release-vscode.mts:93",
+     "has": "'release', 'upload'"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Visual Studio Marketplace",
+     "data": ".vsix files",
+     "kind": "trasferisce",
+     "cite": "scripts/release-vscode.mts:108",
+     "has": "publishVSIX(path"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Open VSX Registry",
+     "data": ".vsix files",
+     "kind": "trasferisce",
+     "cite": "scripts/release-vscode.mts:118",
+     "has": "ovsxPublish({"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release workflow",
+     "kind": "evento del repository",
+     "what": "push to main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "kind": "cambio di stato",
+     "what": "packages published"
+    },
+    {
+     "node": "Visual Studio Marketplace",
+     "kind": "cambio di stato",
+     "what": "extensions published"
+    },
+    {
+     "node": "Open VSX Registry",
+     "kind": "cambio di stato",
+     "what": "extensions published"
+    },
+    {
+     "node": "GitHub Releases",
+     "kind": "cambio di stato",
+     "what": ".vsix attached"
+    }
+   ]
+  },
+  {
+   "name": "Demo site deployment",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Netlify",
+    "Demo site build",
+    "Demo app",
+    "GraphiQL webpack example",
+    "GraphiQL IDE"
+   ],
    "arrows": [
-    {"from": "Netlify", "to": "Demo site build", "data": "build command", "kind": "attiva",
-     "cite": "netlify.toml:7", "has": "pnpm build-demo"},
-    {"from": "Demo site build", "to": "Demo app", "data": "build-demo of the e2e app", "kind": "chiama",
-     "cite": "package.json:24", "has": "--filter=graphiql-e2e"},
-    {"from": "Demo site build", "to": "GraphiQL webpack example", "data": "build-demo of the webpack examples", "kind": "chiama",
-     "cite": "package.json:24", "has": "--filter=example-graphiql-webpack"},
-    {"from": "Demo app", "to": "GraphiQL IDE", "data": "index.html and e2e assets copied into packages/graphiql", "kind": "scrive",
-     "cite": "packages/graphiql-e2e/scripts/build-demo.mjs:13", "has": "copyFile(`${sourceRoot}index.html`"},
-    {"from": "GraphiQL webpack example", "to": "GraphiQL IDE", "data": "dist copied into packages/graphiql/webpack", "kind": "scrive",
-     "cite": "scripts/stage-demo.mts:20", "has": "await cp(source, destination, { recursive: true })"},
-    {"from": "GraphiQL IDE", "to": "Netlify", "data": "the published folder packages/graphiql", "kind": "trasferisce",
-     "cite": "netlify.toml:4", "has": "publish = \"packages/graphiql\""}],
-   "entries": [{"node": "Netlify", "kind": "evento del repository", "what": "a push the Netlify site builds"}],
-   "effects": [{"node": "Netlify", "kind": "cambio di stato", "what": "the demo site is live"}]},
-  {"name": "CDN example refresh", "area": "esercizio", "types": ["devops", "operativo"],
-   "nodes": ["CDN example update", "npm registry", "esm.sh", "GraphiQL CDN example"],
+    {
+     "from": "Netlify",
+     "to": "Demo site build",
+     "data": "build command",
+     "kind": "attiva",
+     "cite": "netlify.toml:7",
+     "has": "pnpm build-demo"
+    },
+    {
+     "from": "Demo site build",
+     "to": "Demo app",
+     "data": "build-demo of the e2e app",
+     "kind": "chiama",
+     "cite": "package.json:24",
+     "has": "--filter=graphiql-e2e"
+    },
+    {
+     "from": "Demo site build",
+     "to": "GraphiQL webpack example",
+     "data": "build-demo of the webpack examples",
+     "kind": "chiama",
+     "cite": "package.json:24",
+     "has": "--filter=example-graphiql-webpack"
+    },
+    {
+     "from": "Demo app",
+     "to": "GraphiQL IDE",
+     "data": "index.html and e2e assets copied into packages/graphiql",
+     "kind": "scrive",
+     "cite": "packages/graphiql-e2e/scripts/build-demo.mjs:13",
+     "has": "copyFile(`${sourceRoot}index.html`"
+    },
+    {
+     "from": "GraphiQL webpack example",
+     "to": "GraphiQL IDE",
+     "data": "dist copied into packages/graphiql/webpack",
+     "kind": "scrive",
+     "cite": "scripts/stage-demo.mts:20",
+     "has": "await cp(source, destination, { recursive: true })"
+    },
+    {
+     "from": "GraphiQL IDE",
+     "to": "Netlify",
+     "data": "the published folder packages/graphiql",
+     "kind": "trasferisce",
+     "cite": "netlify.toml:4",
+     "has": "publish = \"packages/graphiql\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Netlify",
+     "kind": "evento del repository",
+     "what": "a push the Netlify site builds"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Netlify",
+     "kind": "cambio di stato",
+     "what": "the demo site is live"
+    }
+   ]
+  },
+  {
+   "name": "CDN example refresh",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "operativo"
+   ],
+   "nodes": [
+    "CDN example update",
+    "npm registry",
+    "esm.sh",
+    "GraphiQL CDN example"
+   ],
    "arrows": [
-    {"from": "CDN example update", "to": "npm registry", "data": "latest dist-tag of each package", "kind": "chiama",
-     "cite": ".github/scripts/update-cdn-versions.mjs:41", "has": "await fetch(url)"},
-    {"from": "CDN example update", "to": "esm.sh", "data": "module files to hash", "kind": "chiama",
-     "cite": ".github/scripts/update-cdn-versions.mjs:58", "has": "redirect: 'follow'"},
-    {"from": "CDN example update", "to": "GraphiQL CDN example", "data": "regenerated index.html", "kind": "scrive",
-     "cite": ".github/workflows/update-cdn-example.yml:29", "has": "> examples/graphiql-cdn/index.html"}],
-   "entries": [{"node": "CDN example update", "kind": "orario", "what": "every Monday at 10:00 UTC"}],
-   "effects": [{"node": "GraphiQL CDN example", "kind": "cambio di stato", "what": "pull request with new versions and hashes"}]}
+    {
+     "from": "CDN example update",
+     "to": "npm registry",
+     "data": "latest dist-tag of each package",
+     "kind": "chiama",
+     "cite": ".github/scripts/update-cdn-versions.mjs:41",
+     "has": "await fetch(url)"
+    },
+    {
+     "from": "CDN example update",
+     "to": "esm.sh",
+     "data": "module files to hash",
+     "kind": "chiama",
+     "cite": ".github/scripts/update-cdn-versions.mjs:58",
+     "has": "redirect: 'follow'"
+    },
+    {
+     "from": "CDN example update",
+     "to": "GraphiQL CDN example",
+     "data": "regenerated index.html",
+     "kind": "scrive",
+     "cite": ".github/workflows/update-cdn-example.yml:29",
+     "has": "> examples/graphiql-cdn/index.html"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CDN example update",
+     "kind": "orario",
+     "what": "every Monday at 10:00 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GraphiQL CDN example",
+     "kind": "cambio di stato",
+     "what": "pull request with new versions and hashes"
+    }
+   ]
+  }
  ],
  "areas": [
-  {"name": "accesso e identità", "present": true},
-  {"name": "funzioni principali", "present": true},
-  {"name": "pagamenti e abbonamenti", "present": false},
-  {"name": "dati dell'utente", "present": true},
-  {"name": "integrazioni esterne", "present": true},
-  {"name": "comunicazioni", "present": false},
-  {"name": "amministrazione", "present": false},
-  {"name": "esercizio", "present": true}
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
  ],
  "packages": [
-  {"path": ".", "manifest": "package.json", "kind": "npm-package"},
-  {"path": "packages/cm6-graphql", "manifest": "packages/cm6-graphql/package.json", "kind": "npm-package"},
-  {"path": "packages/codemirror-graphql", "manifest": "packages/codemirror-graphql/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql", "manifest": "packages/graphiql/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-e2e", "manifest": "packages/graphiql-e2e/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-e2e/test", "manifest": "packages/graphiql-e2e/test/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-plugin-code-exporter", "manifest": "packages/graphiql-plugin-code-exporter/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-plugin-collections", "manifest": "packages/graphiql-plugin-collections/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-plugin-doc-explorer", "manifest": "packages/graphiql-plugin-doc-explorer/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-plugin-history", "manifest": "packages/graphiql-plugin-history/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-plugin-query-builder", "manifest": "packages/graphiql-plugin-query-builder/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-react", "manifest": "packages/graphiql-react/package.json", "kind": "npm-package"},
-  {"path": "packages/graphiql-toolkit", "manifest": "packages/graphiql-toolkit/package.json", "kind": "npm-package"},
-  {"path": "packages/graphql-language-service", "manifest": "packages/graphql-language-service/package.json", "kind": "npm-package"},
-  {"path": "packages/graphql-language-service-cli", "manifest": "packages/graphql-language-service-cli/package.json", "kind": "npm-package"},
-  {"path": "packages/graphql-language-service-server", "manifest": "packages/graphql-language-service-server/package.json", "kind": "npm-package"},
-  {"path": "packages/monaco-graphql", "manifest": "packages/monaco-graphql/package.json", "kind": "npm-package"},
-  {"path": "packages/vscode-graphql", "manifest": "packages/vscode-graphql/package.json", "kind": "npm-package"},
-  {"path": "packages/vscode-graphql-execution", "manifest": "packages/vscode-graphql-execution/package.json", "kind": "npm-package"},
-  {"path": "packages/vscode-graphql-syntax", "manifest": "packages/vscode-graphql-syntax/package.json", "kind": "npm-package"},
-  {"path": "functions", "manifest": "functions/package.json", "kind": "npm-package"},
-  {"path": "examples/cm6-graphql-legacy-parcel", "manifest": "examples/cm6-graphql-legacy-parcel/package.json", "kind": "npm-package"},
-  {"path": "examples/cm6-graphql-parcel", "manifest": "examples/cm6-graphql-parcel/package.json", "kind": "npm-package"},
-  {"path": "examples/graphiql-cdn", "manifest": "examples/graphiql-cdn/package.json", "kind": "npm-package"},
-  {"path": "examples/graphiql-nextjs", "manifest": "examples/graphiql-nextjs/package.json", "kind": "npm-package"},
-  {"path": "examples/graphiql-vite", "manifest": "examples/graphiql-vite/package.json", "kind": "npm-package"},
-  {"path": "examples/graphiql-vite-react-router", "manifest": "examples/graphiql-vite-react-router/package.json", "kind": "npm-package"},
-  {"path": "examples/graphiql-webpack", "manifest": "examples/graphiql-webpack/package.json", "kind": "npm-package"},
-  {"path": "examples/monaco-graphql-nextjs", "manifest": "examples/monaco-graphql-nextjs/package.json", "kind": "npm-package"},
-  {"path": "examples/monaco-graphql-react-vite", "manifest": "examples/monaco-graphql-react-vite/package.json", "kind": "npm-package"},
-  {"path": "examples/monaco-graphql-webpack", "manifest": "examples/monaco-graphql-webpack/package.json", "kind": "npm-package"}
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/cm6-graphql",
+   "manifest": "packages/cm6-graphql/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/codemirror-graphql",
+   "manifest": "packages/codemirror-graphql/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql",
+   "manifest": "packages/graphiql/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-e2e",
+   "manifest": "packages/graphiql-e2e/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-e2e/test",
+   "manifest": "packages/graphiql-e2e/test/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-plugin-code-exporter",
+   "manifest": "packages/graphiql-plugin-code-exporter/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-plugin-collections",
+   "manifest": "packages/graphiql-plugin-collections/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-plugin-doc-explorer",
+   "manifest": "packages/graphiql-plugin-doc-explorer/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-plugin-history",
+   "manifest": "packages/graphiql-plugin-history/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-plugin-query-builder",
+   "manifest": "packages/graphiql-plugin-query-builder/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-react",
+   "manifest": "packages/graphiql-react/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphiql-toolkit",
+   "manifest": "packages/graphiql-toolkit/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphql-language-service",
+   "manifest": "packages/graphql-language-service/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphql-language-service-cli",
+   "manifest": "packages/graphql-language-service-cli/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/graphql-language-service-server",
+   "manifest": "packages/graphql-language-service-server/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/monaco-graphql",
+   "manifest": "packages/monaco-graphql/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/vscode-graphql",
+   "manifest": "packages/vscode-graphql/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/vscode-graphql-execution",
+   "manifest": "packages/vscode-graphql-execution/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax",
+   "manifest": "packages/vscode-graphql-syntax/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "functions",
+   "manifest": "functions/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/cm6-graphql-legacy-parcel",
+   "manifest": "examples/cm6-graphql-legacy-parcel/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/cm6-graphql-parcel",
+   "manifest": "examples/cm6-graphql-parcel/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/graphiql-cdn",
+   "manifest": "examples/graphiql-cdn/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/graphiql-nextjs",
+   "manifest": "examples/graphiql-nextjs/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/graphiql-vite",
+   "manifest": "examples/graphiql-vite/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/graphiql-vite-react-router",
+   "manifest": "examples/graphiql-vite-react-router/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/graphiql-webpack",
+   "manifest": "examples/graphiql-webpack/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/monaco-graphql-nextjs",
+   "manifest": "examples/monaco-graphql-nextjs/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/monaco-graphql-react-vite",
+   "manifest": "examples/monaco-graphql-react-vite/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "examples/monaco-graphql-webpack",
+   "manifest": "examples/monaco-graphql-webpack/package.json",
+   "kind": "npm-package"
+  }
  ],
  "gaps": [
-  {"what": "docs/, working-group/ (agendas, minutes, wg.config.js and the gen-agenda script), the READMEs, CHANGELOGs, LICENSEs, RELEASING.md, DEVELOPMENT.md, CONTRIBUTING.md, SECURITY.md and .github/ISSUE_TEMPLATE have no node.",
-   "why": "Documentation and meeting notes, not part of the running product."},
-  {"what": "examples/graphiql-create-react-app and examples/graphiql-parcel have no node.",
-   "why": "Each holds only a README saying the example was removed."},
-  {"what": "Repository tooling files (.oxlintrc.json, .oxfmtrc.json, cspell.json, svgo.config.mjs, js-green-licenses.json, .codecov.yml, .vscode) have no node of their own.",
-   "why": "Lint, format, spelling, licence and editor settings: tooling, not product."},
-  {"what": "No arrow from Netlify to the function's code: which directory Netlify deploys functions from is not written in the repository.",
-   "why": "netlify.toml has no functions key and the folder is functions/, not Netlify's default netlify/functions; the setting presumably lives in the Netlify site's UI."},
-  {"what": "The Monaco example's other APIs (SpaceX) and the operations sent from monaco-graphql-webpack/src/index.ts:158 are not drawn in a flow.",
-   "why": "Same mechanism as the GitHub introspection; kept out to keep the map at the level of parts."},
-  {"what": "The code exporter, the CodeMirror 5 mode, the CodeMirror 6 extension, the VS Code syntax extension and the Storybooks take part in no flow.",
-   "why": "They are libraries or development tools whose callers are other people's applications; their only runs here are tests and stories."},
-  {"what": "The way the Netlify site is triggered (branch, preview deploys) is not established.",
-   "why": "netlify.toml gives only the build command and the publish folder; the site's settings are outside the repository."}
+  {
+   "what": "docs/, working-group/ (agendas, minutes, wg.config.js and the gen-agenda script), the READMEs, CHANGELOGs, LICENSEs, RELEASING.md, DEVELOPMENT.md, CONTRIBUTING.md, SECURITY.md and .github/ISSUE_TEMPLATE have no node.",
+   "why": "Documentation and meeting notes, not part of the running product."
+  },
+  {
+   "what": "examples/graphiql-create-react-app and examples/graphiql-parcel have no node.",
+   "why": "Each holds only a README saying the example was removed."
+  },
+  {
+   "what": "Repository tooling files (.oxlintrc.json, .oxfmtrc.json, cspell.json, svgo.config.mjs, js-green-licenses.json, .codecov.yml, .vscode) have no node of their own.",
+   "why": "Lint, format, spelling, licence and editor settings: tooling, not product."
+  },
+  {
+   "what": "No arrow from Netlify to the function's code: which directory Netlify deploys functions from is not written in the repository.",
+   "why": "netlify.toml has no functions key and the folder is functions/, not Netlify's default netlify/functions; the setting presumably lives in the Netlify site's UI."
+  },
+  {
+   "what": "The Monaco example's other APIs (SpaceX) and the operations sent from monaco-graphql-webpack/src/index.ts:158 are not drawn in a flow.",
+   "why": "Same mechanism as the GitHub introspection; kept out to keep the map at the level of parts."
+  },
+  {
+   "what": "The code exporter, the CodeMirror 5 mode, the CodeMirror 6 extension, the VS Code syntax extension and the Storybooks take part in no flow.",
+   "why": "They are libraries or development tools whose callers are other people's applications; their only runs here are tests and stories."
+  },
+  {
+   "what": "The way the Netlify site is triggered (branch, preview deploys) is not established.",
+   "why": "netlify.toml gives only the build command and the publish folder; the site's settings are outside the repository."
+  }
  ]
 }

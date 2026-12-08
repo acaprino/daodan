@@ -6,6 +6,20 @@
  "made": "2026-12-02",
  "nodes": [
   {
+   "name": "GitUI",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Terminal user interface for Git written in Rust.",
+   "proof": [
+    {
+     "at": "src/main.rs:344",
+     "has": "Terminal::new(backend)"
+    }
+   ]
+  },
+  {
    "name": "GitUI terminal app",
    "type": "applicazione",
    "members": [
@@ -20,7 +34,8 @@
      "at": "src/main.rs:344",
      "has": "Terminal::new(backend)"
     }
-   ]
+   ],
+   "inside": "GitUI"
   },
   {
    "name": "Asynchronous Git operations",
@@ -34,7 +49,8 @@
      "at": "asyncgit/src/sync/status.rs:155",
      "has": "repo.statuses"
     }
-   ]
+   ],
+   "inside": "GitUI"
   },
   {
    "name": "Key bindings and themes",
@@ -48,7 +64,8 @@
      "at": "src/keys/key_config.rs:13",
      "has": "key_bindings.ron"
     }
-   ]
+   ],
+   "inside": "GitUI"
   },
   {
    "name": "Build and test automation",
@@ -65,7 +82,8 @@
      "at": ".github/workflows/ci.yml:66",
      "has": "make test"
     }
-   ]
+   ],
+   "inside": "GitUI"
   },
   {
    "name": "Repository user",

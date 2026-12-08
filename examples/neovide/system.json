@@ -1,356 +1,373 @@
 {
-  "case": "neovide",
-  "root": "neovide",
-  "scope": "sistema",
-  "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "neovide",
+ "root": "neovide",
+ "scope": "sistema",
+ "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Neovide",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "GPU-accelerated GUI client for Neovim.",
+   "proof": [
     {
-      "name": "Editor user",
-      "type": "attore",
-      "what": "Starts a graphical editor session.",
-      "proof": [
-        {
-          "at": "src/main.rs:169",
-          "has": "application.run(event_loop)"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Neovide window",
-      "type": "applicazione",
-      "what": "Runs the winit desktop event loop and opens an editor window.",
-      "proof": [
-        {
-          "at": "src/window/application/mod.rs:214",
-          "has": "run_app(self)"
-        }
-      ],
-      "members": [
-        "src/main.rs",
-        "src/window"
-      ]
-    },
-    {
-      "name": "Neovim RPC bridge",
-      "type": "funzionalità",
-      "what": "Launches or connects to Neovim, attaches its UI and processes messagepack RPC.",
-      "proof": [
-        {
-          "at": "src/bridge/mod.rs:336",
-          "has": ".ui_attach("
-        }
-      ],
-      "inside": "Neovide window",
-      "members": [
-        "src/bridge"
-      ]
-    },
-    {
-      "name": "Embedded Neovim",
-      "type": "servizio o API",
-      "what": "Executes the editor core and sends redraw events through its embedded RPC channel.",
-      "proof": [
-        {
-          "at": "src/bridge/session.rs:389",
-          "has": "spawn()?"
-        }
-      ],
-      "position": "external",
-      "family": "provider",
-      "role": "editor core",
-      "mode": "local child process and stdio RPC"
-    },
-    {
-      "name": "Editor renderer",
-      "type": "funzionalità",
-      "what": "Processes editor events and draws window frames.",
-      "proof": [
-        {
-          "at": "src/window/application/mod.rs:495",
-          "has": "draw_frame(window_id, last_dt)"
-        }
-      ],
-      "inside": "Neovide window",
-      "members": [
-        "src/editor",
-        "src/renderer"
-      ]
-    },
-    {
-      "name": "Desktop display",
-      "type": "dispositivo",
-      "what": "Displays graphical frames for the desktop session.",
-      "proof": [
-        {
-          "at": "src/window/application/mod.rs:495",
-          "has": "draw_frame(window_id, last_dt)"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Settings derive macro",
-      "type": "altro",
-      "what": "Provides a procedural derive for Neovide settings.",
-      "proof": [
-        {
-          "at": "neovide-derive/src/lib.rs:23",
-          "has": "proc_macro_derive(SettingGroup"
-        }
-      ],
-      "members": [
-        "neovide-derive"
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "what": "Runs workflow jobs on GitHub runners.",
-      "proof": [
-        {
-          "at": ".github/workflows/build.yml:88",
-          "has": "cargo nextest run --profile ci"
-        }
-      ],
-      "position": "external",
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "continuous integration",
-      "mode": "repository events"
-    },
-    {
-      "name": "Build and test workflow",
-      "type": "altro",
-      "what": "Declares a test matrix and desktop release builds.",
-      "proof": [
-        {
-          "at": ".github/workflows/build.yml:88",
-          "has": "cargo nextest run --profile ci"
-        }
-      ],
-      "members": [
-        ".github/workflows/build.yml",
-        ".config/nextest.toml"
-      ]
+     "at": "src/window/application/mod.rs:214",
+     "has": "run_app(self)"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Editor user",
+   "type": "attore",
+   "what": "Starts a graphical editor session.",
+   "proof": [
     {
-      "name": "Open an embedded editor session",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Editor user",
-        "Neovide window",
-        "Neovim RPC bridge",
-        "Embedded Neovim",
-        "Editor renderer",
-        "Desktop display"
-      ],
-      "entries": [
-        {
-          "node": "Editor user",
-          "kind": "comando",
-          "what": "Starts the editor in a desktop session."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Editor user",
-          "to": "Neovide window",
-          "kind": "attiva",
-          "data": "Desktop editor starts",
-          "cite": "src/main.rs:169",
-          "has": "application.run(event_loop)"
-        },
-        {
-          "from": "Neovide window",
-          "to": "Neovim RPC bridge",
-          "kind": "chiama",
-          "data": "Initial Neovim session",
-          "cite": "src/window/wrapper/mod.rs:391",
-          "has": "runtime.launch("
-        },
-        {
-          "from": "Neovim RPC bridge",
-          "to": "Embedded Neovim",
-          "kind": "attiva",
-          "data": "Piped Neovim child",
-          "cite": "src/bridge/session.rs:389",
-          "has": "spawn()?"
-        },
-        {
-          "from": "Neovim RPC bridge",
-          "to": "Embedded Neovim",
-          "kind": "chiama",
-          "data": "Attach graphical UI using RPC",
-          "cite": "src/bridge/mod.rs:336",
-          "has": ".ui_attach("
-        },
-        {
-          "from": "Embedded Neovim",
-          "to": "Neovim RPC bridge",
-          "kind": "trasferisce",
-          "data": "Neovim redraw notifications",
-          "cite": "src/bridge/handler.rs:321",
-          "has": "parse_redraw_event(events)"
-        },
-        {
-          "from": "Neovim RPC bridge",
-          "to": "Editor renderer",
-          "kind": "trasferisce",
-          "data": "Parsed editor redraw events",
-          "cite": "src/bridge/handler.rs:341",
-          "has": "redraw_event_sender.send(parsed_event)"
-        },
-        {
-          "from": "Editor renderer",
-          "to": "Desktop display",
-          "kind": "scrive",
-          "data": "Rendered desktop frame",
-          "cite": "src/window/application/mod.rs:495",
-          "has": "draw_frame(window_id, last_dt)"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Desktop display",
-          "what": "Displays the embedded Neovim editor."
-        }
-      ]
-    },
-    {
-      "name": "Report Neovim exit",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Embedded Neovim",
-        "Neovim RPC bridge",
-        "Neovide window"
-      ],
-      "entries": [
-        {
-          "node": "Embedded Neovim",
-          "kind": "comando",
-          "what": "The Neovim session ends."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Embedded Neovim",
-          "to": "Neovim RPC bridge",
-          "kind": "trasferisce",
-          "data": "Session termination",
-          "cite": "src/bridge/mod.rs:376",
-          "has": "UserEvent::NeovimExited"
-        },
-        {
-          "from": "Neovim RPC bridge",
-          "to": "Neovide window",
-          "kind": "chiama",
-          "data": "Route-specific Neovim exit event",
-          "cite": "src/bridge/mod.rs:376",
-          "has": "UserEvent::NeovimExited"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Neovide window",
-          "what": "The window event loop receives the exit event for the affected route."
-        }
-      ]
-    },
-    {
-      "name": "Run the desktop test matrix",
-      "area": "esercizio",
-      "types": [
-        "operativo"
-      ],
-      "nodes": [
-        "Github Actions",
-        "Build and test workflow"
-      ],
-      "entries": [
-        {
-          "node": "Github Actions",
-          "kind": "comando",
-          "what": "The GitHub workflow starts its test job."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "Build and test workflow",
-          "kind": "attiva",
-          "data": "Nextest CI profile",
-          "cite": ".github/workflows/build.yml:88",
-          "has": "cargo nextest run --profile ci"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Build and test workflow",
-          "what": "Tests run across the declared desktop platforms and toolchains."
-        }
-      ]
+     "at": "src/main.rs:169",
+     "has": "application.run(event_loop)"
     }
-  ],
-  "areas": [
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Neovide window",
+   "type": "applicazione",
+   "what": "Runs the winit desktop event loop and opens an editor window.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": false
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "src/window/application/mod.rs:214",
+     "has": "run_app(self)"
     }
-  ],
-  "packages": [
+   ],
+   "members": [
+    "src/main.rs",
+    "src/window"
+   ],
+   "inside": "Neovide"
+  },
+  {
+   "name": "Neovim RPC bridge",
+   "type": "funzionalità",
+   "what": "Launches or connects to Neovim, attaches its UI and processes messagepack RPC.",
+   "proof": [
     {
-      "name": "neovide",
-      "path": ".",
-      "manifest": "Cargo.toml"
+     "at": "src/bridge/mod.rs:336",
+     "has": ".ui_attach("
+    }
+   ],
+   "inside": "Neovide window",
+   "members": [
+    "src/bridge"
+   ]
+  },
+  {
+   "name": "Embedded Neovim",
+   "type": "servizio o API",
+   "what": "Executes the editor core and sends redraw events through its embedded RPC channel.",
+   "proof": [
+    {
+     "at": "src/bridge/session.rs:389",
+     "has": "spawn()?"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "editor core",
+   "mode": "local child process and stdio RPC"
+  },
+  {
+   "name": "Editor renderer",
+   "type": "funzionalità",
+   "what": "Processes editor events and draws window frames.",
+   "proof": [
+    {
+     "at": "src/window/application/mod.rs:495",
+     "has": "draw_frame(window_id, last_dt)"
+    }
+   ],
+   "inside": "Neovide window",
+   "members": [
+    "src/editor",
+    "src/renderer"
+   ]
+  },
+  {
+   "name": "Desktop display",
+   "type": "dispositivo",
+   "what": "Displays graphical frames for the desktop session.",
+   "proof": [
+    {
+     "at": "src/window/application/mod.rs:495",
+     "has": "draw_frame(window_id, last_dt)"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Settings derive macro",
+   "type": "altro",
+   "what": "Provides a procedural derive for Neovide settings.",
+   "proof": [
+    {
+     "at": "neovide-derive/src/lib.rs:23",
+     "has": "proc_macro_derive(SettingGroup"
+    }
+   ],
+   "members": [
+    "neovide-derive"
+   ],
+   "inside": "Neovide"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs workflow jobs on GitHub runners.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:88",
+     "has": "cargo nextest run --profile ci"
+    }
+   ],
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration",
+   "mode": "repository events"
+  },
+  {
+   "name": "Build and test workflow",
+   "type": "altro",
+   "what": "Declares a test matrix and desktop release builds.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:88",
+     "has": "cargo nextest run --profile ci"
+    }
+   ],
+   "members": [
+    ".github/workflows/build.yml",
+    ".config/nextest.toml"
+   ],
+   "inside": "Neovide"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Open an embedded editor session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Editor user",
+    "Neovide window",
+    "Neovim RPC bridge",
+    "Embedded Neovim",
+    "Editor renderer",
+    "Desktop display"
+   ],
+   "entries": [
+    {
+     "node": "Editor user",
+     "kind": "comando",
+     "what": "Starts the editor in a desktop session."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor user",
+     "to": "Neovide window",
+     "kind": "attiva",
+     "data": "Desktop editor starts",
+     "cite": "src/main.rs:169",
+     "has": "application.run(event_loop)"
     },
     {
-      "name": "neovide-derive",
-      "path": "neovide-derive",
-      "manifest": "neovide-derive/Cargo.toml"
-    }
-  ],
-  "gaps": [
+     "from": "Neovide window",
+     "to": "Neovim RPC bridge",
+     "kind": "chiama",
+     "data": "Initial Neovim session",
+     "cite": "src/window/wrapper/mod.rs:391",
+     "has": "runtime.launch("
+    },
     {
-      "what": "Representative embedded session",
-      "why": "Neovide can also attach to a separately launched Neovim via --server. Separate packaging paths and advanced session transitions are outside the map."
+     "from": "Neovim RPC bridge",
+     "to": "Embedded Neovim",
+     "kind": "attiva",
+     "data": "Piped Neovim child",
+     "cite": "src/bridge/session.rs:389",
+     "has": "spawn()?"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Embedded Neovim",
+     "kind": "chiama",
+     "data": "Attach graphical UI using RPC",
+     "cite": "src/bridge/mod.rs:336",
+     "has": ".ui_attach("
+    },
+    {
+     "from": "Embedded Neovim",
+     "to": "Neovim RPC bridge",
+     "kind": "trasferisce",
+     "data": "Neovim redraw notifications",
+     "cite": "src/bridge/handler.rs:321",
+     "has": "parse_redraw_event(events)"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Editor renderer",
+     "kind": "trasferisce",
+     "data": "Parsed editor redraw events",
+     "cite": "src/bridge/handler.rs:341",
+     "has": "redraw_event_sender.send(parsed_event)"
+    },
+    {
+     "from": "Editor renderer",
+     "to": "Desktop display",
+     "kind": "scrive",
+     "data": "Rendered desktop frame",
+     "cite": "src/window/application/mod.rs:495",
+     "has": "draw_frame(window_id, last_dt)"
     }
-  ]
+   ],
+   "effects": [
+    {
+     "node": "Desktop display",
+     "what": "Displays the embedded Neovim editor."
+    }
+   ]
+  },
+  {
+   "name": "Report Neovim exit",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Embedded Neovim",
+    "Neovim RPC bridge",
+    "Neovide window"
+   ],
+   "entries": [
+    {
+     "node": "Embedded Neovim",
+     "kind": "comando",
+     "what": "The Neovim session ends."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Embedded Neovim",
+     "to": "Neovim RPC bridge",
+     "kind": "trasferisce",
+     "data": "Session termination",
+     "cite": "src/bridge/mod.rs:376",
+     "has": "UserEvent::NeovimExited"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Neovide window",
+     "kind": "chiama",
+     "data": "Route-specific Neovim exit event",
+     "cite": "src/bridge/mod.rs:376",
+     "has": "UserEvent::NeovimExited"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovide window",
+     "what": "The window event loop receives the exit event for the affected route."
+    }
+   ]
+  },
+  {
+   "name": "Run the desktop test matrix",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test workflow"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "The GitHub workflow starts its test job."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test workflow",
+     "kind": "attiva",
+     "data": "Nextest CI profile",
+     "cite": ".github/workflows/build.yml:88",
+     "has": "cargo nextest run --profile ci"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test workflow",
+     "what": "Tests run across the declared desktop platforms and toolchains."
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "name": "neovide",
+   "path": ".",
+   "manifest": "Cargo.toml"
+  },
+  {
+   "name": "neovide-derive",
+   "path": "neovide-derive",
+   "manifest": "neovide-derive/Cargo.toml"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Representative embedded session",
+   "why": "Neovide can also attach to a separately launched Neovim via --server. Separate packaging paths and advanced session transitions are outside the map."
+  }
+ ]
 }

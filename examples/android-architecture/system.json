@@ -1,847 +1,2354 @@
 {
-  "case": "android-architecture",
-  "root": "android-architecture",
-  "scope": "sistema",
-  "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
-  "made": "2026-12-01",
-  "nodes": [
+ "case": "android-architecture",
+ "root": "android-architecture",
+ "scope": "sistema",
+ "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "Todo",
+   "type": "altro",
+   "members": [
+    "app",
+    "shared-test",
+    "gradle",
+    ".github",
+    ".google",
+    "spotless",
+    "settings.gradle.kts",
+    "build.gradle.kts",
+    "gradle.properties",
+    "gradlew",
+    "gradlew.bat",
+    "renovate.json"
+   ],
+   "what": "Android Architecture Samples Todo application: a single-activity Kotlin and Jetpack Compose app with local Room SQLite persistence, a simulated in-memory network data source, Hilt dependency injection, shared test harness, and Gradle/GitHub Actions automation.",
+   "proof": [
     {
-      "name": "Todo",
-      "type": "altro",
-      "members": ["app", "shared-test", "gradle", ".github", ".google", "spotless", "settings.gradle.kts", "build.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat", "renovate.json"],
-      "what": "Android Architecture Samples Todo application: a single-activity Kotlin and Jetpack Compose app with local Room SQLite persistence, a simulated in-memory network data source, Hilt dependency injection, shared test harness, and Gradle/GitHub Actions automation.",
-      "proof": [
-        {"at": "app/src/main/res/values/strings.xml:18", "has": "<string name=\"app_name\">Todo</string>"},
-        {"at": "settings.gradle.kts:32", "has": "include(\":app\")"}
-      ]
+     "at": "app/src/main/res/values/strings.xml:18",
+     "has": "<string name=\"app_name\">Todo</string>"
     },
     {
-      "name": "Android app",
-      "type": "applicazione",
-      "inside": "Todo",
-      "members": ["app/src/main", "app/src/debug", "app/build.gradle.kts", "app/proguard-rules.pro"],
-      "on": ["Android device"],
-      "what": "The installable Android Todo mobile application built with Jetpack Compose, Navigation Compose, Material 3, ViewModels, Hilt, and an offline-first repository.",
-      "proof": [
-        {"at": "app/build.gradle.kts:18", "has": "alias(libs.plugins.android.application)"},
-        {"at": "app/build.gradle.kts:30", "has": "applicationId = \"com.example.android.architecture.blueprints.main\""}
-      ]
-    },
-    {
-      "name": "Local tasks database",
-      "type": "database",
-      "inside": "Todo",
-      "members": [
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt"
-      ],
-      "on": ["SQLite", "Android device"],
-      "what": "Room database (ToDoDatabase, file Tasks.db) and TaskDao providing reactive Flow queries and suspend CRUD operations on the task table.",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt:27", "has": "entities = [LocalTask::class]"},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:63", "has": "\"Tasks.db\""}
-      ]
-    },
-    {
-      "name": "Task",
-      "type": "entità",
-      "inside": "Local tasks database",
-      "members": [
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/Task.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/LocalTask.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/NetworkTask.kt",
-        "store:Tasks.db/task"
-      ],
-      "on": ["Local tasks database"],
-      "what": "A to-do item with id, title, description, and completion status, mapped between Room entity LocalTask (table task), domain model Task, and simulated remote model NetworkTask.",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/LocalTask.kt:30", "has": "tableName = \"task\""},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/Task.kt:30", "has": "data class Task("}
-      ]
-    },
-    {
-      "name": "Test suite",
-      "type": "altro",
-      "inside": "Todo",
-      "members": ["app/src/test", "app/src/androidTest", "app/proguardTest-rules.pro", "shared-test"],
-      "what": "Local JVM unit tests, on-device Android instrumentation and Compose UI tests, and the shared-test library of fakes and Hilt test modules.",
-      "proof": [
-        {"at": "app/build.gradle.kts:36", "has": "CustomTestRunner"},
-        {"at": "app/build.gradle.kts:179", "has": "project(\":shared-test\")"}
-      ]
-    },
-    {
-      "name": "Unit tests",
-      "type": "altro",
-      "inside": "Test suite",
-      "members": ["app/src/test"],
-      "what": "46 local JVM JUnit 4 tests covering ViewModels, DefaultTaskRepository, and StatisticsUtils using fakes from :shared-test.",
-      "proof": [
-        {"at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:43", "has": "class TasksViewModelTest"},
-        {"at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:34", "has": "class DefaultTaskRepositoryTest"}
-      ]
-    },
-    {
-      "name": "Instrumentation tests",
-      "type": "altro",
-      "inside": "Test suite",
-      "members": ["app/src/androidTest", "app/src/debug"],
-      "on": ["Android device"],
-      "what": "38 AndroidJUnit4 instrumentation tests covering TaskDao against an in-memory Room database and Compose screen and navigation UI flows hosted in HiltTestActivity.",
-      "proof": [
-        {"at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:67", "has": "createAndroidComposeRule<HiltTestActivity>()"},
-        {"at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:43", "has": "inMemoryDatabaseBuilder"}
-      ]
-    },
-    {
-      "name": "Shared test harness",
-      "type": "altro",
-      "inside": "Test suite",
-      "members": ["shared-test"],
-      "what": "The :shared-test Android library supplying CustomTestRunner, MainCoroutineRule, FakeTaskRepository, FakeTaskDao, FakeNetworkDataSource, and Hilt @TestInstallIn replacement modules.",
-      "proof": [
-        {"at": "shared-test/build.gradle.kts:17", "has": "alias(libs.plugins.android.library)"},
-        {"at": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/CustomTestRunner.kt:24", "has": "class CustomTestRunner"}
-      ]
-    },
-    {
-      "name": "Build and repository automation",
-      "type": "altro",
-      "inside": "Todo",
-      "members": ["build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat", "gradle", ".github", ".google", "spotless", "renovate.json"],
-      "what": "Gradle build configuration, version catalog, wrapper, Spotless formatting script, GitHub Actions workflows, Renovate configuration, and Google sample packaging metadata.",
-      "proof": [
-        {"at": "build.gradle.kts:16", "has": "plugins {"},
-        {"at": "gradle/wrapper/gradle-wrapper.properties:3", "has": "gradle-8.11.1-bin.zip"}
-      ]
-    },
-    {
-      "name": "CI test workflow",
-      "type": "altro",
-      "inside": "Build and repository automation",
-      "members": [".github/workflows/build_test.yaml", ".github/ci-gradle.properties"],
-      "on": ["Github Actions"],
-      "what": "GitHub Actions workflow that configures JDK 17, Gradle, Android SDK, and an API 29 x86 emulator to run :app:connectedCheck and upload test reports.",
-      "proof": [
-        {"at": ".github/workflows/build_test.yaml:1", "has": "name: build_test"},
-        {"at": ".github/workflows/build_test.yaml:52", "has": "./gradlew :app:connectedCheck --stacktrace"}
-      ]
-    },
-    {
-      "name": "Branch mirror workflow",
-      "type": "altro",
-      "inside": "Build and repository automation",
-      "members": [".github/workflows/copy-branch.yml"],
-      "on": ["Github Actions"],
-      "what": "GitHub Actions workflow that merges origin/main into the legacy master branch and pushes it back to GitHub on every push to main or manual dispatch.",
-      "proof": [
-        {"at": ".github/workflows/copy-branch.yml:3", "has": "Duplicates main to old master branch"},
-        {"at": ".github/workflows/copy-branch.yml:31", "has": "git merge origin/main"}
-      ]
-    },
-    {
-      "name": "Dependency update settings",
-      "type": "altro",
-      "inside": "Build and repository automation",
-      "members": ["renovate.json"],
-      "what": "Renovate Bot configuration scheduling daily dependency update checks against main with grouped Kotlin/KSP/Compose compiler rules.",
-      "proof": [
-        {"at": "renovate.json:2", "has": "renovate-schema.json"},
-        {"at": "renovate.json:7", "has": "\"schedule:daily\""}
-      ]
-    },
-    {
-      "name": "Code formatting script",
-      "type": "altro",
-      "inside": "Build and repository automation",
-      "members": ["gradle/init.gradle.kts", "spotless"],
-      "what": "Standalone Gradle init script configuring Spotless 6.25.0 with ktlint 0.44.0 and Apache-2.0 license headers for Kotlin, Kotlin script, and XML files.",
-      "proof": [
-        {"at": "gradle/init.gradle.kts:31", "has": "spotless-plugin-gradle"},
-        {"at": "gradle/init.gradle.kts:37", "has": "SpotlessPlugin"}
-      ]
-    },
-    {
-      "name": "App shell and navigation",
-      "type": "funzionalità",
-      "inside": "Android app",
-      "members": [
-        "app/src/main/AndroidManifest.xml",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoApplication.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoActivity.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoTheme.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/ComposeUtils.kt",
-        "app/src/main/res"
-      ],
-      "on": ["Android device"],
-      "what": "Application bootstrap (TodoApplication with Hilt and debug Timber logging), single Activity host (TodoActivity), Navigation Compose NavHost, modal navigation drawer, shared top app bars, theme, and Android resources.",
-      "proof": [
-        {"at": "app/src/main/AndroidManifest.xml:27", "has": "TodoActivity"},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:60", "has": "NavHost("}
-      ]
-    },
-    {
-      "name": "Task List",
-      "type": "schermata",
-      "inside": "Android app",
-      "members": ["app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks"],
-      "on": ["Android device"],
-      "what": "Start screen showing all, active, or completed tasks with completion checkboxes, filter dropdown, clear completed and refresh actions, pull-to-refresh, snackbar feedback, and an add-task button (route tasks?userMessage={userMessage}).",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:68", "has": "fun TasksScreen("},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:52", "has": "TASKS_ROUTE"}
-      ]
-    },
-    {
-      "name": "Task Details",
-      "type": "schermata",
-      "inside": "Android app",
-      "members": ["app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail"],
-      "on": ["Android device"],
-      "what": "Detail screen displaying one task's title, description, and completion checkbox with pull-to-refresh, delete action, and edit button (route task/{taskId}).",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:53", "has": "fun TaskDetailScreen("},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:54", "has": "TASK_DETAIL_ROUTE"}
-      ]
-    },
-    {
-      "name": "New / Edit Task",
-      "type": "schermata",
-      "inside": "Android app",
-      "members": ["app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask"],
-      "on": ["Android device"],
-      "what": "Form screen for creating a new task or editing an existing task's title and description with empty-field validation and save button (route addEditTask/{title}?taskId={taskId}).",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:61", "has": "fun AddEditTaskScreen("},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:55", "has": "ADD_EDIT_TASK_ROUTE"}
-      ]
-    },
-    {
-      "name": "Statistics",
-      "type": "schermata",
-      "inside": "Android app",
-      "members": ["app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics"],
-      "on": ["Android device"],
-      "what": "Screen computing and displaying the percentage of active and completed tasks with pull-to-refresh and an empty-tasks state (route statistics).",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt:44", "has": "fun StatisticsScreen("},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:53", "has": "STATISTICS_ROUTE"}
-      ]
-    },
-    {
-      "name": "Task repository",
-      "type": "funzionalità",
-      "inside": "Android app",
-      "members": [
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/TaskRepository.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/ModelMappingExt.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/CoroutinesModule.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/Async.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/CoroutinesUtils.kt",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/SimpleCountingIdlingResource.kt"
-      ],
-      "what": "Offline-first single entry point to the data layer (DefaultTaskRepository) coordinating Room queries/writes, UUID generation, model conversions, and asynchronous sync with the simulated network source.",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:44", "has": "class DefaultTaskRepository"},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:41", "has": "bindTaskRepository"}
-      ]
-    },
-    {
-      "name": "Simulated network data source",
-      "type": "funzionalità",
-      "inside": "Android app",
-      "members": ["app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network"],
-      "what": "In-memory fake remote data source (TaskNetworkDataSource) guarded by a coroutine Mutex with a 2-second simulated latency and two preloaded sample tasks; performs no real network I/O.",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:24", "has": "class TaskNetworkDataSource"},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:42", "has": "delay(SERVICE_LATENCY_IN_MILLIS)"}
-      ]
-    },
-    {
-      "name": "Saved filter state",
-      "type": "entità",
-      "inside": "Android app",
-      "members": [
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TASKS_FILTER_SAVED_STATE_KEY",
-        "store:SavedStateHandle/TASKS_FILTER_SAVED_STATE_KEY"
-      ],
-      "on": ["Android device"],
-      "what": "Active task filter selection (ALL_TASKS, ACTIVE_TASKS, or COMPLETED_TASKS) persisted across process recreation in SavedStateHandle.",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:64", "has": "savedStateHandle.getStateFlow(TASKS_FILTER_SAVED_STATE_KEY"},
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:189", "has": "const val TASKS_FILTER_SAVED_STATE_KEY"}
-      ]
-    },
-    {
-      "name": "User",
-      "type": "attore",
-      "position": "external",
-      "evidence": [
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:92",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:74"
-      ],
-      "what": "The person interacting with the Todo app on an Android device.",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:92", "has": "SmallFloatingActionButton(onClick = onAddTask)"}
-      ]
-    },
-    {
-      "name": "Developer",
-      "type": "attore",
-      "position": "external",
-      "evidence": [
-        "README.md:43",
-        ".github/workflows/build_test.yaml:5",
-        "gradle/init.gradle.kts:17"
-      ],
-      "what": "The engineer who opens the project in Android Studio, runs Gradle builds, tests, or Spotless formatting, or pushes changes to GitHub.",
-      "proof": [
-        {"at": "README.md:43", "has": "Android Studio"},
-        {"at": ".github/workflows/build_test.yaml:5", "has": "push:"}
-      ]
-    },
-    {
-      "name": "Android device",
-      "type": "dispositivo",
-      "position": "external",
-      "registry": "android",
-      "evidence": [
-        "app/build.gradle.kts:27",
-        "app/src/main/AndroidManifest.xml:26",
-        ".github/workflows/build_test.yaml:47"
-      ],
-      "what": "An Android phone, tablet, or emulator (API 21 to API 35) hosting the Todo application and its local SQLite database.",
-      "proof": [
-        {"at": "app/build.gradle.kts:27", "has": "compileSdk = libs.versions.compileSdk.get().toInt()"},
-        {"at": "app/src/main/AndroidManifest.xml:31", "has": "android.intent.action.MAIN"}
-      ]
-    },
-    {
-      "name": "SQLite",
-      "type": "database",
-      "position": "external",
-      "registry": "sqlite",
-      "family": "provider",
-      "role": "on-device relational database engine",
-      "mode": "embedded Android SQLite database accessed through Jetpack Room",
-      "evidence": [
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60",
-        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt:27"
-      ],
-      "what": "Embedded SQLite engine provided by the Android runtime, storing the Tasks.db database created by Room.",
-      "proof": [
-        {"at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60", "has": "Room.databaseBuilder("}
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "CI workflow runner",
-      "mode": "workflow YAML files executed on push, pull request, or manual dispatch",
-      "evidence": [
-        ".github/workflows/build_test.yaml:14",
-        ".github/workflows/copy-branch.yml:17"
-      ],
-      "what": "Runs the Android emulator instrumentation test workflow and the main-to-master branch mirroring workflow.",
-      "proof": [
-        {"at": ".github/workflows/build_test.yaml:14", "has": "runs-on: ubuntu-latest"}
-      ]
-    },
-    {
-      "name": "GitHub",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github",
-      "family": "provider",
-      "role": "Git repository host",
-      "mode": "git merge and push from workflow and pull requests from Renovate",
-      "evidence": [
-        ".github/workflows/copy-branch.yml:31",
-        "renovate.json:10"
-      ],
-      "what": "Hosts the android/architecture-samples Git repository whose main and master branches are updated by automation.",
-      "proof": [
-        {"at": ".github/workflows/copy-branch.yml:32", "has": "git push"}
-      ]
-    },
-    {
-      "name": "Renovate",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "renovate",
-      "family": "provider",
-      "role": "automated dependency update bot",
-      "mode": "renovate.json configuration read on a daily schedule",
-      "evidence": ["renovate.json:2", "renovate.json:7"],
-      "what": "Automated bot that checks Gradle and version catalog dependencies daily and opens update pull requests against main.",
-      "proof": [
-        {"at": "renovate.json:2", "has": "renovate-schema.json"}
-      ]
-    },
-    {
-      "name": "Google Maven",
-      "type": "servizio o API",
-      "position": "external",
-      "family": "provider",
-      "role": "AndroidX and Android Gradle Plugin artifact repository",
-      "mode": "Gradle dependency and plugin resolution at build time",
-      "evidence": ["settings.gradle.kts:19", "settings.gradle.kts:27"],
-      "what": "Google's Maven repository serving Android Gradle Plugin, Jetpack Compose, Room, Navigation, and AndroidX test artifacts.",
-      "proof": [
-        {"at": "settings.gradle.kts:27", "has": "google()"}
-      ]
-    },
-    {
-      "name": "Maven Central",
-      "type": "servizio o API",
-      "position": "external",
-      "family": "provider",
-      "role": "JVM and Kotlin artifact repository",
-      "mode": "Gradle dependency and init-script plugin resolution at build time",
-      "evidence": ["settings.gradle.kts:20", "settings.gradle.kts:28", "gradle/init.gradle.kts:27"],
-      "what": "Maven Central repository serving Kotlin, Coroutines, Hilt, JUnit, Truth, Timber, Spotless, and ktlint artifacts.",
-      "proof": [
-        {"at": "settings.gradle.kts:28", "has": "mavenCentral()"}
-      ]
-    },
-    {
-      "name": "Gradle Plugin Portal",
-      "type": "servizio o API",
-      "position": "external",
-      "family": "provider",
-      "role": "Gradle plugin repository",
-      "mode": "Gradle pluginManagement resolution at build time",
-      "evidence": ["settings.gradle.kts:21"],
-      "what": "Gradle Plugin Portal configured in pluginManagement for resolving Gradle plugins during builds.",
-      "proof": [
-        {"at": "settings.gradle.kts:21", "has": "gradlePluginPortal()"}
-      ]
+     "at": "settings.gradle.kts:32",
+     "has": "include(\":app\")"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Android app",
+   "type": "applicazione",
+   "inside": "Todo",
+   "members": [
+    "app/src/main",
+    "app/src/debug",
+    "app/build.gradle.kts",
+    "app/proguard-rules.pro"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "The installable Android Todo mobile application built with Jetpack Compose, Navigation Compose, Material 3, ViewModels, Hilt, and an offline-first repository.",
+   "proof": [
     {
-      "name": "Application startup",
-      "area": "esercizio",
-      "types": ["tecnico"],
-      "nodes": ["Android device", "App shell and navigation", "Local tasks database", "Task List"],
-      "arrows": [
-        {"from": "Android device", "to": "App shell and navigation", "data": "launcher intent starting TodoApplication and TodoActivity", "kind": "attiva", "cite": "app/src/main/AndroidManifest.xml:31", "has": "android.intent.action.MAIN"},
-        {"from": "App shell and navigation", "to": "Task List", "data": "navigation to start destination tasks", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:52", "has": "TodoDestinations.TASKS_ROUTE"},
-        {"from": "App shell and navigation", "to": "Local tasks database", "data": "Hilt singleton creation of Room database Tasks.db", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60", "has": "Room.databaseBuilder("}
-      ],
-      "entries": [
-        {"node": "App shell and navigation", "kind": "avvio di un processo", "what": "Android launches TodoApplication and TodoActivity via MAIN/LAUNCHER intent"}
-      ],
-      "effects": [
-        {"node": "Task List", "kind": "shown value", "what": "Task List screen rendered as initial destination"},
-        {"node": "Local tasks database", "kind": "state change", "what": "Room opens or creates on-device Tasks.db"}
-      ]
+     "at": "app/build.gradle.kts:18",
+     "has": "alias(libs.plugins.android.application)"
     },
     {
-      "name": "Task list display",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Task List", "Task repository", "Local tasks database", "Task", "Saved filter state"],
-      "arrows": [
-        {"from": "User", "to": "Task List", "data": "viewing the task list screen", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:97", "has": "viewModel.uiState.collectAsStateWithLifecycle()"},
-        {"from": "Task List", "to": "Task repository", "data": "subscription to tasks Flow", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:70", "has": "taskRepository.getTasksStream()"},
-        {"from": "Task repository", "to": "Local tasks database", "data": "observation of all task rows", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87", "has": "localDataSource.observeAll()"},
-        {"from": "Task", "to": "Local tasks database", "data": "all rows from task table", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:35", "has": "SELECT * FROM task"},
-        {"from": "Local tasks database", "to": "Task repository", "data": "stream of LocalTask records", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87", "has": "observeAll().map"},
-        {"from": "Task repository", "to": "Task List", "data": "stream of mapped Task models", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:89", "has": "tasks.toExternal()"},
-        {"from": "Saved filter state", "to": "Task List", "data": "active TasksFilterType", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:64", "has": "savedStateHandle.getStateFlow(TASKS_FILTER_SAVED_STATE_KEY"},
-        {"from": "Task List", "to": "User", "data": "filtered task list or empty-state illustration", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:163", "has": "items(tasks)"}
-      ],
-      "entries": [
-        {"node": "Task List", "kind": "controllo dell'interfaccia", "what": "TasksScreen collects TasksViewModel.uiState"}
-      ],
-      "effects": [
-        {"node": "Task List", "kind": "shown value", "what": "Filtered list of tasks, empty state, or loading error snackbar"}
-      ]
-    },
-    {
-      "name": "Task list filtering",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "App shell and navigation", "Task List", "Saved filter state"],
-      "arrows": [
-        {"from": "User", "to": "App shell and navigation", "data": "selection of All, Active, or Completed in Filter menu", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:91", "has": "onFilterAllTasks()"},
-        {"from": "App shell and navigation", "to": "Task List", "data": "requested TasksFilterType", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:84", "has": "viewModel.setFiltering(ALL_TASKS)"},
-        {"from": "Task List", "to": "Saved filter state", "data": "new filter value saved under TASKS_FILTER_SAVED_STATE_KEY", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:103", "has": "savedStateHandle[TASKS_FILTER_SAVED_STATE_KEY] = requestType"},
-        {"from": "Saved filter state", "to": "Task List", "data": "updated filter flow emission", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:70", "has": "combine(taskRepository.getTasksStream(), _savedFilterType)"},
-        {"from": "Task List", "to": "User", "data": "re-filtered task list and heading label", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:155", "has": "stringResource(currentFilteringLabel)"}
-      ],
-      "entries": [
-        {"node": "App shell and navigation", "kind": "controllo dell'interfaccia", "what": "FilterTasksMenu items (All, Active, Completed) in TasksTopAppBar"}
-      ],
-      "effects": [
-        {"node": "Saved filter state", "kind": "state change", "what": "Filter selection persisted in SavedStateHandle"},
-        {"node": "Task List", "kind": "shown value", "what": "Tasks and header label updated for selected filter"}
-      ]
-    },
-    {
-      "name": "Task creation",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Task List", "App shell and navigation", "New / Edit Task", "Task repository", "Local tasks database", "Task", "Simulated network data source"],
-      "arrows": [
-        {"from": "User", "to": "Task List", "data": "tap on New Task floating action button", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:92", "has": "SmallFloatingActionButton(onClick = onAddTask)"},
-        {"from": "Task List", "to": "App shell and navigation", "data": "navigation request to New Task screen", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:75", "has": "navigateToAddEditTask(R.string.add_task, null)"},
-        {"from": "App shell and navigation", "to": "New / Edit Task", "data": "New Task title argument and null taskId", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:94", "has": "AddEditTaskScreen("},
-        {"from": "User", "to": "New / Edit Task", "data": "task title, description, and tap on Save button", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:74", "has": "onClick = viewModel::saveTask"},
-        {"from": "New / Edit Task", "to": "Task repository", "data": "validated title and description", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:103", "has": "taskRepository.createTask("},
-        {"from": "Task repository", "to": "Local tasks database", "data": "new LocalTask with generated UUID", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:62", "has": "localDataSource.upsert(task.toLocal())"},
-        {"from": "Local tasks database", "to": "Task", "data": "inserted row in task table", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:69", "has": "@Upsert"},
-        {"from": "Task repository", "to": "Simulated network data source", "data": "asynchronous backup of all tasks", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:63", "has": "saveTasksToNetwork()"},
-        {"from": "New / Edit Task", "to": "App shell and navigation", "data": "completion callback with ADD_EDIT_RESULT_OK", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:98", "has": "ADD_EDIT_RESULT_OK"},
-        {"from": "App shell and navigation", "to": "Task List", "data": "navigation back to tasks with result message code", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:97", "has": "navActions.navigateToTasks("},
-        {"from": "Task List", "to": "User", "data": "Task added confirmation snackbar", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:127", "has": "successfully_added_task_message"}
-      ],
-      "entries": [
-        {"node": "Task List", "kind": "controllo dell'interfaccia", "what": "New Task floating action button"},
-        {"node": "New / Edit Task", "kind": "controllo dell'interfaccia", "what": "Save task floating action button"}
-      ],
-      "effects": [
-        {"node": "Task", "kind": "state change", "what": "New task row inserted in Tasks.db/task"},
-        {"node": "Simulated network data source", "kind": "state change", "what": "In-memory network task list updated asynchronously"},
-        {"node": "New / Edit Task", "kind": "shown value", "what": "Tasks cannot be empty snackbar when title or description is empty"},
-        {"node": "Task List", "kind": "shown value", "what": "Task added snackbar and updated list"}
-      ]
-    },
-    {
-      "name": "Task detail viewing",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Task List", "App shell and navigation", "Task Details", "Task repository", "Local tasks database", "Task"],
-      "arrows": [
-        {"from": "User", "to": "Task List", "data": "tap on a task row", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:189", "has": ".clickable { onTaskClick(task) }"},
-        {"from": "Task List", "to": "App shell and navigation", "data": "selected task id", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:76", "has": "navigateToTaskDetail(task.id)"},
-        {"from": "App shell and navigation", "to": "Task Details", "data": "navigation to task/{taskId}", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:105", "has": "TaskDetailScreen("},
-        {"from": "Task Details", "to": "Task repository", "data": "task id stream subscription", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:62", "has": "taskRepository.getTaskStream(taskId)"},
-        {"from": "Task repository", "to": "Local tasks database", "data": "single-task Flow observation", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:99", "has": "localDataSource.observeById(taskId)"},
-        {"from": "Task", "to": "Local tasks database", "data": "task row matching taskId", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:44", "has": "SELECT * FROM task WHERE id = :taskId"},
-        {"from": "Local tasks database", "to": "Task repository", "data": "LocalTask stream emission", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:99", "has": "observeById(taskId).map"},
-        {"from": "Task repository", "to": "Task Details", "data": "mapped Task model", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:99", "has": "it.toExternal()"},
-        {"from": "Task Details", "to": "User", "data": "task title, description, and completion state", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:139", "has": "task.title"}
-      ],
-      "entries": [
-        {"node": "Task List", "kind": "controllo dell'interfaccia", "what": "Tap on a TaskItem row"}
-      ],
-      "effects": [
-        {"node": "Task Details", "kind": "shown value", "what": "Task detail screen displaying title, description, and completion checkbox, or Task not found error"}
-      ]
-    },
-    {
-      "name": "Task editing",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Task Details", "App shell and navigation", "New / Edit Task", "Task repository", "Local tasks database", "Task", "Simulated network data source", "Task List"],
-      "arrows": [
-        {"from": "User", "to": "Task Details", "data": "tap on Edit floating action button", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:67", "has": "onEditTask(viewModel.taskId)"},
-        {"from": "Task Details", "to": "App shell and navigation", "data": "Edit Task title and taskId", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:107", "has": "navigateToAddEditTask(R.string.edit_task, taskId)"},
-        {"from": "App shell and navigation", "to": "New / Edit Task", "data": "navigation to addEditTask with taskId", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:94", "has": "AddEditTaskScreen("},
-        {"from": "New / Edit Task", "to": "Task repository", "data": "load existing task by taskId", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:130", "has": "taskRepository.getTask(taskId)"},
-        {"from": "Task", "to": "Local tasks database", "data": "existing task row", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:61", "has": "SELECT * FROM task WHERE id = :taskId"},
-        {"from": "Local tasks database", "to": "Task repository", "data": "LocalTask record", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:112", "has": "localDataSource.getById(taskId)"},
-        {"from": "Task repository", "to": "New / Edit Task", "data": "initial title and description", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:134", "has": "title = task.title"},
-        {"from": "User", "to": "New / Edit Task", "data": "updated title, description, and tap on Save button", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:74", "has": "onClick = viewModel::saveTask"},
-        {"from": "New / Edit Task", "to": "Task repository", "data": "taskId, updated title, and updated description", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:114", "has": "taskRepository.updateTask("},
-        {"from": "Task repository", "to": "Local tasks database", "data": "updated LocalTask", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:73", "has": "localDataSource.upsert(task.toLocal())"},
-        {"from": "Local tasks database", "to": "Task", "data": "upserted row in task table", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:69", "has": "@Upsert"},
-        {"from": "Task repository", "to": "Simulated network data source", "data": "asynchronous backup of all tasks", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:74", "has": "saveTasksToNetwork()"},
-        {"from": "New / Edit Task", "to": "App shell and navigation", "data": "completion callback with EDIT_RESULT_OK", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:98", "has": "EDIT_RESULT_OK"},
-        {"from": "App shell and navigation", "to": "Task List", "data": "navigation back to tasks with edit confirmation", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:97", "has": "navActions.navigateToTasks("},
-        {"from": "Task List", "to": "User", "data": "Task saved confirmation snackbar", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:126", "has": "successfully_saved_task_message"}
-      ],
-      "entries": [
-        {"node": "Task Details", "kind": "controllo dell'interfaccia", "what": "Edit floating action button"},
-        {"node": "New / Edit Task", "kind": "controllo dell'interfaccia", "what": "Save task floating action button"}
-      ],
-      "effects": [
-        {"node": "Task", "kind": "state change", "what": "Existing task row updated in Tasks.db/task"},
-        {"node": "Simulated network data source", "kind": "state change", "what": "In-memory network task list updated asynchronously"},
-        {"node": "Task List", "kind": "shown value", "what": "Task saved snackbar and updated list"}
-      ]
-    },
-    {
-      "name": "Task completion toggling",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "Task List", "Task Details", "Task repository", "Local tasks database", "Task", "Simulated network data source"],
-      "arrows": [
-        {"from": "User", "to": "Task List", "data": "toggle of a task checkbox in the list", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:191", "has": "Checkbox("},
-        {"from": "Task List", "to": "Task repository", "data": "task id and new completion status", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:116", "has": "taskRepository.completeTask(task.id)"},
-        {"from": "User", "to": "Task Details", "data": "toggle of the task checkbox on the detail screen", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:137", "has": "Checkbox(task.isCompleted, onTaskCheck)"},
-        {"from": "Task Details", "to": "Task repository", "data": "task id and new completion status", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:103", "has": "taskRepository.completeTask(task.id)"},
-        {"from": "Task repository", "to": "Local tasks database", "data": "completion flag update for taskId", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:116", "has": "localDataSource.updateCompleted("},
-        {"from": "Local tasks database", "to": "Task", "data": "updated isCompleted column", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:86", "has": "UPDATE task SET isCompleted = :completed WHERE id = :taskId"},
-        {"from": "Task repository", "to": "Simulated network data source", "data": "asynchronous backup of all tasks", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:117", "has": "saveTasksToNetwork()"},
-        {"from": "Task List", "to": "User", "data": "Task marked complete or active snackbar", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:117", "has": "task_marked_complete"},
-        {"from": "Task Details", "to": "User", "data": "Task marked complete or active snackbar", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:104", "has": "task_marked_complete"}
-      ],
-      "entries": [
-        {"node": "Task List", "kind": "controllo dell'interfaccia", "what": "Task row Checkbox in TasksScreen"},
-        {"node": "Task Details", "kind": "controllo dell'interfaccia", "what": "Task Checkbox in TaskDetailScreen"}
-      ],
-      "effects": [
-        {"node": "Task", "kind": "state change", "what": "isCompleted column updated in Tasks.db/task"},
-        {"node": "Simulated network data source", "kind": "state change", "what": "In-memory network task list updated asynchronously"},
-        {"node": "Task List", "kind": "shown value", "what": "Updated checkbox and completion snackbar in list"},
-        {"node": "Task Details", "kind": "shown value", "what": "Updated checkbox and completion snackbar in detail"}
-      ]
-    },
-    {
-      "name": "Task deletion",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "App shell and navigation", "Task Details", "Task repository", "Local tasks database", "Task", "Simulated network data source", "Task List"],
-      "arrows": [
-        {"from": "User", "to": "App shell and navigation", "data": "tap on Delete task icon in TaskDetailTopAppBar", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:170", "has": "IconButton(onClick = onDelete)"},
-        {"from": "App shell and navigation", "to": "Task Details", "data": "delete callback", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:65", "has": "onDelete = viewModel::deleteTask"},
-        {"from": "Task Details", "to": "Task repository", "data": "taskId to delete", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:96", "has": "taskRepository.deleteTask(taskId)"},
-        {"from": "Task repository", "to": "Local tasks database", "data": "delete query for taskId", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:136", "has": "localDataSource.deleteById(taskId)"},
-        {"from": "Local tasks database", "to": "Task", "data": "deleted row in task table", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:94", "has": "DELETE FROM task WHERE id = :taskId"},
-        {"from": "Task repository", "to": "Simulated network data source", "data": "asynchronous backup of remaining tasks", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:137", "has": "saveTasksToNetwork()"},
-        {"from": "Task Details", "to": "App shell and navigation", "data": "deletion callback with DELETE_RESULT_OK", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:110", "has": "DELETE_RESULT_OK"},
-        {"from": "App shell and navigation", "to": "Task List", "data": "navigation back to tasks with delete result code", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:110", "has": "navigateToTasks(DELETE_RESULT_OK)"},
-        {"from": "Task List", "to": "User", "data": "Task was deleted confirmation snackbar", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:128", "has": "successfully_deleted_task_message"}
-      ],
-      "entries": [
-        {"node": "App shell and navigation", "kind": "controllo dell'interfaccia", "what": "Delete task button in TaskDetailTopAppBar"}
-      ],
-      "effects": [
-        {"node": "Task", "kind": "state change", "what": "Task row deleted from Tasks.db/task"},
-        {"node": "Simulated network data source", "kind": "state change", "what": "In-memory network task list updated asynchronously"},
-        {"node": "Task List", "kind": "shown value", "what": "Task was deleted snackbar"}
-      ]
-    },
-    {
-      "name": "Completed tasks clearing",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "App shell and navigation", "Task List", "Task repository", "Local tasks database", "Task", "Simulated network data source"],
-      "arrows": [
-        {"from": "User", "to": "App shell and navigation", "data": "tap on Clear completed in More menu", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:115", "has": "onClearCompletedTasks()"},
-        {"from": "App shell and navigation", "to": "Task List", "data": "clear completed callback", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:87", "has": "viewModel.clearCompletedTasks()"},
-        {"from": "Task List", "to": "Task repository", "data": "request to delete completed tasks", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:108", "has": "taskRepository.clearCompletedTasks()"},
-        {"from": "Task repository", "to": "Local tasks database", "data": "delete completed rows query", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:126", "has": "localDataSource.deleteCompleted()"},
-        {"from": "Local tasks database", "to": "Task", "data": "removal of completed rows from task table", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:108", "has": "DELETE FROM task WHERE isCompleted = 1"},
-        {"from": "Task repository", "to": "Simulated network data source", "data": "asynchronous backup of remaining tasks", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:127", "has": "saveTasksToNetwork()"},
-        {"from": "Task List", "to": "Task repository", "data": "follow-up refresh call", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:110", "has": "refresh()"},
-        {"from": "Task List", "to": "User", "data": "Completed tasks cleared snackbar", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:109", "has": "completed_tasks_cleared"}
-      ],
-      "entries": [
-        {"node": "App shell and navigation", "kind": "controllo dell'interfaccia", "what": "Clear completed menu item in MoreTasksMenu"}
-      ],
-      "effects": [
-        {"node": "Task", "kind": "state change", "what": "All completed rows removed from Tasks.db/task"},
-        {"node": "Simulated network data source", "kind": "state change", "what": "Remaining tasks backed up asynchronously"},
-        {"node": "Task List", "kind": "shown value", "what": "Completed tasks cleared snackbar"}
-      ]
-    },
-    {
-      "name": "Task statistics viewing",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["User", "App shell and navigation", "Statistics", "Task repository", "Local tasks database", "Task"],
-      "arrows": [
-        {"from": "User", "to": "App shell and navigation", "data": "selection of Statistics in modal navigation drawer", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt:102", "has": "navigateToStatistics()"},
-        {"from": "App shell and navigation", "to": "Statistics", "data": "navigation to statistics destination", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:83", "has": "StatisticsScreen("},
-        {"from": "Statistics", "to": "Task repository", "data": "subscription to tasks stream", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt:53", "has": "taskRepository.getTasksStream()"},
-        {"from": "Task repository", "to": "Local tasks database", "data": "observation of all task rows", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87", "has": "localDataSource.observeAll()"},
-        {"from": "Task", "to": "Local tasks database", "data": "all rows from task table", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:35", "has": "SELECT * FROM task"},
-        {"from": "Local tasks database", "to": "Task repository", "data": "stream of LocalTask records", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87", "has": "observeAll().map"},
-        {"from": "Task repository", "to": "Statistics", "data": "mapped task list for percentage computation", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt:79", "has": "getActiveAndCompletedStats("},
-        {"from": "Statistics", "to": "User", "data": "active and completed task percentages or empty message", "kind": "trasferisce", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt:99", "has": "statistics_active_tasks"}
-      ],
-      "entries": [
-        {"node": "App shell and navigation", "kind": "controllo dell'interfaccia", "what": "Statistics button in AppDrawer"}
-      ],
-      "effects": [
-        {"node": "Statistics", "kind": "shown value", "what": "Active and completed task percentages or You have no tasks message"}
-      ]
-    },
-    {
-      "name": "Task refresh from simulated network",
-      "area": "dati dell'utente",
-      "types": ["funzionale", "tecnico"],
-      "nodes": ["User", "App shell and navigation", "Task List", "Task Details", "Statistics", "Task repository", "Simulated network data source", "Local tasks database", "Task"],
-      "arrows": [
-        {"from": "User", "to": "App shell and navigation", "data": "tap on Refresh in More menu", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:119", "has": "onRefresh()"},
-        {"from": "App shell and navigation", "to": "Task List", "data": "refresh callback", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:88", "has": "viewModel.refresh()"},
-        {"from": "User", "to": "Task List", "data": "pull-to-refresh gesture on task list", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:105", "has": "onRefresh = viewModel::refresh"},
-        {"from": "User", "to": "Task Details", "data": "pull-to-refresh gesture on task detail", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:78", "has": "onRefresh = viewModel::refresh"},
-        {"from": "User", "to": "Statistics", "data": "pull-to-refresh gesture on statistics", "kind": "attiva", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt:62", "has": "viewModel.refresh()"},
-        {"from": "Task List", "to": "Task repository", "data": "refresh request", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:143", "has": "taskRepository.refresh()"},
-        {"from": "Task Details", "to": "Task repository", "data": "refreshTask request", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:114", "has": "taskRepository.refreshTask(taskId)"},
-        {"from": "Statistics", "to": "Task repository", "data": "refresh request", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt:65", "has": "taskRepository.refresh()"},
-        {"from": "Task repository", "to": "Simulated network data source", "data": "request to load remote tasks", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:159", "has": "networkDataSource.loadTasks()"},
-        {"from": "Simulated network data source", "to": "Task repository", "data": "in-memory NetworkTask list after 2-second delay", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:41", "has": "override suspend fun loadTasks()"},
-        {"from": "Task repository", "to": "Local tasks database", "data": "deleteAll followed by upsertAll of converted LocalTask rows", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:161", "has": "localDataSource.upsertAll(remoteTasks.toLocal())"},
-        {"from": "Local tasks database", "to": "Task", "data": "replaced task rows in task table", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:77", "has": "@Upsert"}
-      ],
-      "entries": [
-        {"node": "App shell and navigation", "kind": "controllo dell'interfaccia", "what": "Refresh item in MoreTasksMenu"},
-        {"node": "Task List", "kind": "controllo dell'interfaccia", "what": "SwipeRefresh gesture in TasksScreen"},
-        {"node": "Task Details", "kind": "controllo dell'interfaccia", "what": "SwipeRefresh gesture in TaskDetailScreen"},
-        {"node": "Statistics", "kind": "controllo dell'interfaccia", "what": "SwipeRefresh gesture in StatisticsScreen"}
-      ],
-      "effects": [
-        {"node": "Task", "kind": "state change", "what": "Local task table cleared and repopulated from Simulated network data source"}
-      ]
-    },
-    {
-      "name": "Task backup to simulated network",
-      "area": "dati dell'utente",
-      "types": ["tecnico", "dati"],
-      "nodes": ["Task repository", "Local tasks database", "Task", "Simulated network data source"],
-      "arrows": [
-        {"from": "Task repository", "to": "Local tasks database", "data": "read of full local task table on ApplicationScope", "kind": "chiama", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:176", "has": "localDataSource.getAll()"},
-        {"from": "Task", "to": "Local tasks database", "data": "all local task rows", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:52", "has": "SELECT * FROM task"},
-        {"from": "Local tasks database", "to": "Task repository", "data": "list of LocalTask records", "kind": "legge", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:176", "has": "val localTasks = localDataSource.getAll()"},
-        {"from": "Task repository", "to": "Simulated network data source", "data": "mapped NetworkTask snapshot written under mutex after 2-second delay", "kind": "scrive", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:180", "has": "networkDataSource.saveTasks(networkTasks)"},
-        {"from": "Task", "to": "Simulated network data source", "data": "mirrored copy of tasks kept as LocalTask in Room and NetworkTask in memory", "kind": "stessa informazione", "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/ModelMappingExt.kt:73", "has": "fun LocalTask.toNetwork()"}
-      ],
-      "entries": [
-        {"node": "Task repository", "kind": "cambio di un dato", "what": "saveTasksToNetwork() launched after any local task write"}
-      ],
-      "effects": [
-        {"node": "Simulated network data source", "kind": "state change", "what": "In-memory tasks list overwritten with full snapshot of local tasks; exceptions swallowed"}
-      ]
-    },
-    {
-      "name": "CI instrumentation test run",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": ["Developer", "Github Actions", "CI test workflow", "Google Maven", "Maven Central", "Gradle Plugin Portal", "Instrumentation tests", "Shared test harness", "Android app", "Local tasks database"],
-      "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "push to main, pull request to main, or manual workflow_dispatch", "kind": "attiva", "cite": ".github/workflows/build_test.yaml:5", "has": "push:"},
-        {"from": "Github Actions", "to": "CI test workflow", "data": "build job on ubuntu-latest with Android API 29 emulator", "kind": "attiva", "cite": ".github/workflows/build_test.yaml:47", "has": "reactivecircus/android-emulator-runner@v2"},
-        {"from": "CI test workflow", "to": "Google Maven", "data": "Android Gradle Plugin and AndroidX dependencies", "kind": "usa", "cite": "settings.gradle.kts:27", "has": "google()"},
-        {"from": "CI test workflow", "to": "Maven Central", "data": "Kotlin, Hilt, Room, Coroutines, and JUnit dependencies", "kind": "usa", "cite": "settings.gradle.kts:28", "has": "mavenCentral()"},
-        {"from": "CI test workflow", "to": "Gradle Plugin Portal", "data": "Gradle plugins resolved during build", "kind": "usa", "cite": "settings.gradle.kts:21", "has": "gradlePluginPortal()"},
-        {"from": "CI test workflow", "to": "Instrumentation tests", "data": "./gradlew :app:connectedCheck --stacktrace", "kind": "attiva", "cite": ".github/workflows/build_test.yaml:52", "has": "./gradlew :app:connectedCheck --stacktrace"},
-        {"from": "Instrumentation tests", "to": "Shared test harness", "data": "CustomTestRunner, FakeTaskRepository, and Hilt test modules", "kind": "usa", "cite": "app/build.gradle.kts:36", "has": "CustomTestRunner"},
-        {"from": "Instrumentation tests", "to": "Android app", "data": "Compose UI and navigation assertions on HiltTestActivity", "kind": "attiva", "cite": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:67", "has": "createAndroidComposeRule<HiltTestActivity>()"},
-        {"from": "Instrumentation tests", "to": "Local tasks database", "data": "TaskDao CRUD verification on in-memory Room database", "kind": "chiama", "cite": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:43", "has": "inMemoryDatabaseBuilder"}
-      ],
-      "entries": [
-        {"node": "CI test workflow", "kind": "evento del repository", "what": "push or pull_request targeting main, or workflow_dispatch"}
-      ],
-      "effects": [
-        {"node": "CI test workflow", "kind": "returned value", "what": "Pass/fail status and uploaded androidTests reports artifact"}
-      ]
-    },
-    {
-      "name": "Branch mirroring to master",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": ["Developer", "Github Actions", "Branch mirror workflow", "GitHub"],
-      "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "push to main or manual workflow_dispatch", "kind": "attiva", "cite": ".github/workflows/copy-branch.yml:9", "has": "push:"},
-        {"from": "Github Actions", "to": "Branch mirror workflow", "data": "copy-branch job checking out master", "kind": "attiva", "cite": ".github/workflows/copy-branch.yml:26", "has": "ref: master"},
-        {"from": "Branch mirror workflow", "to": "GitHub", "data": "merge of origin/main into master and git push", "kind": "scrive", "cite": ".github/workflows/copy-branch.yml:31", "has": "git merge origin/main"}
-      ],
-      "entries": [
-        {"node": "Branch mirror workflow", "kind": "evento del repository", "what": "push to main or workflow_dispatch"}
-      ],
-      "effects": [
-        {"node": "GitHub", "kind": "state change", "what": "Legacy master branch updated to match main"}
-      ]
-    },
-    {
-      "name": "Daily dependency updates",
-      "area": "esercizio",
-      "types": ["devops", "operativo"],
-      "nodes": ["Dependency update settings", "Build and repository automation", "Renovate", "GitHub"],
-      "arrows": [
-        {"from": "Dependency update settings", "to": "Renovate", "data": "daily schedule, base branch main, and Kotlin/KSP package grouping rules", "kind": "legge", "cite": "renovate.json:7", "has": "\"schedule:daily\""},
-        {"from": "Build and repository automation", "to": "Renovate", "data": "Gradle version catalog and wrapper versions", "kind": "legge", "cite": "gradle/libs.versions.toml:1", "has": "[versions]"},
-        {"from": "Renovate", "to": "GitHub", "data": "dependency dashboard and grouped update pull requests targeting main", "kind": "scrive", "cite": "renovate.json:10", "has": "\"main\""}
-      ],
-      "entries": [
-        {"node": "Renovate", "kind": "orario", "what": "daily (schedule:daily in renovate.json)"}
-      ],
-      "effects": [
-        {"node": "GitHub", "kind": "state change", "what": "Dependency update pull requests opened against main"}
-      ]
-    },
-    {
-      "name": "Spotless code formatting",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": ["Developer", "Code formatting script", "Maven Central", "Android app", "Test suite"],
-      "arrows": [
-        {"from": "Developer", "to": "Code formatting script", "data": "Gradle invocation with init script gradle/init.gradle.kts", "kind": "attiva", "cite": "gradle/init.gradle.kts:17", "has": "The init script is used to run Spotless"},
-        {"from": "Code formatting script", "to": "Maven Central", "data": "spotless-plugin-gradle 6.25.0 and ktlint 0.44.0", "kind": "usa", "cite": "gradle/init.gradle.kts:27", "has": "mavenCentral()"},
-        {"from": "Code formatting script", "to": "Android app", "data": "ktlint formatting and Apache-2.0 license headers on .kt, .kts, and .xml files", "kind": "scrive", "cite": "gradle/init.gradle.kts:40", "has": "target(\"**/*.kt\")"},
-        {"from": "Code formatting script", "to": "Test suite", "data": "ktlint formatting and Apache-2.0 license headers on test .kt and .xml files", "kind": "scrive", "cite": "gradle/init.gradle.kts:43", "has": "spotless/copyright.kt"}
-      ],
-      "entries": [
-        {"node": "Code formatting script", "kind": "comando", "what": "Gradle spotlessCheck / spotlessApply with --init-script gradle/init.gradle.kts --no-configuration-cache"}
-      ],
-      "effects": [
-        {"node": "Android app", "kind": "state change", "what": "Kotlin, Gradle script, and XML files checked or formatted with copyright headers"},
-        {"node": "Test suite", "kind": "state change", "what": "Test Kotlin and XML files checked or formatted with copyright headers"}
-      ]
+     "at": "app/build.gradle.kts:30",
+     "has": "applicationId = \"com.example.android.architecture.blueprints.main\""
     }
-  ],
-  "areas": [
-    {"name": "accesso e identità", "present": false},
-    {"name": "funzioni principali", "present": true},
-    {"name": "pagamenti e abbonamenti", "present": false},
-    {"name": "dati dell'utente", "present": true},
-    {"name": "integrazioni esterne", "present": false},
-    {"name": "comunicazioni", "present": false},
-    {"name": "amministrazione", "present": false},
-    {"name": "esercizio", "present": true}
-  ],
-  "packages": [
-    {"path": ".", "manifest": "build.gradle.kts", "kind": "gradle-project"},
-    {"path": "app", "manifest": "app/build.gradle.kts", "kind": "gradle-project"},
-    {"path": "shared-test", "manifest": "shared-test/build.gradle.kts", "kind": "gradle-project"}
-  ],
-  "gaps": [
+   ]
+  },
+  {
+   "name": "Local tasks database",
+   "type": "database",
+   "inside": "Todo",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt"
+   ],
+   "on": [
+    "SQLite",
+    "Android device"
+   ],
+   "what": "Room database (ToDoDatabase, file Tasks.db) and TaskDao providing reactive Flow queries and suspend CRUD operations on the task table.",
+   "proof": [
     {
-      "what": "screenshots/ folder (screenshots.png, todoapp.gif)",
-      "why": "Documentation images referenced by README.md, not runtime code or assets."
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt:27",
+     "has": "entities = [LocalTask::class]"
     },
     {
-      "what": "Root documentation and repository metadata files (README.md, CONTRIBUTING.md, LICENSE, CODEOWNERS, .gitignore, app/.gitignore, shared-test/.gitignore)",
-      "why": "Documentation, licensing, code ownership, and Git ignore files, not runtime components."
-    },
-    {
-      "what": "No remote HTTP backend or real network integration",
-      "why": "TaskNetworkDataSource is an in-memory fake with a 2-second coroutine delay and two hardcoded tasks; AndroidManifest.xml does not declare android.permission.INTERNET."
-    },
-    {
-      "what": "SimpleCountingIdlingResource.kt has no callers",
-      "why": "Compiled inside app/src/main/java/.../util/SimpleCountingIdlingResource.kt, but no production class or test references it at this commit."
-    },
-    {
-      "what": "Local JVM unit tests (app/src/test) are not run by CI",
-      "why": ".github/workflows/build_test.yaml only executes ./gradlew :app:connectedCheck on an emulator and has no step for :app:testDebugUnitTest."
-    },
-    {
-      "what": "Product flavors mock and prod described in README.md",
-      "why": "README.md:11 mentions mock and prod product flavors, but app/build.gradle.kts defines only debug and release buildTypes and no productFlavors."
-    },
-    {
-      "what": "Unused entries in gradle/libs.versions.toml and leftover Mockito configuration",
-      "why": "gradle/libs.versions.toml defines 37 unused libraries, 4 unused plugins (Coil, WorkManager, DataStore, Protobuf plugin, Kotlinx Serialization, etc.), and 31 unused [versions] entries (including retrofit, okhttp, and turbine) not referenced by any build.gradle.kts, and app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker is present without any Mockito dependency."
-    },
-    {
-      "what": "External consumer of .google/packaging.yaml",
-      "why": ".google/packaging.yaml is Google sample catalog packaging metadata consumed outside this repository."
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:63",
+     "has": "\"Tasks.db\""
     }
-  ]
+   ]
+  },
+  {
+   "name": "Task",
+   "type": "entità",
+   "inside": "Local tasks database",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/Task.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/LocalTask.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/NetworkTask.kt",
+    "store:Tasks.db/task"
+   ],
+   "on": [
+    "Local tasks database"
+   ],
+   "what": "A to-do item with id, title, description, and completion status, mapped between Room entity LocalTask (table task), domain model Task, and simulated remote model NetworkTask.",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/LocalTask.kt:30",
+     "has": "tableName = \"task\""
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/Task.kt:30",
+     "has": "data class Task("
+    }
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "Todo",
+   "members": [
+    "app/src/test",
+    "app/src/androidTest",
+    "app/proguardTest-rules.pro",
+    "shared-test"
+   ],
+   "what": "Local JVM unit tests, on-device Android instrumentation and Compose UI tests, and the shared-test library of fakes and Hilt test modules.",
+   "proof": [
+    {
+     "at": "app/build.gradle.kts:36",
+     "has": "CustomTestRunner"
+    },
+    {
+     "at": "app/build.gradle.kts:179",
+     "has": "project(\":shared-test\")"
+    }
+   ]
+  },
+  {
+   "name": "Unit tests",
+   "type": "altro",
+   "inside": "Test suite",
+   "members": [
+    "app/src/test"
+   ],
+   "what": "46 local JVM JUnit 4 tests covering ViewModels, DefaultTaskRepository, and StatisticsUtils using fakes from :shared-test.",
+   "proof": [
+    {
+     "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:43",
+     "has": "class TasksViewModelTest"
+    },
+    {
+     "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:34",
+     "has": "class DefaultTaskRepositoryTest"
+    }
+   ]
+  },
+  {
+   "name": "Instrumentation tests",
+   "type": "altro",
+   "inside": "Test suite",
+   "members": [
+    "app/src/androidTest",
+    "app/src/debug"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "38 AndroidJUnit4 instrumentation tests covering TaskDao against an in-memory Room database and Compose screen and navigation UI flows hosted in HiltTestActivity.",
+   "proof": [
+    {
+     "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:67",
+     "has": "createAndroidComposeRule<HiltTestActivity>()"
+    },
+    {
+     "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:43",
+     "has": "inMemoryDatabaseBuilder"
+    }
+   ]
+  },
+  {
+   "name": "Shared test harness",
+   "type": "altro",
+   "inside": "Test suite",
+   "members": [
+    "shared-test"
+   ],
+   "what": "The :shared-test Android library supplying CustomTestRunner, MainCoroutineRule, FakeTaskRepository, FakeTaskDao, FakeNetworkDataSource, and Hilt @TestInstallIn replacement modules.",
+   "proof": [
+    {
+     "at": "shared-test/build.gradle.kts:17",
+     "has": "alias(libs.plugins.android.library)"
+    },
+    {
+     "at": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/CustomTestRunner.kt:24",
+     "has": "class CustomTestRunner"
+    }
+   ]
+  },
+  {
+   "name": "Build and repository automation",
+   "type": "altro",
+   "inside": "Todo",
+   "members": [
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle.properties",
+    "gradlew",
+    "gradlew.bat",
+    "gradle",
+    ".github",
+    ".google",
+    "spotless",
+    "renovate.json"
+   ],
+   "what": "Gradle build configuration, version catalog, wrapper, Spotless formatting script, GitHub Actions workflows, Renovate configuration, and Google sample packaging metadata.",
+   "proof": [
+    {
+     "at": "build.gradle.kts:16",
+     "has": "plugins {"
+    },
+    {
+     "at": "gradle/wrapper/gradle-wrapper.properties:3",
+     "has": "gradle-8.11.1-bin.zip"
+    }
+   ]
+  },
+  {
+   "name": "CI test workflow",
+   "type": "altro",
+   "inside": "Build and repository automation",
+   "members": [
+    ".github/workflows/build_test.yaml",
+    ".github/ci-gradle.properties"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "GitHub Actions workflow that configures JDK 17, Gradle, Android SDK, and an API 29 x86 emulator to run :app:connectedCheck and upload test reports.",
+   "proof": [
+    {
+     "at": ".github/workflows/build_test.yaml:1",
+     "has": "name: build_test"
+    },
+    {
+     "at": ".github/workflows/build_test.yaml:52",
+     "has": "./gradlew :app:connectedCheck --stacktrace"
+    }
+   ]
+  },
+  {
+   "name": "Branch mirror workflow",
+   "type": "altro",
+   "inside": "Build and repository automation",
+   "members": [
+    ".github/workflows/copy-branch.yml"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "GitHub Actions workflow that merges origin/main into the legacy master branch and pushes it back to GitHub on every push to main or manual dispatch.",
+   "proof": [
+    {
+     "at": ".github/workflows/copy-branch.yml:3",
+     "has": "Duplicates main to old master branch"
+    },
+    {
+     "at": ".github/workflows/copy-branch.yml:31",
+     "has": "git merge origin/main"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Build and repository automation",
+   "members": [
+    "renovate.json"
+   ],
+   "what": "Renovate Bot configuration scheduling daily dependency update checks against main with grouped Kotlin/KSP/Compose compiler rules.",
+   "proof": [
+    {
+     "at": "renovate.json:2",
+     "has": "renovate-schema.json"
+    },
+    {
+     "at": "renovate.json:7",
+     "has": "\"schedule:daily\""
+    }
+   ]
+  },
+  {
+   "name": "Code formatting script",
+   "type": "altro",
+   "inside": "Build and repository automation",
+   "members": [
+    "gradle/init.gradle.kts",
+    "spotless"
+   ],
+   "what": "Standalone Gradle init script configuring Spotless 6.25.0 with ktlint 0.44.0 and Apache-2.0 license headers for Kotlin, Kotlin script, and XML files.",
+   "proof": [
+    {
+     "at": "gradle/init.gradle.kts:31",
+     "has": "spotless-plugin-gradle"
+    },
+    {
+     "at": "gradle/init.gradle.kts:37",
+     "has": "SpotlessPlugin"
+    }
+   ]
+  },
+  {
+   "name": "App shell and navigation",
+   "type": "funzionalità",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoApplication.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoActivity.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoTheme.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/ComposeUtils.kt",
+    "app/src/main/res"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "Application bootstrap (TodoApplication with Hilt and debug Timber logging), single Activity host (TodoActivity), Navigation Compose NavHost, modal navigation drawer, shared top app bars, theme, and Android resources.",
+   "proof": [
+    {
+     "at": "app/src/main/AndroidManifest.xml:27",
+     "has": "TodoActivity"
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:60",
+     "has": "NavHost("
+    }
+   ]
+  },
+  {
+   "name": "Task List",
+   "type": "schermata",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "Start screen showing all, active, or completed tasks with completion checkboxes, filter dropdown, clear completed and refresh actions, pull-to-refresh, snackbar feedback, and an add-task button (route tasks?userMessage={userMessage}).",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:68",
+     "has": "fun TasksScreen("
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:52",
+     "has": "TASKS_ROUTE"
+    }
+   ]
+  },
+  {
+   "name": "Task Details",
+   "type": "schermata",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "Detail screen displaying one task's title, description, and completion checkbox with pull-to-refresh, delete action, and edit button (route task/{taskId}).",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:53",
+     "has": "fun TaskDetailScreen("
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:54",
+     "has": "TASK_DETAIL_ROUTE"
+    }
+   ]
+  },
+  {
+   "name": "New / Edit Task",
+   "type": "schermata",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "Form screen for creating a new task or editing an existing task's title and description with empty-field validation and save button (route addEditTask/{title}?taskId={taskId}).",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:61",
+     "has": "fun AddEditTaskScreen("
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:55",
+     "has": "ADD_EDIT_TASK_ROUTE"
+    }
+   ]
+  },
+  {
+   "name": "Statistics",
+   "type": "schermata",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "Screen computing and displaying the percentage of active and completed tasks with pull-to-refresh and an empty-tasks state (route statistics).",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt:44",
+     "has": "fun StatisticsScreen("
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:53",
+     "has": "STATISTICS_ROUTE"
+    }
+   ]
+  },
+  {
+   "name": "Task repository",
+   "type": "funzionalità",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/TaskRepository.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/ModelMappingExt.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/CoroutinesModule.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/Async.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/CoroutinesUtils.kt",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/SimpleCountingIdlingResource.kt"
+   ],
+   "what": "Offline-first single entry point to the data layer (DefaultTaskRepository) coordinating Room queries/writes, UUID generation, model conversions, and asynchronous sync with the simulated network source.",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:44",
+     "has": "class DefaultTaskRepository"
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:41",
+     "has": "bindTaskRepository"
+    }
+   ]
+  },
+  {
+   "name": "Simulated network data source",
+   "type": "funzionalità",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network"
+   ],
+   "what": "In-memory fake remote data source (TaskNetworkDataSource) guarded by a coroutine Mutex with a 2-second simulated latency and two preloaded sample tasks; performs no real network I/O.",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:24",
+     "has": "class TaskNetworkDataSource"
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:42",
+     "has": "delay(SERVICE_LATENCY_IN_MILLIS)"
+    }
+   ]
+  },
+  {
+   "name": "Saved filter state",
+   "type": "entità",
+   "inside": "Android app",
+   "members": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TASKS_FILTER_SAVED_STATE_KEY",
+    "store:SavedStateHandle/TASKS_FILTER_SAVED_STATE_KEY"
+   ],
+   "on": [
+    "Android device"
+   ],
+   "what": "Active task filter selection (ALL_TASKS, ACTIVE_TASKS, or COMPLETED_TASKS) persisted across process recreation in SavedStateHandle.",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:64",
+     "has": "savedStateHandle.getStateFlow(TASKS_FILTER_SAVED_STATE_KEY"
+    },
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:189",
+     "has": "const val TASKS_FILTER_SAVED_STATE_KEY"
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:92",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:74"
+   ],
+   "what": "The person interacting with the Todo app on an Android device.",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:92",
+     "has": "SmallFloatingActionButton(onClick = onAddTask)"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "README.md:43",
+    ".github/workflows/build_test.yaml:5",
+    "gradle/init.gradle.kts:17"
+   ],
+   "what": "The engineer who opens the project in Android Studio, runs Gradle builds, tests, or Spotless formatting, or pushes changes to GitHub.",
+   "proof": [
+    {
+     "at": "README.md:43",
+     "has": "Android Studio"
+    },
+    {
+     "at": ".github/workflows/build_test.yaml:5",
+     "has": "push:"
+    }
+   ]
+  },
+  {
+   "name": "Android device",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "app/build.gradle.kts:27",
+    "app/src/main/AndroidManifest.xml:26",
+    ".github/workflows/build_test.yaml:47"
+   ],
+   "what": "An Android phone, tablet, or emulator (API 21 to API 35) hosting the Todo application and its local SQLite database.",
+   "proof": [
+    {
+     "at": "app/build.gradle.kts:27",
+     "has": "compileSdk = libs.versions.compileSdk.get().toInt()"
+    },
+    {
+     "at": "app/src/main/AndroidManifest.xml:31",
+     "has": "android.intent.action.MAIN"
+    }
+   ]
+  },
+  {
+   "name": "SQLite",
+   "type": "database",
+   "position": "external",
+   "registry": "sqlite",
+   "family": "provider",
+   "role": "on-device relational database engine",
+   "mode": "embedded Android SQLite database accessed through Jetpack Room",
+   "evidence": [
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60",
+    "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt:27"
+   ],
+   "what": "Embedded SQLite engine provided by the Android runtime, storing the Tasks.db database created by Room.",
+   "proof": [
+    {
+     "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60",
+     "has": "Room.databaseBuilder("
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI workflow runner",
+   "mode": "workflow YAML files executed on push, pull request, or manual dispatch",
+   "evidence": [
+    ".github/workflows/build_test.yaml:14",
+    ".github/workflows/copy-branch.yml:17"
+   ],
+   "what": "Runs the Android emulator instrumentation test workflow and the main-to-master branch mirroring workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/build_test.yaml:14",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "Git repository host",
+   "mode": "git merge and push from workflow and pull requests from Renovate",
+   "evidence": [
+    ".github/workflows/copy-branch.yml:31",
+    "renovate.json:10"
+   ],
+   "what": "Hosts the android/architecture-samples Git repository whose main and master branches are updated by automation.",
+   "proof": [
+    {
+     "at": ".github/workflows/copy-branch.yml:32",
+     "has": "git push"
+    }
+   ]
+  },
+  {
+   "name": "Renovate",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "renovate",
+   "family": "provider",
+   "role": "automated dependency update bot",
+   "mode": "renovate.json configuration read on a daily schedule",
+   "evidence": [
+    "renovate.json:2",
+    "renovate.json:7"
+   ],
+   "what": "Automated bot that checks Gradle and version catalog dependencies daily and opens update pull requests against main.",
+   "proof": [
+    {
+     "at": "renovate.json:2",
+     "has": "renovate-schema.json"
+    }
+   ]
+  },
+  {
+   "name": "Google Maven",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "AndroidX and Android Gradle Plugin artifact repository",
+   "mode": "Gradle dependency and plugin resolution at build time",
+   "evidence": [
+    "settings.gradle.kts:19",
+    "settings.gradle.kts:27"
+   ],
+   "what": "Google's Maven repository serving Android Gradle Plugin, Jetpack Compose, Room, Navigation, and AndroidX test artifacts.",
+   "proof": [
+    {
+     "at": "settings.gradle.kts:27",
+     "has": "google()"
+    }
+   ]
+  },
+  {
+   "name": "Maven Central",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "JVM and Kotlin artifact repository",
+   "mode": "Gradle dependency and init-script plugin resolution at build time",
+   "evidence": [
+    "settings.gradle.kts:20",
+    "settings.gradle.kts:28",
+    "gradle/init.gradle.kts:27"
+   ],
+   "what": "Maven Central repository serving Kotlin, Coroutines, Hilt, JUnit, Truth, Timber, Spotless, and ktlint artifacts.",
+   "proof": [
+    {
+     "at": "settings.gradle.kts:28",
+     "has": "mavenCentral()"
+    }
+   ]
+  },
+  {
+   "name": "Gradle Plugin Portal",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Gradle plugin repository",
+   "mode": "Gradle pluginManagement resolution at build time",
+   "evidence": [
+    "settings.gradle.kts:21"
+   ],
+   "what": "Gradle Plugin Portal configured in pluginManagement for resolving Gradle plugins during builds.",
+   "proof": [
+    {
+     "at": "settings.gradle.kts:21",
+     "has": "gradlePluginPortal()"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Application startup",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Android device",
+    "App shell and navigation",
+    "Local tasks database",
+    "Task List"
+   ],
+   "arrows": [
+    {
+     "from": "Android device",
+     "to": "App shell and navigation",
+     "data": "launcher intent starting TodoApplication and TodoActivity",
+     "kind": "attiva",
+     "cite": "app/src/main/AndroidManifest.xml:31",
+     "has": "android.intent.action.MAIN"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task List",
+     "data": "navigation to start destination tasks",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:52",
+     "has": "TodoDestinations.TASKS_ROUTE"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Local tasks database",
+     "data": "Hilt singleton creation of Room database Tasks.db",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60",
+     "has": "Room.databaseBuilder("
+    }
+   ],
+   "entries": [
+    {
+     "node": "App shell and navigation",
+     "kind": "avvio di un processo",
+     "what": "Android launches TodoApplication and TodoActivity via MAIN/LAUNCHER intent"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Task List screen rendered as initial destination"
+    },
+    {
+     "node": "Local tasks database",
+     "kind": "state change",
+     "what": "Room opens or creates on-device Tasks.db"
+    }
+   ]
+  },
+  {
+   "name": "Task list display",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Task List",
+    "Task repository",
+    "Local tasks database",
+    "Task",
+    "Saved filter state"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Task List",
+     "data": "viewing the task list screen",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:97",
+     "has": "viewModel.uiState.collectAsStateWithLifecycle()"
+    },
+    {
+     "from": "Task List",
+     "to": "Task repository",
+     "data": "subscription to tasks Flow",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:70",
+     "has": "taskRepository.getTasksStream()"
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "observation of all task rows",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87",
+     "has": "localDataSource.observeAll()"
+    },
+    {
+     "from": "Task",
+     "to": "Local tasks database",
+     "data": "all rows from task table",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:35",
+     "has": "SELECT * FROM task"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task repository",
+     "data": "stream of LocalTask records",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87",
+     "has": "observeAll().map"
+    },
+    {
+     "from": "Task repository",
+     "to": "Task List",
+     "data": "stream of mapped Task models",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:89",
+     "has": "tasks.toExternal()"
+    },
+    {
+     "from": "Saved filter state",
+     "to": "Task List",
+     "data": "active TasksFilterType",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:64",
+     "has": "savedStateHandle.getStateFlow(TASKS_FILTER_SAVED_STATE_KEY"
+    },
+    {
+     "from": "Task List",
+     "to": "User",
+     "data": "filtered task list or empty-state illustration",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:163",
+     "has": "items(tasks)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Task List",
+     "kind": "controllo dell'interfaccia",
+     "what": "TasksScreen collects TasksViewModel.uiState"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Filtered list of tasks, empty state, or loading error snackbar"
+    }
+   ]
+  },
+  {
+   "name": "Task list filtering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "App shell and navigation",
+    "Task List",
+    "Saved filter state"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "App shell and navigation",
+     "data": "selection of All, Active, or Completed in Filter menu",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:91",
+     "has": "onFilterAllTasks()"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task List",
+     "data": "requested TasksFilterType",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:84",
+     "has": "viewModel.setFiltering(ALL_TASKS)"
+    },
+    {
+     "from": "Task List",
+     "to": "Saved filter state",
+     "data": "new filter value saved under TASKS_FILTER_SAVED_STATE_KEY",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:103",
+     "has": "savedStateHandle[TASKS_FILTER_SAVED_STATE_KEY] = requestType"
+    },
+    {
+     "from": "Saved filter state",
+     "to": "Task List",
+     "data": "updated filter flow emission",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:70",
+     "has": "combine(taskRepository.getTasksStream(), _savedFilterType)"
+    },
+    {
+     "from": "Task List",
+     "to": "User",
+     "data": "re-filtered task list and heading label",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:155",
+     "has": "stringResource(currentFilteringLabel)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App shell and navigation",
+     "kind": "controllo dell'interfaccia",
+     "what": "FilterTasksMenu items (All, Active, Completed) in TasksTopAppBar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Saved filter state",
+     "kind": "state change",
+     "what": "Filter selection persisted in SavedStateHandle"
+    },
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Tasks and header label updated for selected filter"
+    }
+   ]
+  },
+  {
+   "name": "Task creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Task List",
+    "App shell and navigation",
+    "New / Edit Task",
+    "Task repository",
+    "Local tasks database",
+    "Task",
+    "Simulated network data source"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Task List",
+     "data": "tap on New Task floating action button",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:92",
+     "has": "SmallFloatingActionButton(onClick = onAddTask)"
+    },
+    {
+     "from": "Task List",
+     "to": "App shell and navigation",
+     "data": "navigation request to New Task screen",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:75",
+     "has": "navigateToAddEditTask(R.string.add_task, null)"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "New / Edit Task",
+     "data": "New Task title argument and null taskId",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:94",
+     "has": "AddEditTaskScreen("
+    },
+    {
+     "from": "User",
+     "to": "New / Edit Task",
+     "data": "task title, description, and tap on Save button",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:74",
+     "has": "onClick = viewModel::saveTask"
+    },
+    {
+     "from": "New / Edit Task",
+     "to": "Task repository",
+     "data": "validated title and description",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:103",
+     "has": "taskRepository.createTask("
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "new LocalTask with generated UUID",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:62",
+     "has": "localDataSource.upsert(task.toLocal())"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task",
+     "data": "inserted row in task table",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:69",
+     "has": "@Upsert"
+    },
+    {
+     "from": "Task repository",
+     "to": "Simulated network data source",
+     "data": "asynchronous backup of all tasks",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:63",
+     "has": "saveTasksToNetwork()"
+    },
+    {
+     "from": "New / Edit Task",
+     "to": "App shell and navigation",
+     "data": "completion callback with ADD_EDIT_RESULT_OK",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:98",
+     "has": "ADD_EDIT_RESULT_OK"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task List",
+     "data": "navigation back to tasks with result message code",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:97",
+     "has": "navActions.navigateToTasks("
+    },
+    {
+     "from": "Task List",
+     "to": "User",
+     "data": "Task added confirmation snackbar",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:127",
+     "has": "successfully_added_task_message"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Task List",
+     "kind": "controllo dell'interfaccia",
+     "what": "New Task floating action button"
+    },
+    {
+     "node": "New / Edit Task",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save task floating action button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task",
+     "kind": "state change",
+     "what": "New task row inserted in Tasks.db/task"
+    },
+    {
+     "node": "Simulated network data source",
+     "kind": "state change",
+     "what": "In-memory network task list updated asynchronously"
+    },
+    {
+     "node": "New / Edit Task",
+     "kind": "shown value",
+     "what": "Tasks cannot be empty snackbar when title or description is empty"
+    },
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Task added snackbar and updated list"
+    }
+   ]
+  },
+  {
+   "name": "Task detail viewing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Task List",
+    "App shell and navigation",
+    "Task Details",
+    "Task repository",
+    "Local tasks database",
+    "Task"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Task List",
+     "data": "tap on a task row",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:189",
+     "has": ".clickable { onTaskClick(task) }"
+    },
+    {
+     "from": "Task List",
+     "to": "App shell and navigation",
+     "data": "selected task id",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:76",
+     "has": "navigateToTaskDetail(task.id)"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task Details",
+     "data": "navigation to task/{taskId}",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:105",
+     "has": "TaskDetailScreen("
+    },
+    {
+     "from": "Task Details",
+     "to": "Task repository",
+     "data": "task id stream subscription",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:62",
+     "has": "taskRepository.getTaskStream(taskId)"
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "single-task Flow observation",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:99",
+     "has": "localDataSource.observeById(taskId)"
+    },
+    {
+     "from": "Task",
+     "to": "Local tasks database",
+     "data": "task row matching taskId",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:44",
+     "has": "SELECT * FROM task WHERE id = :taskId"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task repository",
+     "data": "LocalTask stream emission",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:99",
+     "has": "observeById(taskId).map"
+    },
+    {
+     "from": "Task repository",
+     "to": "Task Details",
+     "data": "mapped Task model",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:99",
+     "has": "it.toExternal()"
+    },
+    {
+     "from": "Task Details",
+     "to": "User",
+     "data": "task title, description, and completion state",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:139",
+     "has": "task.title"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Task List",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tap on a TaskItem row"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task Details",
+     "kind": "shown value",
+     "what": "Task detail screen displaying title, description, and completion checkbox, or Task not found error"
+    }
+   ]
+  },
+  {
+   "name": "Task editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Task Details",
+    "App shell and navigation",
+    "New / Edit Task",
+    "Task repository",
+    "Local tasks database",
+    "Task",
+    "Simulated network data source",
+    "Task List"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Task Details",
+     "data": "tap on Edit floating action button",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:67",
+     "has": "onEditTask(viewModel.taskId)"
+    },
+    {
+     "from": "Task Details",
+     "to": "App shell and navigation",
+     "data": "Edit Task title and taskId",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:107",
+     "has": "navigateToAddEditTask(R.string.edit_task, taskId)"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "New / Edit Task",
+     "data": "navigation to addEditTask with taskId",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:94",
+     "has": "AddEditTaskScreen("
+    },
+    {
+     "from": "New / Edit Task",
+     "to": "Task repository",
+     "data": "load existing task by taskId",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:130",
+     "has": "taskRepository.getTask(taskId)"
+    },
+    {
+     "from": "Task",
+     "to": "Local tasks database",
+     "data": "existing task row",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:61",
+     "has": "SELECT * FROM task WHERE id = :taskId"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task repository",
+     "data": "LocalTask record",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:112",
+     "has": "localDataSource.getById(taskId)"
+    },
+    {
+     "from": "Task repository",
+     "to": "New / Edit Task",
+     "data": "initial title and description",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:134",
+     "has": "title = task.title"
+    },
+    {
+     "from": "User",
+     "to": "New / Edit Task",
+     "data": "updated title, description, and tap on Save button",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:74",
+     "has": "onClick = viewModel::saveTask"
+    },
+    {
+     "from": "New / Edit Task",
+     "to": "Task repository",
+     "data": "taskId, updated title, and updated description",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt:114",
+     "has": "taskRepository.updateTask("
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "updated LocalTask",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:73",
+     "has": "localDataSource.upsert(task.toLocal())"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task",
+     "data": "upserted row in task table",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:69",
+     "has": "@Upsert"
+    },
+    {
+     "from": "Task repository",
+     "to": "Simulated network data source",
+     "data": "asynchronous backup of all tasks",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:74",
+     "has": "saveTasksToNetwork()"
+    },
+    {
+     "from": "New / Edit Task",
+     "to": "App shell and navigation",
+     "data": "completion callback with EDIT_RESULT_OK",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:98",
+     "has": "EDIT_RESULT_OK"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task List",
+     "data": "navigation back to tasks with edit confirmation",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:97",
+     "has": "navActions.navigateToTasks("
+    },
+    {
+     "from": "Task List",
+     "to": "User",
+     "data": "Task saved confirmation snackbar",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:126",
+     "has": "successfully_saved_task_message"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Task Details",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edit floating action button"
+    },
+    {
+     "node": "New / Edit Task",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save task floating action button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task",
+     "kind": "state change",
+     "what": "Existing task row updated in Tasks.db/task"
+    },
+    {
+     "node": "Simulated network data source",
+     "kind": "state change",
+     "what": "In-memory network task list updated asynchronously"
+    },
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Task saved snackbar and updated list"
+    }
+   ]
+  },
+  {
+   "name": "Task completion toggling",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Task List",
+    "Task Details",
+    "Task repository",
+    "Local tasks database",
+    "Task",
+    "Simulated network data source"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Task List",
+     "data": "toggle of a task checkbox in the list",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:191",
+     "has": "Checkbox("
+    },
+    {
+     "from": "Task List",
+     "to": "Task repository",
+     "data": "task id and new completion status",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:116",
+     "has": "taskRepository.completeTask(task.id)"
+    },
+    {
+     "from": "User",
+     "to": "Task Details",
+     "data": "toggle of the task checkbox on the detail screen",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:137",
+     "has": "Checkbox(task.isCompleted, onTaskCheck)"
+    },
+    {
+     "from": "Task Details",
+     "to": "Task repository",
+     "data": "task id and new completion status",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:103",
+     "has": "taskRepository.completeTask(task.id)"
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "completion flag update for taskId",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:116",
+     "has": "localDataSource.updateCompleted("
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task",
+     "data": "updated isCompleted column",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:86",
+     "has": "UPDATE task SET isCompleted = :completed WHERE id = :taskId"
+    },
+    {
+     "from": "Task repository",
+     "to": "Simulated network data source",
+     "data": "asynchronous backup of all tasks",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:117",
+     "has": "saveTasksToNetwork()"
+    },
+    {
+     "from": "Task List",
+     "to": "User",
+     "data": "Task marked complete or active snackbar",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:117",
+     "has": "task_marked_complete"
+    },
+    {
+     "from": "Task Details",
+     "to": "User",
+     "data": "Task marked complete or active snackbar",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:104",
+     "has": "task_marked_complete"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Task List",
+     "kind": "controllo dell'interfaccia",
+     "what": "Task row Checkbox in TasksScreen"
+    },
+    {
+     "node": "Task Details",
+     "kind": "controllo dell'interfaccia",
+     "what": "Task Checkbox in TaskDetailScreen"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task",
+     "kind": "state change",
+     "what": "isCompleted column updated in Tasks.db/task"
+    },
+    {
+     "node": "Simulated network data source",
+     "kind": "state change",
+     "what": "In-memory network task list updated asynchronously"
+    },
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Updated checkbox and completion snackbar in list"
+    },
+    {
+     "node": "Task Details",
+     "kind": "shown value",
+     "what": "Updated checkbox and completion snackbar in detail"
+    }
+   ]
+  },
+  {
+   "name": "Task deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "App shell and navigation",
+    "Task Details",
+    "Task repository",
+    "Local tasks database",
+    "Task",
+    "Simulated network data source",
+    "Task List"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "App shell and navigation",
+     "data": "tap on Delete task icon in TaskDetailTopAppBar",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:170",
+     "has": "IconButton(onClick = onDelete)"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task Details",
+     "data": "delete callback",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:65",
+     "has": "onDelete = viewModel::deleteTask"
+    },
+    {
+     "from": "Task Details",
+     "to": "Task repository",
+     "data": "taskId to delete",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:96",
+     "has": "taskRepository.deleteTask(taskId)"
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "delete query for taskId",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:136",
+     "has": "localDataSource.deleteById(taskId)"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task",
+     "data": "deleted row in task table",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:94",
+     "has": "DELETE FROM task WHERE id = :taskId"
+    },
+    {
+     "from": "Task repository",
+     "to": "Simulated network data source",
+     "data": "asynchronous backup of remaining tasks",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:137",
+     "has": "saveTasksToNetwork()"
+    },
+    {
+     "from": "Task Details",
+     "to": "App shell and navigation",
+     "data": "deletion callback with DELETE_RESULT_OK",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:110",
+     "has": "DELETE_RESULT_OK"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task List",
+     "data": "navigation back to tasks with delete result code",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:110",
+     "has": "navigateToTasks(DELETE_RESULT_OK)"
+    },
+    {
+     "from": "Task List",
+     "to": "User",
+     "data": "Task was deleted confirmation snackbar",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:128",
+     "has": "successfully_deleted_task_message"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App shell and navigation",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete task button in TaskDetailTopAppBar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task",
+     "kind": "state change",
+     "what": "Task row deleted from Tasks.db/task"
+    },
+    {
+     "node": "Simulated network data source",
+     "kind": "state change",
+     "what": "In-memory network task list updated asynchronously"
+    },
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Task was deleted snackbar"
+    }
+   ]
+  },
+  {
+   "name": "Completed tasks clearing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "App shell and navigation",
+    "Task List",
+    "Task repository",
+    "Local tasks database",
+    "Task",
+    "Simulated network data source"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "App shell and navigation",
+     "data": "tap on Clear completed in More menu",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:115",
+     "has": "onClearCompletedTasks()"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task List",
+     "data": "clear completed callback",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:87",
+     "has": "viewModel.clearCompletedTasks()"
+    },
+    {
+     "from": "Task List",
+     "to": "Task repository",
+     "data": "request to delete completed tasks",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:108",
+     "has": "taskRepository.clearCompletedTasks()"
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "delete completed rows query",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:126",
+     "has": "localDataSource.deleteCompleted()"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task",
+     "data": "removal of completed rows from task table",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:108",
+     "has": "DELETE FROM task WHERE isCompleted = 1"
+    },
+    {
+     "from": "Task repository",
+     "to": "Simulated network data source",
+     "data": "asynchronous backup of remaining tasks",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:127",
+     "has": "saveTasksToNetwork()"
+    },
+    {
+     "from": "Task List",
+     "to": "Task repository",
+     "data": "follow-up refresh call",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:110",
+     "has": "refresh()"
+    },
+    {
+     "from": "Task List",
+     "to": "User",
+     "data": "Completed tasks cleared snackbar",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:109",
+     "has": "completed_tasks_cleared"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App shell and navigation",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clear completed menu item in MoreTasksMenu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task",
+     "kind": "state change",
+     "what": "All completed rows removed from Tasks.db/task"
+    },
+    {
+     "node": "Simulated network data source",
+     "kind": "state change",
+     "what": "Remaining tasks backed up asynchronously"
+    },
+    {
+     "node": "Task List",
+     "kind": "shown value",
+     "what": "Completed tasks cleared snackbar"
+    }
+   ]
+  },
+  {
+   "name": "Task statistics viewing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "App shell and navigation",
+    "Statistics",
+    "Task repository",
+    "Local tasks database",
+    "Task"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "App shell and navigation",
+     "data": "selection of Statistics in modal navigation drawer",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt:102",
+     "has": "navigateToStatistics()"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Statistics",
+     "data": "navigation to statistics destination",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:83",
+     "has": "StatisticsScreen("
+    },
+    {
+     "from": "Statistics",
+     "to": "Task repository",
+     "data": "subscription to tasks stream",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt:53",
+     "has": "taskRepository.getTasksStream()"
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "observation of all task rows",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87",
+     "has": "localDataSource.observeAll()"
+    },
+    {
+     "from": "Task",
+     "to": "Local tasks database",
+     "data": "all rows from task table",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:35",
+     "has": "SELECT * FROM task"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task repository",
+     "data": "stream of LocalTask records",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87",
+     "has": "observeAll().map"
+    },
+    {
+     "from": "Task repository",
+     "to": "Statistics",
+     "data": "mapped task list for percentage computation",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt:79",
+     "has": "getActiveAndCompletedStats("
+    },
+    {
+     "from": "Statistics",
+     "to": "User",
+     "data": "active and completed task percentages or empty message",
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt:99",
+     "has": "statistics_active_tasks"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App shell and navigation",
+     "kind": "controllo dell'interfaccia",
+     "what": "Statistics button in AppDrawer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Statistics",
+     "kind": "shown value",
+     "what": "Active and completed task percentages or You have no tasks message"
+    }
+   ]
+  },
+  {
+   "name": "Task refresh from simulated network",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "App shell and navigation",
+    "Task List",
+    "Task Details",
+    "Statistics",
+    "Task repository",
+    "Simulated network data source",
+    "Local tasks database",
+    "Task"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "App shell and navigation",
+     "data": "tap on Refresh in More menu",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:119",
+     "has": "onRefresh()"
+    },
+    {
+     "from": "App shell and navigation",
+     "to": "Task List",
+     "data": "refresh callback",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:88",
+     "has": "viewModel.refresh()"
+    },
+    {
+     "from": "User",
+     "to": "Task List",
+     "data": "pull-to-refresh gesture on task list",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:105",
+     "has": "onRefresh = viewModel::refresh"
+    },
+    {
+     "from": "User",
+     "to": "Task Details",
+     "data": "pull-to-refresh gesture on task detail",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:78",
+     "has": "onRefresh = viewModel::refresh"
+    },
+    {
+     "from": "User",
+     "to": "Statistics",
+     "data": "pull-to-refresh gesture on statistics",
+     "kind": "attiva",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt:62",
+     "has": "viewModel.refresh()"
+    },
+    {
+     "from": "Task List",
+     "to": "Task repository",
+     "data": "refresh request",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:143",
+     "has": "taskRepository.refresh()"
+    },
+    {
+     "from": "Task Details",
+     "to": "Task repository",
+     "data": "refreshTask request",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt:114",
+     "has": "taskRepository.refreshTask(taskId)"
+    },
+    {
+     "from": "Statistics",
+     "to": "Task repository",
+     "data": "refresh request",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt:65",
+     "has": "taskRepository.refresh()"
+    },
+    {
+     "from": "Task repository",
+     "to": "Simulated network data source",
+     "data": "request to load remote tasks",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:159",
+     "has": "networkDataSource.loadTasks()"
+    },
+    {
+     "from": "Simulated network data source",
+     "to": "Task repository",
+     "data": "in-memory NetworkTask list after 2-second delay",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:41",
+     "has": "override suspend fun loadTasks()"
+    },
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "deleteAll followed by upsertAll of converted LocalTask rows",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:161",
+     "has": "localDataSource.upsertAll(remoteTasks.toLocal())"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task",
+     "data": "replaced task rows in task table",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:77",
+     "has": "@Upsert"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App shell and navigation",
+     "kind": "controllo dell'interfaccia",
+     "what": "Refresh item in MoreTasksMenu"
+    },
+    {
+     "node": "Task List",
+     "kind": "controllo dell'interfaccia",
+     "what": "SwipeRefresh gesture in TasksScreen"
+    },
+    {
+     "node": "Task Details",
+     "kind": "controllo dell'interfaccia",
+     "what": "SwipeRefresh gesture in TaskDetailScreen"
+    },
+    {
+     "node": "Statistics",
+     "kind": "controllo dell'interfaccia",
+     "what": "SwipeRefresh gesture in StatisticsScreen"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task",
+     "kind": "state change",
+     "what": "Local task table cleared and repopulated from Simulated network data source"
+    }
+   ]
+  },
+  {
+   "name": "Task backup to simulated network",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Task repository",
+    "Local tasks database",
+    "Task",
+    "Simulated network data source"
+   ],
+   "arrows": [
+    {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "data": "read of full local task table on ApplicationScope",
+     "kind": "chiama",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:176",
+     "has": "localDataSource.getAll()"
+    },
+    {
+     "from": "Task",
+     "to": "Local tasks database",
+     "data": "all local task rows",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:52",
+     "has": "SELECT * FROM task"
+    },
+    {
+     "from": "Local tasks database",
+     "to": "Task repository",
+     "data": "list of LocalTask records",
+     "kind": "legge",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:176",
+     "has": "val localTasks = localDataSource.getAll()"
+    },
+    {
+     "from": "Task repository",
+     "to": "Simulated network data source",
+     "data": "mapped NetworkTask snapshot written under mutex after 2-second delay",
+     "kind": "scrive",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:180",
+     "has": "networkDataSource.saveTasks(networkTasks)"
+    },
+    {
+     "from": "Task",
+     "to": "Simulated network data source",
+     "data": "mirrored copy of tasks kept as LocalTask in Room and NetworkTask in memory",
+     "kind": "stessa informazione",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/ModelMappingExt.kt:73",
+     "has": "fun LocalTask.toNetwork()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Task repository",
+     "kind": "cambio di un dato",
+     "what": "saveTasksToNetwork() launched after any local task write"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Simulated network data source",
+     "kind": "state change",
+     "what": "In-memory tasks list overwritten with full snapshot of local tasks; exceptions swallowed"
+    }
+   ]
+  },
+  {
+   "name": "CI instrumentation test run",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "CI test workflow",
+    "Google Maven",
+    "Maven Central",
+    "Gradle Plugin Portal",
+    "Instrumentation tests",
+    "Shared test harness",
+    "Android app",
+    "Local tasks database"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "push to main, pull request to main, or manual workflow_dispatch",
+     "kind": "attiva",
+     "cite": ".github/workflows/build_test.yaml:5",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI test workflow",
+     "data": "build job on ubuntu-latest with Android API 29 emulator",
+     "kind": "attiva",
+     "cite": ".github/workflows/build_test.yaml:47",
+     "has": "reactivecircus/android-emulator-runner@v2"
+    },
+    {
+     "from": "CI test workflow",
+     "to": "Google Maven",
+     "data": "Android Gradle Plugin and AndroidX dependencies",
+     "kind": "usa",
+     "cite": "settings.gradle.kts:27",
+     "has": "google()"
+    },
+    {
+     "from": "CI test workflow",
+     "to": "Maven Central",
+     "data": "Kotlin, Hilt, Room, Coroutines, and JUnit dependencies",
+     "kind": "usa",
+     "cite": "settings.gradle.kts:28",
+     "has": "mavenCentral()"
+    },
+    {
+     "from": "CI test workflow",
+     "to": "Gradle Plugin Portal",
+     "data": "Gradle plugins resolved during build",
+     "kind": "usa",
+     "cite": "settings.gradle.kts:21",
+     "has": "gradlePluginPortal()"
+    },
+    {
+     "from": "CI test workflow",
+     "to": "Instrumentation tests",
+     "data": "./gradlew :app:connectedCheck --stacktrace",
+     "kind": "attiva",
+     "cite": ".github/workflows/build_test.yaml:52",
+     "has": "./gradlew :app:connectedCheck --stacktrace"
+    },
+    {
+     "from": "Instrumentation tests",
+     "to": "Shared test harness",
+     "data": "CustomTestRunner, FakeTaskRepository, and Hilt test modules",
+     "kind": "usa",
+     "cite": "app/build.gradle.kts:36",
+     "has": "CustomTestRunner"
+    },
+    {
+     "from": "Instrumentation tests",
+     "to": "Android app",
+     "data": "Compose UI and navigation assertions on HiltTestActivity",
+     "kind": "attiva",
+     "cite": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:67",
+     "has": "createAndroidComposeRule<HiltTestActivity>()"
+    },
+    {
+     "from": "Instrumentation tests",
+     "to": "Local tasks database",
+     "data": "TaskDao CRUD verification on in-memory Room database",
+     "kind": "chiama",
+     "cite": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:43",
+     "has": "inMemoryDatabaseBuilder"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI test workflow",
+     "kind": "evento del repository",
+     "what": "push or pull_request targeting main, or workflow_dispatch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI test workflow",
+     "kind": "returned value",
+     "what": "Pass/fail status and uploaded androidTests reports artifact"
+    }
+   ]
+  },
+  {
+   "name": "Branch mirroring to master",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "Branch mirror workflow",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "push to main or manual workflow_dispatch",
+     "kind": "attiva",
+     "cite": ".github/workflows/copy-branch.yml:9",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Branch mirror workflow",
+     "data": "copy-branch job checking out master",
+     "kind": "attiva",
+     "cite": ".github/workflows/copy-branch.yml:26",
+     "has": "ref: master"
+    },
+    {
+     "from": "Branch mirror workflow",
+     "to": "GitHub",
+     "data": "merge of origin/main into master and git push",
+     "kind": "scrive",
+     "cite": ".github/workflows/copy-branch.yml:31",
+     "has": "git merge origin/main"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Branch mirror workflow",
+     "kind": "evento del repository",
+     "what": "push to main or workflow_dispatch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "Legacy master branch updated to match main"
+    }
+   ]
+  },
+  {
+   "name": "Daily dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "operativo"
+   ],
+   "nodes": [
+    "Dependency update settings",
+    "Build and repository automation",
+    "Renovate",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update settings",
+     "to": "Renovate",
+     "data": "daily schedule, base branch main, and Kotlin/KSP package grouping rules",
+     "kind": "legge",
+     "cite": "renovate.json:7",
+     "has": "\"schedule:daily\""
+    },
+    {
+     "from": "Build and repository automation",
+     "to": "Renovate",
+     "data": "Gradle version catalog and wrapper versions",
+     "kind": "legge",
+     "cite": "gradle/libs.versions.toml:1",
+     "has": "[versions]"
+    },
+    {
+     "from": "Renovate",
+     "to": "GitHub",
+     "data": "dependency dashboard and grouped update pull requests targeting main",
+     "kind": "scrive",
+     "cite": "renovate.json:10",
+     "has": "\"main\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renovate",
+     "kind": "orario",
+     "what": "daily (schedule:daily in renovate.json)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "Dependency update pull requests opened against main"
+    }
+   ]
+  },
+  {
+   "name": "Spotless code formatting",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Code formatting script",
+    "Maven Central",
+    "Android app",
+    "Test suite"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Code formatting script",
+     "data": "Gradle invocation with init script gradle/init.gradle.kts",
+     "kind": "attiva",
+     "cite": "gradle/init.gradle.kts:17",
+     "has": "The init script is used to run Spotless"
+    },
+    {
+     "from": "Code formatting script",
+     "to": "Maven Central",
+     "data": "spotless-plugin-gradle 6.25.0 and ktlint 0.44.0",
+     "kind": "usa",
+     "cite": "gradle/init.gradle.kts:27",
+     "has": "mavenCentral()"
+    },
+    {
+     "from": "Code formatting script",
+     "to": "Android app",
+     "data": "ktlint formatting and Apache-2.0 license headers on .kt, .kts, and .xml files",
+     "kind": "scrive",
+     "cite": "gradle/init.gradle.kts:40",
+     "has": "target(\"**/*.kt\")"
+    },
+    {
+     "from": "Code formatting script",
+     "to": "Test suite",
+     "data": "ktlint formatting and Apache-2.0 license headers on test .kt and .xml files",
+     "kind": "scrive",
+     "cite": "gradle/init.gradle.kts:43",
+     "has": "spotless/copyright.kt"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Code formatting script",
+     "kind": "comando",
+     "what": "Gradle spotlessCheck / spotlessApply with --init-script gradle/init.gradle.kts --no-configuration-cache"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Android app",
+     "kind": "state change",
+     "what": "Kotlin, Gradle script, and XML files checked or formatted with copyright headers"
+    },
+    {
+     "node": "Test suite",
+     "kind": "state change",
+     "what": "Test Kotlin and XML files checked or formatted with copyright headers"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "build.gradle.kts",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "app",
+   "manifest": "app/build.gradle.kts",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "shared-test",
+   "manifest": "shared-test/build.gradle.kts",
+   "kind": "gradle-project"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "screenshots/ folder (screenshots.png, todoapp.gif)",
+   "why": "Documentation images referenced by README.md, not runtime code or assets."
+  },
+  {
+   "what": "Root documentation and repository metadata files (README.md, CONTRIBUTING.md, LICENSE, CODEOWNERS, .gitignore, app/.gitignore, shared-test/.gitignore)",
+   "why": "Documentation, licensing, code ownership, and Git ignore files, not runtime components."
+  },
+  {
+   "what": "No remote HTTP backend or real network integration",
+   "why": "TaskNetworkDataSource is an in-memory fake with a 2-second coroutine delay and two hardcoded tasks; AndroidManifest.xml does not declare android.permission.INTERNET."
+  },
+  {
+   "what": "SimpleCountingIdlingResource.kt has no callers",
+   "why": "Compiled inside app/src/main/java/.../util/SimpleCountingIdlingResource.kt, but no production class or test references it at this commit."
+  },
+  {
+   "what": "Local JVM unit tests (app/src/test) are not run by CI",
+   "why": ".github/workflows/build_test.yaml only executes ./gradlew :app:connectedCheck on an emulator and has no step for :app:testDebugUnitTest."
+  },
+  {
+   "what": "Product flavors mock and prod described in README.md",
+   "why": "README.md:11 mentions mock and prod product flavors, but app/build.gradle.kts defines only debug and release buildTypes and no productFlavors."
+  },
+  {
+   "what": "Unused entries in gradle/libs.versions.toml and leftover Mockito configuration",
+   "why": "gradle/libs.versions.toml defines 37 unused libraries, 4 unused plugins (Coil, WorkManager, DataStore, Protobuf plugin, Kotlinx Serialization, etc.), and 31 unused [versions] entries (including retrofit, okhttp, and turbine) not referenced by any build.gradle.kts, and app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker is present without any Mockito dependency."
+  },
+  {
+   "what": "External consumer of .google/packaging.yaml",
+   "why": ".google/packaging.yaml is Google sample catalog packaging metadata consumed outside this repository."
+  }
+ ]
 }

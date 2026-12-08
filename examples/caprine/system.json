@@ -1,1320 +1,3206 @@
 {
-  "case": "caprine",
-  "root": "caprine",
-  "scope": "sistema",
-  "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
-  "made": "2026-12-01",
-  "nodes": [
+ "case": "caprine",
+ "root": "caprine",
+ "scope": "sistema",
+ "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "Caprine",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Unofficial Electron and TypeScript desktop client for Facebook Messenger and Workplace Work Chat with privacy filtering, custom styling, native OS integration, and multi-platform packaging.",
+   "proof": [
     {
-      "name": "Caprine",
-      "type": "altro",
-      "members": [
-        "."
-      ],
-      "what": "Unofficial Electron and TypeScript desktop client for Facebook Messenger and Workplace Work Chat with privacy filtering, custom styling, native OS integration, and multi-platform packaging.",
-      "proof": [
-        {"at": "package.json:3", "has": "\"productName\": \"Caprine\""},
-        {"at": "readme.md:7", "has": "<h1>Caprine</h1>"}
-      ]
-    },
-
-    {
-      "name": "Desktop shell",
-      "type": "applicazione",
-      "inside": "Caprine",
-      "on": ["macOS computer", "Linux computer", "Windows PC"],
-      "members": [
-        "source/index.ts",
-        "source/menu.ts",
-        "source/tray.ts",
-        "source/menu-bar-mode.ts",
-        "source/touch-bar.ts",
-        "source/config.ts",
-        "source/emoji.ts",
-        "source/ensure-online.ts",
-        "source/spell-checker.ts",
-        "source/util.ts",
-        "source/constants.ts",
-        "source/types.ts",
-        "source/do-not-disturb.d.ts",
-        "static"
-      ],
-      "what": "Electron main process managing the native window, OS menus, tray, Touch Bar, notifications, webRequest privacy and emoji filtering, settings persistence, and auto-updates.",
-      "proof": [
-        {"at": "package.json:13", "has": "\"main\": \"dist-js\""},
-        {"at": "source/index.ts:269", "has": "new BrowserWindow"}
-      ]
+     "at": "package.json:3",
+     "has": "\"productName\": \"Caprine\""
     },
     {
-      "name": "Messenger webview",
-      "type": "applicazione",
-      "inside": "Caprine",
-      "on": ["Desktop shell", "macOS computer", "Linux computer", "Windows PC"],
-      "evidence": ["source/index.ts:287", "source/index.ts:313"],
-      "members": [
-        "source/browser.ts",
-        "source/browser",
-        "source/autoplay.ts",
-        "source/browser-call.ts",
-        "source/notifications-isolated.ts",
-        "source/conversation.d.ts",
-        "source/notification-event.d.ts",
-        "source/notifications.d.ts",
-        "css"
-      ],
-      "what": "Remote Facebook Messenger or Workplace Work Chat web application hosted inside Electron BrowserWindows and augmented with preload scripts, an injected notification shim, and custom CSS.",
-      "proof": [
-        {"at": "source/index.ts:287", "has": "preload: path.join(__dirname, 'browser.js')"},
-        {"at": "source/index.ts:313", "has": "win.loadURL(mainURL)"}
-      ]
-    },
-    {
-      "name": "Packaging and distribution",
-      "type": "altro",
-      "inside": "Caprine",
-      "members": [
-        "build",
-        "packages",
-        "patches",
-        "package.json",
-        "package-lock.json",
-        "tsconfig.json"
-      ],
-      "what": "TypeScript compilation config, dependency patches, electron-builder installer definitions for macOS/Windows/Linux, and Debian/RPM packaging files.",
-      "proof": [
-        {"at": "package.json:109", "has": "\"build\": {"},
-        {"at": "packages/rpm/caprine.spec:4", "has": "Name:           caprine"}
-      ]
-    },
-    {
-      "name": "Repository automation",
-      "type": "altro",
-      "inside": "Caprine",
-      "members": [".github"],
-      "what": "GitHub Actions CI and release workflows plus Dependabot update settings.",
-      "proof": [
-        {"at": ".github/workflows/tests.yml:1", "has": "name: Tests"},
-        {"at": ".github/workflows/build.yml:1", "has": "name: Build and publish"}
-      ]
-    },
-
-    {
-      "name": "Main window manager",
-      "type": "servizio o API",
-      "inside": "Desktop shell",
-      "members": [
-        "source/index.ts",
-        "source/util.ts",
-        "source/constants.ts",
-        "source/types.ts",
-        "source/ensure-online.ts"
-      ],
-      "what": "Electron main-process coordinator handling single-instance locking, connectivity checks, window lifecycle, CSS and script injection, navigation and call-popup filtering, context menu, and IPC handlers.",
-      "proof": [
-        {"at": "source/index.ts:261", "has": "function createMainWindow()"},
-        {"at": "source/index.ts:433", "has": "webContents.on('dom-ready'"}
-      ]
-    },
-    {
-      "name": "Network request filter",
-      "type": "funzionalità",
-      "inside": "Desktop shell",
-      "members": [
-        "source/index.ts::initRequestsFiltering",
-        "source/index.ts::enableHiresResources",
-        "source/index.ts::setUserLocale",
-        "source/emoji.ts"
-      ],
-      "what": "Session webRequest interceptor and cookie helper that sets Messenger locale and high-DPI headers, blocks typing/seen/delivery indicators and call ringtones, and rewrites or renders emojis.",
-      "proof": [
-        {"at": "source/index.ts:197", "has": "function initRequestsFiltering()"},
-        {"at": "source/emoji.ts:305", "has": "export async function process"}
-      ]
-    },
-    {
-      "name": "Application menu",
-      "type": "schermata",
-      "inside": "Desktop shell",
-      "on": ["macOS computer", "Linux computer", "Windows PC"],
-      "members": [
-        "source/menu.ts",
-        "source/spell-checker.ts"
-      ],
-      "what": "Native OS menu bar exposing Caprine preferences, mode switching, view/theme/sidebar/zoom controls, conversation commands, spell checker languages, Help links, and developer debug actions.",
-      "proof": [
-        {"at": "source/menu.ts:31", "has": "export default async function updateMenu()"},
-        {"at": "source/spell-checker.ts:60", "has": "function getSpellCheckerLanguages()"}
-      ]
-    },
-    {
-      "name": "System tray and menu bar",
-      "type": "schermata",
-      "inside": "Desktop shell",
-      "on": ["macOS computer", "Linux computer", "Windows PC"],
-      "members": [
-        "source/tray.ts",
-        "source/menu-bar-mode.ts"
-      ],
-      "what": "System tray icon on Linux/Windows and Menu Bar Mode on macOS with unread indicator, tooltip count, window toggle, Dock visibility toggle, and global shortcut Command+Shift+y.",
-      "proof": [
-        {"at": "source/tray.ts:96", "has": "tray = new Tray"},
-        {"at": "source/menu-bar-mode.ts:13", "has": "export function toggleMenuBarMode"}
-      ]
-    },
-    {
-      "name": "Touch Bar",
-      "type": "schermata",
-      "inside": "Desktop shell",
-      "on": ["macOS computer"],
-      "members": ["source/touch-bar.ts"],
-      "what": "macOS Touch Bar strip rendering conversation buttons with avatars and active highlight, or a Private Mode notice when names and avatars are hidden.",
-      "proof": [
-        {"at": "source/touch-bar.ts:16", "has": "new TouchBar({items})"},
-        {"at": "source/touch-bar.ts:42", "has": "ipc.answerRenderer('conversations'"}
-      ]
-    },
-    {
-      "name": "Native notifications",
-      "type": "funzionalità",
-      "inside": "Desktop shell",
-      "on": ["macOS computer", "Linux computer", "Windows PC"],
-      "members": [
-        "source/index.ts::notifications",
-        "source/index.ts::updateBadge",
-        "source/index.ts::setNotificationsMute",
-        "source/do-not-disturb.d.ts"
-      ],
-      "what": "OS notification presenter and unread badge/bounce/flash/overlay coordinator honoring focus state, message preview privacy, and macOS Do Not Disturb.",
-      "proof": [
-        {"at": "source/index.ts:633", "has": "new Notification({"},
-        {"at": "source/index.ts:107", "has": "async function updateBadge"}
-      ]
-    },
-    {
-      "name": "Auto-update checker",
-      "type": "lavoro a orario",
-      "inside": "Desktop shell",
-      "members": ["source/index.ts::autoUpdater"],
-      "what": "Periodic background job in packaged builds that checks GitHub Releases via electron-updater on startup and every four hours when autoUpdate is enabled.",
-      "proof": [
-        {"at": "source/index.ts:71", "has": "setInterval(async () => {"},
-        {"at": "source/index.ts:72", "has": "autoUpdater.checkForUpdatesAndNotify()"}
-      ]
-    },
-    {
-      "name": "Settings store",
-      "type": "filesystem",
-      "inside": "Desktop shell",
-      "on": ["macOS computer", "Linux computer", "Windows PC"],
-      "members": [
-        "source/config.ts",
-        "store:electron-store/config.json"
-      ],
-      "what": "JSON configuration file managed by electron-store in the Electron userData directory with schema validation and startup migrations.",
-      "proof": [
-        {"at": "source/config.ts:276", "has": "new Store<StoreType>({schema})"},
-        {"at": "source/config.ts:277", "has": "migrate(store)"}
-      ]
-    },
-    {
-      "name": "User settings",
-      "type": "entità",
-      "inside": "Desktop shell",
-      "on": ["Settings store"],
-      "evidence": ["source/config.ts:276"],
-      "members": [
-        "source/config.ts::StoreType",
-        "store:electron-store/theme",
-        "store:electron-store/useWorkChat",
-        "store:electron-store/lastWindowState",
-        "store:electron-store/privateMode",
-        "store:electron-store/vibrancy",
-        "store:electron-store/sidebar",
-        "store:electron-store/zoomFactor",
-        "store:electron-store/block",
-        "store:electron-store/emojiStyle",
-        "store:electron-store/autoUpdate",
-        "store:electron-store/callRingtoneMuted",
-        "store:electron-store/isSpellCheckerEnabled",
-        "store:electron-store/spellCheckerLanguages"
-      ],
-      "what": "Typed user preferences persisted across launches: theme, Messenger/Work Chat mode, window geometry, privacy blockers, sidebar, vibrancy, zoom, emoji style, notifications, spell checker, and update settings.",
-      "proof": [
-        {"at": "source/config.ts:5", "has": "export type StoreType = {"},
-        {"at": "source/config.ts:49", "has": "const schema: Store.Schema<StoreType>"}
-      ]
-    },
-    {
-      "name": "Custom styles file",
-      "type": "filesystem",
-      "inside": "Desktop shell",
-      "on": ["macOS computer", "Linux computer", "Windows PC"],
-      "members": ["store:userData/custom.css"],
-      "what": "Optional user-editable custom.css file in Electron userData created from the menu and injected into the Messenger page on dom-ready.",
-      "proof": [
-        {"at": "source/menu.ts:219", "has": "path.join(app.getPath('userData'), 'custom.css')"},
-        {"at": "source/index.ts:455", "has": "custom.css"}
-      ]
-    },
-    {
-      "name": "Static icon and emoji assets",
-      "type": "filesystem",
-      "inside": "Desktop shell",
-      "members": ["static"],
-      "what": "Bundled PNG icons for app window, system tray, macOS menu bar templates, and legacy Facebook/Messenger emoji previews loaded from disk at runtime.",
-      "proof": [
-        {"at": "source/constants.ts:4", "has": "'Icon.png'"},
-        {"at": "source/tray.ts:161", "has": "static/${icon}"},
-        {"at": "source/emoji.ts:291", "has": "emoji-${style}.png"}
-      ]
-    },
-    {
-      "name": "Browser session cookies",
-      "type": "entità",
-      "inside": "Desktop shell",
-      "on": ["macOS computer", "Linux computer", "Windows PC"],
-      "members": [
-        "store:electron-session/locale",
-        "store:electron-session/dpr"
-      ],
-      "what": "Electron session cookies augmented by Caprine: the Facebook locale cookie set on messenger.com and the high-DPI dpr cookie injected on GET request headers.",
-      "proof": [
-        {"at": "source/index.ts:245", "has": "session.defaultSession.cookies.set(cookie)"},
-        {"at": "source/index.ts:184", "has": "dpr=${scaleFactor}"}
-      ]
-    },
-
-    {
-      "name": "Messenger chat view",
-      "type": "schermata",
-      "inside": "Messenger webview",
-      "on": ["Desktop shell", "macOS computer", "Linux computer", "Windows PC"],
-      "evidence": ["source/index.ts:265", "source/index.ts:287"],
-      "members": [
-        "source/browser.ts",
-        "source/browser/selectors.ts",
-        "css"
-      ],
-      "what": "Main remote Messenger or Work Chat screen augmented by the browser.ts preload script and injected CSS stylesheets for theming, vibrancy, private mode, sidebar layout, zoom, keyboard shortcuts, and DOM automation.",
-      "proof": [
-        {"at": "source/browser.ts:761", "has": "document.addEventListener('DOMContentLoaded'"},
-        {"at": "source/index.ts:439", "has": "'browser.css'"}
-      ]
-    },
-    {
-      "name": "Conversation list observer",
-      "type": "funzionalità",
-      "inside": "Messenger webview",
-      "members": [
-        "source/browser/conversation-list.ts",
-        "source/conversation.d.ts"
-      ],
-      "what": "MutationObserver module scraping the Messenger sidebar DOM for conversation items, avatars, new unread messages, and aggregate unread counts.",
-      "proof": [
-        {"at": "source/browser/conversation-list.ts:167", "has": "export async function sendConversationList()"},
-        {"at": "source/browser/conversation-list.ts:262", "has": "async function updateTrayIcon()"}
-      ]
-    },
-    {
-      "name": "Video autoplay blocker",
-      "type": "funzionalità",
-      "inside": "Messenger webview",
-      "members": [
-        "source/autoplay.ts",
-        "css/autoplay.css"
-      ],
-      "what": "MutationObserver feature replacing inline chat videos with static snapshot placeholders and cloned play buttons when autoplayVideos is disabled.",
-      "proof": [
-        {"at": "source/autoplay.ts:7", "has": "export async function toggleVideoAutoplay()"},
-        {"at": "source/autoplay.ts:29", "has": "function disableVideoAutoplay"}
-      ]
-    },
-    {
-      "name": "Notification shim",
-      "type": "funzionalità",
-      "inside": "Messenger webview",
-      "members": [
-        "source/notifications-isolated.ts",
-        "source/notifications.d.ts",
-        "source/notification-event.d.ts"
-      ],
-      "what": "Script executed in the remote page world on dom-ready to relay page Notification creation and click/reply/close callbacks through window.postMessage.",
-      "proof": [
-        {"at": "source/index.ts:492", "has": "notifications-isolated.js"},
-        {"at": "source/notifications-isolated.ts:42", "has": "const augmentedNotification"}
-      ]
-    },
-    {
-      "name": "Voice and video call window",
-      "type": "schermata",
-      "inside": "Messenger webview",
-      "on": ["Desktop shell", "macOS computer", "Linux computer", "Windows PC"],
-      "evidence": ["source/index.ts:510", "source/index.ts:518"],
-      "members": ["source/browser-call.ts"],
-      "what": "Secondary BrowserWindow allowed for Messenger voice and video calls with a preload script that automatically clicks the call start button.",
-      "proof": [
-        {"at": "source/index.ts:518", "has": "browser-call.js"},
-        {"at": "source/browser-call.ts:4", "has": "const startCallButton"}
-      ]
-    },
-
-    {
-      "name": "Electron installer packages",
-      "type": "altro",
-      "inside": "Packaging and distribution",
-      "members": [
-        "build",
-        "package.json",
-        "package-lock.json",
-        "tsconfig.json",
-        "patches"
-      ],
-      "what": "Build manifest, macOS entitlements and icons, TypeScript config, patch-package dependency patches, and electron-builder configuration for macOS DMG, Windows NSIS, and Linux AppImage/deb/Snap.",
-      "proof": [
-        {"at": "package.json:117", "has": "\"appId\": \"com.sindresorhus.caprine\""},
-        {"at": "build/entitlements.mac.plist:5", "has": "com.apple.security.cs.allow-jit"}
-      ]
-    },
-    {
-      "name": "Linux distribution packages",
-      "type": "altro",
-      "inside": "Packaging and distribution",
-      "members": ["packages"],
-      "what": "Debian/Ubuntu Gemfury APT setup script and RPM spec plus Freedesktop desktop entry for Linux distribution packaging.",
-      "proof": [
-        {"at": "packages/deb/addRepo.sh:15", "has": "APT_SOURCE_PATH="},
-        {"at": "packages/rpm/caprine.spec:27", "has": "electron-builder --linux dir"}
-      ]
-    },
-
-    {
-      "name": "Tests workflow",
-      "type": "altro",
-      "inside": "Repository automation",
-      "on": ["Github Actions"],
-      "evidence": [".github/workflows/tests.yml:12"],
-      "members": [".github/workflows/tests.yml"],
-      "what": "CI workflow running npm cache warm-up, TypeScript compilation (test:tsc), xo source linting, stylelint CSS linting, and RPM spec linting.",
-      "proof": [
-        {"at": ".github/workflows/tests.yml:1", "has": "name: Tests"},
-        {"at": ".github/workflows/tests.yml:35", "has": "npm run test:tsc"}
-      ]
-    },
-    {
-      "name": "Build and publish workflow",
-      "type": "altro",
-      "inside": "Repository automation",
-      "on": ["Github Actions"],
-      "evidence": [".github/workflows/build.yml:11"],
-      "members": [".github/workflows/build.yml"],
-      "what": "Tag-triggered release workflow that invokes the Tests workflow, compiles and packages Caprine on macOS, Windows, and Ubuntu, publishes to GitHub Releases and Snap Store, and uploads the .deb package to Gemfury.",
-      "proof": [
-        {"at": ".github/workflows/build.yml:1", "has": "name: Build and publish"},
-        {"at": ".github/workflows/build.yml:41", "has": "npm run dist:mac"}
-      ]
-    },
-    {
-      "name": "Dependency update settings",
-      "type": "altro",
-      "inside": "Repository automation",
-      "members": [".github/dependabot.yml"],
-      "what": "Dependabot configuration checking devcontainers updates weekly.",
-      "proof": [
-        {"at": ".github/dependabot.yml:9", "has": "package-ecosystem: \"devcontainers\""}
-      ]
-    },
-
-    {
-      "name": "User",
-      "type": "attore",
-      "position": "external",
-      "evidence": ["source/menu.ts:33", "source/browser.ts:841", "readme.md:14"],
-      "what": "Person using Caprine on desktop to sign in, exchange messages, place calls, and configure preferences.",
-      "proof": [
-        {"at": "source/menu.ts:33", "has": "label: 'New Conversation'"},
-        {"at": "readme.md:14", "has": "Facebook Messenger app"}
-      ]
-    },
-    {
-      "name": "Developer",
-      "type": "attore",
-      "position": "external",
-      "evidence": ["package.json:24", "readme.md:386", ".github/workflows/build.yml:3"],
-      "what": "Contributor or maintainer building, linting, running locally, or pushing commits and release tags.",
-      "proof": [
-        {"at": "readme.md:386", "has": "npm install && npm start"},
-        {"at": ".github/workflows/build.yml:4", "has": "tags:"}
-      ]
-    },
-    {
-      "name": "macOS computer",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": ["package.json:118", "source/index.ts:114", "source/touch-bar.ts:1"],
-      "what": "Apple macOS desktop running Caprine with Dock menu, Menu Bar Mode, window vibrancy, Do Not Disturb, Touch Bar, and native notifications.",
-      "proof": [
-        {"at": "package.json:118", "has": "\"mac\": {"},
-        {"at": "source/touch-bar.ts:1", "has": "TouchBar"}
-      ]
-    },
-    {
-      "name": "Linux computer",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": ["package.json:151", "source/index.ts:276", "packages/rpm/caprine.spec:1"],
-      "what": "Linux desktop running Caprine with system tray, custom spell checker language menu, native notifications, and AppImage/deb/Snap/RPM packages.",
-      "proof": [
-        {"at": "package.json:151", "has": "\"linux\": {"},
-        {"at": "source/index.ts:276", "has": "is.linux ? caprineIconPath"}
-      ]
-    },
-    {
-      "name": "Windows PC",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": ["package.json:179", "source/index.ts:136"],
-      "what": "Windows desktop running Caprine with system tray, taskbar unread overlay icon, window flash, spell checker language menu, and NSIS installer.",
-      "proof": [
-        {"at": "package.json:179", "has": "\"win\": {"},
-        {"at": "source/index.ts:136", "has": "if (is.windows)"}
-      ]
-    },
-    {
-      "name": "Facebook Messenger",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "facebook",
-      "family": "piattaforma di integrazione",
-      "role": "consumer messaging web service wrapped by the desktop client",
-      "mode": "remote web pages loaded in Electron BrowserWindow (messenger.com and facebook.com/checkpoint) with cookie injection and webRequest interception",
-      "evidence": ["source/index.ts:267", "source/index.ts:239", "source/index.ts:537", "source/index.ts:541", "source/browser/conversation-list.ts:92"],
-      "what": "Facebook Messenger web service (messenger.com), including Facebook 2FA checkpoint and favicon/emoji endpoints.",
-      "proof": [
-        {"at": "source/index.ts:267", "has": "https://www.messenger.com/login/"},
-        {"at": "source/index.ts:541", "has": "https://www.facebook.com/checkpoint"}
-      ]
-    },
-    {
-      "name": "Facebook Workplace Work Chat",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "facebook",
-      "family": "piattaforma di integrazione",
-      "role": "enterprise Workplace messaging web service wrapped when useWorkChat is enabled",
-      "mode": "remote web pages loaded in Electron BrowserWindow (work.facebook.com, work.workplace.com, company subdomains) with CSS and webRequest interception",
-      "evidence": ["source/index.ts:266", "source/index.ts:548", "source/index.ts:555"],
-      "what": "Facebook Workplace Work Chat web application loaded as an alternative to consumer Messenger.",
-      "proof": [
-        {"at": "source/index.ts:266", "has": "https://work.facebook.com/chat"},
-        {"at": "source/index.ts:548", "has": "work.workplace.com"}
-      ]
-    },
-    {
-      "name": "Facebook CDN",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "facebook",
-      "family": "piattaforma di integrazione",
-      "role": "static asset CDN serving Messenger emoji sprites and call ringtone audio",
-      "mode": "HTTP webRequest interception on *.fbcdn.net for emoji URL rewriting and ringtone response cancellation",
-      "evidence": ["source/index.ts:204", "source/index.ts:222"],
-      "what": "Facebook content delivery network (*.fbcdn.net) intercepted for emoji style replacement and call ringtone muting.",
-      "proof": [
-        {"at": "source/index.ts:204", "has": "*://*.fbcdn.net/images/emoji.php/v9/*"},
-        {"at": "source/index.ts:222", "has": "*://static.xx.fbcdn.net/rsrc.php/*"}
-      ]
-    },
-    {
-      "name": "Microsoft Entra ID OAuth",
-      "type": "autenticazione",
-      "position": "external",
-      "registry": "microsoft-entra-oauth",
-      "family": "piattaforma di integrazione",
-      "role": "enterprise SSO identity provider allowed during Work Chat authentication",
-      "mode": "in-webview browser navigation permitted to login.microsoftonline.com",
-      "evidence": ["source/index.ts:561"],
-      "what": "Microsoft Entra ID sign-in endpoint (login.microsoftonline.com) permitted inside the webview for enterprise Workplace Work Chat SSO.",
-      "proof": [
-        {"at": "source/index.ts:561", "has": "login.microsoftonline.com"}
-      ]
-    },
-    {
-      "name": "GitHub",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github",
-      "family": "provider",
-      "role": "source host, issue tracker, release distribution feed, and auto-update server",
-      "mode": "electron-updater release checks, electron-builder release uploads, RPM source tarball downloads, and browser Help links",
-      "evidence": ["package.json:7", "package.json:169", "source/index.ts:72", "source/menu.ts:677", "source/menu.ts:698", "packages/rpm/caprine.spec:11"],
-      "what": "GitHub repository and Releases service for sindresorhus/caprine.",
-      "proof": [
-        {"at": "package.json:169", "has": "\"provider\": \"github\""},
-        {"at": "source/menu.ts:677", "has": "https://github.com/sindresorhus/caprine"}
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "CI and multi-platform release automation runner",
-      "mode": "YAML workflow definitions triggered on pushes, pull requests, and git tags",
-      "evidence": [".github/workflows/tests.yml:1", ".github/workflows/build.yml:1"],
-      "what": "GitHub Actions runners executing type-checking, linting, and macOS/Windows/Linux release builds.",
-      "proof": [
-        {"at": ".github/workflows/tests.yml:12", "has": "runs-on: ubuntu-latest"},
-        {"at": ".github/workflows/build.yml:11", "has": "runs-on: ${{ matrix.os }}"}
-      ]
-    },
-    {
-      "name": "Dependabot",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "dependabot",
-      "family": "provider",
-      "role": "automated dependency update bot",
-      "mode": "weekly schedule configured in .github/dependabot.yml for devcontainers",
-      "evidence": [".github/dependabot.yml:9"],
-      "what": "GitHub Dependabot checking devcontainers updates on a weekly schedule.",
-      "proof": [
-        {"at": ".github/dependabot.yml:12", "has": "interval: weekly"}
-      ]
-    },
-    {
-      "name": "Snap Store",
-      "type": "servizio o API",
-      "position": "external",
-      "family": "provider",
-      "role": "Linux Snap package distribution channel",
-      "mode": "automated publish by electron-builder using SNAPCRAFT_STORE_CREDENTIALS in release CI",
-      "evidence": ["package.json:172", ".github/workflows/build.yml:55"],
-      "what": "Canonical Snap Store receiving stable Snap releases of Caprine from the Linux release job.",
-      "proof": [
-        {"at": "package.json:172", "has": "\"provider\": \"snapStore\""},
-        {"at": ".github/workflows/build.yml:55", "has": "SNAPCRAFT_STORE_CREDENTIALS"}
-      ]
-    },
-    {
-      "name": "Gemfury",
-      "type": "servizio o API",
-      "position": "external",
-      "family": "provider",
-      "role": "Debian and Ubuntu APT package repository",
-      "mode": "HTTP multipart upload via curl in release CI and APT source installation via packages/deb/addRepo.sh",
-      "evidence": [".github/workflows/build.yml:59", "packages/deb/addRepo.sh:16"],
-      "what": "Gemfury package host (push.fury.io/lefterisgar and apt.fury.io/lefterisgar) distributing Debian .deb packages.",
-      "proof": [
-        {"at": ".github/workflows/build.yml:59", "has": "push.fury.io/lefterisgar/"},
-        {"at": "packages/deb/addRepo.sh:16", "has": "https://apt.fury.io/lefterisgar/"}
-      ]
+     "at": "readme.md:7",
+     "has": "<h1>Caprine</h1>"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Desktop shell",
+   "type": "applicazione",
+   "inside": "Caprine",
+   "on": [
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "members": [
+    "source/index.ts",
+    "source/menu.ts",
+    "source/tray.ts",
+    "source/menu-bar-mode.ts",
+    "source/touch-bar.ts",
+    "source/config.ts",
+    "source/emoji.ts",
+    "source/ensure-online.ts",
+    "source/spell-checker.ts",
+    "source/util.ts",
+    "source/constants.ts",
+    "source/types.ts",
+    "source/do-not-disturb.d.ts",
+    "static"
+   ],
+   "what": "Electron main process managing the native window, OS menus, tray, Touch Bar, notifications, webRequest privacy and emoji filtering, settings persistence, and auto-updates.",
+   "proof": [
     {
-      "name": "Messenger and Work Chat sign-in",
-      "area": "accesso e identità",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Main window manager",
-        "User settings",
-        "Messenger chat view",
-        "Facebook Messenger",
-        "Facebook Workplace Work Chat",
-        "Microsoft Entra ID OAuth"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Main window manager", "data": "application launch", "kind": "attiva", "cite": "source/index.ts:369", "has": "app.whenReady()"},
-        {"from": "User settings", "to": "Main window manager", "data": "useWorkChat preference", "kind": "legge", "cite": "source/index.ts:265", "has": "config.get('useWorkChat')"},
-        {"from": "Main window manager", "to": "Facebook Messenger", "data": "navigation to messenger.com/login/ and 2FA checkpoint", "kind": "chiama", "cite": "source/index.ts:313", "has": "win.loadURL(mainURL)"},
-        {"from": "Main window manager", "to": "Facebook Workplace Work Chat", "data": "navigation to work.facebook.com/chat and tenant login", "kind": "chiama", "cite": "source/index.ts:266", "has": "https://work.facebook.com/chat"},
-        {"from": "Main window manager", "to": "Microsoft Entra ID OAuth", "data": "allowed SSO redirect to login.microsoftonline.com", "kind": "chiama", "cite": "source/index.ts:561", "has": "login.microsoftonline.com"},
-        {"from": "Facebook Messenger", "to": "Messenger chat view", "data": "login screen and authenticated chat page", "kind": "trasferisce", "cite": "source/browser.ts:820", "has": "location.pathname.startsWith('/login')"},
-        {"from": "Facebook Workplace Work Chat", "to": "Messenger chat view", "data": "Work Chat sign-in and conversation page", "kind": "trasferisce", "cite": "source/index.ts:548", "has": "work.facebook.com"},
-        {"from": "Microsoft Entra ID OAuth", "to": "Messenger chat view", "data": "SSO sign-in prompt and callback", "kind": "trasferisce", "cite": "source/index.ts:568", "has": "isWorkChat(url)"},
-        {"from": "User", "to": "Messenger chat view", "data": "credentials and Keep Me Signed In toggle", "kind": "attiva", "cite": "source/browser.ts:824", "has": "keepMeSignedInCheckbox.addEventListener"},
-        {"from": "User settings", "to": "Main window manager", "data": "keepMeSignedIn flag", "kind": "legge", "cite": "source/index.ts:677", "has": "get-config-keepMeSignedIn"},
-        {"from": "Messenger chat view", "to": "Main window manager", "data": "keepMeSignedIn IPC read and write", "kind": "chiama", "cite": "source/browser.ts:826", "has": "set-config-keepMeSignedIn"},
-        {"from": "Main window manager", "to": "User settings", "data": "keepMeSignedIn setting", "kind": "scrive", "cite": "source/index.ts:679", "has": "config.set('keepMeSignedIn'"}
-      ],
-      "entries": [
-        {"node": "Main window manager", "kind": "avvio di un processo", "what": "Electron app startup loading Messenger or Work Chat"},
-        {"node": "Messenger chat view", "kind": "controllo dell'interfaccia", "what": "Remote sign-in form and Keep Me Signed In checkbox"}
-      ],
-      "effects": [
-        {"node": "Messenger chat view", "kind": "shown value", "what": "Authenticated Messenger or Work Chat interface"},
-        {"node": "User settings", "kind": "state change", "what": "keepMeSignedIn preference persisted"}
-      ]
+     "at": "package.json:13",
+     "has": "\"main\": \"dist-js\""
     },
     {
-      "name": "Account sign-out",
-      "area": "accesso e identità",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "Messenger chat view",
-        "Main window manager",
-        "User settings",
-        "Facebook Messenger",
-        "Facebook Workplace Work Chat"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application menu", "data": "click on Log Out", "kind": "attiva", "cite": "source/menu.ts:70", "has": "label: 'Log Out'"},
-        {"from": "Application menu", "to": "Messenger chat view", "data": "log-out IPC action", "kind": "chiama", "cite": "source/menu.ts:72", "has": "sendAction('log-out')"},
-        {"from": "Messenger chat view", "to": "Main window manager", "data": "get-config-useWorkChat IPC request", "kind": "chiama", "cite": "source/browser.ts:129", "has": "get-config-useWorkChat"},
-        {"from": "User settings", "to": "Main window manager", "data": "useWorkChat flag", "kind": "legge", "cite": "source/index.ts:667", "has": "config.get('useWorkChat')"},
-        {"from": "Main window manager", "to": "Messenger chat view", "data": "useWorkChat boolean value", "kind": "trasferisce", "cite": "source/index.ts:667", "has": "get-config-useWorkChat"},
-        {"from": "Messenger chat view", "to": "Facebook Messenger", "data": "settings menu sign-out click", "kind": "chiama", "cite": "source/browser.ts:142", "has": "withSettingsMenu"},
-        {"from": "Messenger chat view", "to": "Facebook Workplace Work Chat", "data": "Work Chat menu sign-out click", "kind": "chiama", "cite": "source/browser.ts:131", "has": "._5lxs._3qct._p"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Log Out menu item"}
-      ],
-      "effects": [
-        {"node": "Facebook Messenger", "kind": "state change", "what": "Messenger web session ended"},
-        {"node": "Facebook Workplace Work Chat", "kind": "state change", "what": "Work Chat web session ended"}
-      ]
-    },
-    {
-      "name": "Messenger and Work Chat mode switch",
-      "area": "accesso e identità",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "User settings",
-        "Main window manager",
-        "Facebook Messenger",
-        "Facebook Workplace Work Chat"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application menu", "data": "click on Switch to Work Chat or Switch to Messenger", "kind": "attiva", "cite": "source/menu.ts:50", "has": "Switch to Work Chat"},
-        {"from": "Application menu", "to": "User settings", "data": "updated useWorkChat flag", "kind": "scrive", "cite": "source/menu.ts:54", "has": "config.set('useWorkChat', true)"},
-        {"from": "Application menu", "to": "Main window manager", "data": "app relaunch and quit", "kind": "chiama", "cite": "source/menu.ts:55", "has": "app.relaunch()"},
-        {"from": "User settings", "to": "Main window manager", "data": "new useWorkChat mode", "kind": "legge", "cite": "source/index.ts:265", "has": "config.get('useWorkChat')"},
-        {"from": "Main window manager", "to": "Facebook Workplace Work Chat", "data": "initial URL when useWorkChat is true", "kind": "chiama", "cite": "source/index.ts:266", "has": "https://work.facebook.com/chat"},
-        {"from": "Main window manager", "to": "Facebook Messenger", "data": "initial URL when useWorkChat is false", "kind": "chiama", "cite": "source/index.ts:267", "has": "https://www.messenger.com/login/"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Switch to Work Chat / Switch to Messenger menu items and Cmd/Ctrl+Shift+1/2 shortcuts"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "useWorkChat boolean updated"},
-        {"node": "Facebook Workplace Work Chat", "kind": "shown value", "what": "Work Chat loaded after relaunch"},
-        {"node": "Facebook Messenger", "kind": "shown value", "what": "Messenger loaded after relaunch"}
-      ]
-    },
-    {
-      "name": "Conversation navigation and actions",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "Messenger chat view",
-        "Facebook Messenger"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application menu", "data": "conversation menu selection or accelerator", "kind": "attiva", "cite": "source/menu.ts:581", "has": "label: 'Mute Conversation'"},
-        {"from": "Application menu", "to": "Messenger chat view", "data": "IPC action (new, find, search, mute, archive, delete, next/previous, media pickers, view switch)", "kind": "chiama", "cite": "source/menu.ts:584", "has": "sendAction('mute-conversation')"},
-        {"from": "User", "to": "Messenger chat view", "data": "keyboard shortcut Cmd/Ctrl+[ or ] or 1-9", "kind": "attiva", "cite": "source/browser.ts:841", "has": "document.addEventListener('keydown'"},
-        {"from": "Messenger chat view", "to": "Facebook Messenger", "data": "DOM clicks and focus events on Messenger controls", "kind": "chiama", "cite": "source/browser.ts:557", "has": "querySelector<HTMLLegendElement>('[role=link]')!.click()"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "File, View, and Conversation menu commands"},
-        {"node": "Messenger chat view", "kind": "controllo dell'interfaccia", "what": "Keyboard shortcuts Cmd/Ctrl+[, ], and 1-9"}
-      ],
-      "effects": [
-        {"node": "Messenger chat view", "kind": "shown value", "what": "Selected conversation, search bar, composer picker, or chat list view activated"},
-        {"node": "Facebook Messenger", "kind": "state change", "what": "Conversation muted, archived, deleted, or created on Messenger"}
-      ]
-    },
-    {
-      "name": "Touch Bar and Dock conversation switching",
-      "area": "funzioni principali",
-      "types": ["funzionale", "tecnico"],
-      "nodes": [
-        "User",
-        "Conversation list observer",
-        "Main window manager",
-        "Touch Bar",
-        "User settings",
-        "Static icon and emoji assets",
-        "Messenger chat view",
-        "macOS computer"
-      ],
-      "arrows": [
-        {"from": "Messenger chat view", "to": "Conversation list observer", "data": "sidebar DOM mutations", "kind": "attiva", "cite": "source/browser/conversation-list.ts:285", "has": "new MutationObserver(async () => sendConversationList())"},
-        {"from": "Conversation list observer", "to": "Main window manager", "data": "conversations IPC list with labels and avatar data URLs", "kind": "chiama", "cite": "source/browser/conversation-list.ts:169", "has": "ipc.callMain('conversations'"},
-        {"from": "Conversation list observer", "to": "Touch Bar", "data": "conversations IPC list", "kind": "chiama", "cite": "source/touch-bar.ts:42", "has": "ipc.answerRenderer('conversations'"},
-        {"from": "User settings", "to": "Touch Bar", "data": "privateMode flag", "kind": "legge", "cite": "source/touch-bar.ts:43", "has": "config.get('privateMode')"},
-        {"from": "Static icon and emoji assets", "to": "Touch Bar", "data": "Caprine icon for Private Mode Touch Bar button", "kind": "legge", "cite": "source/touch-bar.ts:11", "has": "createFromPath(caprineIconPath)"},
-        {"from": "Main window manager", "to": "macOS computer", "data": "updated Dock menu items", "kind": "scrive", "cite": "source/index.ts:420", "has": "app.dock.setMenu"},
-        {"from": "Touch Bar", "to": "macOS computer", "data": "updated Touch Bar conversation buttons", "kind": "scrive", "cite": "source/touch-bar.ts:18", "has": "win.setTouchBar(touchBar)"},
-        {"from": "User", "to": "Touch Bar", "data": "tap on a conversation button", "kind": "attiva", "cite": "source/touch-bar.ts:36", "has": "click() {"},
-        {"from": "Touch Bar", "to": "Messenger chat view", "data": "jump-to-conversation IPC action", "kind": "chiama", "cite": "source/touch-bar.ts:37", "has": "sendAction('jump-to-conversation'"},
-        {"from": "Main window manager", "to": "Messenger chat view", "data": "jump-to-conversation IPC action from Dock menu", "kind": "chiama", "cite": "source/index.ts:416", "has": "sendAction('jump-to-conversation'"}
-      ],
-      "entries": [
-        {"node": "Conversation list observer", "kind": "cambio di un dato", "what": "Sidebar DOM MutationObserver updates conversation list"},
-        {"node": "Touch Bar", "kind": "controllo dell'interfaccia", "what": "macOS Touch Bar conversation button tap"}
-      ],
-      "effects": [
-        {"node": "macOS computer", "kind": "shown value", "what": "Conversation shortcuts displayed on Dock menu and Touch Bar"},
-        {"node": "Messenger chat view", "kind": "shown value", "what": "Chosen conversation opened"}
-      ]
-    },
-    {
-      "name": "Voice and video call launch",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Messenger chat view",
-        "Main window manager",
-        "Voice and video call window",
-        "Facebook Messenger"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Messenger chat view", "data": "voice or video call button click", "kind": "attiva", "cite": "source/index.ts:500", "has": "setWindowOpenHandler"},
-        {"from": "Messenger chat view", "to": "Main window manager", "data": "new-window request for about:blank call popup", "kind": "chiama", "cite": "source/index.ts:508", "has": "details.url === 'about:blank'"},
-        {"from": "Main window manager", "to": "Voice and video call window", "data": "allowed popup window with browser-call.js preload", "kind": "attiva", "cite": "source/index.ts:518", "has": "preload: path.join(__dirname, 'browser-call.js')"},
-        {"from": "Voice and video call window", "to": "Facebook Messenger", "data": "automatic click on start call button", "kind": "chiama", "cite": "source/browser-call.ts:8", "has": "startCallButton.click()"}
-      ],
-      "entries": [
-        {"node": "Messenger chat view", "kind": "controllo dell'interfaccia", "what": "Call initiation opening a new-window popup"}
-      ],
-      "effects": [
-        {"node": "Voice and video call window", "kind": "shown value", "what": "Dedicated call window opened"},
-        {"node": "Facebook Messenger", "kind": "state change", "what": "Voice or video call started"}
-      ]
-    },
-    {
-      "name": "External link opening without tracking",
-      "area": "funzioni principali",
-      "types": ["funzionale", "tecnico"],
-      "nodes": [
-        "User",
-        "Messenger chat view",
-        "Main window manager",
-        "macOS computer",
-        "Linux computer",
-        "Windows PC"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Messenger chat view", "data": "click or context-menu Copy Link on an external URL", "kind": "attiva", "cite": "source/index.ts:54", "has": "defaultActions.copyLink"},
-        {"from": "Messenger chat view", "to": "Main window manager", "data": "window-open event with Facebook redirect URL (or non-Messenger will-navigate URL)", "kind": "chiama", "cite": "source/index.ts:502", "has": "stripTrackingFromUrl(details.url)"},
-        {"from": "Main window manager", "to": "macOS computer", "data": "tracking-stripped URL passed to OS default browser", "kind": "chiama", "cite": "source/index.ts:503", "has": "shell.openExternal(url)"},
-        {"from": "Main window manager", "to": "Linux computer", "data": "tracking-stripped URL passed to OS default browser", "kind": "chiama", "cite": "source/index.ts:525", "has": "shell.openExternal(url)"},
-        {"from": "Main window manager", "to": "Windows PC", "data": "tracking-stripped URL passed to OS default browser", "kind": "chiama", "cite": "source/index.ts:503", "has": "shell.openExternal(url)"}
-      ],
-      "entries": [
-        {"node": "Messenger chat view", "kind": "controllo dell'interfaccia", "what": "Link click or context-menu Copy Link"}
-      ],
-      "effects": [
-        {"node": "macOS computer", "kind": "shown value", "what": "Clean external URL opened in default browser"},
-        {"node": "Linux computer", "kind": "shown value", "what": "Clean external URL opened in default browser"},
-        {"node": "Windows PC", "kind": "shown value", "what": "Clean external URL opened in default browser"}
-      ]
-    },
-    {
-      "name": "Appearance, layout, and zoom customization",
-      "area": "dati dell'utente",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "User settings",
-        "Main window manager",
-        "Messenger chat view",
-        "macOS computer"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application menu", "data": "selection of theme, vibrancy, sidebar, private mode, message buttons, or text size", "kind": "attiva", "cite": "source/menu.ts:112", "has": "Follow System Appearance"},
-        {"from": "Application menu", "to": "User settings", "data": "updated theme, vibrancy, sidebar, privateMode, or showMessageButtons", "kind": "scrive", "cite": "source/menu.ts:116", "has": "config.set('theme'"},
-        {"from": "Application menu", "to": "Messenger chat view", "data": "IPC style or zoom update action", "kind": "chiama", "cite": "source/menu.ts:117", "has": "sendAction('set-theme')"},
-        {"from": "Main window manager", "to": "Messenger chat view", "data": "CommandOrControl+= local shortcut zoom-in or OS dark-mode change", "kind": "chiama", "cite": "source/index.ts:375", "has": "sendAction('zoom-in')"},
-        {"from": "Messenger chat view", "to": "Main window manager", "data": "config getter/setter and set-vibrancy IPC calls", "kind": "chiama", "cite": "source/browser.ts:298", "has": "get-config-theme"},
-        {"from": "User settings", "to": "Main window manager", "data": "stored appearance and zoom preferences", "kind": "legge", "cite": "source/index.ts:669", "has": "get-config-theme"},
-        {"from": "Main window manager", "to": "User settings", "data": "updated zoomFactor", "kind": "scrive", "cite": "source/index.ts:675", "has": "config.set('zoomFactor'"},
-        {"from": "Main window manager", "to": "macOS computer", "data": "native sidebar vibrancy applied to window", "kind": "scrive", "cite": "source/index.ts:580", "has": "mainWindow.setVibrancy('sidebar')"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "View menu appearance, sidebar, private mode, and zoom controls"},
-        {"node": "Main window manager", "kind": "evento del sistema operativo", "what": "System dark mode change or CommandOrControl+= local shortcut"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "Appearance, layout, and zoom settings persisted"},
-        {"node": "Messenger chat view", "kind": "shown value", "what": "Root CSS classes and #zoomFactor style updated"},
-        {"node": "macOS computer", "kind": "shown value", "what": "macOS window vibrancy applied"}
-      ]
-    },
-    {
-      "name": "Custom stylesheet editing and injection",
-      "area": "dati dell'utente",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "Custom styles file",
-        "Main window manager",
-        "Messenger chat view"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application menu", "data": "click on Custom Styles", "kind": "attiva", "cite": "source/menu.ts:217", "has": "label: 'Custom Styles'"},
-        {"from": "Application menu", "to": "Custom styles file", "data": "default custom.css created if absent and opened in default editor", "kind": "scrive", "cite": "source/menu.ts:230", "has": "writeFileSync(filePath, defaultCustomStyle"},
-        {"from": "Custom styles file", "to": "Main window manager", "data": "user CSS contents read on dom-ready", "kind": "legge", "cite": "source/index.ts:456", "has": "readFileSync(path.join(app.getPath('userData'), 'custom.css')"},
-        {"from": "Main window manager", "to": "Messenger chat view", "data": "injected custom stylesheet", "kind": "scrive", "cite": "source/index.ts:456", "has": "webContents.insertCSS"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Preferences -> Advanced -> Custom Styles"},
-        {"node": "Main window manager", "kind": "evento del sistema operativo", "what": "webContents dom-ready event"}
-      ],
-      "effects": [
-        {"node": "Custom styles file", "kind": "state change", "what": "custom.css created and opened for editing"},
-        {"node": "Messenger chat view", "kind": "shown value", "what": "Custom CSS applied over default stylesheets"}
-      ]
-    },
-    {
-      "name": "Privacy indicator, ringtone, and video autoplay filtering",
-      "area": "dati dell'utente",
-      "types": ["funzionale", "tecnico"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "User settings",
-        "Network request filter",
-        "Video autoplay blocker",
-        "Main window manager",
-        "Facebook Messenger",
-        "Facebook CDN"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application menu", "data": "toggle of privacy blockers, call ringtone mute, or video autoplay", "kind": "attiva", "cite": "source/menu.ts:190", "has": "Block Seen Indicator"},
-        {"from": "Application menu", "to": "User settings", "data": "block.*, callRingtoneMuted, or autoplayVideos flags", "kind": "scrive", "cite": "source/menu.ts:194", "has": "config.set('block.chatSeen'"},
-        {"from": "User settings", "to": "Network request filter", "data": "privacy blocker and ringtone mute flags", "kind": "legge", "cite": "source/index.ts:213", "has": "config.get('block.typingIndicator'"},
-        {"from": "Network request filter", "to": "Facebook Messenger", "data": "cancelled typ.php, change_read_status.php, delivery_receipts, and unread_threads requests", "kind": "chiama", "cite": "source/index.ts:209", "has": "webRequest.onBeforeRequest"},
-        {"from": "Network request filter", "to": "Facebook CDN", "data": "cancelled call ringtone rsrc.php response matching content-md5 hash", "kind": "chiama", "cite": "source/index.ts:221", "has": "webRequest.onHeadersReceived"},
-        {"from": "Application menu", "to": "Video autoplay blocker", "data": "toggle-video-autoplay IPC action", "kind": "chiama", "cite": "source/menu.ts:269", "has": "sendAction('toggle-video-autoplay')"},
-        {"from": "Video autoplay blocker", "to": "Main window manager", "data": "get-config-autoplayVideos IPC query", "kind": "chiama", "cite": "source/autoplay.ts:8", "has": "get-config-autoplayVideos"},
-        {"from": "User settings", "to": "Main window manager", "data": "autoplayVideos preference", "kind": "legge", "cite": "source/index.ts:681", "has": "get-config-autoplayVideos"},
-        {"from": "Main window manager", "to": "Video autoplay blocker", "data": "autoplayVideos boolean value", "kind": "trasferisce", "cite": "source/index.ts:681", "has": "config.get('autoplayVideos')"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Privacy, Mute Call Ringtone, and Autoplay Videos menu items"},
-        {"node": "Network request filter", "kind": "messaggio", "what": "Outgoing Messenger HTTP requests and incoming CDN headers"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "Privacy and media preferences stored"},
-        {"node": "Facebook Messenger", "kind": "state change", "what": "Read, typing, and delivery telemetry requests blocked"},
-        {"node": "Facebook CDN", "kind": "state change", "what": "Call ringtone asset blocked when muted"},
-        {"node": "Video autoplay blocker", "kind": "shown value", "what": "Inline videos replaced with static click-to-play snapshots"}
-      ]
-    },
-    {
-      "name": "Emoji style replacement",
-      "area": "dati dell'utente",
-      "types": ["funzionale", "tecnico"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "User settings",
-        "Static icon and emoji assets",
-        "Network request filter",
-        "Messenger chat view",
-        "Facebook CDN"
-      ],
-      "arrows": [
-        {"from": "Static icon and emoji assets", "to": "Application menu", "data": "emoji preview PNG icons for submenu", "kind": "legge", "cite": "source/emoji.ts:291", "has": "emoji-${style}.png"},
-        {"from": "User", "to": "Application menu", "data": "selection of emoji style (System, Facebook 3.0, Messenger 1.0, Facebook 2.2)", "kind": "attiva", "cite": "source/emoji.ts:367", "has": "emojiMenuOption('System'"},
-        {"from": "Application menu", "to": "User settings", "data": "selected emojiStyle", "kind": "scrive", "cite": "source/emoji.ts:359", "has": "config.set('emojiStyle', style)"},
-        {"from": "User settings", "to": "Network request filter", "data": "configured emojiStyle", "kind": "legge", "cite": "source/emoji.ts:306", "has": "config.get('emojiStyle')"},
-        {"from": "Network request filter", "to": "Messenger chat view", "data": "render-native-emoji IPC call to draw OS emoji on canvas", "kind": "chiama", "cite": "source/emoji.ts:239", "has": "sendBackgroundAction<string, string>('render-native-emoji'"},
-        {"from": "Messenger chat view", "to": "Network request filter", "data": "native emoji PNG data URL rendered on canvas", "kind": "trasferisce", "cite": "source/browser.ts:490", "has": "const dataUrl = canvas.toDataURL()"},
-        {"from": "Network request filter", "to": "Facebook CDN", "data": "redirected emoji.php/v9 URL with style code or native data URL", "kind": "chiama", "cite": "source/emoji.ts:338", "has": "return {redirectURL: newURL}"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Preferences -> Emoji Style submenu"},
-        {"node": "Network request filter", "kind": "messaggio", "what": "Emoji image request to fbcdn.net or facebook.com"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "emojiStyle saved and restart prompted"},
-        {"node": "Facebook CDN", "kind": "returned value", "what": "Emoji request redirected to legacy CDN set or OS-rendered PNG data URL"}
-      ]
-    },
-    {
-      "name": "Spell checker language configuration",
-      "area": "dati dell'utente",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "User settings",
-        "Linux computer",
-        "Windows PC"
-      ],
-      "arrows": [
-        {"from": "User settings", "to": "Application menu", "data": "enabled state and selected spellCheckerLanguages", "kind": "legge", "cite": "source/spell-checker.ts:63", "has": "config.get('spellCheckerLanguages')"},
-        {"from": "User", "to": "Application menu", "data": "toggle of Spell Checker or language checkboxes", "kind": "attiva", "cite": "source/menu.ts:313", "has": "label: 'Spell Checker'"},
-        {"from": "Application menu", "to": "User settings", "data": "updated isSpellCheckerEnabled and spellCheckerLanguages", "kind": "scrive", "cite": "source/spell-checker.ts:88", "has": "config.set('spellCheckerLanguages'"},
-        {"from": "Application menu", "to": "Linux computer", "data": "active spell checker languages set on Electron session", "kind": "scrive", "cite": "source/spell-checker.ts:91", "has": "setSpellCheckerLanguages(languagesChecked)"},
-        {"from": "Application menu", "to": "Windows PC", "data": "active spell checker languages set on Electron session", "kind": "scrive", "cite": "source/spell-checker.ts:91", "has": "setSpellCheckerLanguages(languagesChecked)"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Spell Checker and Conversation -> Spell Checker Language menu items"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "Spell checker preferences saved"},
-        {"node": "Linux computer", "kind": "state change", "what": "Electron session spell checker dictionaries updated"},
-        {"node": "Windows PC", "kind": "state change", "what": "Electron session spell checker dictionaries updated"}
-      ]
-    },
-    {
-      "name": "Window state persistence and settings reset",
-      "area": "dati dell'utente",
-      "types": ["tecnico", "funzionale"],
-      "nodes": [
-        "User",
-        "Main window manager",
-        "Application menu",
-        "User settings",
-        "Settings store"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Main window manager", "data": "window resize, maximize, unmaximize, or app quit", "kind": "attiva", "cite": "source/index.ts:352", "has": "win.on('resize'"},
-        {"from": "Main window manager", "to": "User settings", "data": "lastWindowState bounds and maximize flag", "kind": "scrive", "cite": "source/index.ts:354", "has": "config.set('lastWindowState'"},
-        {"from": "User", "to": "Application menu", "data": "click on Debug Show/Delete Settings or App Data", "kind": "attiva", "cite": "source/menu.ts:738", "has": "label: 'Delete Settings'"},
-        {"from": "Application menu", "to": "Settings store", "data": "open config.json in editor or clear store and trash userData", "kind": "scrive", "cite": "source/menu.ts:740", "has": "config.clear()"},
-        {"from": "Settings store", "to": "User settings", "data": "startup schema migration normalizing legacy keys", "kind": "scrive", "cite": "source/config.ts:277", "has": "migrate(store)"},
-        {"from": "User settings", "to": "Main window manager", "data": "saved lastWindowState bounds restored on launch", "kind": "legge", "cite": "source/index.ts:262", "has": "config.get('lastWindowState')"}
-      ],
-      "entries": [
-        {"node": "Main window manager", "kind": "evento del sistema operativo", "what": "Window resize, maximize, unmaximize, and before-quit events"},
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Development-mode Debug submenu"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "Window bounds saved or settings cleared"},
-        {"node": "Settings store", "kind": "state change", "what": "config.json updated, opened, or reset"}
-      ]
-    },
-    {
-      "name": "Remote Messenger and Work Chat page loading",
-      "area": "integrazioni esterne",
-      "types": ["tecnico"],
-      "nodes": [
-        "Main window manager",
-        "Network request filter",
-        "Browser session cookies",
-        "User settings",
-        "Custom styles file",
-        "Messenger chat view",
-        "Notification shim",
-        "Facebook Messenger",
-        "Facebook Workplace Work Chat"
-      ],
-      "arrows": [
-        {"from": "Main window manager", "to": "Network request filter", "data": "setup of locale cookie, dpr header, and webRequest filters", "kind": "chiama", "cite": "source/index.ts:298", "has": "setUserLocale()"},
-        {"from": "Network request filter", "to": "Browser session cookies", "data": "locale cookie and high-DPI dpr header", "kind": "scrive", "cite": "source/index.ts:245", "has": "session.defaultSession.cookies.set(cookie)"},
-        {"from": "Browser session cookies", "to": "Facebook Messenger", "data": "locale and dpr cookies on Messenger requests", "kind": "trasferisce", "cite": "source/index.ts:186", "has": "requestHeaders as any).Cookie = cookie"},
-        {"from": "User settings", "to": "Main window manager", "data": "useWorkChat and launchMinimized settings", "kind": "legge", "cite": "source/index.ts:449", "has": "config.get('useWorkChat')"},
-        {"from": "Main window manager", "to": "Facebook Messenger", "data": "initial load of messenger.com/login/", "kind": "chiama", "cite": "source/index.ts:313", "has": "win.loadURL(mainURL)"},
-        {"from": "Facebook Messenger", "to": "Messenger chat view", "data": "remote Messenger document loaded in BrowserWindow", "kind": "trasferisce", "cite": "source/index.ts:433", "has": "webContents.on('dom-ready'"},
-        {"from": "Main window manager", "to": "Facebook Workplace Work Chat", "data": "initial load of work.facebook.com/chat", "kind": "chiama", "cite": "source/index.ts:266", "has": "https://work.facebook.com/chat"},
-        {"from": "Facebook Workplace Work Chat", "to": "Messenger chat view", "data": "remote Work Chat document loaded in BrowserWindow", "kind": "trasferisce", "cite": "source/index.ts:449", "has": "workchat.css"},
-        {"from": "Custom styles file", "to": "Main window manager", "data": "optional custom.css", "kind": "legge", "cite": "source/index.ts:456", "has": "custom.css"},
-        {"from": "Main window manager", "to": "Messenger chat view", "data": "injected bundled css/*.css and custom.css stylesheets", "kind": "scrive", "cite": "source/index.ts:445", "has": "webContents.insertCSS"},
-        {"from": "Main window manager", "to": "Notification shim", "data": "injected notifications-isolated.js script via executeJavaScript", "kind": "attiva", "cite": "source/index.ts:491", "has": "webContents.executeJavaScript"}
-      ],
-      "entries": [
-        {"node": "Main window manager", "kind": "avvio di un processo", "what": "Main window creation and dom-ready injection pipeline"}
-      ],
-      "effects": [
-        {"node": "Browser session cookies", "kind": "state change", "what": "Locale and DPR cookies applied"},
-        {"node": "Messenger chat view", "kind": "shown value", "what": "Styled Messenger or Work Chat page ready with preload hooks"},
-        {"node": "Notification shim", "kind": "state change", "what": "Isolated notification bridge active in page context"}
-      ]
-    },
-    {
-      "name": "Help and issue reporting links",
-      "area": "integrazioni esterne",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Application menu",
-        "GitHub"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application menu", "data": "click on Website, Source Code, Donate, or Report an Issue", "kind": "attiva", "cite": "source/menu.ts:688", "has": "label: 'Report an Issue"},
-        {"from": "Application menu", "to": "GitHub", "data": "repository URL or pre-filled GitHub issue template with debugInfo()", "kind": "chiama", "cite": "source/menu.ts:698", "has": "openNewGitHubIssue"}
-      ],
-      "entries": [
-        {"node": "Application menu", "kind": "controllo dell'interfaccia", "what": "Help menu external links"}
-      ],
-      "effects": [
-        {"node": "GitHub", "kind": "shown value", "what": "Repository, sponsor page, or pre-filled new issue form opened in browser"}
-      ]
-    },
-    {
-      "name": "Desktop notification delivery and inline reply",
-      "area": "comunicazioni",
-      "types": ["funzionale", "operativo"],
-      "nodes": [
-        "User",
-        "Conversation list observer",
-        "Notification shim",
-        "Messenger chat view",
-        "Native notifications",
-        "User settings",
-        "macOS computer",
-        "Linux computer",
-        "Windows PC"
-      ],
-      "arrows": [
-        {"from": "Conversation list observer", "to": "Native notifications", "data": "notification IPC payload from unread sidebar DOM mutation", "kind": "chiama", "cite": "source/browser/conversation-list.ts:252", "has": "ipc.callMain('notification'"},
-        {"from": "Notification shim", "to": "Messenger chat view", "data": "notification window.postMessage payload", "kind": "chiama", "cite": "source/notifications-isolated.ts:60", "has": "window.postMessage("},
-        {"from": "Messenger chat view", "to": "Native notifications", "data": "notification IPC payload with canvas avatar data URL", "kind": "chiama", "cite": "source/browser.ts:893", "has": "ipc.callMain('notification'"},
-        {"from": "User settings", "to": "Native notifications", "data": "notificationMessagePreview flag", "kind": "legge", "cite": "source/index.ts:635", "has": "config.get('notificationMessagePreview')"},
-        {"from": "Native notifications", "to": "macOS computer", "data": "OS Notification with inline reply support", "kind": "trasferisce", "cite": "source/index.ts:661", "has": "notification.show()"},
-        {"from": "Native notifications", "to": "Linux computer", "data": "OS desktop Notification", "kind": "trasferisce", "cite": "source/index.ts:661", "has": "notification.show()"},
-        {"from": "Native notifications", "to": "Windows PC", "data": "OS desktop Notification", "kind": "trasferisce", "cite": "source/index.ts:661", "has": "notification.show()"},
-        {"from": "User", "to": "Native notifications", "data": "notification click, close, or inline reply text", "kind": "attiva", "cite": "source/index.ts:649", "has": "notification.on('reply'"},
-        {"from": "Native notifications", "to": "Messenger chat view", "data": "notification-callback or notification-reply-callback IPC", "kind": "chiama", "cite": "source/index.ts:651", "has": "notification-reply-callback"},
-        {"from": "Messenger chat view", "to": "Notification shim", "data": "postMessage notification-callback / notification-reply-callback", "kind": "chiama", "cite": "source/browser.ts:952", "has": "type: 'notification-reply-callback'"},
-        {"from": "Notification shim", "to": "Messenger chat view", "data": "postMessage notification-reply instructing DOM reply send", "kind": "chiama", "cite": "source/notifications-isolated.ts:36", "has": "type: 'notification-reply'"}
-      ],
-      "entries": [
-        {"node": "Conversation list observer", "kind": "cambio di un dato", "what": "New unread message detected in sidebar DOM"},
-        {"node": "Notification shim", "kind": "messaggio", "what": "Page notification constructor call"},
-        {"node": "Native notifications", "kind": "controllo dell'interfaccia", "what": "User click or inline reply on OS notification"}
-      ],
-      "effects": [
-        {"node": "macOS computer", "kind": "shown value", "what": "Native OS notification displayed"},
-        {"node": "Linux computer", "kind": "shown value", "what": "Native OS notification displayed"},
-        {"node": "Windows PC", "kind": "shown value", "what": "Native OS notification displayed"},
-        {"node": "Messenger chat view", "kind": "state change", "what": "Conversation focused or inline reply typed and sent"}
-      ]
-    },
-    {
-      "name": "Unread badge, Dock bounce, and tray updates",
-      "area": "comunicazioni",
-      "types": ["operativo", "tecnico"],
-      "nodes": [
-        "Conversation list observer",
-        "Native notifications",
-        "User settings",
-        "System tray and menu bar",
-        "Static icon and emoji assets",
-        "Messenger chat view",
-        "macOS computer",
-        "Linux computer",
-        "Windows PC"
-      ],
-      "arrows": [
-        {"from": "Conversation list observer", "to": "Native notifications", "data": "update-tray-icon IPC with aggregate unread message count", "kind": "chiama", "cite": "source/browser/conversation-list.ts:277", "has": "ipc.callMain('update-tray-icon'"},
-        {"from": "User settings", "to": "Native notifications", "data": "showUnreadBadge, bounceDockOnMessage, and flashWindowOnMessage flags", "kind": "legge", "cite": "source/index.ts:109", "has": "config.get('showUnreadBadge')"},
-        {"from": "Native notifications", "to": "macOS computer", "data": "app.badgeCount and Dock informational bounce", "kind": "scrive", "cite": "source/index.ts:119", "has": "app.dock.bounce('informational')"},
-        {"from": "Native notifications", "to": "System tray and menu bar", "data": "unread flag and tooltip message count", "kind": "chiama", "cite": "source/index.ts:134", "has": "tray.update(messageCount)"},
-        {"from": "Static icon and emoji assets", "to": "System tray and menu bar", "data": "normal or unread tray/menu-bar PNG icon", "kind": "legge", "cite": "source/tray.ts:129", "has": "tray.setImage(getIconPath"},
-        {"from": "System tray and menu bar", "to": "macOS computer", "data": "menu bar tray icon image and unread tooltip", "kind": "scrive", "cite": "source/tray.ts:129", "has": "tray.setImage(getIconPath"},
-        {"from": "System tray and menu bar", "to": "Linux computer", "data": "tray icon image and unread tooltip", "kind": "scrive", "cite": "source/tray.ts:153", "has": "tray.setToolTip(tooltip)"},
-        {"from": "System tray and menu bar", "to": "Windows PC", "data": "tray icon image and unread tooltip", "kind": "scrive", "cite": "source/tray.ts:153", "has": "tray.setToolTip(tooltip)"},
-        {"from": "Native notifications", "to": "Messenger chat view", "data": "render-overlay-icon IPC request to draw red badge canvas on Windows", "kind": "chiama", "cite": "source/index.ts:141", "has": "render-overlay-icon"},
-        {"from": "Messenger chat view", "to": "Native notifications", "data": "rendered overlay badge PNG data URL", "kind": "trasferisce", "cite": "source/browser.ts:469", "has": "renderOverlayIcon(messageCount).toDataURL()"},
-        {"from": "Native notifications", "to": "Windows PC", "data": "taskbar overlay icon and window flashFrame", "kind": "scrive", "cite": "source/index.ts:148", "has": "mainWindow.setOverlayIcon"}
-      ],
-      "entries": [
-        {"node": "Conversation list observer", "kind": "cambio di un dato", "what": "aria-label change on left sidebar chats icons"}
-      ],
-      "effects": [
-        {"node": "macOS computer", "kind": "shown value", "what": "Dock badge count and bounce updated"},
-        {"node": "Linux computer", "kind": "shown value", "what": "Tray unread icon and tooltip updated"},
-        {"node": "Windows PC", "kind": "shown value", "what": "Taskbar overlay icon, tray icon, and window flash updated"}
-      ]
-    },
-    {
-      "name": "Application startup and background tray lifecycle",
-      "area": "esercizio",
-      "types": ["operativo", "tecnico"],
-      "nodes": [
-        "User",
-        "Main window manager",
-        "User settings",
-        "Application menu",
-        "System tray and menu bar",
-        "Static icon and emoji assets",
-        "macOS computer",
-        "Linux computer",
-        "Windows PC"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Main window manager", "data": "app launch, window close, or second-instance launch", "kind": "attiva", "cite": "source/index.ts:85", "has": "app.requestSingleInstanceLock()"},
-        {"from": "User settings", "to": "Main window manager", "data": "hardwareAcceleration, launchMinimized, quitOnWindowClose, and menuBarMode", "kind": "legge", "cite": "source/index.ts:64", "has": "config.get('hardwareAcceleration')"},
-        {"from": "Main window manager", "to": "Application menu", "data": "initial menu creation", "kind": "chiama", "cite": "source/index.ts:370", "has": "await updateAppMenu()"},
-        {"from": "Application menu", "to": "macOS computer", "data": "native application menu bar registered", "kind": "scrive", "cite": "source/menu.ts:882", "has": "Menu.setApplicationMenu(menu)"},
-        {"from": "Application menu", "to": "Linux computer", "data": "native application menu bar registered", "kind": "scrive", "cite": "source/menu.ts:882", "has": "Menu.setApplicationMenu(menu)"},
-        {"from": "Application menu", "to": "Windows PC", "data": "native application menu bar registered", "kind": "scrive", "cite": "source/menu.ts:882", "has": "Menu.setApplicationMenu(menu)"},
-        {"from": "Main window manager", "to": "System tray and menu bar", "data": "menu bar mode or tray setup", "kind": "chiama", "cite": "source/index.ts:379", "has": "setUpMenuBarMode(mainWindow)"},
-        {"from": "Static icon and emoji assets", "to": "System tray and menu bar", "data": "initial tray or menu bar icon PNG", "kind": "legge", "cite": "source/tray.ts:96", "has": "new Tray(getIconPath(false))"},
-        {"from": "System tray and menu bar", "to": "macOS computer", "data": "global shortcut Command+Shift+y and menu bar tray", "kind": "scrive", "cite": "source/menu-bar-mode.ts:22", "has": "globalShortcut.register(menuBarShortcut"},
-        {"from": "System tray and menu bar", "to": "Linux computer", "data": "system tray icon and toggle context menu", "kind": "scrive", "cite": "source/tray.ts:98", "has": "tray.setContextMenu(contextMenu)"},
-        {"from": "System tray and menu bar", "to": "Windows PC", "data": "system tray icon and toggle context menu", "kind": "scrive", "cite": "source/tray.ts:98", "has": "tray.setContextMenu(contextMenu)"}
-      ],
-      "entries": [
-        {"node": "Main window manager", "kind": "avvio di un processo", "what": "Caprine Electron process startup"},
-        {"node": "System tray and menu bar", "kind": "controllo dell'interfaccia", "what": "Tray icon click or macOS global shortcut Command+Shift+y"}
-      ],
-      "effects": [
-        {"node": "macOS computer", "kind": "state change", "what": "Window shown/hidden and Menu Bar Mode shortcut registered"},
-        {"node": "Linux computer", "kind": "state change", "what": "Window shown or minimized to system tray"},
-        {"node": "Windows PC", "kind": "state change", "what": "Window shown or minimized to system tray"}
-      ]
-    },
-    {
-      "name": "Periodic automatic update check",
-      "area": "esercizio",
-      "types": ["operativo"],
-      "nodes": [
-        "User settings",
-        "Auto-update checker",
-        "GitHub"
-      ],
-      "arrows": [
-        {"from": "User settings", "to": "Auto-update checker", "data": "autoUpdate enabled flag", "kind": "legge", "cite": "source/index.ts:68", "has": "config.get('autoUpdate')"},
-        {"from": "Auto-update checker", "to": "GitHub", "data": "release check on startup and every four hours via electron-updater", "kind": "chiama", "cite": "source/index.ts:72", "has": "autoUpdater.checkForUpdatesAndNotify()"}
-      ],
-      "entries": [
-        {"node": "Auto-update checker", "kind": "orario", "what": "Startup check and 4-hour setInterval timer in packaged builds"}
-      ],
-      "effects": [
-        {"node": "GitHub", "kind": "returned value", "what": "Latest Caprine release metadata fetched and user notified if newer"}
-      ]
-    },
-    {
-      "name": "Continuous integration type-check and linting",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Developer",
-        "Github Actions",
-        "Tests workflow",
-        "Electron installer packages",
-        "Linux distribution packages"
-      ],
-      "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "push or pull request event", "kind": "attiva", "cite": ".github/workflows/tests.yml:4", "has": "push:"},
-        {"from": "Github Actions", "to": "Tests workflow", "data": "ubuntu-latest job execution", "kind": "attiva", "cite": ".github/workflows/tests.yml:12", "has": "runs-on: ubuntu-latest"},
-        {"from": "Tests workflow", "to": "Electron installer packages", "data": "npm ci, npm run test:tsc, npm run lint:xo, and npm run lint:stylelint", "kind": "chiama", "cite": ".github/workflows/tests.yml:35", "has": "npm run test:tsc"},
-        {"from": "Tests workflow", "to": "Linux distribution packages", "data": "rpmlint check on packages/rpm/caprine.spec", "kind": "chiama", "cite": ".github/workflows/tests.yml:71", "has": "rpmfiles: packages/rpm/caprine.spec"}
-      ],
-      "entries": [
-        {"node": "Tests workflow", "kind": "evento del repository", "what": "Push (excluding gh-pages), pull_request, or reusable workflow_call"}
-      ],
-      "effects": [
-        {"node": "Electron installer packages", "kind": "returned value", "what": "TypeScript build, xo, and stylelint pass/fail status"},
-        {"node": "Linux distribution packages", "kind": "returned value", "what": "RPM spec rpmlint pass/fail status"}
-      ]
-    },
-    {
-      "name": "Multi-platform release packaging and publishing",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Developer",
-        "Github Actions",
-        "Build and publish workflow",
-        "Tests workflow",
-        "Electron installer packages",
-        "GitHub",
-        "Snap Store",
-        "Gemfury"
-      ],
-      "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "git tag push", "kind": "attiva", "cite": ".github/workflows/build.yml:4", "has": "tags:"},
-        {"from": "Github Actions", "to": "Build and publish workflow", "data": "macOS, Ubuntu, and Windows matrix jobs", "kind": "attiva", "cite": ".github/workflows/build.yml:11", "has": "runs-on: ${{ matrix.os }}"},
-        {"from": "Build and publish workflow", "to": "Tests workflow", "data": "prerequisite CI verification", "kind": "chiama", "cite": ".github/workflows/build.yml:8", "has": "uses: ./.github/workflows/tests.yml"},
-        {"from": "Build and publish workflow", "to": "Electron installer packages", "data": "npm ci, npm run build, and dist:mac/dist:win/dist:linux", "kind": "chiama", "cite": ".github/workflows/build.yml:28", "has": "run: npm run build"},
-        {"from": "Build and publish workflow", "to": "GitHub", "data": "release installers published via electron-builder and GH_TOKEN", "kind": "scrive", "cite": ".github/workflows/build.yml:45", "has": "GH_TOKEN"},
-        {"from": "Build and publish workflow", "to": "Snap Store", "data": "Linux Snap package published via SNAPCRAFT_STORE_CREDENTIALS", "kind": "scrive", "cite": ".github/workflows/build.yml:55", "has": "SNAPCRAFT_STORE_CREDENTIALS"},
-        {"from": "Build and publish workflow", "to": "Gemfury", "data": "amd64 .deb package uploaded via curl", "kind": "scrive", "cite": ".github/workflows/build.yml:59", "has": "push.fury.io/lefterisgar/"}
-      ],
-      "entries": [
-        {"node": "Build and publish workflow", "kind": "evento del repository", "what": "Push of any git tag"}
-      ],
-      "effects": [
-        {"node": "Tests workflow", "kind": "returned value", "what": "Prerequisite type-check and linting verified"},
-        {"node": "Electron installer packages", "kind": "state change", "what": "macOS, Windows, and Linux installer bundles built"},
-        {"node": "GitHub", "kind": "state change", "what": "macOS, Windows, and Linux artifacts uploaded to GitHub Releases"},
-        {"node": "Snap Store", "kind": "state change", "what": "Snap package published to stable channel"},
-        {"node": "Gemfury", "kind": "state change", "what": "Debian .deb package published to APT repo"}
-      ]
-    },
-    {
-      "name": "Debian APT repository setup",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "User",
-        "Linux distribution packages",
-        "Gemfury",
-        "Linux computer"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Linux distribution packages", "data": "execution of packages/deb/addRepo.sh", "kind": "attiva", "cite": "packages/deb/addRepo.sh:1", "has": "#!/bin/bash"},
-        {"from": "Linux distribution packages", "to": "Linux computer", "data": "APT source entry written to /etc/apt/sources.list.d/caprine.list", "kind": "scrive", "cite": "packages/deb/addRepo.sh:66", "has": "sudo tee $APT_SOURCE_PATH"},
-        {"from": "Linux computer", "to": "Gemfury", "data": "apt update and apt install caprine from apt.fury.io/lefterisgar", "kind": "chiama", "cite": "packages/deb/addRepo.sh:94", "has": "sudo apt install -y caprine"},
-        {"from": "Gemfury", "to": "Linux computer", "data": "caprine .deb package archive downloaded by apt", "kind": "trasferisce", "cite": "packages/deb/addRepo.sh:94", "has": "sudo apt install -y caprine"}
-      ],
-      "entries": [
-        {"node": "Linux distribution packages", "kind": "comando", "what": "Running packages/deb/addRepo.sh on Debian/Ubuntu"}
-      ],
-      "effects": [
-        {"node": "Linux computer", "kind": "state change", "what": "Gemfury APT repository configured and Caprine installed"}
-      ]
-    },
-    {
-      "name": "Weekly devcontainer dependency check",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Dependabot",
-        "Dependency update settings",
-        "GitHub"
-      ],
-      "arrows": [
-        {"from": "Dependency update settings", "to": "Dependabot", "data": "weekly devcontainers update schedule", "kind": "legge", "cite": ".github/dependabot.yml:9", "has": "package-ecosystem: \"devcontainers\""},
-        {"from": "Dependabot", "to": "GitHub", "data": "dependency update pull requests", "kind": "scrive", "cite": ".github/dependabot.yml:12", "has": "interval: weekly"}
-      ],
-      "entries": [
-        {"node": "Dependabot", "kind": "orario", "what": "Weekly Dependabot schedule"}
-      ],
-      "effects": [
-        {"node": "GitHub", "kind": "state change", "what": "Automated dependency update pull requests opened when updates exist"}
-      ]
+     "at": "source/index.ts:269",
+     "has": "new BrowserWindow"
     }
-  ],
-  "areas": [
-    {"name": "accesso e identità", "present": true},
-    {"name": "funzioni principali", "present": true},
-    {"name": "pagamenti e abbonamenti", "present": false},
-    {"name": "dati dell'utente", "present": true},
-    {"name": "integrazioni esterne", "present": true},
-    {"name": "comunicazioni", "present": true},
-    {"name": "amministrazione", "present": false},
-    {"name": "esercizio", "present": true}
-  ],
-  "packages": [
-    {"path": ".", "manifest": "package.json", "kind": "npm-package"}
-  ],
-  "gaps": [
-    {"what": "media/ folder, readme.md, license, and static/readme.md are excluded from runtime nodes", "why": "documentation and binary media assets (media/ is explicitly excluded from electron-builder in package.json:112)"},
-    {"what": "Remote Facebook Messenger and Workplace Work Chat page code is outside this repository", "why": "Caprine loads live remote web applications at runtime and interacts with them via CSS and fragile DOM selectors in source/browser/selectors.ts"},
-    {"what": "macOS Do Not Disturb sound toggling via update-dnd-mode IPC is never triggered", "why": "source/index.ts:471 notes TODO: 'update-dnd-mode' is not called, and source/browser.ts:427 updateDoNotDisturb() is commented out"},
-    {"what": "OS theme change signal in source/index.ts:305 uses raw webContents.send('set-theme') while renderer listens with electron-better-ipc", "why": "electron-better-ipc namespaces channel names internally, so static inspection shows a transport mismatch versus menu-triggered sendAction('set-theme')"},
-    {"what": "source/notifications-isolated.ts:80 assigns lowercase window.notification instead of window.Notification", "why": "the isolated page shim may not intercept Messenger's standard window.Notification constructor; sidebar MutationObserver in source/browser/conversation-list.ts:252 sends notifications directly"},
-    {"what": "Connectivity check endpoints in source/ensure-online.ts:23 are defined inside the is-online npm library", "why": "no remote probe URL is written in Caprine's own source files"},
-    {"what": "Homebrew, Arch Linux, Flathub Flatpak, Fedora Copr RPM build execution, and Chocolatey packaging live outside the repository", "why": "readme.md documents those community/external channels, while only packages/rpm/caprine.spec and packages/deb/addRepo.sh are tracked here"}
-  ]
+   ]
+  },
+  {
+   "name": "Messenger webview",
+   "type": "applicazione",
+   "inside": "Caprine",
+   "on": [
+    "Desktop shell",
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "evidence": [
+    "source/index.ts:287",
+    "source/index.ts:313"
+   ],
+   "members": [
+    "source/browser.ts",
+    "source/browser",
+    "source/autoplay.ts",
+    "source/browser-call.ts",
+    "source/notifications-isolated.ts",
+    "source/conversation.d.ts",
+    "source/notification-event.d.ts",
+    "source/notifications.d.ts",
+    "css"
+   ],
+   "what": "Remote Facebook Messenger or Workplace Work Chat web application hosted inside Electron BrowserWindows and augmented with preload scripts, an injected notification shim, and custom CSS.",
+   "proof": [
+    {
+     "at": "source/index.ts:287",
+     "has": "preload: path.join(__dirname, 'browser.js')"
+    },
+    {
+     "at": "source/index.ts:313",
+     "has": "win.loadURL(mainURL)"
+    }
+   ]
+  },
+  {
+   "name": "Packaging and distribution",
+   "type": "altro",
+   "inside": "Caprine",
+   "members": [
+    "build",
+    "packages",
+    "patches",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json"
+   ],
+   "what": "TypeScript compilation config, dependency patches, electron-builder installer definitions for macOS/Windows/Linux, and Debian/RPM packaging files.",
+   "proof": [
+    {
+     "at": "package.json:109",
+     "has": "\"build\": {"
+    },
+    {
+     "at": "packages/rpm/caprine.spec:4",
+     "has": "Name:           caprine"
+    }
+   ]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "Caprine",
+   "members": [
+    ".github"
+   ],
+   "what": "GitHub Actions CI and release workflows plus Dependabot update settings.",
+   "proof": [
+    {
+     "at": ".github/workflows/tests.yml:1",
+     "has": "name: Tests"
+    },
+    {
+     "at": ".github/workflows/build.yml:1",
+     "has": "name: Build and publish"
+    }
+   ]
+  },
+  {
+   "name": "Main window manager",
+   "type": "servizio o API",
+   "inside": "Desktop shell",
+   "members": [
+    "source/index.ts",
+    "source/util.ts",
+    "source/constants.ts",
+    "source/types.ts",
+    "source/ensure-online.ts"
+   ],
+   "what": "Electron main-process coordinator handling single-instance locking, connectivity checks, window lifecycle, CSS and script injection, navigation and call-popup filtering, context menu, and IPC handlers.",
+   "proof": [
+    {
+     "at": "source/index.ts:261",
+     "has": "function createMainWindow()"
+    },
+    {
+     "at": "source/index.ts:433",
+     "has": "webContents.on('dom-ready'"
+    }
+   ]
+  },
+  {
+   "name": "Network request filter",
+   "type": "funzionalità",
+   "inside": "Desktop shell",
+   "members": [
+    "source/index.ts::initRequestsFiltering",
+    "source/index.ts::enableHiresResources",
+    "source/index.ts::setUserLocale",
+    "source/emoji.ts"
+   ],
+   "what": "Session webRequest interceptor and cookie helper that sets Messenger locale and high-DPI headers, blocks typing/seen/delivery indicators and call ringtones, and rewrites or renders emojis.",
+   "proof": [
+    {
+     "at": "source/index.ts:197",
+     "has": "function initRequestsFiltering()"
+    },
+    {
+     "at": "source/emoji.ts:305",
+     "has": "export async function process"
+    }
+   ]
+  },
+  {
+   "name": "Application menu",
+   "type": "schermata",
+   "inside": "Desktop shell",
+   "on": [
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "members": [
+    "source/menu.ts",
+    "source/spell-checker.ts"
+   ],
+   "what": "Native OS menu bar exposing Caprine preferences, mode switching, view/theme/sidebar/zoom controls, conversation commands, spell checker languages, Help links, and developer debug actions.",
+   "proof": [
+    {
+     "at": "source/menu.ts:31",
+     "has": "export default async function updateMenu()"
+    },
+    {
+     "at": "source/spell-checker.ts:60",
+     "has": "function getSpellCheckerLanguages()"
+    }
+   ]
+  },
+  {
+   "name": "System tray and menu bar",
+   "type": "schermata",
+   "inside": "Desktop shell",
+   "on": [
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "members": [
+    "source/tray.ts",
+    "source/menu-bar-mode.ts"
+   ],
+   "what": "System tray icon on Linux/Windows and Menu Bar Mode on macOS with unread indicator, tooltip count, window toggle, Dock visibility toggle, and global shortcut Command+Shift+y.",
+   "proof": [
+    {
+     "at": "source/tray.ts:96",
+     "has": "tray = new Tray"
+    },
+    {
+     "at": "source/menu-bar-mode.ts:13",
+     "has": "export function toggleMenuBarMode"
+    }
+   ]
+  },
+  {
+   "name": "Touch Bar",
+   "type": "schermata",
+   "inside": "Desktop shell",
+   "on": [
+    "macOS computer"
+   ],
+   "members": [
+    "source/touch-bar.ts"
+   ],
+   "what": "macOS Touch Bar strip rendering conversation buttons with avatars and active highlight, or a Private Mode notice when names and avatars are hidden.",
+   "proof": [
+    {
+     "at": "source/touch-bar.ts:16",
+     "has": "new TouchBar({items})"
+    },
+    {
+     "at": "source/touch-bar.ts:42",
+     "has": "ipc.answerRenderer('conversations'"
+    }
+   ]
+  },
+  {
+   "name": "Native notifications",
+   "type": "funzionalità",
+   "inside": "Desktop shell",
+   "on": [
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "members": [
+    "source/index.ts::notifications",
+    "source/index.ts::updateBadge",
+    "source/index.ts::setNotificationsMute",
+    "source/do-not-disturb.d.ts"
+   ],
+   "what": "OS notification presenter and unread badge/bounce/flash/overlay coordinator honoring focus state, message preview privacy, and macOS Do Not Disturb.",
+   "proof": [
+    {
+     "at": "source/index.ts:633",
+     "has": "new Notification({"
+    },
+    {
+     "at": "source/index.ts:107",
+     "has": "async function updateBadge"
+    }
+   ]
+  },
+  {
+   "name": "Auto-update checker",
+   "type": "lavoro a orario",
+   "inside": "Desktop shell",
+   "members": [
+    "source/index.ts::autoUpdater"
+   ],
+   "what": "Periodic background job in packaged builds that checks GitHub Releases via electron-updater on startup and every four hours when autoUpdate is enabled.",
+   "proof": [
+    {
+     "at": "source/index.ts:71",
+     "has": "setInterval(async () => {"
+    },
+    {
+     "at": "source/index.ts:72",
+     "has": "autoUpdater.checkForUpdatesAndNotify()"
+    }
+   ]
+  },
+  {
+   "name": "Settings store",
+   "type": "filesystem",
+   "inside": "Desktop shell",
+   "on": [
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "members": [
+    "source/config.ts",
+    "store:electron-store/config.json"
+   ],
+   "what": "JSON configuration file managed by electron-store in the Electron userData directory with schema validation and startup migrations.",
+   "proof": [
+    {
+     "at": "source/config.ts:276",
+     "has": "new Store<StoreType>({schema})"
+    },
+    {
+     "at": "source/config.ts:277",
+     "has": "migrate(store)"
+    }
+   ]
+  },
+  {
+   "name": "User settings",
+   "type": "entità",
+   "inside": "Desktop shell",
+   "on": [
+    "Settings store"
+   ],
+   "evidence": [
+    "source/config.ts:276"
+   ],
+   "members": [
+    "source/config.ts::StoreType",
+    "store:electron-store/config.json"
+   ],
+   "what": "Typed user preferences persisted across launches: theme, Messenger/Work Chat mode, window geometry, privacy blockers, sidebar, vibrancy, zoom, emoji style, notifications, spell checker, and update settings.",
+   "proof": [
+    {
+     "at": "source/config.ts:5",
+     "has": "export type StoreType = {"
+    },
+    {
+     "at": "source/config.ts:49",
+     "has": "const schema: Store.Schema<StoreType>"
+    }
+   ]
+  },
+  {
+   "name": "Custom styles file",
+   "type": "filesystem",
+   "inside": "Desktop shell",
+   "on": [
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "members": [
+    "store:userData/custom.css"
+   ],
+   "what": "Optional user-editable custom.css file in Electron userData created from the menu and injected into the Messenger page on dom-ready.",
+   "proof": [
+    {
+     "at": "source/menu.ts:219",
+     "has": "path.join(app.getPath('userData'), 'custom.css')"
+    },
+    {
+     "at": "source/index.ts:455",
+     "has": "custom.css"
+    }
+   ]
+  },
+  {
+   "name": "Static icon and emoji assets",
+   "type": "filesystem",
+   "inside": "Desktop shell",
+   "members": [
+    "static"
+   ],
+   "what": "Bundled PNG icons for app window, system tray, macOS menu bar templates, and legacy Facebook/Messenger emoji previews loaded from disk at runtime.",
+   "proof": [
+    {
+     "at": "source/constants.ts:4",
+     "has": "'Icon.png'"
+    },
+    {
+     "at": "source/tray.ts:161",
+     "has": "static/${icon}"
+    },
+    {
+     "at": "source/emoji.ts:291",
+     "has": "emoji-${style}.png"
+    }
+   ]
+  },
+  {
+   "name": "Browser session cookies",
+   "type": "entità",
+   "inside": "Desktop shell",
+   "on": [
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "members": [
+    "store:electron-session/cookies"
+   ],
+   "what": "Electron session cookies augmented by Caprine: the Facebook locale cookie set on messenger.com and the high-DPI dpr cookie injected on GET request headers.",
+   "proof": [
+    {
+     "at": "source/index.ts:245",
+     "has": "session.defaultSession.cookies.set(cookie)"
+    },
+    {
+     "at": "source/index.ts:184",
+     "has": "dpr=${scaleFactor}"
+    }
+   ]
+  },
+  {
+   "name": "Messenger chat view",
+   "type": "schermata",
+   "inside": "Messenger webview",
+   "on": [
+    "Desktop shell",
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "evidence": [
+    "source/index.ts:265",
+    "source/index.ts:287"
+   ],
+   "members": [
+    "source/browser.ts",
+    "source/browser/selectors.ts",
+    "css"
+   ],
+   "what": "Main remote Messenger or Work Chat screen augmented by the browser.ts preload script and injected CSS stylesheets for theming, vibrancy, private mode, sidebar layout, zoom, keyboard shortcuts, and DOM automation.",
+   "proof": [
+    {
+     "at": "source/browser.ts:761",
+     "has": "document.addEventListener('DOMContentLoaded'"
+    },
+    {
+     "at": "source/index.ts:439",
+     "has": "'browser.css'"
+    }
+   ]
+  },
+  {
+   "name": "Conversation list observer",
+   "type": "funzionalità",
+   "inside": "Messenger webview",
+   "members": [
+    "source/browser/conversation-list.ts",
+    "source/conversation.d.ts"
+   ],
+   "what": "MutationObserver module scraping the Messenger sidebar DOM for conversation items, avatars, new unread messages, and aggregate unread counts.",
+   "proof": [
+    {
+     "at": "source/browser/conversation-list.ts:167",
+     "has": "export async function sendConversationList()"
+    },
+    {
+     "at": "source/browser/conversation-list.ts:262",
+     "has": "async function updateTrayIcon()"
+    }
+   ]
+  },
+  {
+   "name": "Video autoplay blocker",
+   "type": "funzionalità",
+   "inside": "Messenger webview",
+   "members": [
+    "source/autoplay.ts",
+    "css/autoplay.css"
+   ],
+   "what": "MutationObserver feature replacing inline chat videos with static snapshot placeholders and cloned play buttons when autoplayVideos is disabled.",
+   "proof": [
+    {
+     "at": "source/autoplay.ts:7",
+     "has": "export async function toggleVideoAutoplay()"
+    },
+    {
+     "at": "source/autoplay.ts:29",
+     "has": "function disableVideoAutoplay"
+    }
+   ]
+  },
+  {
+   "name": "Notification shim",
+   "type": "funzionalità",
+   "inside": "Messenger webview",
+   "members": [
+    "source/notifications-isolated.ts",
+    "source/notifications.d.ts",
+    "source/notification-event.d.ts"
+   ],
+   "what": "Script executed in the remote page world on dom-ready to relay page Notification creation and click/reply/close callbacks through window.postMessage.",
+   "proof": [
+    {
+     "at": "source/index.ts:492",
+     "has": "notifications-isolated.js"
+    },
+    {
+     "at": "source/notifications-isolated.ts:42",
+     "has": "const augmentedNotification"
+    }
+   ]
+  },
+  {
+   "name": "Voice and video call window",
+   "type": "schermata",
+   "inside": "Messenger webview",
+   "on": [
+    "Desktop shell",
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "evidence": [
+    "source/index.ts:510",
+    "source/index.ts:518"
+   ],
+   "members": [
+    "source/browser-call.ts"
+   ],
+   "what": "Secondary BrowserWindow allowed for Messenger voice and video calls with a preload script that automatically clicks the call start button.",
+   "proof": [
+    {
+     "at": "source/index.ts:518",
+     "has": "browser-call.js"
+    },
+    {
+     "at": "source/browser-call.ts:4",
+     "has": "const startCallButton"
+    }
+   ]
+  },
+  {
+   "name": "Electron installer packages",
+   "type": "altro",
+   "inside": "Packaging and distribution",
+   "members": [
+    "build",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "patches"
+   ],
+   "what": "Build manifest, macOS entitlements and icons, TypeScript config, patch-package dependency patches, and electron-builder configuration for macOS DMG, Windows NSIS, and Linux AppImage/deb/Snap.",
+   "proof": [
+    {
+     "at": "package.json:117",
+     "has": "\"appId\": \"com.sindresorhus.caprine\""
+    },
+    {
+     "at": "build/entitlements.mac.plist:5",
+     "has": "com.apple.security.cs.allow-jit"
+    }
+   ]
+  },
+  {
+   "name": "Linux distribution packages",
+   "type": "altro",
+   "inside": "Packaging and distribution",
+   "members": [
+    "packages"
+   ],
+   "what": "Debian/Ubuntu Gemfury APT setup script and RPM spec plus Freedesktop desktop entry for Linux distribution packaging.",
+   "proof": [
+    {
+     "at": "packages/deb/addRepo.sh:15",
+     "has": "APT_SOURCE_PATH="
+    },
+    {
+     "at": "packages/rpm/caprine.spec:27",
+     "has": "electron-builder --linux dir"
+    }
+   ]
+  },
+  {
+   "name": "Tests workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": [
+    "Github Actions"
+   ],
+   "evidence": [
+    ".github/workflows/tests.yml:12"
+   ],
+   "members": [
+    ".github/workflows/tests.yml"
+   ],
+   "what": "CI workflow running npm cache warm-up, TypeScript compilation (test:tsc), xo source linting, stylelint CSS linting, and RPM spec linting.",
+   "proof": [
+    {
+     "at": ".github/workflows/tests.yml:1",
+     "has": "name: Tests"
+    },
+    {
+     "at": ".github/workflows/tests.yml:35",
+     "has": "npm run test:tsc"
+    }
+   ]
+  },
+  {
+   "name": "Build and publish workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": [
+    "Github Actions"
+   ],
+   "evidence": [
+    ".github/workflows/build.yml:11"
+   ],
+   "members": [
+    ".github/workflows/build.yml"
+   ],
+   "what": "Tag-triggered release workflow that invokes the Tests workflow, compiles and packages Caprine on macOS, Windows, and Ubuntu, publishes to GitHub Releases and Snap Store, and uploads the .deb package to Gemfury.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:1",
+     "has": "name: Build and publish"
+    },
+    {
+     "at": ".github/workflows/build.yml:41",
+     "has": "npm run dist:mac"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "what": "Dependabot configuration checking devcontainers updates weekly.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:9",
+     "has": "package-ecosystem: \"devcontainers\""
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "source/menu.ts:33",
+    "source/browser.ts:841",
+    "readme.md:14"
+   ],
+   "what": "Person using Caprine on desktop to sign in, exchange messages, place calls, and configure preferences.",
+   "proof": [
+    {
+     "at": "source/menu.ts:33",
+     "has": "label: 'New Conversation'"
+    },
+    {
+     "at": "readme.md:14",
+     "has": "Facebook Messenger app"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "package.json:24",
+    "readme.md:386",
+    ".github/workflows/build.yml:3"
+   ],
+   "what": "Contributor or maintainer building, linting, running locally, or pushing commits and release tags.",
+   "proof": [
+    {
+     "at": "readme.md:386",
+     "has": "npm install && npm start"
+    },
+    {
+     "at": ".github/workflows/build.yml:4",
+     "has": "tags:"
+    }
+   ]
+  },
+  {
+   "name": "macOS computer",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "package.json:118",
+    "source/index.ts:114",
+    "source/touch-bar.ts:1"
+   ],
+   "what": "Apple macOS desktop running Caprine with Dock menu, Menu Bar Mode, window vibrancy, Do Not Disturb, Touch Bar, and native notifications.",
+   "proof": [
+    {
+     "at": "package.json:118",
+     "has": "\"mac\": {"
+    },
+    {
+     "at": "source/touch-bar.ts:1",
+     "has": "TouchBar"
+    }
+   ]
+  },
+  {
+   "name": "Linux computer",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "package.json:151",
+    "source/index.ts:276",
+    "packages/rpm/caprine.spec:1"
+   ],
+   "what": "Linux desktop running Caprine with system tray, custom spell checker language menu, native notifications, and AppImage/deb/Snap/RPM packages.",
+   "proof": [
+    {
+     "at": "package.json:151",
+     "has": "\"linux\": {"
+    },
+    {
+     "at": "source/index.ts:276",
+     "has": "is.linux ? caprineIconPath"
+    }
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "package.json:179",
+    "source/index.ts:136"
+   ],
+   "what": "Windows desktop running Caprine with system tray, taskbar unread overlay icon, window flash, spell checker language menu, and NSIS installer.",
+   "proof": [
+    {
+     "at": "package.json:179",
+     "has": "\"win\": {"
+    },
+    {
+     "at": "source/index.ts:136",
+     "has": "if (is.windows)"
+    }
+   ]
+  },
+  {
+   "name": "Facebook Messenger",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "facebook",
+   "family": "piattaforma di integrazione",
+   "role": "consumer messaging web service wrapped by the desktop client",
+   "mode": "remote web pages loaded in Electron BrowserWindow (messenger.com and facebook.com/checkpoint) with cookie injection and webRequest interception",
+   "evidence": [
+    "source/index.ts:267",
+    "source/index.ts:239",
+    "source/index.ts:537",
+    "source/index.ts:541",
+    "source/browser/conversation-list.ts:92"
+   ],
+   "what": "Facebook Messenger web service (messenger.com), including Facebook 2FA checkpoint and favicon/emoji endpoints.",
+   "proof": [
+    {
+     "at": "source/index.ts:267",
+     "has": "https://www.messenger.com/login/"
+    },
+    {
+     "at": "source/index.ts:541",
+     "has": "https://www.facebook.com/checkpoint"
+    }
+   ]
+  },
+  {
+   "name": "Facebook Workplace Work Chat",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "facebook",
+   "family": "piattaforma di integrazione",
+   "role": "enterprise Workplace messaging web service wrapped when useWorkChat is enabled",
+   "mode": "remote web pages loaded in Electron BrowserWindow (work.facebook.com, work.workplace.com, company subdomains) with CSS and webRequest interception",
+   "evidence": [
+    "source/index.ts:266",
+    "source/index.ts:548",
+    "source/index.ts:555"
+   ],
+   "what": "Facebook Workplace Work Chat web application loaded as an alternative to consumer Messenger.",
+   "proof": [
+    {
+     "at": "source/index.ts:266",
+     "has": "https://work.facebook.com/chat"
+    },
+    {
+     "at": "source/index.ts:548",
+     "has": "work.workplace.com"
+    }
+   ]
+  },
+  {
+   "name": "Facebook CDN",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "facebook",
+   "family": "piattaforma di integrazione",
+   "role": "static asset CDN serving Messenger emoji sprites and call ringtone audio",
+   "mode": "HTTP webRequest interception on *.fbcdn.net for emoji URL rewriting and ringtone response cancellation",
+   "evidence": [
+    "source/index.ts:204",
+    "source/index.ts:222"
+   ],
+   "what": "Facebook content delivery network (*.fbcdn.net) intercepted for emoji style replacement and call ringtone muting.",
+   "proof": [
+    {
+     "at": "source/index.ts:204",
+     "has": "*://*.fbcdn.net/images/emoji.php/v9/*"
+    },
+    {
+     "at": "source/index.ts:222",
+     "has": "*://static.xx.fbcdn.net/rsrc.php/*"
+    }
+   ]
+  },
+  {
+   "name": "Microsoft Entra ID OAuth",
+   "type": "autenticazione",
+   "position": "external",
+   "registry": "microsoft-entra-oauth",
+   "family": "piattaforma di integrazione",
+   "role": "enterprise SSO identity provider allowed during Work Chat authentication",
+   "mode": "in-webview browser navigation permitted to login.microsoftonline.com",
+   "evidence": [
+    "source/index.ts:561"
+   ],
+   "what": "Microsoft Entra ID sign-in endpoint (login.microsoftonline.com) permitted inside the webview for enterprise Workplace Work Chat SSO.",
+   "proof": [
+    {
+     "at": "source/index.ts:561",
+     "has": "login.microsoftonline.com"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source host, issue tracker, release distribution feed, and auto-update server",
+   "mode": "electron-updater release checks, electron-builder release uploads, RPM source tarball downloads, and browser Help links",
+   "evidence": [
+    "package.json:7",
+    "package.json:169",
+    "source/index.ts:72",
+    "source/menu.ts:677",
+    "source/menu.ts:698",
+    "packages/rpm/caprine.spec:11"
+   ],
+   "what": "GitHub repository and Releases service for sindresorhus/caprine.",
+   "proof": [
+    {
+     "at": "package.json:169",
+     "has": "\"provider\": \"github\""
+    },
+    {
+     "at": "source/menu.ts:677",
+     "has": "https://github.com/sindresorhus/caprine"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI and multi-platform release automation runner",
+   "mode": "YAML workflow definitions triggered on pushes, pull requests, and git tags",
+   "evidence": [
+    ".github/workflows/tests.yml:1",
+    ".github/workflows/build.yml:1"
+   ],
+   "what": "GitHub Actions runners executing type-checking, linting, and macOS/Windows/Linux release builds.",
+   "proof": [
+    {
+     "at": ".github/workflows/tests.yml:12",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "at": ".github/workflows/build.yml:11",
+     "has": "runs-on: ${{ matrix.os }}"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "automated dependency update bot",
+   "mode": "weekly schedule configured in .github/dependabot.yml for devcontainers",
+   "evidence": [
+    ".github/dependabot.yml:9"
+   ],
+   "what": "GitHub Dependabot checking devcontainers updates on a weekly schedule.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:12",
+     "has": "interval: weekly"
+    }
+   ]
+  },
+  {
+   "name": "Snap Store",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Linux Snap package distribution channel",
+   "mode": "automated publish by electron-builder using SNAPCRAFT_STORE_CREDENTIALS in release CI",
+   "evidence": [
+    "package.json:172",
+    ".github/workflows/build.yml:55"
+   ],
+   "what": "Canonical Snap Store receiving stable Snap releases of Caprine from the Linux release job.",
+   "proof": [
+    {
+     "at": "package.json:172",
+     "has": "\"provider\": \"snapStore\""
+    },
+    {
+     "at": ".github/workflows/build.yml:55",
+     "has": "SNAPCRAFT_STORE_CREDENTIALS"
+    }
+   ]
+  },
+  {
+   "name": "Gemfury",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Debian and Ubuntu APT package repository",
+   "mode": "HTTP multipart upload via curl in release CI and APT source installation via packages/deb/addRepo.sh",
+   "evidence": [
+    ".github/workflows/build.yml:59",
+    "packages/deb/addRepo.sh:16"
+   ],
+   "what": "Gemfury package host (push.fury.io/lefterisgar and apt.fury.io/lefterisgar) distributing Debian .deb packages.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:59",
+     "has": "push.fury.io/lefterisgar/"
+    },
+    {
+     "at": "packages/deb/addRepo.sh:16",
+     "has": "https://apt.fury.io/lefterisgar/"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Messenger and Work Chat sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window manager",
+    "User settings",
+    "Messenger chat view",
+    "Facebook Messenger",
+    "Facebook Workplace Work Chat",
+    "Microsoft Entra ID OAuth"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window manager",
+     "data": "application launch",
+     "kind": "attiva",
+     "cite": "source/index.ts:369",
+     "has": "app.whenReady()"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "useWorkChat preference",
+     "kind": "legge",
+     "cite": "source/index.ts:265",
+     "has": "config.get('useWorkChat')"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Facebook Messenger",
+     "data": "navigation to messenger.com/login/ and 2FA checkpoint",
+     "kind": "chiama",
+     "cite": "source/index.ts:313",
+     "has": "win.loadURL(mainURL)"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Facebook Workplace Work Chat",
+     "data": "navigation to work.facebook.com/chat and tenant login",
+     "kind": "chiama",
+     "cite": "source/index.ts:266",
+     "has": "https://work.facebook.com/chat"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Microsoft Entra ID OAuth",
+     "data": "allowed SSO redirect to login.microsoftonline.com",
+     "kind": "chiama",
+     "cite": "source/index.ts:561",
+     "has": "login.microsoftonline.com"
+    },
+    {
+     "from": "Facebook Messenger",
+     "to": "Messenger chat view",
+     "data": "login screen and authenticated chat page",
+     "kind": "trasferisce",
+     "cite": "source/browser.ts:820",
+     "has": "location.pathname.startsWith('/login')"
+    },
+    {
+     "from": "Facebook Workplace Work Chat",
+     "to": "Messenger chat view",
+     "data": "Work Chat sign-in and conversation page",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:548",
+     "has": "work.facebook.com"
+    },
+    {
+     "from": "Microsoft Entra ID OAuth",
+     "to": "Messenger chat view",
+     "data": "SSO sign-in prompt and callback",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:568",
+     "has": "isWorkChat(url)"
+    },
+    {
+     "from": "User",
+     "to": "Messenger chat view",
+     "data": "credentials and Keep Me Signed In toggle",
+     "kind": "attiva",
+     "cite": "source/browser.ts:824",
+     "has": "keepMeSignedInCheckbox.addEventListener"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "keepMeSignedIn flag",
+     "kind": "legge",
+     "cite": "source/index.ts:677",
+     "has": "get-config-keepMeSignedIn"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Main window manager",
+     "data": "keepMeSignedIn IPC read and write",
+     "kind": "chiama",
+     "cite": "source/browser.ts:826",
+     "has": "set-config-keepMeSignedIn"
+    },
+    {
+     "from": "Main window manager",
+     "to": "User settings",
+     "data": "keepMeSignedIn setting",
+     "kind": "scrive",
+     "cite": "source/index.ts:679",
+     "has": "config.set('keepMeSignedIn'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main window manager",
+     "kind": "avvio di un processo",
+     "what": "Electron app startup loading Messenger or Work Chat"
+    },
+    {
+     "node": "Messenger chat view",
+     "kind": "controllo dell'interfaccia",
+     "what": "Remote sign-in form and Keep Me Signed In checkbox"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Messenger chat view",
+     "kind": "shown value",
+     "what": "Authenticated Messenger or Work Chat interface"
+    },
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "keepMeSignedIn preference persisted"
+    }
+   ]
+  },
+  {
+   "name": "Account sign-out",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "Messenger chat view",
+    "Main window manager",
+    "User settings",
+    "Facebook Messenger",
+    "Facebook Workplace Work Chat"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "click on Log Out",
+     "kind": "attiva",
+     "cite": "source/menu.ts:70",
+     "has": "label: 'Log Out'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Messenger chat view",
+     "data": "log-out IPC action",
+     "kind": "chiama",
+     "cite": "source/menu.ts:72",
+     "has": "sendAction('log-out')"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Main window manager",
+     "data": "get-config-useWorkChat IPC request",
+     "kind": "chiama",
+     "cite": "source/browser.ts:129",
+     "has": "get-config-useWorkChat"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "useWorkChat flag",
+     "kind": "legge",
+     "cite": "source/index.ts:667",
+     "has": "config.get('useWorkChat')"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Messenger chat view",
+     "data": "useWorkChat boolean value",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:667",
+     "has": "get-config-useWorkChat"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Facebook Messenger",
+     "data": "settings menu sign-out click",
+     "kind": "chiama",
+     "cite": "source/browser.ts:142",
+     "has": "withSettingsMenu"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Facebook Workplace Work Chat",
+     "data": "Work Chat menu sign-out click",
+     "kind": "chiama",
+     "cite": "source/browser.ts:131",
+     "has": "._5lxs._3qct._p"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Log Out menu item"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Facebook Messenger",
+     "kind": "state change",
+     "what": "Messenger web session ended"
+    },
+    {
+     "node": "Facebook Workplace Work Chat",
+     "kind": "state change",
+     "what": "Work Chat web session ended"
+    }
+   ]
+  },
+  {
+   "name": "Messenger and Work Chat mode switch",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "User settings",
+    "Main window manager",
+    "Facebook Messenger",
+    "Facebook Workplace Work Chat"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "click on Switch to Work Chat or Switch to Messenger",
+     "kind": "attiva",
+     "cite": "source/menu.ts:50",
+     "has": "Switch to Work Chat"
+    },
+    {
+     "from": "Application menu",
+     "to": "User settings",
+     "data": "updated useWorkChat flag",
+     "kind": "scrive",
+     "cite": "source/menu.ts:54",
+     "has": "config.set('useWorkChat', true)"
+    },
+    {
+     "from": "Application menu",
+     "to": "Main window manager",
+     "data": "app relaunch and quit",
+     "kind": "chiama",
+     "cite": "source/menu.ts:55",
+     "has": "app.relaunch()"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "new useWorkChat mode",
+     "kind": "legge",
+     "cite": "source/index.ts:265",
+     "has": "config.get('useWorkChat')"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Facebook Workplace Work Chat",
+     "data": "initial URL when useWorkChat is true",
+     "kind": "chiama",
+     "cite": "source/index.ts:266",
+     "has": "https://work.facebook.com/chat"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Facebook Messenger",
+     "data": "initial URL when useWorkChat is false",
+     "kind": "chiama",
+     "cite": "source/index.ts:267",
+     "has": "https://www.messenger.com/login/"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Switch to Work Chat / Switch to Messenger menu items and Cmd/Ctrl+Shift+1/2 shortcuts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "useWorkChat boolean updated"
+    },
+    {
+     "node": "Facebook Workplace Work Chat",
+     "kind": "shown value",
+     "what": "Work Chat loaded after relaunch"
+    },
+    {
+     "node": "Facebook Messenger",
+     "kind": "shown value",
+     "what": "Messenger loaded after relaunch"
+    }
+   ]
+  },
+  {
+   "name": "Conversation navigation and actions",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "Messenger chat view",
+    "Facebook Messenger"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "conversation menu selection or accelerator",
+     "kind": "attiva",
+     "cite": "source/menu.ts:581",
+     "has": "label: 'Mute Conversation'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Messenger chat view",
+     "data": "IPC action (new, find, search, mute, archive, delete, next/previous, media pickers, view switch)",
+     "kind": "chiama",
+     "cite": "source/menu.ts:584",
+     "has": "sendAction('mute-conversation')"
+    },
+    {
+     "from": "User",
+     "to": "Messenger chat view",
+     "data": "keyboard shortcut Cmd/Ctrl+[ or ] or 1-9",
+     "kind": "attiva",
+     "cite": "source/browser.ts:841",
+     "has": "document.addEventListener('keydown'"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Facebook Messenger",
+     "data": "DOM clicks and focus events on Messenger controls",
+     "kind": "chiama",
+     "cite": "source/browser.ts:557",
+     "has": "querySelector<HTMLLegendElement>('[role=link]')!.click()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "File, View, and Conversation menu commands"
+    },
+    {
+     "node": "Messenger chat view",
+     "kind": "controllo dell'interfaccia",
+     "what": "Keyboard shortcuts Cmd/Ctrl+[, ], and 1-9"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Messenger chat view",
+     "kind": "shown value",
+     "what": "Selected conversation, search bar, composer picker, or chat list view activated"
+    },
+    {
+     "node": "Facebook Messenger",
+     "kind": "state change",
+     "what": "Conversation muted, archived, deleted, or created on Messenger"
+    }
+   ]
+  },
+  {
+   "name": "Touch Bar and Dock conversation switching",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Conversation list observer",
+    "Main window manager",
+    "Touch Bar",
+    "User settings",
+    "Static icon and emoji assets",
+    "Messenger chat view",
+    "macOS computer"
+   ],
+   "arrows": [
+    {
+     "from": "Messenger chat view",
+     "to": "Conversation list observer",
+     "data": "sidebar DOM mutations",
+     "kind": "attiva",
+     "cite": "source/browser/conversation-list.ts:285",
+     "has": "new MutationObserver(async () => sendConversationList())"
+    },
+    {
+     "from": "Conversation list observer",
+     "to": "Main window manager",
+     "data": "conversations IPC list with labels and avatar data URLs",
+     "kind": "chiama",
+     "cite": "source/browser/conversation-list.ts:169",
+     "has": "ipc.callMain('conversations'"
+    },
+    {
+     "from": "Conversation list observer",
+     "to": "Touch Bar",
+     "data": "conversations IPC list",
+     "kind": "chiama",
+     "cite": "source/touch-bar.ts:42",
+     "has": "ipc.answerRenderer('conversations'"
+    },
+    {
+     "from": "User settings",
+     "to": "Touch Bar",
+     "data": "privateMode flag",
+     "kind": "legge",
+     "cite": "source/touch-bar.ts:43",
+     "has": "config.get('privateMode')"
+    },
+    {
+     "from": "Static icon and emoji assets",
+     "to": "Touch Bar",
+     "data": "Caprine icon for Private Mode Touch Bar button",
+     "kind": "legge",
+     "cite": "source/touch-bar.ts:11",
+     "has": "createFromPath(caprineIconPath)"
+    },
+    {
+     "from": "Main window manager",
+     "to": "macOS computer",
+     "data": "updated Dock menu items",
+     "kind": "scrive",
+     "cite": "source/index.ts:420",
+     "has": "app.dock.setMenu"
+    },
+    {
+     "from": "Touch Bar",
+     "to": "macOS computer",
+     "data": "updated Touch Bar conversation buttons",
+     "kind": "scrive",
+     "cite": "source/touch-bar.ts:18",
+     "has": "win.setTouchBar(touchBar)"
+    },
+    {
+     "from": "User",
+     "to": "Touch Bar",
+     "data": "tap on a conversation button",
+     "kind": "attiva",
+     "cite": "source/touch-bar.ts:36",
+     "has": "click() {"
+    },
+    {
+     "from": "Touch Bar",
+     "to": "Messenger chat view",
+     "data": "jump-to-conversation IPC action",
+     "kind": "chiama",
+     "cite": "source/touch-bar.ts:37",
+     "has": "sendAction('jump-to-conversation'"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Messenger chat view",
+     "data": "jump-to-conversation IPC action from Dock menu",
+     "kind": "chiama",
+     "cite": "source/index.ts:416",
+     "has": "sendAction('jump-to-conversation'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Conversation list observer",
+     "kind": "cambio di un dato",
+     "what": "Sidebar DOM MutationObserver updates conversation list"
+    },
+    {
+     "node": "Touch Bar",
+     "kind": "controllo dell'interfaccia",
+     "what": "macOS Touch Bar conversation button tap"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS computer",
+     "kind": "shown value",
+     "what": "Conversation shortcuts displayed on Dock menu and Touch Bar"
+    },
+    {
+     "node": "Messenger chat view",
+     "kind": "shown value",
+     "what": "Chosen conversation opened"
+    }
+   ]
+  },
+  {
+   "name": "Voice and video call launch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Messenger chat view",
+    "Main window manager",
+    "Voice and video call window",
+    "Facebook Messenger"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Messenger chat view",
+     "data": "voice or video call button click",
+     "kind": "attiva",
+     "cite": "source/index.ts:500",
+     "has": "setWindowOpenHandler"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Main window manager",
+     "data": "new-window request for about:blank call popup",
+     "kind": "chiama",
+     "cite": "source/index.ts:508",
+     "has": "details.url === 'about:blank'"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Voice and video call window",
+     "data": "allowed popup window with browser-call.js preload",
+     "kind": "attiva",
+     "cite": "source/index.ts:518",
+     "has": "preload: path.join(__dirname, 'browser-call.js')"
+    },
+    {
+     "from": "Voice and video call window",
+     "to": "Facebook Messenger",
+     "data": "automatic click on start call button",
+     "kind": "chiama",
+     "cite": "source/browser-call.ts:8",
+     "has": "startCallButton.click()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Messenger chat view",
+     "kind": "controllo dell'interfaccia",
+     "what": "Call initiation opening a new-window popup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Voice and video call window",
+     "kind": "shown value",
+     "what": "Dedicated call window opened"
+    },
+    {
+     "node": "Facebook Messenger",
+     "kind": "state change",
+     "what": "Voice or video call started"
+    }
+   ]
+  },
+  {
+   "name": "External link opening without tracking",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Messenger chat view",
+    "Main window manager",
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Messenger chat view",
+     "data": "click or context-menu Copy Link on an external URL",
+     "kind": "attiva",
+     "cite": "source/index.ts:54",
+     "has": "defaultActions.copyLink"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Main window manager",
+     "data": "window-open event with Facebook redirect URL (or non-Messenger will-navigate URL)",
+     "kind": "chiama",
+     "cite": "source/index.ts:502",
+     "has": "stripTrackingFromUrl(details.url)"
+    },
+    {
+     "from": "Main window manager",
+     "to": "macOS computer",
+     "data": "tracking-stripped URL passed to OS default browser",
+     "kind": "chiama",
+     "cite": "source/index.ts:503",
+     "has": "shell.openExternal(url)"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Linux computer",
+     "data": "tracking-stripped URL passed to OS default browser",
+     "kind": "chiama",
+     "cite": "source/index.ts:525",
+     "has": "shell.openExternal(url)"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Windows PC",
+     "data": "tracking-stripped URL passed to OS default browser",
+     "kind": "chiama",
+     "cite": "source/index.ts:503",
+     "has": "shell.openExternal(url)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Messenger chat view",
+     "kind": "controllo dell'interfaccia",
+     "what": "Link click or context-menu Copy Link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS computer",
+     "kind": "shown value",
+     "what": "Clean external URL opened in default browser"
+    },
+    {
+     "node": "Linux computer",
+     "kind": "shown value",
+     "what": "Clean external URL opened in default browser"
+    },
+    {
+     "node": "Windows PC",
+     "kind": "shown value",
+     "what": "Clean external URL opened in default browser"
+    }
+   ]
+  },
+  {
+   "name": "Appearance, layout, and zoom customization",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "User settings",
+    "Main window manager",
+    "Messenger chat view",
+    "macOS computer"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "selection of theme, vibrancy, sidebar, private mode, message buttons, or text size",
+     "kind": "attiva",
+     "cite": "source/menu.ts:112",
+     "has": "Follow System Appearance"
+    },
+    {
+     "from": "Application menu",
+     "to": "User settings",
+     "data": "updated theme, vibrancy, sidebar, privateMode, or showMessageButtons",
+     "kind": "scrive",
+     "cite": "source/menu.ts:116",
+     "has": "config.set('theme'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Messenger chat view",
+     "data": "IPC style or zoom update action",
+     "kind": "chiama",
+     "cite": "source/menu.ts:117",
+     "has": "sendAction('set-theme')"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Messenger chat view",
+     "data": "CommandOrControl+= local shortcut zoom-in or OS dark-mode change",
+     "kind": "chiama",
+     "cite": "source/index.ts:375",
+     "has": "sendAction('zoom-in')"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Main window manager",
+     "data": "config getter/setter and set-vibrancy IPC calls",
+     "kind": "chiama",
+     "cite": "source/browser.ts:298",
+     "has": "get-config-theme"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "stored appearance and zoom preferences",
+     "kind": "legge",
+     "cite": "source/index.ts:669",
+     "has": "get-config-theme"
+    },
+    {
+     "from": "Main window manager",
+     "to": "User settings",
+     "data": "updated zoomFactor",
+     "kind": "scrive",
+     "cite": "source/index.ts:675",
+     "has": "config.set('zoomFactor'"
+    },
+    {
+     "from": "Main window manager",
+     "to": "macOS computer",
+     "data": "native sidebar vibrancy applied to window",
+     "kind": "scrive",
+     "cite": "source/index.ts:580",
+     "has": "mainWindow.setVibrancy('sidebar')"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "View menu appearance, sidebar, private mode, and zoom controls"
+    },
+    {
+     "node": "Main window manager",
+     "kind": "evento del sistema operativo",
+     "what": "System dark mode change or CommandOrControl+= local shortcut"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "Appearance, layout, and zoom settings persisted"
+    },
+    {
+     "node": "Messenger chat view",
+     "kind": "shown value",
+     "what": "Root CSS classes and #zoomFactor style updated"
+    },
+    {
+     "node": "macOS computer",
+     "kind": "shown value",
+     "what": "macOS window vibrancy applied"
+    }
+   ]
+  },
+  {
+   "name": "Custom stylesheet editing and injection",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "Custom styles file",
+    "Main window manager",
+    "Messenger chat view"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "click on Custom Styles",
+     "kind": "attiva",
+     "cite": "source/menu.ts:217",
+     "has": "label: 'Custom Styles'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Custom styles file",
+     "data": "default custom.css created if absent and opened in default editor",
+     "kind": "scrive",
+     "cite": "source/menu.ts:230",
+     "has": "writeFileSync(filePath, defaultCustomStyle"
+    },
+    {
+     "from": "Custom styles file",
+     "to": "Main window manager",
+     "data": "user CSS contents read on dom-ready",
+     "kind": "legge",
+     "cite": "source/index.ts:456",
+     "has": "readFileSync(path.join(app.getPath('userData'), 'custom.css')"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Messenger chat view",
+     "data": "injected custom stylesheet",
+     "kind": "scrive",
+     "cite": "source/index.ts:456",
+     "has": "webContents.insertCSS"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Preferences -> Advanced -> Custom Styles"
+    },
+    {
+     "node": "Main window manager",
+     "kind": "evento del sistema operativo",
+     "what": "webContents dom-ready event"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Custom styles file",
+     "kind": "state change",
+     "what": "custom.css created and opened for editing"
+    },
+    {
+     "node": "Messenger chat view",
+     "kind": "shown value",
+     "what": "Custom CSS applied over default stylesheets"
+    }
+   ]
+  },
+  {
+   "name": "Privacy indicator, ringtone, and video autoplay filtering",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "User settings",
+    "Network request filter",
+    "Video autoplay blocker",
+    "Main window manager",
+    "Facebook Messenger",
+    "Facebook CDN"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "toggle of privacy blockers, call ringtone mute, or video autoplay",
+     "kind": "attiva",
+     "cite": "source/menu.ts:190",
+     "has": "Block Seen Indicator"
+    },
+    {
+     "from": "Application menu",
+     "to": "User settings",
+     "data": "block.*, callRingtoneMuted, or autoplayVideos flags",
+     "kind": "scrive",
+     "cite": "source/menu.ts:194",
+     "has": "config.set('block.chatSeen'"
+    },
+    {
+     "from": "User settings",
+     "to": "Network request filter",
+     "data": "privacy blocker and ringtone mute flags",
+     "kind": "legge",
+     "cite": "source/index.ts:213",
+     "has": "config.get('block.typingIndicator'"
+    },
+    {
+     "from": "Network request filter",
+     "to": "Facebook Messenger",
+     "data": "cancelled typ.php, change_read_status.php, delivery_receipts, and unread_threads requests",
+     "kind": "chiama",
+     "cite": "source/index.ts:209",
+     "has": "webRequest.onBeforeRequest"
+    },
+    {
+     "from": "Network request filter",
+     "to": "Facebook CDN",
+     "data": "cancelled call ringtone rsrc.php response matching content-md5 hash",
+     "kind": "chiama",
+     "cite": "source/index.ts:221",
+     "has": "webRequest.onHeadersReceived"
+    },
+    {
+     "from": "Application menu",
+     "to": "Video autoplay blocker",
+     "data": "toggle-video-autoplay IPC action",
+     "kind": "chiama",
+     "cite": "source/menu.ts:269",
+     "has": "sendAction('toggle-video-autoplay')"
+    },
+    {
+     "from": "Video autoplay blocker",
+     "to": "Main window manager",
+     "data": "get-config-autoplayVideos IPC query",
+     "kind": "chiama",
+     "cite": "source/autoplay.ts:8",
+     "has": "get-config-autoplayVideos"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "autoplayVideos preference",
+     "kind": "legge",
+     "cite": "source/index.ts:681",
+     "has": "get-config-autoplayVideos"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Video autoplay blocker",
+     "data": "autoplayVideos boolean value",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:681",
+     "has": "config.get('autoplayVideos')"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Privacy, Mute Call Ringtone, and Autoplay Videos menu items"
+    },
+    {
+     "node": "Network request filter",
+     "kind": "messaggio",
+     "what": "Outgoing Messenger HTTP requests and incoming CDN headers"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "Privacy and media preferences stored"
+    },
+    {
+     "node": "Facebook Messenger",
+     "kind": "state change",
+     "what": "Read, typing, and delivery telemetry requests blocked"
+    },
+    {
+     "node": "Facebook CDN",
+     "kind": "state change",
+     "what": "Call ringtone asset blocked when muted"
+    },
+    {
+     "node": "Video autoplay blocker",
+     "kind": "shown value",
+     "what": "Inline videos replaced with static click-to-play snapshots"
+    }
+   ]
+  },
+  {
+   "name": "Emoji style replacement",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "User settings",
+    "Static icon and emoji assets",
+    "Network request filter",
+    "Messenger chat view",
+    "Facebook CDN"
+   ],
+   "arrows": [
+    {
+     "from": "Static icon and emoji assets",
+     "to": "Application menu",
+     "data": "emoji preview PNG icons for submenu",
+     "kind": "legge",
+     "cite": "source/emoji.ts:291",
+     "has": "emoji-${style}.png"
+    },
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "selection of emoji style (System, Facebook 3.0, Messenger 1.0, Facebook 2.2)",
+     "kind": "attiva",
+     "cite": "source/emoji.ts:367",
+     "has": "emojiMenuOption('System'"
+    },
+    {
+     "from": "Application menu",
+     "to": "User settings",
+     "data": "selected emojiStyle",
+     "kind": "scrive",
+     "cite": "source/emoji.ts:359",
+     "has": "config.set('emojiStyle', style)"
+    },
+    {
+     "from": "User settings",
+     "to": "Network request filter",
+     "data": "configured emojiStyle",
+     "kind": "legge",
+     "cite": "source/emoji.ts:306",
+     "has": "config.get('emojiStyle')"
+    },
+    {
+     "from": "Network request filter",
+     "to": "Messenger chat view",
+     "data": "render-native-emoji IPC call to draw OS emoji on canvas",
+     "kind": "chiama",
+     "cite": "source/emoji.ts:239",
+     "has": "sendBackgroundAction<string, string>('render-native-emoji'"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Network request filter",
+     "data": "native emoji PNG data URL rendered on canvas",
+     "kind": "trasferisce",
+     "cite": "source/browser.ts:490",
+     "has": "const dataUrl = canvas.toDataURL()"
+    },
+    {
+     "from": "Network request filter",
+     "to": "Facebook CDN",
+     "data": "redirected emoji.php/v9 URL with style code or native data URL",
+     "kind": "chiama",
+     "cite": "source/emoji.ts:338",
+     "has": "return {redirectURL: newURL}"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Preferences -> Emoji Style submenu"
+    },
+    {
+     "node": "Network request filter",
+     "kind": "messaggio",
+     "what": "Emoji image request to fbcdn.net or facebook.com"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "emojiStyle saved and restart prompted"
+    },
+    {
+     "node": "Facebook CDN",
+     "kind": "returned value",
+     "what": "Emoji request redirected to legacy CDN set or OS-rendered PNG data URL"
+    }
+   ]
+  },
+  {
+   "name": "Spell checker language configuration",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "User settings",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User settings",
+     "to": "Application menu",
+     "data": "enabled state and selected spellCheckerLanguages",
+     "kind": "legge",
+     "cite": "source/spell-checker.ts:63",
+     "has": "config.get('spellCheckerLanguages')"
+    },
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "toggle of Spell Checker or language checkboxes",
+     "kind": "attiva",
+     "cite": "source/menu.ts:313",
+     "has": "label: 'Spell Checker'"
+    },
+    {
+     "from": "Application menu",
+     "to": "User settings",
+     "data": "updated isSpellCheckerEnabled and spellCheckerLanguages",
+     "kind": "scrive",
+     "cite": "source/spell-checker.ts:88",
+     "has": "config.set('spellCheckerLanguages'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Linux computer",
+     "data": "active spell checker languages set on Electron session",
+     "kind": "scrive",
+     "cite": "source/spell-checker.ts:91",
+     "has": "setSpellCheckerLanguages(languagesChecked)"
+    },
+    {
+     "from": "Application menu",
+     "to": "Windows PC",
+     "data": "active spell checker languages set on Electron session",
+     "kind": "scrive",
+     "cite": "source/spell-checker.ts:91",
+     "has": "setSpellCheckerLanguages(languagesChecked)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Spell Checker and Conversation -> Spell Checker Language menu items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "Spell checker preferences saved"
+    },
+    {
+     "node": "Linux computer",
+     "kind": "state change",
+     "what": "Electron session spell checker dictionaries updated"
+    },
+    {
+     "node": "Windows PC",
+     "kind": "state change",
+     "what": "Electron session spell checker dictionaries updated"
+    }
+   ]
+  },
+  {
+   "name": "Window state persistence and settings reset",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico",
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window manager",
+    "Application menu",
+    "User settings",
+    "Settings store"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window manager",
+     "data": "window resize, maximize, unmaximize, or app quit",
+     "kind": "attiva",
+     "cite": "source/index.ts:352",
+     "has": "win.on('resize'"
+    },
+    {
+     "from": "Main window manager",
+     "to": "User settings",
+     "data": "lastWindowState bounds and maximize flag",
+     "kind": "scrive",
+     "cite": "source/index.ts:354",
+     "has": "config.set('lastWindowState'"
+    },
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "click on Debug Show/Delete Settings or App Data",
+     "kind": "attiva",
+     "cite": "source/menu.ts:738",
+     "has": "label: 'Delete Settings'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Settings store",
+     "data": "open config.json in editor or clear store and trash userData",
+     "kind": "scrive",
+     "cite": "source/menu.ts:740",
+     "has": "config.clear()"
+    },
+    {
+     "from": "Settings store",
+     "to": "User settings",
+     "data": "startup schema migration normalizing legacy keys",
+     "kind": "scrive",
+     "cite": "source/config.ts:277",
+     "has": "migrate(store)"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "saved lastWindowState bounds restored on launch",
+     "kind": "legge",
+     "cite": "source/index.ts:262",
+     "has": "config.get('lastWindowState')"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main window manager",
+     "kind": "evento del sistema operativo",
+     "what": "Window resize, maximize, unmaximize, and before-quit events"
+    },
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Development-mode Debug submenu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "Window bounds saved or settings cleared"
+    },
+    {
+     "node": "Settings store",
+     "kind": "state change",
+     "what": "config.json updated, opened, or reset"
+    }
+   ]
+  },
+  {
+   "name": "Remote Messenger and Work Chat page loading",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Main window manager",
+    "Network request filter",
+    "Browser session cookies",
+    "User settings",
+    "Custom styles file",
+    "Messenger chat view",
+    "Notification shim",
+    "Facebook Messenger",
+    "Facebook Workplace Work Chat"
+   ],
+   "arrows": [
+    {
+     "from": "Main window manager",
+     "to": "Network request filter",
+     "data": "setup of locale cookie, dpr header, and webRequest filters",
+     "kind": "chiama",
+     "cite": "source/index.ts:298",
+     "has": "setUserLocale()"
+    },
+    {
+     "from": "Network request filter",
+     "to": "Browser session cookies",
+     "data": "locale cookie and high-DPI dpr header",
+     "kind": "scrive",
+     "cite": "source/index.ts:245",
+     "has": "session.defaultSession.cookies.set(cookie)"
+    },
+    {
+     "from": "Browser session cookies",
+     "to": "Facebook Messenger",
+     "data": "locale and dpr cookies on Messenger requests",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:186",
+     "has": "requestHeaders as any).Cookie = cookie"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "useWorkChat and launchMinimized settings",
+     "kind": "legge",
+     "cite": "source/index.ts:449",
+     "has": "config.get('useWorkChat')"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Facebook Messenger",
+     "data": "initial load of messenger.com/login/",
+     "kind": "chiama",
+     "cite": "source/index.ts:313",
+     "has": "win.loadURL(mainURL)"
+    },
+    {
+     "from": "Facebook Messenger",
+     "to": "Messenger chat view",
+     "data": "remote Messenger document loaded in BrowserWindow",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:433",
+     "has": "webContents.on('dom-ready'"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Facebook Workplace Work Chat",
+     "data": "initial load of work.facebook.com/chat",
+     "kind": "chiama",
+     "cite": "source/index.ts:266",
+     "has": "https://work.facebook.com/chat"
+    },
+    {
+     "from": "Facebook Workplace Work Chat",
+     "to": "Messenger chat view",
+     "data": "remote Work Chat document loaded in BrowserWindow",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:449",
+     "has": "workchat.css"
+    },
+    {
+     "from": "Custom styles file",
+     "to": "Main window manager",
+     "data": "optional custom.css",
+     "kind": "legge",
+     "cite": "source/index.ts:456",
+     "has": "custom.css"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Messenger chat view",
+     "data": "injected bundled css/*.css and custom.css stylesheets",
+     "kind": "scrive",
+     "cite": "source/index.ts:445",
+     "has": "webContents.insertCSS"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Notification shim",
+     "data": "injected notifications-isolated.js script via executeJavaScript",
+     "kind": "attiva",
+     "cite": "source/index.ts:491",
+     "has": "webContents.executeJavaScript"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main window manager",
+     "kind": "avvio di un processo",
+     "what": "Main window creation and dom-ready injection pipeline"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser session cookies",
+     "kind": "state change",
+     "what": "Locale and DPR cookies applied"
+    },
+    {
+     "node": "Messenger chat view",
+     "kind": "shown value",
+     "what": "Styled Messenger or Work Chat page ready with preload hooks"
+    },
+    {
+     "node": "Notification shim",
+     "kind": "state change",
+     "what": "Isolated notification bridge active in page context"
+    }
+   ]
+  },
+  {
+   "name": "Help and issue reporting links",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Application menu",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application menu",
+     "data": "click on Website, Source Code, Donate, or Report an Issue",
+     "kind": "attiva",
+     "cite": "source/menu.ts:688",
+     "has": "label: 'Report an Issue"
+    },
+    {
+     "from": "Application menu",
+     "to": "GitHub",
+     "data": "repository URL or pre-filled GitHub issue template with debugInfo()",
+     "kind": "chiama",
+     "cite": "source/menu.ts:698",
+     "has": "openNewGitHubIssue"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Help menu external links"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "shown value",
+     "what": "Repository, sponsor page, or pre-filled new issue form opened in browser"
+    }
+   ]
+  },
+  {
+   "name": "Desktop notification delivery and inline reply",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "User",
+    "Conversation list observer",
+    "Notification shim",
+    "Messenger chat view",
+    "Native notifications",
+    "User settings",
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "Conversation list observer",
+     "to": "Native notifications",
+     "data": "notification IPC payload from unread sidebar DOM mutation",
+     "kind": "chiama",
+     "cite": "source/browser/conversation-list.ts:252",
+     "has": "ipc.callMain('notification'"
+    },
+    {
+     "from": "Notification shim",
+     "to": "Messenger chat view",
+     "data": "notification window.postMessage payload",
+     "kind": "chiama",
+     "cite": "source/notifications-isolated.ts:60",
+     "has": "window.postMessage("
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Native notifications",
+     "data": "notification IPC payload with canvas avatar data URL",
+     "kind": "chiama",
+     "cite": "source/browser.ts:893",
+     "has": "ipc.callMain('notification'"
+    },
+    {
+     "from": "User settings",
+     "to": "Native notifications",
+     "data": "notificationMessagePreview flag",
+     "kind": "legge",
+     "cite": "source/index.ts:635",
+     "has": "config.get('notificationMessagePreview')"
+    },
+    {
+     "from": "Native notifications",
+     "to": "macOS computer",
+     "data": "OS Notification with inline reply support",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:661",
+     "has": "notification.show()"
+    },
+    {
+     "from": "Native notifications",
+     "to": "Linux computer",
+     "data": "OS desktop Notification",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:661",
+     "has": "notification.show()"
+    },
+    {
+     "from": "Native notifications",
+     "to": "Windows PC",
+     "data": "OS desktop Notification",
+     "kind": "trasferisce",
+     "cite": "source/index.ts:661",
+     "has": "notification.show()"
+    },
+    {
+     "from": "User",
+     "to": "Native notifications",
+     "data": "notification click, close, or inline reply text",
+     "kind": "attiva",
+     "cite": "source/index.ts:649",
+     "has": "notification.on('reply'"
+    },
+    {
+     "from": "Native notifications",
+     "to": "Messenger chat view",
+     "data": "notification-callback or notification-reply-callback IPC",
+     "kind": "chiama",
+     "cite": "source/index.ts:651",
+     "has": "notification-reply-callback"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Notification shim",
+     "data": "postMessage notification-callback / notification-reply-callback",
+     "kind": "chiama",
+     "cite": "source/browser.ts:952",
+     "has": "type: 'notification-reply-callback'"
+    },
+    {
+     "from": "Notification shim",
+     "to": "Messenger chat view",
+     "data": "postMessage notification-reply instructing DOM reply send",
+     "kind": "chiama",
+     "cite": "source/notifications-isolated.ts:36",
+     "has": "type: 'notification-reply'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Conversation list observer",
+     "kind": "cambio di un dato",
+     "what": "New unread message detected in sidebar DOM"
+    },
+    {
+     "node": "Notification shim",
+     "kind": "messaggio",
+     "what": "Page notification constructor call"
+    },
+    {
+     "node": "Native notifications",
+     "kind": "controllo dell'interfaccia",
+     "what": "User click or inline reply on OS notification"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS computer",
+     "kind": "shown value",
+     "what": "Native OS notification displayed"
+    },
+    {
+     "node": "Linux computer",
+     "kind": "shown value",
+     "what": "Native OS notification displayed"
+    },
+    {
+     "node": "Windows PC",
+     "kind": "shown value",
+     "what": "Native OS notification displayed"
+    },
+    {
+     "node": "Messenger chat view",
+     "kind": "state change",
+     "what": "Conversation focused or inline reply typed and sent"
+    }
+   ]
+  },
+  {
+   "name": "Unread badge, Dock bounce, and tray updates",
+   "area": "comunicazioni",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Conversation list observer",
+    "Native notifications",
+    "User settings",
+    "System tray and menu bar",
+    "Static icon and emoji assets",
+    "Messenger chat view",
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "Conversation list observer",
+     "to": "Native notifications",
+     "data": "update-tray-icon IPC with aggregate unread message count",
+     "kind": "chiama",
+     "cite": "source/browser/conversation-list.ts:277",
+     "has": "ipc.callMain('update-tray-icon'"
+    },
+    {
+     "from": "User settings",
+     "to": "Native notifications",
+     "data": "showUnreadBadge, bounceDockOnMessage, and flashWindowOnMessage flags",
+     "kind": "legge",
+     "cite": "source/index.ts:109",
+     "has": "config.get('showUnreadBadge')"
+    },
+    {
+     "from": "Native notifications",
+     "to": "macOS computer",
+     "data": "app.badgeCount and Dock informational bounce",
+     "kind": "scrive",
+     "cite": "source/index.ts:119",
+     "has": "app.dock.bounce('informational')"
+    },
+    {
+     "from": "Native notifications",
+     "to": "System tray and menu bar",
+     "data": "unread flag and tooltip message count",
+     "kind": "chiama",
+     "cite": "source/index.ts:134",
+     "has": "tray.update(messageCount)"
+    },
+    {
+     "from": "Static icon and emoji assets",
+     "to": "System tray and menu bar",
+     "data": "normal or unread tray/menu-bar PNG icon",
+     "kind": "legge",
+     "cite": "source/tray.ts:129",
+     "has": "tray.setImage(getIconPath"
+    },
+    {
+     "from": "System tray and menu bar",
+     "to": "macOS computer",
+     "data": "menu bar tray icon image and unread tooltip",
+     "kind": "scrive",
+     "cite": "source/tray.ts:129",
+     "has": "tray.setImage(getIconPath"
+    },
+    {
+     "from": "System tray and menu bar",
+     "to": "Linux computer",
+     "data": "tray icon image and unread tooltip",
+     "kind": "scrive",
+     "cite": "source/tray.ts:153",
+     "has": "tray.setToolTip(tooltip)"
+    },
+    {
+     "from": "System tray and menu bar",
+     "to": "Windows PC",
+     "data": "tray icon image and unread tooltip",
+     "kind": "scrive",
+     "cite": "source/tray.ts:153",
+     "has": "tray.setToolTip(tooltip)"
+    },
+    {
+     "from": "Native notifications",
+     "to": "Messenger chat view",
+     "data": "render-overlay-icon IPC request to draw red badge canvas on Windows",
+     "kind": "chiama",
+     "cite": "source/index.ts:141",
+     "has": "render-overlay-icon"
+    },
+    {
+     "from": "Messenger chat view",
+     "to": "Native notifications",
+     "data": "rendered overlay badge PNG data URL",
+     "kind": "trasferisce",
+     "cite": "source/browser.ts:469",
+     "has": "renderOverlayIcon(messageCount).toDataURL()"
+    },
+    {
+     "from": "Native notifications",
+     "to": "Windows PC",
+     "data": "taskbar overlay icon and window flashFrame",
+     "kind": "scrive",
+     "cite": "source/index.ts:148",
+     "has": "mainWindow.setOverlayIcon"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Conversation list observer",
+     "kind": "cambio di un dato",
+     "what": "aria-label change on left sidebar chats icons"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS computer",
+     "kind": "shown value",
+     "what": "Dock badge count and bounce updated"
+    },
+    {
+     "node": "Linux computer",
+     "kind": "shown value",
+     "what": "Tray unread icon and tooltip updated"
+    },
+    {
+     "node": "Windows PC",
+     "kind": "shown value",
+     "what": "Taskbar overlay icon, tray icon, and window flash updated"
+    }
+   ]
+  },
+  {
+   "name": "Application startup and background tray lifecycle",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Main window manager",
+    "User settings",
+    "Application menu",
+    "System tray and menu bar",
+    "Static icon and emoji assets",
+    "macOS computer",
+    "Linux computer",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window manager",
+     "data": "app launch, window close, or second-instance launch",
+     "kind": "attiva",
+     "cite": "source/index.ts:85",
+     "has": "app.requestSingleInstanceLock()"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window manager",
+     "data": "hardwareAcceleration, launchMinimized, quitOnWindowClose, and menuBarMode",
+     "kind": "legge",
+     "cite": "source/index.ts:64",
+     "has": "config.get('hardwareAcceleration')"
+    },
+    {
+     "from": "Main window manager",
+     "to": "Application menu",
+     "data": "initial menu creation",
+     "kind": "chiama",
+     "cite": "source/index.ts:370",
+     "has": "await updateAppMenu()"
+    },
+    {
+     "from": "Application menu",
+     "to": "macOS computer",
+     "data": "native application menu bar registered",
+     "kind": "scrive",
+     "cite": "source/menu.ts:882",
+     "has": "Menu.setApplicationMenu(menu)"
+    },
+    {
+     "from": "Application menu",
+     "to": "Linux computer",
+     "data": "native application menu bar registered",
+     "kind": "scrive",
+     "cite": "source/menu.ts:882",
+     "has": "Menu.setApplicationMenu(menu)"
+    },
+    {
+     "from": "Application menu",
+     "to": "Windows PC",
+     "data": "native application menu bar registered",
+     "kind": "scrive",
+     "cite": "source/menu.ts:882",
+     "has": "Menu.setApplicationMenu(menu)"
+    },
+    {
+     "from": "Main window manager",
+     "to": "System tray and menu bar",
+     "data": "menu bar mode or tray setup",
+     "kind": "chiama",
+     "cite": "source/index.ts:379",
+     "has": "setUpMenuBarMode(mainWindow)"
+    },
+    {
+     "from": "Static icon and emoji assets",
+     "to": "System tray and menu bar",
+     "data": "initial tray or menu bar icon PNG",
+     "kind": "legge",
+     "cite": "source/tray.ts:96",
+     "has": "new Tray(getIconPath(false))"
+    },
+    {
+     "from": "System tray and menu bar",
+     "to": "macOS computer",
+     "data": "global shortcut Command+Shift+y and menu bar tray",
+     "kind": "scrive",
+     "cite": "source/menu-bar-mode.ts:22",
+     "has": "globalShortcut.register(menuBarShortcut"
+    },
+    {
+     "from": "System tray and menu bar",
+     "to": "Linux computer",
+     "data": "system tray icon and toggle context menu",
+     "kind": "scrive",
+     "cite": "source/tray.ts:98",
+     "has": "tray.setContextMenu(contextMenu)"
+    },
+    {
+     "from": "System tray and menu bar",
+     "to": "Windows PC",
+     "data": "system tray icon and toggle context menu",
+     "kind": "scrive",
+     "cite": "source/tray.ts:98",
+     "has": "tray.setContextMenu(contextMenu)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main window manager",
+     "kind": "avvio di un processo",
+     "what": "Caprine Electron process startup"
+    },
+    {
+     "node": "System tray and menu bar",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tray icon click or macOS global shortcut Command+Shift+y"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS computer",
+     "kind": "state change",
+     "what": "Window shown/hidden and Menu Bar Mode shortcut registered"
+    },
+    {
+     "node": "Linux computer",
+     "kind": "state change",
+     "what": "Window shown or minimized to system tray"
+    },
+    {
+     "node": "Windows PC",
+     "kind": "state change",
+     "what": "Window shown or minimized to system tray"
+    }
+   ]
+  },
+  {
+   "name": "Periodic automatic update check",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "User settings",
+    "Auto-update checker",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "User settings",
+     "to": "Auto-update checker",
+     "data": "autoUpdate enabled flag",
+     "kind": "legge",
+     "cite": "source/index.ts:68",
+     "has": "config.get('autoUpdate')"
+    },
+    {
+     "from": "Auto-update checker",
+     "to": "GitHub",
+     "data": "release check on startup and every four hours via electron-updater",
+     "kind": "chiama",
+     "cite": "source/index.ts:72",
+     "has": "autoUpdater.checkForUpdatesAndNotify()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Auto-update checker",
+     "kind": "orario",
+     "what": "Startup check and 4-hour setInterval timer in packaged builds"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "returned value",
+     "what": "Latest Caprine release metadata fetched and user notified if newer"
+    }
+   ]
+  },
+  {
+   "name": "Continuous integration type-check and linting",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "Tests workflow",
+    "Electron installer packages",
+    "Linux distribution packages"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "push or pull request event",
+     "kind": "attiva",
+     "cite": ".github/workflows/tests.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Tests workflow",
+     "data": "ubuntu-latest job execution",
+     "kind": "attiva",
+     "cite": ".github/workflows/tests.yml:12",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "from": "Tests workflow",
+     "to": "Electron installer packages",
+     "data": "npm ci, npm run test:tsc, npm run lint:xo, and npm run lint:stylelint",
+     "kind": "chiama",
+     "cite": ".github/workflows/tests.yml:35",
+     "has": "npm run test:tsc"
+    },
+    {
+     "from": "Tests workflow",
+     "to": "Linux distribution packages",
+     "data": "rpmlint check on packages/rpm/caprine.spec",
+     "kind": "chiama",
+     "cite": ".github/workflows/tests.yml:71",
+     "has": "rpmfiles: packages/rpm/caprine.spec"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Tests workflow",
+     "kind": "evento del repository",
+     "what": "Push (excluding gh-pages), pull_request, or reusable workflow_call"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Electron installer packages",
+     "kind": "returned value",
+     "what": "TypeScript build, xo, and stylelint pass/fail status"
+    },
+    {
+     "node": "Linux distribution packages",
+     "kind": "returned value",
+     "what": "RPM spec rpmlint pass/fail status"
+    }
+   ]
+  },
+  {
+   "name": "Multi-platform release packaging and publishing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "Build and publish workflow",
+    "Tests workflow",
+    "Electron installer packages",
+    "GitHub",
+    "Snap Store",
+    "Gemfury"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "git tag push",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:4",
+     "has": "tags:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and publish workflow",
+     "data": "macOS, Ubuntu, and Windows matrix jobs",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:11",
+     "has": "runs-on: ${{ matrix.os }}"
+    },
+    {
+     "from": "Build and publish workflow",
+     "to": "Tests workflow",
+     "data": "prerequisite CI verification",
+     "kind": "chiama",
+     "cite": ".github/workflows/build.yml:8",
+     "has": "uses: ./.github/workflows/tests.yml"
+    },
+    {
+     "from": "Build and publish workflow",
+     "to": "Electron installer packages",
+     "data": "npm ci, npm run build, and dist:mac/dist:win/dist:linux",
+     "kind": "chiama",
+     "cite": ".github/workflows/build.yml:28",
+     "has": "run: npm run build"
+    },
+    {
+     "from": "Build and publish workflow",
+     "to": "GitHub",
+     "data": "release installers published via electron-builder and GH_TOKEN",
+     "kind": "scrive",
+     "cite": ".github/workflows/build.yml:45",
+     "has": "GH_TOKEN"
+    },
+    {
+     "from": "Build and publish workflow",
+     "to": "Snap Store",
+     "data": "Linux Snap package published via SNAPCRAFT_STORE_CREDENTIALS",
+     "kind": "scrive",
+     "cite": ".github/workflows/build.yml:55",
+     "has": "SNAPCRAFT_STORE_CREDENTIALS"
+    },
+    {
+     "from": "Build and publish workflow",
+     "to": "Gemfury",
+     "data": "amd64 .deb package uploaded via curl",
+     "kind": "scrive",
+     "cite": ".github/workflows/build.yml:59",
+     "has": "push.fury.io/lefterisgar/"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Build and publish workflow",
+     "kind": "evento del repository",
+     "what": "Push of any git tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tests workflow",
+     "kind": "returned value",
+     "what": "Prerequisite type-check and linting verified"
+    },
+    {
+     "node": "Electron installer packages",
+     "kind": "state change",
+     "what": "macOS, Windows, and Linux installer bundles built"
+    },
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "macOS, Windows, and Linux artifacts uploaded to GitHub Releases"
+    },
+    {
+     "node": "Snap Store",
+     "kind": "state change",
+     "what": "Snap package published to stable channel"
+    },
+    {
+     "node": "Gemfury",
+     "kind": "state change",
+     "what": "Debian .deb package published to APT repo"
+    }
+   ]
+  },
+  {
+   "name": "Debian APT repository setup",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "User",
+    "Linux distribution packages",
+    "Gemfury",
+    "Linux computer"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Linux distribution packages",
+     "data": "execution of packages/deb/addRepo.sh",
+     "kind": "attiva",
+     "cite": "packages/deb/addRepo.sh:1",
+     "has": "#!/bin/bash"
+    },
+    {
+     "from": "Linux distribution packages",
+     "to": "Linux computer",
+     "data": "APT source entry written to /etc/apt/sources.list.d/caprine.list",
+     "kind": "scrive",
+     "cite": "packages/deb/addRepo.sh:66",
+     "has": "sudo tee $APT_SOURCE_PATH"
+    },
+    {
+     "from": "Linux computer",
+     "to": "Gemfury",
+     "data": "apt update and apt install caprine from apt.fury.io/lefterisgar",
+     "kind": "chiama",
+     "cite": "packages/deb/addRepo.sh:94",
+     "has": "sudo apt install -y caprine"
+    },
+    {
+     "from": "Gemfury",
+     "to": "Linux computer",
+     "data": "caprine .deb package archive downloaded by apt",
+     "kind": "trasferisce",
+     "cite": "packages/deb/addRepo.sh:94",
+     "has": "sudo apt install -y caprine"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Linux distribution packages",
+     "kind": "comando",
+     "what": "Running packages/deb/addRepo.sh on Debian/Ubuntu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Linux computer",
+     "kind": "state change",
+     "what": "Gemfury APT repository configured and Caprine installed"
+    }
+   ]
+  },
+  {
+   "name": "Weekly devcontainer dependency check",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependabot",
+    "Dependency update settings",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update settings",
+     "to": "Dependabot",
+     "data": "weekly devcontainers update schedule",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:9",
+     "has": "package-ecosystem: \"devcontainers\""
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "dependency update pull requests",
+     "kind": "scrive",
+     "cite": ".github/dependabot.yml:12",
+     "has": "interval: weekly"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Weekly Dependabot schedule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "Automated dependency update pull requests opened when updates exist"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": true
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "media/ folder, readme.md, license, and static/readme.md are excluded from runtime nodes",
+   "why": "documentation and binary media assets (media/ is explicitly excluded from electron-builder in package.json:112)"
+  },
+  {
+   "what": "Remote Facebook Messenger and Workplace Work Chat page code is outside this repository",
+   "why": "Caprine loads live remote web applications at runtime and interacts with them via CSS and fragile DOM selectors in source/browser/selectors.ts"
+  },
+  {
+   "what": "macOS Do Not Disturb sound toggling via update-dnd-mode IPC is never triggered",
+   "why": "source/index.ts:471 notes TODO: 'update-dnd-mode' is not called, and source/browser.ts:427 updateDoNotDisturb() is commented out"
+  },
+  {
+   "what": "OS theme change signal in source/index.ts:305 uses raw webContents.send('set-theme') while renderer listens with electron-better-ipc",
+   "why": "electron-better-ipc namespaces channel names internally, so static inspection shows a transport mismatch versus menu-triggered sendAction('set-theme')"
+  },
+  {
+   "what": "source/notifications-isolated.ts:80 assigns lowercase window.notification instead of window.Notification",
+   "why": "the isolated page shim may not intercept Messenger's standard window.Notification constructor; sidebar MutationObserver in source/browser/conversation-list.ts:252 sends notifications directly"
+  },
+  {
+   "what": "Connectivity check endpoints in source/ensure-online.ts:23 are defined inside the is-online npm library",
+   "why": "no remote probe URL is written in Caprine's own source files"
+  },
+  {
+   "what": "Homebrew, Arch Linux, Flathub Flatpak, Fedora Copr RPM build execution, and Chocolatey packaging live outside the repository",
+   "why": "readme.md documents those community/external channels, while only packages/rpm/caprine.spec and packages/deb/addRepo.sh are tracked here"
+  }
+ ]
 }

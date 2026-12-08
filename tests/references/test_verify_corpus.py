@@ -95,6 +95,9 @@ def test_l2_catches_store_mismatch_framework_external_and_duplicate_module_colli
          "description": "Desktop shell.", "languages": ["rust"], "technologies": []}
     )
     graph["module_edges"].append({"from": "demo", "to": "demo", "kind": "ipc"})
+    # 4) Invalid external species + cross-file species mismatch
+    graph["externals"][0]["type"] = "servizio o API"  # disagrees with system.json's "gateway"
+    graph["externals"].append({"name": "S3 bucket", "type": "storage", "declared_in": ["package.json"], "used_by": []})
 
     _write_case(tmp_path, "bad", source=source, system=system, graph=graph, commands=commands, expected=expected)
     errs = verify_corpus.check_l2_coherence("bad", fixtures=tmp_path)
@@ -102,6 +105,8 @@ def test_l2_catches_store_mismatch_framework_external_and_duplicate_module_colli
     assert "store:db/orders" in joined
     assert "laravel" in joined
     assert "unresolved or ambiguous" in joined or "ambiguous" in joined
+    assert "species disagree" in joined
+    assert "invalid external species 'storage'" in joined
 
 
 def test_l3_catches_directory_as_manifest_and_uncovered_root_cargo_toml(tmp_path):

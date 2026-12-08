@@ -775,9 +775,7 @@
     "apps/geolibre-desktop/src/lib/project-history-store.ts",
     "apps/geolibre-desktop/src/lib/plugin-archive-store.ts",
     "apps/geolibre-desktop/src/lib/language-pack-store.ts",
-    "store:localStorage/geolibre.desktopSettings",
-    "store:indexedDB/geolibre-edit-outbox",
-    "store:cacheStorage/geolibre-offline-basemaps"
+    "store:browser_local_storage"
    ],
    "what": "Client-side localStorage settings and preferences, IndexedDB libraries/history/edit outbox/plugin archives/ML models, and Workbox PWA/offline basemap CacheStorage.",
    "proof": [
@@ -941,7 +939,7 @@
    ],
    "members": [
     "apps/geolibre-desktop/src-tauri/src/secure_store.rs",
-    "store:keyring/org.geolibre.desktop"
+    "store:os_credential_store"
    ],
    "what": "Platform secret store (macOS/iOS Keychain, Windows Credential Manager, Linux Secret Service, Android encrypted AES-256-GCM vault) holding API tokens, OAuth refresh tokens, and database connection strings.",
    "proof": [
@@ -965,7 +963,7 @@
    "members": [
     "apps/geolibre-desktop/src-tauri/capabilities/default.json",
     "apps/geolibre-desktop/src-tauri/src/offline_packages.rs",
-    "store:fs/app_local_data"
+    "store:app_local_data_folder"
    ],
    "what": "App-private storage on desktop and mobile holding startup project snapshots, picked document copies, extracted offline tile packages, external plugin archives, persisted fs scopes, and uv runtimes.",
    "proof": [
@@ -1092,7 +1090,7 @@
    "members": [
     "backend/geolibre_server/geolibre_server/app/runtime.py",
     "backend/geolibre_server/geolibre_server/app/tenant.py",
-    "store:fs/sidecar_runtime"
+    "store:sidecar_temp_and_runtime_storage"
    ],
    "what": "Managed uv Python environments, tenant-isolated scratch directories, and conversion input/output files under GEOLIBRE_CONVERSION_ROOTS (/data in Docker).",
    "proof": [
@@ -1244,7 +1242,7 @@
    "members": [
     "backend/geolibre_server_api/geolibre_server_api/main.py::FileStorage",
     "backend/geolibre_server_api/geolibre_server_api/main.py::S3Storage",
-    "store:objects/projects"
+    "store:project_object_storage"
    ],
    "what": "Versioned project document (.geolibre.json) and thumbnail blob storage on local disk (/data/objects) or an S3-compatible bucket.",
    "proof": [
@@ -1411,7 +1409,8 @@
    "members": [
     "workers/collab/src/session.ts",
     "workers/collab-node/src/store.ts",
-    "store:sqlite/collab_sessions"
+    "store:collab_do_sqlite",
+    "store:collab_node_sqlite"
    ],
    "what": "Durable Object SQLite state (Cloudflare) or local SQLite file (/data/collab.sqlite in Node) storing Yjs snapshots and session logs.",
    "proof": [

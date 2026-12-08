@@ -1,377 +1,395 @@
 {
-  "case": "winui-gallery",
-  "root": "winui-gallery",
-  "scope": "sistema",
-  "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "winui-gallery",
+ "root": "winui-gallery",
+ "scope": "sistema",
+ "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "WinUI Gallery",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Interactive gallery app showcasing WinUI 3 controls, source generator, and catalog tools.",
+   "proof": [
     {
-      "name": "Windows developer",
-      "type": "attore",
-      "what": "Starts the Windows app or regenerates the sample index.",
-      "proof": [
-        {
-          "at": "README.md:85",
-          "has": "winapp run"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "WinUI Gallery app",
-      "type": "applicazione",
-      "what": "Hosts the navigation frame and interactive sample pages.",
-      "proof": [
-        {
-          "at": "WinUIGallery/App.xaml.cs:47",
-          "has": "new MainWindow()"
-        }
-      ],
-      "members": [
-        "WinUIGallery"
-      ]
-    },
-    {
-      "name": "Button sample",
-      "type": "schermata",
-      "what": "Demonstrates live Button interaction and updates the sample status.",
-      "proof": [
-        {
-          "at": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:25",
-          "has": "Control1Output.Text"
-        }
-      ],
-      "inside": "WinUI Gallery app",
-      "members": [
-        "WinUIGallery/Samples/Button"
-      ]
-    },
-    {
-      "name": "Gallery control metadata",
-      "type": "filesystem",
-      "what": "Bundled catalog of gallery control groups.",
-      "proof": [
-        {
-          "at": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
-          "has": "ControlInfoData.json"
-        }
-      ],
-      "inside": "WinUI Gallery app",
-      "members": [
-        "WinUIGallery/SampleSupport/Data"
-      ]
-    },
-    {
-      "name": "Sample catalog exporter",
-      "type": "funzionalità",
-      "what": "Generates or verifies the published sample index as a separate task.",
-      "proof": [
-        {
-          "at": "tools/CatalogExporter/Program.cs:23",
-          "has": "generate"
-        }
-      ],
-      "members": [
-        "tools/CatalogExporter"
-      ]
-    },
-    {
-      "name": "Generated sample catalog",
-      "type": "filesystem",
-      "what": "Generated JSON index for external tooling.",
-      "proof": [
-        {
-          "at": "catalog/README.md:39",
-          "has": "CatalogExporter.Tests"
-        }
-      ],
-      "members": [
-        "catalog"
-      ]
-    },
-    {
-      "name": "UI test suite",
-      "type": "funzionalità",
-      "what": "Runs packaged Windows UI tests through VSTest.",
-      "proof": [
-        {
-          "at": ".pipelines/azure-pipelines.yml:98",
-          "has": "Run UI Tests"
-        }
-      ],
-      "members": [
-        "tests/WinUIGallery.UITests"
-      ]
-    },
-    {
-      "name": "Azure Pipelines",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "azure-pipelines",
-      "family": "provider",
-      "role": "Package and test the x64 Windows gallery",
-      "mode": "Azure Pipelines Windows agent and tasks",
-      "what": "Publishes a Debug x64 package, installs the resulting gallery and runs the published UI tests via WinAppDriver.",
-      "proof": [
-        {
-          "at": ".pipelines/azure-pipelines.yml:45",
-          "has": "Build WinUI Gallery Package"
-        }
-      ]
+     "at": "WinUIGallery/App.xaml.cs:47",
+     "has": "new MainWindow()"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Windows developer",
+   "type": "attore",
+   "what": "Starts the Windows app or regenerates the sample index.",
+   "proof": [
     {
-      "name": "Start the gallery and load control metadata",
-      "area": "esercizio",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Windows developer",
-        "WinUI Gallery app",
-        "Gallery control metadata"
-      ],
-      "entries": [
-        {
-          "node": "Windows developer",
-          "kind": "avvio di un processo",
-          "what": "Starts the app using the documented Windows launcher."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Gallery control metadata",
-          "what": "Reads the bundled control groups for navigation."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Windows developer",
-          "to": "WinUI Gallery app",
-          "kind": "attiva",
-          "data": "Build and run the Windows app",
-          "cite": "README.md:85",
-          "has": "winapp run"
-        },
-        {
-          "from": "Gallery control metadata",
-          "to": "WinUI Gallery app",
-          "kind": "legge",
-          "data": "Load the shipped sample group metadata",
-          "cite": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
-          "has": "FileLoader.LoadText("
-        }
-      ]
-    },
-    {
-      "name": "Open and use the Button example",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Windows developer",
-        "WinUI Gallery app",
-        "Button sample"
-      ],
-      "entries": [
-        {
-          "node": "Windows developer",
-          "kind": "controllo dell'interfaccia",
-          "what": "Opens a control sample and interacts with a button."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Button sample",
-          "what": "Updates the output label with the clicked control name."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Windows developer",
-          "to": "WinUI Gallery app",
-          "kind": "attiva",
-          "data": "Navigate to a sample in the frame",
-          "cite": "WinUIGallery/MainWindow.xaml.cs:196",
-          "has": "rootFrame.Navigate("
-        },
-        {
-          "from": "WinUI Gallery app",
-          "to": "Button sample",
-          "kind": "attiva",
-          "data": "Dispatch the selected Button click",
-          "cite": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:16",
-          "has": "Button_Click("
-        }
-      ]
-    },
-    {
-      "name": "Regenerate the sample index",
-      "area": "esercizio",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Windows developer",
-        "Sample catalog exporter",
-        "Generated sample catalog"
-      ],
-      "entries": [
-        {
-          "node": "Windows developer",
-          "kind": "comando",
-          "what": "Invokes the catalog export tool with generate."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Generated sample catalog",
-          "what": "Writes the new reproducible index JSON."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Windows developer",
-          "to": "Sample catalog exporter",
-          "kind": "attiva",
-          "data": "Call the generator from the repo root",
-          "cite": "catalog/README.md:31",
-          "has": "dotnet run --project tools/CatalogExporter -- generate"
-        },
-        {
-          "from": "Sample catalog exporter",
-          "to": "Generated sample catalog",
-          "kind": "scrive",
-          "data": "Write the generated JSON index",
-          "cite": "tools/CatalogExporter/Program.cs:57",
-          "has": "File.WriteAllText(absolutePath, content)"
-        }
-      ]
-    },
-    {
-      "name": "Run installed-gallery UI tests",
-      "area": "esercizio",
-      "types": [
-        "devops"
-      ],
-      "nodes": [
-        "Azure Pipelines",
-        "UI test suite",
-        "WinUI Gallery app"
-      ],
-      "entries": [
-        {
-          "node": "Azure Pipelines",
-          "kind": "evento del repository",
-          "what": "A main-branch pipeline run builds and installs the gallery package."
-        }
-      ],
-      "effects": [
-        {
-          "node": "WinUI Gallery app",
-          "what": "Exercises the installed app using the Windows application driver."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Azure Pipelines",
-          "to": "WinUI Gallery app",
-          "kind": "attiva",
-          "data": "Publish the x64 gallery package",
-          "cite": ".pipelines/azure-pipelines.yml:45",
-          "has": "Build WinUI Gallery Package"
-        },
-        {
-          "from": "Azure Pipelines",
-          "to": "UI test suite",
-          "kind": "attiva",
-          "data": "Start the Windows application driver and run the published test assembly",
-          "cite": ".pipelines/azure-pipelines.yml:97",
-          "has": "VSTest@2"
-        },
-        {
-          "from": "UI test suite",
-          "to": "WinUI Gallery app",
-          "kind": "chiama",
-          "data": "Exercise the previously installed gallery package",
-          "cite": ".pipelines/azure-pipelines.yml:86",
-          "has": "./Install.ps1 -Force"
-        }
-      ]
+     "at": "README.md:85",
+     "has": "winapp run"
     }
-  ],
-  "areas": [
+   ],
+   "position": "external"
+  },
+  {
+   "name": "WinUI Gallery app",
+   "type": "applicazione",
+   "what": "Hosts the navigation frame and interactive sample pages.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": false
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "WinUIGallery/App.xaml.cs:47",
+     "has": "new MainWindow()"
     }
-  ],
-  "packages": [
+   ],
+   "members": [
+    "WinUIGallery"
+   ],
+   "inside": "WinUI Gallery"
+  },
+  {
+   "name": "Button sample",
+   "type": "schermata",
+   "what": "Demonstrates live Button interaction and updates the sample status.",
+   "proof": [
     {
-      "path": "WinUIGallery",
-      "manifest": "WinUIGallery/WinUIGallery.csproj",
-      "kind": "dotnet-project"
-    },
-    {
-      "path": "WinUIGallery.SourceGenerator",
-      "manifest": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj",
-      "kind": "dotnet-project"
-    },
-    {
-      "path": "tools/CatalogExporter",
-      "manifest": "tools/CatalogExporter/CatalogExporter.csproj",
-      "kind": "dotnet-project"
-    },
-    {
-      "path": "tests/WinUIGallery.CatalogExporter.Tests",
-      "manifest": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
-      "kind": "dotnet-project"
-    },
-    {
-      "path": "tests/WinUIGallery.UnitTests",
-      "manifest": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
-      "kind": "dotnet-project"
-    },
-    {
-      "path": "tests/WinUIGallery.UITests",
-      "manifest": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj",
-      "kind": "dotnet-project"
+     "at": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:25",
+     "has": "Control1Output.Text"
     }
-  ],
-  "gaps": [
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples/Button"
+   ]
+  },
+  {
+   "name": "Gallery control metadata",
+   "type": "filesystem",
+   "what": "Bundled catalog of gallery control groups.",
+   "proof": [
     {
-      "what": "Live gallery and UI automation depend on Windows.",
-      "why": "The catalog tool and its tests target .NET 10 without the Gallery's WinUI project reference."
+     "at": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
+     "has": "ControlInfoData.json"
     }
-  ]
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/SampleSupport/Data"
+   ]
+  },
+  {
+   "name": "Sample catalog exporter",
+   "type": "funzionalità",
+   "what": "Generates or verifies the published sample index as a separate task.",
+   "proof": [
+    {
+     "at": "tools/CatalogExporter/Program.cs:23",
+     "has": "generate"
+    }
+   ],
+   "members": [
+    "tools/CatalogExporter"
+   ],
+   "inside": "WinUI Gallery"
+  },
+  {
+   "name": "Generated sample catalog",
+   "type": "filesystem",
+   "what": "Generated JSON index for external tooling.",
+   "proof": [
+    {
+     "at": "catalog/README.md:39",
+     "has": "CatalogExporter.Tests"
+    }
+   ],
+   "members": [
+    "catalog"
+   ],
+   "inside": "WinUI Gallery"
+  },
+  {
+   "name": "UI test suite",
+   "type": "funzionalità",
+   "what": "Runs packaged Windows UI tests through VSTest.",
+   "proof": [
+    {
+     "at": ".pipelines/azure-pipelines.yml:98",
+     "has": "Run UI Tests"
+    }
+   ],
+   "members": [
+    "tests/WinUIGallery.UITests"
+   ],
+   "inside": "WinUI Gallery"
+  },
+  {
+   "name": "Azure Pipelines",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "azure-pipelines",
+   "family": "provider",
+   "role": "Package and test the x64 Windows gallery",
+   "mode": "Azure Pipelines Windows agent and tasks",
+   "what": "Publishes a Debug x64 package, installs the resulting gallery and runs the published UI tests via WinAppDriver.",
+   "proof": [
+    {
+     "at": ".pipelines/azure-pipelines.yml:45",
+     "has": "Build WinUI Gallery Package"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Start the gallery and load control metadata",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "WinUI Gallery app",
+    "Gallery control metadata"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "avvio di un processo",
+     "what": "Starts the app using the documented Windows launcher."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery control metadata",
+     "what": "Reads the bundled control groups for navigation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Build and run the Windows app",
+     "cite": "README.md:85",
+     "has": "winapp run"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Load the shipped sample group metadata",
+     "cite": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
+     "has": "FileLoader.LoadText("
+    }
+   ]
+  },
+  {
+   "name": "Open and use the Button example",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "WinUI Gallery app",
+    "Button sample"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens a control sample and interacts with a button."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Button sample",
+     "what": "Updates the output label with the clicked control name."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Navigate to a sample in the frame",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:196",
+     "has": "rootFrame.Navigate("
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Button sample",
+     "kind": "attiva",
+     "data": "Dispatch the selected Button click",
+     "cite": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:16",
+     "has": "Button_Click("
+    }
+   ]
+  },
+  {
+   "name": "Regenerate the sample index",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample catalog exporter",
+    "Generated sample catalog"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "comando",
+     "what": "Invokes the catalog export tool with generate."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated sample catalog",
+     "what": "Writes the new reproducible index JSON."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample catalog exporter",
+     "kind": "attiva",
+     "data": "Call the generator from the repo root",
+     "cite": "catalog/README.md:31",
+     "has": "dotnet run --project tools/CatalogExporter -- generate"
+    },
+    {
+     "from": "Sample catalog exporter",
+     "to": "Generated sample catalog",
+     "kind": "scrive",
+     "data": "Write the generated JSON index",
+     "cite": "tools/CatalogExporter/Program.cs:57",
+     "has": "File.WriteAllText(absolutePath, content)"
+    }
+   ]
+  },
+  {
+   "name": "Run installed-gallery UI tests",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Azure Pipelines",
+    "UI test suite",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "Azure Pipelines",
+     "kind": "evento del repository",
+     "what": "A main-branch pipeline run builds and installs the gallery package."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinUI Gallery app",
+     "what": "Exercises the installed app using the Windows application driver."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Azure Pipelines",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Publish the x64 gallery package",
+     "cite": ".pipelines/azure-pipelines.yml:45",
+     "has": "Build WinUI Gallery Package"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "UI test suite",
+     "kind": "attiva",
+     "data": "Start the Windows application driver and run the published test assembly",
+     "cite": ".pipelines/azure-pipelines.yml:97",
+     "has": "VSTest@2"
+    },
+    {
+     "from": "UI test suite",
+     "to": "WinUI Gallery app",
+     "kind": "chiama",
+     "data": "Exercise the previously installed gallery package",
+     "cite": ".pipelines/azure-pipelines.yml:86",
+     "has": "./Install.ps1 -Force"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": "WinUIGallery",
+   "manifest": "WinUIGallery/WinUIGallery.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "WinUIGallery.SourceGenerator",
+   "manifest": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "tools/CatalogExporter",
+   "manifest": "tools/CatalogExporter/CatalogExporter.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "tests/WinUIGallery.CatalogExporter.Tests",
+   "manifest": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "tests/WinUIGallery.UnitTests",
+   "manifest": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "tests/WinUIGallery.UITests",
+   "manifest": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj",
+   "kind": "dotnet-project"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Live gallery and UI automation depend on Windows.",
+   "why": "The catalog tool and its tests target .NET 10 without the Gallery's WinUI project reference."
+  }
+ ]
 }

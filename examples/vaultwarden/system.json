@@ -1,371 +1,4021 @@
 {
-  "case": "vaultwarden",
-  "root": "vaultwarden",
-  "scope": "sistema",
-  "commit": "2b31cea14776d398dffe37056c27d22393a31eb9",
-  "made": "2026-12-02",
-  "nodes": [
-    {"name": "Vaultwarden", "type": "altro", "members": ["."], "what": "Self-hosted server that implements the Bitwarden client API in Rust with Rocket, keeps vaults in SQLite, MySQL or PostgreSQL through Diesel, serves an admin panel and, when its files are present, the downloaded Bitwarden Web Vault build.", "proof": [{"at": "src/main.rs:584", "has": "api::core_routes()"}, {"at": "Cargo.toml:4", "has": "AGPL-3.0-only"}]},
-    {"name": "Vaultwarden server", "type": "servizio o API", "inside": "Vaultwarden", "members": ["src/main.rs", "src/api/mod.rs", "src/error.rs", "src/util.rs", "src/http_client.rs", "src/ratelimit.rs", "src/crypto.rs", "src/storage.rs", "macros", "Cargo.toml", "Cargo.lock", "build.rs"], "what": "Rocket application configured from the ROCKET_* figment that mounts its route sets under /, /api, /admin, /events, /identity, /icons and /notifications below the path of DOMAIN, with rate limits, an outbound HTTP client and file storage on the filesystem or S3.", "proof": [{"at": "src/main.rs:556", "has": "rocket::Config::figment()"}, {"at": "src/main.rs:584", "has": "\"/api\""}]},
-    {"name": "Configuration", "type": "altro", "inside": "Vaultwarden server", "members": ["src/config.rs"], "what": "Settings declared in one make_config! macro: each is read from the environment variable of its upper-case name (or NAME_FILE), from the .env file named by ENV_FILE, and from config.json in the data folder, which the admin panel writes and which wins over the environment.", "proof": [{"at": "src/config.rs:227", "has": "get_env(\"ENV_FILE\")"}, {"at": "src/config.rs:276", "has": "operator.read(&CONFIG_FILENAME)"}]},
-    {"name": "Identity endpoint", "type": "autenticazione", "inside": "Vaultwarden server", "members": ["src/api/identity.rs"], "what": "/identity routes: the token endpoint with password, refresh_token, client_credentials (API key), webauthn and SSO authorization_code grants, prelogin, account registration and the OpenID Connect redirects.", "proof": [{"at": "src/api/identity.rs:66", "has": "match data.grant_type"}, {"at": "src/api/identity.rs:60", "has": "/connect/token"}]},
-    {"name": "Token and key handling", "type": "autenticazione", "inside": "Vaultwarden server", "members": ["src/auth.rs", "src/auth/send.rs"], "what": "Signs and checks the JWTs of logins, invitations, file downloads and the admin session with an RSA key that is read, or created and written, at startup; request guards for users, organization roles and the admin token.", "proof": [{"at": "src/auth.rs:84", "has": "operator.read(&rsa_key_filename)"}, {"at": "src/auth.rs:96", "has": "operator.write(&rsa_key_filename"}]},
-    {"name": "Two-step login", "type": "autenticazione", "inside": "Vaultwarden server", "members": ["src/api/core/two_factor", "src/auth/two_factor.rs"], "what": "/api/two-factor routes that enable an authenticator app (TOTP), email codes, WebAuthn keys, YubiKey OTP and Duo, recovery codes and protected-action codes, used again when a sign-in needs a second factor.", "proof": [{"at": "src/api/core/two_factor/authenticator.rs:150", "has": "twofactor.save(conn)"}, {"at": "src/api/core/two_factor/email.rs:148", "has": "mail::send_token("}]},
-    {"name": "Passkey sign-in API", "type": "autenticazione", "inside": "Vaultwarden server", "members": ["src/api/core/webauthn_login.rs"], "what": "/api/webauthn routes that register, update and delete passkeys usable for passwordless sign-in through the webauthn grant.", "proof": [{"at": "src/api/core/webauthn_login.rs:320", "has": "\"/webauthn\""}]},
-    {"name": "Single sign-on", "type": "autenticazione", "inside": "Vaultwarden server", "members": ["src/sso.rs", "src/sso_client.rs"], "what": "OpenID Connect client that discovers the provider at SSO_AUTHORITY, builds the authorize URL, exchanges the code, reads the user info and links users to the provider subject.", "proof": [{"at": "src/sso_client.rs:121", "has": "discover_async"}, {"at": "src/sso.rs:282", "has": "client.exchange_code(code"}]},
-    {"name": "Accounts API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/accounts.rs"], "what": "/api/accounts, /api/devices, /api/auth-requests and /api/tasks routes: registration, profile, keys and key rotation, password and KDF change, email change, deletion, API keys, devices and login-with-device requests.", "proof": [{"at": "src/api/core/accounts.rs:515", "has": "pub async fn register"}]},
-    {"name": "Vault items API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/ciphers.rs"], "what": "/api/sync and /api/ciphers routes: full vault sync, create, update, share, move, delete, restore, archive, import and purge of vault items, and their attachments.", "proof": [{"at": "src/api/core/ciphers.rs:132", "has": "Cipher::find_by_user_visible"}, {"at": "src/api/core/ciphers.rs:743", "has": "cipher.save(conn)"}]},
-    {"name": "Folders API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/folders.rs"], "what": "/api/folders routes that list, create, rename and delete a user's folders.", "proof": [{"at": "src/api/core/folders.rs:53", "has": "folder.save(&conn)"}]},
-    {"name": "Organizations API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/organizations.rs"], "what": "/api/organizations routes and related ones: organizations, collections, members and invitations, groups, policies, organization import, account recovery and organization API keys.", "proof": [{"at": "src/api/core/organizations.rs:232", "has": "org.save(&conn)"}, {"at": "src/api/core/organizations.rs:1181", "has": "/users/invite"}]},
-    {"name": "Directory import API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/public.rs"], "what": "POST /api/public/organization/import, authenticated with an organization API key, that adds, invites and removes members and groups from a directory export.", "proof": [{"at": "src/api/core/public.rs:53", "has": "/public/organization/import"}]},
-    {"name": "Emergency access API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/emergency_access.rs"], "what": "/api/emergency-access routes: invite a trusted contact, confirm, request access, approve or reject, then view the grantor's vault or take over the account.", "proof": [{"at": "src/api/core/emergency_access.rs:271", "has": "new_emergency_access.save(&conn)"}]},
-    {"name": "Send API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/sends.rs"], "what": "/api/sends routes that create text or file Sends and let anyone with the link access them, with expiry, access count and optional password.", "proof": [{"at": "src/api/core/sends.rs:220", "has": "send.save(&conn)"}, {"at": "src/api/core/sends.rs:394", "has": "/sends/access"}]},
-    {"name": "Event log API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/events.rs"], "what": "Organization, item, Send and member event queries under /api, POST /events/collect for events sent by clients, and the log_event function the other APIs call.", "proof": [{"at": "src/api/core/events.rs:393", "has": "event.save(conn)"}, {"at": "src/api/core/events.rs:206", "has": "/collect"}]},
-    {"name": "Settings and server info API", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/api/core/mod.rs", "src/static/global_domains.json"], "what": "Equivalent domains settings, the Have I Been Pwned breach lookup, and /api/alive, /api/now, /api/version and /api/config.", "proof": [{"at": "src/api/core/mod.rs:160", "has": "hibp-api-key"}]},
-    {"name": "Notifications hub", "type": "servizio o API", "inside": "Vaultwarden server", "members": ["src/api/notifications.rs"], "what": "WebSocket hubs /notifications/hub for signed-in clients and /notifications/anonymous-hub for login-with-device requests; sends sync messages to connected clients and passes them to the push relay client.", "proof": [{"at": "src/api/notifications.rs:153", "has": "Arc::clone(&WS_USERS)"}, {"at": "src/api/notifications.rs:509", "has": "CONFIG.enable_websocket()"}]},
-    {"name": "Push relay client", "type": "servizio o API", "inside": "Vaultwarden server", "members": ["src/api/push.rs"], "what": "When PUSH_ENABLED, gets a token from the Bitwarden identity service and registers devices and sends notifications through the Bitwarden push relay, for mobile clients.", "proof": [{"at": "src/api/push.rs:293", "has": "/push/send"}, {"at": "src/api/push.rs:62", "has": "/connect/token"}]},
-    {"name": "Icon service", "type": "servizio o API", "inside": "Vaultwarden server", "members": ["src/api/icons.rs"], "what": "/icons/<host>/icon.png: with ICON_SERVICE internal it fetches the site's favicon and caches it; otherwise it redirects to the configured external icon service.", "proof": [{"at": "src/api/icons.rs:546", "has": "operator.write(path, icon)"}, {"at": "src/api/icons.rs:98", "has": "_icon_service_url()"}]},
-    {"name": "Web routes", "type": "servizio o API", "inside": "Vaultwarden server", "members": ["src/api/web.rs", "src/static/images", "src/static/templates/404.hbs", "src/static/templates/scss", "src/static/scripts/404.css"], "what": "Serves the Web Vault files from WEB_VAULT_FOLDER when WEB_VAULT_ENABLED, attachment downloads checked by a token, /alive and the bundled static files under /vw_static.", "proof": [{"at": "src/api/web.rs:225", "has": "CONFIG.web_vault_folder()"}, {"at": "src/api/web.rs:228", "has": "/attachments/<cipher_id>/<file_id>"}]},
-    {"name": "Admin API", "type": "servizio o API", "inside": "Vaultwarden server", "members": ["src/api/admin.rs"], "what": "/admin routes behind ADMIN_TOKEN: login, user and organization management, saving the configuration, SQLite backup and diagnostics; when no token is set the panel answers that it is disabled.", "proof": [{"at": "src/api/admin.rs:209", "has": "encode_jwt(&claims)"}, {"at": "src/api/admin.rs:103", "has": "The admin panel is disabled"}]},
-    {"name": "Mail sender", "type": "servizio o API", "inside": "Vaultwarden server", "members": ["src/mail.rs", "src/static/templates/email"], "what": "Renders the Handlebars email templates and sends them with lettre through SMTP or a sendmail command.", "proof": [{"at": "src/mail.rs:702", "has": "smtp_transport().send(email)"}, {"at": "src/mail.rs:686", "has": "sendmail_transport().send(email)"}]},
-    {"name": "Command line", "type": "funzionalità", "inside": "Vaultwarden server", "members": ["src/main.rs::parse_args"], "what": "`vaultwarden hash [--preset]` prompts for a password and prints the Argon2id string for ADMIN_TOKEN; `vaultwarden backup` copies the SQLite database; SIGUSR1 triggers the same backup.", "proof": [{"at": "src/main.rs:160", "has": "rpassword::prompt_password"}, {"at": "src/main.rs:188", "has": "db::backup_sqlite()"}]},
-    {"name": "Test seeder", "type": "servizio o API", "inside": "Vaultwarden server", "members": ["src/api/test_seeder.rs"], "what": "/test/seeder routes compiled only with the unsafe_test_mode feature, which create and delete test accounts and data for the SDK live tests.", "proof": [{"at": "src/main.rs:577", "has": "/test/seeder"}, {"at": "src/api/test_seeder.rs:107", "has": "/seed"}]},
-    {"name": "Job scheduler", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/main.rs::schedule_jobs"], "what": "Thread that ticks every JOB_POLL_INTERVAL_MS and runs each job whose cron schedule is set and due.", "proof": [{"at": "src/main.rs:91", "has": "schedule_jobs(pool.clone())"}]},
-    {"name": "Send purge job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/sends.rs::purge_sends"], "what": "Deletes Sends past their deletion date and logs each deletion (SEND_PURGE_SCHEDULE).", "proof": [{"at": "src/api/core/sends.rs:63", "has": "Send::find_by_past_deletion_date"}]},
-    {"name": "Trash purge job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/ciphers.rs::purge_trashed_ciphers"], "what": "Permanently deletes vault items left in the trash longer than TRASH_AUTO_DELETE_DAYS (TRASH_PURGE_SCHEDULE).", "proof": [{"at": "src/api/core/ciphers.rs:115", "has": "Cipher::purge_trash"}]},
-    {"name": "Incomplete two-step login notice job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/two_factor/mod.rs::send_incomplete_2fa_notifications"], "what": "Emails users whose sign-in stopped at the second factor for longer than INCOMPLETE_2FA_TIME_LIMIT minutes (INCOMPLETE_2FA_SCHEDULE).", "proof": [{"at": "src/api/core/two_factor/mod.rs:236", "has": "TwoFactorIncomplete::find_logins_before"}]},
-    {"name": "Emergency request timeout job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/emergency_access.rs::emergency_request_timeout_job"], "what": "Grants emergency access requests whose wait time has passed and emails both parties (EMERGENCY_REQUEST_TIMEOUT_SCHEDULE).", "proof": [{"at": "src/api/core/emergency_access.rs:819", "has": "find_all_recoveries_initiated"}]},
-    {"name": "Emergency reminder job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/emergency_access.rs::emergency_notification_reminder_job"], "what": "Reminds grantors by email of pending emergency access requests (EMERGENCY_NOTIFICATION_REMINDER_SCHEDULE).", "proof": [{"at": "src/api/core/emergency_access.rs:893", "has": "find_all_recoveries_initiated"}]},
-    {"name": "Auth request purge job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/accounts.rs::purge_auth_requests"], "what": "Deletes expired login-with-device requests (AUTH_REQUEST_PURGE_SCHEDULE).", "proof": [{"at": "src/api/core/accounts.rs:2655", "has": "purge_expired_auth_requests"}]},
-    {"name": "Duo context purge job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/two_factor/duo_oidc.rs::purge_duo_contexts"], "what": "Deletes expired Duo Universal Prompt contexts when Duo is enabled (DUO_CONTEXT_PURGE_SCHEDULE).", "proof": [{"at": "src/api/core/two_factor/duo_oidc.rs:341", "has": "purge_duo_contexts"}]},
-    {"name": "Event cleanup job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/api/core/events.rs::event_cleanup_job"], "what": "Deletes organization events older than EVENTS_DAYS_RETAIN when events are enabled (EVENT_CLEANUP_SCHEDULE).", "proof": [{"at": "src/api/core/events.rs:446", "has": "Event::clean_events"}]},
-    {"name": "Incomplete SSO purge job", "type": "lavoro a orario", "inside": "Vaultwarden server", "members": ["src/db/models/sso_auth.rs::delete_expired"], "what": "Deletes SSO sign-in states that were never completed (PURGE_INCOMPLETE_SSO_AUTH).", "proof": [{"at": "src/db/models/sso_auth.rs:142", "has": "delete_expired"}]},
-    {"name": "Admin panel", "type": "applicazione", "inside": "Vaultwarden", "on": ["Browser"], "members": ["src/static/templates/admin/base.hbs", "src/static/scripts/admin.js", "src/static/scripts/admin.css", "src/static/scripts/bootstrap.bundle.js", "src/static/scripts/bootstrap.css", "src/static/scripts/datatables.js", "src/static/scripts/datatables.css", "src/static/scripts/jdenticon-3.3.0.js"], "what": "Server-rendered Handlebars pages under /admin with vendored Bootstrap, DataTables and Jdenticon; its scripts call the /admin API with fetch.", "proof": [{"at": "src/static/templates/admin/base.hbs:8", "has": "Vaultwarden Admin Panel"}]},
-    {"name": "Admin login screen", "type": "schermata", "inside": "Admin panel", "members": ["src/static/templates/admin/login.hbs"], "what": "Form that posts the admin token to /admin.", "proof": [{"at": "src/static/templates/admin/login.hbs:15", "has": "{{urlpath}}/admin"}]},
-    {"name": "Admin settings screen", "type": "schermata", "inside": "Admin panel", "members": ["src/static/templates/admin/settings.hbs", "src/static/scripts/admin_settings.js"], "what": "Editable view of every configuration group with save, reset, SMTP test and database backup buttons.", "proof": [{"at": "src/static/scripts/admin_settings.js:47", "has": "/admin/config"}]},
-    {"name": "Admin users screen", "type": "schermata", "inside": "Admin panel", "members": ["src/static/templates/admin/users.hbs", "src/static/scripts/admin_users.js"], "what": "Table of users with invite, delete, deauthorize, disable, enable, remove two-step login and organization role actions.", "proof": [{"at": "src/static/scripts/admin_users.js:16", "has": "/admin/users/${id}/delete"}]},
-    {"name": "Admin organizations screen", "type": "schermata", "inside": "Admin panel", "members": ["src/static/templates/admin/organizations.hbs", "src/static/scripts/admin_organizations.js"], "what": "Table of organizations with a delete action.", "proof": [{"at": "src/static/scripts/admin_organizations.js:21", "has": "/admin/organizations/${org_uuid}/delete"}]},
-    {"name": "Admin diagnostics screen", "type": "schermata", "inside": "Admin panel", "members": ["src/static/templates/admin/diagnostics.hbs", "src/static/scripts/admin_diagnostics.js"], "what": "Versions, latest releases, database, DNS, time and WebSocket checks, with a copy of the support information.", "proof": [{"at": "src/static/scripts/admin_diagnostics.js:395", "has": "/notifications/anonymous-hub"}]},
-    {"name": "Web Vault", "type": "applicazione", "position": "unseen", "on": ["Browser"], "where": "Not in this repository: the container copies it from the docker.io/vaultwarden/web-vault image (docker/Dockerfile.debian:30, :198); the server serves it from WEB_VAULT_FOLDER (src/config.rs:575, src/api/web.rs:225).", "what": "Bitwarden's web client, built elsewhere and downloaded, that the browser runs and that calls the /identity, /api and /notifications routes.", "proof": [{"at": "docker/Dockerfile.debian:198", "has": "COPY --from=vault /web-vault ./web-vault"}, {"at": "src/main.rs:530", "has": "join(\"index.html\")"}]},
-    {"name": "Database", "type": "database", "inside": "Vaultwarden", "on": ["SQLite", "MySQL or MariaDB", "Postgres"], "members": ["migrations", "diesel.toml", "src/db/mod.rs", "src/db/schema.rs", "src/db/models", "src/db/query_logger.rs"], "what": "Diesel schema migrated at startup in SQLite, MySQL/MariaDB or PostgreSQL, chosen by the DATABASE_URL scheme among the backends compiled in by Cargo features.", "proof": [{"at": "src/main.rs:90", "has": "create_db_pool()"}, {"at": "src/db/schema.rs:190", "has": "users (uuid)"}]},
-    {"name": "Users", "type": "entità", "inside": "Database", "members": ["store:users", "store:user_signature_key_pairs"], "what": "Accounts with email, master password hash and KDF settings, encrypted keys, security stamp and API key.", "proof": [{"at": "src/db/schema.rs:190", "has": "users (uuid)"}]},
-    {"name": "Devices", "type": "entità", "inside": "Database", "members": ["store:devices"], "what": "Client devices of each user with refresh token and push registration.", "proof": [{"at": "src/db/schema.rs:47", "has": "devices (uuid, user_uuid)"}]},
-    {"name": "Vault items", "type": "entità", "inside": "Database", "members": ["store:ciphers", "store:ciphers_collections", "store:favorites", "store:folders_ciphers", "store:archives"], "what": "Encrypted logins, notes, cards and identities with their collections, folders, favorites and archive marks.", "proof": [{"at": "src/db/schema.rs:12", "has": "ciphers (uuid)"}]},
-    {"name": "Attachment records", "type": "entità", "inside": "Database", "members": ["store:attachments"], "what": "Name, size and key of each file attached to a vault item.", "proof": [{"at": "src/db/schema.rs:2", "has": "attachments (id)"}]},
-    {"name": "Folders", "type": "entità", "inside": "Database", "members": ["store:folders"], "what": "Encrypted folder names of a user.", "proof": [{"at": "src/db/schema.rs:91", "has": "folders (uuid)"}]},
-    {"name": "Collections", "type": "entità", "inside": "Database", "members": ["store:collections", "store:users_collections", "store:collections_groups"], "what": "Organization collections and the access of members and groups to them.", "proof": [{"at": "src/db/schema.rs:38", "has": "collections (uuid)"}]},
-    {"name": "Organization records", "type": "entità", "inside": "Database", "members": ["store:organizations", "store:organization_api_key"], "what": "Organizations with their keys and organization API keys.", "proof": [{"at": "src/db/schema.rs:125", "has": "organizations (uuid)"}]},
-    {"name": "Memberships", "type": "entità", "inside": "Database", "members": ["store:users_organizations"], "what": "Membership of a user in an organization with role, status and keys.", "proof": [{"at": "src/db/schema.rs:253", "has": "users_organizations (uuid)"}]},
-    {"name": "Groups", "type": "entità", "inside": "Database", "members": ["store:groups", "store:groups_users"], "what": "Organization groups and their members.", "proof": [{"at": "src/db/schema.rs:328", "has": "groups (uuid)"}]},
-    {"name": "Policies", "type": "entità", "inside": "Database", "members": ["store:org_policies"], "what": "Organization policies such as two-step login, master password and single organization.", "proof": [{"at": "src/db/schema.rs:114", "has": "org_policies (uuid)"}]},
-    {"name": "Invitations", "type": "entità", "inside": "Database", "members": ["store:invitations"], "what": "Emails invited to register when signups are closed.", "proof": [{"at": "src/db/schema.rs:108", "has": "invitations (email)"}]},
-    {"name": "Send records", "type": "entità", "inside": "Database", "members": ["store:sends"], "what": "Text or file Sends with expiry, deletion date, access count and password hash.", "proof": [{"at": "src/db/schema.rs:135", "has": "sends (uuid)"}]},
-    {"name": "Two-factor records", "type": "entità", "inside": "Database", "members": ["store:twofactor", "store:twofactor_incomplete", "store:twofactor_duo_ctx"], "what": "Second-factor settings of each user, sign-ins waiting for a second factor and Duo prompt contexts.", "proof": [{"at": "src/db/schema.rs:159", "has": "twofactor (uuid)"}]},
-    {"name": "Emergency access records", "type": "entità", "inside": "Database", "members": ["store:emergency_access"], "what": "Grantor and grantee pairs with access type, wait time and request status.", "proof": [{"at": "src/db/schema.rs:311", "has": "emergency_access (uuid)"}]},
-    {"name": "Event records", "type": "entità", "inside": "Database", "members": ["store:event"], "what": "Organization and user events with device, IP and date.", "proof": [{"at": "src/db/schema.rs:62", "has": "event (uuid)"}]},
-    {"name": "Auth requests", "type": "entità", "inside": "Database", "members": ["store:auth_requests"], "what": "Login-with-device requests and their approvals.", "proof": [{"at": "src/db/schema.rs:357", "has": "auth_requests"}]},
-    {"name": "SSO records", "type": "entità", "inside": "Database", "members": ["store:sso_auth", "store:sso_users"], "what": "Pending SSO sign-in states and the link between a user and the provider subject.", "proof": [{"at": "src/db/schema.rs:289", "has": "sso_auth (state)"}]},
-    {"name": "Passkey credentials", "type": "entità", "inside": "Database", "members": ["store:webauthn_credentials"], "what": "Passkeys registered for passwordless sign-in.", "proof": [{"at": "src/db/schema.rs:385", "has": "webauthn_credentials (uuid)"}]},
-    {"name": "Data folder", "type": "filesystem", "inside": "Vaultwarden", "members": ["store:data_folder"], "what": "DATA_FOLDER (default data, may be an s3:// URI) that holds the SQLite file, config.json, the RSA key and, by default, the attachments, sends, icon cache and tmp folders.", "proof": [{"at": "src/config.rs:559", "has": "data_folder"}]},
-    {"name": "Attachment files", "type": "filesystem", "inside": "Data folder", "members": ["store:attachments_folder"], "what": "Encrypted attachment files under ATTACHMENTS_FOLDER, one folder per vault item.", "proof": [{"at": "src/config.rs:565", "has": "attachments_folder"}]},
-    {"name": "Send files", "type": "filesystem", "inside": "Data folder", "members": ["store:sends_folder"], "what": "Encrypted files of file Sends under SENDS_FOLDER.", "proof": [{"at": "src/config.rs:567", "has": "sends_folder"}]},
-    {"name": "Icon cache", "type": "filesystem", "inside": "Data folder", "members": ["store:icon_cache_folder"], "what": "Downloaded favicons and miss markers under ICON_CACHE_FOLDER, kept for ICON_CACHE_TTL.", "proof": [{"at": "src/config.rs:563", "has": "icon_cache_folder"}]},
-    {"name": "RSA key file", "type": "filesystem", "inside": "Data folder", "members": ["store:rsa_key_filename"], "what": "Private key (rsa_key.pem) that signs every JWT; created on first start.", "proof": [{"at": "src/config.rs:573", "has": "rsa_key_filename"}]},
-    {"name": "Configuration file", "type": "filesystem", "inside": "Data folder", "members": ["store:config.json"], "what": "config.json written by the admin panel; its values override the environment.", "proof": [{"at": "src/config.rs:1681", "has": "operator.write(&CONFIG_FILENAME, config_str)"}]},
-    {"name": "Web Vault folder", "type": "filesystem", "inside": "Vaultwarden", "members": ["store:web_vault_folder"], "what": "WEB_VAULT_FOLDER (default web-vault/) holding the downloaded Web Vault build; startup stops if index.html is missing while WEB_VAULT_ENABLED.", "proof": [{"at": "src/config.rs:575", "has": "web_vault_folder"}, {"at": "src/main.rs:530", "has": "index.html"}]},
-    {"name": "Container image", "type": "altro", "inside": "Vaultwarden", "members": ["docker", "Dockerfile"], "what": "Debian or Alpine image built from templates with buildx bake: compiles the server, copies the Web Vault image's files and starts /vaultwarden through start.sh.", "proof": [{"at": "docker/Dockerfile.debian:203", "has": "CMD [\"/start.sh\"]"}, {"at": "docker/start.sh:29", "has": "exec /vaultwarden"}]},
-    {"name": "Container health check", "type": "lavoro a orario", "inside": "Container image", "members": ["docker/healthcheck.sh"], "what": "Script run by the container HEALTHCHECK that calls /alive on the configured address and port.", "proof": [{"at": "docker/healthcheck.sh:65", "has": "/alive"}]},
-    {"name": "Playwright scenarios", "type": "altro", "inside": "Vaultwarden", "members": ["playwright"], "what": "End-to-end tests that drive the Web Vault in Firefox against a server built in Docker Compose with databases, MailDev and Keycloak.", "proof": [{"at": "playwright/playwright.config.ts:39", "has": "process.env.DOMAIN"}]},
-    {"name": "SDK live test runner", "type": "altro", "inside": "Vaultwarden", "members": ["tools/sdk-live-tests", ".github/workflows/sdk-live-tests.yml"], "what": "Script that builds the server with unsafe_test_mode, starts it on port 8099 and runs the Bitwarden SDK live tests against it, using the test seeder.", "proof": [{"at": "tools/sdk-live-tests/run.sh:77", "has": "/debug/vaultwarden"}, {"at": "tools/sdk-live-tests/run.sh:106", "has": "BW_LIVE_SEEDER_URL"}]},
-    {"name": "User", "type": "attore", "position": "external", "what": "Person who keeps passwords and other secrets in a vault through a Bitwarden client.", "proof": [{"at": "src/api/identity.rs:66", "has": "match data.grant_type"}]},
-    {"name": "Administrator", "type": "attore", "position": "external", "what": "Person who holds ADMIN_TOKEN and uses the admin panel.", "proof": [{"at": "src/static/templates/admin/login.hbs:15", "has": "{{urlpath}}/admin"}]},
-    {"name": "Send recipient", "type": "attore", "position": "external", "what": "Anyone with a Send link, signed in or not, who opens its text or downloads its file.", "proof": [{"at": "src/api/core/sends.rs:394", "has": "/sends/access"}]},
-    {"name": "Bitwarden clients", "type": "attore", "position": "external", "what": "Bitwarden browser extensions, desktop, mobile, CLI and Directory Connector, plus the Web Vault, which call the server through the Bitwarden API.", "proof": [{"at": "src/api/identity.rs:1311", "has": "web, cli, desktop, browser, mobile"}]},
-    {"name": "Browser", "type": "dispositivo", "position": "external", "what": "Web browser that runs the Web Vault and the admin panel and keeps the admin session cookie.", "proof": [{"at": "src/api/admin.rs:218", "has": "cookies.add(cookie)"}]},
-    {"name": "SQLite", "type": "database", "position": "external", "registry": "sqlite", "family": "provider", "role": "embedded database, the default", "mode": "file named by DATABASE_URL (default data/db.sqlite3), opened through Diesel", "what": "Database engine used when the sqlite feature is built and DATABASE_URL is a file path.", "proof": [{"at": "src/config.rs:561", "has": "database_url"}]},
-    {"name": "MySQL or MariaDB", "type": "database", "position": "external", "registry": "mysql", "family": "provider", "role": "optional relational database server", "mode": "mysql:// connection from DATABASE_URL, through Diesel, with the mysql feature", "what": "MySQL or MariaDB server holding the schema instead of SQLite.", "proof": [{"at": "src/db/schema.rs:190", "has": "users (uuid)"}]},
-    {"name": "Postgres", "type": "database", "position": "external", "registry": "postgresql", "family": "provider", "role": "optional relational database server", "mode": "postgresql:// connection from DATABASE_URL, through Diesel, with the postgresql feature", "what": "PostgreSQL server holding the schema instead of SQLite.", "proof": [{"at": "src/db/schema.rs:190", "has": "users (uuid)"}]},
-    {"name": "AWS S3 or compatible object storage", "type": "database", "position": "external", "registry": "aws.s3", "family": "provider", "role": "optional storage of the data folder files", "mode": "opendal S3 service when a folder setting is an s3:// URI, with the s3 feature", "what": "Bucket that holds attachments, Send files, icons, the RSA key and config.json instead of the local disk.", "proof": [{"at": "src/storage.rs:220", "has": "S3Config::from_uri"}, {"at": "src/storage.rs:62", "has": "s3://"}]},
-    {"name": "Mail server", "type": "servizio o API", "position": "external", "family": "provider", "role": "outgoing email", "mode": "SMTP to SMTP_HOST, or a local sendmail command when USE_SENDMAIL", "what": "Server that delivers verification, invitation, two-step login and notice emails.", "proof": [{"at": "src/mail.rs:702", "has": "smtp_transport().send(email)"}]},
-    {"name": "Have I Been Pwned", "type": "servizio o API", "position": "external", "family": "provider", "role": "breached account lookup", "mode": "HTTPS GET with the HIBP_API_KEY header", "what": "Breach database queried for the breach report of an email address.", "proof": [{"at": "src/api/core/mod.rs:160", "has": "hibp-api-key"}]},
-    {"name": "Duo Security", "type": "autenticazione", "position": "external", "family": "provider", "role": "second factor by push or prompt", "mode": "HTTPS calls to the Duo API host for the legacy flow and the Universal Prompt (OIDC)", "what": "Duo service used as a two-step login method.", "proof": [{"at": "src/api/core/two_factor/duo.rs:182", "has": "make_http_request(m, &url)"}, {"at": "src/api/core/two_factor/duo_oidc.rs:262", "has": "make_http_request(reqwest::Method::POST, &token_url)"}]},
-    {"name": "YubiCloud", "type": "autenticazione", "position": "external", "family": "provider", "role": "YubiKey OTP validation", "mode": "HTTPS GET through yubico_ng with YUBICO_CLIENT_ID, optional YUBICO_SERVER", "what": "Yubico validation service that checks YubiKey one-time passwords.", "proof": [{"at": "src/api/core/two_factor/yubikey.rs:49", "has": "self.client.get(url)"}]},
-    {"name": "OpenID Connect provider", "type": "autenticazione", "position": "external", "family": "provider", "role": "single sign-on identity provider", "mode": "OIDC discovery, authorization code with PKCE, token and userinfo calls to SSO_AUTHORITY", "what": "Identity provider (Keycloak in the tests) that signs users in when SSO_ENABLED.", "proof": [{"at": "src/sso_client.rs:121", "has": "discover_async"}]},
-    {"name": "Bitwarden push relay", "type": "servizio o API", "position": "external", "registry": "bitwarden", "family": "provider", "role": "mobile push notifications", "mode": "HTTPS POST to PUSH_RELAY_URI /push/register, /push/delete and /push/send", "what": "Bitwarden's relay that forwards sync notifications to mobile apps.", "proof": [{"at": "src/api/push.rs:293", "has": "/push/send"}]},
-    {"name": "Bitwarden identity service", "type": "autenticazione", "position": "external", "registry": "bitwarden", "family": "provider", "role": "token for the push relay", "mode": "client credentials POST to PUSH_IDENTITY_URI /connect/token with the installation id and key", "what": "Bitwarden identity server that issues the token the push relay accepts.", "proof": [{"at": "src/api/push.rs:62", "has": "/connect/token"}]},
-    {"name": "GitHub API", "type": "servizio o API", "position": "external", "registry": "github", "family": "provider", "role": "latest release and commit lookup", "mode": "HTTPS GET from the admin diagnostics page", "what": "GitHub repositories of Vaultwarden and of the Web Vault builds, read for the latest versions.", "proof": [{"at": "src/api/admin.rs:712", "has": "api.github.com"}]},
-    {"name": "Websites of saved logins", "type": "altro", "position": "external", "family": "provider", "role": "source of favicons", "mode": "HTTP GET of the site page and of its icon, with blocked hosts and non-global IPs refused", "what": "Sites named by vault item URIs, from which the internal icon service downloads favicons.", "proof": [{"at": "src/api/icons.rs:397", "has": "CLIENT.get(url)"}]},
-    {"name": "External icon service", "type": "servizio o API", "position": "external", "family": "provider", "role": "favicon provider", "mode": "HTTP redirect from /icons to the URL template of ICON_SERVICE (bitwarden, duckduckgo, google or a custom URL)", "what": "Third-party favicon service the client is redirected to when ICON_SERVICE is not internal.", "proof": [{"at": "src/api/icons.rs:98", "has": "_icon_service_url()"}]},
-    {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "piattaforma di integrazione", "role": "continuous integration", "mode": "workflows in .github/workflows run on push, pull request, schedule and tags", "what": "Runs the Rust tests, lints, the SDK live tests and the image release.", "proof": [{"at": ".github/workflows/sdk-live-tests.yml:164", "has": "tools/sdk-live-tests/run.sh"}]}
-  ],
-  "flows": [
-    {"name": "Password sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["User", "Bitwarden clients", "Identity endpoint", "Users", "Two-step login", "Two-factor records", "Devices", "Token and key handling", "Mail sender", "Push relay client"], "arrows": [
-      {"from": "User", "to": "Bitwarden clients", "data": "email and master password", "kind": "attiva", "cite": "src/api/identity.rs:1320", "has": "username: Option<String>"},
-      {"from": "Bitwarden clients", "to": "Identity endpoint", "data": "password grant with email, master password hash and device (POST /identity/connect/token)", "kind": "chiama", "cite": "src/api/identity.rs:60", "has": "/connect/token"},
-      {"from": "Users", "to": "Identity endpoint", "data": "account found by email, checked against the password hash", "kind": "legge", "cite": "src/api/identity.rs:414", "has": "User::find_by_mail(username, conn)"},
-      {"from": "Identity endpoint", "to": "Two-step login", "data": "second factor check when the user has one", "kind": "chiama", "cite": "src/api/identity.rs:496", "has": "twofactor_auth(&mut user, &data, &mut device, ip, conn)"},
-      {"from": "Identity endpoint", "to": "Two-factor records", "data": "sign-in waiting for its second factor", "kind": "scrive", "cite": "src/api/identity.rs:981", "has": "TwoFactorIncomplete::mark_incomplete"},
-      {"from": "Identity endpoint", "to": "Devices", "data": "device with a new refresh token", "kind": "scrive", "cite": "src/api/identity.rs:724", "has": "device.save(true, conn)"},
-      {"from": "Identity endpoint", "to": "Token and key handling", "data": "access and refresh token claims for the password grant", "kind": "chiama", "cite": "src/api/identity.rs:511", "has": "auth::AuthTokens::new(&device, &user, AuthMethod::Password"},
-      {"from": "Identity endpoint", "to": "Mail sender", "data": "new device notice", "kind": "chiama", "cite": "src/api/identity.rs:675", "has": "mail::send_new_device_logged_in"},
-      {"from": "Identity endpoint", "to": "Push relay client", "data": "push registration of the device", "kind": "chiama", "cite": "src/api/identity.rs:718", "has": "register_push_device(device, conn)"},
-      {"from": "Identity endpoint", "to": "Bitwarden clients", "data": "access token, refresh token and encrypted keys", "kind": "trasferisce", "cite": "src/api/identity.rs:700", "has": "async fn authenticated_response("}
-    ], "entries": [{"node": "Identity endpoint", "kind": "rotta", "what": "POST /identity/connect/token with grant_type password"}], "effects": [{"node": "Devices", "kind": "state change", "what": "device saved with a refresh token"}, {"node": "Bitwarden clients", "kind": "shown value", "what": "tokens and encrypted keys of the account"}]},
-    {"name": "Account registration", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Identity endpoint", "Accounts API", "Invitations", "Users", "Mail sender", "Mail server"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Identity endpoint", "data": "email to verify", "kind": "chiama", "cite": "src/api/identity.rs:1221", "has": "/accounts/register/send-verification-email"},
-      {"from": "Identity endpoint", "to": "Mail sender", "data": "verification link with a signed token", "kind": "chiama", "cite": "src/api/identity.rs:1255", "has": "mail::send_register_verify_email"},
-      {"from": "Mail sender", "to": "Mail server", "data": "verification email", "kind": "trasferisce", "cite": "src/mail.rs:702", "has": "smtp_transport().send(email)"},
-      {"from": "Bitwarden clients", "to": "Identity endpoint", "data": "master password hash, KDF settings and encrypted keys", "kind": "chiama", "cite": "src/api/identity.rs:1289", "has": "/accounts/register/finish"},
-      {"from": "Identity endpoint", "to": "Accounts API", "data": "registration data", "kind": "chiama", "cite": "src/api/identity.rs:1292", "has": "register(data, conn)"},
-      {"from": "Invitations", "to": "Accounts API", "data": "invitation of the email, taken when signups are closed", "kind": "legge", "cite": "src/api/core/accounts.rs:630", "has": "Invitation::take(&email, &conn)"},
-      {"from": "Accounts API", "to": "Users", "data": "new account", "kind": "scrive", "cite": "src/api/core/accounts.rs:687", "has": "user.save(&conn)"},
-      {"from": "Accounts API", "to": "Mail sender", "data": "welcome email", "kind": "chiama", "cite": "src/api/core/accounts.rs:670", "has": "mail::send_welcome(&user.email)"}
-    ], "entries": [{"node": "Identity endpoint", "kind": "rotta", "what": "POST /identity/accounts/register/finish"}], "effects": [{"node": "Users", "kind": "state change", "what": "a new account"}, {"node": "Mail server", "kind": "external message", "what": "verification and welcome emails"}]},
-    {"name": "Single sign-on sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Browser", "Identity endpoint", "Single sign-on", "OpenID Connect provider", "SSO records"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Identity endpoint", "data": "authorize request with state and PKCE challenge", "kind": "chiama", "cite": "src/api/identity.rs:1499", "has": "/connect/authorize"},
-      {"from": "Identity endpoint", "to": "Single sign-on", "data": "state and code challenge", "kind": "chiama", "cite": "src/api/identity.rs:1520", "has": "sso::authorize_url("},
-      {"from": "Single sign-on", "to": "OpenID Connect provider", "data": "discovery of the provider metadata", "kind": "chiama", "cite": "src/sso_client.rs:121", "has": "discover_async"},
-      {"from": "Single sign-on", "to": "SSO records", "data": "pending sign-in state", "kind": "scrive", "cite": "src/sso.rs:213", "has": "sso_auth.save(&conn)"},
-      {"from": "Browser", "to": "Identity endpoint", "data": "authorization code and state from the provider redirect", "kind": "chiama", "cite": "src/api/identity.rs:1397", "has": "/connect/oidc-signin"},
-      {"from": "Identity endpoint", "to": "Single sign-on", "data": "code to exchange", "kind": "chiama", "cite": "src/api/identity.rs:224", "has": "sso::exchange_code(code"},
-      {"from": "Single sign-on", "to": "OpenID Connect provider", "data": "code and verifier for tokens", "kind": "chiama", "cite": "src/sso.rs:282", "has": "client.exchange_code(code"},
-      {"from": "OpenID Connect provider", "to": "Single sign-on", "data": "user info: email, verified flag, name", "kind": "trasferisce", "cite": "src/sso.rs:285", "has": "client.user_info("},
-      {"from": "SSO records", "to": "Identity endpoint", "data": "user linked to the email", "kind": "legge", "cite": "src/api/identity.rs:226", "has": "SsoUser::find_by_mail"},
-      {"from": "Single sign-on", "to": "SSO records", "data": "link of the user and the provider subject", "kind": "scrive", "cite": "src/sso.rs:342", "has": "user_sso.save(conn)"},
-      {"from": "Identity endpoint", "to": "Single sign-on", "data": "device and user for the session tokens", "kind": "chiama", "cite": "src/api/identity.rs:393", "has": "sso::redeem("}
-    ], "entries": [{"node": "Identity endpoint", "kind": "rotta", "what": "GET /identity/connect/authorize when SSO_ENABLED"}], "effects": [{"node": "SSO records", "kind": "state change", "what": "user linked to the provider subject"}]},
-    {"name": "Two-step login setup", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Two-step login", "Two-factor records", "Mail sender", "YubiCloud", "Duo Security"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Two-step login", "data": "authenticator key and a first code", "kind": "chiama", "cite": "src/api/core/two_factor/authenticator.rs:51", "has": "/two-factor/authenticator"},
-      {"from": "Two-step login", "to": "Two-factor records", "data": "authenticator setting", "kind": "scrive", "cite": "src/api/core/two_factor/authenticator.rs:150", "has": "twofactor.save(conn)"},
-      {"from": "Bitwarden clients", "to": "Two-step login", "data": "email address for codes", "kind": "chiama", "cite": "src/api/core/two_factor/email.rs:187", "has": "/two-factor/send-email"},
-      {"from": "Two-step login", "to": "Two-factor records", "data": "email verification challenge", "kind": "scrive", "cite": "src/api/core/two_factor/email.rs:208", "has": "twofactor.save(&conn)"},
-      {"from": "Two-step login", "to": "Mail sender", "data": "code by email", "kind": "chiama", "cite": "src/api/core/two_factor/email.rs:210", "has": "mail::send_token("},
-      {"from": "Bitwarden clients", "to": "Two-step login", "data": "YubiKey one-time passwords", "kind": "chiama", "cite": "src/api/core/two_factor/yubikey.rs:148", "has": "/two-factor/yubikey"},
-      {"from": "Two-step login", "to": "YubiCloud", "data": "one-time password to validate", "kind": "chiama", "cite": "src/api/core/two_factor/yubikey.rs:49", "has": "self.client.get(url)"},
-      {"from": "Bitwarden clients", "to": "Two-step login", "data": "Duo integration keys and host", "kind": "chiama", "cite": "src/api/core/two_factor/duo.rs:107", "has": "/two-factor/duo"},
-      {"from": "Two-step login", "to": "Duo Security", "data": "request to the Duo API", "kind": "chiama", "cite": "src/api/core/two_factor/duo.rs:182", "has": "make_http_request(m, &url)"},
-      {"from": "Two-step login", "to": "Two-factor records", "data": "Duo setting", "kind": "scrive", "cite": "src/api/core/two_factor/duo.rs:125", "has": "twofactor.save(&conn)"}
-    ], "entries": [{"node": "Two-step login", "kind": "rotta", "what": "POST /api/two-factor/authenticator, /send-email, /yubikey or /duo"}], "effects": [{"node": "Two-factor records", "kind": "state change", "what": "a second factor enabled for the user"}]},
-    {"name": "Vault sync", "area": "funzioni principali", "types": ["funzionale", "dati"], "nodes": ["Bitwarden clients", "Vault items API", "Vault items", "Collections", "Folders", "Send records", "Policies"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Vault items API", "data": "sync request (GET /api/sync)", "kind": "chiama", "cite": "src/api/core/ciphers.rs:127", "has": "/sync"},
-      {"from": "Vault items", "to": "Vault items API", "data": "items visible to the user", "kind": "legge", "cite": "src/api/core/ciphers.rs:132", "has": "Cipher::find_by_user_visible"},
-      {"from": "Collections", "to": "Vault items API", "data": "collections of the user", "kind": "legge", "cite": "src/api/core/ciphers.rs:153", "has": "Collection::find_by_user_uuid"},
-      {"from": "Folders", "to": "Vault items API", "data": "folders of the user", "kind": "legge", "cite": "src/api/core/ciphers.rs:160", "has": "Folder::find_by_user"},
-      {"from": "Send records", "to": "Vault items API", "data": "Sends of the user", "kind": "legge", "cite": "src/api/core/ciphers.rs:163", "has": "Send::find_by_user"},
-      {"from": "Policies", "to": "Vault items API", "data": "policies of the user's organizations", "kind": "legge", "cite": "src/api/core/ciphers.rs:166", "has": "OrgPolicy::find_confirmed_by_user"}
-    ], "entries": [{"node": "Vault items API", "kind": "rotta", "what": "GET /api/sync"}], "effects": [{"node": "Bitwarden clients", "kind": "shown value", "what": "profile, folders, collections, items, policies and Sends"}]},
-    {"name": "Vault item save", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Vault items API", "Vault items", "Event log API", "Event records", "Notifications hub", "Push relay client", "Bitwarden identity service", "Bitwarden push relay"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Vault items API", "data": "encrypted item (POST /api/ciphers)", "kind": "chiama", "cite": "src/api/core/ciphers.rs:532", "has": "\"/ciphers\""},
-      {"from": "Vault items API", "to": "Vault items", "data": "item", "kind": "scrive", "cite": "src/api/core/ciphers.rs:743", "has": "cipher.save(conn)"},
-      {"from": "Vault items API", "to": "Event log API", "data": "item event, for organization items", "kind": "chiama", "cite": "src/api/core/ciphers.rs:764", "has": "log_event(event_type"},
-      {"from": "Event log API", "to": "Event records", "data": "event with device, IP and date", "kind": "scrive", "cite": "src/api/core/events.rs:393", "has": "event.save(conn)"},
-      {"from": "Vault items API", "to": "Notifications hub", "data": "sync message for the affected users", "kind": "chiama", "cite": "src/api/core/ciphers.rs:767", "has": "nt.send_cipher_update("},
-      {"from": "Notifications hub", "to": "Bitwarden clients", "data": "WebSocket sync message", "kind": "trasferisce", "cite": "src/api/notifications.rs:387", "has": "sender.send(Message::binary(data.clone()))"},
-      {"from": "Notifications hub", "to": "Push relay client", "data": "item update for mobile devices", "kind": "chiama", "cite": "src/api/notifications.rs:516", "has": "push_cipher_update(ut, cipher, device, conn)"},
-      {"from": "Push relay client", "to": "Bitwarden identity service", "data": "installation id and key for a token", "kind": "chiama", "cite": "src/api/push.rs:62", "has": "/connect/token"},
-      {"from": "Push relay client", "to": "Bitwarden push relay", "data": "notification for the user's devices", "kind": "chiama", "cite": "src/api/push.rs:293", "has": "/push/send"}
-    ], "entries": [{"node": "Vault items API", "kind": "rotta", "what": "POST /api/ciphers"}], "effects": [{"node": "Vault items", "kind": "state change", "what": "item stored"}, {"node": "Bitwarden push relay", "kind": "external message", "what": "push notification to mobile clients"}]},
-    {"name": "Attachment upload and download", "area": "dati dell'utente", "types": ["funzionale", "dati"], "nodes": ["Bitwarden clients", "Vault items API", "Attachment records", "Attachment files", "AWS S3 or compatible object storage", "Web routes", "Token and key handling"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Vault items API", "data": "attachment name, key and size", "kind": "chiama", "cite": "src/api/core/ciphers.rs:1742", "has": "/attachment/v2"},
-      {"from": "Vault items API", "to": "Attachment records", "data": "attachment record", "kind": "scrive", "cite": "src/api/core/ciphers.rs:1778", "has": "attachment.save(&conn)"},
-      {"from": "Vault items API", "to": "Attachment files", "data": "encrypted file", "kind": "scrive", "cite": "src/api/core/ciphers.rs:1893", "has": "save_temp_file(&PathType::Attachments"},
-      {"from": "Attachment files", "to": "AWS S3 or compatible object storage", "data": "the same files when ATTACHMENTS_FOLDER is an s3:// URI", "kind": "trasferisce", "cite": "src/storage.rs:62", "has": "s3://"},
-      {"from": "Attachment files", "to": "Vault items API", "data": "location for the download URL", "kind": "legge", "cite": "src/db/models/attachment.rs:58", "has": "opendal_operator_for_path_type(&PathType::Attachments)"},
-      {"from": "Bitwarden clients", "to": "Web routes", "data": "download with a signed token", "kind": "chiama", "cite": "src/api/web.rs:228", "has": "/attachments/<cipher_id>/<file_id>"},
-      {"from": "Web routes", "to": "Token and key handling", "data": "download token to check", "kind": "chiama", "cite": "src/api/web.rs:230", "has": "decode_file_download(&token)"},
-      {"from": "Attachment files", "to": "Web routes", "data": "file bytes", "kind": "legge", "cite": "src/api/web.rs:237", "has": "CONFIG.attachments_folder()"}
-    ], "entries": [{"node": "Vault items API", "kind": "rotta", "what": "POST /api/ciphers/<cipher_id>/attachment/v2"}], "effects": [{"node": "Attachment files", "kind": "state change", "what": "encrypted file stored"}]},
-    {"name": "Folder creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Folders API", "Folders", "Notifications hub"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Folders API", "data": "encrypted folder name (POST /api/folders)", "kind": "chiama", "cite": "src/api/core/folders.rs:47", "has": "\"/folders\""},
-      {"from": "Folders API", "to": "Folders", "data": "folder", "kind": "scrive", "cite": "src/api/core/folders.rs:53", "has": "folder.save(&conn)"},
-      {"from": "Folders API", "to": "Notifications hub", "data": "folder sync message", "kind": "chiama", "cite": "src/api/core/folders.rs:54", "has": "nt.send_folder_update("}
-    ], "entries": [{"node": "Folders API", "kind": "rotta", "what": "POST /api/folders"}], "effects": [{"node": "Folders", "kind": "state change", "what": "a new folder"}]},
-    {"name": "Organization creation and member invitation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Organizations API", "Organization records", "Memberships", "Collections", "Invitations", "Users", "Mail sender", "Token and key handling", "Event log API"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Organizations API", "data": "name, billing email and organization keys", "kind": "chiama", "cite": "src/api/core/organizations.rs:205", "has": "\"/organizations\""},
-      {"from": "Organizations API", "to": "Organization records", "data": "organization", "kind": "scrive", "cite": "src/api/core/organizations.rs:232", "has": "org.save(&conn)"},
-      {"from": "Organizations API", "to": "Memberships", "data": "owner membership", "kind": "scrive", "cite": "src/api/core/organizations.rs:233", "has": "member.save(&conn)"},
-      {"from": "Organizations API", "to": "Collections", "data": "first collection", "kind": "scrive", "cite": "src/api/core/organizations.rs:234", "has": "collection.save(&conn)"},
-      {"from": "Bitwarden clients", "to": "Organizations API", "data": "emails, role and collections to invite", "kind": "chiama", "cite": "src/api/core/organizations.rs:1181", "has": "/users/invite"},
-      {"from": "Organizations API", "to": "Invitations", "data": "invitation of an unknown email", "kind": "scrive", "cite": "src/api/core/organizations.rs:1240", "has": "Invitation::new(email).save(&conn)"},
-      {"from": "Organizations API", "to": "Users", "data": "placeholder user for the invited email", "kind": "scrive", "cite": "src/api/core/organizations.rs:1244", "has": "new_user.save(&conn)"},
-      {"from": "Organizations API", "to": "Memberships", "data": "invited membership", "kind": "scrive", "cite": "src/api/core/organizations.rs:1273", "has": "new_member.save(&conn)"},
-      {"from": "Organizations API", "to": "Mail sender", "data": "invitation with a signed token", "kind": "chiama", "cite": "src/api/core/organizations.rs:1282", "has": "mail::send_invite("},
-      {"from": "Organizations API", "to": "Event log API", "data": "member invited event", "kind": "chiama", "cite": "src/api/core/organizations.rs:1302", "has": "log_event("},
-      {"from": "Bitwarden clients", "to": "Organizations API", "data": "invitation token", "kind": "chiama", "cite": "src/api/core/organizations.rs:1446", "has": "/accept"},
-      {"from": "Organizations API", "to": "Token and key handling", "data": "invitation token to check", "kind": "chiama", "cite": "src/api/core/organizations.rs:1456", "has": "decode_invite(&data.token)"},
-      {"from": "Organizations API", "to": "Memberships", "data": "confirmed membership with the organization key", "kind": "scrive", "cite": "src/api/core/organizations.rs:1632", "has": "member_to_confirm.save(conn)"},
-      {"from": "Organizations API", "to": "Mail sender", "data": "confirmation email", "kind": "chiama", "cite": "src/api/core/organizations.rs:1629", "has": "mail::send_invite_confirmed("}
-    ], "entries": [{"node": "Organizations API", "kind": "rotta", "what": "POST /api/organizations and POST /api/organizations/<org_id>/users/invite"}], "effects": [{"node": "Memberships", "kind": "state change", "what": "members invited, accepted and confirmed"}]},
-    {"name": "Directory import", "area": "integrazioni esterne", "types": ["funzionale", "dati"], "nodes": ["Bitwarden clients", "Directory import API", "Users", "Invitations", "Memberships", "Groups"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Directory import API", "data": "members and groups exported from a directory", "kind": "chiama", "cite": "src/api/core/public.rs:53", "has": "/public/organization/import"},
-      {"from": "Directory import API", "to": "Users", "data": "user for a new email", "kind": "scrive", "cite": "src/api/core/public.rs:94", "has": "new_user.save(&conn)"},
-      {"from": "Directory import API", "to": "Invitations", "data": "invitation when mail is off", "kind": "scrive", "cite": "src/api/core/public.rs:97", "has": "Invitation::new(&new_user.email)"},
-      {"from": "Directory import API", "to": "Memberships", "data": "membership with the external id", "kind": "scrive", "cite": "src/api/core/public.rs:120", "has": "new_member.save(&conn)"},
-      {"from": "Groups", "to": "Directory import API", "data": "group with the same external id", "kind": "legge", "cite": "src/api/core/public.rs:141", "has": "Group::find_by_external_id_and_org"},
-      {"from": "Directory import API", "to": "Groups", "data": "group", "kind": "scrive", "cite": "src/api/core/public.rs:145", "has": "group.save(&conn)"}
-    ], "entries": [{"node": "Directory import API", "kind": "rotta", "what": "POST /api/public/organization/import with an organization API key token"}], "effects": [{"node": "Memberships", "kind": "state change", "what": "organization members follow the directory"}]},
-    {"name": "Emergency access request", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Emergency access API", "Emergency access records", "Invitations", "Users", "Mail sender", "Vault items"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Emergency access API", "data": "trusted contact email, access type and wait days", "kind": "chiama", "cite": "src/api/core/emergency_access.rs:209", "has": "/emergency-access/invite"},
-      {"from": "Emergency access API", "to": "Invitations", "data": "invitation of an unknown email", "kind": "scrive", "cite": "src/api/core/emergency_access.rs:244", "has": "invitation.save(&conn)"},
-      {"from": "Emergency access API", "to": "Users", "data": "placeholder user for the contact", "kind": "scrive", "cite": "src/api/core/emergency_access.rs:248", "has": "user.save(&conn)"},
-      {"from": "Emergency access API", "to": "Emergency access records", "data": "grantor and grantee pair", "kind": "scrive", "cite": "src/api/core/emergency_access.rs:271", "has": "new_emergency_access.save(&conn)"},
-      {"from": "Emergency access API", "to": "Mail sender", "data": "invitation to the contact", "kind": "chiama", "cite": "src/api/core/emergency_access.rs:274", "has": "mail::send_emergency_access_invite("},
-      {"from": "Bitwarden clients", "to": "Emergency access API", "data": "access request by the grantee", "kind": "chiama", "cite": "src/api/core/emergency_access.rs:454", "has": "/initiate"},
-      {"from": "Emergency access API", "to": "Emergency access records", "data": "recovery initiated", "kind": "scrive", "cite": "src/api/core/emergency_access.rs:491", "has": "emergency_access.save(&conn)"},
-      {"from": "Emergency access API", "to": "Mail sender", "data": "request notice to the grantor", "kind": "chiama", "cite": "src/api/core/emergency_access.rs:494", "has": "mail::send_emergency_access_recovery_initiated("},
-      {"from": "Vault items", "to": "Emergency access API", "data": "grantor's items for view access", "kind": "legge", "cite": "src/api/core/emergency_access.rs:597", "has": "Cipher::find_owned_by_user"},
-      {"from": "Emergency access API", "to": "Users", "data": "new master password of the grantor after takeover", "kind": "scrive", "cite": "src/api/core/emergency_access.rs:748", "has": "grantor_user.save(&conn)"}
-    ], "entries": [{"node": "Emergency access API", "kind": "rotta", "what": "POST /api/emergency-access/invite"}], "effects": [{"node": "Emergency access records", "kind": "state change", "what": "access invited, requested, granted or taken over"}]},
-    {"name": "Emergency access timeout", "area": "dati dell'utente", "types": ["operativo"], "nodes": ["Job scheduler", "Emergency request timeout job", "Emergency reminder job", "Emergency access records", "Mail sender"], "arrows": [
-      {"from": "Job scheduler", "to": "Emergency request timeout job", "data": "due schedule", "kind": "attiva", "cite": "src/main.rs:702", "has": "emergency_request_timeout_schedule()"},
-      {"from": "Emergency access records", "to": "Emergency request timeout job", "data": "requests in progress", "kind": "legge", "cite": "src/api/core/emergency_access.rs:819", "has": "find_all_recoveries_initiated"},
-      {"from": "Emergency request timeout job", "to": "Emergency access records", "data": "request granted after the wait time", "kind": "scrive", "cite": "src/api/core/emergency_access.rs:858", "has": "update_access_status_and_save("},
-      {"from": "Emergency request timeout job", "to": "Mail sender", "data": "timed-out and approved notices", "kind": "chiama", "cite": "src/api/core/emergency_access.rs:864", "has": "send_emergency_access_recovery_timed_out("},
-      {"from": "Job scheduler", "to": "Emergency reminder job", "data": "due schedule", "kind": "attiva", "cite": "src/main.rs:710", "has": "emergency_notification_reminder_schedule()"},
-      {"from": "Emergency access records", "to": "Emergency reminder job", "data": "requests in progress", "kind": "legge", "cite": "src/api/core/emergency_access.rs:893", "has": "find_all_recoveries_initiated"},
-      {"from": "Emergency reminder job", "to": "Mail sender", "data": "reminder to the grantor", "kind": "chiama", "cite": "src/api/core/emergency_access.rs:958", "has": "send_emergency_access_recovery_reminder("}
-    ], "entries": [{"node": "Job scheduler", "kind": "orario", "what": "EMERGENCY_REQUEST_TIMEOUT_SCHEDULE and EMERGENCY_NOTIFICATION_REMINDER_SCHEDULE"}], "effects": [{"node": "Emergency access records", "kind": "state change", "what": "requests granted when the wait time passes"}]},
-    {"name": "Send sharing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Send API", "Send records", "Send files", "Notifications hub", "Send recipient", "Event log API"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Send API", "data": "encrypted Send with expiry and options", "kind": "chiama", "cite": "src/api/core/sends.rs:210", "has": "\"/sends\""},
-      {"from": "Send API", "to": "Send records", "data": "Send", "kind": "scrive", "cite": "src/api/core/sends.rs:220", "has": "send.save(&conn)"},
-      {"from": "Send API", "to": "Notifications hub", "data": "Send sync message", "kind": "chiama", "cite": "src/api/core/sends.rs:221", "has": "nt.send_send_update("},
-      {"from": "Bitwarden clients", "to": "Send API", "data": "encrypted file content", "kind": "chiama", "cite": "src/api/core/sends.rs:312", "has": "/file/<file_id>"},
-      {"from": "Send API", "to": "Send files", "data": "encrypted file", "kind": "scrive", "cite": "src/api/core/sends.rs:380", "has": "save_temp_file(&PathType::Sends"},
-      {"from": "Send recipient", "to": "Send API", "data": "access id and optional password", "kind": "chiama", "cite": "src/api/core/sends.rs:394", "has": "/sends/access"},
-      {"from": "Send API", "to": "Event log API", "data": "Send accessed event", "kind": "chiama", "cite": "src/api/core/sends.rs:407", "has": "log_send_event(EventType::SendAccessedText"},
-      {"from": "Send files", "to": "Send API", "data": "location for the download URL", "kind": "legge", "cite": "src/api/core/sends.rs:486", "has": "opendal_operator_for_path_type(&PathType::Sends)"},
-      {"from": "Send recipient", "to": "Send API", "data": "file download with a token", "kind": "chiama", "cite": "src/api/core/sends.rs:498", "has": "/sends/<send_id>/<file_id>"}
-    ], "entries": [{"node": "Send API", "kind": "rotta", "what": "POST /api/sends"}], "effects": [{"node": "Send records", "kind": "state change", "what": "a Send with its access count"}, {"node": "Send recipient", "kind": "shown value", "what": "the Send text or file"}]},
-    {"name": "Website icon fetch", "area": "funzioni principali", "types": ["funzionale", "tecnico"], "nodes": ["Bitwarden clients", "Icon service", "Icon cache", "Websites of saved logins", "External icon service"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Icon service", "data": "host of a saved login", "kind": "chiama", "cite": "src/api/icons.rs:112", "has": "/<host>/icon.png"},
-      {"from": "Icon cache", "to": "Icon service", "data": "cached icon or miss marker", "kind": "legge", "cite": "src/api/icons.rs:177", "has": "operator.read(path)"},
-      {"from": "Icon service", "to": "Websites of saved logins", "data": "page and favicon requests", "kind": "chiama", "cite": "src/api/icons.rs:397", "has": "CLIENT.get(url)"},
-      {"from": "Icon service", "to": "Icon cache", "data": "downloaded icon", "kind": "scrive", "cite": "src/api/icons.rs:546", "has": "operator.write(path, icon)"},
-      {"from": "Icon service", "to": "External icon service", "data": "redirect of the client to the service URL", "kind": "usa", "cite": "src/api/icons.rs:98", "has": "_icon_service_url()"}
-    ], "entries": [{"node": "Icon service", "kind": "rotta", "what": "GET /icons/<host>/icon.png"}], "effects": [{"node": "Bitwarden clients", "kind": "shown value", "what": "site icon next to the item"}]},
-    {"name": "Admin sign-in", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Admin login screen", "Admin API", "Configuration", "Token and key handling", "Browser"], "arrows": [
-      {"from": "Administrator", "to": "Admin login screen", "data": "admin token", "kind": "attiva", "cite": "src/static/templates/admin/login.hbs:15", "has": "{{urlpath}}/admin"},
-      {"from": "Admin login screen", "to": "Admin API", "data": "token form (POST /admin)", "kind": "chiama", "cite": "src/api/admin.rs:185", "has": "#[post(\"/\""},
-      {"from": "Configuration", "to": "Admin API", "data": "ADMIN_TOKEN, plain or Argon2 PHC", "kind": "legge", "cite": "src/api/admin.rs:240", "has": "ADMIN_TOKEN"},
-      {"from": "Admin API", "to": "Token and key handling", "data": "admin session claims", "kind": "chiama", "cite": "src/api/admin.rs:209", "has": "encode_jwt(&claims)"},
-      {"from": "Admin API", "to": "Browser", "data": "admin session cookie", "kind": "scrive", "cite": "src/api/admin.rs:218", "has": "cookies.add(cookie)"}
-    ], "entries": [{"node": "Admin login screen", "kind": "controllo dell'interfaccia", "what": "Enter button of the admin token form"}], "effects": [{"node": "Browser", "kind": "state change", "what": "admin session cookie set for ADMIN_SESSION_LIFETIME minutes"}]},
-    {"name": "Admin user management", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Admin users screen", "Admin API", "Users", "Devices", "Two-factor records", "Notifications hub", "Mail sender"], "arrows": [
-      {"from": "Administrator", "to": "Admin users screen", "data": "Users menu", "kind": "attiva", "cite": "src/static/templates/admin/base.hbs:43", "has": "/admin/users/overview"},
-      {"from": "Users", "to": "Admin API", "data": "users with organizations and two-step login state", "kind": "legge", "cite": "src/api/admin.rs:380", "has": "User::get_all(&conn)"},
-      {"from": "Admin users screen", "to": "Admin API", "data": "user to delete", "kind": "chiama", "cite": "src/static/scripts/admin_users.js:16", "has": "/admin/users/${id}/delete"},
-      {"from": "Admin API", "to": "Users", "data": "user and their data deleted", "kind": "scrive", "cite": "src/api/admin.rs:458", "has": "user.delete(&conn)"},
-      {"from": "Admin API", "to": "Notifications hub", "data": "logout message", "kind": "chiama", "cite": "src/api/admin.rs:461", "has": "nt.send_logout("},
-      {"from": "Admin API", "to": "Devices", "data": "all devices removed when deauthorizing", "kind": "scrive", "cite": "src/api/admin.rs:519", "has": "Device::delete_all_by_user"},
-      {"from": "Admin API", "to": "Two-factor records", "data": "second factors removed", "kind": "scrive", "cite": "src/api/admin.rs:551", "has": "TwoFactor::delete_all_by_user"},
-      {"from": "Admin users screen", "to": "Admin API", "data": "email to invite", "kind": "chiama", "cite": "src/static/scripts/admin_users.js:137", "has": "/admin/invite"},
-      {"from": "Admin API", "to": "Users", "data": "invited user", "kind": "scrive", "cite": "src/api/admin.rs:338", "has": "user.save(&conn)"},
-      {"from": "Admin API", "to": "Mail sender", "data": "invitation email", "kind": "chiama", "cite": "src/api/admin.rs:323", "has": "mail::send_invite("}
-    ], "entries": [{"node": "Admin users screen", "kind": "controllo dell'interfaccia", "what": "Delete, Deauthorize, Remove 2FA and Invite buttons"}], "effects": [{"node": "Users", "kind": "state change", "what": "users invited, changed or deleted"}]},
-    {"name": "Admin settings save", "area": "amministrazione", "types": ["funzionale", "operativo"], "nodes": ["Administrator", "Admin settings screen", "Admin API", "Configuration", "Configuration file", "Mail sender", "Mail server"], "arrows": [
-      {"from": "Administrator", "to": "Admin settings screen", "data": "Settings menu", "kind": "attiva", "cite": "src/static/templates/admin/base.hbs:40", "has": "Settings"},
-      {"from": "Admin settings screen", "to": "Admin API", "data": "edited settings", "kind": "chiama", "cite": "src/static/scripts/admin_settings.js:47", "has": "/admin/config"},
-      {"from": "Admin API", "to": "Configuration", "data": "new settings", "kind": "chiama", "cite": "src/api/admin.rs:899", "has": "CONFIG.update_config(data, true)"},
-      {"from": "Configuration", "to": "Configuration file", "data": "config.json", "kind": "scrive", "cite": "src/config.rs:1681", "has": "operator.write(&CONFIG_FILENAME, config_str)"},
-      {"from": "Admin settings screen", "to": "Admin API", "data": "reset of the saved settings", "kind": "chiama", "cite": "src/static/scripts/admin_settings.js:63", "has": "/admin/config/delete"},
-      {"from": "Configuration", "to": "Configuration file", "data": "config.json deleted", "kind": "scrive", "cite": "src/config.rs:1753", "has": "operator.delete(&CONFIG_FILENAME)"},
-      {"from": "Admin settings screen", "to": "Admin API", "data": "address for an SMTP test", "kind": "chiama", "cite": "src/static/scripts/admin_settings.js:21", "has": "/admin/test/smtp"},
-      {"from": "Admin API", "to": "Mail sender", "data": "test email", "kind": "chiama", "cite": "src/api/admin.rs:344", "has": "test_smtp"},
-      {"from": "Mail sender", "to": "Mail server", "data": "test email", "kind": "trasferisce", "cite": "src/mail.rs:702", "has": "smtp_transport().send(email)"}
-    ], "entries": [{"node": "Admin settings screen", "kind": "controllo dell'interfaccia", "what": "Save, Reset defaults and Send test email buttons"}], "effects": [{"node": "Configuration file", "kind": "state change", "what": "config.json saved or removed"}]},
-    {"name": "SQLite database backup", "area": "esercizio", "types": ["operativo"], "nodes": ["Administrator", "Admin settings screen", "Admin API", "Command line", "Database", "SQLite"], "arrows": [
-      {"from": "Administrator", "to": "Admin settings screen", "data": "Backup database button", "kind": "attiva", "cite": "src/static/scripts/admin_settings.js:75", "has": "backup_db"},
-      {"from": "Admin settings screen", "to": "Admin API", "data": "backup request", "kind": "chiama", "cite": "src/static/scripts/admin_settings.js:75", "has": "/admin/config/backup_db"},
-      {"from": "Admin API", "to": "Database", "data": "backup of the SQLite database", "kind": "chiama", "cite": "src/api/admin.rs:916", "has": "backup_sqlite()"},
-      {"from": "Command line", "to": "Database", "data": "backup from `vaultwarden backup`", "kind": "chiama", "cite": "src/main.rs:188", "has": "db::backup_sqlite()"},
-      {"from": "Database", "to": "SQLite", "data": "copy of the database next to it", "kind": "scrive", "cite": "src/db/mod.rs:453", "has": "VACUUM INTO ?"}
-    ], "entries": [{"node": "Admin settings screen", "kind": "controllo dell'interfaccia", "what": "Backup database button"}, {"node": "Command line", "kind": "comando", "what": "vaultwarden backup"}], "effects": [{"node": "SQLite", "kind": "state change", "what": "a backup file of the database"}]},
-    {"name": "Admin diagnostics", "area": "esercizio", "types": ["operativo", "tecnico"], "nodes": ["Administrator", "Admin diagnostics screen", "Admin API", "GitHub API", "Settings and server info API", "Notifications hub"], "arrows": [
-      {"from": "Administrator", "to": "Admin diagnostics screen", "data": "Diagnostics menu", "kind": "attiva", "cite": "src/static/templates/admin/base.hbs:49", "has": "/admin/diagnostics"},
-      {"from": "Admin diagnostics screen", "to": "Admin API", "data": "diagnostics page request", "kind": "chiama", "cite": "src/api/admin.rs:813", "has": "/diagnostics"},
-      {"from": "Admin API", "to": "GitHub API", "data": "reachability check of github.com", "kind": "chiama", "cite": "src/api/admin.rs:692", "has": "https://github.com/dani-garcia/vaultwarden"},
-      {"from": "Admin API", "to": "GitHub API", "data": "latest Vaultwarden release and commit, latest Web Vault build", "kind": "chiama", "cite": "src/api/admin.rs:712", "has": "api.github.com"},
-      {"from": "Admin diagnostics screen", "to": "Settings and server info API", "data": "check of /api/config", "kind": "chiama", "cite": "src/static/scripts/admin_diagnostics.js:303", "has": "/api/config"},
-      {"from": "Admin diagnostics screen", "to": "Notifications hub", "data": "WebSocket connection check", "kind": "chiama", "cite": "src/static/scripts/admin_diagnostics.js:395", "has": "/notifications/anonymous-hub"}
-    ], "entries": [{"node": "Admin diagnostics screen", "kind": "controllo dell'interfaccia", "what": "Diagnostics menu entry"}], "effects": [{"node": "Admin diagnostics screen", "kind": "shown value", "what": "versions, latest releases and check results"}]},
-    {"name": "Breach report lookup", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Bitwarden clients", "Settings and server info API", "Configuration", "Have I Been Pwned"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Settings and server info API", "data": "email address to check", "kind": "chiama", "cite": "src/api/core/mod.rs:152", "has": "/hibp/breach"},
-      {"from": "Configuration", "to": "Settings and server info API", "data": "HIBP_API_KEY", "kind": "legge", "cite": "src/api/core/mod.rs:160", "has": "api_key"},
-      {"from": "Settings and server info API", "to": "Have I Been Pwned", "data": "breached account query", "kind": "chiama", "cite": "src/api/core/mod.rs:157", "has": "haveibeenpwned.com"}
-    ], "entries": [{"node": "Settings and server info API", "kind": "rotta", "what": "GET /api/hibp/breach"}], "effects": [{"node": "Bitwarden clients", "kind": "shown value", "what": "breaches of the address"}]},
-    {"name": "Server startup", "area": "esercizio", "types": ["operativo", "tecnico"], "nodes": ["Container image", "Vaultwarden server", "Configuration", "Configuration file", "Token and key handling", "RSA key file", "Web Vault folder", "Database", "Job scheduler"], "arrows": [
-      {"from": "Container image", "to": "Vaultwarden server", "data": "process start from start.sh", "kind": "attiva", "cite": "docker/start.sh:29", "has": "exec /vaultwarden"},
-      {"from": "Configuration file", "to": "Configuration", "data": "saved settings", "kind": "legge", "cite": "src/config.rs:276", "has": "operator.read(&CONFIG_FILENAME)"},
-      {"from": "Vaultwarden server", "to": "Token and key handling", "data": "key initialisation", "kind": "chiama", "cite": "src/main.rs:82", "has": "auth::initialize_keys()"},
-      {"from": "RSA key file", "to": "Token and key handling", "data": "private key", "kind": "legge", "cite": "src/auth.rs:84", "has": "operator.read(&rsa_key_filename)"},
-      {"from": "Token and key handling", "to": "RSA key file", "data": "new key when none exists", "kind": "scrive", "cite": "src/auth.rs:96", "has": "operator.write(&rsa_key_filename"},
-      {"from": "Web Vault folder", "to": "Vaultwarden server", "data": "presence of index.html", "kind": "legge", "cite": "src/main.rs:530", "has": "join(\"index.html\")"},
-      {"from": "Vaultwarden server", "to": "Database", "data": "connection pool and pending migrations", "kind": "usa", "cite": "src/main.rs:90", "has": "create_db_pool()"},
-      {"from": "Vaultwarden server", "to": "Job scheduler", "data": "scheduler thread start", "kind": "attiva", "cite": "src/main.rs:91", "has": "schedule_jobs(pool.clone())"},
-      {"from": "Configuration", "to": "Vaultwarden server", "data": "settings from the .env file named by ENV_FILE", "kind": "legge", "cite": "src/config.rs:227", "has": "get_env(\"ENV_FILE\")"}
-    ], "entries": [{"node": "Container image", "kind": "avvio di un processo", "what": "container start runs /start.sh, which execs /vaultwarden"}], "effects": [{"node": "Vaultwarden server", "kind": "state change", "what": "server listening with routes mounted and jobs scheduled"}]},
-    {"name": "Web Vault delivery", "area": "funzioni principali", "types": ["tecnico"], "nodes": ["Container image", "Web Vault folder", "Browser", "Web routes", "Web Vault", "Identity endpoint"], "arrows": [
-      {"from": "Container image", "to": "Web Vault folder", "data": "Web Vault build copied from the vaultwarden/web-vault image", "kind": "scrive", "cite": "docker/Dockerfile.debian:198", "has": "COPY --from=vault /web-vault ./web-vault"},
-      {"from": "Browser", "to": "Web routes", "data": "page request (GET /)", "kind": "chiama", "cite": "src/api/web.rs:150", "has": "#[get(\"/\")]"},
-      {"from": "Web Vault folder", "to": "Web routes", "data": "index.html and assets", "kind": "legge", "cite": "src/api/web.rs:225", "has": "CONFIG.web_vault_folder()"},
-      {"from": "Web routes", "to": "Web Vault", "data": "application files to the browser", "kind": "trasferisce", "cite": "src/api/web.rs:225", "has": "NamedFile::open"},
-      {"from": "Web Vault", "to": "Identity endpoint", "data": "sign-in of the user", "kind": "chiama", "cite": "src/api/identity.rs:60", "has": "/connect/token"}
-    ], "entries": [{"node": "Web routes", "kind": "rotta", "what": "GET / and GET /<p..> when WEB_VAULT_ENABLED"}], "effects": [{"node": "Web Vault", "kind": "shown value", "what": "the web client in the browser"}]},
-    {"name": "Scheduled data cleanup", "area": "esercizio", "types": ["operativo", "dati"], "nodes": ["Job scheduler", "Send purge job", "Trash purge job", "Auth request purge job", "Event cleanup job", "Duo context purge job", "Incomplete SSO purge job", "Send records", "Vault items", "Auth requests", "Event records", "Two-factor records", "SSO records"], "arrows": [
-      {"from": "Job scheduler", "to": "Send purge job", "data": "due schedule", "kind": "attiva", "cite": "src/main.rs:678", "has": "send_purge_schedule()"},
-      {"from": "Send records", "to": "Send purge job", "data": "Sends past their deletion date", "kind": "legge", "cite": "src/api/core/sends.rs:63", "has": "Send::find_by_past_deletion_date"},
-      {"from": "Send purge job", "to": "Send records", "data": "Sends deleted", "kind": "scrive", "cite": "src/api/core/sends.rs:64", "has": "send.delete(&conn)"},
-      {"from": "Job scheduler", "to": "Trash purge job", "data": "due schedule", "kind": "attiva", "cite": "src/main.rs:685", "has": "trash_purge_schedule()"},
-      {"from": "Trash purge job", "to": "Vault items", "data": "trashed items past the retention deleted", "kind": "scrive", "cite": "src/api/core/ciphers.rs:115", "has": "Cipher::purge_trash"},
-      {"from": "Job scheduler", "to": "Auth request purge job", "data": "due schedule", "kind": "attiva", "cite": "src/main.rs:716", "has": "auth_request_purge_schedule()"},
-      {"from": "Auth request purge job", "to": "Auth requests", "data": "expired requests deleted", "kind": "scrive", "cite": "src/api/core/accounts.rs:2655", "has": "purge_expired_auth_requests"},
-      {"from": "Job scheduler", "to": "Event cleanup job", "data": "due schedule when events are enabled", "kind": "attiva", "cite": "src/main.rs:730", "has": "org_events_enabled()"},
-      {"from": "Event cleanup job", "to": "Event records", "data": "old events deleted", "kind": "scrive", "cite": "src/api/core/events.rs:446", "has": "Event::clean_events"},
-      {"from": "Job scheduler", "to": "Duo context purge job", "data": "due schedule when Duo is enabled", "kind": "attiva", "cite": "src/main.rs:723", "has": "duo_context_purge_schedule()"},
-      {"from": "Duo context purge job", "to": "Two-factor records", "data": "expired Duo contexts deleted", "kind": "scrive", "cite": "src/api/core/two_factor/duo_oidc.rs:341", "has": "purge_duo_contexts"},
-      {"from": "Job scheduler", "to": "Incomplete SSO purge job", "data": "due schedule", "kind": "attiva", "cite": "src/main.rs:740", "has": "purge_incomplete_sso_auth()"},
-      {"from": "Incomplete SSO purge job", "to": "SSO records", "data": "expired sign-in states deleted", "kind": "scrive", "cite": "src/db/models/sso_auth.rs:142", "has": "delete_expired"}
-    ], "entries": [{"node": "Job scheduler", "kind": "orario", "what": "cron schedules of the jobs group, polled every JOB_POLL_INTERVAL_MS"}], "effects": [{"node": "Send records", "kind": "state change", "what": "expired rows removed from the tables"}]},
-    {"name": "Incomplete two-step login notice", "area": "comunicazioni", "types": ["operativo"], "nodes": ["Job scheduler", "Incomplete two-step login notice job", "Two-factor records", "Users", "Mail sender", "Mail server"], "arrows": [
-      {"from": "Job scheduler", "to": "Incomplete two-step login notice job", "data": "due schedule", "kind": "attiva", "cite": "src/main.rs:693", "has": "incomplete_2fa_schedule()"},
-      {"from": "Two-factor records", "to": "Incomplete two-step login notice job", "data": "sign-ins waiting for a second factor too long", "kind": "legge", "cite": "src/api/core/two_factor/mod.rs:236", "has": "TwoFactorIncomplete::find_logins_before"},
-      {"from": "Users", "to": "Incomplete two-step login notice job", "data": "email of the user", "kind": "legge", "cite": "src/api/core/two_factor/mod.rs:238", "has": "User::find_by_uuid"},
-      {"from": "Incomplete two-step login notice job", "to": "Mail sender", "data": "notice with device, IP and time", "kind": "chiama", "cite": "src/api/core/two_factor/mod.rs:246", "has": "mail::send_incomplete_2fa_login("},
-      {"from": "Mail sender", "to": "Mail server", "data": "notice email, or through sendmail when USE_SENDMAIL", "kind": "trasferisce", "cite": "src/mail.rs:686", "has": "sendmail_transport().send(email)"}
-    ], "entries": [{"node": "Job scheduler", "kind": "orario", "what": "INCOMPLETE_2FA_SCHEDULE"}], "effects": [{"node": "Mail server", "kind": "external message", "what": "email about an unfinished sign-in"}]},
-    {"name": "Client event collection", "area": "amministrazione", "types": ["dati"], "nodes": ["Bitwarden clients", "Event log API", "Event records"], "arrows": [
-      {"from": "Bitwarden clients", "to": "Event log API", "data": "events recorded by the client", "kind": "chiama", "cite": "src/api/core/events.rs:206", "has": "/collect"},
-      {"from": "Event log API", "to": "Event records", "data": "user and organization events", "kind": "scrive", "cite": "src/api/core/events.rs:331", "has": "Event::save_user_event"}
-    ], "entries": [{"node": "Event log API", "kind": "rotta", "what": "POST /events/collect"}], "effects": [{"node": "Event records", "kind": "state change", "what": "client events stored when ORG_EVENTS_ENABLED"}]},
-    {"name": "SDK live tests in CI", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "SDK live test runner", "Vaultwarden server", "Test seeder", "Users"], "arrows": [
-      {"from": "Github Actions", "to": "SDK live test runner", "data": "nightly, manual or pull request run", "kind": "attiva", "cite": ".github/workflows/sdk-live-tests.yml:164", "has": "tools/sdk-live-tests/run.sh"},
-      {"from": "SDK live test runner", "to": "Vaultwarden server", "data": "debug build with unsafe_test_mode started on 127.0.0.1:8099", "kind": "attiva", "cite": "tools/sdk-live-tests/run.sh:77", "has": "/debug/vaultwarden"},
-      {"from": "SDK live test runner", "to": "Test seeder", "data": "seeder URL given to the SDK tests", "kind": "usa", "cite": "tools/sdk-live-tests/run.sh:106", "has": "BW_LIVE_SEEDER_URL"},
-      {"from": "Test seeder", "to": "Users", "data": "seeded test accounts", "kind": "scrive", "cite": "src/api/test_seeder.rs:366", "has": "user.save(conn)"}
-    ], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "schedule, workflow_dispatch or pull_request of sdk-live-tests.yml"}], "effects": [{"node": "Github Actions", "kind": "shown value", "what": "live test results and uploaded logs"}]}
-  ],
-  "areas": [
-    {"name": "accesso e identità", "present": true},
-    {"name": "funzioni principali", "present": true},
-    {"name": "pagamenti e abbonamenti", "present": false},
-    {"name": "dati dell'utente", "present": true},
-    {"name": "integrazioni esterne", "present": true},
-    {"name": "comunicazioni", "present": true},
-    {"name": "amministrazione", "present": true},
-    {"name": "esercizio", "present": true}
-  ],
-  "packages": [
-    {"path": ".", "manifest": "Cargo.toml", "kind": "cargo-crate"},
-    {"path": "macros", "manifest": "macros/Cargo.toml", "kind": "cargo-crate"},
-    {"path": "playwright", "manifest": "playwright/package.json", "kind": "npm-package"}
-  ],
-  "gaps": [
-    {"what": "Reverse proxy in front of the server (IP_HEADER, IP_HEADER_TRUSTED_PROXIES at src/config.rs:730, :740)", "why": "The configuration expects one for the client IP header and TLS, but no proxy configuration ships in the repository; not modelled as a node."},
-    {"what": "Keycloak, MariaDB, MySQL and Postgres containers and Maildev in playwright/docker-compose.yml", "why": "Test-only services of the Playwright stack; the scenarios node stands for them, the runtime database nodes stand for production backends."},
-    {"what": "Syslog and the log file (USE_SYSLOG, LOG_FILE at src/config.rs:811, :813)", "why": "Optional log sinks with no data flow back into the system; left as configuration only."},
-    {"what": "The Bitwarden client applications as separate programs", "why": "Their source is outside the repository; they appear as one actor, Bitwarden clients, and their calls to /api, /identity, /events and /notifications are not traced."},
-    {"what": "Generated configuration items (_IP_HEADER_ENABLED, _ICON_SERVICE_URL, _ICON_SERVICE_CSP, _MAX_NOTE_SIZE, SSO_CALLBACK_PATH, _SMTP_IMG_SRC)", "why": "Computed from other settings and not settable; folded into the Configuration node."},
-    {"what": ".github/ issue templates, resources/ images, README.md, SECURITY.md, THREAT_MODEL.md, LICENSE.txt and rustfmt.toml", "why": "Documentation, project chores and artwork: not part of the running system."},
-    {"what": "Migrations under migrations/sqlite, migrations/mysql, migrations/postgresql and migrations/cockroachdb", "why": "Embedded at build time and run at startup by diesel_migrations (src/db/mod.rs:511, :530); folded into the Database node rather than modelled as a process. No Cargo feature selects cockroachdb in this commit."}
-  ]
+ "case": "vaultwarden",
+ "root": "vaultwarden",
+ "scope": "sistema",
+ "commit": "2b31cea14776d398dffe37056c27d22393a31eb9",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Vaultwarden",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Self-hosted server that implements the Bitwarden client API in Rust with Rocket, keeps vaults in SQLite, MySQL or PostgreSQL through Diesel, serves an admin panel and, when its files are present, the downloaded Bitwarden Web Vault build.",
+   "proof": [
+    {
+     "at": "src/main.rs:584",
+     "has": "api::core_routes()"
+    },
+    {
+     "at": "Cargo.toml:4",
+     "has": "AGPL-3.0-only"
+    }
+   ]
+  },
+  {
+   "name": "Vaultwarden server",
+   "type": "servizio o API",
+   "inside": "Vaultwarden",
+   "members": [
+    "src/main.rs",
+    "src/api/mod.rs",
+    "src/error.rs",
+    "src/util.rs",
+    "src/http_client.rs",
+    "src/ratelimit.rs",
+    "src/crypto.rs",
+    "src/storage.rs",
+    "macros",
+    "Cargo.toml",
+    "Cargo.lock",
+    "build.rs"
+   ],
+   "what": "Rocket application configured from the ROCKET_* figment that mounts its route sets under /, /api, /admin, /events, /identity, /icons and /notifications below the path of DOMAIN, with rate limits, an outbound HTTP client and file storage on the filesystem or S3.",
+   "proof": [
+    {
+     "at": "src/main.rs:556",
+     "has": "rocket::Config::figment()"
+    },
+    {
+     "at": "src/main.rs:584",
+     "has": "\"/api\""
+    }
+   ]
+  },
+  {
+   "name": "Configuration",
+   "type": "altro",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/config.rs"
+   ],
+   "what": "Settings declared in one make_config! macro: each is read from the environment variable of its upper-case name (or NAME_FILE), from the .env file named by ENV_FILE, and from config.json in the data folder, which the admin panel writes and which wins over the environment.",
+   "proof": [
+    {
+     "at": "src/config.rs:227",
+     "has": "get_env(\"ENV_FILE\")"
+    },
+    {
+     "at": "src/config.rs:276",
+     "has": "operator.read(&CONFIG_FILENAME)"
+    }
+   ]
+  },
+  {
+   "name": "Identity endpoint",
+   "type": "autenticazione",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/identity.rs"
+   ],
+   "what": "/identity routes: the token endpoint with password, refresh_token, client_credentials (API key), webauthn and SSO authorization_code grants, prelogin, account registration and the OpenID Connect redirects.",
+   "proof": [
+    {
+     "at": "src/api/identity.rs:66",
+     "has": "match data.grant_type"
+    },
+    {
+     "at": "src/api/identity.rs:60",
+     "has": "/connect/token"
+    }
+   ]
+  },
+  {
+   "name": "Token and key handling",
+   "type": "autenticazione",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/auth.rs",
+    "src/auth/send.rs"
+   ],
+   "what": "Signs and checks the JWTs of logins, invitations, file downloads and the admin session with an RSA key that is read, or created and written, at startup; request guards for users, organization roles and the admin token.",
+   "proof": [
+    {
+     "at": "src/auth.rs:84",
+     "has": "operator.read(&rsa_key_filename)"
+    },
+    {
+     "at": "src/auth.rs:96",
+     "has": "operator.write(&rsa_key_filename"
+    }
+   ]
+  },
+  {
+   "name": "Two-step login",
+   "type": "autenticazione",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/two_factor",
+    "src/auth/two_factor.rs"
+   ],
+   "what": "/api/two-factor routes that enable an authenticator app (TOTP), email codes, WebAuthn keys, YubiKey OTP and Duo, recovery codes and protected-action codes, used again when a sign-in needs a second factor.",
+   "proof": [
+    {
+     "at": "src/api/core/two_factor/authenticator.rs:150",
+     "has": "twofactor.save(conn)"
+    },
+    {
+     "at": "src/api/core/two_factor/email.rs:148",
+     "has": "mail::send_token("
+    }
+   ]
+  },
+  {
+   "name": "Passkey sign-in API",
+   "type": "autenticazione",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/webauthn_login.rs"
+   ],
+   "what": "/api/webauthn routes that register, update and delete passkeys usable for passwordless sign-in through the webauthn grant.",
+   "proof": [
+    {
+     "at": "src/api/core/webauthn_login.rs:320",
+     "has": "\"/webauthn\""
+    }
+   ]
+  },
+  {
+   "name": "Single sign-on",
+   "type": "autenticazione",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/sso.rs",
+    "src/sso_client.rs"
+   ],
+   "what": "OpenID Connect client that discovers the provider at SSO_AUTHORITY, builds the authorize URL, exchanges the code, reads the user info and links users to the provider subject.",
+   "proof": [
+    {
+     "at": "src/sso_client.rs:121",
+     "has": "discover_async"
+    },
+    {
+     "at": "src/sso.rs:282",
+     "has": "client.exchange_code(code"
+    }
+   ]
+  },
+  {
+   "name": "Accounts API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/accounts.rs"
+   ],
+   "what": "/api/accounts, /api/devices, /api/auth-requests and /api/tasks routes: registration, profile, keys and key rotation, password and KDF change, email change, deletion, API keys, devices and login-with-device requests.",
+   "proof": [
+    {
+     "at": "src/api/core/accounts.rs:515",
+     "has": "pub async fn register"
+    }
+   ]
+  },
+  {
+   "name": "Vault items API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/ciphers.rs"
+   ],
+   "what": "/api/sync and /api/ciphers routes: full vault sync, create, update, share, move, delete, restore, archive, import and purge of vault items, and their attachments.",
+   "proof": [
+    {
+     "at": "src/api/core/ciphers.rs:132",
+     "has": "Cipher::find_by_user_visible"
+    },
+    {
+     "at": "src/api/core/ciphers.rs:743",
+     "has": "cipher.save(conn)"
+    }
+   ]
+  },
+  {
+   "name": "Folders API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/folders.rs"
+   ],
+   "what": "/api/folders routes that list, create, rename and delete a user's folders.",
+   "proof": [
+    {
+     "at": "src/api/core/folders.rs:53",
+     "has": "folder.save(&conn)"
+    }
+   ]
+  },
+  {
+   "name": "Organizations API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/organizations.rs"
+   ],
+   "what": "/api/organizations routes and related ones: organizations, collections, members and invitations, groups, policies, organization import, account recovery and organization API keys.",
+   "proof": [
+    {
+     "at": "src/api/core/organizations.rs:232",
+     "has": "org.save(&conn)"
+    },
+    {
+     "at": "src/api/core/organizations.rs:1181",
+     "has": "/users/invite"
+    }
+   ]
+  },
+  {
+   "name": "Directory import API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/public.rs"
+   ],
+   "what": "POST /api/public/organization/import, authenticated with an organization API key, that adds, invites and removes members and groups from a directory export.",
+   "proof": [
+    {
+     "at": "src/api/core/public.rs:53",
+     "has": "/public/organization/import"
+    }
+   ]
+  },
+  {
+   "name": "Emergency access API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/emergency_access.rs"
+   ],
+   "what": "/api/emergency-access routes: invite a trusted contact, confirm, request access, approve or reject, then view the grantor's vault or take over the account.",
+   "proof": [
+    {
+     "at": "src/api/core/emergency_access.rs:271",
+     "has": "new_emergency_access.save(&conn)"
+    }
+   ]
+  },
+  {
+   "name": "Send API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/sends.rs"
+   ],
+   "what": "/api/sends routes that create text or file Sends and let anyone with the link access them, with expiry, access count and optional password.",
+   "proof": [
+    {
+     "at": "src/api/core/sends.rs:220",
+     "has": "send.save(&conn)"
+    },
+    {
+     "at": "src/api/core/sends.rs:394",
+     "has": "/sends/access"
+    }
+   ]
+  },
+  {
+   "name": "Event log API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/events.rs"
+   ],
+   "what": "Organization, item, Send and member event queries under /api, POST /events/collect for events sent by clients, and the log_event function the other APIs call.",
+   "proof": [
+    {
+     "at": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    },
+    {
+     "at": "src/api/core/events.rs:206",
+     "has": "/collect"
+    }
+   ]
+  },
+  {
+   "name": "Settings and server info API",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/mod.rs",
+    "src/static/global_domains.json"
+   ],
+   "what": "Equivalent domains settings, the Have I Been Pwned breach lookup, and /api/alive, /api/now, /api/version and /api/config.",
+   "proof": [
+    {
+     "at": "src/api/core/mod.rs:160",
+     "has": "hibp-api-key"
+    }
+   ]
+  },
+  {
+   "name": "Notifications hub",
+   "type": "servizio o API",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/notifications.rs"
+   ],
+   "what": "WebSocket hubs /notifications/hub for signed-in clients and /notifications/anonymous-hub for login-with-device requests; sends sync messages to connected clients and passes them to the push relay client.",
+   "proof": [
+    {
+     "at": "src/api/notifications.rs:153",
+     "has": "Arc::clone(&WS_USERS)"
+    },
+    {
+     "at": "src/api/notifications.rs:509",
+     "has": "CONFIG.enable_websocket()"
+    }
+   ]
+  },
+  {
+   "name": "Push relay client",
+   "type": "servizio o API",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/push.rs"
+   ],
+   "what": "When PUSH_ENABLED, gets a token from the Bitwarden identity service and registers devices and sends notifications through the Bitwarden push relay, for mobile clients.",
+   "proof": [
+    {
+     "at": "src/api/push.rs:293",
+     "has": "/push/send"
+    },
+    {
+     "at": "src/api/push.rs:62",
+     "has": "/connect/token"
+    }
+   ]
+  },
+  {
+   "name": "Icon service",
+   "type": "servizio o API",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/icons.rs"
+   ],
+   "what": "/icons/<host>/icon.png: with ICON_SERVICE internal it fetches the site's favicon and caches it; otherwise it redirects to the configured external icon service.",
+   "proof": [
+    {
+     "at": "src/api/icons.rs:546",
+     "has": "operator.write(path, icon)"
+    },
+    {
+     "at": "src/api/icons.rs:98",
+     "has": "_icon_service_url()"
+    }
+   ]
+  },
+  {
+   "name": "Web routes",
+   "type": "servizio o API",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/web.rs",
+    "src/static/images",
+    "src/static/templates/404.hbs",
+    "src/static/templates/scss",
+    "src/static/scripts/404.css"
+   ],
+   "what": "Serves the Web Vault files from WEB_VAULT_FOLDER when WEB_VAULT_ENABLED, attachment downloads checked by a token, /alive and the bundled static files under /vw_static.",
+   "proof": [
+    {
+     "at": "src/api/web.rs:225",
+     "has": "CONFIG.web_vault_folder()"
+    },
+    {
+     "at": "src/api/web.rs:228",
+     "has": "/attachments/<cipher_id>/<file_id>"
+    }
+   ]
+  },
+  {
+   "name": "Admin API",
+   "type": "servizio o API",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/admin.rs"
+   ],
+   "what": "/admin routes behind ADMIN_TOKEN: login, user and organization management, saving the configuration, SQLite backup and diagnostics; when no token is set the panel answers that it is disabled.",
+   "proof": [
+    {
+     "at": "src/api/admin.rs:209",
+     "has": "encode_jwt(&claims)"
+    },
+    {
+     "at": "src/api/admin.rs:103",
+     "has": "The admin panel is disabled"
+    }
+   ]
+  },
+  {
+   "name": "Mail sender",
+   "type": "servizio o API",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/mail.rs",
+    "src/static/templates/email"
+   ],
+   "what": "Renders the Handlebars email templates and sends them with lettre through SMTP or a sendmail command.",
+   "proof": [
+    {
+     "at": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    },
+    {
+     "at": "src/mail.rs:686",
+     "has": "sendmail_transport().send(email)"
+    }
+   ]
+  },
+  {
+   "name": "Command line",
+   "type": "funzionalità",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/main.rs::parse_args"
+   ],
+   "what": "`vaultwarden hash [--preset]` prompts for a password and prints the Argon2id string for ADMIN_TOKEN; `vaultwarden backup` copies the SQLite database; SIGUSR1 triggers the same backup.",
+   "proof": [
+    {
+     "at": "src/main.rs:160",
+     "has": "rpassword::prompt_password"
+    },
+    {
+     "at": "src/main.rs:188",
+     "has": "db::backup_sqlite()"
+    }
+   ]
+  },
+  {
+   "name": "Test seeder",
+   "type": "servizio o API",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/test_seeder.rs"
+   ],
+   "what": "/test/seeder routes compiled only with the unsafe_test_mode feature, which create and delete test accounts and data for the SDK live tests.",
+   "proof": [
+    {
+     "at": "src/main.rs:577",
+     "has": "/test/seeder"
+    },
+    {
+     "at": "src/api/test_seeder.rs:107",
+     "has": "/seed"
+    }
+   ]
+  },
+  {
+   "name": "Job scheduler",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/main.rs::schedule_jobs"
+   ],
+   "what": "Thread that ticks every JOB_POLL_INTERVAL_MS and runs each job whose cron schedule is set and due.",
+   "proof": [
+    {
+     "at": "src/main.rs:91",
+     "has": "schedule_jobs(pool.clone())"
+    }
+   ]
+  },
+  {
+   "name": "Send purge job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/sends.rs::purge_sends"
+   ],
+   "what": "Deletes Sends past their deletion date and logs each deletion (SEND_PURGE_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/sends.rs:63",
+     "has": "Send::find_by_past_deletion_date"
+    }
+   ]
+  },
+  {
+   "name": "Trash purge job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/ciphers.rs::purge_trashed_ciphers"
+   ],
+   "what": "Permanently deletes vault items left in the trash longer than TRASH_AUTO_DELETE_DAYS (TRASH_PURGE_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/ciphers.rs:115",
+     "has": "Cipher::purge_trash"
+    }
+   ]
+  },
+  {
+   "name": "Incomplete two-step login notice job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/two_factor/mod.rs::send_incomplete_2fa_notifications"
+   ],
+   "what": "Emails users whose sign-in stopped at the second factor for longer than INCOMPLETE_2FA_TIME_LIMIT minutes (INCOMPLETE_2FA_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/two_factor/mod.rs:236",
+     "has": "TwoFactorIncomplete::find_logins_before"
+    }
+   ]
+  },
+  {
+   "name": "Emergency request timeout job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/emergency_access.rs::emergency_request_timeout_job"
+   ],
+   "what": "Grants emergency access requests whose wait time has passed and emails both parties (EMERGENCY_REQUEST_TIMEOUT_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/emergency_access.rs:819",
+     "has": "find_all_recoveries_initiated"
+    }
+   ]
+  },
+  {
+   "name": "Emergency reminder job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/emergency_access.rs::emergency_notification_reminder_job"
+   ],
+   "what": "Reminds grantors by email of pending emergency access requests (EMERGENCY_NOTIFICATION_REMINDER_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/emergency_access.rs:893",
+     "has": "find_all_recoveries_initiated"
+    }
+   ]
+  },
+  {
+   "name": "Auth request purge job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/accounts.rs::purge_auth_requests"
+   ],
+   "what": "Deletes expired login-with-device requests (AUTH_REQUEST_PURGE_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/accounts.rs:2655",
+     "has": "purge_expired_auth_requests"
+    }
+   ]
+  },
+  {
+   "name": "Duo context purge job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/two_factor/duo_oidc.rs::purge_duo_contexts"
+   ],
+   "what": "Deletes expired Duo Universal Prompt contexts when Duo is enabled (DUO_CONTEXT_PURGE_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/two_factor/duo_oidc.rs:341",
+     "has": "purge_duo_contexts"
+    }
+   ]
+  },
+  {
+   "name": "Event cleanup job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/api/core/events.rs::event_cleanup_job"
+   ],
+   "what": "Deletes organization events older than EVENTS_DAYS_RETAIN when events are enabled (EVENT_CLEANUP_SCHEDULE).",
+   "proof": [
+    {
+     "at": "src/api/core/events.rs:446",
+     "has": "Event::clean_events"
+    }
+   ]
+  },
+  {
+   "name": "Incomplete SSO purge job",
+   "type": "lavoro a orario",
+   "inside": "Vaultwarden server",
+   "members": [
+    "src/db/models/sso_auth.rs::delete_expired"
+   ],
+   "what": "Deletes SSO sign-in states that were never completed (PURGE_INCOMPLETE_SSO_AUTH).",
+   "proof": [
+    {
+     "at": "src/db/models/sso_auth.rs:142",
+     "has": "delete_expired"
+    }
+   ]
+  },
+  {
+   "name": "Admin panel",
+   "type": "applicazione",
+   "inside": "Vaultwarden",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "src/static/templates/admin/base.hbs",
+    "src/static/scripts/admin.js",
+    "src/static/scripts/admin.css",
+    "src/static/scripts/bootstrap.bundle.js",
+    "src/static/scripts/bootstrap.css",
+    "src/static/scripts/datatables.js",
+    "src/static/scripts/datatables.css",
+    "src/static/scripts/jdenticon-3.3.0.js"
+   ],
+   "what": "Server-rendered Handlebars pages under /admin with vendored Bootstrap, DataTables and Jdenticon; its scripts call the /admin API with fetch.",
+   "proof": [
+    {
+     "at": "src/static/templates/admin/base.hbs:8",
+     "has": "Vaultwarden Admin Panel"
+    }
+   ]
+  },
+  {
+   "name": "Admin login screen",
+   "type": "schermata",
+   "inside": "Admin panel",
+   "members": [
+    "src/static/templates/admin/login.hbs"
+   ],
+   "what": "Form that posts the admin token to /admin.",
+   "proof": [
+    {
+     "at": "src/static/templates/admin/login.hbs:15",
+     "has": "{{urlpath}}/admin"
+    }
+   ]
+  },
+  {
+   "name": "Admin settings screen",
+   "type": "schermata",
+   "inside": "Admin panel",
+   "members": [
+    "src/static/templates/admin/settings.hbs",
+    "src/static/scripts/admin_settings.js"
+   ],
+   "what": "Editable view of every configuration group with save, reset, SMTP test and database backup buttons.",
+   "proof": [
+    {
+     "at": "src/static/scripts/admin_settings.js:47",
+     "has": "/admin/config"
+    }
+   ]
+  },
+  {
+   "name": "Admin users screen",
+   "type": "schermata",
+   "inside": "Admin panel",
+   "members": [
+    "src/static/templates/admin/users.hbs",
+    "src/static/scripts/admin_users.js"
+   ],
+   "what": "Table of users with invite, delete, deauthorize, disable, enable, remove two-step login and organization role actions.",
+   "proof": [
+    {
+     "at": "src/static/scripts/admin_users.js:16",
+     "has": "/admin/users/${id}/delete"
+    }
+   ]
+  },
+  {
+   "name": "Admin organizations screen",
+   "type": "schermata",
+   "inside": "Admin panel",
+   "members": [
+    "src/static/templates/admin/organizations.hbs",
+    "src/static/scripts/admin_organizations.js"
+   ],
+   "what": "Table of organizations with a delete action.",
+   "proof": [
+    {
+     "at": "src/static/scripts/admin_organizations.js:21",
+     "has": "/admin/organizations/${org_uuid}/delete"
+    }
+   ]
+  },
+  {
+   "name": "Admin diagnostics screen",
+   "type": "schermata",
+   "inside": "Admin panel",
+   "members": [
+    "src/static/templates/admin/diagnostics.hbs",
+    "src/static/scripts/admin_diagnostics.js"
+   ],
+   "what": "Versions, latest releases, database, DNS, time and WebSocket checks, with a copy of the support information.",
+   "proof": [
+    {
+     "at": "src/static/scripts/admin_diagnostics.js:395",
+     "has": "/notifications/anonymous-hub"
+    }
+   ]
+  },
+  {
+   "name": "Web Vault",
+   "type": "applicazione",
+   "position": "unseen",
+   "on": [
+    "Browser"
+   ],
+   "where": "Not in this repository: the container copies it from the docker.io/vaultwarden/web-vault image (docker/Dockerfile.debian:30, :198); the server serves it from WEB_VAULT_FOLDER (src/config.rs:575, src/api/web.rs:225).",
+   "what": "Bitwarden's web client, built elsewhere and downloaded, that the browser runs and that calls the /identity, /api and /notifications routes.",
+   "proof": [
+    {
+     "at": "docker/Dockerfile.debian:198",
+     "has": "COPY --from=vault /web-vault ./web-vault"
+    },
+    {
+     "at": "src/main.rs:530",
+     "has": "join(\"index.html\")"
+    }
+   ]
+  },
+  {
+   "name": "Database",
+   "type": "database",
+   "inside": "Vaultwarden",
+   "on": [
+    "SQLite",
+    "MySQL or MariaDB",
+    "Postgres"
+   ],
+   "members": [
+    "migrations",
+    "diesel.toml",
+    "src/db/mod.rs",
+    "src/db/schema.rs",
+    "src/db/models",
+    "src/db/query_logger.rs"
+   ],
+   "what": "Diesel schema migrated at startup in SQLite, MySQL/MariaDB or PostgreSQL, chosen by the DATABASE_URL scheme among the backends compiled in by Cargo features.",
+   "proof": [
+    {
+     "at": "src/main.rs:90",
+     "has": "create_db_pool()"
+    },
+    {
+     "at": "src/db/schema.rs:190",
+     "has": "users (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Users",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/users",
+    "store:database/user_signature_key_pairs"
+   ],
+   "what": "Accounts with email, master password hash and KDF settings, encrypted keys, security stamp and API key.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:190",
+     "has": "users (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Devices",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/devices"
+   ],
+   "what": "Client devices of each user with refresh token and push registration.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:47",
+     "has": "devices (uuid, user_uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Vault items",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/ciphers",
+    "store:database/ciphers_collections",
+    "store:database/favorites",
+    "store:database/folders_ciphers",
+    "store:database/archives"
+   ],
+   "what": "Encrypted logins, notes, cards and identities with their collections, folders, favorites and archive marks.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:12",
+     "has": "ciphers (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Attachment records",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/attachments"
+   ],
+   "what": "Name, size and key of each file attached to a vault item.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:2",
+     "has": "attachments (id)"
+    }
+   ]
+  },
+  {
+   "name": "Folders",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/folders"
+   ],
+   "what": "Encrypted folder names of a user.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:91",
+     "has": "folders (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Collections",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/collections",
+    "store:database/users_collections",
+    "store:database/collections_groups"
+   ],
+   "what": "Organization collections and the access of members and groups to them.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:38",
+     "has": "collections (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Organization records",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/organizations",
+    "store:database/organization_api_key"
+   ],
+   "what": "Organizations with their keys and organization API keys.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:125",
+     "has": "organizations (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Memberships",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/users_organizations"
+   ],
+   "what": "Membership of a user in an organization with role, status and keys.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:253",
+     "has": "users_organizations (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Groups",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/groups",
+    "store:database/groups_users"
+   ],
+   "what": "Organization groups and their members.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:328",
+     "has": "groups (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Policies",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/org_policies"
+   ],
+   "what": "Organization policies such as two-step login, master password and single organization.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:114",
+     "has": "org_policies (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Invitations",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/invitations"
+   ],
+   "what": "Emails invited to register when signups are closed.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:108",
+     "has": "invitations (email)"
+    }
+   ]
+  },
+  {
+   "name": "Send records",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/sends"
+   ],
+   "what": "Text or file Sends with expiry, deletion date, access count and password hash.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:135",
+     "has": "sends (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Two-factor records",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/twofactor",
+    "store:database/twofactor_incomplete",
+    "store:database/twofactor_duo_ctx"
+   ],
+   "what": "Second-factor settings of each user, sign-ins waiting for a second factor and Duo prompt contexts.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:159",
+     "has": "twofactor (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Emergency access records",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/emergency_access"
+   ],
+   "what": "Grantor and grantee pairs with access type, wait time and request status.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:311",
+     "has": "emergency_access (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Event records",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/event"
+   ],
+   "what": "Organization and user events with device, IP and date.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:62",
+     "has": "event (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Auth requests",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/auth_requests"
+   ],
+   "what": "Login-with-device requests and their approvals.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:357",
+     "has": "auth_requests"
+    }
+   ]
+  },
+  {
+   "name": "SSO records",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/sso_auth",
+    "store:database/sso_users"
+   ],
+   "what": "Pending SSO sign-in states and the link between a user and the provider subject.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:289",
+     "has": "sso_auth (state)"
+    }
+   ]
+  },
+  {
+   "name": "Passkey credentials",
+   "type": "entità",
+   "inside": "Database",
+   "members": [
+    "store:database/webauthn_credentials"
+   ],
+   "what": "Passkeys registered for passwordless sign-in.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:385",
+     "has": "webauthn_credentials (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Data folder",
+   "type": "filesystem",
+   "inside": "Vaultwarden",
+   "members": [
+    "store:files/data_folder"
+   ],
+   "what": "DATA_FOLDER (default data, may be an s3:// URI) that holds the SQLite file, config.json, the RSA key and, by default, the attachments, sends, icon cache and tmp folders.",
+   "proof": [
+    {
+     "at": "src/config.rs:559",
+     "has": "data_folder"
+    }
+   ]
+  },
+  {
+   "name": "Attachment files",
+   "type": "filesystem",
+   "inside": "Data folder",
+   "members": [
+    "store:files/attachments"
+   ],
+   "what": "Encrypted attachment files under ATTACHMENTS_FOLDER, one folder per vault item.",
+   "proof": [
+    {
+     "at": "src/config.rs:565",
+     "has": "attachments_folder"
+    }
+   ]
+  },
+  {
+   "name": "Send files",
+   "type": "filesystem",
+   "inside": "Data folder",
+   "members": [
+    "store:files/sends"
+   ],
+   "what": "Encrypted files of file Sends under SENDS_FOLDER.",
+   "proof": [
+    {
+     "at": "src/config.rs:567",
+     "has": "sends_folder"
+    }
+   ]
+  },
+  {
+   "name": "Icon cache",
+   "type": "filesystem",
+   "inside": "Data folder",
+   "members": [
+    "store:files/icon_cache"
+   ],
+   "what": "Downloaded favicons and miss markers under ICON_CACHE_FOLDER, kept for ICON_CACHE_TTL.",
+   "proof": [
+    {
+     "at": "src/config.rs:563",
+     "has": "icon_cache_folder"
+    }
+   ]
+  },
+  {
+   "name": "RSA key file",
+   "type": "filesystem",
+   "inside": "Data folder",
+   "members": [
+    "store:files/rsa_key"
+   ],
+   "what": "Private key (rsa_key.pem) that signs every JWT; created on first start.",
+   "proof": [
+    {
+     "at": "src/config.rs:573",
+     "has": "rsa_key_filename"
+    }
+   ]
+  },
+  {
+   "name": "Configuration file",
+   "type": "filesystem",
+   "inside": "Data folder",
+   "members": [
+    "store:files/config.json"
+   ],
+   "what": "config.json written by the admin panel; its values override the environment.",
+   "proof": [
+    {
+     "at": "src/config.rs:1681",
+     "has": "operator.write(&CONFIG_FILENAME, config_str)"
+    }
+   ]
+  },
+  {
+   "name": "Web Vault folder",
+   "type": "filesystem",
+   "inside": "Vaultwarden",
+   "members": [
+    "store:files/web_vault"
+   ],
+   "what": "WEB_VAULT_FOLDER (default web-vault/) holding the downloaded Web Vault build; startup stops if index.html is missing while WEB_VAULT_ENABLED.",
+   "proof": [
+    {
+     "at": "src/config.rs:575",
+     "has": "web_vault_folder"
+    },
+    {
+     "at": "src/main.rs:530",
+     "has": "index.html"
+    }
+   ]
+  },
+  {
+   "name": "Container image",
+   "type": "altro",
+   "inside": "Vaultwarden",
+   "members": [
+    "docker",
+    "Dockerfile"
+   ],
+   "what": "Debian or Alpine image built from templates with buildx bake: compiles the server, copies the Web Vault image's files and starts /vaultwarden through start.sh.",
+   "proof": [
+    {
+     "at": "docker/Dockerfile.debian:203",
+     "has": "CMD [\"/start.sh\"]"
+    },
+    {
+     "at": "docker/start.sh:29",
+     "has": "exec /vaultwarden"
+    }
+   ]
+  },
+  {
+   "name": "Container health check",
+   "type": "lavoro a orario",
+   "inside": "Container image",
+   "members": [
+    "docker/healthcheck.sh"
+   ],
+   "what": "Script run by the container HEALTHCHECK that calls /alive on the configured address and port.",
+   "proof": [
+    {
+     "at": "docker/healthcheck.sh:65",
+     "has": "/alive"
+    }
+   ]
+  },
+  {
+   "name": "Playwright scenarios",
+   "type": "altro",
+   "inside": "Vaultwarden",
+   "members": [
+    "playwright"
+   ],
+   "what": "End-to-end tests that drive the Web Vault in Firefox against a server built in Docker Compose with databases, MailDev and Keycloak.",
+   "proof": [
+    {
+     "at": "playwright/playwright.config.ts:39",
+     "has": "process.env.DOMAIN"
+    }
+   ]
+  },
+  {
+   "name": "SDK live test runner",
+   "type": "altro",
+   "inside": "Vaultwarden",
+   "members": [
+    "tools/sdk-live-tests",
+    ".github/workflows/sdk-live-tests.yml"
+   ],
+   "what": "Script that builds the server with unsafe_test_mode, starts it on port 8099 and runs the Bitwarden SDK live tests against it, using the test seeder.",
+   "proof": [
+    {
+     "at": "tools/sdk-live-tests/run.sh:77",
+     "has": "/debug/vaultwarden"
+    },
+    {
+     "at": "tools/sdk-live-tests/run.sh:106",
+     "has": "BW_LIVE_SEEDER_URL"
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "what": "Person who keeps passwords and other secrets in a vault through a Bitwarden client.",
+   "proof": [
+    {
+     "at": "src/api/identity.rs:66",
+     "has": "match data.grant_type"
+    }
+   ]
+  },
+  {
+   "name": "Administrator",
+   "type": "attore",
+   "position": "external",
+   "what": "Person who holds ADMIN_TOKEN and uses the admin panel.",
+   "proof": [
+    {
+     "at": "src/static/templates/admin/login.hbs:15",
+     "has": "{{urlpath}}/admin"
+    }
+   ]
+  },
+  {
+   "name": "Send recipient",
+   "type": "attore",
+   "position": "external",
+   "what": "Anyone with a Send link, signed in or not, who opens its text or downloads its file.",
+   "proof": [
+    {
+     "at": "src/api/core/sends.rs:394",
+     "has": "/sends/access"
+    }
+   ]
+  },
+  {
+   "name": "Bitwarden clients",
+   "type": "attore",
+   "position": "external",
+   "what": "Bitwarden browser extensions, desktop, mobile, CLI and Directory Connector, plus the Web Vault, which call the server through the Bitwarden API.",
+   "proof": [
+    {
+     "at": "src/api/identity.rs:1311",
+     "has": "web, cli, desktop, browser, mobile"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Web browser that runs the Web Vault and the admin panel and keeps the admin session cookie.",
+   "proof": [
+    {
+     "at": "src/api/admin.rs:218",
+     "has": "cookies.add(cookie)"
+    }
+   ]
+  },
+  {
+   "name": "SQLite",
+   "type": "database",
+   "position": "external",
+   "registry": "sqlite",
+   "family": "provider",
+   "role": "embedded database, the default",
+   "mode": "file named by DATABASE_URL (default data/db.sqlite3), opened through Diesel",
+   "what": "Database engine used when the sqlite feature is built and DATABASE_URL is a file path.",
+   "proof": [
+    {
+     "at": "src/config.rs:561",
+     "has": "database_url"
+    }
+   ]
+  },
+  {
+   "name": "MySQL or MariaDB",
+   "type": "database",
+   "position": "external",
+   "registry": "mysql",
+   "family": "provider",
+   "role": "optional relational database server",
+   "mode": "mysql:// connection from DATABASE_URL, through Diesel, with the mysql feature",
+   "what": "MySQL or MariaDB server holding the schema instead of SQLite.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:190",
+     "has": "users (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "Postgres",
+   "type": "database",
+   "position": "external",
+   "registry": "postgresql",
+   "family": "provider",
+   "role": "optional relational database server",
+   "mode": "postgresql:// connection from DATABASE_URL, through Diesel, with the postgresql feature",
+   "what": "PostgreSQL server holding the schema instead of SQLite.",
+   "proof": [
+    {
+     "at": "src/db/schema.rs:190",
+     "has": "users (uuid)"
+    }
+   ]
+  },
+  {
+   "name": "AWS S3 or compatible object storage",
+   "type": "database",
+   "position": "external",
+   "registry": "aws.s3",
+   "family": "provider",
+   "role": "optional storage of the data folder files",
+   "mode": "opendal S3 service when a folder setting is an s3:// URI, with the s3 feature",
+   "what": "Bucket that holds attachments, Send files, icons, the RSA key and config.json instead of the local disk.",
+   "proof": [
+    {
+     "at": "src/storage.rs:220",
+     "has": "S3Config::from_uri"
+    },
+    {
+     "at": "src/storage.rs:62",
+     "has": "s3://"
+    }
+   ]
+  },
+  {
+   "name": "Mail server",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "outgoing email",
+   "mode": "SMTP to SMTP_HOST, or a local sendmail command when USE_SENDMAIL",
+   "what": "Server that delivers verification, invitation, two-step login and notice emails.",
+   "proof": [
+    {
+     "at": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    }
+   ]
+  },
+  {
+   "name": "Have I Been Pwned",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "breached account lookup",
+   "mode": "HTTPS GET with the HIBP_API_KEY header",
+   "what": "Breach database queried for the breach report of an email address.",
+   "proof": [
+    {
+     "at": "src/api/core/mod.rs:160",
+     "has": "hibp-api-key"
+    }
+   ]
+  },
+  {
+   "name": "Duo Security",
+   "type": "autenticazione",
+   "position": "external",
+   "family": "provider",
+   "role": "second factor by push or prompt",
+   "mode": "HTTPS calls to the Duo API host for the legacy flow and the Universal Prompt (OIDC)",
+   "what": "Duo service used as a two-step login method.",
+   "proof": [
+    {
+     "at": "src/api/core/two_factor/duo.rs:182",
+     "has": "make_http_request(m, &url)"
+    },
+    {
+     "at": "src/api/core/two_factor/duo_oidc.rs:262",
+     "has": "make_http_request(reqwest::Method::POST, &token_url)"
+    }
+   ]
+  },
+  {
+   "name": "YubiCloud",
+   "type": "autenticazione",
+   "position": "external",
+   "family": "provider",
+   "role": "YubiKey OTP validation",
+   "mode": "HTTPS GET through yubico_ng with YUBICO_CLIENT_ID, optional YUBICO_SERVER",
+   "what": "Yubico validation service that checks YubiKey one-time passwords.",
+   "proof": [
+    {
+     "at": "src/api/core/two_factor/yubikey.rs:49",
+     "has": "self.client.get(url)"
+    }
+   ]
+  },
+  {
+   "name": "OpenID Connect provider",
+   "type": "autenticazione",
+   "position": "external",
+   "family": "provider",
+   "role": "single sign-on identity provider",
+   "mode": "OIDC discovery, authorization code with PKCE, token and userinfo calls to SSO_AUTHORITY",
+   "what": "Identity provider (Keycloak in the tests) that signs users in when SSO_ENABLED.",
+   "proof": [
+    {
+     "at": "src/sso_client.rs:121",
+     "has": "discover_async"
+    }
+   ]
+  },
+  {
+   "name": "Bitwarden push relay",
+   "type": "autenticazione",
+   "position": "external",
+   "registry": "bitwarden",
+   "family": "provider",
+   "role": "mobile push notifications",
+   "mode": "HTTPS POST to PUSH_RELAY_URI /push/register, /push/delete and /push/send",
+   "what": "Bitwarden's relay that forwards sync notifications to mobile apps.",
+   "proof": [
+    {
+     "at": "src/api/push.rs:293",
+     "has": "/push/send"
+    }
+   ]
+  },
+  {
+   "name": "Bitwarden identity service",
+   "type": "autenticazione",
+   "position": "external",
+   "registry": "bitwarden",
+   "family": "provider",
+   "role": "token for the push relay",
+   "mode": "client credentials POST to PUSH_IDENTITY_URI /connect/token with the installation id and key",
+   "what": "Bitwarden identity server that issues the token the push relay accepts.",
+   "proof": [
+    {
+     "at": "src/api/push.rs:62",
+     "has": "/connect/token"
+    }
+   ]
+  },
+  {
+   "name": "GitHub API",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "latest release and commit lookup",
+   "mode": "HTTPS GET from the admin diagnostics page",
+   "what": "GitHub repositories of Vaultwarden and of the Web Vault builds, read for the latest versions.",
+   "proof": [
+    {
+     "at": "src/api/admin.rs:712",
+     "has": "api.github.com"
+    }
+   ]
+  },
+  {
+   "name": "Websites of saved logins",
+   "type": "altro",
+   "position": "external",
+   "family": "provider",
+   "role": "source of favicons",
+   "mode": "HTTP GET of the site page and of its icon, with blocked hosts and non-global IPs refused",
+   "what": "Sites named by vault item URIs, from which the internal icon service downloads favicons.",
+   "proof": [
+    {
+     "at": "src/api/icons.rs:397",
+     "has": "CLIENT.get(url)"
+    }
+   ]
+  },
+  {
+   "name": "External icon service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "favicon provider",
+   "mode": "HTTP redirect from /icons to the URL template of ICON_SERVICE (bitwarden, duckduckgo, google or a custom URL)",
+   "what": "Third-party favicon service the client is redirected to when ICON_SERVICE is not internal.",
+   "proof": [
+    {
+     "at": "src/api/icons.rs:98",
+     "has": "_icon_service_url()"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "piattaforma di integrazione",
+   "role": "continuous integration",
+   "mode": "workflows in .github/workflows run on push, pull request, schedule and tags",
+   "what": "Runs the Rust tests, lints, the SDK live tests and the image release.",
+   "proof": [
+    {
+     "at": ".github/workflows/sdk-live-tests.yml:164",
+     "has": "tools/sdk-live-tests/run.sh"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Password sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Bitwarden clients",
+    "Identity endpoint",
+    "Users",
+    "Two-step login",
+    "Two-factor records",
+    "Devices",
+    "Token and key handling",
+    "Mail sender",
+    "Push relay client"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Bitwarden clients",
+     "data": "email and master password",
+     "kind": "attiva",
+     "cite": "src/api/identity.rs:1320",
+     "has": "username: Option<String>"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "password grant with email, master password hash and device (POST /identity/connect/token)",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:60",
+     "has": "/connect/token"
+    },
+    {
+     "from": "Users",
+     "to": "Identity endpoint",
+     "data": "account found by email, checked against the password hash",
+     "kind": "legge",
+     "cite": "src/api/identity.rs:414",
+     "has": "User::find_by_mail(username, conn)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-step login",
+     "data": "second factor check when the user has one",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:496",
+     "has": "twofactor_auth(&mut user, &data, &mut device, ip, conn)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-factor records",
+     "data": "sign-in waiting for its second factor",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:981",
+     "has": "TwoFactorIncomplete::mark_incomplete"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Devices",
+     "data": "device with a new refresh token",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:724",
+     "has": "device.save(true, conn)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Token and key handling",
+     "data": "access and refresh token claims for the password grant",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:511",
+     "has": "auth::AuthTokens::new(&device, &user, AuthMethod::Password"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Mail sender",
+     "data": "new device notice",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:675",
+     "has": "mail::send_new_device_logged_in"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Push relay client",
+     "data": "push registration of the device",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:718",
+     "has": "register_push_device(device, conn)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Bitwarden clients",
+     "data": "access token, refresh token and encrypted keys",
+     "kind": "trasferisce",
+     "cite": "src/api/identity.rs:700",
+     "has": "async fn authenticated_response("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Identity endpoint",
+     "kind": "rotta",
+     "what": "POST /identity/connect/token with grant_type password"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Devices",
+     "kind": "state change",
+     "what": "device saved with a refresh token"
+    },
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "tokens and encrypted keys of the account"
+    }
+   ]
+  },
+  {
+   "name": "Account registration",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Identity endpoint",
+    "Accounts API",
+    "Invitations",
+    "Users",
+    "Mail sender",
+    "Mail server"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "email to verify",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1221",
+     "has": "/accounts/register/send-verification-email"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Mail sender",
+     "data": "verification link with a signed token",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1255",
+     "has": "mail::send_register_verify_email"
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "verification email",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "master password hash, KDF settings and encrypted keys",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1289",
+     "has": "/accounts/register/finish"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Accounts API",
+     "data": "registration data",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1292",
+     "has": "register(data, conn)"
+    },
+    {
+     "from": "Invitations",
+     "to": "Accounts API",
+     "data": "invitation of the email, taken when signups are closed",
+     "kind": "legge",
+     "cite": "src/api/core/accounts.rs:630",
+     "has": "Invitation::take(&email, &conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Users",
+     "data": "new account",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:687",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Mail sender",
+     "data": "welcome email",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:670",
+     "has": "mail::send_welcome(&user.email)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Identity endpoint",
+     "kind": "rotta",
+     "what": "POST /identity/accounts/register/finish"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "a new account"
+    },
+    {
+     "node": "Mail server",
+     "kind": "external message",
+     "what": "verification and welcome emails"
+    }
+   ]
+  },
+  {
+   "name": "Single sign-on sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Browser",
+    "Identity endpoint",
+    "Single sign-on",
+    "OpenID Connect provider",
+    "SSO records"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "authorize request with state and PKCE challenge",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1499",
+     "has": "/connect/authorize"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Single sign-on",
+     "data": "state and code challenge",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1520",
+     "has": "sso::authorize_url("
+    },
+    {
+     "from": "Single sign-on",
+     "to": "OpenID Connect provider",
+     "data": "discovery of the provider metadata",
+     "kind": "chiama",
+     "cite": "src/sso_client.rs:121",
+     "has": "discover_async"
+    },
+    {
+     "from": "Single sign-on",
+     "to": "SSO records",
+     "data": "pending sign-in state",
+     "kind": "scrive",
+     "cite": "src/sso.rs:213",
+     "has": "sso_auth.save(&conn)"
+    },
+    {
+     "from": "Browser",
+     "to": "Identity endpoint",
+     "data": "authorization code and state from the provider redirect",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1397",
+     "has": "/connect/oidc-signin"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Single sign-on",
+     "data": "code to exchange",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:224",
+     "has": "sso::exchange_code(code"
+    },
+    {
+     "from": "Single sign-on",
+     "to": "OpenID Connect provider",
+     "data": "code and verifier for tokens",
+     "kind": "chiama",
+     "cite": "src/sso.rs:282",
+     "has": "client.exchange_code(code"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Single sign-on",
+     "data": "user info: email, verified flag, name",
+     "kind": "trasferisce",
+     "cite": "src/sso.rs:285",
+     "has": "client.user_info("
+    },
+    {
+     "from": "SSO records",
+     "to": "Identity endpoint",
+     "data": "user linked to the email",
+     "kind": "legge",
+     "cite": "src/api/identity.rs:226",
+     "has": "SsoUser::find_by_mail"
+    },
+    {
+     "from": "Single sign-on",
+     "to": "SSO records",
+     "data": "link of the user and the provider subject",
+     "kind": "scrive",
+     "cite": "src/sso.rs:342",
+     "has": "user_sso.save(conn)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Single sign-on",
+     "data": "device and user for the session tokens",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:393",
+     "has": "sso::redeem("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Identity endpoint",
+     "kind": "rotta",
+     "what": "GET /identity/connect/authorize when SSO_ENABLED"
+    }
+   ],
+   "effects": [
+    {
+     "node": "SSO records",
+     "kind": "state change",
+     "what": "user linked to the provider subject"
+    }
+   ]
+  },
+  {
+   "name": "Two-step login setup",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Two-step login",
+    "Two-factor records",
+    "Mail sender",
+    "YubiCloud",
+    "Duo Security"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "authenticator key and a first code",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/authenticator.rs:51",
+     "has": "/two-factor/authenticator"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "authenticator setting",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/authenticator.rs:150",
+     "has": "twofactor.save(conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "email address for codes",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/email.rs:187",
+     "has": "/two-factor/send-email"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "email verification challenge",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/email.rs:208",
+     "has": "twofactor.save(&conn)"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Mail sender",
+     "data": "code by email",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/email.rs:210",
+     "has": "mail::send_token("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "YubiKey one-time passwords",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/yubikey.rs:148",
+     "has": "/two-factor/yubikey"
+    },
+    {
+     "from": "Two-step login",
+     "to": "YubiCloud",
+     "data": "one-time password to validate",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/yubikey.rs:49",
+     "has": "self.client.get(url)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "Duo integration keys and host",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/duo.rs:107",
+     "has": "/two-factor/duo"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Duo Security",
+     "data": "request to the Duo API",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/duo.rs:182",
+     "has": "make_http_request(m, &url)"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "Duo setting",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/duo.rs:125",
+     "has": "twofactor.save(&conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Two-step login",
+     "kind": "rotta",
+     "what": "POST /api/two-factor/authenticator, /send-email, /yubikey or /duo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Two-factor records",
+     "kind": "state change",
+     "what": "a second factor enabled for the user"
+    }
+   ]
+  },
+  {
+   "name": "Vault sync",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Vault items",
+    "Collections",
+    "Folders",
+    "Send records",
+    "Policies"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "sync request (GET /api/sync)",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:127",
+     "has": "/sync"
+    },
+    {
+     "from": "Vault items",
+     "to": "Vault items API",
+     "data": "items visible to the user",
+     "kind": "legge",
+     "cite": "src/api/core/ciphers.rs:132",
+     "has": "Cipher::find_by_user_visible"
+    },
+    {
+     "from": "Collections",
+     "to": "Vault items API",
+     "data": "collections of the user",
+     "kind": "legge",
+     "cite": "src/api/core/ciphers.rs:153",
+     "has": "Collection::find_by_user_uuid"
+    },
+    {
+     "from": "Folders",
+     "to": "Vault items API",
+     "data": "folders of the user",
+     "kind": "legge",
+     "cite": "src/api/core/ciphers.rs:160",
+     "has": "Folder::find_by_user"
+    },
+    {
+     "from": "Send records",
+     "to": "Vault items API",
+     "data": "Sends of the user",
+     "kind": "legge",
+     "cite": "src/api/core/ciphers.rs:163",
+     "has": "Send::find_by_user"
+    },
+    {
+     "from": "Policies",
+     "to": "Vault items API",
+     "data": "policies of the user's organizations",
+     "kind": "legge",
+     "cite": "src/api/core/ciphers.rs:166",
+     "has": "OrgPolicy::find_confirmed_by_user"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "GET /api/sync"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "profile, folders, collections, items, policies and Sends"
+    }
+   ]
+  },
+  {
+   "name": "Vault item save",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Vault items",
+    "Event log API",
+    "Event records",
+    "Notifications hub",
+    "Push relay client",
+    "Bitwarden identity service",
+    "Bitwarden push relay"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "encrypted item (POST /api/ciphers)",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:532",
+     "has": "\"/ciphers\""
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "item",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:743",
+     "has": "cipher.save(conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Event log API",
+     "data": "item event, for organization items",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:764",
+     "has": "log_event(event_type"
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event with device, IP and date",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Notifications hub",
+     "data": "sync message for the affected users",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:767",
+     "has": "nt.send_cipher_update("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket sync message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Push relay client",
+     "data": "item update for mobile devices",
+     "kind": "chiama",
+     "cite": "src/api/notifications.rs:516",
+     "has": "push_cipher_update(ut, cipher, device, conn)"
+    },
+    {
+     "from": "Push relay client",
+     "to": "Bitwarden identity service",
+     "data": "installation id and key for a token",
+     "kind": "chiama",
+     "cite": "src/api/push.rs:62",
+     "has": "/connect/token"
+    },
+    {
+     "from": "Push relay client",
+     "to": "Bitwarden push relay",
+     "data": "notification for the user's devices",
+     "kind": "chiama",
+     "cite": "src/api/push.rs:293",
+     "has": "/push/send"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "POST /api/ciphers"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "item stored"
+    },
+    {
+     "node": "Bitwarden push relay",
+     "kind": "external message",
+     "what": "push notification to mobile clients"
+    }
+   ]
+  },
+  {
+   "name": "Attachment upload and download",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Attachment records",
+    "Attachment files",
+    "AWS S3 or compatible object storage",
+    "Web routes",
+    "Token and key handling"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "attachment name, key and size",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:1742",
+     "has": "/attachment/v2"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Attachment records",
+     "data": "attachment record",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:1778",
+     "has": "attachment.save(&conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Attachment files",
+     "data": "encrypted file",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:1893",
+     "has": "save_temp_file(&PathType::Attachments"
+    },
+    {
+     "from": "Attachment files",
+     "to": "AWS S3 or compatible object storage",
+     "data": "the same files when ATTACHMENTS_FOLDER is an s3:// URI",
+     "kind": "trasferisce",
+     "cite": "src/storage.rs:62",
+     "has": "s3://"
+    },
+    {
+     "from": "Attachment files",
+     "to": "Vault items API",
+     "data": "location for the download URL",
+     "kind": "legge",
+     "cite": "src/db/models/attachment.rs:58",
+     "has": "opendal_operator_for_path_type(&PathType::Attachments)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Web routes",
+     "data": "download with a signed token",
+     "kind": "chiama",
+     "cite": "src/api/web.rs:228",
+     "has": "/attachments/<cipher_id>/<file_id>"
+    },
+    {
+     "from": "Web routes",
+     "to": "Token and key handling",
+     "data": "download token to check",
+     "kind": "chiama",
+     "cite": "src/api/web.rs:230",
+     "has": "decode_file_download(&token)"
+    },
+    {
+     "from": "Attachment files",
+     "to": "Web routes",
+     "data": "file bytes",
+     "kind": "legge",
+     "cite": "src/api/web.rs:237",
+     "has": "CONFIG.attachments_folder()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "POST /api/ciphers/<cipher_id>/attachment/v2"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Attachment files",
+     "kind": "state change",
+     "what": "encrypted file stored"
+    }
+   ]
+  },
+  {
+   "name": "Folder creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Folders API",
+    "Folders",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Folders API",
+     "data": "encrypted folder name (POST /api/folders)",
+     "kind": "chiama",
+     "cite": "src/api/core/folders.rs:47",
+     "has": "\"/folders\""
+    },
+    {
+     "from": "Folders API",
+     "to": "Folders",
+     "data": "folder",
+     "kind": "scrive",
+     "cite": "src/api/core/folders.rs:53",
+     "has": "folder.save(&conn)"
+    },
+    {
+     "from": "Folders API",
+     "to": "Notifications hub",
+     "data": "folder sync message",
+     "kind": "chiama",
+     "cite": "src/api/core/folders.rs:54",
+     "has": "nt.send_folder_update("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Folders API",
+     "kind": "rotta",
+     "what": "POST /api/folders"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Folders",
+     "kind": "state change",
+     "what": "a new folder"
+    }
+   ]
+  },
+  {
+   "name": "Organization creation and member invitation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Organization records",
+    "Memberships",
+    "Collections",
+    "Invitations",
+    "Users",
+    "Mail sender",
+    "Token and key handling",
+    "Event log API"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "name, billing email and organization keys",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:205",
+     "has": "\"/organizations\""
+    },
+    {
+     "from": "Organizations API",
+     "to": "Organization records",
+     "data": "organization",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:232",
+     "has": "org.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Memberships",
+     "data": "owner membership",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:233",
+     "has": "member.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Collections",
+     "data": "first collection",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:234",
+     "has": "collection.save(&conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "emails, role and collections to invite",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1181",
+     "has": "/users/invite"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Invitations",
+     "data": "invitation of an unknown email",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:1240",
+     "has": "Invitation::new(email).save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Users",
+     "data": "placeholder user for the invited email",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:1244",
+     "has": "new_user.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Memberships",
+     "data": "invited membership",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:1273",
+     "has": "new_member.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Mail sender",
+     "data": "invitation with a signed token",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1282",
+     "has": "mail::send_invite("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Event log API",
+     "data": "member invited event",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1302",
+     "has": "log_event("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "invitation token",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1446",
+     "has": "/accept"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Token and key handling",
+     "data": "invitation token to check",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1456",
+     "has": "decode_invite(&data.token)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Memberships",
+     "data": "confirmed membership with the organization key",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:1632",
+     "has": "member_to_confirm.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Mail sender",
+     "data": "confirmation email",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1629",
+     "has": "mail::send_invite_confirmed("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "POST /api/organizations and POST /api/organizations/<org_id>/users/invite"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Memberships",
+     "kind": "state change",
+     "what": "members invited, accepted and confirmed"
+    }
+   ]
+  },
+  {
+   "name": "Directory import",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Directory import API",
+    "Users",
+    "Invitations",
+    "Memberships",
+    "Groups"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Directory import API",
+     "data": "members and groups exported from a directory",
+     "kind": "chiama",
+     "cite": "src/api/core/public.rs:53",
+     "has": "/public/organization/import"
+    },
+    {
+     "from": "Directory import API",
+     "to": "Users",
+     "data": "user for a new email",
+     "kind": "scrive",
+     "cite": "src/api/core/public.rs:94",
+     "has": "new_user.save(&conn)"
+    },
+    {
+     "from": "Directory import API",
+     "to": "Invitations",
+     "data": "invitation when mail is off",
+     "kind": "scrive",
+     "cite": "src/api/core/public.rs:97",
+     "has": "Invitation::new(&new_user.email)"
+    },
+    {
+     "from": "Directory import API",
+     "to": "Memberships",
+     "data": "membership with the external id",
+     "kind": "scrive",
+     "cite": "src/api/core/public.rs:120",
+     "has": "new_member.save(&conn)"
+    },
+    {
+     "from": "Groups",
+     "to": "Directory import API",
+     "data": "group with the same external id",
+     "kind": "legge",
+     "cite": "src/api/core/public.rs:141",
+     "has": "Group::find_by_external_id_and_org"
+    },
+    {
+     "from": "Directory import API",
+     "to": "Groups",
+     "data": "group",
+     "kind": "scrive",
+     "cite": "src/api/core/public.rs:145",
+     "has": "group.save(&conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Directory import API",
+     "kind": "rotta",
+     "what": "POST /api/public/organization/import with an organization API key token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Memberships",
+     "kind": "state change",
+     "what": "organization members follow the directory"
+    }
+   ]
+  },
+  {
+   "name": "Emergency access request",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Emergency access API",
+    "Emergency access records",
+    "Invitations",
+    "Users",
+    "Mail sender",
+    "Vault items"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Emergency access API",
+     "data": "trusted contact email, access type and wait days",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:209",
+     "has": "/emergency-access/invite"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Invitations",
+     "data": "invitation of an unknown email",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:244",
+     "has": "invitation.save(&conn)"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Users",
+     "data": "placeholder user for the contact",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:248",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Emergency access records",
+     "data": "grantor and grantee pair",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:271",
+     "has": "new_emergency_access.save(&conn)"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Mail sender",
+     "data": "invitation to the contact",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:274",
+     "has": "mail::send_emergency_access_invite("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Emergency access API",
+     "data": "access request by the grantee",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:454",
+     "has": "/initiate"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Emergency access records",
+     "data": "recovery initiated",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:491",
+     "has": "emergency_access.save(&conn)"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Mail sender",
+     "data": "request notice to the grantor",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:494",
+     "has": "mail::send_emergency_access_recovery_initiated("
+    },
+    {
+     "from": "Vault items",
+     "to": "Emergency access API",
+     "data": "grantor's items for view access",
+     "kind": "legge",
+     "cite": "src/api/core/emergency_access.rs:597",
+     "has": "Cipher::find_owned_by_user"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Users",
+     "data": "new master password of the grantor after takeover",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:748",
+     "has": "grantor_user.save(&conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Emergency access API",
+     "kind": "rotta",
+     "what": "POST /api/emergency-access/invite"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Emergency access records",
+     "kind": "state change",
+     "what": "access invited, requested, granted or taken over"
+    }
+   ]
+  },
+  {
+   "name": "Emergency access timeout",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Job scheduler",
+    "Emergency request timeout job",
+    "Emergency reminder job",
+    "Emergency access records",
+    "Mail sender"
+   ],
+   "arrows": [
+    {
+     "from": "Job scheduler",
+     "to": "Emergency request timeout job",
+     "data": "due schedule",
+     "kind": "attiva",
+     "cite": "src/main.rs:702",
+     "has": "emergency_request_timeout_schedule()"
+    },
+    {
+     "from": "Emergency access records",
+     "to": "Emergency request timeout job",
+     "data": "requests in progress",
+     "kind": "legge",
+     "cite": "src/api/core/emergency_access.rs:819",
+     "has": "find_all_recoveries_initiated"
+    },
+    {
+     "from": "Emergency request timeout job",
+     "to": "Emergency access records",
+     "data": "request granted after the wait time",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:858",
+     "has": "update_access_status_and_save("
+    },
+    {
+     "from": "Emergency request timeout job",
+     "to": "Mail sender",
+     "data": "timed-out and approved notices",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:864",
+     "has": "send_emergency_access_recovery_timed_out("
+    },
+    {
+     "from": "Job scheduler",
+     "to": "Emergency reminder job",
+     "data": "due schedule",
+     "kind": "attiva",
+     "cite": "src/main.rs:710",
+     "has": "emergency_notification_reminder_schedule()"
+    },
+    {
+     "from": "Emergency access records",
+     "to": "Emergency reminder job",
+     "data": "requests in progress",
+     "kind": "legge",
+     "cite": "src/api/core/emergency_access.rs:893",
+     "has": "find_all_recoveries_initiated"
+    },
+    {
+     "from": "Emergency reminder job",
+     "to": "Mail sender",
+     "data": "reminder to the grantor",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:958",
+     "has": "send_emergency_access_recovery_reminder("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Job scheduler",
+     "kind": "orario",
+     "what": "EMERGENCY_REQUEST_TIMEOUT_SCHEDULE and EMERGENCY_NOTIFICATION_REMINDER_SCHEDULE"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Emergency access records",
+     "kind": "state change",
+     "what": "requests granted when the wait time passes"
+    }
+   ]
+  },
+  {
+   "name": "Send sharing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Send API",
+    "Send records",
+    "Send files",
+    "Notifications hub",
+    "Send recipient",
+    "Event log API"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Send API",
+     "data": "encrypted Send with expiry and options",
+     "kind": "chiama",
+     "cite": "src/api/core/sends.rs:210",
+     "has": "\"/sends\""
+    },
+    {
+     "from": "Send API",
+     "to": "Send records",
+     "data": "Send",
+     "kind": "scrive",
+     "cite": "src/api/core/sends.rs:220",
+     "has": "send.save(&conn)"
+    },
+    {
+     "from": "Send API",
+     "to": "Notifications hub",
+     "data": "Send sync message",
+     "kind": "chiama",
+     "cite": "src/api/core/sends.rs:221",
+     "has": "nt.send_send_update("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Send API",
+     "data": "encrypted file content",
+     "kind": "chiama",
+     "cite": "src/api/core/sends.rs:312",
+     "has": "/file/<file_id>"
+    },
+    {
+     "from": "Send API",
+     "to": "Send files",
+     "data": "encrypted file",
+     "kind": "scrive",
+     "cite": "src/api/core/sends.rs:380",
+     "has": "save_temp_file(&PathType::Sends"
+    },
+    {
+     "from": "Send recipient",
+     "to": "Send API",
+     "data": "access id and optional password",
+     "kind": "chiama",
+     "cite": "src/api/core/sends.rs:394",
+     "has": "/sends/access"
+    },
+    {
+     "from": "Send API",
+     "to": "Event log API",
+     "data": "Send accessed event",
+     "kind": "chiama",
+     "cite": "src/api/core/sends.rs:407",
+     "has": "log_send_event(EventType::SendAccessedText"
+    },
+    {
+     "from": "Send files",
+     "to": "Send API",
+     "data": "location for the download URL",
+     "kind": "legge",
+     "cite": "src/api/core/sends.rs:486",
+     "has": "opendal_operator_for_path_type(&PathType::Sends)"
+    },
+    {
+     "from": "Send recipient",
+     "to": "Send API",
+     "data": "file download with a token",
+     "kind": "chiama",
+     "cite": "src/api/core/sends.rs:498",
+     "has": "/sends/<send_id>/<file_id>"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Send API",
+     "kind": "rotta",
+     "what": "POST /api/sends"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Send records",
+     "kind": "state change",
+     "what": "a Send with its access count"
+    },
+    {
+     "node": "Send recipient",
+     "kind": "shown value",
+     "what": "the Send text or file"
+    }
+   ]
+  },
+  {
+   "name": "Website icon fetch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Icon service",
+    "Icon cache",
+    "Websites of saved logins",
+    "External icon service"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Icon service",
+     "data": "host of a saved login",
+     "kind": "chiama",
+     "cite": "src/api/icons.rs:112",
+     "has": "/<host>/icon.png"
+    },
+    {
+     "from": "Icon cache",
+     "to": "Icon service",
+     "data": "cached icon or miss marker",
+     "kind": "legge",
+     "cite": "src/api/icons.rs:177",
+     "has": "operator.read(path)"
+    },
+    {
+     "from": "Icon service",
+     "to": "Websites of saved logins",
+     "data": "page and favicon requests",
+     "kind": "chiama",
+     "cite": "src/api/icons.rs:397",
+     "has": "CLIENT.get(url)"
+    },
+    {
+     "from": "Icon service",
+     "to": "Icon cache",
+     "data": "downloaded icon",
+     "kind": "scrive",
+     "cite": "src/api/icons.rs:546",
+     "has": "operator.write(path, icon)"
+    },
+    {
+     "from": "Icon service",
+     "to": "External icon service",
+     "data": "redirect of the client to the service URL",
+     "kind": "usa",
+     "cite": "src/api/icons.rs:98",
+     "has": "_icon_service_url()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Icon service",
+     "kind": "rotta",
+     "what": "GET /icons/<host>/icon.png"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "site icon next to the item"
+    }
+   ]
+  },
+  {
+   "name": "Admin sign-in",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Admin login screen",
+    "Admin API",
+    "Configuration",
+    "Token and key handling",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Admin login screen",
+     "data": "admin token",
+     "kind": "attiva",
+     "cite": "src/static/templates/admin/login.hbs:15",
+     "has": "{{urlpath}}/admin"
+    },
+    {
+     "from": "Admin login screen",
+     "to": "Admin API",
+     "data": "token form (POST /admin)",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:185",
+     "has": "#[post(\"/\""
+    },
+    {
+     "from": "Configuration",
+     "to": "Admin API",
+     "data": "ADMIN_TOKEN, plain or Argon2 PHC",
+     "kind": "legge",
+     "cite": "src/api/admin.rs:240",
+     "has": "ADMIN_TOKEN"
+    },
+    {
+     "from": "Admin API",
+     "to": "Token and key handling",
+     "data": "admin session claims",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:209",
+     "has": "encode_jwt(&claims)"
+    },
+    {
+     "from": "Admin API",
+     "to": "Browser",
+     "data": "admin session cookie",
+     "kind": "scrive",
+     "cite": "src/api/admin.rs:218",
+     "has": "cookies.add(cookie)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin login screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Enter button of the admin token form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "admin session cookie set for ADMIN_SESSION_LIFETIME minutes"
+    }
+   ]
+  },
+  {
+   "name": "Admin user management",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Admin users screen",
+    "Admin API",
+    "Users",
+    "Devices",
+    "Two-factor records",
+    "Notifications hub",
+    "Mail sender"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Admin users screen",
+     "data": "Users menu",
+     "kind": "attiva",
+     "cite": "src/static/templates/admin/base.hbs:43",
+     "has": "/admin/users/overview"
+    },
+    {
+     "from": "Users",
+     "to": "Admin API",
+     "data": "users with organizations and two-step login state",
+     "kind": "legge",
+     "cite": "src/api/admin.rs:380",
+     "has": "User::get_all(&conn)"
+    },
+    {
+     "from": "Admin users screen",
+     "to": "Admin API",
+     "data": "user to delete",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_users.js:16",
+     "has": "/admin/users/${id}/delete"
+    },
+    {
+     "from": "Admin API",
+     "to": "Users",
+     "data": "user and their data deleted",
+     "kind": "scrive",
+     "cite": "src/api/admin.rs:458",
+     "has": "user.delete(&conn)"
+    },
+    {
+     "from": "Admin API",
+     "to": "Notifications hub",
+     "data": "logout message",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:461",
+     "has": "nt.send_logout("
+    },
+    {
+     "from": "Admin API",
+     "to": "Devices",
+     "data": "all devices removed when deauthorizing",
+     "kind": "scrive",
+     "cite": "src/api/admin.rs:519",
+     "has": "Device::delete_all_by_user"
+    },
+    {
+     "from": "Admin API",
+     "to": "Two-factor records",
+     "data": "second factors removed",
+     "kind": "scrive",
+     "cite": "src/api/admin.rs:551",
+     "has": "TwoFactor::delete_all_by_user"
+    },
+    {
+     "from": "Admin users screen",
+     "to": "Admin API",
+     "data": "email to invite",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_users.js:137",
+     "has": "/admin/invite"
+    },
+    {
+     "from": "Admin API",
+     "to": "Users",
+     "data": "invited user",
+     "kind": "scrive",
+     "cite": "src/api/admin.rs:338",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Admin API",
+     "to": "Mail sender",
+     "data": "invitation email",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:323",
+     "has": "mail::send_invite("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin users screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete, Deauthorize, Remove 2FA and Invite buttons"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "users invited, changed or deleted"
+    }
+   ]
+  },
+  {
+   "name": "Admin settings save",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "Admin settings screen",
+    "Admin API",
+    "Configuration",
+    "Configuration file",
+    "Mail sender",
+    "Mail server"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Admin settings screen",
+     "data": "Settings menu",
+     "kind": "attiva",
+     "cite": "src/static/templates/admin/base.hbs:40",
+     "has": "Settings"
+    },
+    {
+     "from": "Admin settings screen",
+     "to": "Admin API",
+     "data": "edited settings",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_settings.js:47",
+     "has": "/admin/config"
+    },
+    {
+     "from": "Admin API",
+     "to": "Configuration",
+     "data": "new settings",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:899",
+     "has": "CONFIG.update_config(data, true)"
+    },
+    {
+     "from": "Configuration",
+     "to": "Configuration file",
+     "data": "config.json",
+     "kind": "scrive",
+     "cite": "src/config.rs:1681",
+     "has": "operator.write(&CONFIG_FILENAME, config_str)"
+    },
+    {
+     "from": "Admin settings screen",
+     "to": "Admin API",
+     "data": "reset of the saved settings",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_settings.js:63",
+     "has": "/admin/config/delete"
+    },
+    {
+     "from": "Configuration",
+     "to": "Configuration file",
+     "data": "config.json deleted",
+     "kind": "scrive",
+     "cite": "src/config.rs:1753",
+     "has": "operator.delete(&CONFIG_FILENAME)"
+    },
+    {
+     "from": "Admin settings screen",
+     "to": "Admin API",
+     "data": "address for an SMTP test",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_settings.js:21",
+     "has": "/admin/test/smtp"
+    },
+    {
+     "from": "Admin API",
+     "to": "Mail sender",
+     "data": "test email",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:344",
+     "has": "test_smtp"
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "test email",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin settings screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save, Reset defaults and Send test email buttons"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration file",
+     "kind": "state change",
+     "what": "config.json saved or removed"
+    }
+   ]
+  },
+  {
+   "name": "SQLite database backup",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "Admin settings screen",
+    "Admin API",
+    "Command line",
+    "Database",
+    "SQLite"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Admin settings screen",
+     "data": "Backup database button",
+     "kind": "attiva",
+     "cite": "src/static/scripts/admin_settings.js:75",
+     "has": "backup_db"
+    },
+    {
+     "from": "Admin settings screen",
+     "to": "Admin API",
+     "data": "backup request",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_settings.js:75",
+     "has": "/admin/config/backup_db"
+    },
+    {
+     "from": "Admin API",
+     "to": "Database",
+     "data": "backup of the SQLite database",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:916",
+     "has": "backup_sqlite()"
+    },
+    {
+     "from": "Command line",
+     "to": "Database",
+     "data": "backup from `vaultwarden backup`",
+     "kind": "chiama",
+     "cite": "src/main.rs:188",
+     "has": "db::backup_sqlite()"
+    },
+    {
+     "from": "Database",
+     "to": "SQLite",
+     "data": "copy of the database next to it",
+     "kind": "scrive",
+     "cite": "src/db/mod.rs:453",
+     "has": "VACUUM INTO ?"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin settings screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Backup database button"
+    },
+    {
+     "node": "Command line",
+     "kind": "comando",
+     "what": "vaultwarden backup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "SQLite",
+     "kind": "state change",
+     "what": "a backup file of the database"
+    }
+   ]
+  },
+  {
+   "name": "Admin diagnostics",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Administrator",
+    "Admin diagnostics screen",
+    "Admin API",
+    "GitHub API",
+    "Settings and server info API",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Admin diagnostics screen",
+     "data": "Diagnostics menu",
+     "kind": "attiva",
+     "cite": "src/static/templates/admin/base.hbs:49",
+     "has": "/admin/diagnostics"
+    },
+    {
+     "from": "Admin diagnostics screen",
+     "to": "Admin API",
+     "data": "diagnostics page request",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:813",
+     "has": "/diagnostics"
+    },
+    {
+     "from": "Admin API",
+     "to": "GitHub API",
+     "data": "reachability check of github.com",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:692",
+     "has": "https://github.com/dani-garcia/vaultwarden"
+    },
+    {
+     "from": "Admin API",
+     "to": "GitHub API",
+     "data": "latest Vaultwarden release and commit, latest Web Vault build",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:712",
+     "has": "api.github.com"
+    },
+    {
+     "from": "Admin diagnostics screen",
+     "to": "Settings and server info API",
+     "data": "check of /api/config",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_diagnostics.js:303",
+     "has": "/api/config"
+    },
+    {
+     "from": "Admin diagnostics screen",
+     "to": "Notifications hub",
+     "data": "WebSocket connection check",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_diagnostics.js:395",
+     "has": "/notifications/anonymous-hub"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin diagnostics screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Diagnostics menu entry"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Admin diagnostics screen",
+     "kind": "shown value",
+     "what": "versions, latest releases and check results"
+    }
+   ]
+  },
+  {
+   "name": "Breach report lookup",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Settings and server info API",
+    "Configuration",
+    "Have I Been Pwned"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Settings and server info API",
+     "data": "email address to check",
+     "kind": "chiama",
+     "cite": "src/api/core/mod.rs:152",
+     "has": "/hibp/breach"
+    },
+    {
+     "from": "Configuration",
+     "to": "Settings and server info API",
+     "data": "HIBP_API_KEY",
+     "kind": "legge",
+     "cite": "src/api/core/mod.rs:160",
+     "has": "api_key"
+    },
+    {
+     "from": "Settings and server info API",
+     "to": "Have I Been Pwned",
+     "data": "breached account query",
+     "kind": "chiama",
+     "cite": "src/api/core/mod.rs:157",
+     "has": "haveibeenpwned.com"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Settings and server info API",
+     "kind": "rotta",
+     "what": "GET /api/hibp/breach"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "breaches of the address"
+    }
+   ]
+  },
+  {
+   "name": "Server startup",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Container image",
+    "Vaultwarden server",
+    "Configuration",
+    "Configuration file",
+    "Token and key handling",
+    "RSA key file",
+    "Web Vault folder",
+    "Database",
+    "Job scheduler"
+   ],
+   "arrows": [
+    {
+     "from": "Container image",
+     "to": "Vaultwarden server",
+     "data": "process start from start.sh",
+     "kind": "attiva",
+     "cite": "docker/start.sh:29",
+     "has": "exec /vaultwarden"
+    },
+    {
+     "from": "Configuration file",
+     "to": "Configuration",
+     "data": "saved settings",
+     "kind": "legge",
+     "cite": "src/config.rs:276",
+     "has": "operator.read(&CONFIG_FILENAME)"
+    },
+    {
+     "from": "Vaultwarden server",
+     "to": "Token and key handling",
+     "data": "key initialisation",
+     "kind": "chiama",
+     "cite": "src/main.rs:82",
+     "has": "auth::initialize_keys()"
+    },
+    {
+     "from": "RSA key file",
+     "to": "Token and key handling",
+     "data": "private key",
+     "kind": "legge",
+     "cite": "src/auth.rs:84",
+     "has": "operator.read(&rsa_key_filename)"
+    },
+    {
+     "from": "Token and key handling",
+     "to": "RSA key file",
+     "data": "new key when none exists",
+     "kind": "scrive",
+     "cite": "src/auth.rs:96",
+     "has": "operator.write(&rsa_key_filename"
+    },
+    {
+     "from": "Web Vault folder",
+     "to": "Vaultwarden server",
+     "data": "presence of index.html",
+     "kind": "legge",
+     "cite": "src/main.rs:530",
+     "has": "join(\"index.html\")"
+    },
+    {
+     "from": "Vaultwarden server",
+     "to": "Database",
+     "data": "connection pool and pending migrations",
+     "kind": "usa",
+     "cite": "src/main.rs:90",
+     "has": "create_db_pool()"
+    },
+    {
+     "from": "Vaultwarden server",
+     "to": "Job scheduler",
+     "data": "scheduler thread start",
+     "kind": "attiva",
+     "cite": "src/main.rs:91",
+     "has": "schedule_jobs(pool.clone())"
+    },
+    {
+     "from": "Configuration",
+     "to": "Vaultwarden server",
+     "data": "settings from the .env file named by ENV_FILE",
+     "kind": "legge",
+     "cite": "src/config.rs:227",
+     "has": "get_env(\"ENV_FILE\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Container image",
+     "kind": "avvio di un processo",
+     "what": "container start runs /start.sh, which execs /vaultwarden"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vaultwarden server",
+     "kind": "state change",
+     "what": "server listening with routes mounted and jobs scheduled"
+    }
+   ]
+  },
+  {
+   "name": "Web Vault delivery",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Container image",
+    "Web Vault folder",
+    "Browser",
+    "Web routes",
+    "Web Vault",
+    "Identity endpoint"
+   ],
+   "arrows": [
+    {
+     "from": "Container image",
+     "to": "Web Vault folder",
+     "data": "Web Vault build copied from the vaultwarden/web-vault image",
+     "kind": "scrive",
+     "cite": "docker/Dockerfile.debian:198",
+     "has": "COPY --from=vault /web-vault ./web-vault"
+    },
+    {
+     "from": "Browser",
+     "to": "Web routes",
+     "data": "page request (GET /)",
+     "kind": "chiama",
+     "cite": "src/api/web.rs:150",
+     "has": "#[get(\"/\")]"
+    },
+    {
+     "from": "Web Vault folder",
+     "to": "Web routes",
+     "data": "index.html and assets",
+     "kind": "legge",
+     "cite": "src/api/web.rs:225",
+     "has": "CONFIG.web_vault_folder()"
+    },
+    {
+     "from": "Web routes",
+     "to": "Web Vault",
+     "data": "application files to the browser",
+     "kind": "trasferisce",
+     "cite": "src/api/web.rs:225",
+     "has": "NamedFile::open"
+    },
+    {
+     "from": "Web Vault",
+     "to": "Identity endpoint",
+     "data": "sign-in of the user",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:60",
+     "has": "/connect/token"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web routes",
+     "kind": "rotta",
+     "what": "GET / and GET /<p..> when WEB_VAULT_ENABLED"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web Vault",
+     "kind": "shown value",
+     "what": "the web client in the browser"
+    }
+   ]
+  },
+  {
+   "name": "Scheduled data cleanup",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Job scheduler",
+    "Send purge job",
+    "Trash purge job",
+    "Auth request purge job",
+    "Event cleanup job",
+    "Duo context purge job",
+    "Incomplete SSO purge job",
+    "Send records",
+    "Vault items",
+    "Auth requests",
+    "Event records",
+    "Two-factor records",
+    "SSO records"
+   ],
+   "arrows": [
+    {
+     "from": "Job scheduler",
+     "to": "Send purge job",
+     "data": "due schedule",
+     "kind": "attiva",
+     "cite": "src/main.rs:678",
+     "has": "send_purge_schedule()"
+    },
+    {
+     "from": "Send records",
+     "to": "Send purge job",
+     "data": "Sends past their deletion date",
+     "kind": "legge",
+     "cite": "src/api/core/sends.rs:63",
+     "has": "Send::find_by_past_deletion_date"
+    },
+    {
+     "from": "Send purge job",
+     "to": "Send records",
+     "data": "Sends deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/sends.rs:64",
+     "has": "send.delete(&conn)"
+    },
+    {
+     "from": "Job scheduler",
+     "to": "Trash purge job",
+     "data": "due schedule",
+     "kind": "attiva",
+     "cite": "src/main.rs:685",
+     "has": "trash_purge_schedule()"
+    },
+    {
+     "from": "Trash purge job",
+     "to": "Vault items",
+     "data": "trashed items past the retention deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:115",
+     "has": "Cipher::purge_trash"
+    },
+    {
+     "from": "Job scheduler",
+     "to": "Auth request purge job",
+     "data": "due schedule",
+     "kind": "attiva",
+     "cite": "src/main.rs:716",
+     "has": "auth_request_purge_schedule()"
+    },
+    {
+     "from": "Auth request purge job",
+     "to": "Auth requests",
+     "data": "expired requests deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:2655",
+     "has": "purge_expired_auth_requests"
+    },
+    {
+     "from": "Job scheduler",
+     "to": "Event cleanup job",
+     "data": "due schedule when events are enabled",
+     "kind": "attiva",
+     "cite": "src/main.rs:730",
+     "has": "org_events_enabled()"
+    },
+    {
+     "from": "Event cleanup job",
+     "to": "Event records",
+     "data": "old events deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:446",
+     "has": "Event::clean_events"
+    },
+    {
+     "from": "Job scheduler",
+     "to": "Duo context purge job",
+     "data": "due schedule when Duo is enabled",
+     "kind": "attiva",
+     "cite": "src/main.rs:723",
+     "has": "duo_context_purge_schedule()"
+    },
+    {
+     "from": "Duo context purge job",
+     "to": "Two-factor records",
+     "data": "expired Duo contexts deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/duo_oidc.rs:341",
+     "has": "purge_duo_contexts"
+    },
+    {
+     "from": "Job scheduler",
+     "to": "Incomplete SSO purge job",
+     "data": "due schedule",
+     "kind": "attiva",
+     "cite": "src/main.rs:740",
+     "has": "purge_incomplete_sso_auth()"
+    },
+    {
+     "from": "Incomplete SSO purge job",
+     "to": "SSO records",
+     "data": "expired sign-in states deleted",
+     "kind": "scrive",
+     "cite": "src/db/models/sso_auth.rs:142",
+     "has": "delete_expired"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Job scheduler",
+     "kind": "orario",
+     "what": "cron schedules of the jobs group, polled every JOB_POLL_INTERVAL_MS"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Send records",
+     "kind": "state change",
+     "what": "expired rows removed from the tables"
+    }
+   ]
+  },
+  {
+   "name": "Incomplete two-step login notice",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Job scheduler",
+    "Incomplete two-step login notice job",
+    "Two-factor records",
+    "Users",
+    "Mail sender",
+    "Mail server"
+   ],
+   "arrows": [
+    {
+     "from": "Job scheduler",
+     "to": "Incomplete two-step login notice job",
+     "data": "due schedule",
+     "kind": "attiva",
+     "cite": "src/main.rs:693",
+     "has": "incomplete_2fa_schedule()"
+    },
+    {
+     "from": "Two-factor records",
+     "to": "Incomplete two-step login notice job",
+     "data": "sign-ins waiting for a second factor too long",
+     "kind": "legge",
+     "cite": "src/api/core/two_factor/mod.rs:236",
+     "has": "TwoFactorIncomplete::find_logins_before"
+    },
+    {
+     "from": "Users",
+     "to": "Incomplete two-step login notice job",
+     "data": "email of the user",
+     "kind": "legge",
+     "cite": "src/api/core/two_factor/mod.rs:238",
+     "has": "User::find_by_uuid"
+    },
+    {
+     "from": "Incomplete two-step login notice job",
+     "to": "Mail sender",
+     "data": "notice with device, IP and time",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/mod.rs:246",
+     "has": "mail::send_incomplete_2fa_login("
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "notice email, or through sendmail when USE_SENDMAIL",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:686",
+     "has": "sendmail_transport().send(email)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Job scheduler",
+     "kind": "orario",
+     "what": "INCOMPLETE_2FA_SCHEDULE"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mail server",
+     "kind": "external message",
+     "what": "email about an unfinished sign-in"
+    }
+   ]
+  },
+  {
+   "name": "Client event collection",
+   "area": "amministrazione",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Event log API",
+    "Event records"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Event log API",
+     "data": "events recorded by the client",
+     "kind": "chiama",
+     "cite": "src/api/core/events.rs:206",
+     "has": "/collect"
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "user and organization events",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:331",
+     "has": "Event::save_user_event"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Event log API",
+     "kind": "rotta",
+     "what": "POST /events/collect"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Event records",
+     "kind": "state change",
+     "what": "client events stored when ORG_EVENTS_ENABLED"
+    }
+   ]
+  },
+  {
+   "name": "SDK live tests in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "SDK live test runner",
+    "Vaultwarden server",
+    "Test seeder",
+    "Users"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "SDK live test runner",
+     "data": "nightly, manual or pull request run",
+     "kind": "attiva",
+     "cite": ".github/workflows/sdk-live-tests.yml:164",
+     "has": "tools/sdk-live-tests/run.sh"
+    },
+    {
+     "from": "SDK live test runner",
+     "to": "Vaultwarden server",
+     "data": "debug build with unsafe_test_mode started on 127.0.0.1:8099",
+     "kind": "attiva",
+     "cite": "tools/sdk-live-tests/run.sh:77",
+     "has": "/debug/vaultwarden"
+    },
+    {
+     "from": "SDK live test runner",
+     "to": "Test seeder",
+     "data": "seeder URL given to the SDK tests",
+     "kind": "usa",
+     "cite": "tools/sdk-live-tests/run.sh:106",
+     "has": "BW_LIVE_SEEDER_URL"
+    },
+    {
+     "from": "Test seeder",
+     "to": "Users",
+     "data": "seeded test accounts",
+     "kind": "scrive",
+     "cite": "src/api/test_seeder.rs:366",
+     "has": "user.save(conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "schedule, workflow_dispatch or pull_request of sdk-live-tests.yml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "shown value",
+     "what": "live test results and uploaded logs"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": true
+  },
+  {
+   "name": "amministrazione",
+   "present": true
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "macros",
+   "manifest": "macros/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "playwright",
+   "manifest": "playwright/package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Reverse proxy in front of the server (IP_HEADER, IP_HEADER_TRUSTED_PROXIES at src/config.rs:730, :740)",
+   "why": "The configuration expects one for the client IP header and TLS, but no proxy configuration ships in the repository; not modelled as a node."
+  },
+  {
+   "what": "Keycloak, MariaDB, MySQL and Postgres containers and Maildev in playwright/docker-compose.yml",
+   "why": "Test-only services of the Playwright stack; the scenarios node stands for them, the runtime database nodes stand for production backends."
+  },
+  {
+   "what": "Syslog and the log file (USE_SYSLOG, LOG_FILE at src/config.rs:811, :813)",
+   "why": "Optional log sinks with no data flow back into the system; left as configuration only."
+  },
+  {
+   "what": "The Bitwarden client applications as separate programs",
+   "why": "Their source is outside the repository; they appear as one actor, Bitwarden clients, and their calls to /api, /identity, /events and /notifications are not traced."
+  },
+  {
+   "what": "Generated configuration items (_IP_HEADER_ENABLED, _ICON_SERVICE_URL, _ICON_SERVICE_CSP, _MAX_NOTE_SIZE, SSO_CALLBACK_PATH, _SMTP_IMG_SRC)",
+   "why": "Computed from other settings and not settable; folded into the Configuration node."
+  },
+  {
+   "what": ".github/ issue templates, resources/ images, README.md, SECURITY.md, THREAT_MODEL.md, LICENSE.txt and rustfmt.toml",
+   "why": "Documentation, project chores and artwork: not part of the running system."
+  },
+  {
+   "what": "Migrations under migrations/sqlite, migrations/mysql, migrations/postgresql and migrations/cockroachdb",
+   "why": "Embedded at build time and run at startup by diesel_migrations (src/db/mod.rs:511, :530); folded into the Database node rather than modelled as a process. No Cargo feature selects cockroachdb in this commit."
+  }
+ ]
 }

@@ -486,7 +486,13 @@ def _graph(
     for number, route in enumerate(graph["routes"]):
         target_place = route.get("handler") or route.get("static") or route.get("at") or route.get("declared_in")
         target = rows.place(target_place, folders) if target_place else None
-        if target is None and strict:
+        if target is None and route.get("module"):
+            target = resolve_module(route["module"], f"routes[{number}].module", allow_missing=True)
+        if target is None and route.get("bundle"):
+            root_mod = next((k for r, k, m in module_entries if r == "." and m.get("category") == "module"), None)
+            target = root_mod or (module_entries[0][1] if len(module_entries) == 1 else None)
+        is_declared_unmatched = bool(route.get("unjoined") or route.get("provided_by"))
+        if target is None and not is_declared_unmatched and strict:
             raise ValueError(f"routes[{number}] ({route.get('method')} {route.get('path')}): no valid handler or static target")
         raw_callers = _as_list(route.get("caller"))
         callers = []
@@ -498,8 +504,9 @@ def _graph(
                 raise ValueError(f"routes[{number}] caller: invalid place {caller!r}")
         if target and callers:
             for caller, source in callers:
+                at_places = [caller, target_place] if target_place else [caller]
                 rows.edge(source, target, "route", tag=f"{route.get('method', '')} {route.get('path', '')}:{number}",
-                          at=[caller, target_place],
+                          at=at_places,
                           attributes={k: value for k, value in route.items() if k not in ("caller", "handler")})
         elif target:
             # Callerless route (server-rendered / external entry): retain on the target node rather than dropping silently.
@@ -507,6 +514,13 @@ def _graph(
             target_attrs.setdefault("routes", []).append(
                 {k: value for k, value in route.items() if k not in ("caller", "handler") and value is not None}
             )
+        elif callers and is_declared_unmatched:
+            # Explicitly unjoined client call or multi-service dependency-provided endpoint: preserve on caller node.
+            for _, source in callers:
+                src_attrs = rows.rows[source]["fields"]["attributes"]
+                src_attrs.setdefault("routes", []).append(
+                    {k: value for k, value in route.items() if k not in ("caller", "handler") and value is not None}
+                )
 
     for number, call in enumerate(graph["external_calls"]):
         raw_targets = _as_list(call.get("to"))

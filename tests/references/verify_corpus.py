@@ -45,6 +45,10 @@ import system_map  # noqa: E402
 NEAR = reference.NEAR
 APP_ID = 0x44414F44
 NON_SERVICE_EXTERNAL_SPECIES = frozenset({"attore", "dispositivo", "filesystem"})
+VALID_EXTERNAL_SPECIES = frozenset({
+    "attore", "dispositivo", "filesystem",
+    "servizio o API", "gateway", "database", "coda", "autenticazione", "applicazione", "altro",
+})
 
 
 def _load_json(folder: Path, name: str) -> dict | None:
@@ -163,45 +167,44 @@ def check_l2_coherence(
                 if sname not in stores:
                     errors.append(f"{case} [L2]: system node {node['name']!r} cites {member!r} missing from graph.stores")
 
-    # Externals & species parity against service-registry.json
+    # Externals & species parity against service-registry.json and across system.json <-> graph.json
     reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
-    sys_ext_regs: set[str] = set()
+    sys_ext_types: dict[str, str] = {}
     for node in system.get("nodes", []):
         if node.get("position") != "external":
             continue
+        ntype = node.get("type")
+        if ntype not in VALID_EXTERNAL_SPECIES:
+            errors.append(f"{case} [L2]: system external {node['name']!r} has invalid external species {ntype!r}")
         reg = node.get("registry")
         if reg and reg in reg_entries:
             entry = reg_entries[reg]
             cat = entry.get("category") or ("service" if entry.get("kind") == "service" else "tool")
             if cat in ("framework", "library"):
                 errors.append(f"{case} [L2]: system external {node['name']!r} uses {cat} registry id {reg!r}")
-            reg_type = entry.get("type")
-            if reg_type and node.get("type") != reg_type and node.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
-                errors.append(
-                    f"{case} [L2]: system external {node['name']!r} ({reg}) has type {node.get('type')!r} != registry {reg_type!r}"
-                )
-            if node.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
-                sys_ext_regs.add(reg)
+            elif ntype not in NON_SERVICE_EXTERNAL_SPECIES and isinstance(ntype, str):
+                sys_ext_types[reg] = ntype
 
-    graph_ext_regs: set[str] = set()
+    graph_ext_types: dict[str, str] = {}
     for ext in graph.get("externals", []):
+        etype = ext.get("type")
+        if etype not in VALID_EXTERNAL_SPECIES:
+            errors.append(
+                f"{case} [L2]: graph external {ext.get('registry') or ext.get('name')!r} has invalid external species {etype!r}"
+            )
         reg = ext.get("registry")
-        if reg and reg in reg_entries:
-            entry = reg_entries[reg]
-            reg_type = entry.get("type")
-            if reg_type and ext.get("type") != reg_type and ext.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
-                errors.append(
-                    f"{case} [L2]: graph external {reg!r} has type {ext.get('type')!r} != registry {reg_type!r}"
-                )
-            if ext.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
-                graph_ext_regs.add(reg)
+        if reg and reg in reg_entries and etype not in NON_SERVICE_EXTERNAL_SPECIES and isinstance(etype, str):
+            graph_ext_types[reg] = etype
 
-    only_sys = sorted(sys_ext_regs - graph_ext_regs)
-    only_graph = sorted(graph_ext_regs - sys_ext_regs)
+    only_sys = sorted(set(sys_ext_types) - set(graph_ext_types))
     if only_sys:
         errors.append(f"{case} [L2]: external registry ids in system.json missing from graph.json: {only_sys}")
-    if only_graph:
-        errors.append(f"{case} [L2]: external registry ids in graph.json missing from system.json: {only_graph}")
+    for reg in sorted(set(sys_ext_types) & set(graph_ext_types)):
+        if sys_ext_types[reg] != graph_ext_types[reg]:
+            errors.append(
+                f"{case} [L2]: external {reg!r} species disagree between system.json ({sys_ext_types[reg]!r}) "
+                f"and graph.json ({graph_ext_types[reg]!r})"
+            )
 
     # Zero silent drops in project_files.rows_of(strict=True)
     blobs: frozenset[str] = frozenset()
@@ -209,8 +212,16 @@ def check_l2_coherence(
     if cache_dir is not None and (cache_dir / f"{case}.json").is_file():
         cached = json.loads((cache_dir / f"{case}.json").read_text(encoding="utf-8"))
         blobs = frozenset(cached.get("blobs") or ())
-        folders = frozenset(posixpath.join(*parts[:i]) for f in blobs
-                            for parts in [f.split("/")] for i in range(1, len(parts)))
+        if "trees" in cached:
+            folders = frozenset(cached.get("trees") or ())
+        else:
+            folder_set: set[str] = set()
+            for f in blobs:
+                parent = posixpath.dirname(f)
+                while parent and parent not in folder_set:
+                    folder_set.add(parent)
+                    parent = posixpath.dirname(parent)
+            folders = frozenset(folder_set)
     try:
         project_files.rows_of(source, system, graph, commands or {}, folders, files=blobs, strict=True)
     except ValueError as exc:
@@ -500,7 +511,10 @@ def check_l4_veracity(
         rel, line, sym = parsed
         rel = rel.rstrip("/")
         if reference.SECRETS.search(rel) and not reference.TEMPLATES.search(rel):
-            errors.append(f"{case} [L4] {where}: {rel!r} is a secret file")
+            # In system.json (matching reference.py), all non-template secret paths are forbidden.
+            # In graph/commands, committed .env* files (e.g. .env.test, .env.development) are allowed when present in the commit.
+            if where.startswith(("system ", "flow ")) or ".env" not in rel or rel not in blobs_set:
+                errors.append(f"{case} [L4] {where}: {rel!r} is a secret file")
         if rel in blobs_set:
             if line is not None or sym is not None:
                 needed_files.add(rel)

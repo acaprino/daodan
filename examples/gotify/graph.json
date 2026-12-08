@@ -1,2109 +1,2117 @@
 {
-  "schema": "daodan/real-graph-expected/v1",
-  "case": "gotify",
-  "modules": [
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "gotify",
+ "modules": [
+  {
+   "name": "github.com/gotify/server/v3",
+   "root": ".",
+   "tool": "go",
+   "manifest": "go.mod",
+   "lockfile": "go.sum",
+   "languages": [
+    "go",
+    "html",
+    "json",
+    "makefile",
+    "dockerfile",
+    "yaml",
+    "shell"
+   ],
+   "toolchains": [
     {
-      "name": "github.com/gotify/server/v3",
-      "root": ".",
-      "tool": "go",
-      "manifest": "go.mod",
-      "lockfile": "go.sum",
-      "languages": [
-        "go",
-        "html",
-        "json",
-        "makefile",
-        "dockerfile",
-        "yaml",
-        "shell"
-      ],
-      "toolchains": [
-        {
-          "tool": "go",
-          "version": "1.26.10",
-          "declared_in": "go.mod:88"
-        },
-        {
-          "tool": "go",
-          "version": "1.27.4",
-          "declared_in": "GO_VERSION:1"
-        }
-      ],
-      "technologies": [
-        "go",
-        "gin",
-        "gin-contrib-cors",
-        "gin-contrib-gzip",
-        "gorm",
-        "sqlite",
-        "postgresql",
-        "mysql",
-        "gorilla-websocket",
-        "zitadel-oidc",
-        "modelcontextprotocol-go-sdk",
-        "go-plugin",
-        "gotify-plugin-api",
-        "zerolog",
-        "godotenv",
-        "acme-autocert",
-        "go-swagger",
-        "go-embed",
-        "testify",
-        "golangci-lint",
-        "make",
-        "docker",
-        "docker-buildx"
-      ],
-      "runnable": true,
-      "description": "Gotify server: a Go and Gin push notification server with a REST API, a WebSocket stream, plugins and the embedded Web UI.",
-      "category": "module",
-      "kind": "app",
-      "surfaces": [
-        "web"
-      ]
+     "tool": "go",
+     "version": "1.26.10",
+     "declared_in": "go.mod:88"
     },
     {
-      "name": "gotify-ui",
-      "root": "ui",
-      "tool": "yarn",
-      "manifest": "ui/package.json",
-      "lockfile": "ui/yarn.lock",
-      "languages": [
-        "typescript",
-        "javascript",
-        "html",
-        "json"
-      ],
-      "toolchains": [
-        {
-          "tool": "node",
-          "version": "24",
-          "declared_in": ".github/workflows/build.yml:19"
-        },
-        {
-          "tool": "node",
-          "version": "24",
-          "declared_in": "docker/Dockerfile:13"
-        }
-      ],
-      "technologies": [
-        "typescript",
-        "react",
-        "react-dom",
-        "vite",
-        "vitejs-plugin-react",
-        "babel-decorators",
-        "vitest",
-        "puppeteer",
-        "material-ui",
-        "emotion",
-        "tss-react",
-        "mobx",
-        "mobx-react-lite",
-        "react-router",
-        "axios",
-        "codemirror",
-        "react-markdown",
-        "remark-gfm",
-        "notistack",
-        "notifyjs",
-        "dnd-kit",
-        "fractional-indexing",
-        "react-virtuoso",
-        "zod",
-        "eslint",
-        "typescript-eslint",
-        "prettier",
-        "docker"
-      ],
-      "runnable": true,
-      "description": "React and Vite Web UI of Gotify that manages applications, clients, users, plugins and shows the messages.",
-      "category": "module",
-      "kind": "app",
-      "surfaces": [
-        "web"
-      ]
+     "tool": "go",
+     "version": "1.27.4",
+     "declared_in": "GO_VERSION:1"
     }
-  ],
-  "module_edges": [
-    {
-      "from": "github.com/gotify/server/v3",
-      "to": "gotify-ui",
-      "kind": "embeds",
-      "declared_in": "ui/serve.go:15",
-      "what": "go:embed of ui/build/* produced by the Vite build",
-      "via": "embeds-build-output"
-    },
-    {
-      "from": "gotify-ui",
-      "to": "github.com/gotify/server/v3",
-      "kind": "http",
-      "declared_in": "ui/vite.config.ts:48",
-      "what": "Vite dev server proxies API, image and auth paths to the Go server",
-      "via": "dev-proxy"
-    },
-    {
-      "from": "gotify-ui",
-      "to": "github.com/gotify/server/v3",
-      "kind": "tests",
-      "declared_in": "ui/src/tests/setup.ts:150",
-      "what": "end-to-end tests build app.go (or copy GOTIFY_EXE) and start it with serve",
-      "via": "test-builds-binary"
-    }
-  ],
-  "externals": [
-    {
-      "registry": "sqlite",
-      "type": "database",
-      "declared_in": [
-        "database/database.go:58",
-        "go.mod:24",
-        "config/config.go:118"
-      ],
-      "used_by": [
-        "database/database.go::New"
-      ]
-    },
-    {
-      "registry": "postgresql",
-      "type": "database",
-      "declared_in": [
-        "database/database.go:56",
-        "go.mod:23"
-      ],
-      "used_by": [
-        "database/database.go::New"
-      ]
-    },
-    {
-      "registry": "mysql",
-      "type": "database",
-      "declared_in": [
-        "database/database.go:54",
-        "go.mod:22"
-      ],
-      "used_by": [
-        "database/database.go::New"
-      ]
-    },
-    {
-      "name": "OpenID Connect provider",
-      "type": "autenticazione",
-      "declared_in": [
-        "api/oidc.go:63",
-        "config/config.go:195"
-      ],
-      "used_by": [
-        "api/oidc.go::NewOIDC",
-        "api/oidc.go::OIDCAPI.LoginHandler",
-        "api/oidc.go::OIDCAPI.CallbackHandler",
-        "api/oidc.go::OIDCAPI.ExternalTokenHandler",
-        "api/oidc.go::OIDCAPI.startElevation"
-      ]
-    },
-    {
-      "registry": "lets-encrypt",
-      "type": "servizio o API",
-      "declared_in": [
-        "runner/runner.go:142",
-        "runner/runner.go:146"
-      ],
-      "used_by": [
-        "runner/runner.go::Run"
-      ]
-    },
-    {
-      "registry": "cloudflare",
-      "type": "servizio o API",
-      "declared_in": [
-        "docs/ui.go:12",
-        "docs/ui.go:39"
-      ],
-      "used_by": [
-        "docs/ui.go::UI"
-      ]
-    },
-    {
-      "registry": "dex",
-      "type": "autenticazione",
-      "declared_in": [
-        "ui/src/tests/dex.ts:14",
-        "test/oidc/dex/docker-compose.yml:3"
-      ],
-      "used_by": [
-        "ui/src/tests/dex.ts::startDex",
-        "ui/src/tests/setup.ts::newTest"
-      ]
-    },
-    {
-      "registry": "authelia",
-      "type": "autenticazione",
-      "declared_in": [
-        "test/oidc/authelia/docker-compose.yml:4"
-      ],
-      "used_by": [
-        "test/oidc/authelia/docker-compose.yml"
-      ]
-    },
-    {
-      "registry": "github.actions",
-      "type": "servizio o API",
-      "declared_in": [
-        ".github/workflows/build.yml:2"
-      ],
-      "used_by": [
-        ".github/workflows/build.yml"
-      ]
-    },
-    {
-      "registry": "codecov",
-      "type": "servizio o API",
-      "declared_in": [
-        ".github/workflows/build.yml:31"
-      ],
-      "used_by": [
-        ".github/workflows/build.yml"
-      ]
-    },
-    {
-      "registry": "docker-hub",
-      "type": "servizio o API",
-      "declared_in": [
-        "docker/Dockerfile:29",
-        "Makefile:6",
-        "Makefile:72",
-        ".github/workflows/build.yml:52"
-      ],
-      "used_by": [
-        "Makefile",
-        "docker/Dockerfile",
-        ".github/workflows/build.yml"
-      ]
-    },
-    {
-      "registry": "github",
-      "type": "servizio o API",
-      "declared_in": [
-        "Makefile:76",
-        ".github/workflows/build.yml:59",
-        ".github/workflows/build.yml:69"
-      ],
-      "used_by": [
-        "Makefile",
-        ".github/workflows/build.yml"
-      ]
-    },
-    {
-      "registry": "renovate",
-      "type": "servizio o API",
-      "declared_in": [
-        "renovate.json:2"
-      ],
-      "used_by": [
-        "renovate.json"
-      ]
-    },
-    {
-      "name": "Message action endpoint",
-      "type": "servizio o API",
-      "declared_in": [
-        "ui/src/message/MessageActions.tsx:31"
-      ],
-      "used_by": [
-        "ui/src/message/MessageActions.tsx"
-      ]
-    }
-  ],
-  "entry_points": {
-    "main": [
-      {
-        "module": "github.com/gotify/server/v3",
-        "symbol": "app.go::main",
-        "at": "app.go:35",
-        "what": "gotify binary: serve (default), version, migrate-config"
-      }
-    ],
-    "route": [
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/",
-        "handler": "ui/serve.go::Register",
-        "at": "ui/serve.go:54",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/index.html",
-        "handler": "ui/serve.go::Register",
-        "at": "ui/serve.go:55",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/manifest.json",
-        "handler": "ui/serve.go::Register",
-        "at": "ui/serve.go:56",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/static/*any",
-        "handler": "ui/serve.go::Register",
-        "at": "ui/serve.go:62",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/auth/oidc/login",
-        "literal": "/login",
-        "handler": "api/oidc.go::OIDCAPI.LoginHandler",
-        "at": "router/router.go:134",
-        "auth": "none (only when GOTIFY_OIDC_ENABLED)"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/auth/oidc/callback",
-        "literal": "/callback",
-        "handler": "api/oidc.go::OIDCAPI.CallbackHandler",
-        "at": "router/router.go:135",
-        "auth": "OIDC state and PKCE"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/auth/oidc/external/authorize",
-        "literal": "/external/authorize",
-        "handler": "api/oidc.go::OIDCAPI.ExternalAuthorizeHandler",
-        "at": "router/router.go:136",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/auth/oidc/external/token",
-        "literal": "/external/token",
-        "handler": "api/oidc.go::OIDCAPI.ExternalTokenHandler",
-        "at": "router/router.go:137",
-        "auth": "OIDC state and PKCE verifier"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/auth/oidc/elevate",
-        "literal": "/elevate",
-        "handler": "api/oidc.go::OIDCAPI.ElevateHandler",
-        "at": "router/router.go:138",
-        "auth": "OptionalClientCookie"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/auth/oidc/elevate",
-        "literal": "/elevate",
-        "handler": "api/oidc.go::OIDCAPI.ElevateConfirmHandler",
-        "at": "router/router.go:139",
-        "auth": "OptionalClientCookie"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/health",
-        "handler": "api/health.go::HealthAPI.Health",
-        "at": "router/router.go:142",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "HEAD",
-        "path": "/health",
-        "handler": "api/health.go::HealthAPI.Health",
-        "at": "router/router.go:142",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/swagger",
-        "handler": "docs/swagger.go::Serve",
-        "at": "router/router.go:143",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/image/*filepath",
-        "handler": "router/router.go::onlyImageFS",
-        "at": "router/router.go:144",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/docs",
-        "handler": "docs/ui.go::UI",
-        "at": "router/router.go:146",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/plugin",
-        "handler": "api/plugin.go::PluginAPI.GetPlugins",
-        "at": "router/router.go:157",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/plugin/:id/config",
-        "literal": "/:id/config",
-        "handler": "api/plugin.go::PluginAPI.GetConfig",
-        "at": "router/router.go:160",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/plugin/:id/config",
-        "literal": "/:id/config",
-        "handler": "api/plugin.go::PluginAPI.UpdateConfig",
-        "at": "router/router.go:161",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/plugin/:id/display",
-        "literal": "/:id/display",
-        "handler": "api/plugin.go::PluginAPI.GetDisplay",
-        "at": "router/router.go:162",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/plugin/:id/enable",
-        "literal": "/:id/enable",
-        "handler": "api/plugin.go::PluginAPI.EnablePlugin",
-        "at": "router/router.go:163",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/plugin/:id/disable",
-        "literal": "/:id/disable",
-        "handler": "api/plugin.go::PluginAPI.DisablePlugin",
-        "at": "router/router.go:164",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "*",
-        "path": "/plugin/:id/custom/:token/*",
-        "literal": "/plugin/:id/custom/",
-        "handler": "plugin/manager.go::Manager.initializeSingleUserPlugin",
-        "at": "router/router.go:115",
-        "auth": "plugin token in path, plugin enabled"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/user",
-        "handler": "api/user.go::UserAPI.CreateUser",
-        "at": "router/router.go:168",
-        "auth": "OptionalAdmin (public only with GOTIFY_REGISTRATION)"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/auth/local/login",
-        "handler": "api/session.go::SessionAPI.Login",
-        "at": "router/router.go:170",
-        "auth": "Basic credentials"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "OPTIONS",
-        "path": "/*any",
-        "at": "router/router.go:172",
-        "auth": "none (CORS preflight)"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/version",
-        "literal": "\"version\"",
-        "handler": "router/router.go::Create",
-        "at": "router/router.go:185",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/gotifyinfo",
-        "literal": "\"gotifyinfo\"",
-        "handler": "router/router.go::Create",
-        "at": "router/router.go:200",
-        "auth": "none"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/message",
-        "handler": "api/message.go::MessageAPI.CreateMessage",
-        "at": "router/router.go:211",
-        "auth": "RequireApplicationOrClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/mcp",
-        "handler": "api/mcp.go::MCPAPI.Handle",
-        "at": "router/router.go:215",
-        "auth": "RequireApplicationToken (only when GOTIFY_MCP_ENABLED)"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/mcp",
-        "handler": "api/mcp.go::MCPAPI.Handle",
-        "at": "router/router.go:215",
-        "auth": "RequireApplicationToken (only when GOTIFY_MCP_ENABLED)"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/mcp",
-        "handler": "api/mcp.go::MCPAPI.Handle",
-        "at": "router/router.go:215",
-        "auth": "RequireApplicationToken (only when GOTIFY_MCP_ENABLED)"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/application",
-        "literal": "GetApplications",
-        "handler": "api/application.go::ApplicationAPI.GetApplications",
-        "at": "router/router.go:223",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/application",
-        "literal": "CreateApplication",
-        "handler": "api/application.go::ApplicationAPI.CreateApplication",
-        "at": "router/router.go:224",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/application/:id/image",
-        "literal": "/:id/image",
-        "handler": "api/application.go::ApplicationAPI.UploadApplicationImage",
-        "at": "router/router.go:225",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/application/:id/image",
-        "literal": "/:id/image",
-        "handler": "api/application.go::ApplicationAPI.RemoveApplicationImage",
-        "at": "router/router.go:226",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "PUT",
-        "path": "/application/:id",
-        "literal": "/:id",
-        "handler": "api/application.go::ApplicationAPI.UpdateApplication",
-        "at": "router/router.go:227",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/application/:id/message",
-        "literal": "GetMessagesWithApplication",
-        "handler": "api/message.go::MessageAPI.GetMessagesWithApplication",
-        "at": "router/router.go:231",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/application/:id/message",
-        "literal": "DeleteMessageWithApplication",
-        "handler": "api/message.go::MessageAPI.DeleteMessageWithApplication",
-        "at": "router/router.go:232",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/client",
-        "literal": "GetClients",
-        "handler": "api/client.go::ClientAPI.GetClients",
-        "at": "router/router.go:238",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/client",
-        "literal": "CreateClient",
-        "handler": "api/client.go::ClientAPI.CreateClient",
-        "at": "router/router.go:239",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "PUT",
-        "path": "/client/:id",
-        "literal": "/:id",
-        "handler": "api/client.go::ClientAPI.UpdateClient",
-        "at": "router/router.go:240",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/message",
-        "literal": "GetMessages",
-        "handler": "api/message.go::MessageAPI.GetMessages",
-        "at": "router/router.go:245",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/message",
-        "literal": "DeleteMessages",
-        "handler": "api/message.go::MessageAPI.DeleteMessages",
-        "at": "router/router.go:246",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/message/:id",
-        "literal": "/:id",
-        "handler": "api/message.go::MessageAPI.DeleteMessage",
-        "at": "router/router.go:247",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "WS",
-        "path": "/stream",
-        "handler": "api/stream/stream.go::API.Handle",
-        "at": "router/router.go:250",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/current/user",
-        "literal": "current/user",
-        "handler": "api/user.go::UserAPI.GetCurrentUser",
-        "at": "router/router.go:251",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/auth/logout",
-        "handler": "api/session.go::SessionAPI.Logout",
-        "at": "router/router.go:252",
-        "auth": "RequireClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/client/:id/elevate",
-        "handler": "api/client.go::ClientAPI.ElevateClient",
-        "at": "router/router.go:258",
-        "auth": "RequireElevatedClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/application/:id",
-        "handler": "api/application.go::ApplicationAPI.DeleteApplication",
-        "at": "router/router.go:259",
-        "auth": "RequireElevatedClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "PUT",
-        "path": "/application/:id/security",
-        "handler": "api/application.go::ApplicationAPI.UpdateApplicationSecurity",
-        "at": "router/router.go:260",
-        "auth": "RequireElevatedClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/client/:id",
-        "handler": "api/client.go::ClientAPI.DeleteClient",
-        "at": "router/router.go:261",
-        "auth": "RequireElevatedClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/current/user/password",
-        "handler": "api/user.go::UserAPI.ChangePassword",
-        "at": "router/router.go:262",
-        "auth": "RequireElevatedClient"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/user",
-        "literal": "GetUsers",
-        "handler": "api/user.go::UserAPI.GetUsers",
-        "at": "router/router.go:268",
-        "auth": "RequireAdmin"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "DELETE",
-        "path": "/user/:id",
-        "literal": "/:id",
-        "handler": "api/user.go::UserAPI.DeleteUserByID",
-        "at": "router/router.go:269",
-        "auth": "RequireAdmin"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "GET",
-        "path": "/user/:id",
-        "literal": "/:id",
-        "handler": "api/user.go::UserAPI.GetUserByID",
-        "at": "router/router.go:270",
-        "auth": "RequireAdmin"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "method": "POST",
-        "path": "/user/:id",
-        "literal": "/:id",
-        "handler": "api/user.go::UserAPI.UpdateUserByID",
-        "at": "router/router.go:271",
-        "auth": "RequireAdmin"
-      }
-    ],
-    "page": [
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/user/Login.tsx",
-        "route": "#/login",
-        "at": "ui/src/layout/Layout.tsx:126"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/message/Messages.tsx",
-        "route": "#/",
-        "at": "ui/src/layout/Layout.tsx:127"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/message/Messages.tsx",
-        "route": "#/messages/:id",
-        "at": "ui/src/layout/Layout.tsx:129"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/application/Applications.tsx",
-        "route": "#/applications",
-        "at": "ui/src/layout/Layout.tsx:133"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/client/Clients.tsx",
-        "route": "#/clients",
-        "at": "ui/src/layout/Layout.tsx:136"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/user/Users.tsx",
-        "route": "#/users",
-        "at": "ui/src/layout/Layout.tsx:138"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/user/Settings.tsx",
-        "route": "#/settings",
-        "at": "ui/src/layout/Layout.tsx:142"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/plugin/Plugins.tsx",
-        "route": "#/plugins",
-        "at": "ui/src/layout/Layout.tsx:150"
-      },
-      {
-        "module": "gotify-ui",
-        "template": "ui/src/plugin/PluginDetailView.tsx",
-        "route": "#/plugins/:id",
-        "at": "ui/src/layout/Layout.tsx:152"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "template": "api/oidc_elevate.html",
-        "route": "/auth/oidc/elevate",
-        "rendered_by": "api/oidc.go::OIDCAPI.ElevateHandler",
-        "at": "api/oidc.go:195"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "template": "docs/ui.go",
-        "route": "/docs",
-        "rendered_by": "docs/ui.go::UI",
-        "at": "docs/ui.go:71"
-      }
-    ],
-    "scheduled": [
-      {
-        "module": "github.com/gotify/server/v3",
-        "symbol": "router/router.go::Create",
-        "at": "router/router.go:78",
-        "schedule": "every 5 minutes (time.NewTicker)",
-        "what": "refresh last-used of streaming client tokens and delete expired clients"
-      }
-    ],
-    "plugin": [
-      {
-        "module": "github.com/gotify/server/v3",
-        "symbol": "plugin/example/clock/main.go::NewGotifyPluginInstance",
-        "at": "plugin/example/clock/main.go:55",
-        "what": "example Go plugin (-buildmode=plugin) sending a message on a cron schedule"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "symbol": "plugin/example/echo/echo.go::NewGotifyPluginInstance",
-        "at": "plugin/example/echo/echo.go:113",
-        "what": "example Go plugin with webhook, storage, configurer and displayer"
-      },
-      {
-        "module": "github.com/gotify/server/v3",
-        "symbol": "plugin/example/minimal/main.go::NewGotifyPluginInstance",
-        "at": "plugin/example/minimal/main.go:29",
-        "what": "minimal example Go plugin"
-      }
-    ],
-    "test": [
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/message/extras.test.ts",
-        "runner": "vitest",
-        "scope": "unit"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/application.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/client.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/elevation.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/message-actions.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/message.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/oidc.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/plugin.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      },
-      {
-        "module": "gotify-ui",
-        "at": "ui/src/tests/user.test.ts",
-        "runner": "vitest",
-        "scope": "ui"
-      }
-    ]
+   ],
+   "technologies": [
+    "go",
+    "gin",
+    "gin-contrib-cors",
+    "gin-contrib-gzip",
+    "gorm",
+    "sqlite",
+    "postgresql",
+    "mysql",
+    "gorilla-websocket",
+    "zitadel-oidc",
+    "modelcontextprotocol-go-sdk",
+    "go-plugin",
+    "gotify-plugin-api",
+    "zerolog",
+    "godotenv",
+    "acme-autocert",
+    "go-swagger",
+    "go-embed",
+    "testify",
+    "golangci-lint",
+    "make",
+    "docker",
+    "docker-buildx"
+   ],
+   "runnable": true,
+   "description": "Gotify server: a Go and Gin push notification server with a REST API, a WebSocket stream, plugins and the embedded Web UI.",
+   "category": "module",
+   "kind": "app",
+   "surfaces": [
+    "web"
+   ]
   },
-  "routes": [
+  {
+   "name": "gotify-ui",
+   "root": "ui",
+   "tool": "yarn",
+   "manifest": "ui/package.json",
+   "lockfile": "ui/yarn.lock",
+   "languages": [
+    "typescript",
+    "javascript",
+    "html",
+    "json"
+   ],
+   "toolchains": [
     {
-      "caller": "ui/src/CurrentUser.ts:60",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/auth/local/login",
-      "handler": "api/session.go::SessionAPI.Login"
+     "tool": "node",
+     "version": "24",
+     "declared_in": ".github/workflows/build.yml:19"
     },
     {
-      "caller": "ui/src/CurrentUser.ts:27",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/user",
-      "handler": "api/user.go::UserAPI.CreateUser"
-    },
-    {
-      "caller": "ui/src/CurrentUser.ts:86",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/current/user",
-      "handler": "api/user.go::UserAPI.GetCurrentUser"
-    },
-    {
-      "caller": "ui/src/CurrentUser.ts:127",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/auth/logout",
-      "handler": "api/session.go::SessionAPI.Logout"
-    },
-    {
-      "caller": "ui/src/CurrentUser.ts:133",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/current/user/password",
-      "handler": "api/user.go::UserAPI.ChangePassword"
-    },
-    {
-      "caller": "ui/src/user/Login.tsx:32",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/auth/oidc/login",
-      "handler": "api/oidc.go::OIDCAPI.LoginHandler"
-    },
-    {
-      "caller": "ui/src/ElevateStore.ts:36",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/client/:id/elevate",
-      "handler": "api/client.go::ClientAPI.ElevateClient"
-    },
-    {
-      "caller": "ui/src/ElevateStore.ts:53",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/auth/oidc/elevate",
-      "handler": "api/oidc.go::OIDCAPI.ElevateHandler"
-    },
-    {
-      "caller": "ui/src/application/AppStore.ts:19",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/application",
-      "handler": "api/application.go::ApplicationAPI.GetApplications"
-    },
-    {
-      "caller": "ui/src/application/AppStore.ts:102",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/application",
-      "handler": "api/application.go::ApplicationAPI.CreateApplication"
-    },
-    {
-      "caller": "ui/src/application/AppStore.ts:91",
-      "module": "github.com/gotify/server/v3",
-      "method": "PUT",
-      "path": "/application/:id",
-      "handler": "api/application.go::ApplicationAPI.UpdateApplication"
-    },
-    {
-      "caller": "ui/src/application/AppStore.ts:23",
-      "module": "github.com/gotify/server/v3",
-      "method": "DELETE",
-      "path": "/application/:id",
-      "handler": "api/application.go::ApplicationAPI.DeleteApplication"
-    },
-    {
-      "caller": "ui/src/application/AppStore.ts:40",
-      "module": "github.com/gotify/server/v3",
-      "method": "PUT",
-      "path": "/application/:id/security",
-      "handler": "api/application.go::ApplicationAPI.UpdateApplicationSecurity"
-    },
-    {
-      "caller": "ui/src/application/AppStore.ts:32",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/application/:id/image",
-      "handler": "api/application.go::ApplicationAPI.UploadApplicationImage"
-    },
-    {
-      "caller": "ui/src/application/AppStore.ts:51",
-      "module": "github.com/gotify/server/v3",
-      "method": "DELETE",
-      "path": "/application/:id/image",
-      "handler": "api/application.go::ApplicationAPI.RemoveApplicationImage"
-    },
-    {
-      "caller": "ui/src/application/Applications.tsx:274",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/image/*filepath",
-      "handler": "router/router.go::onlyImageFS"
-    },
-    {
-      "caller": "ui/src/message/Message.tsx:236",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/image/*filepath",
-      "handler": "router/router.go::onlyImageFS"
-    },
-    {
-      "caller": "ui/src/client/ClientStore.ts:14",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/client",
-      "handler": "api/client.go::ClientAPI.GetClients"
-    },
-    {
-      "caller": "ui/src/client/ClientStore.ts:41",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/client",
-      "handler": "api/client.go::ClientAPI.CreateClient"
-    },
-    {
-      "caller": "ui/src/client/ClientStore.ts:28",
-      "module": "github.com/gotify/server/v3",
-      "method": "PUT",
-      "path": "/client/:id",
-      "handler": "api/client.go::ClientAPI.UpdateClient"
-    },
-    {
-      "caller": "ui/src/client/ClientStore.ts:18",
-      "module": "github.com/gotify/server/v3",
-      "method": "DELETE",
-      "path": "/client/:id",
-      "handler": "api/client.go::ClientAPI.DeleteClient"
-    },
-    {
-      "caller": "ui/src/client/ClientStore.ts:58",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/client/:id/elevate",
-      "handler": "api/client.go::ClientAPI.ElevateClient"
-    },
-    {
-      "caller": "ui/src/message/MessagesStore.ts:188",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/message",
-      "handler": "api/message.go::MessageAPI.GetMessages"
-    },
-    {
-      "caller": "ui/src/message/MessagesStore.ts:191",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/application/:id/message",
-      "handler": "api/message.go::MessageAPI.GetMessagesWithApplication"
-    },
-    {
-      "caller": "ui/src/message/MessagesStore.ts:152",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/message",
-      "handler": "api/message.go::MessageAPI.CreateMessage"
-    },
-    {
-      "caller": "ui/src/message/MessagesStore.ts:91",
-      "module": "github.com/gotify/server/v3",
-      "method": "DELETE",
-      "path": "/message",
-      "handler": "api/message.go::MessageAPI.DeleteMessages"
-    },
-    {
-      "caller": "ui/src/message/MessagesStore.ts:95",
-      "module": "github.com/gotify/server/v3",
-      "method": "DELETE",
-      "path": "/application/:id/message",
-      "handler": "api/message.go::MessageAPI.DeleteMessageWithApplication"
-    },
-    {
-      "caller": "ui/src/message/MessagesStore.ts:129",
-      "module": "github.com/gotify/server/v3",
-      "method": "DELETE",
-      "path": "/message/:id",
-      "handler": "api/message.go::MessageAPI.DeleteMessage"
-    },
-    {
-      "caller": "ui/src/message/WebSocketStore.ts:23",
-      "module": "github.com/gotify/server/v3",
-      "method": "WS",
-      "path": "/stream",
-      "handler": "api/stream/stream.go::API.Handle"
-    },
-    {
-      "caller": "ui/src/plugin/PluginStore.ts:22",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/plugin",
-      "handler": "api/plugin.go::PluginAPI.GetPlugins"
-    },
-    {
-      "caller": "ui/src/plugin/PluginStore.ts:16",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/plugin/:id/config",
-      "handler": "api/plugin.go::PluginAPI.GetConfig"
-    },
-    {
-      "caller": "ui/src/plugin/PluginStore.ts:36",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/plugin/:id/config",
-      "handler": "api/plugin.go::PluginAPI.UpdateConfig"
-    },
-    {
-      "caller": "ui/src/plugin/PluginStore.ts:19",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/plugin/:id/display",
-      "handler": "api/plugin.go::PluginAPI.GetDisplay"
-    },
-    {
-      "caller": "ui/src/plugin/PluginStore.ts:45",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/plugin/:id/enable",
-      "handler": "api/plugin.go::PluginAPI.EnablePlugin"
-    },
-    {
-      "caller": "ui/src/plugin/PluginStore.ts:45",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/plugin/:id/disable",
-      "handler": "api/plugin.go::PluginAPI.DisablePlugin"
-    },
-    {
-      "caller": "ui/src/plugin/PluginDetailView.tsx:239",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/plugin/:id/custom/:token/*",
-      "handler": "plugin/manager.go::Manager.initializeSingleUserPlugin"
-    },
-    {
-      "caller": "ui/src/user/UserStore.ts:14",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/user",
-      "handler": "api/user.go::UserAPI.GetUsers"
-    },
-    {
-      "caller": "ui/src/user/UserStore.ts:24",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/user",
-      "handler": "api/user.go::UserAPI.CreateUser"
-    },
-    {
-      "caller": "ui/src/user/UserStore.ts:31",
-      "module": "github.com/gotify/server/v3",
-      "method": "POST",
-      "path": "/user/:id",
-      "handler": "api/user.go::UserAPI.UpdateUserByID"
-    },
-    {
-      "caller": "ui/src/user/UserStore.ts:18",
-      "module": "github.com/gotify/server/v3",
-      "method": "DELETE",
-      "path": "/user/:id",
-      "handler": "api/user.go::UserAPI.DeleteUserByID"
-    },
-    {
-      "caller": "docs/ui.go:50",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/swagger",
-      "handler": "docs/swagger.go::Serve"
-    },
-    {
-      "caller": "docker/Dockerfile:72",
-      "module": "github.com/gotify/server/v3",
-      "method": "GET",
-      "path": "/health",
-      "handler": "api/health.go::HealthAPI.Health"
+     "tool": "node",
+     "version": "24",
+     "declared_in": "docker/Dockerfile:13"
     }
-  ],
-  "external_calls": [
-    {
-      "caller": "database/database.go:58",
-      "to": "sqlite",
-      "what": "GORM opens the SQLite file (default dialect sqlite3, data/gotify.db)"
-    },
-    {
-      "caller": "database/database.go:56",
-      "to": "postgresql",
-      "what": "GORM opens PostgreSQL when GOTIFY_DATABASE_DIALECT=postgres"
-    },
-    {
-      "caller": "database/database.go:54",
-      "to": "mysql",
-      "what": "GORM opens MySQL when GOTIFY_DATABASE_DIALECT=mysql"
-    },
-    {
-      "caller": "api/oidc.go:63",
-      "to": "OpenID Connect provider",
-      "what": "relying party created from the issuer's discovery document"
-    },
-    {
-      "caller": "api/oidc.go:160",
-      "to": "OpenID Connect provider",
-      "what": "browser redirect to the authorization endpoint with PKCE"
-    },
-    {
-      "caller": "api/oidc.go:256",
-      "to": "OpenID Connect provider",
-      "what": "re-authentication redirect for session elevation"
-    },
-    {
-      "caller": "api/oidc.go:324",
-      "to": "OpenID Connect provider",
-      "what": "authorization code exchange and userinfo on the browser callback"
-    },
-    {
-      "caller": "api/oidc.go:455",
-      "to": "OpenID Connect provider",
-      "what": "authorization code exchange for native clients"
-    },
-    {
-      "caller": "api/oidc.go:460",
-      "to": "OpenID Connect provider",
-      "what": "userinfo request for native clients"
-    },
-    {
-      "caller": "runner/runner.go:142",
-      "to": "lets-encrypt",
-      "what": "ACME client for automatic TLS certificates"
-    },
-    {
-      "caller": "docs/ui.go:12",
-      "to": "cloudflare",
-      "what": "Swagger UI stylesheet loaded by the browser from cdnjs"
-    },
-    {
-      "caller": "docs/ui.go:39",
-      "to": "cloudflare",
-      "what": "Swagger UI bundle script loaded by the browser from cdnjs"
-    },
-    {
-      "caller": "ui/src/message/MessageActions.tsx:31",
-      "to": "Message action endpoint",
-      "what": "browser fetch to the URL a message's client::action extras name"
-    },
-    {
-      "caller": "ui/src/tests/dex.ts:74",
-      "to": "dex",
-      "what": "end-to-end tests start a Dex container as OIDC provider"
-    },
-    {
-      "caller": ".github/workflows/build.yml:31",
-      "to": "codecov",
-      "what": "coverage upload"
-    },
-    {
-      "caller": ".github/workflows/build.yml:52",
-      "to": "docker-hub",
-      "what": "registry login before pushing images"
-    },
-    {
-      "caller": ".github/workflows/build.yml:57",
-      "to": "github",
-      "what": "ghcr.io registry login before pushing images"
-    },
-    {
-      "caller": "Makefile:67",
-      "to": "docker-hub",
-      "what": "docker buildx build --push of gotify/server and ghcr.io/gotify/server images"
-    },
-    {
-      "caller": ".github/workflows/build.yml:69",
-      "to": "github",
-      "what": "upload of release zip archives to the GitHub release"
-    }
-  ],
-  "stores": {
-    "database/users": {
-      "node_type": "entità",
-      "kind": "SQL table (GORM AutoMigrate)",
-      "declared_in": [
-        "model/user.go:6",
-        "database/database.go:90"
-      ],
-      "writes": [
-        "database/database.go::New",
-        "api/user.go::UserAPI.CreateUser",
-        "api/user.go::UserAPI.UpdateUserByID",
-        "api/user.go::UserAPI.DeleteUserByID",
-        "api/user.go::UserAPI.ChangePassword",
-        "api/oidc.go::OIDCAPI.registerUser",
-        "api/oidc.go::OIDCAPI.linkExistingUser",
-        "api/oidc.go::OIDCAPI.resolveUser"
-      ],
-      "reads": [
-        "auth/authentication.go::Auth.handleUser",
-        "auth/authentication.go::Auth.checkClientAdmin",
-        "api/session.go::SessionAPI.Login",
-        "api/user.go::UserAPI.GetUsers",
-        "api/user.go::UserAPI.GetCurrentUser",
-        "api/user.go::UserAPI.GetUserByID",
-        "api/oidc.go::OIDCAPI.resolveUser",
-        "plugin/manager.go::NewManager"
-      ]
-    },
-    "database/applications": {
-      "node_type": "entità",
-      "kind": "SQL table (GORM AutoMigrate)",
-      "declared_in": [
-        "model/application.go:10",
-        "database/database.go:90"
-      ],
-      "writes": [
-        "api/application.go::ApplicationAPI.CreateApplication",
-        "api/application.go::ApplicationAPI.UpdateApplication",
-        "api/application.go::ApplicationAPI.UpdateApplicationSecurity",
-        "api/application.go::ApplicationAPI.UploadApplicationImage",
-        "api/application.go::ApplicationAPI.RemoveApplicationImage",
-        "api/application.go::ApplicationAPI.DeleteApplication",
-        "auth/authentication.go::Auth.handleApplication",
-        "plugin/manager.go::Manager.createInternalApplication",
-        "database/database.go::fillMissingSortKeys"
-      ],
-      "reads": [
-        "auth/authentication.go::Auth.handleApplication",
-        "api/application.go::ApplicationAPI.GetApplications",
-        "api/message.go::MessageAPI.CreateMessage",
-        "api/message.go::MessageAPI.GetMessagesWithApplication",
-        "plugin/manager.go::Manager.initializeForUser"
-      ]
-    },
-    "database/messages": {
-      "node_type": "entità",
-      "kind": "SQL table (GORM AutoMigrate)",
-      "declared_in": [
-        "model/message.go:8",
-        "database/database.go:90"
-      ],
-      "writes": [
-        "api/message.go::MessageAPI.CreateMessage",
-        "api/message.go::MessageAPI.DeleteMessages",
-        "api/message.go::MessageAPI.DeleteMessageWithApplication",
-        "api/message.go::MessageAPI.DeleteMessage",
-        "plugin/manager.go::NewManager"
-      ],
-      "reads": [
-        "api/message.go::MessageAPI.GetMessages",
-        "api/message.go::MessageAPI.GetMessagesWithApplication",
-        "api/message.go::MessageAPI.DeleteMessage"
-      ]
-    },
-    "database/clients": {
-      "node_type": "entità",
-      "kind": "SQL table (GORM AutoMigrate)",
-      "declared_in": [
-        "model/client.go:10",
-        "database/database.go:90"
-      ],
-      "writes": [
-        "api/session.go::SessionAPI.Login",
-        "api/session.go::SessionAPI.Logout",
-        "api/client.go::ClientAPI.CreateClient",
-        "api/client.go::ClientAPI.UpdateClient",
-        "api/client.go::ClientAPI.DeleteClient",
-        "api/client.go::ClientAPI.ElevateClient",
-        "api/oidc.go::OIDCAPI.createClient",
-        "api/oidc.go::OIDCAPI.handleElevationCallback",
-        "auth/authentication.go::Auth.handleClient",
-        "router/router.go::Create"
-      ],
-      "reads": [
-        "auth/authentication.go::Auth.clientByToken",
-        "api/client.go::ClientAPI.GetClients",
-        "api/client.go::ClientAPI.UpdateClient",
-        "api/oidc.go::OIDCAPI.handleElevationCallback"
-      ]
-    },
-    "database/plugin_confs": {
-      "node_type": "entità",
-      "kind": "SQL table (GORM AutoMigrate)",
-      "declared_in": [
-        "model/pluginconf.go:6",
-        "database/database.go:90"
-      ],
-      "writes": [
-        "plugin/manager.go::Manager.createPluginConf",
-        "plugin/manager.go::Manager.SetPluginEnabled",
-        "plugin/manager.go::Manager.initializeSingleUserPlugin",
-        "plugin/storagehandler.go::dbStorageHandler.Save",
-        "api/plugin.go::PluginAPI.UpdateConfig"
-      ],
-      "reads": [
-        "api/plugin.go::PluginAPI.GetPlugins",
-        "api/plugin.go::PluginAPI.GetConfig",
-        "api/plugin.go::PluginAPI.GetDisplay",
-        "plugin/manager.go::Manager.initializeSingleUserPlugin",
-        "plugin/storagehandler.go::dbStorageHandler.Load"
-      ]
-    },
-    "filesystem/uploaded-images": {
-      "node_type": "filesystem",
-      "kind": "directory of application icons (GOTIFY_UPLOADEDIMAGESDIR, default data/images)",
-      "declared_in": [
-        "config/config.go:126",
-        "app.go:104"
-      ],
-      "writes": [
-        "api/application.go::ApplicationAPI.UploadApplicationImage",
-        "api/application.go::ApplicationAPI.RemoveApplicationImage",
-        "api/application.go::ApplicationAPI.DeleteApplication"
-      ],
-      "reads": [
-        "router/router.go::onlyImageFS"
-      ]
-    },
-    "filesystem/plugins": {
-      "node_type": "filesystem",
-      "kind": "directory of Go plugin shared libraries (GOTIFY_PLUGINSDIR, default data/plugins)",
-      "declared_in": [
-        "config/config.go:127",
-        "app.go:99"
-      ],
-      "writes": [
-        "app.go::serve"
-      ],
-      "reads": [
-        "plugin/manager.go::Manager.loadPlugins"
-      ]
-    },
-    "filesystem/certs": {
-      "node_type": "filesystem",
-      "kind": "autocert cache of Let's Encrypt certificates (GOTIFY_SERVER_SSL_LETSENCRYPT_CACHE, default data/certs)",
-      "declared_in": [
-        "config/config.go:109",
-        "runner/runner.go:155"
-      ],
-      "writes": [
-        "runner/runner.go::Run"
-      ],
-      "reads": [
-        "runner/runner.go::Run"
-      ]
-    },
-    "browser/gotify-client-token": {
-      "node_type": "entità",
-      "kind": "HttpOnly session cookie",
-      "declared_in": [
-        "auth/authentication.go:27",
-        "auth/cookie.go:12"
-      ],
-      "writes": [
-        "api/session.go::SessionAPI.Login",
-        "api/session.go::SessionAPI.Logout",
-        "api/oidc.go::OIDCAPI.CallbackHandler"
-      ],
-      "reads": [
-        "auth/authentication.go::Auth.tokenFromCookie"
-      ]
-    },
-    "browser/localStorage/gotify-theme": {
-      "node_type": "entità",
-      "kind": "browser localStorage key",
-      "declared_in": [
-        "ui/src/layout/Layout.tsx:47"
-      ],
-      "writes": [
-        "ui/src/layout/Layout.tsx:82"
-      ],
-      "reads": [
-        "ui/src/layout/Layout.tsx:63"
-      ]
-    }
+   ],
+   "technologies": [
+    "typescript",
+    "react",
+    "react-dom",
+    "vite",
+    "vitejs-plugin-react",
+    "babel-decorators",
+    "vitest",
+    "puppeteer",
+    "material-ui",
+    "emotion",
+    "tss-react",
+    "mobx",
+    "mobx-react-lite",
+    "react-router",
+    "axios",
+    "codemirror",
+    "react-markdown",
+    "remark-gfm",
+    "notistack",
+    "notifyjs",
+    "dnd-kit",
+    "fractional-indexing",
+    "react-virtuoso",
+    "zod",
+    "eslint",
+    "typescript-eslint",
+    "prettier",
+    "docker"
+   ],
+   "runnable": true,
+   "description": "React and Vite Web UI of Gotify that manages applications, clients, users, plugins and shows the messages.",
+   "category": "module",
+   "kind": "app",
+   "surfaces": [
+    "web"
+   ]
+  }
+ ],
+ "module_edges": [
+  {
+   "from": "github.com/gotify/server/v3",
+   "to": "gotify-ui",
+   "kind": "embeds",
+   "declared_in": "ui/serve.go:15",
+   "what": "go:embed of ui/build/* produced by the Vite build",
+   "via": "embeds-build-output"
   },
-  "config": [
-    {
-      "key": "GOTIFY_CONFIG_FILE",
-      "declared_in": [
-        "config/file.go:15",
-        "gotify-server.env.example:4"
-      ],
-      "reads": [
-        "config/file.go:15"
-      ]
-    },
-    {
-      "key": "XDG_CONFIG_HOME",
-      "declared_in": [
-        "config/file.go:53"
-      ],
-      "reads": [
-        "config/file.go:53"
-      ]
-    },
-    {
-      "key": "<NAME>_FILE",
-      "declared_in": [
-        "config/parse.go:16",
-        "gotify-server.env.example:27"
-      ],
-      "reads": [
-        "config/parse.go:16"
-      ]
-    },
-    {
-      "key": "GOTIFY_LOGLEVEL",
-      "declared_in": [
-        "config/keys.go:4",
-        "gotify-server.env.example:33"
-      ],
-      "reads": [
-        "config/config.go:149"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_KEEPALIVEPERIODSECONDS",
-      "declared_in": [
-        "config/keys.go:5",
-        "gotify-server.env.example:40"
-      ],
-      "reads": [
-        "config/config.go:151"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_LISTENADDR",
-      "declared_in": [
-        "config/keys.go:6",
-        "gotify-server.env.example:49"
-      ],
-      "reads": [
-        "config/config.go:152"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_PORT",
-      "declared_in": [
-        "config/keys.go:7",
-        "gotify-server.env.example:53",
-        "docker/Dockerfile:62"
-      ],
-      "reads": [
-        "config/config.go:153",
-        "ui/vite.config.ts:11"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_ENABLED",
-      "declared_in": [
-        "config/keys.go:8",
-        "gotify-server.env.example:57"
-      ],
-      "reads": [
-        "config/config.go:155"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_REDIRECTTOHTTPS",
-      "declared_in": [
-        "config/keys.go:9",
-        "gotify-server.env.example:61"
-      ],
-      "reads": [
-        "config/config.go:156"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_LISTENADDR",
-      "declared_in": [
-        "config/keys.go:10",
-        "gotify-server.env.example:70"
-      ],
-      "reads": [
-        "config/config.go:157"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_PORT",
-      "declared_in": [
-        "config/keys.go:11",
-        "gotify-server.env.example:74"
-      ],
-      "reads": [
-        "config/config.go:158"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_CERTFILE",
-      "declared_in": [
-        "config/keys.go:12",
-        "gotify-server.env.example:79"
-      ],
-      "reads": [
-        "config/config.go:159"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_CERTKEY",
-      "declared_in": [
-        "config/keys.go:13",
-        "gotify-server.env.example:84"
-      ],
-      "reads": [
-        "config/config.go:160"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_ENABLED",
-      "declared_in": [
-        "config/keys.go:14",
-        "gotify-server.env.example:89"
-      ],
-      "reads": [
-        "config/config.go:162"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_ACCEPTTOS",
-      "declared_in": [
-        "config/keys.go:15",
-        "gotify-server.env.example:93"
-      ],
-      "reads": [
-        "config/config.go:163"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_CACHE",
-      "declared_in": [
-        "config/keys.go:16",
-        "gotify-server.env.example:100"
-      ],
-      "reads": [
-        "config/config.go:164"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_DIRECTORYURL",
-      "declared_in": [
-        "config/keys.go:17",
-        "gotify-server.env.example:108"
-      ],
-      "reads": [
-        "config/config.go:165"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_HOSTS",
-      "declared_in": [
-        "config/keys.go:18",
-        "gotify-server.env.example:115"
-      ],
-      "reads": [
-        "config/config.go:166"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_RESPONSEHEADERS",
-      "declared_in": [
-        "config/keys.go:19",
-        "gotify-server.env.example:120"
-      ],
-      "reads": [
-        "config/config.go:168"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_STREAM_PINGPERIODSECONDS",
-      "declared_in": [
-        "config/keys.go:20",
-        "gotify-server.env.example:163"
-      ],
-      "reads": [
-        "config/config.go:170"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_STREAM_ALLOWEDORIGINS",
-      "declared_in": [
-        "config/keys.go:21",
-        "gotify-server.env.example:170"
-      ],
-      "reads": [
-        "config/config.go:171"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_CORS_ALLOWORIGINS",
-      "declared_in": [
-        "config/keys.go:22",
-        "gotify-server.env.example:147"
-      ],
-      "reads": [
-        "config/config.go:173"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_CORS_ALLOWMETHODS",
-      "declared_in": [
-        "config/keys.go:23",
-        "gotify-server.env.example:152"
-      ],
-      "reads": [
-        "config/config.go:174"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_CORS_ALLOWHEADERS",
-      "declared_in": [
-        "config/keys.go:24",
-        "gotify-server.env.example:157"
-      ],
-      "reads": [
-        "config/config.go:175"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_TRUSTEDPROXIES",
-      "declared_in": [
-        "config/keys.go:25",
-        "gotify-server.env.example:128"
-      ],
-      "reads": [
-        "config/config.go:177"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_SECURECOOKIE",
-      "declared_in": [
-        "config/keys.go:26",
-        "gotify-server.env.example:134"
-      ],
-      "reads": [
-        "config/config.go:178"
-      ]
-    },
-    {
-      "key": "GOTIFY_SERVER_MAX_BODY_BYTES",
-      "declared_in": [
-        "config/keys.go:27",
-        "gotify-server.env.example:140"
-      ],
-      "reads": [
-        "config/config.go:179"
-      ]
-    },
-    {
-      "key": "GOTIFY_DATABASE_DIALECT",
-      "declared_in": [
-        "config/keys.go:28",
-        "gotify-server.env.example:287"
-      ],
-      "reads": [
-        "config/config.go:181"
-      ]
-    },
-    {
-      "key": "GOTIFY_DATABASE_CONNECTION",
-      "declared_in": [
-        "config/keys.go:29",
-        "gotify-server.env.example:296"
-      ],
-      "reads": [
-        "config/config.go:182"
-      ]
-    },
-    {
-      "key": "GOTIFY_DEFAULTUSER_NAME",
-      "declared_in": [
-        "config/keys.go:30",
-        "gotify-server.env.example:303"
-      ],
-      "reads": [
-        "config/config.go:184"
-      ]
-    },
-    {
-      "key": "GOTIFY_DEFAULTUSER_PASS",
-      "declared_in": [
-        "config/keys.go:31",
-        "gotify-server.env.example:310"
-      ],
-      "reads": [
-        "config/config.go:185"
-      ]
-    },
-    {
-      "key": "GOTIFY_PASSSTRENGTH",
-      "declared_in": [
-        "config/keys.go:32",
-        "gotify-server.env.example:314"
-      ],
-      "reads": [
-        "config/config.go:187"
-      ]
-    },
-    {
-      "key": "GOTIFY_UPLOADEDIMAGESDIR",
-      "declared_in": [
-        "config/keys.go:33",
-        "gotify-server.env.example:321"
-      ],
-      "reads": [
-        "config/config.go:188"
-      ]
-    },
-    {
-      "key": "GOTIFY_PLUGINSDIR",
-      "declared_in": [
-        "config/keys.go:34",
-        "gotify-server.env.example:328"
-      ],
-      "reads": [
-        "config/config.go:189"
-      ]
-    },
-    {
-      "key": "GOTIFY_REGISTRATION",
-      "declared_in": [
-        "config/keys.go:35",
-        "gotify-server.env.example:334"
-      ],
-      "reads": [
-        "config/config.go:190"
-      ]
-    },
-    {
-      "key": "GOTIFY_MCP_ENABLED",
-      "declared_in": [
-        "config/keys.go:36",
-        "gotify-server.env.example:340"
-      ],
-      "reads": [
-        "config/config.go:191"
-      ]
-    },
-    {
-      "key": "GOTIFY_LOCALAUTH_ENABLED",
-      "declared_in": [
-        "config/keys.go:37",
-        "gotify-server.env.example:174"
-      ],
-      "reads": [
-        "config/config.go:192"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_ENABLED",
-      "declared_in": [
-        "config/keys.go:38",
-        "gotify-server.env.example:182"
-      ],
-      "reads": [
-        "config/config.go:194"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_ISSUER",
-      "declared_in": [
-        "config/keys.go:39",
-        "gotify-server.env.example:189"
-      ],
-      "reads": [
-        "config/config.go:195"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_CLIENTID",
-      "declared_in": [
-        "config/keys.go:40",
-        "gotify-server.env.example:194"
-      ],
-      "reads": [
-        "config/config.go:196"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_CLIENTSECRET",
-      "declared_in": [
-        "config/keys.go:41",
-        "gotify-server.env.example:199"
-      ],
-      "reads": [
-        "config/config.go:197"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_USERNAMECLAIM",
-      "declared_in": [
-        "config/keys.go:42",
-        "gotify-server.env.example:231"
-      ],
-      "reads": [
-        "config/config.go:198"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_GROUPS_CLAIM",
-      "declared_in": [
-        "config/keys.go:43",
-        "gotify-server.env.example:240"
-      ],
-      "reads": [
-        "config/config.go:199"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_GROUPS_USER",
-      "declared_in": [
-        "config/keys.go:44",
-        "gotify-server.env.example:248"
-      ],
-      "reads": [
-        "config/config.go:200"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_GROUPS_ADMIN",
-      "declared_in": [
-        "config/keys.go:45",
-        "gotify-server.env.example:255"
-      ],
-      "reads": [
-        "config/config.go:201"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_REDIRECTURL",
-      "declared_in": [
-        "config/keys.go:46",
-        "gotify-server.env.example:210"
-      ],
-      "reads": [
-        "config/config.go:202"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_AUTOREGISTER",
-      "declared_in": [
-        "config/keys.go:47",
-        "gotify-server.env.example:216"
-      ],
-      "reads": [
-        "config/config.go:203"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_LINK_BY_USERNAME",
-      "declared_in": [
-        "config/keys.go:48",
-        "gotify-server.env.example:224"
-      ],
-      "reads": [
-        "config/config.go:204"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_SCOPES",
-      "declared_in": [
-        "config/keys.go:49",
-        "gotify-server.env.example:259"
-      ],
-      "reads": [
-        "config/config.go:205"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_IDP_NAME",
-      "declared_in": [
-        "config/keys.go:50",
-        "gotify-server.env.example:281"
-      ],
-      "reads": [
-        "config/config.go:206"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_AUTO_REDIRECT",
-      "declared_in": [
-        "config/keys.go:51",
-        "gotify-server.env.example:266"
-      ],
-      "reads": [
-        "config/config.go:207"
-      ]
-    },
-    {
-      "key": "GOTIFY_OIDC_PROMPT",
-      "declared_in": [
-        "config/keys.go:52",
-        "gotify-server.env.example:276"
-      ],
-      "reads": [
-        "config/config.go:208"
-      ]
-    },
-    {
-      "key": "NOCOLOR",
-      "declared_in": [
-        "config/keys.go:53",
-        "gotify-server.env.example:347"
-      ],
-      "reads": [
-        "config/config.go:210",
-        "app.go:139"
-      ]
-    }
+  {
+   "from": "gotify-ui",
+   "to": "github.com/gotify/server/v3",
+   "kind": "http",
+   "declared_in": "ui/vite.config.ts:48",
+   "what": "Vite dev server proxies API, image and auth paths to the Go server",
+   "via": "dev-proxy"
+  },
+  {
+   "from": "gotify-ui",
+   "to": "github.com/gotify/server/v3",
+   "kind": "tests",
+   "declared_in": "ui/src/tests/setup.ts:150",
+   "what": "end-to-end tests build app.go (or copy GOTIFY_EXE) and start it with serve",
+   "via": "test-builds-binary"
+  }
+ ],
+ "externals": [
+  {
+   "registry": "sqlite",
+   "type": "database",
+   "declared_in": [
+    "database/database.go:58",
+    "go.mod:24",
+    "config/config.go:118"
+   ],
+   "used_by": [
+    "database/database.go::New"
+   ]
+  },
+  {
+   "registry": "postgresql",
+   "type": "database",
+   "declared_in": [
+    "database/database.go:56",
+    "go.mod:23"
+   ],
+   "used_by": [
+    "database/database.go::New"
+   ]
+  },
+  {
+   "registry": "mysql",
+   "type": "database",
+   "declared_in": [
+    "database/database.go:54",
+    "go.mod:22"
+   ],
+   "used_by": [
+    "database/database.go::New"
+   ]
+  },
+  {
+   "name": "OpenID Connect provider",
+   "type": "autenticazione",
+   "declared_in": [
+    "api/oidc.go:63",
+    "config/config.go:195"
+   ],
+   "used_by": [
+    "api/oidc.go::NewOIDC",
+    "api/oidc.go::OIDCAPI.LoginHandler",
+    "api/oidc.go::OIDCAPI.CallbackHandler",
+    "api/oidc.go::OIDCAPI.ExternalTokenHandler",
+    "api/oidc.go::OIDCAPI.startElevation"
+   ]
+  },
+  {
+   "registry": "lets-encrypt",
+   "type": "servizio o API",
+   "declared_in": [
+    "runner/runner.go:142",
+    "runner/runner.go:146"
+   ],
+   "used_by": [
+    "runner/runner.go::Run"
+   ]
+  },
+  {
+   "registry": "cloudflare",
+   "type": "servizio o API",
+   "declared_in": [
+    "docs/ui.go:12",
+    "docs/ui.go:39"
+   ],
+   "used_by": [
+    "docs/ui.go::UI"
+   ]
+  },
+  {
+   "registry": "dex",
+   "type": "autenticazione",
+   "declared_in": [
+    "ui/src/tests/dex.ts:14",
+    "test/oidc/dex/docker-compose.yml:3"
+   ],
+   "used_by": [
+    "ui/src/tests/dex.ts::startDex",
+    "ui/src/tests/setup.ts::newTest"
+   ]
+  },
+  {
+   "registry": "authelia",
+   "type": "autenticazione",
+   "declared_in": [
+    "test/oidc/authelia/docker-compose.yml:4"
+   ],
+   "used_by": [
+    "test/oidc/authelia/docker-compose.yml"
+   ]
+  },
+  {
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/build.yml:2"
+   ],
+   "used_by": [
+    ".github/workflows/build.yml"
+   ]
+  },
+  {
+   "registry": "codecov",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/build.yml:31"
+   ],
+   "used_by": [
+    ".github/workflows/build.yml"
+   ]
+  },
+  {
+   "registry": "docker-hub",
+   "type": "servizio o API",
+   "declared_in": [
+    "docker/Dockerfile:29",
+    "Makefile:6",
+    "Makefile:72",
+    ".github/workflows/build.yml:52"
+   ],
+   "used_by": [
+    "Makefile",
+    "docker/Dockerfile",
+    ".github/workflows/build.yml"
+   ]
+  },
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": [
+    "Makefile:76",
+    ".github/workflows/build.yml:59",
+    ".github/workflows/build.yml:69"
+   ],
+   "used_by": [
+    "Makefile",
+    ".github/workflows/build.yml"
+   ]
+  },
+  {
+   "registry": "renovate",
+   "type": "servizio o API",
+   "declared_in": [
+    "renovate.json:2"
+   ],
+   "used_by": [
+    "renovate.json"
+   ]
+  },
+  {
+   "name": "Message action endpoint",
+   "type": "servizio o API",
+   "declared_in": [
+    "ui/src/message/MessageActions.tsx:31"
+   ],
+   "used_by": [
+    "ui/src/message/MessageActions.tsx"
+   ]
+  },
+  {
+   "registry": "docker",
+   "type": "servizio o API",
+   "declared_in": [
+    "docker/Dockerfile:72"
+   ],
+   "used_by": []
+  }
+ ],
+ "entry_points": {
+  "main": [
+   {
+    "module": "github.com/gotify/server/v3",
+    "symbol": "app.go::main",
+    "at": "app.go:35",
+    "what": "gotify binary: serve (default), version, migrate-config"
+   }
   ],
-  "gaps": [
-    {
-      "what": "routes a third-party Go plugin registers below /plugin/:id/custom/:token/ are only known at run time (plugin/manager.go:356 gives each plugin instance its own gin group); only the three example plugins of plugin/example are in the repository",
-      "class": "dynamic_routes"
-    },
-    {
-      "what": "clients outside the Web UI, such as gotify/cli (README.md:39), call the API from other repositories; their calls to POST /message, GET /stream and /auth/oidc/external/* are not in this repository",
-      "class": "outside_repository"
-    },
-    {
-      "what": "53 Go *_test.go files (go test ./... with testify) were not enumerated one by one under entry_points.test",
-      "class": "large_surface_not_enumerated"
-    },
-    {
-      "what": "the URL, method and headers of a message action fetch come from message extras at run time (ui/src/message/MessageActions.tsx:31)",
-      "class": "dynamic_destination"
-    },
-    {
-      "what": "ui/build/* embedded by ui/serve.go:15 is generated by vite build and is not tracked (ui/.gitignore:10), so the static asset routes cannot be listed",
-      "class": "generated"
-    }
+  "route": [
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/",
+    "handler": "ui/serve.go::Register",
+    "at": "ui/serve.go:54",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/index.html",
+    "handler": "ui/serve.go::Register",
+    "at": "ui/serve.go:55",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/manifest.json",
+    "handler": "ui/serve.go::Register",
+    "at": "ui/serve.go:56",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/static/*any",
+    "handler": "ui/serve.go::Register",
+    "at": "ui/serve.go:62",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/auth/oidc/login",
+    "literal": "/login",
+    "handler": "api/oidc.go::OIDCAPI.LoginHandler",
+    "at": "router/router.go:134",
+    "auth": "none (only when GOTIFY_OIDC_ENABLED)"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/auth/oidc/callback",
+    "literal": "/callback",
+    "handler": "api/oidc.go::OIDCAPI.CallbackHandler",
+    "at": "router/router.go:135",
+    "auth": "OIDC state and PKCE"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/auth/oidc/external/authorize",
+    "literal": "/external/authorize",
+    "handler": "api/oidc.go::OIDCAPI.ExternalAuthorizeHandler",
+    "at": "router/router.go:136",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/auth/oidc/external/token",
+    "literal": "/external/token",
+    "handler": "api/oidc.go::OIDCAPI.ExternalTokenHandler",
+    "at": "router/router.go:137",
+    "auth": "OIDC state and PKCE verifier"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/auth/oidc/elevate",
+    "literal": "/elevate",
+    "handler": "api/oidc.go::OIDCAPI.ElevateHandler",
+    "at": "router/router.go:138",
+    "auth": "OptionalClientCookie"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/auth/oidc/elevate",
+    "literal": "/elevate",
+    "handler": "api/oidc.go::OIDCAPI.ElevateConfirmHandler",
+    "at": "router/router.go:139",
+    "auth": "OptionalClientCookie"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/health",
+    "handler": "api/health.go::HealthAPI.Health",
+    "at": "router/router.go:142",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "HEAD",
+    "path": "/health",
+    "handler": "api/health.go::HealthAPI.Health",
+    "at": "router/router.go:142",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/swagger",
+    "handler": "docs/swagger.go::Serve",
+    "at": "router/router.go:143",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/image/*filepath",
+    "handler": "router/router.go::onlyImageFS",
+    "at": "router/router.go:144",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/docs",
+    "handler": "docs/ui.go::UI",
+    "at": "router/router.go:146",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/plugin",
+    "handler": "api/plugin.go::PluginAPI.GetPlugins",
+    "at": "router/router.go:157",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/plugin/:id/config",
+    "literal": "/:id/config",
+    "handler": "api/plugin.go::PluginAPI.GetConfig",
+    "at": "router/router.go:160",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/plugin/:id/config",
+    "literal": "/:id/config",
+    "handler": "api/plugin.go::PluginAPI.UpdateConfig",
+    "at": "router/router.go:161",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/plugin/:id/display",
+    "literal": "/:id/display",
+    "handler": "api/plugin.go::PluginAPI.GetDisplay",
+    "at": "router/router.go:162",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/plugin/:id/enable",
+    "literal": "/:id/enable",
+    "handler": "api/plugin.go::PluginAPI.EnablePlugin",
+    "at": "router/router.go:163",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/plugin/:id/disable",
+    "literal": "/:id/disable",
+    "handler": "api/plugin.go::PluginAPI.DisablePlugin",
+    "at": "router/router.go:164",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "*",
+    "path": "/plugin/:id/custom/:token/*",
+    "literal": "/plugin/:id/custom/",
+    "handler": "plugin/manager.go::Manager.initializeSingleUserPlugin",
+    "at": "router/router.go:115",
+    "auth": "plugin token in path, plugin enabled"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/user",
+    "handler": "api/user.go::UserAPI.CreateUser",
+    "at": "router/router.go:168",
+    "auth": "OptionalAdmin (public only with GOTIFY_REGISTRATION)"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/auth/local/login",
+    "handler": "api/session.go::SessionAPI.Login",
+    "at": "router/router.go:170",
+    "auth": "Basic credentials"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "OPTIONS",
+    "path": "/*any",
+    "at": "router/router.go:172",
+    "auth": "none (CORS preflight)"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/version",
+    "literal": "\"version\"",
+    "handler": "router/router.go::Create",
+    "at": "router/router.go:185",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/gotifyinfo",
+    "literal": "\"gotifyinfo\"",
+    "handler": "router/router.go::Create",
+    "at": "router/router.go:200",
+    "auth": "none"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/message",
+    "handler": "api/message.go::MessageAPI.CreateMessage",
+    "at": "router/router.go:211",
+    "auth": "RequireApplicationOrClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/mcp",
+    "handler": "api/mcp.go::MCPAPI.Handle",
+    "at": "router/router.go:215",
+    "auth": "RequireApplicationToken (only when GOTIFY_MCP_ENABLED)"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/mcp",
+    "handler": "api/mcp.go::MCPAPI.Handle",
+    "at": "router/router.go:215",
+    "auth": "RequireApplicationToken (only when GOTIFY_MCP_ENABLED)"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/mcp",
+    "handler": "api/mcp.go::MCPAPI.Handle",
+    "at": "router/router.go:215",
+    "auth": "RequireApplicationToken (only when GOTIFY_MCP_ENABLED)"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/application",
+    "literal": "GetApplications",
+    "handler": "api/application.go::ApplicationAPI.GetApplications",
+    "at": "router/router.go:223",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/application",
+    "literal": "CreateApplication",
+    "handler": "api/application.go::ApplicationAPI.CreateApplication",
+    "at": "router/router.go:224",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/application/:id/image",
+    "literal": "/:id/image",
+    "handler": "api/application.go::ApplicationAPI.UploadApplicationImage",
+    "at": "router/router.go:225",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/application/:id/image",
+    "literal": "/:id/image",
+    "handler": "api/application.go::ApplicationAPI.RemoveApplicationImage",
+    "at": "router/router.go:226",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "PUT",
+    "path": "/application/:id",
+    "literal": "/:id",
+    "handler": "api/application.go::ApplicationAPI.UpdateApplication",
+    "at": "router/router.go:227",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/application/:id/message",
+    "literal": "GetMessagesWithApplication",
+    "handler": "api/message.go::MessageAPI.GetMessagesWithApplication",
+    "at": "router/router.go:231",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/application/:id/message",
+    "literal": "DeleteMessageWithApplication",
+    "handler": "api/message.go::MessageAPI.DeleteMessageWithApplication",
+    "at": "router/router.go:232",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/client",
+    "literal": "GetClients",
+    "handler": "api/client.go::ClientAPI.GetClients",
+    "at": "router/router.go:238",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/client",
+    "literal": "CreateClient",
+    "handler": "api/client.go::ClientAPI.CreateClient",
+    "at": "router/router.go:239",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "PUT",
+    "path": "/client/:id",
+    "literal": "/:id",
+    "handler": "api/client.go::ClientAPI.UpdateClient",
+    "at": "router/router.go:240",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/message",
+    "literal": "GetMessages",
+    "handler": "api/message.go::MessageAPI.GetMessages",
+    "at": "router/router.go:245",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/message",
+    "literal": "DeleteMessages",
+    "handler": "api/message.go::MessageAPI.DeleteMessages",
+    "at": "router/router.go:246",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/message/:id",
+    "literal": "/:id",
+    "handler": "api/message.go::MessageAPI.DeleteMessage",
+    "at": "router/router.go:247",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "WS",
+    "path": "/stream",
+    "handler": "api/stream/stream.go::API.Handle",
+    "at": "router/router.go:250",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/current/user",
+    "literal": "current/user",
+    "handler": "api/user.go::UserAPI.GetCurrentUser",
+    "at": "router/router.go:251",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/auth/logout",
+    "handler": "api/session.go::SessionAPI.Logout",
+    "at": "router/router.go:252",
+    "auth": "RequireClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/client/:id/elevate",
+    "handler": "api/client.go::ClientAPI.ElevateClient",
+    "at": "router/router.go:258",
+    "auth": "RequireElevatedClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/application/:id",
+    "handler": "api/application.go::ApplicationAPI.DeleteApplication",
+    "at": "router/router.go:259",
+    "auth": "RequireElevatedClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "PUT",
+    "path": "/application/:id/security",
+    "handler": "api/application.go::ApplicationAPI.UpdateApplicationSecurity",
+    "at": "router/router.go:260",
+    "auth": "RequireElevatedClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/client/:id",
+    "handler": "api/client.go::ClientAPI.DeleteClient",
+    "at": "router/router.go:261",
+    "auth": "RequireElevatedClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/current/user/password",
+    "handler": "api/user.go::UserAPI.ChangePassword",
+    "at": "router/router.go:262",
+    "auth": "RequireElevatedClient"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/user",
+    "literal": "GetUsers",
+    "handler": "api/user.go::UserAPI.GetUsers",
+    "at": "router/router.go:268",
+    "auth": "RequireAdmin"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "DELETE",
+    "path": "/user/:id",
+    "literal": "/:id",
+    "handler": "api/user.go::UserAPI.DeleteUserByID",
+    "at": "router/router.go:269",
+    "auth": "RequireAdmin"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "GET",
+    "path": "/user/:id",
+    "literal": "/:id",
+    "handler": "api/user.go::UserAPI.GetUserByID",
+    "at": "router/router.go:270",
+    "auth": "RequireAdmin"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "method": "POST",
+    "path": "/user/:id",
+    "literal": "/:id",
+    "handler": "api/user.go::UserAPI.UpdateUserByID",
+    "at": "router/router.go:271",
+    "auth": "RequireAdmin"
+   }
+  ],
+  "page": [
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/user/Login.tsx",
+    "route": "#/login",
+    "at": "ui/src/layout/Layout.tsx:126"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/message/Messages.tsx",
+    "route": "#/",
+    "at": "ui/src/layout/Layout.tsx:127"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/message/Messages.tsx",
+    "route": "#/messages/:id",
+    "at": "ui/src/layout/Layout.tsx:129"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/application/Applications.tsx",
+    "route": "#/applications",
+    "at": "ui/src/layout/Layout.tsx:133"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/client/Clients.tsx",
+    "route": "#/clients",
+    "at": "ui/src/layout/Layout.tsx:136"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/user/Users.tsx",
+    "route": "#/users",
+    "at": "ui/src/layout/Layout.tsx:138"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/user/Settings.tsx",
+    "route": "#/settings",
+    "at": "ui/src/layout/Layout.tsx:142"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/plugin/Plugins.tsx",
+    "route": "#/plugins",
+    "at": "ui/src/layout/Layout.tsx:150"
+   },
+   {
+    "module": "gotify-ui",
+    "template": "ui/src/plugin/PluginDetailView.tsx",
+    "route": "#/plugins/:id",
+    "at": "ui/src/layout/Layout.tsx:152"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "template": "api/oidc_elevate.html",
+    "route": "/auth/oidc/elevate",
+    "rendered_by": "api/oidc.go::OIDCAPI.ElevateHandler",
+    "at": "api/oidc.go:195"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "template": "docs/ui.go",
+    "route": "/docs",
+    "rendered_by": "docs/ui.go::UI",
+    "at": "docs/ui.go:71"
+   }
+  ],
+  "scheduled": [
+   {
+    "module": "github.com/gotify/server/v3",
+    "symbol": "router/router.go::Create",
+    "at": "router/router.go:78",
+    "schedule": "every 5 minutes (time.NewTicker)",
+    "what": "refresh last-used of streaming client tokens and delete expired clients"
+   }
+  ],
+  "plugin": [
+   {
+    "module": "github.com/gotify/server/v3",
+    "symbol": "plugin/example/clock/main.go::NewGotifyPluginInstance",
+    "at": "plugin/example/clock/main.go:55",
+    "what": "example Go plugin (-buildmode=plugin) sending a message on a cron schedule"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "symbol": "plugin/example/echo/echo.go::NewGotifyPluginInstance",
+    "at": "plugin/example/echo/echo.go:113",
+    "what": "example Go plugin with webhook, storage, configurer and displayer"
+   },
+   {
+    "module": "github.com/gotify/server/v3",
+    "symbol": "plugin/example/minimal/main.go::NewGotifyPluginInstance",
+    "at": "plugin/example/minimal/main.go:29",
+    "what": "minimal example Go plugin"
+   }
+  ],
+  "test": [
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/message/extras.test.ts",
+    "runner": "vitest",
+    "scope": "unit"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/application.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/client.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/elevation.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/message-actions.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/message.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/oidc.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/plugin.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   },
+   {
+    "module": "gotify-ui",
+    "at": "ui/src/tests/user.test.ts",
+    "runner": "vitest",
+    "scope": "ui"
+   }
   ]
+ },
+ "routes": [
+  {
+   "caller": "ui/src/CurrentUser.ts:60",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/auth/local/login",
+   "handler": "api/session.go::SessionAPI.Login"
+  },
+  {
+   "caller": "ui/src/CurrentUser.ts:27",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/user",
+   "handler": "api/user.go::UserAPI.CreateUser"
+  },
+  {
+   "caller": "ui/src/CurrentUser.ts:86",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/current/user",
+   "handler": "api/user.go::UserAPI.GetCurrentUser"
+  },
+  {
+   "caller": "ui/src/CurrentUser.ts:127",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/auth/logout",
+   "handler": "api/session.go::SessionAPI.Logout"
+  },
+  {
+   "caller": "ui/src/CurrentUser.ts:133",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/current/user/password",
+   "handler": "api/user.go::UserAPI.ChangePassword"
+  },
+  {
+   "caller": "ui/src/user/Login.tsx:32",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/auth/oidc/login",
+   "handler": "api/oidc.go::OIDCAPI.LoginHandler"
+  },
+  {
+   "caller": "ui/src/ElevateStore.ts:36",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/client/:id/elevate",
+   "handler": "api/client.go::ClientAPI.ElevateClient"
+  },
+  {
+   "caller": "ui/src/ElevateStore.ts:53",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/auth/oidc/elevate",
+   "handler": "api/oidc.go::OIDCAPI.ElevateHandler"
+  },
+  {
+   "caller": "ui/src/application/AppStore.ts:19",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/application",
+   "handler": "api/application.go::ApplicationAPI.GetApplications"
+  },
+  {
+   "caller": "ui/src/application/AppStore.ts:102",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/application",
+   "handler": "api/application.go::ApplicationAPI.CreateApplication"
+  },
+  {
+   "caller": "ui/src/application/AppStore.ts:91",
+   "module": "github.com/gotify/server/v3",
+   "method": "PUT",
+   "path": "/application/:id",
+   "handler": "api/application.go::ApplicationAPI.UpdateApplication"
+  },
+  {
+   "caller": "ui/src/application/AppStore.ts:23",
+   "module": "github.com/gotify/server/v3",
+   "method": "DELETE",
+   "path": "/application/:id",
+   "handler": "api/application.go::ApplicationAPI.DeleteApplication"
+  },
+  {
+   "caller": "ui/src/application/AppStore.ts:40",
+   "module": "github.com/gotify/server/v3",
+   "method": "PUT",
+   "path": "/application/:id/security",
+   "handler": "api/application.go::ApplicationAPI.UpdateApplicationSecurity"
+  },
+  {
+   "caller": "ui/src/application/AppStore.ts:32",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/application/:id/image",
+   "handler": "api/application.go::ApplicationAPI.UploadApplicationImage"
+  },
+  {
+   "caller": "ui/src/application/AppStore.ts:51",
+   "module": "github.com/gotify/server/v3",
+   "method": "DELETE",
+   "path": "/application/:id/image",
+   "handler": "api/application.go::ApplicationAPI.RemoveApplicationImage"
+  },
+  {
+   "caller": "ui/src/application/Applications.tsx:274",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/image/*filepath",
+   "handler": "router/router.go::onlyImageFS"
+  },
+  {
+   "caller": "ui/src/message/Message.tsx:236",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/image/*filepath",
+   "handler": "router/router.go::onlyImageFS"
+  },
+  {
+   "caller": "ui/src/client/ClientStore.ts:14",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/client",
+   "handler": "api/client.go::ClientAPI.GetClients"
+  },
+  {
+   "caller": "ui/src/client/ClientStore.ts:41",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/client",
+   "handler": "api/client.go::ClientAPI.CreateClient"
+  },
+  {
+   "caller": "ui/src/client/ClientStore.ts:28",
+   "module": "github.com/gotify/server/v3",
+   "method": "PUT",
+   "path": "/client/:id",
+   "handler": "api/client.go::ClientAPI.UpdateClient"
+  },
+  {
+   "caller": "ui/src/client/ClientStore.ts:18",
+   "module": "github.com/gotify/server/v3",
+   "method": "DELETE",
+   "path": "/client/:id",
+   "handler": "api/client.go::ClientAPI.DeleteClient"
+  },
+  {
+   "caller": "ui/src/client/ClientStore.ts:58",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/client/:id/elevate",
+   "handler": "api/client.go::ClientAPI.ElevateClient"
+  },
+  {
+   "caller": "ui/src/message/MessagesStore.ts:188",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/message",
+   "handler": "api/message.go::MessageAPI.GetMessages"
+  },
+  {
+   "caller": "ui/src/message/MessagesStore.ts:191",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/application/:id/message",
+   "handler": "api/message.go::MessageAPI.GetMessagesWithApplication"
+  },
+  {
+   "caller": "ui/src/message/MessagesStore.ts:152",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/message",
+   "handler": "api/message.go::MessageAPI.CreateMessage"
+  },
+  {
+   "caller": "ui/src/message/MessagesStore.ts:91",
+   "module": "github.com/gotify/server/v3",
+   "method": "DELETE",
+   "path": "/message",
+   "handler": "api/message.go::MessageAPI.DeleteMessages"
+  },
+  {
+   "caller": "ui/src/message/MessagesStore.ts:95",
+   "module": "github.com/gotify/server/v3",
+   "method": "DELETE",
+   "path": "/application/:id/message",
+   "handler": "api/message.go::MessageAPI.DeleteMessageWithApplication"
+  },
+  {
+   "caller": "ui/src/message/MessagesStore.ts:129",
+   "module": "github.com/gotify/server/v3",
+   "method": "DELETE",
+   "path": "/message/:id",
+   "handler": "api/message.go::MessageAPI.DeleteMessage"
+  },
+  {
+   "caller": "ui/src/message/WebSocketStore.ts:23",
+   "module": "github.com/gotify/server/v3",
+   "method": "WS",
+   "path": "/stream",
+   "handler": "api/stream/stream.go::API.Handle"
+  },
+  {
+   "caller": "ui/src/plugin/PluginStore.ts:22",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/plugin",
+   "handler": "api/plugin.go::PluginAPI.GetPlugins"
+  },
+  {
+   "caller": "ui/src/plugin/PluginStore.ts:16",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/plugin/:id/config",
+   "handler": "api/plugin.go::PluginAPI.GetConfig"
+  },
+  {
+   "caller": "ui/src/plugin/PluginStore.ts:36",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/plugin/:id/config",
+   "handler": "api/plugin.go::PluginAPI.UpdateConfig"
+  },
+  {
+   "caller": "ui/src/plugin/PluginStore.ts:19",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/plugin/:id/display",
+   "handler": "api/plugin.go::PluginAPI.GetDisplay"
+  },
+  {
+   "caller": "ui/src/plugin/PluginStore.ts:45",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/plugin/:id/enable",
+   "handler": "api/plugin.go::PluginAPI.EnablePlugin"
+  },
+  {
+   "caller": "ui/src/plugin/PluginStore.ts:45",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/plugin/:id/disable",
+   "handler": "api/plugin.go::PluginAPI.DisablePlugin"
+  },
+  {
+   "caller": "ui/src/plugin/PluginDetailView.tsx:239",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/plugin/:id/custom/:token/*",
+   "handler": "plugin/manager.go::Manager.initializeSingleUserPlugin"
+  },
+  {
+   "caller": "ui/src/user/UserStore.ts:14",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/user",
+   "handler": "api/user.go::UserAPI.GetUsers"
+  },
+  {
+   "caller": "ui/src/user/UserStore.ts:24",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/user",
+   "handler": "api/user.go::UserAPI.CreateUser"
+  },
+  {
+   "caller": "ui/src/user/UserStore.ts:31",
+   "module": "github.com/gotify/server/v3",
+   "method": "POST",
+   "path": "/user/:id",
+   "handler": "api/user.go::UserAPI.UpdateUserByID"
+  },
+  {
+   "caller": "ui/src/user/UserStore.ts:18",
+   "module": "github.com/gotify/server/v3",
+   "method": "DELETE",
+   "path": "/user/:id",
+   "handler": "api/user.go::UserAPI.DeleteUserByID"
+  },
+  {
+   "caller": "docs/ui.go:50",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/swagger",
+   "handler": "docs/swagger.go::Serve"
+  },
+  {
+   "caller": "docker/Dockerfile:72",
+   "module": "github.com/gotify/server/v3",
+   "method": "GET",
+   "path": "/health",
+   "handler": "api/health.go::HealthAPI.Health"
+  }
+ ],
+ "external_calls": [
+  {
+   "caller": "database/database.go:58",
+   "to": "sqlite",
+   "what": "GORM opens the SQLite file (default dialect sqlite3, data/gotify.db)"
+  },
+  {
+   "caller": "database/database.go:56",
+   "to": "postgresql",
+   "what": "GORM opens PostgreSQL when GOTIFY_DATABASE_DIALECT=postgres"
+  },
+  {
+   "caller": "database/database.go:54",
+   "to": "mysql",
+   "what": "GORM opens MySQL when GOTIFY_DATABASE_DIALECT=mysql"
+  },
+  {
+   "caller": "api/oidc.go:63",
+   "to": "OpenID Connect provider",
+   "what": "relying party created from the issuer's discovery document"
+  },
+  {
+   "caller": "api/oidc.go:160",
+   "to": "OpenID Connect provider",
+   "what": "browser redirect to the authorization endpoint with PKCE"
+  },
+  {
+   "caller": "api/oidc.go:256",
+   "to": "OpenID Connect provider",
+   "what": "re-authentication redirect for session elevation"
+  },
+  {
+   "caller": "api/oidc.go:324",
+   "to": "OpenID Connect provider",
+   "what": "authorization code exchange and userinfo on the browser callback"
+  },
+  {
+   "caller": "api/oidc.go:455",
+   "to": "OpenID Connect provider",
+   "what": "authorization code exchange for native clients"
+  },
+  {
+   "caller": "api/oidc.go:460",
+   "to": "OpenID Connect provider",
+   "what": "userinfo request for native clients"
+  },
+  {
+   "caller": "runner/runner.go:142",
+   "to": "lets-encrypt",
+   "what": "ACME client for automatic TLS certificates"
+  },
+  {
+   "caller": "docs/ui.go:12",
+   "to": "cloudflare",
+   "what": "Swagger UI stylesheet loaded by the browser from cdnjs"
+  },
+  {
+   "caller": "docs/ui.go:39",
+   "to": "cloudflare",
+   "what": "Swagger UI bundle script loaded by the browser from cdnjs"
+  },
+  {
+   "caller": "ui/src/message/MessageActions.tsx:31",
+   "to": "Message action endpoint",
+   "what": "browser fetch to the URL a message's client::action extras name"
+  },
+  {
+   "caller": "ui/src/tests/dex.ts:74",
+   "to": "dex",
+   "what": "end-to-end tests start a Dex container as OIDC provider"
+  },
+  {
+   "caller": ".github/workflows/build.yml:31",
+   "to": "codecov",
+   "what": "coverage upload"
+  },
+  {
+   "caller": ".github/workflows/build.yml:52",
+   "to": "docker-hub",
+   "what": "registry login before pushing images"
+  },
+  {
+   "caller": ".github/workflows/build.yml:57",
+   "to": "github",
+   "what": "ghcr.io registry login before pushing images"
+  },
+  {
+   "caller": "Makefile:67",
+   "to": "docker-hub",
+   "what": "docker buildx build --push of gotify/server and ghcr.io/gotify/server images"
+  },
+  {
+   "caller": ".github/workflows/build.yml:69",
+   "to": "github",
+   "what": "upload of release zip archives to the GitHub release"
+  }
+ ],
+ "stores": {
+  "database/users": {
+   "node_type": "entità",
+   "kind": "SQL table (GORM AutoMigrate)",
+   "declared_in": [
+    "model/user.go:6",
+    "database/database.go:90"
+   ],
+   "writes": [
+    "database/database.go::New",
+    "api/user.go::UserAPI.CreateUser",
+    "api/user.go::UserAPI.UpdateUserByID",
+    "api/user.go::UserAPI.DeleteUserByID",
+    "api/user.go::UserAPI.ChangePassword",
+    "api/oidc.go::OIDCAPI.registerUser",
+    "api/oidc.go::OIDCAPI.linkExistingUser",
+    "api/oidc.go::OIDCAPI.resolveUser"
+   ],
+   "reads": [
+    "auth/authentication.go::Auth.handleUser",
+    "auth/authentication.go::Auth.checkClientAdmin",
+    "api/session.go::SessionAPI.Login",
+    "api/user.go::UserAPI.GetUsers",
+    "api/user.go::UserAPI.GetCurrentUser",
+    "api/user.go::UserAPI.GetUserByID",
+    "api/oidc.go::OIDCAPI.resolveUser",
+    "plugin/manager.go::NewManager"
+   ]
+  },
+  "database/applications": {
+   "node_type": "entità",
+   "kind": "SQL table (GORM AutoMigrate)",
+   "declared_in": [
+    "model/application.go:10",
+    "database/database.go:90"
+   ],
+   "writes": [
+    "api/application.go::ApplicationAPI.CreateApplication",
+    "api/application.go::ApplicationAPI.UpdateApplication",
+    "api/application.go::ApplicationAPI.UpdateApplicationSecurity",
+    "api/application.go::ApplicationAPI.UploadApplicationImage",
+    "api/application.go::ApplicationAPI.RemoveApplicationImage",
+    "api/application.go::ApplicationAPI.DeleteApplication",
+    "auth/authentication.go::Auth.handleApplication",
+    "plugin/manager.go::Manager.createInternalApplication",
+    "database/database.go::fillMissingSortKeys"
+   ],
+   "reads": [
+    "auth/authentication.go::Auth.handleApplication",
+    "api/application.go::ApplicationAPI.GetApplications",
+    "api/message.go::MessageAPI.CreateMessage",
+    "api/message.go::MessageAPI.GetMessagesWithApplication",
+    "plugin/manager.go::Manager.initializeForUser"
+   ]
+  },
+  "database/messages": {
+   "node_type": "entità",
+   "kind": "SQL table (GORM AutoMigrate)",
+   "declared_in": [
+    "model/message.go:8",
+    "database/database.go:90"
+   ],
+   "writes": [
+    "api/message.go::MessageAPI.CreateMessage",
+    "api/message.go::MessageAPI.DeleteMessages",
+    "api/message.go::MessageAPI.DeleteMessageWithApplication",
+    "api/message.go::MessageAPI.DeleteMessage",
+    "plugin/manager.go::NewManager"
+   ],
+   "reads": [
+    "api/message.go::MessageAPI.GetMessages",
+    "api/message.go::MessageAPI.GetMessagesWithApplication",
+    "api/message.go::MessageAPI.DeleteMessage"
+   ]
+  },
+  "database/clients": {
+   "node_type": "entità",
+   "kind": "SQL table (GORM AutoMigrate)",
+   "declared_in": [
+    "model/client.go:10",
+    "database/database.go:90"
+   ],
+   "writes": [
+    "api/session.go::SessionAPI.Login",
+    "api/session.go::SessionAPI.Logout",
+    "api/client.go::ClientAPI.CreateClient",
+    "api/client.go::ClientAPI.UpdateClient",
+    "api/client.go::ClientAPI.DeleteClient",
+    "api/client.go::ClientAPI.ElevateClient",
+    "api/oidc.go::OIDCAPI.createClient",
+    "api/oidc.go::OIDCAPI.handleElevationCallback",
+    "auth/authentication.go::Auth.handleClient",
+    "router/router.go::Create"
+   ],
+   "reads": [
+    "auth/authentication.go::Auth.clientByToken",
+    "api/client.go::ClientAPI.GetClients",
+    "api/client.go::ClientAPI.UpdateClient",
+    "api/oidc.go::OIDCAPI.handleElevationCallback"
+   ]
+  },
+  "database/plugin_confs": {
+   "node_type": "entità",
+   "kind": "SQL table (GORM AutoMigrate)",
+   "declared_in": [
+    "model/pluginconf.go:6",
+    "database/database.go:90"
+   ],
+   "writes": [
+    "plugin/manager.go::Manager.createPluginConf",
+    "plugin/manager.go::Manager.SetPluginEnabled",
+    "plugin/manager.go::Manager.initializeSingleUserPlugin",
+    "plugin/storagehandler.go::dbStorageHandler.Save",
+    "api/plugin.go::PluginAPI.UpdateConfig"
+   ],
+   "reads": [
+    "api/plugin.go::PluginAPI.GetPlugins",
+    "api/plugin.go::PluginAPI.GetConfig",
+    "api/plugin.go::PluginAPI.GetDisplay",
+    "plugin/manager.go::Manager.initializeSingleUserPlugin",
+    "plugin/storagehandler.go::dbStorageHandler.Load"
+   ]
+  },
+  "filesystem/uploaded-images": {
+   "node_type": "filesystem",
+   "kind": "directory of application icons (GOTIFY_UPLOADEDIMAGESDIR, default data/images)",
+   "declared_in": [
+    "config/config.go:126",
+    "app.go:104"
+   ],
+   "writes": [
+    "api/application.go::ApplicationAPI.UploadApplicationImage",
+    "api/application.go::ApplicationAPI.RemoveApplicationImage",
+    "api/application.go::ApplicationAPI.DeleteApplication"
+   ],
+   "reads": [
+    "router/router.go::onlyImageFS"
+   ]
+  },
+  "filesystem/plugins": {
+   "node_type": "filesystem",
+   "kind": "directory of Go plugin shared libraries (GOTIFY_PLUGINSDIR, default data/plugins)",
+   "declared_in": [
+    "config/config.go:127",
+    "app.go:99"
+   ],
+   "writes": [
+    "app.go::serve"
+   ],
+   "reads": [
+    "plugin/manager.go::Manager.loadPlugins"
+   ]
+  },
+  "filesystem/certs": {
+   "node_type": "filesystem",
+   "kind": "autocert cache of Let's Encrypt certificates (GOTIFY_SERVER_SSL_LETSENCRYPT_CACHE, default data/certs)",
+   "declared_in": [
+    "config/config.go:109",
+    "runner/runner.go:155"
+   ],
+   "writes": [
+    "runner/runner.go::Run"
+   ],
+   "reads": [
+    "runner/runner.go::Run"
+   ]
+  },
+  "browser/gotify-client-token": {
+   "node_type": "entità",
+   "kind": "HttpOnly session cookie",
+   "declared_in": [
+    "auth/authentication.go:27",
+    "auth/cookie.go:12"
+   ],
+   "writes": [
+    "api/session.go::SessionAPI.Login",
+    "api/session.go::SessionAPI.Logout",
+    "api/oidc.go::OIDCAPI.CallbackHandler"
+   ],
+   "reads": [
+    "auth/authentication.go::Auth.tokenFromCookie"
+   ]
+  },
+  "browser/localStorage/gotify-theme": {
+   "node_type": "entità",
+   "kind": "browser localStorage key",
+   "declared_in": [
+    "ui/src/layout/Layout.tsx:47"
+   ],
+   "writes": [
+    "ui/src/layout/Layout.tsx:82"
+   ],
+   "reads": [
+    "ui/src/layout/Layout.tsx:63"
+   ]
+  }
+ },
+ "config": [
+  {
+   "key": "GOTIFY_CONFIG_FILE",
+   "declared_in": [
+    "config/file.go:15",
+    "gotify-server.env.example:4"
+   ],
+   "reads": [
+    "config/file.go:15"
+   ]
+  },
+  {
+   "key": "XDG_CONFIG_HOME",
+   "declared_in": [
+    "config/file.go:53"
+   ],
+   "reads": [
+    "config/file.go:53"
+   ]
+  },
+  {
+   "key": "<NAME>_FILE",
+   "declared_in": [
+    "config/parse.go:16",
+    "gotify-server.env.example:27"
+   ],
+   "reads": [
+    "config/parse.go:16"
+   ]
+  },
+  {
+   "key": "GOTIFY_LOGLEVEL",
+   "declared_in": [
+    "config/keys.go:4",
+    "gotify-server.env.example:33"
+   ],
+   "reads": [
+    "config/config.go:149"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_KEEPALIVEPERIODSECONDS",
+   "declared_in": [
+    "config/keys.go:5",
+    "gotify-server.env.example:40"
+   ],
+   "reads": [
+    "config/config.go:151"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_LISTENADDR",
+   "declared_in": [
+    "config/keys.go:6",
+    "gotify-server.env.example:49"
+   ],
+   "reads": [
+    "config/config.go:152"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_PORT",
+   "declared_in": [
+    "config/keys.go:7",
+    "gotify-server.env.example:53",
+    "docker/Dockerfile:62"
+   ],
+   "reads": [
+    "config/config.go:153",
+    "ui/vite.config.ts:11"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_ENABLED",
+   "declared_in": [
+    "config/keys.go:8",
+    "gotify-server.env.example:57"
+   ],
+   "reads": [
+    "config/config.go:155"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_REDIRECTTOHTTPS",
+   "declared_in": [
+    "config/keys.go:9",
+    "gotify-server.env.example:61"
+   ],
+   "reads": [
+    "config/config.go:156"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_LISTENADDR",
+   "declared_in": [
+    "config/keys.go:10",
+    "gotify-server.env.example:70"
+   ],
+   "reads": [
+    "config/config.go:157"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_PORT",
+   "declared_in": [
+    "config/keys.go:11",
+    "gotify-server.env.example:74"
+   ],
+   "reads": [
+    "config/config.go:158"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_CERTFILE",
+   "declared_in": [
+    "config/keys.go:12",
+    "gotify-server.env.example:79"
+   ],
+   "reads": [
+    "config/config.go:159"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_CERTKEY",
+   "declared_in": [
+    "config/keys.go:13",
+    "gotify-server.env.example:84"
+   ],
+   "reads": [
+    "config/config.go:160"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_ENABLED",
+   "declared_in": [
+    "config/keys.go:14",
+    "gotify-server.env.example:89"
+   ],
+   "reads": [
+    "config/config.go:162"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_ACCEPTTOS",
+   "declared_in": [
+    "config/keys.go:15",
+    "gotify-server.env.example:93"
+   ],
+   "reads": [
+    "config/config.go:163"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_CACHE",
+   "declared_in": [
+    "config/keys.go:16",
+    "gotify-server.env.example:100"
+   ],
+   "reads": [
+    "config/config.go:164"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_DIRECTORYURL",
+   "declared_in": [
+    "config/keys.go:17",
+    "gotify-server.env.example:108"
+   ],
+   "reads": [
+    "config/config.go:165"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SSL_LETSENCRYPT_HOSTS",
+   "declared_in": [
+    "config/keys.go:18",
+    "gotify-server.env.example:115"
+   ],
+   "reads": [
+    "config/config.go:166"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_RESPONSEHEADERS",
+   "declared_in": [
+    "config/keys.go:19",
+    "gotify-server.env.example:120"
+   ],
+   "reads": [
+    "config/config.go:168"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_STREAM_PINGPERIODSECONDS",
+   "declared_in": [
+    "config/keys.go:20",
+    "gotify-server.env.example:163"
+   ],
+   "reads": [
+    "config/config.go:170"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_STREAM_ALLOWEDORIGINS",
+   "declared_in": [
+    "config/keys.go:21",
+    "gotify-server.env.example:170"
+   ],
+   "reads": [
+    "config/config.go:171"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_CORS_ALLOWORIGINS",
+   "declared_in": [
+    "config/keys.go:22",
+    "gotify-server.env.example:147"
+   ],
+   "reads": [
+    "config/config.go:173"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_CORS_ALLOWMETHODS",
+   "declared_in": [
+    "config/keys.go:23",
+    "gotify-server.env.example:152"
+   ],
+   "reads": [
+    "config/config.go:174"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_CORS_ALLOWHEADERS",
+   "declared_in": [
+    "config/keys.go:24",
+    "gotify-server.env.example:157"
+   ],
+   "reads": [
+    "config/config.go:175"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_TRUSTEDPROXIES",
+   "declared_in": [
+    "config/keys.go:25",
+    "gotify-server.env.example:128"
+   ],
+   "reads": [
+    "config/config.go:177"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_SECURECOOKIE",
+   "declared_in": [
+    "config/keys.go:26",
+    "gotify-server.env.example:134"
+   ],
+   "reads": [
+    "config/config.go:178"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_MAX_BODY_BYTES",
+   "declared_in": [
+    "config/keys.go:27",
+    "gotify-server.env.example:140"
+   ],
+   "reads": [
+    "config/config.go:179"
+   ]
+  },
+  {
+   "key": "GOTIFY_DATABASE_DIALECT",
+   "declared_in": [
+    "config/keys.go:28",
+    "gotify-server.env.example:287"
+   ],
+   "reads": [
+    "config/config.go:181"
+   ]
+  },
+  {
+   "key": "GOTIFY_DATABASE_CONNECTION",
+   "declared_in": [
+    "config/keys.go:29",
+    "gotify-server.env.example:296"
+   ],
+   "reads": [
+    "config/config.go:182"
+   ]
+  },
+  {
+   "key": "GOTIFY_DEFAULTUSER_NAME",
+   "declared_in": [
+    "config/keys.go:30",
+    "gotify-server.env.example:303"
+   ],
+   "reads": [
+    "config/config.go:184"
+   ]
+  },
+  {
+   "key": "GOTIFY_DEFAULTUSER_PASS",
+   "declared_in": [
+    "config/keys.go:31",
+    "gotify-server.env.example:310"
+   ],
+   "reads": [
+    "config/config.go:185"
+   ]
+  },
+  {
+   "key": "GOTIFY_PASSSTRENGTH",
+   "declared_in": [
+    "config/keys.go:32",
+    "gotify-server.env.example:314"
+   ],
+   "reads": [
+    "config/config.go:187"
+   ]
+  },
+  {
+   "key": "GOTIFY_UPLOADEDIMAGESDIR",
+   "declared_in": [
+    "config/keys.go:33",
+    "gotify-server.env.example:321"
+   ],
+   "reads": [
+    "config/config.go:188"
+   ]
+  },
+  {
+   "key": "GOTIFY_PLUGINSDIR",
+   "declared_in": [
+    "config/keys.go:34",
+    "gotify-server.env.example:328"
+   ],
+   "reads": [
+    "config/config.go:189"
+   ]
+  },
+  {
+   "key": "GOTIFY_REGISTRATION",
+   "declared_in": [
+    "config/keys.go:35",
+    "gotify-server.env.example:334"
+   ],
+   "reads": [
+    "config/config.go:190"
+   ]
+  },
+  {
+   "key": "GOTIFY_MCP_ENABLED",
+   "declared_in": [
+    "config/keys.go:36",
+    "gotify-server.env.example:340"
+   ],
+   "reads": [
+    "config/config.go:191"
+   ]
+  },
+  {
+   "key": "GOTIFY_LOCALAUTH_ENABLED",
+   "declared_in": [
+    "config/keys.go:37",
+    "gotify-server.env.example:174"
+   ],
+   "reads": [
+    "config/config.go:192"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_ENABLED",
+   "declared_in": [
+    "config/keys.go:38",
+    "gotify-server.env.example:182"
+   ],
+   "reads": [
+    "config/config.go:194"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_ISSUER",
+   "declared_in": [
+    "config/keys.go:39",
+    "gotify-server.env.example:189"
+   ],
+   "reads": [
+    "config/config.go:195"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_CLIENTID",
+   "declared_in": [
+    "config/keys.go:40",
+    "gotify-server.env.example:194"
+   ],
+   "reads": [
+    "config/config.go:196"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_CLIENTSECRET",
+   "declared_in": [
+    "config/keys.go:41",
+    "gotify-server.env.example:199"
+   ],
+   "reads": [
+    "config/config.go:197"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_USERNAMECLAIM",
+   "declared_in": [
+    "config/keys.go:42",
+    "gotify-server.env.example:231"
+   ],
+   "reads": [
+    "config/config.go:198"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_GROUPS_CLAIM",
+   "declared_in": [
+    "config/keys.go:43",
+    "gotify-server.env.example:240"
+   ],
+   "reads": [
+    "config/config.go:199"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_GROUPS_USER",
+   "declared_in": [
+    "config/keys.go:44",
+    "gotify-server.env.example:248"
+   ],
+   "reads": [
+    "config/config.go:200"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_GROUPS_ADMIN",
+   "declared_in": [
+    "config/keys.go:45",
+    "gotify-server.env.example:255"
+   ],
+   "reads": [
+    "config/config.go:201"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_REDIRECTURL",
+   "declared_in": [
+    "config/keys.go:46",
+    "gotify-server.env.example:210"
+   ],
+   "reads": [
+    "config/config.go:202"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_AUTOREGISTER",
+   "declared_in": [
+    "config/keys.go:47",
+    "gotify-server.env.example:216"
+   ],
+   "reads": [
+    "config/config.go:203"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_LINK_BY_USERNAME",
+   "declared_in": [
+    "config/keys.go:48",
+    "gotify-server.env.example:224"
+   ],
+   "reads": [
+    "config/config.go:204"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_SCOPES",
+   "declared_in": [
+    "config/keys.go:49",
+    "gotify-server.env.example:259"
+   ],
+   "reads": [
+    "config/config.go:205"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_IDP_NAME",
+   "declared_in": [
+    "config/keys.go:50",
+    "gotify-server.env.example:281"
+   ],
+   "reads": [
+    "config/config.go:206"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_AUTO_REDIRECT",
+   "declared_in": [
+    "config/keys.go:51",
+    "gotify-server.env.example:266"
+   ],
+   "reads": [
+    "config/config.go:207"
+   ]
+  },
+  {
+   "key": "GOTIFY_OIDC_PROMPT",
+   "declared_in": [
+    "config/keys.go:52",
+    "gotify-server.env.example:276"
+   ],
+   "reads": [
+    "config/config.go:208"
+   ]
+  },
+  {
+   "key": "NOCOLOR",
+   "declared_in": [
+    "config/keys.go:53",
+    "gotify-server.env.example:347"
+   ],
+   "reads": [
+    "config/config.go:210",
+    "app.go:139"
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "what": "routes a third-party Go plugin registers below /plugin/:id/custom/:token/ are only known at run time (plugin/manager.go:356 gives each plugin instance its own gin group); only the three example plugins of plugin/example are in the repository",
+   "class": "dynamic_routes"
+  },
+  {
+   "what": "clients outside the Web UI, such as gotify/cli (README.md:39), call the API from other repositories; their calls to POST /message, GET /stream and /auth/oidc/external/* are not in this repository",
+   "class": "outside_repository"
+  },
+  {
+   "what": "53 Go *_test.go files (go test ./... with testify) were not enumerated one by one under entry_points.test",
+   "class": "large_surface_not_enumerated"
+  },
+  {
+   "what": "the URL, method and headers of a message action fetch come from message extras at run time (ui/src/message/MessageActions.tsx:31)",
+   "class": "dynamic_destination"
+  },
+  {
+   "what": "ui/build/* embedded by ui/serve.go:15 is generated by vite build and is not tracked (ui/.gitignore:10), so the static asset routes cannot be listed",
+   "class": "generated"
+  }
+ ]
 }
