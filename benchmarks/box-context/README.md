@@ -1246,8 +1246,14 @@ quella della v5; cambia solo la riga su `type`. Il numero 6 è già stato usato 
 Regola, scritta prima della misura (C con Sonnet e con Haiku sugli snapshot nativi, come la correzione 3): la v7 entra
 se, con ciascun modello, la selezione regge contro la v5 dello stesso modello, cioè almeno il 90% dei rilevanti e
 nessun rilevante in meno della v5. L'accordo dei tipi con i riferimenti del corpus si riporta, ma non decide. Se non
-regge, si torna alla v5 e i tipi di supporto restano solo nei riferimenti. La misura non è ancora stata fatta: va
-avviata a mano su Modal.
+regge, si torna alla v5 e i tipi di supporto restano solo nei riferimenti.
+
+Come si misura (8 dicembre 2026, scritto prima della corsa). Gli snapshot nativi non si possono rifare: dopo la
+decisione «solo Kiri» `tests/modal_engine_pytest.py` si ferma prima di avviare una sandbox. Si misura sui record
+statici dei tredici casi (`cases.analysed`, senza container). `selection.py given` li prepara su Modal e tiene
+l'input della scatola (`results/runnable-given-static.json`), così la v5 (`develop`) e la v7 rispondono sulle stesse
+righe. `selection.py ask` chiede due corse per versione e modello. `selection.py gate` somma le due corse e applica la
+regola sopra.
 
 ### Decisioni sulla ground truth di Actual
 
