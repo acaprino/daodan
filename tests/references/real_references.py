@@ -38,8 +38,11 @@ sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, system_map  # noqa: E402
 from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
                                         LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
-from daodan.core.boxes.runnable import KINDS as MODULE_TYPES, SUPPORT, TYPES  # noqa: E402 - a module's `type`, in the box's words
+from daodan.core.module_taxonomy import (MODULE_KINDS as MODULE_TYPES, SUPPORT_KINDS as SUPPORT,  # noqa: E402
+                                         SURFACES, validate_module_classification)
 from reference import Project  # noqa: E402
+
+TYPES = (*SURFACES, *(k for k in MODULE_TYPES if k != "app"), "engine", *SUPPORT)
 
 FIXTURES = HERE.parents[1] / "examples"
 GRAPH_SCHEMA = "daodan/real-graph-expected/v1"
@@ -53,7 +56,7 @@ PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middlew
 # A support unit: a build unit outside the flows, never runnable. `config`: configuration alone, or a manifest with no
 # code; `workspace`: a root or an orchestrator of the others with no product code of its own; `test`: a suite that
 # exercises other units; `benchmark`; `example`: an example, demo, playground or sample of the delivered modules.
-NOT_STARTED = (*MODULE_TYPES[MODULE_TYPES.index("library"):], *SUPPORT)  # the types of a unit that does not start
+NOT_STARTED = ("library", "plugin", *SUPPORT)  # legacy types of a unit that does not start (removed in Task 10 cutover)
 MODULE_KINDS = ("builds", "tests", "starts")  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
@@ -88,11 +91,18 @@ def shape(case: str) -> list[str]:
     problems += [f"{case}: {e['registry']} is not an id of the service registry"
                  for e in graph.get("externals", []) if e.get("registry") and e["registry"] not in known]
     names = {m["name"] or m["root"] for m in graph.get("modules", [])}  # a module without a name is named by its root
-    problems += [f"{case}: module {m['name'] or m['root']}: runnable (true or false), a description, and a type among "
-                 f"{', '.join(TYPES)} ({', '.join(NOT_STARTED)} only for one that does not start)"
-                 for m in graph.get("modules", [])
-                 if not (isinstance(m.get("runnable"), bool) and m.get("description")
-                         and m.get("type") in TYPES and (m["type"] in NOT_STARTED) != m["runnable"])]
+    for m in graph.get("modules", []):
+        label = m.get("name") or m.get("root")
+        if "category" in m:
+            if not m.get("description"):
+                problems.append(f"{case}: module {label}: missing description")
+            problems += [f"{case}: module {label}: {err}" for err in validate_module_classification(m)]
+        elif not (isinstance(m.get("runnable"), bool) and m.get("description")
+                  and m.get("type") in TYPES and (m["type"] in NOT_STARTED) != m["runnable"]):
+            problems.append(
+                f"{case}: module {label}: runnable (true or false), a description, and a type among "
+                f"{', '.join(TYPES)} ({', '.join(NOT_STARTED)} only for one that does not start)"
+            )
     problems += [f"{case}: {entry.get('module')} is not a module" for entries in graph.get("entry_points", {}).values()
                  for entry in entries if entry.get("module") is not None and entry["module"] not in names]
     return problems
@@ -198,7 +208,8 @@ def commands_shape(case: str) -> list[str]:
     modules = {module["name"] or module["root"]: module for module in _load(case)["modules"]}
     runs = sorted(unit for unit, module in modules.items() if module.get("runnable"))
     passive = sorted(unit for unit, module in modules.items()
-                     if not module.get("runnable") and module.get("type") not in SUPPORT)
+                     if not module.get("runnable") and module.get("category") != "support"
+                     and module.get("type") not in SUPPORT)
     problems += [f"{case}: module {unit}: it runs, with no {kind} command and no gap of its own that says why"
                  for unit in runs for kind in ASKED if (kind, unit) not in acted | told]
     problems += [f"{case}: module {unit}: no command builds or tests it, and no gap of its own that says why"

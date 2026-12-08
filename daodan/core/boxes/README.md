@@ -71,8 +71,9 @@ dai file del modulo quelli che mancano.
 - **Uscita**: `commands`, solo avvii e test, ognuno `confirmed`, `corrected` o `added`, dichiarato con la riga che
   lo contiene (`declared_in`, `has`) o proposto con i punti su cui si basa (`rests_on`, `why`), con i campi che il
   passo dinamico legge (`root`, `argv`, `surface`, `port`, `runner`); `gaps`, un modulo che non si avvia o non ha
-  test, e perché. Un riferimento del corpus (`examples/*/commands.json`) è l'etichetta del suo caso
-  (`commands.label`).
+  test, e perché. Gli script di orchestrazione di un `workspace` vanno sul sistema intero (`whole_system`) o sui moduli
+  avviati (`targets`), mai come avvio proprio del workspace. Un riferimento del corpus (`examples/*/commands.json`) è
+  l'etichetta del suo caso (`commands.label`).
 - **Controlli**: si scarta, con il motivo, il comando la cui riga non contiene ciò che dice, la proposta che poggia su
   file inesistenti, la cartella che il progetto non ha.
 - **Pipeline**: `run_and_observe` tiene il record accanto all'istantanea (`commands-box.json`) prima di eseguire
@@ -91,11 +92,15 @@ ciò che sa con certezza, e il giudizio è solo del modello. Nessun file del pro
   della pre-mappa nella sua cartella, i moduli del progetto da cui dipende e che dipendono da lui.
 - **Chiamate**: le righe, una riga JSON per modulo, quante ne stanno in 24.000 caratteri: una chiamata per quasi
   tutti i progetti.
-- **Uscita**: `modules`, per ogni unità `runnable`, `type` (una superficie del registro, oppure `service`, `engine`,
-  `worker`, `cli`, `library`, `plugin`, `docs`; `null` se nessuno si presta) e `description`.
+- **Uscita (v9, `daodan/core/module_taxonomy.py`)**: `modules`, per ogni unità `category` (`module` o `support`, `null`
+  se indecidibile), `kind` (`app`, `service`, `worker`, `cli`, `library`, `plugin` per `module`; `workspace`, `config`,
+  `tooling`, `test`, `benchmark`, `example`, `docs` per `support`; `engine` è rimosso), `surfaces` (sottoinsieme di
+  `registry_build.SURFACES`, non vuoto solo per `module`/`app`), `runnable` (`bool`) e `description`. Specifica e regole
+  di confine in `docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`.
 - **Controlli**: ogni risposta riceve l'id del grafo; si scarta, con il motivo, la risposta per un modulo che il
-  progetto non ha e la seconda per lo stesso modulo; i moduli rimasti senza risposta si dicono
-  (`box_modules_unanswered`).
+  progetto non ha e la seconda per lo stesso modulo; eventuali contraddizioni ortogonali della risposta del modello
+  vengono segnalate come gap `box_module_inconsistent` senza sovrascrivere la parola del modello; i moduli rimasti senza
+  risposta si dicono (`box_modules_unanswered`).
 - **Dove manca il giudizio il modulo resta dentro** (`runnable.units`): passano tutti i moduli se il record non è
   `ran`, e ogni modulo senza risposta. Ciò che il modello dice di un modulo vale com'è.
 - **Registro dei moduli** (`runnable.registry`): ogni riga dell'ingresso con le parole del modello, unite per id alla

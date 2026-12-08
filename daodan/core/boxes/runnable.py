@@ -13,14 +13,16 @@ pre-map plans of it (`_images`); the starts the pre-map found in its folder; the
 project's modules it depends on and that depend on it.
 
 The calls (`asked`): the rows a JSON line each, as many a call as `commands.PIECE` characters hold (one call for most
-projects). Output (`OUTPUT`): `modules`, each `unit` with `runnable`, `type` (an interface of `registry_build.SURFACES`
-or one of `KINDS` for an active module, one with code and a role in the software's flows; one of `SUPPORT` for a unit
-outside them, which never runs: the owner's rule, 7 December 2026; null where none fits) and `description` (a
-sentence, null where the rows do not say).
+projects). Output (`OUTPUT`): `modules`, each `unit` with `category` (`module` or `support`, null if undecidable),
+`kind` (one of `module_taxonomy.MODULE_KINDS` for a product module or `module_taxonomy.SUPPORT_KINDS` for a support unit,
+null where none fits), `surfaces` (subset of `module_taxonomy.SURFACES`, non-empty only for `module`/`app`), `runnable`
+(bool) and `description` (a sentence, null where the rows do not say). See
+`docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`.
 
 The code decides nothing (the owner's rule, 5 December 2026): it gathers what it can state for certain, and whether
 a module runs is the model's word alone. `check` only keeps the answer in shape: the graph's id on each, one for no
-module of the project and a second one for the same module dropped, the modules left without one told. Where there
+module of the project and a second one for the same module dropped, contradictions against `module_taxonomy` flagged as
+`box_module_inconsistent` without overwriting the model's words, and modules left without an answer told. Where there
 is no judgement the module stays in the step after this one (`units`): every module where the record did not run,
 and each module the model did not answer. `registry` is the modules with all
 that is known of each: the row and the model's words, joined by id as they are read; the file kept is the box's
@@ -36,47 +38,61 @@ from pathlib import Path
 
 from daodan.core import boxes
 from daodan.core.boxes import commands
-from daodan.core.registry_build import SURFACES
+from daodan.core.module_taxonomy import (
+    ALL_KINDS,
+    CATEGORIES,
+    MODULE_KINDS,
+    SUPPORT_KINDS,
+    SURFACES,
+    validate_module_classification,
+)
 
-NAME, VERSION = "runnable", 8
+NAME, VERSION = "runnable", 9
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
-KINDS = ("service", "engine", "worker", "cli", "library", "plugin")  # an active module with no interface
-SUPPORT = ("workspace", "config", "tooling", "test", "benchmark", "example", "docs")  # a unit outside the flows
-TYPES = (*SURFACES, *KINDS, *SUPPORT)
-SAID = ("runnable", "type", "description")  # the model's words on a module
+SAID = ("category", "kind", "surfaces", "runnable", "description")  # the model's words on a module
 LANGUAGES = 3  # the languages of a row, the ones with most files
 
 
 def _schema() -> dict:
     text = {"type": "string"}
+    surface = {"type": "string", "enum": list(SURFACES)}
     module = commands._object(
-        unit=text, runnable={"type": "boolean"}, type=commands._null({"type": "string", "enum": list(TYPES)}),
-        description=commands._null(text))
+        unit=text,
+        category=commands._null({"type": "string", "enum": list(CATEGORIES)}),
+        kind=commands._null({"type": "string", "enum": list(ALL_KINDS)}),
+        surfaces={"type": "array", "items": surface},
+        runnable={"type": "boolean"},
+        description=commands._null(text),
+    )
     return commands._object(modules={"type": "array", "items": module})
 
 
 OUTPUT = _schema()
 
 SYSTEM = (
-    "You say, for each module of a software project, whether it starts and can be watched while it runs. You see "
-    "MODULES, a JSON line each: unit (its name), root (its folder), manifest, kind, says (what its manifest states "
-    "of it), languages, files (its source files), tools, frameworks, surfaces (the interfaces its technologies "
-    "give), entries (the processes that start it: binaries, scripts, services), starts (the start commands its "
-    "build tool declares), commands (the names its own files declare: scripts, targets, tasks, console commands, "
-    "services), uses and used_by (the project's modules it depends on and that depend on it).\n"
+    "You classify each build unit of a software project and say whether it starts and can be watched while it runs. "
+    "You see MODULES, a JSON line each: unit (its name), root (its folder), manifest, kind, says (what its manifest "
+    "states of it), languages, files (its source files), tools, frameworks, surfaces (the interfaces its technologies "
+    "give), entries (the processes that start it: binaries, scripts, services), starts (the start commands its build "
+    "tool declares), commands (the names its own files declare: scripts, targets, tasks, console commands, services), "
+    "uses and used_by (the project's modules it depends on and that depend on it).\n"
     "- Answer every unit once, its name as written.\n"
-    "- runnable true: a service, a backend, an API, an interface (web, webview, desktop, tui, android, ios, "
-    "windows), an engine, a worker, a command line. runnable false: a library, a plugin of a tool, documentation, "
-    "configuration alone. A module with an entry (a binary, a console script, a service) starts, whatever else its "
-    "stack says. In doubt, true.\n"
-    "- type: the interface it serves, or service, engine, worker or cli; library or plugin for code of the software "
-    "that does not start (called or loaded at run time). A unit outside the software's flows: workspace (only a root "
-    "or container of the others with no code and no start of its own; a root that holds code of its own or starts "
-    "something of its own is typed by what it does), config (configuration alone), tooling (the repository's own "
-    "development helpers), test, benchmark, example (a demo or sample beside the product), docs. Null where none "
-    "fits.\n"
-    "- description: one sentence on what the module does, from these lines alone; null where they do not say.")
+    "- category: \"module\" for code/artifacts in the product and its runtime or link flows; \"support\" for a build "
+    "unit outside product flows (never runnable, surfaces []). Null only if undecidable.\n"
+    "- kind for category \"module\": app (process with >=1 UI surface in surfaces), service (headless API/backend/"
+    "daemon/proxy), worker (background job/queue/helper), cli (command-line tool whose primary purpose is CLI), "
+    "library (imported/linked code, including libraries with auxiliary bin/CLI scripts), plugin (extension loaded by "
+    "a host, e.g. browser/IDE/Tauri plugin). Never use \"engine\": classify as service or worker.\n"
+    "- kind for category \"support\": workspace (root/container with no product code or own start; a root holding "
+    "product code or its own process is a module), config (configuration/deploy/packaging alone), tooling (repo dev "
+    "helpers, lint/build plugins, backend asset bundlers), test, benchmark, example (demo/sample beside the product), "
+    "docs (documentation site even with a dev preview server). Null where none fits.\n"
+    "- surfaces: non-empty list from [web, webview, desktop, tui, android, ios, windows] ONLY for module/app (list "
+    "every target surface of a multi-platform app); [] for all other kinds and all support.\n"
+    "- runnable: true iff category is \"module\" and kind is app, service, worker or cli; false for library, plugin "
+    "and all support. In doubt on whether a product module starts, true.\n"
+    "- description: one sentence on what the unit does, from these lines alone; null where they do not say.")
 
 
 def _nodes(manifest: Path, graph: dict, record: dict) -> list[dict]:
@@ -202,6 +218,12 @@ def check(given: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
             continue
         seen.add(one["unit"])
         kept.append({"id": ids[one["unit"]], **one})
+        if one.get("category") is not None or one.get("kind") is not None or one.get("surfaces"):
+            issues = validate_module_classification(one)
+            if issues:
+                gaps.append(boxes.gap(
+                    "box_module_inconsistent",
+                    f"modules[{index}] ({one['unit'][:80]!r}): {'; '.join(issues)}"[:boxes.GAP_TEXT]))
     unanswered = [unit for unit in ids if unit not in seen]
     if unanswered:
         gaps.append(boxes.gap(

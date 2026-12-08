@@ -114,9 +114,11 @@ SYSTEM = (
     "proposal, declared_in null, rests_on the path:line places it is built from, why in one sentence. Never invent a "
     "script, a file, a flag or a port.\n"
     "- argv is the command's words, no shell operators; root the folder it runs in.\n"
-    "- A unit that does not start (a library, a plugin of a tool, documentation) or has no tests: a gap with kind and "
-    "why. Nothing else: no build, install, lint or release, no second place of the same command, no other "
-    "environment of the same interface.")
+    "- A unit that does not start (a library, a plugin of a tool, or a support unit: workspace, config, tooling, test, "
+    "benchmark, example, docs) or has no tests: a gap with kind and why. Root scripts of a workspace that orchestrate "
+    "other modules belong to the whole system (or target the started modules), never as a start of the workspace itself. "
+    "Nothing else: no build, install, lint or release, no second place of the same command, no other environment of the "
+    "same interface.")
 PICK = (
     "You help find how one module of a software project starts and runs its tests. You see UNIT (a module of its "
     "graph, or the whole system), what Daodan already found, and FILES, the index of its files that may say so: each "

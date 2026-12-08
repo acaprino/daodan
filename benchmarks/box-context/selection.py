@@ -36,13 +36,26 @@ def given(work: Path) -> dict:
     return found
 
 
+def _classification(record: dict) -> tuple[str | None, str | None, tuple[str, ...]] | None:
+    from daodan.core.module_taxonomy import from_legacy_type
+    if "category" in record and "kind" in record:
+        cat, kind = record.get("category"), record.get("kind")
+        if cat is None and kind is None:
+            return None
+        return (cat, kind, tuple(sorted(record.get("surfaces") or ())))
+    legacy = from_legacy_type(record.get("type"))
+    if legacy is None:
+        return None
+    return (legacy["category"], legacy["kind"], tuple(sorted(legacy["surfaces"])))
+
+
 def _types(case: str, said: list[dict], rows: list[dict]) -> tuple[int, int]:
-    """Of the answers on modules the reference has (same folder and name), how many say its type."""
-    reference = {(one["root"], one["name"] or one["root"]): one.get("type")
+    """Of the answers on modules the reference has (same folder and name), how many match its (category, kind, surfaces)."""
+    reference = {(one["root"], one["name"] or one["root"]): _classification(one)
                  for one in json.loads((cases.EXAMPLES / case / "graph.json").read_text(encoding="utf-8"))["modules"]}
     roots = {row["unit"]: row["root"] for row in rows}
-    pairs = [(reference.get((roots.get(one["unit"]), one["unit"])), one.get("type")) for one in said]
-    known = [(wanted, got) for wanted, got in pairs if wanted]
+    pairs = [(reference.get((roots.get(one["unit"]), one["unit"])), _classification(one)) for one in said]
+    known = [(wanted, got) for wanted, got in pairs if wanted is not None]
     return len(known), sum(wanted == got for wanted, got in known)
 
 
