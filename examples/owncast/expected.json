@@ -151,5 +151,137 @@
   "framework-per-unit",
   "test-only-framework",
   "framework-from-files"
+ ],
+ "units": [
+  {
+   "name": "github.com/owncast/owncast",
+   "kind": "go-module",
+   "root": ".",
+   "manifest": "go.mod",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "github.com/owncast/owncast/tools",
+   "kind": "go-module",
+   "root": "tools",
+   "manifest": "tools/go.mod",
+   "source_roots": [
+    "tools"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "owncast-web",
+   "kind": "npm-package",
+   "root": "web",
+   "manifest": "web/package.json",
+   "source_roots": [
+    "web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "test",
+   "kind": "npm-package",
+   "root": "test",
+   "manifest": "test/package.json",
+   "source_roots": [
+    "test"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "owncast-load-tests",
+   "kind": "npm-package",
+   "root": "test/load",
+   "manifest": "test/load/package.json",
+   "source_roots": [
+    "test/load"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "test/automated/api",
+   "kind": "npm-package",
+   "root": "test/automated/api",
+   "manifest": "test/automated/api/package.json",
+   "source_roots": [
+    "test/automated/api"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "owncast-auth-gate-integration-tests",
+   "kind": "npm-package",
+   "root": "test/automated/auth",
+   "manifest": "test/automated/auth/package.json",
+   "source_roots": [
+    "test/automated/auth"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "oauth-gate-test",
+   "kind": "npm-package",
+   "root": "test/automated/auth/oauth-gate-test",
+   "manifest": "test/automated/auth/oauth-gate-test/package.json",
+   "source_roots": [
+    "test/automated/auth/oauth-gate-test"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "owncast-browser-tests",
+   "kind": "npm-package",
+   "root": "test/automated/browser",
+   "manifest": "test/automated/browser/package.json",
+   "source_roots": [
+    "test/automated/browser"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "test/automated/hls",
+   "kind": "npm-package",
+   "root": "test/automated/hls",
+   "manifest": "test/automated/hls/package.json",
+   "source_roots": [
+    "test/automated/hls"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "owncast-plugin-integration-tests",
+   "kind": "npm-package",
+   "root": "test/automated/plugins",
+   "manifest": "test/automated/plugins/package.json",
+   "source_roots": [
+    "test/automated/plugins"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "native-wasm-test",
+   "kind": "cargo-crate",
+   "root": "test/automated/plugins/native-wasm-plugin",
+   "manifest": "test/automated/plugins/native-wasm-plugin/Cargo.toml",
+   "source_roots": [
+    "test/automated/plugins/native-wasm-plugin"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "screenshots",
+   "kind": "npm-package",
+   "root": "test/automated/screenshots",
+   "manifest": "test/automated/screenshots/package.json",
+   "source_roots": [
+    "test/automated/screenshots"
+   ],
+   "depends_on": []
+  }
  ]
 }

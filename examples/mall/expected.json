@@ -182,5 +182,87 @@
   "test-only-framework",
   "service-in-infra",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "com.macro.mall:mall",
+   "kind": "maven-module",
+   "root": ".",
+   "manifest": "pom.xml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "com.macro.mall:mall-common",
+   "kind": "maven-module",
+   "root": "mall-common",
+   "manifest": "mall-common/pom.xml",
+   "source_roots": [
+    "mall-common"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "com.macro.mall:mall-mbg",
+   "kind": "maven-module",
+   "root": "mall-mbg",
+   "manifest": "mall-mbg/pom.xml",
+   "source_roots": [
+    "mall-mbg"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "com.macro.mall:mall-security",
+   "kind": "maven-module",
+   "root": "mall-security",
+   "manifest": "mall-security/pom.xml",
+   "source_roots": [
+    "mall-security"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "com.macro.mall:mall-demo",
+   "kind": "maven-module",
+   "root": "mall-demo",
+   "manifest": "mall-demo/pom.xml",
+   "source_roots": [
+    "mall-demo"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "com.macro.mall:mall-admin",
+   "kind": "maven-module",
+   "root": "mall-admin",
+   "manifest": "mall-admin/pom.xml",
+   "source_roots": [
+    "mall-admin"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "com.macro.mall:mall-search",
+   "kind": "maven-module",
+   "root": "mall-search",
+   "manifest": "mall-search/pom.xml",
+   "source_roots": [
+    "mall-search"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "com.macro.mall:mall-portal",
+   "kind": "maven-module",
+   "root": "mall-portal",
+   "manifest": "mall-portal/pom.xml",
+   "source_roots": [
+    "mall-portal"
+   ],
+   "depends_on": []
+  }
  ]
 }

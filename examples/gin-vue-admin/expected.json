@@ -157,5 +157,27 @@
   "service-in-infra",
   "service-from-config",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "github.com/flipped-aurora/gin-vue-admin/server",
+   "kind": "go-module",
+   "root": "server",
+   "manifest": "server/go.mod",
+   "source_roots": [
+    "server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "gin-vue-admin",
+   "kind": "npm-package",
+   "root": "web",
+   "manifest": "web/package.json",
+   "source_roots": [
+    "web"
+   ],
+   "depends_on": []
+  }
  ]
 }

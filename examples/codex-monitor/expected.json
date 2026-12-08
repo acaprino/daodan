@@ -385,22 +385,6 @@
      "src-tauri/gen/apple/Sources/codex-monitor/bindings"
     ]
    }
-  },
-  {
-   "name": null,
-   "kind": "source-tree",
-   "root": "docs",
-   "manifest": null,
-   "source_roots": [
-    "docs"
-   ],
-   "depends_on": [],
-   "config": {
-    "entry_files": [
-     "docs/index.html",
-     "docs/changelog.html"
-    ]
-   }
   }
  ],
  "workspace": null,

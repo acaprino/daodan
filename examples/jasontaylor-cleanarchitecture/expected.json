@@ -174,5 +174,177 @@
   "framework-per-unit",
   "test-only-framework",
   "framework-from-files"
+ ],
+ "units": [
+  {
+   "name": "Clean.Architecture.Solution.Template",
+   "kind": "nuget-package",
+   "root": ".",
+   "manifest": "CleanArchitecture.nuspec",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "CleanArchitecture",
+   "kind": "dotnet-project",
+   "root": ".",
+   "manifest": "CleanArchitecture.slnx",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "AppHost",
+   "kind": "dotnet-project",
+   "root": "src/AppHost",
+   "manifest": "src/AppHost/AppHost.csproj",
+   "source_roots": [
+    "src/AppHost"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "ServiceDefaults",
+   "kind": "dotnet-project",
+   "root": "src/ServiceDefaults",
+   "manifest": "src/ServiceDefaults/ServiceDefaults.csproj",
+   "source_roots": [
+    "src/ServiceDefaults"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Application",
+   "kind": "dotnet-project",
+   "root": "src/Application",
+   "manifest": "src/Application/Application.csproj",
+   "source_roots": [
+    "src/Application"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Domain",
+   "kind": "dotnet-project",
+   "root": "src/Domain",
+   "manifest": "src/Domain/Domain.csproj",
+   "source_roots": [
+    "src/Domain"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Infrastructure",
+   "kind": "dotnet-project",
+   "root": "src/Infrastructure",
+   "manifest": "src/Infrastructure/Infrastructure.csproj",
+   "source_roots": [
+    "src/Infrastructure"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Shared",
+   "kind": "dotnet-project",
+   "root": "src/Shared",
+   "manifest": "src/Shared/Shared.csproj",
+   "source_roots": [
+    "src/Shared"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Web",
+   "kind": "dotnet-project",
+   "root": "src/Web",
+   "manifest": "src/Web/Web.csproj",
+   "source_roots": [
+    "src/Web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "src/Web/ClientApp",
+   "kind": "npm-package",
+   "root": "src/Web/ClientApp",
+   "manifest": "src/Web/ClientApp/package.json",
+   "source_roots": [
+    "src/Web/ClientApp"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "src/Web/ClientApp-React",
+   "kind": "npm-package",
+   "root": "src/Web/ClientApp-React",
+   "manifest": "src/Web/ClientApp-React/package.json",
+   "source_roots": [
+    "src/Web/ClientApp-React"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Application.FunctionalTests",
+   "kind": "dotnet-project",
+   "root": "tests/Application.FunctionalTests",
+   "manifest": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj",
+   "source_roots": [
+    "tests/Application.FunctionalTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "TestAppHost",
+   "kind": "dotnet-project",
+   "root": "tests/TestAppHost",
+   "manifest": "tests/TestAppHost/TestAppHost.csproj",
+   "source_roots": [
+    "tests/TestAppHost"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Application.UnitTests",
+   "kind": "dotnet-project",
+   "root": "tests/Application.UnitTests",
+   "manifest": "tests/Application.UnitTests/Application.UnitTests.csproj",
+   "source_roots": [
+    "tests/Application.UnitTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Domain.UnitTests",
+   "kind": "dotnet-project",
+   "root": "tests/Domain.UnitTests",
+   "manifest": "tests/Domain.UnitTests/Domain.UnitTests.csproj",
+   "source_roots": [
+    "tests/Domain.UnitTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Infrastructure.IntegrationTests",
+   "kind": "dotnet-project",
+   "root": "tests/Infrastructure.IntegrationTests",
+   "manifest": "tests/Infrastructure.IntegrationTests/Infrastructure.IntegrationTests.csproj",
+   "source_roots": [
+    "tests/Infrastructure.IntegrationTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Web.AcceptanceTests",
+   "kind": "dotnet-project",
+   "root": "tests/Web.AcceptanceTests",
+   "manifest": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj",
+   "source_roots": [
+    "tests/Web.AcceptanceTests"
+   ],
+   "depends_on": []
+  }
  ]
 }

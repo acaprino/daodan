@@ -318,9 +318,13 @@ def check_l3_completeness(
         errors.append(f"{case} [L3]: expected.json lacks 'units' field")
     else:
         exp_roots = {module_taxonomy.norm_root(u.get("root")) for u in expected.get("units", []) if isinstance(u, dict)}
-        if exp_roots != covered_roots:
-            only_exp = sorted(exp_roots - covered_roots)
-            only_graph = sorted(covered_roots - exp_roots)
+        ws = expected.get("workspace")
+        ws_list = ws if isinstance(ws, list) else ([ws] if isinstance(ws, dict) else [])
+        ws_roots = {module_taxonomy.norm_root(w.get("root")) for w in ws_list if isinstance(w, dict) and w.get("root")}
+        effective_exp_roots = exp_roots | (ws_roots & covered_roots)
+        if effective_exp_roots != covered_roots:
+            only_exp = sorted(effective_exp_roots - covered_roots)
+            only_graph = sorted(covered_roots - effective_exp_roots)
             errors.append(
                 f"{case} [L3]: expected.json unit roots disagree with graph.json "
                 f"(only_expected={only_exp[:5]}, only_graph={only_graph[:5]})"

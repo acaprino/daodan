@@ -1,76 +1,1416 @@
-{"languages": [], "excluded": [], "units": [],
-"workspace": [
-{"tool": "npm", "root": ".", "members": ["packages/ui", "packages/theme", "packages/tailwind-config", "packages/model-store", "packages/common-lib", "packages/platform", "packages/plugin-runtime", "packages/plugin-runtime-types", "plugins-external/mcp-server", "plugins-external/faker", "plugins-external/httpsnippet", "plugins/action-copy-curl", "plugins/action-copy-grpcurl", "plugins/action-send-folder", "plugins/auth-apikey", "plugins/auth-aws", "plugins/auth-basic", "plugins/auth-bearer", "plugins/auth-digest", "plugins/auth-jwt", "plugins/auth-ntlm", "plugins/auth-oauth2", "plugins/auth-oauth1", "plugins/importer-bruno", "plugins/importer-curl", "plugins/importer-insomnia", "plugins/importer-openapi", "plugins/importer-postman", "plugins/importer-postman-environment", "plugins/importer-yaak", "plugins/template-function-1password", "plugins/template-function-cookie", "plugins/template-function-ctx", "plugins/template-function-encode", "plugins/template-function-fs", "plugins/template-function-hash", "plugins/template-function-json", "plugins/template-function-prompt", "plugins/template-function-random", "plugins/template-function-regex", "plugins/template-function-timestamp", "plugins/template-function-uuid", "plugins/template-function-xml", "plugins/template-function-request", "plugins/template-function-response", "plugins/themes-yaak", "crates-tauri/yaak-app-client", "crates-tauri/yaak-app-proxy", "crates-tauri/yaak-fonts", "crates-tauri/yaak-license", "crates-tauri/yaak-mac-window", "crates-tauri/yaak-updater", "crates/common/yaak-rpc-schema", "crates/yaak-crypto", "crates/yaak-git", "crates/yaak-models", "crates/yaak-plugins", "crates/yaak-query", "crates/yaak-sse", "crates/yaak-sync", "crates/yaak-templates", "crates/yaak-wasm", "crates/yaak-ws", "crates-proxy/yaak-proxy-lib", "crates-server/yaak-web", "apps/yaak-client", "apps/yaak-proxy"]},
-{"tool": "cargo", "root": ".", "members": ["crates/yaak", "crates/yaak-commands", "crates/common/yaak-database", "crates/common/yaak-rpc", "crates/common/yaak-rpc-schema", "crates/yaak-core", "crates/yaak-common", "crates/yaak-crypto", "crates/yaak-filter", "crates/yaak-git", "crates/yaak-grpc", "crates/yaak-http", "crates/yaak-lifecycle", "crates/yaak-mcp", "crates/yaak-models", "crates/yaak-plugins", "crates/yaak-query", "crates/yaak-sse", "crates/yaak-sync", "crates/yaak-templates", "crates/yaak-tls", "crates/yaak-ws", "crates/yaak-wasm", "crates/yaak-api", "crates/yaak-proxy", "crates-proxy/yaak-proxy-lib", "crates-server/yaak-web", "crates-server/yaak-playground", "crates-cli/yaak-cli", "crates-tauri/yaak-app-client", "crates-tauri/yaak-app-proxy", "crates-tauri/yaak-fonts", "crates-tauri/yaak-license", "crates-tauri/yaak-mac-window", "crates-tauri/yaak-proxy-helper", "crates-tauri/yaak-system-appearance", "crates-tauri/yaak-tauri-utils", "crates-tauri/yaak-updater", "crates-tauri/yaak-window"]}
-],
-"toolchains": [
-{"tool": "npm", "version": "11.11.1", "declared_in": "package.json#packageManager"},
-{"tool": "node", "version": "24.14.0", "declared_in": ".node-version"},
-{"tool": "node", "version": "24", "declared_in": ".github/workflows/ci.yml#jobs.test.steps.setup-vp"},
-{"tool": "node", "version": "24.22.2", "declared_in": "packages/plugin-runtime/.node-version"},
-{"tool": "node", "version": "22-slim", "declared_in": "Dockerfile.web"},
-{"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml#jobs.test.steps.rust-toolchain"},
-{"tool": "rust", "version": "1-bookworm", "declared_in": "Dockerfile.web"},
-{"tool": "rust", "version": "1-bookworm", "declared_in": "Dockerfile.playground"}
-],
-"dependencies": [],
-"frameworks": [
-{"name": "Tauri", "unit": "yaak-app-client", "evidence": "crates-tauri/yaak-app-client/Cargo.toml#L58"},
-{"name": "Tauri", "unit": "yaak-app-proxy", "evidence": "crates-tauri/yaak-app-proxy/Cargo.toml#L24"},
-{"name": "React", "unit": "@yaakapp/yaak-client", "evidence": "apps/yaak-client/package.json#L62"},
-{"name": "React", "unit": "@yaakapp/yaak-proxy", "evidence": "apps/yaak-proxy/package.json#L25"},
-{"name": "TanStack Router", "unit": "@yaakapp/yaak-client", "evidence": "apps/yaak-client/package.json#L31"},
-{"name": "TanStack Query", "unit": "@yaakapp/yaak-client", "evidence": "apps/yaak-client/package.json#L30"},
-{"name": "TanStack Query", "unit": "@yaakapp/yaak-proxy", "evidence": "apps/yaak-proxy/package.json#L13"},
-{"name": "Vite+", "unit": "@yaakapp/yaak-client", "evidence": "apps/yaak-client/package.json#L100"},
-{"name": "Vite+", "unit": "@yaakapp/yaak-proxy", "evidence": "apps/yaak-proxy/package.json#L40"},
-{"name": "Vitest", "unit": "yaak-monorepo", "evidence": "package.json#L145"},
-{"name": "Tailwind CSS", "unit": "yaak-monorepo", "evidence": "package.json#L140"},
-{"name": "Axum", "unit": "yaak-web", "evidence": "crates-server/yaak-web/Cargo.toml#L21"},
-{"name": "Axum", "unit": "yaak-playground", "evidence": "crates-server/yaak-playground/Cargo.toml#L13"},
-{"name": "Tauri", "unit": "yaak-fonts", "evidence": "crates-tauri/yaak-fonts/Cargo.toml#L10"},
-{"name": "Tauri", "unit": "yaak-license", "evidence": "crates-tauri/yaak-license/Cargo.toml#L14"},
-{"name": "Tauri", "unit": "yaak-mac-window", "evidence": "crates-tauri/yaak-mac-window/Cargo.toml#L22"},
-{"name": "Tauri", "unit": "yaak-system-appearance", "evidence": "crates-tauri/yaak-system-appearance/Cargo.toml#L17"},
-{"name": "Tauri", "unit": "yaak-tauri-utils", "evidence": "crates-tauri/yaak-tauri-utils/Cargo.toml#L8"},
-{"name": "Tauri", "unit": "yaak-updater", "evidence": "crates-tauri/yaak-updater/Cargo.toml#L17"},
-{"name": "Tauri", "unit": "yaak-window", "evidence": "crates-tauri/yaak-window/Cargo.toml#L13"},
-{"name": "tonic", "unit": "yaak-grpc", "evidence": "crates/yaak-grpc/Cargo.toml#L23"},
-{"name": "tonic", "unit": "yaak-proxy-lib", "evidence": "crates-proxy/yaak-proxy-lib/Cargo.toml#L87"},
-{"name": "rmcp", "unit": "yaak-mcp", "evidence": "crates/yaak-mcp/Cargo.toml#L13"},
-{"name": "rmcp", "unit": "yaak-cli", "evidence": "crates-cli/yaak-cli/Cargo.toml#L60"},
-{"name": "wasm-bindgen", "unit": "yaak-templates", "evidence": "crates/yaak-templates/Cargo.toml#L27"},
-{"name": "wasm-bindgen", "unit": "yaak-query", "evidence": "crates/yaak-query/Cargo.toml#L33"},
-{"name": "wasm-bindgen", "unit": "yaak-wasm", "evidence": "crates/yaak-wasm/Cargo.toml#L39"},
-{"name": "MCP TypeScript SDK", "unit": "@yaak/mcp-server", "evidence": "plugins-external/mcp-server/package.json#L20"}
-],
-"services": [
-{"name": "SQLite", "kind": "database", "evidence": "crates/yaak-models/Cargo.toml#L14"},
-{"name": "Yaak license server", "kind": "licensing", "evidence": "crates-tauri/yaak-license/src/license.rs#L140"},
-{"name": "Yaak API", "kind": "api", "evidence": "crates-cli/yaak-cli/src/commands/auth.rs#L101"},
-{"name": "1Password", "kind": "secrets", "evidence": "plugins/template-function-1password/package.json#L17"},
-{"name": "Git remote", "kind": "git", "evidence": "crates/yaak-git/Cargo.toml#L9"}
-],
-"needs": {"container": true, "reason": "the full model needs project code run: npm install runs the root prepare script, the bootstrap builds the wasm packages with wasm-pack and vendors plugins, protoc and Node into the Tauri app, and the Tauri builds run beforeBuildCommand"},
-"traps": [
-"19 crate folders hold both a Cargo.toml and a package.json (e.g. crates/yaak-models is the cargo crate yaak-models and the npm package @yaakapp-internal/models): two units with the same root, one per ecosystem.",
-"Two workspaces share the root: the npm workspace of package.json lists 67 members, the Cargo workspace of Cargo.toml lists 39; npm/cli and its six npm/cli-* platform packages are in neither and are standalone packages.",
-"The npm workspace member names differ from their folders: crates-tauri/yaak-app-client is @yaakapp-internal/tauri-client, packages/plugin-runtime-types is @yaakapp/api, packages/common-lib is @yaakapp-internal/lib.",
-"package.json overrides vite with npm:@voidzero-dev/vite-plus-core: the vite dependency is Vite+, and the commands are vp dev, vp build, vp test.",
-"The Cargo workspace patches tauri to a git revision (Cargo.toml:127), so the resolved tauri is not the registry version of Cargo.toml:70.",
-"pkg/ folders of yaak-templates, yaak-query and yaak-wasm hold committed wasm-pack output, and bindings/ folders hold ts-rs output: generated files committed with the sources.",
-"vendored/ folders of the Tauri apps (plugins, protoc, Node, proxy helper) do not exist in the repository: the bootstrap writes them.",
-"The client page is built twice: YAAK_TARGET=web gives the browser build with SQLite in wasm and the yaak-web send server; otherwise the desktop build talks to Rust over Tauri IPC.",
-"Node is asked as 24.14.0 in .node-version, 24 in CI, 24.22.2 in packages/plugin-runtime/.node-version and 22-slim in Dockerfile.web."
-],
-"unknown": ["languages", "excluded", "units", "dependencies"],
-"connections": [
-{"kind": "ipc-command", "key": "rpc", "provided_by": ["yaak-app-client"], "used_by": ["@yaakapp-internal/platform"], "evidence": ["crates-tauri/yaak-app-client/src/rpc_ext.rs", "packages/platform/src/tauri/index.ts"]},
-{"kind": "ipc-command", "key": "rpc", "provided_by": ["yaak-app-proxy"], "used_by": ["@yaakapp/yaak-proxy"], "evidence": ["crates-tauri/yaak-app-proxy/src/lib.rs", "apps/yaak-proxy/lib/rpc.ts"]},
-{"kind": "ipc-command", "key": "plugin:yaak-license|activate", "provided_by": ["yaak-license"], "used_by": ["@yaakapp-internal/license"], "evidence": ["crates-tauri/yaak-license/src/commands.rs", "crates-tauri/yaak-license/index.ts"]},
-{"kind": "ipc-command", "key": "plugin:yaak-fonts|list", "provided_by": ["yaak-fonts"], "used_by": ["@yaakapp-internal/fonts"], "evidence": ["crates-tauri/yaak-fonts/src/commands.rs", "crates-tauri/yaak-fonts/index.ts"]},
-{"kind": "ipc-command", "key": "plugin:yaak-mac-window|set_title", "provided_by": ["yaak-mac-window"], "used_by": ["@yaakapp-internal/mac-window"], "evidence": ["crates-tauri/yaak-mac-window/src/commands.rs", "crates-tauri/yaak-mac-window/index.ts"]},
-{"kind": "http-route", "key": "POST /v1/http/send", "provided_by": ["yaak-web"], "used_by": ["@yaakapp-internal/platform"], "evidence": ["crates-server/yaak-web/src/lib.rs", "packages/platform/src/web/send.ts"]},
-{"kind": "http-route", "key": "GET /v1/health", "provided_by": ["yaak-web"], "used_by": ["@yaakapp-internal/platform"], "evidence": ["crates-server/yaak-web/src/lib.rs", "packages/platform/src/web/server.ts"]}
-],
-"cases": ["virtual-root", "independent-units", "name-mismatch", "version-disagree", "version-in-image", "version-range", "dot-folder-facts", "needs-build", "install-scripts", "build-generates-code", "build-variants", "framework-per-unit", "test-only-framework", "saas-service", "undeclared-connections"]}
+{
+ "languages": [],
+ "excluded": [],
+ "units": [
+  {
+   "name": "yaak",
+   "kind": "cargo-crate",
+   "root": "crates/yaak",
+   "manifest": "crates/yaak/Cargo.toml",
+   "source_roots": [
+    "crates/yaak"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-api",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-api",
+   "manifest": "crates/yaak-api/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-api"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-commands",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-commands",
+   "manifest": "crates/yaak-commands/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-commands"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-common",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-common",
+   "manifest": "crates/yaak-common/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-common"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-core",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-core",
+   "manifest": "crates/yaak-core/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-core"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-crypto",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-crypto",
+   "manifest": "crates/yaak-crypto/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-crypto"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-filter",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-filter",
+   "manifest": "crates/yaak-filter/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-filter"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-git",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-git",
+   "manifest": "crates/yaak-git/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-git"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-grpc",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-grpc",
+   "manifest": "crates/yaak-grpc/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-grpc"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-http",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-http",
+   "manifest": "crates/yaak-http/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-http"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-lifecycle",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-lifecycle",
+   "manifest": "crates/yaak-lifecycle/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-lifecycle"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-mcp",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-mcp",
+   "manifest": "crates/yaak-mcp/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-mcp"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-models",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-models",
+   "manifest": "crates/yaak-models/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-models"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-plugins",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-plugins",
+   "manifest": "crates/yaak-plugins/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-plugins"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-proxy",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-proxy",
+   "manifest": "crates/yaak-proxy/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-proxy"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-query",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-query",
+   "manifest": "crates/yaak-query/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-query"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-sse",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-sse",
+   "manifest": "crates/yaak-sse/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-sse"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-sync",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-sync",
+   "manifest": "crates/yaak-sync/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-sync"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-templates",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-templates",
+   "manifest": "crates/yaak-templates/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-templates"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-tls",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-tls",
+   "manifest": "crates/yaak-tls/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-tls"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-wasm",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-wasm",
+   "manifest": "crates/yaak-wasm/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-wasm"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-ws",
+   "kind": "cargo-crate",
+   "root": "crates/yaak-ws",
+   "manifest": "crates/yaak-ws/Cargo.toml",
+   "source_roots": [
+    "crates/yaak-ws"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-database",
+   "kind": "cargo-crate",
+   "root": "crates/common/yaak-database",
+   "manifest": "crates/common/yaak-database/Cargo.toml",
+   "source_roots": [
+    "crates/common/yaak-database"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-rpc",
+   "kind": "cargo-crate",
+   "root": "crates/common/yaak-rpc",
+   "manifest": "crates/common/yaak-rpc/Cargo.toml",
+   "source_roots": [
+    "crates/common/yaak-rpc"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-rpc-schema",
+   "kind": "cargo-crate",
+   "root": "crates/common/yaak-rpc-schema",
+   "manifest": "crates/common/yaak-rpc-schema/Cargo.toml",
+   "source_roots": [
+    "crates/common/yaak-rpc-schema"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-proxy-lib",
+   "kind": "cargo-crate",
+   "root": "crates-proxy/yaak-proxy-lib",
+   "manifest": "crates-proxy/yaak-proxy-lib/Cargo.toml",
+   "source_roots": [
+    "crates-proxy/yaak-proxy-lib"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-web",
+   "kind": "cargo-crate",
+   "root": "crates-server/yaak-web",
+   "manifest": "crates-server/yaak-web/Cargo.toml",
+   "source_roots": [
+    "crates-server/yaak-web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-playground",
+   "kind": "cargo-crate",
+   "root": "crates-server/yaak-playground",
+   "manifest": "crates-server/yaak-playground/Cargo.toml",
+   "source_roots": [
+    "crates-server/yaak-playground"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-cli",
+   "kind": "cargo-crate",
+   "root": "crates-cli/yaak-cli",
+   "manifest": "crates-cli/yaak-cli/Cargo.toml",
+   "source_roots": [
+    "crates-cli/yaak-cli"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-app-client",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-app-client",
+   "manifest": "crates-tauri/yaak-app-client/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-app-client"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-app-proxy",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-app-proxy",
+   "manifest": "crates-tauri/yaak-app-proxy/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-app-proxy"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-fonts",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-fonts",
+   "manifest": "crates-tauri/yaak-fonts/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-fonts"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-license",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-license",
+   "manifest": "crates-tauri/yaak-license/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-license"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-mac-window",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-mac-window",
+   "manifest": "crates-tauri/yaak-mac-window/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-mac-window"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-proxy-helper",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-proxy-helper",
+   "manifest": "crates-tauri/yaak-proxy-helper/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-proxy-helper"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-system-appearance",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-system-appearance",
+   "manifest": "crates-tauri/yaak-system-appearance/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-system-appearance"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-tauri-utils",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-tauri-utils",
+   "manifest": "crates-tauri/yaak-tauri-utils/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-tauri-utils"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-updater",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-updater",
+   "manifest": "crates-tauri/yaak-updater/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-updater"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "yaak-window",
+   "kind": "cargo-crate",
+   "root": "crates-tauri/yaak-window",
+   "manifest": "crates-tauri/yaak-window/Cargo.toml",
+   "source_roots": [
+    "crates-tauri/yaak-window"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/yaak-client",
+   "kind": "npm-package",
+   "root": "apps/yaak-client",
+   "manifest": "apps/yaak-client/package.json",
+   "source_roots": [
+    "apps/yaak-client"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/yaak-proxy",
+   "kind": "npm-package",
+   "root": "apps/yaak-proxy",
+   "manifest": "apps/yaak-proxy/package.json",
+   "source_roots": [
+    "apps/yaak-proxy"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp-internal/lib",
+   "kind": "npm-package",
+   "root": "packages/common-lib",
+   "manifest": "packages/common-lib/package.json",
+   "source_roots": [
+    "packages/common-lib"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp-internal/model-store",
+   "kind": "npm-package",
+   "root": "packages/model-store",
+   "manifest": "packages/model-store/package.json",
+   "source_roots": [
+    "packages/model-store"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp-internal/platform",
+   "kind": "npm-package",
+   "root": "packages/platform",
+   "manifest": "packages/platform/package.json",
+   "source_roots": [
+    "packages/platform"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp-internal/plugin-runtime",
+   "kind": "npm-package",
+   "root": "packages/plugin-runtime",
+   "manifest": "packages/plugin-runtime/package.json",
+   "source_roots": [
+    "packages/plugin-runtime"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/api",
+   "kind": "npm-package",
+   "root": "packages/plugin-runtime-types",
+   "manifest": "packages/plugin-runtime-types/package.json",
+   "source_roots": [
+    "packages/plugin-runtime-types"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp-internal/tailwind-config",
+   "kind": "npm-package",
+   "root": "packages/tailwind-config",
+   "manifest": "packages/tailwind-config/package.json",
+   "source_roots": [
+    "packages/tailwind-config"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp-internal/theme",
+   "kind": "npm-package",
+   "root": "packages/theme",
+   "manifest": "packages/theme/package.json",
+   "source_roots": [
+    "packages/theme"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp-internal/ui",
+   "kind": "npm-package",
+   "root": "packages/ui",
+   "manifest": "packages/ui/package.json",
+   "source_roots": [
+    "packages/ui"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/faker",
+   "kind": "npm-package",
+   "root": "plugins-external/faker",
+   "manifest": "plugins-external/faker/package.json",
+   "source_roots": [
+    "plugins-external/faker"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/httpsnippet",
+   "kind": "npm-package",
+   "root": "plugins-external/httpsnippet",
+   "manifest": "plugins-external/httpsnippet/package.json",
+   "source_roots": [
+    "plugins-external/httpsnippet"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/mcp-server",
+   "kind": "npm-package",
+   "root": "plugins-external/mcp-server",
+   "manifest": "plugins-external/mcp-server/package.json",
+   "source_roots": [
+    "plugins-external/mcp-server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/action-copy-curl",
+   "kind": "npm-package",
+   "root": "plugins/action-copy-curl",
+   "manifest": "plugins/action-copy-curl/package.json",
+   "source_roots": [
+    "plugins/action-copy-curl"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/action-copy-grpcurl",
+   "kind": "npm-package",
+   "root": "plugins/action-copy-grpcurl",
+   "manifest": "plugins/action-copy-grpcurl/package.json",
+   "source_roots": [
+    "plugins/action-copy-grpcurl"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/action-send-folder",
+   "kind": "npm-package",
+   "root": "plugins/action-send-folder",
+   "manifest": "plugins/action-send-folder/package.json",
+   "source_roots": [
+    "plugins/action-send-folder"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-apikey",
+   "kind": "npm-package",
+   "root": "plugins/auth-apikey",
+   "manifest": "plugins/auth-apikey/package.json",
+   "source_roots": [
+    "plugins/auth-apikey"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-aws",
+   "kind": "npm-package",
+   "root": "plugins/auth-aws",
+   "manifest": "plugins/auth-aws/package.json",
+   "source_roots": [
+    "plugins/auth-aws"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-basic",
+   "kind": "npm-package",
+   "root": "plugins/auth-basic",
+   "manifest": "plugins/auth-basic/package.json",
+   "source_roots": [
+    "plugins/auth-basic"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-bearer",
+   "kind": "npm-package",
+   "root": "plugins/auth-bearer",
+   "manifest": "plugins/auth-bearer/package.json",
+   "source_roots": [
+    "plugins/auth-bearer"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-digest",
+   "kind": "npm-package",
+   "root": "plugins/auth-digest",
+   "manifest": "plugins/auth-digest/package.json",
+   "source_roots": [
+    "plugins/auth-digest"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-jwt",
+   "kind": "npm-package",
+   "root": "plugins/auth-jwt",
+   "manifest": "plugins/auth-jwt/package.json",
+   "source_roots": [
+    "plugins/auth-jwt"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-ntlm",
+   "kind": "npm-package",
+   "root": "plugins/auth-ntlm",
+   "manifest": "plugins/auth-ntlm/package.json",
+   "source_roots": [
+    "plugins/auth-ntlm"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-oauth1",
+   "kind": "npm-package",
+   "root": "plugins/auth-oauth1",
+   "manifest": "plugins/auth-oauth1/package.json",
+   "source_roots": [
+    "plugins/auth-oauth1"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/auth-oauth2",
+   "kind": "npm-package",
+   "root": "plugins/auth-oauth2",
+   "manifest": "plugins/auth-oauth2/package.json",
+   "source_roots": [
+    "plugins/auth-oauth2"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/importer-bruno",
+   "kind": "npm-package",
+   "root": "plugins/importer-bruno",
+   "manifest": "plugins/importer-bruno/package.json",
+   "source_roots": [
+    "plugins/importer-bruno"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/importer-curl",
+   "kind": "npm-package",
+   "root": "plugins/importer-curl",
+   "manifest": "plugins/importer-curl/package.json",
+   "source_roots": [
+    "plugins/importer-curl"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/importer-insomnia",
+   "kind": "npm-package",
+   "root": "plugins/importer-insomnia",
+   "manifest": "plugins/importer-insomnia/package.json",
+   "source_roots": [
+    "plugins/importer-insomnia"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/importer-openapi",
+   "kind": "npm-package",
+   "root": "plugins/importer-openapi",
+   "manifest": "plugins/importer-openapi/package.json",
+   "source_roots": [
+    "plugins/importer-openapi"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/importer-postman-environment",
+   "kind": "npm-package",
+   "root": "plugins/importer-postman-environment",
+   "manifest": "plugins/importer-postman-environment/package.json",
+   "source_roots": [
+    "plugins/importer-postman-environment"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/importer-postman",
+   "kind": "npm-package",
+   "root": "plugins/importer-postman",
+   "manifest": "plugins/importer-postman/package.json",
+   "source_roots": [
+    "plugins/importer-postman"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/importer-yaak",
+   "kind": "npm-package",
+   "root": "plugins/importer-yaak",
+   "manifest": "plugins/importer-yaak/package.json",
+   "source_roots": [
+    "plugins/importer-yaak"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-1password",
+   "kind": "npm-package",
+   "root": "plugins/template-function-1password",
+   "manifest": "plugins/template-function-1password/package.json",
+   "source_roots": [
+    "plugins/template-function-1password"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-cookie",
+   "kind": "npm-package",
+   "root": "plugins/template-function-cookie",
+   "manifest": "plugins/template-function-cookie/package.json",
+   "source_roots": [
+    "plugins/template-function-cookie"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-ctx",
+   "kind": "npm-package",
+   "root": "plugins/template-function-ctx",
+   "manifest": "plugins/template-function-ctx/package.json",
+   "source_roots": [
+    "plugins/template-function-ctx"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-encode",
+   "kind": "npm-package",
+   "root": "plugins/template-function-encode",
+   "manifest": "plugins/template-function-encode/package.json",
+   "source_roots": [
+    "plugins/template-function-encode"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-fs",
+   "kind": "npm-package",
+   "root": "plugins/template-function-fs",
+   "manifest": "plugins/template-function-fs/package.json",
+   "source_roots": [
+    "plugins/template-function-fs"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-hash",
+   "kind": "npm-package",
+   "root": "plugins/template-function-hash",
+   "manifest": "plugins/template-function-hash/package.json",
+   "source_roots": [
+    "plugins/template-function-hash"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-json",
+   "kind": "npm-package",
+   "root": "plugins/template-function-json",
+   "manifest": "plugins/template-function-json/package.json",
+   "source_roots": [
+    "plugins/template-function-json"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-prompt",
+   "kind": "npm-package",
+   "root": "plugins/template-function-prompt",
+   "manifest": "plugins/template-function-prompt/package.json",
+   "source_roots": [
+    "plugins/template-function-prompt"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-random",
+   "kind": "npm-package",
+   "root": "plugins/template-function-random",
+   "manifest": "plugins/template-function-random/package.json",
+   "source_roots": [
+    "plugins/template-function-random"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-regex",
+   "kind": "npm-package",
+   "root": "plugins/template-function-regex",
+   "manifest": "plugins/template-function-regex/package.json",
+   "source_roots": [
+    "plugins/template-function-regex"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-request",
+   "kind": "npm-package",
+   "root": "plugins/template-function-request",
+   "manifest": "plugins/template-function-request/package.json",
+   "source_roots": [
+    "plugins/template-function-request"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-response",
+   "kind": "npm-package",
+   "root": "plugins/template-function-response",
+   "manifest": "plugins/template-function-response/package.json",
+   "source_roots": [
+    "plugins/template-function-response"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-timestamp",
+   "kind": "npm-package",
+   "root": "plugins/template-function-timestamp",
+   "manifest": "plugins/template-function-timestamp/package.json",
+   "source_roots": [
+    "plugins/template-function-timestamp"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-uuid",
+   "kind": "npm-package",
+   "root": "plugins/template-function-uuid",
+   "manifest": "plugins/template-function-uuid/package.json",
+   "source_roots": [
+    "plugins/template-function-uuid"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/template-function-xml",
+   "kind": "npm-package",
+   "root": "plugins/template-function-xml",
+   "manifest": "plugins/template-function-xml/package.json",
+   "source_roots": [
+    "plugins/template-function-xml"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaak/themes-yaak",
+   "kind": "npm-package",
+   "root": "plugins/themes-yaak",
+   "manifest": "plugins/themes-yaak/package.json",
+   "source_roots": [
+    "plugins/themes-yaak"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/cli",
+   "kind": "npm-package",
+   "root": "npm/cli",
+   "manifest": "npm/cli/package.json",
+   "source_roots": [
+    "npm/cli"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/cli-darwin-arm64",
+   "kind": "npm-package",
+   "root": "npm/cli-darwin-arm64",
+   "manifest": "npm/cli-darwin-arm64/package.json",
+   "source_roots": [
+    "npm/cli-darwin-arm64"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/cli-darwin-x64",
+   "kind": "npm-package",
+   "root": "npm/cli-darwin-x64",
+   "manifest": "npm/cli-darwin-x64/package.json",
+   "source_roots": [
+    "npm/cli-darwin-x64"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/cli-linux-arm64",
+   "kind": "npm-package",
+   "root": "npm/cli-linux-arm64",
+   "manifest": "npm/cli-linux-arm64/package.json",
+   "source_roots": [
+    "npm/cli-linux-arm64"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/cli-linux-x64",
+   "kind": "npm-package",
+   "root": "npm/cli-linux-x64",
+   "manifest": "npm/cli-linux-x64/package.json",
+   "source_roots": [
+    "npm/cli-linux-x64"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/cli-win32-arm64",
+   "kind": "npm-package",
+   "root": "npm/cli-win32-arm64",
+   "manifest": "npm/cli-win32-arm64/package.json",
+   "source_roots": [
+    "npm/cli-win32-arm64"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@yaakapp/cli-win32-x64",
+   "kind": "npm-package",
+   "root": "npm/cli-win32-x64",
+   "manifest": "npm/cli-win32-x64/package.json",
+   "source_roots": [
+    "npm/cli-win32-x64"
+   ],
+   "depends_on": []
+  }
+ ],
+ "workspace": [
+  {
+   "tool": "npm",
+   "root": ".",
+   "members": [
+    "packages/ui",
+    "packages/theme",
+    "packages/tailwind-config",
+    "packages/model-store",
+    "packages/common-lib",
+    "packages/platform",
+    "packages/plugin-runtime",
+    "packages/plugin-runtime-types",
+    "plugins-external/mcp-server",
+    "plugins-external/faker",
+    "plugins-external/httpsnippet",
+    "plugins/action-copy-curl",
+    "plugins/action-copy-grpcurl",
+    "plugins/action-send-folder",
+    "plugins/auth-apikey",
+    "plugins/auth-aws",
+    "plugins/auth-basic",
+    "plugins/auth-bearer",
+    "plugins/auth-digest",
+    "plugins/auth-jwt",
+    "plugins/auth-ntlm",
+    "plugins/auth-oauth2",
+    "plugins/auth-oauth1",
+    "plugins/importer-bruno",
+    "plugins/importer-curl",
+    "plugins/importer-insomnia",
+    "plugins/importer-openapi",
+    "plugins/importer-postman",
+    "plugins/importer-postman-environment",
+    "plugins/importer-yaak",
+    "plugins/template-function-1password",
+    "plugins/template-function-cookie",
+    "plugins/template-function-ctx",
+    "plugins/template-function-encode",
+    "plugins/template-function-fs",
+    "plugins/template-function-hash",
+    "plugins/template-function-json",
+    "plugins/template-function-prompt",
+    "plugins/template-function-random",
+    "plugins/template-function-regex",
+    "plugins/template-function-timestamp",
+    "plugins/template-function-uuid",
+    "plugins/template-function-xml",
+    "plugins/template-function-request",
+    "plugins/template-function-response",
+    "plugins/themes-yaak",
+    "crates-tauri/yaak-app-client",
+    "crates-tauri/yaak-app-proxy",
+    "crates-tauri/yaak-fonts",
+    "crates-tauri/yaak-license",
+    "crates-tauri/yaak-mac-window",
+    "crates-tauri/yaak-updater",
+    "crates/common/yaak-rpc-schema",
+    "crates/yaak-crypto",
+    "crates/yaak-git",
+    "crates/yaak-models",
+    "crates/yaak-plugins",
+    "crates/yaak-query",
+    "crates/yaak-sse",
+    "crates/yaak-sync",
+    "crates/yaak-templates",
+    "crates/yaak-wasm",
+    "crates/yaak-ws",
+    "crates-proxy/yaak-proxy-lib",
+    "crates-server/yaak-web",
+    "apps/yaak-client",
+    "apps/yaak-proxy"
+   ]
+  },
+  {
+   "tool": "cargo",
+   "root": ".",
+   "members": [
+    "crates/yaak",
+    "crates/yaak-commands",
+    "crates/common/yaak-database",
+    "crates/common/yaak-rpc",
+    "crates/common/yaak-rpc-schema",
+    "crates/yaak-core",
+    "crates/yaak-common",
+    "crates/yaak-crypto",
+    "crates/yaak-filter",
+    "crates/yaak-git",
+    "crates/yaak-grpc",
+    "crates/yaak-http",
+    "crates/yaak-lifecycle",
+    "crates/yaak-mcp",
+    "crates/yaak-models",
+    "crates/yaak-plugins",
+    "crates/yaak-query",
+    "crates/yaak-sse",
+    "crates/yaak-sync",
+    "crates/yaak-templates",
+    "crates/yaak-tls",
+    "crates/yaak-ws",
+    "crates/yaak-wasm",
+    "crates/yaak-api",
+    "crates/yaak-proxy",
+    "crates-proxy/yaak-proxy-lib",
+    "crates-server/yaak-web",
+    "crates-server/yaak-playground",
+    "crates-cli/yaak-cli",
+    "crates-tauri/yaak-app-client",
+    "crates-tauri/yaak-app-proxy",
+    "crates-tauri/yaak-fonts",
+    "crates-tauri/yaak-license",
+    "crates-tauri/yaak-mac-window",
+    "crates-tauri/yaak-proxy-helper",
+    "crates-tauri/yaak-system-appearance",
+    "crates-tauri/yaak-tauri-utils",
+    "crates-tauri/yaak-updater",
+    "crates-tauri/yaak-window"
+   ]
+  }
+ ],
+ "toolchains": [
+  {
+   "tool": "npm",
+   "version": "11.11.1",
+   "declared_in": "package.json#packageManager"
+  },
+  {
+   "tool": "node",
+   "version": "24.14.0",
+   "declared_in": ".node-version"
+  },
+  {
+   "tool": "node",
+   "version": "24",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.steps.setup-vp"
+  },
+  {
+   "tool": "node",
+   "version": "24.22.2",
+   "declared_in": "packages/plugin-runtime/.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "22-slim",
+   "declared_in": "Dockerfile.web"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.steps.rust-toolchain"
+  },
+  {
+   "tool": "rust",
+   "version": "1-bookworm",
+   "declared_in": "Dockerfile.web"
+  },
+  {
+   "tool": "rust",
+   "version": "1-bookworm",
+   "declared_in": "Dockerfile.playground"
+  }
+ ],
+ "dependencies": [],
+ "frameworks": [
+  {
+   "name": "Tauri",
+   "unit": "yaak-app-client",
+   "evidence": "crates-tauri/yaak-app-client/Cargo.toml#L58"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-app-proxy",
+   "evidence": "crates-tauri/yaak-app-proxy/Cargo.toml#L24"
+  },
+  {
+   "name": "React",
+   "unit": "@yaakapp/yaak-client",
+   "evidence": "apps/yaak-client/package.json#L62"
+  },
+  {
+   "name": "React",
+   "unit": "@yaakapp/yaak-proxy",
+   "evidence": "apps/yaak-proxy/package.json#L25"
+  },
+  {
+   "name": "TanStack Router",
+   "unit": "@yaakapp/yaak-client",
+   "evidence": "apps/yaak-client/package.json#L31"
+  },
+  {
+   "name": "TanStack Query",
+   "unit": "@yaakapp/yaak-client",
+   "evidence": "apps/yaak-client/package.json#L30"
+  },
+  {
+   "name": "TanStack Query",
+   "unit": "@yaakapp/yaak-proxy",
+   "evidence": "apps/yaak-proxy/package.json#L13"
+  },
+  {
+   "name": "Vite+",
+   "unit": "@yaakapp/yaak-client",
+   "evidence": "apps/yaak-client/package.json#L100"
+  },
+  {
+   "name": "Vite+",
+   "unit": "@yaakapp/yaak-proxy",
+   "evidence": "apps/yaak-proxy/package.json#L40"
+  },
+  {
+   "name": "Vitest",
+   "unit": "yaak-monorepo",
+   "evidence": "package.json#L145"
+  },
+  {
+   "name": "Tailwind CSS",
+   "unit": "yaak-monorepo",
+   "evidence": "package.json#L140"
+  },
+  {
+   "name": "Axum",
+   "unit": "yaak-web",
+   "evidence": "crates-server/yaak-web/Cargo.toml#L21"
+  },
+  {
+   "name": "Axum",
+   "unit": "yaak-playground",
+   "evidence": "crates-server/yaak-playground/Cargo.toml#L13"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-fonts",
+   "evidence": "crates-tauri/yaak-fonts/Cargo.toml#L10"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-license",
+   "evidence": "crates-tauri/yaak-license/Cargo.toml#L14"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-mac-window",
+   "evidence": "crates-tauri/yaak-mac-window/Cargo.toml#L22"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-system-appearance",
+   "evidence": "crates-tauri/yaak-system-appearance/Cargo.toml#L17"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-tauri-utils",
+   "evidence": "crates-tauri/yaak-tauri-utils/Cargo.toml#L8"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-updater",
+   "evidence": "crates-tauri/yaak-updater/Cargo.toml#L17"
+  },
+  {
+   "name": "Tauri",
+   "unit": "yaak-window",
+   "evidence": "crates-tauri/yaak-window/Cargo.toml#L13"
+  },
+  {
+   "name": "tonic",
+   "unit": "yaak-grpc",
+   "evidence": "crates/yaak-grpc/Cargo.toml#L23"
+  },
+  {
+   "name": "tonic",
+   "unit": "yaak-proxy-lib",
+   "evidence": "crates-proxy/yaak-proxy-lib/Cargo.toml#L87"
+  },
+  {
+   "name": "rmcp",
+   "unit": "yaak-mcp",
+   "evidence": "crates/yaak-mcp/Cargo.toml#L13"
+  },
+  {
+   "name": "rmcp",
+   "unit": "yaak-cli",
+   "evidence": "crates-cli/yaak-cli/Cargo.toml#L60"
+  },
+  {
+   "name": "wasm-bindgen",
+   "unit": "yaak-templates",
+   "evidence": "crates/yaak-templates/Cargo.toml#L27"
+  },
+  {
+   "name": "wasm-bindgen",
+   "unit": "yaak-query",
+   "evidence": "crates/yaak-query/Cargo.toml#L33"
+  },
+  {
+   "name": "wasm-bindgen",
+   "unit": "yaak-wasm",
+   "evidence": "crates/yaak-wasm/Cargo.toml#L39"
+  },
+  {
+   "name": "MCP TypeScript SDK",
+   "unit": "@yaak/mcp-server",
+   "evidence": "plugins-external/mcp-server/package.json#L20"
+  }
+ ],
+ "services": [
+  {
+   "name": "SQLite",
+   "kind": "database",
+   "evidence": "crates/yaak-models/Cargo.toml#L14"
+  },
+  {
+   "name": "Yaak license server",
+   "kind": "licensing",
+   "evidence": "crates-tauri/yaak-license/src/license.rs#L140"
+  },
+  {
+   "name": "Yaak API",
+   "kind": "api",
+   "evidence": "crates-cli/yaak-cli/src/commands/auth.rs#L101"
+  },
+  {
+   "name": "1Password",
+   "kind": "secrets",
+   "evidence": "plugins/template-function-1password/package.json#L17"
+  },
+  {
+   "name": "Git remote",
+   "kind": "git",
+   "evidence": "crates/yaak-git/Cargo.toml#L9"
+  }
+ ],
+ "needs": {
+  "container": true,
+  "reason": "the full model needs project code run: npm install runs the root prepare script, the bootstrap builds the wasm packages with wasm-pack and vendors plugins, protoc and Node into the Tauri app, and the Tauri builds run beforeBuildCommand"
+ },
+ "traps": [
+  "19 crate folders hold both a Cargo.toml and a package.json (e.g. crates/yaak-models is the cargo crate yaak-models and the npm package @yaakapp-internal/models): two units with the same root, one per ecosystem.",
+  "Two workspaces share the root: the npm workspace of package.json lists 67 members, the Cargo workspace of Cargo.toml lists 39; npm/cli and its six npm/cli-* platform packages are in neither and are standalone packages.",
+  "The npm workspace member names differ from their folders: crates-tauri/yaak-app-client is @yaakapp-internal/tauri-client, packages/plugin-runtime-types is @yaakapp/api, packages/common-lib is @yaakapp-internal/lib.",
+  "package.json overrides vite with npm:@voidzero-dev/vite-plus-core: the vite dependency is Vite+, and the commands are vp dev, vp build, vp test.",
+  "The Cargo workspace patches tauri to a git revision (Cargo.toml:127), so the resolved tauri is not the registry version of Cargo.toml:70.",
+  "pkg/ folders of yaak-templates, yaak-query and yaak-wasm hold committed wasm-pack output, and bindings/ folders hold ts-rs output: generated files committed with the sources.",
+  "vendored/ folders of the Tauri apps (plugins, protoc, Node, proxy helper) do not exist in the repository: the bootstrap writes them.",
+  "The client page is built twice: YAAK_TARGET=web gives the browser build with SQLite in wasm and the yaak-web send server; otherwise the desktop build talks to Rust over Tauri IPC.",
+  "Node is asked as 24.14.0 in .node-version, 24 in CI, 24.22.2 in packages/plugin-runtime/.node-version and 22-slim in Dockerfile.web."
+ ],
+ "unknown": [
+  "languages",
+  "excluded",
+  "units",
+  "dependencies"
+ ],
+ "connections": [
+  {
+   "kind": "ipc-command",
+   "key": "rpc",
+   "provided_by": [
+    "yaak-app-client"
+   ],
+   "used_by": [
+    "@yaakapp-internal/platform"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-app-client/src/rpc_ext.rs",
+    "packages/platform/src/tauri/index.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "rpc",
+   "provided_by": [
+    "yaak-app-proxy"
+   ],
+   "used_by": [
+    "@yaakapp/yaak-proxy"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-app-proxy/src/lib.rs",
+    "apps/yaak-proxy/lib/rpc.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "plugin:yaak-license|activate",
+   "provided_by": [
+    "yaak-license"
+   ],
+   "used_by": [
+    "@yaakapp-internal/license"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-license/src/commands.rs",
+    "crates-tauri/yaak-license/index.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "plugin:yaak-fonts|list",
+   "provided_by": [
+    "yaak-fonts"
+   ],
+   "used_by": [
+    "@yaakapp-internal/fonts"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-fonts/src/commands.rs",
+    "crates-tauri/yaak-fonts/index.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "plugin:yaak-mac-window|set_title",
+   "provided_by": [
+    "yaak-mac-window"
+   ],
+   "used_by": [
+    "@yaakapp-internal/mac-window"
+   ],
+   "evidence": [
+    "crates-tauri/yaak-mac-window/src/commands.rs",
+    "crates-tauri/yaak-mac-window/index.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "POST /v1/http/send",
+   "provided_by": [
+    "yaak-web"
+   ],
+   "used_by": [
+    "@yaakapp-internal/platform"
+   ],
+   "evidence": [
+    "crates-server/yaak-web/src/lib.rs",
+    "packages/platform/src/web/send.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /v1/health",
+   "provided_by": [
+    "yaak-web"
+   ],
+   "used_by": [
+    "@yaakapp-internal/platform"
+   ],
+   "evidence": [
+    "crates-server/yaak-web/src/lib.rs",
+    "packages/platform/src/web/server.ts"
+   ]
+  }
+ ],
+ "cases": [
+  "virtual-root",
+  "independent-units",
+  "name-mismatch",
+  "version-disagree",
+  "version-in-image",
+  "version-range",
+  "dot-folder-facts",
+  "needs-build",
+  "install-scripts",
+  "build-generates-code",
+  "build-variants",
+  "framework-per-unit",
+  "test-only-framework",
+  "saas-service",
+  "undeclared-connections"
+ ]
+}

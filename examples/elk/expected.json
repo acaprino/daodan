@@ -88,5 +88,27 @@
   "framework-through-plugin",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "@elk-zone/elk",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "elk-docs",
+   "kind": "npm-package",
+   "root": "docs",
+   "manifest": "docs/package.json",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  }
  ]
 }

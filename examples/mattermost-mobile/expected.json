@@ -153,5 +153,167 @@
   "framework-from-files",
   "framework-through-plugin",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "mattermost-mobile",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "mattermost-mobile-e2e",
+   "kind": "npm-package",
+   "root": "detox",
+   "manifest": "detox/package.json",
+   "source_roots": [
+    "detox"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "mattermost-mobile-maestro",
+   "kind": "npm-package",
+   "root": "detox/maestro",
+   "manifest": "detox/maestro/package.json",
+   "source_roots": [
+    "detox/maestro"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@mattermost/calls-native",
+   "kind": "npm-package",
+   "root": "libraries/@mattermost/calls-native",
+   "manifest": "libraries/@mattermost/calls-native/package.json",
+   "source_roots": [
+    "libraries/@mattermost/calls-native"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "mattermost-hardware-keyboard",
+   "kind": "npm-package",
+   "root": "libraries/@mattermost/hardware-keyboard",
+   "manifest": "libraries/@mattermost/hardware-keyboard/package.json",
+   "source_roots": [
+    "libraries/@mattermost/hardware-keyboard"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@mattermost/rnshare",
+   "kind": "npm-package",
+   "root": "libraries/@mattermost/rnshare",
+   "manifest": "libraries/@mattermost/rnshare/package.json",
+   "source_roots": [
+    "libraries/@mattermost/rnshare"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@mattermost/rnutils",
+   "kind": "npm-package",
+   "root": "libraries/@mattermost/rnutils",
+   "manifest": "libraries/@mattermost/rnutils/package.json",
+   "source_roots": [
+    "libraries/@mattermost/rnutils"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@mattermost/secure-pdf-viewer",
+   "kind": "npm-package",
+   "root": "libraries/@mattermost/secure-pdf-viewer",
+   "manifest": "libraries/@mattermost/secure-pdf-viewer/package.json",
+   "source_roots": [
+    "libraries/@mattermost/secure-pdf-viewer"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "android",
+   "kind": "gradle-project",
+   "root": "android",
+   "manifest": "android/build.gradle",
+   "source_roots": [
+    "android"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":app",
+   "kind": "gradle-project",
+   "root": "android/app",
+   "manifest": "android/app/build.gradle",
+   "source_roots": [
+    "android/app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "mattermost-mobile-test-runner",
+   "kind": "gradle-project",
+   "root": "test-runner",
+   "manifest": "test-runner/build.gradle.kts",
+   "source_roots": [
+    "test-runner"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Mattermost",
+   "kind": "xcode-project",
+   "root": "ios/Mattermost",
+   "manifest": "ios/Mattermost.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "ios/Mattermost"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NotificationService",
+   "kind": "xcode-project",
+   "root": "ios/NotificationService",
+   "manifest": "ios/Mattermost.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "ios/NotificationService"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MattermostShare",
+   "kind": "xcode-project",
+   "root": "ios/MattermostShare",
+   "manifest": "ios/Mattermost.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "ios/MattermostShare"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Gekidou",
+   "kind": "cocoapods-pod",
+   "root": "ios/Gekidou",
+   "manifest": "ios/Gekidou/Gekidou.podspec",
+   "source_roots": [
+    "ios/Gekidou"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "fastlane",
+   "kind": "ruby-gem",
+   "root": "fastlane",
+   "manifest": "fastlane/Gemfile",
+   "source_roots": [
+    "fastlane"
+   ],
+   "depends_on": []
+  }
  ]
 }

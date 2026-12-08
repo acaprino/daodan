@@ -121,5 +121,137 @@
   "framework-per-unit",
   "test-only-framework",
   "framework-from-files"
+ ],
+ "units": [
+  {
+   "name": "OpenBudgeteer.Blazor",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Blazor",
+   "manifest": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Blazor"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.API",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.API",
+   "manifest": "OpenBudgeteer.API/OpenBudgeteer.API.csproj",
+   "source_roots": [
+    "OpenBudgeteer.API"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core",
+   "manifest": "OpenBudgeteer.Core/OpenBudgeteer.Core.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data",
+   "manifest": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data.Contracts",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data.Contracts",
+   "manifest": "OpenBudgeteer.Core.Data.Contracts/OpenBudgeteer.Core.Data.Contracts.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data.Contracts"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data.Entities",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data.Entities",
+   "manifest": "OpenBudgeteer.Core.Data.Entities/OpenBudgeteer.Core.Data.Entities.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data.Repository",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data.Repository",
+   "manifest": "OpenBudgeteer.Core.Data.Repository/OpenBudgeteer.Core.Data.Repository.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data.Repository"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data.Services",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data.Services",
+   "manifest": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data.Services"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data.MySql.Migrations",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data.MySql.Migrations",
+   "manifest": "OpenBudgeteer.Core.Data.MySql.Migrations/OpenBudgeteer.Core.Data.MySql.Migrations.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data.MySql.Migrations"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data.Postgres.Migrations",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data.Postgres.Migrations",
+   "manifest": "OpenBudgeteer.Core.Data.Postgres.Migrations/OpenBudgeteer.Core.Data.Postgres.Migrations.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data.Postgres.Migrations"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
+   "manifest": "OpenBudgeteer.Core.Data.Sqlite.Migrations/OpenBudgeteer.Core.Data.Sqlite.Migrations.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Data.Sqlite.Migrations"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Core.Test",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Core.Test",
+   "manifest": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Core.Test"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "OpenBudgeteer.Blazor.Test",
+   "kind": "dotnet-project",
+   "root": "OpenBudgeteer.Blazor.Test",
+   "manifest": "OpenBudgeteer.Blazor.Test/OpenBudgeteer.Blazor.Test.csproj",
+   "source_roots": [
+    "OpenBudgeteer.Blazor.Test"
+   ],
+   "depends_on": []
+  }
  ]
 }

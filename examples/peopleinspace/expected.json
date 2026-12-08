@@ -251,5 +251,127 @@
   "test-only-framework",
   "framework-through-plugin",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "PeopleInSpace",
+   "kind": "gradle-project",
+   "root": ".",
+   "manifest": "settings.gradle.kts",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":app",
+   "kind": "gradle-project",
+   "root": "app",
+   "manifest": "app/build.gradle.kts",
+   "source_roots": [
+    "app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":wearApp",
+   "kind": "gradle-project",
+   "root": "wearApp",
+   "manifest": "wearApp/build.gradle.kts",
+   "source_roots": [
+    "wearApp"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":compose-desktop",
+   "kind": "gradle-project",
+   "root": "compose-desktop",
+   "manifest": "compose-desktop/build.gradle.kts",
+   "source_roots": [
+    "compose-desktop"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":compose-web",
+   "kind": "gradle-project",
+   "root": "compose-web",
+   "manifest": "compose-web/build.gradle.kts",
+   "source_roots": [
+    "compose-web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":common",
+   "kind": "gradle-project",
+   "root": "common",
+   "manifest": "common/build.gradle.kts",
+   "source_roots": [
+    "common"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":db",
+   "kind": "gradle-project",
+   "root": "db",
+   "manifest": "db/build.gradle.kts",
+   "source_roots": [
+    "db"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":ios-export",
+   "kind": "gradle-project",
+   "root": "ios-export",
+   "manifest": "ios-export/build.gradle.kts",
+   "source_roots": [
+    "ios-export"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":backend",
+   "kind": "gradle-project",
+   "root": "backend",
+   "manifest": "backend/build.gradle.kts",
+   "source_roots": [
+    "backend"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":mcp-server",
+   "kind": "gradle-project",
+   "root": "mcp-server",
+   "manifest": "mcp-server/build.gradle.kts",
+   "source_roots": [
+    "mcp-server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "PeopleInSpaceSwiftUI",
+   "kind": "xcode-project",
+   "root": "PeopleInSpaceSwiftUI",
+   "manifest": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "PeopleInSpaceSwiftUI"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "PeopleInSpace.Windows.WinUiApp",
+   "kind": "dotnet-project",
+   "root": "windows/WinUiApp",
+   "manifest": "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj",
+   "source_roots": [
+    "windows/WinUiApp"
+   ],
+   "depends_on": []
+  }
  ]
 }

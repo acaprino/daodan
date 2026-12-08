@@ -187,5 +187,17 @@
   "service-from-config",
   "saas-service",
   "framework-from-files"
+ ],
+ "units": [
+  {
+   "name": ".",
+   "kind": "python-package",
+   "root": ".",
+   "manifest": "requirements.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

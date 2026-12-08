@@ -91,5 +91,17 @@
   "service-from-config",
   "saas-service",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": ".",
+   "kind": "ruby-gem",
+   "root": ".",
+   "manifest": "Gemfile",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

@@ -121,5 +121,27 @@
   "service-from-config",
   "saas-service",
   "framework-from-files"
+ ],
+ "units": [
+  {
+   "name": "wger",
+   "kind": "python-package",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ".",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

@@ -244,5 +244,267 @@
   "framework-per-unit",
   "test-only-framework",
   "framework-from-files"
+ ],
+ "units": [
+  {
+   "name": "Clean.Architecture",
+   "kind": "dotnet-project",
+   "root": ".",
+   "manifest": "Clean.Architecture.slnx",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.Core",
+   "kind": "dotnet-project",
+   "root": "src/Clean.Architecture.Core",
+   "manifest": "src/Clean.Architecture.Core/Clean.Architecture.Core.csproj",
+   "source_roots": [
+    "src/Clean.Architecture.Core"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.UseCases",
+   "kind": "dotnet-project",
+   "root": "src/Clean.Architecture.UseCases",
+   "manifest": "src/Clean.Architecture.UseCases/Clean.Architecture.UseCases.csproj",
+   "source_roots": [
+    "src/Clean.Architecture.UseCases"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.Infrastructure",
+   "kind": "dotnet-project",
+   "root": "src/Clean.Architecture.Infrastructure",
+   "manifest": "src/Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj",
+   "source_roots": [
+    "src/Clean.Architecture.Infrastructure"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.Web",
+   "kind": "dotnet-project",
+   "root": "src/Clean.Architecture.Web",
+   "manifest": "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj",
+   "source_roots": [
+    "src/Clean.Architecture.Web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.AspireHost",
+   "kind": "dotnet-project",
+   "root": "src/Clean.Architecture.AspireHost",
+   "manifest": "src/Clean.Architecture.AspireHost/Clean.Architecture.AspireHost.csproj",
+   "source_roots": [
+    "src/Clean.Architecture.AspireHost"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.ServiceDefaults",
+   "kind": "dotnet-project",
+   "root": "src/Clean.Architecture.ServiceDefaults",
+   "manifest": "src/Clean.Architecture.ServiceDefaults/Clean.Architecture.ServiceDefaults.csproj",
+   "source_roots": [
+    "src/Clean.Architecture.ServiceDefaults"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.UnitTests",
+   "kind": "dotnet-project",
+   "root": "tests/Clean.Architecture.UnitTests",
+   "manifest": "tests/Clean.Architecture.UnitTests/Clean.Architecture.UnitTests.csproj",
+   "source_roots": [
+    "tests/Clean.Architecture.UnitTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.IntegrationTests",
+   "kind": "dotnet-project",
+   "root": "tests/Clean.Architecture.IntegrationTests",
+   "manifest": "tests/Clean.Architecture.IntegrationTests/Clean.Architecture.IntegrationTests.csproj",
+   "source_roots": [
+    "tests/Clean.Architecture.IntegrationTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.FunctionalTests",
+   "kind": "dotnet-project",
+   "root": "tests/Clean.Architecture.FunctionalTests",
+   "manifest": "tests/Clean.Architecture.FunctionalTests/Clean.Architecture.FunctionalTests.csproj",
+   "source_roots": [
+    "tests/Clean.Architecture.FunctionalTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Clean.Architecture.AspireTests",
+   "kind": "dotnet-project",
+   "root": "tests/Clean.Architecture.AspireTests",
+   "manifest": "tests/Clean.Architecture.AspireTests/Clean.Architecture.AspireTests.csproj",
+   "source_roots": [
+    "tests/Clean.Architecture.AspireTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MinimalClean.Architecture",
+   "kind": "dotnet-project",
+   "root": "MinimalClean",
+   "manifest": "MinimalClean/MinimalClean.Architecture.slnx",
+   "source_roots": [
+    "MinimalClean"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MinimalClean.Architecture.Web",
+   "kind": "dotnet-project",
+   "root": "MinimalClean/src/MinimalClean.Architecture.Web",
+   "manifest": "MinimalClean/src/MinimalClean.Architecture.Web/MinimalClean.Architecture.Web.csproj",
+   "source_roots": [
+    "MinimalClean/src/MinimalClean.Architecture.Web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MinimalClean.Architecture.AspireHost",
+   "kind": "dotnet-project",
+   "root": "MinimalClean/src/MinimalClean.Architecture.AspireHost",
+   "manifest": "MinimalClean/src/MinimalClean.Architecture.AspireHost/MinimalClean.Architecture.AspireHost.csproj",
+   "source_roots": [
+    "MinimalClean/src/MinimalClean.Architecture.AspireHost"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MinimalClean.Architecture.ServiceDefaults",
+   "kind": "dotnet-project",
+   "root": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults",
+   "manifest": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/MinimalClean.Architecture.ServiceDefaults.csproj",
+   "source_roots": [
+    "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo",
+   "kind": "dotnet-project",
+   "root": "sample",
+   "manifest": "sample/NimblePros.SampleToDo.slnx",
+   "source_roots": [
+    "sample"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.Core",
+   "kind": "dotnet-project",
+   "root": "sample/src/NimblePros.SampleToDo.Core",
+   "manifest": "sample/src/NimblePros.SampleToDo.Core/NimblePros.SampleToDo.Core.csproj",
+   "source_roots": [
+    "sample/src/NimblePros.SampleToDo.Core"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.UseCases",
+   "kind": "dotnet-project",
+   "root": "sample/src/NimblePros.SampleToDo.UseCases",
+   "manifest": "sample/src/NimblePros.SampleToDo.UseCases/NimblePros.SampleToDo.UseCases.csproj",
+   "source_roots": [
+    "sample/src/NimblePros.SampleToDo.UseCases"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.Infrastructure",
+   "kind": "dotnet-project",
+   "root": "sample/src/NimblePros.SampleToDo.Infrastructure",
+   "manifest": "sample/src/NimblePros.SampleToDo.Infrastructure/NimblePros.SampleToDo.Infrastructure.csproj",
+   "source_roots": [
+    "sample/src/NimblePros.SampleToDo.Infrastructure"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.Web",
+   "kind": "dotnet-project",
+   "root": "sample/src/NimblePros.SampleToDo.Web",
+   "manifest": "sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj",
+   "source_roots": [
+    "sample/src/NimblePros.SampleToDo.Web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.AspireHost",
+   "kind": "dotnet-project",
+   "root": "sample/src/NimblePros.SampleToDo.AspireHost",
+   "manifest": "sample/src/NimblePros.SampleToDo.AspireHost/NimblePros.SampleToDo.AspireHost.csproj",
+   "source_roots": [
+    "sample/src/NimblePros.SampleToDo.AspireHost"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.ServiceDefaults",
+   "kind": "dotnet-project",
+   "root": "sample/src/NimblePros.SampleToDo.ServiceDefaults",
+   "manifest": "sample/src/NimblePros.SampleToDo.ServiceDefaults/NimblePros.SampleToDo.ServiceDefaults.csproj",
+   "source_roots": [
+    "sample/src/NimblePros.SampleToDo.ServiceDefaults"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.UnitTests",
+   "kind": "dotnet-project",
+   "root": "sample/tests/NimblePros.SampleToDo.UnitTests",
+   "manifest": "sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj",
+   "source_roots": [
+    "sample/tests/NimblePros.SampleToDo.UnitTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.IntegrationTests",
+   "kind": "dotnet-project",
+   "root": "sample/tests/NimblePros.SampleToDo.IntegrationTests",
+   "manifest": "sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj",
+   "source_roots": [
+    "sample/tests/NimblePros.SampleToDo.IntegrationTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "NimblePros.SampleToDo.FunctionalTests",
+   "kind": "dotnet-project",
+   "root": "sample/tests/NimblePros.SampleToDo.FunctionalTests",
+   "manifest": "sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj",
+   "source_roots": [
+    "sample/tests/NimblePros.SampleToDo.FunctionalTests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "docs",
+   "kind": "hugo-site",
+   "root": "docs",
+   "manifest": "docs/hugo.toml",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  }
  ]
 }

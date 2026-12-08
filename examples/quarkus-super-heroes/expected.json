@@ -439,5 +439,117 @@
   "service-in-infra",
   "service-from-config",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "io.quarkus.sample:super-heroes",
+   "kind": "maven-module",
+   "root": ".",
+   "manifest": "pom.xml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:event-statistics",
+   "kind": "maven-module",
+   "root": "event-statistics",
+   "manifest": "event-statistics/pom.xml",
+   "source_roots": [
+    "event-statistics"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:grpc-locations",
+   "kind": "maven-module",
+   "root": "grpc-locations",
+   "manifest": "grpc-locations/pom.xml",
+   "source_roots": [
+    "grpc-locations"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:rest-fights",
+   "kind": "maven-module",
+   "root": "rest-fights",
+   "manifest": "rest-fights/pom.xml",
+   "source_roots": [
+    "rest-fights"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:rest-heroes",
+   "kind": "maven-module",
+   "root": "rest-heroes",
+   "manifest": "rest-heroes/pom.xml",
+   "source_roots": [
+    "rest-heroes"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:rest-narration",
+   "kind": "maven-module",
+   "root": "rest-narration",
+   "manifest": "rest-narration/pom.xml",
+   "source_roots": [
+    "rest-narration"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:rest-villains",
+   "kind": "maven-module",
+   "root": "rest-villains",
+   "manifest": "rest-villains/pom.xml",
+   "source_roots": [
+    "rest-villains"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:ui-super-heroes",
+   "kind": "maven-module",
+   "root": "ui-super-heroes",
+   "manifest": "ui-super-heroes/pom.xml",
+   "source_roots": [
+    "ui-super-heroes"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+   "kind": "npm-package",
+   "root": "ui-super-heroes/src/main/webui",
+   "manifest": "ui-super-heroes/src/main/webui/package.json",
+   "source_roots": [
+    "ui-super-heroes/src/main/webui"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:jmeter-scripts",
+   "kind": "maven-module",
+   "root": "scripts/jmeter",
+   "manifest": "scripts/jmeter/pom.xml",
+   "source_roots": [
+    "scripts/jmeter"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "io.quarkus.sample.super-heroes:docs",
+   "kind": "maven-module",
+   "root": "docs",
+   "manifest": "docs/pom.xml",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  }
  ]
 }

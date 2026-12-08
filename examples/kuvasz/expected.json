@@ -204,5 +204,87 @@
   "service-in-infra",
   "service-from-config",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "kuvasz",
+   "kind": "gradle-project",
+   "root": ".",
+   "manifest": "settings.gradle.kts",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":app",
+   "kind": "gradle-project",
+   "root": "app",
+   "manifest": "app/build.gradle.kts",
+   "source_roots": [
+    "app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":model",
+   "kind": "gradle-project",
+   "root": "model",
+   "manifest": "model/build.gradle.kts",
+   "source_roots": [
+    "model"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":shared",
+   "kind": "gradle-project",
+   "root": "shared",
+   "manifest": "shared/build.gradle.kts",
+   "source_roots": [
+    "shared"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":ui",
+   "kind": "gradle-project",
+   "root": "ui",
+   "manifest": "ui/build.gradle.kts",
+   "source_roots": [
+    "ui"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "docs",
+   "kind": "python-package",
+   "root": "docs",
+   "manifest": "docs/requirements.txt",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "kbench",
+   "kind": "python-package",
+   "root": "benchmark",
+   "manifest": "benchmark/pyproject.toml",
+   "source_roots": [
+    "benchmark"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "kuvasz-uptime",
+   "kind": "helm-chart",
+   "root": "helm/kuvasz-uptime",
+   "manifest": "helm/kuvasz-uptime/Chart.yaml",
+   "source_roots": [
+    "helm/kuvasz-uptime"
+   ],
+   "depends_on": []
+  }
  ]
 }

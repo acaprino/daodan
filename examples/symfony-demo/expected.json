@@ -61,5 +61,17 @@
   "framework-from-files",
   "framework-through-plugin",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "symfony/symfony-demo",
+   "kind": "composer-package",
+   "root": ".",
+   "manifest": "composer.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }
