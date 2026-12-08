@@ -10,9 +10,10 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
 
 ## Regola di decisione (scritta prima della misura)
 
-1. Ogni variante di `--cgroup` (`leaf`, `plan`) è un insieme di parametri a sé e si corre due volte, ognuna in una VM
-   Sandbox nuova. Una variante passa solo se ognuna delle misure M1-M9 dà `pass` in entrambe le sue corse; una misura
-   `fail`, `error` o `skipped` in una delle due basta a non passare. La sonda passa se passa almeno una variante.
+1. Ogni coppia di `--cgroup` (`leaf`, `plan`) e `--root-mode` (`pivot`, `chroot`) è un insieme di parametri a sé e si
+   corre due volte, ognuna in una VM Sandbox nuova. Una coppia passa solo se ognuna delle misure M1-M9 dà `pass` in
+   entrambe le sue corse; una misura `fail`, `error` o `skipped` in una delle due basta a non passare. La sonda passa se
+   passa almeno una coppia.
 2. Dal piano, testuale: «il percorso Linux entra solo se `RealEngineSmokeTest` (`tests/test_codebase_map_container.py:1994`,
    `:2010`, `:2041`) e il test di namespace generalizzato passano in due corse separate. Altrimenti resta una lacuna con
    la causa che nomina `daemon.log`.» I numeri di riga sono quelli del piano; nel file di oggi la classe comincia alla
@@ -27,10 +28,10 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
      nessun dispositivo a blocchi è visibile (M6).
    - **File dell'host (proprietà 6).** Il namespace di mount del motore non contiene mount fuori dalla sua radice (M6).
      `unshare --root` fa un `chroot`: il namespace resta una copia di quello dell'host, e il demone, root con le sue
-     capability, può uscire dalla radice o creare un dispositivo. Con la sequenza del piano questa condizione è attesa
-     `fail`: la sonda la misura (i mount fuori dalla radice, `CapEff` del demone) perché il risultato lo dica. Passa
-     solo una sequenza con `pivot_root` e lo smontaggio della vecchia radice, che il piano non ha; finché manca, è una
-     lacuna aperta del piano.
+     capability, può uscire dalla radice o creare un dispositivo. Con la sequenza del piano (`--root-mode chroot`)
+     questa condizione è attesa `fail`: la sonda la misura (i mount fuori dalla radice, `CapEff` del demone) perché il
+     risultato lo dica. Può passare solo con `pivot_root` e lo smontaggio della vecchia radice (`--root-mode pivot`),
+     un passo che il piano non ha: se passa solo `pivot`, il codice segue `pivot` e il piano si corregge su quel punto.
    - **Home (punto 4).** La radice del motore e le cartelle sopra sono di root e non scrivibili da gruppo o altri (M9);
      altrimenti lacuna. La sonda misura la home di un login di root; il caso di `sudo -E`, che tiene l'`XDG_CACHE_HOME`
      o il `DAODAN_SHARED_DIR` di un utente, è un controllo: lo stesso esame deve segnalare la home che `engine_home` dà
@@ -59,14 +60,24 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
   `kiri_files`, `rpm_extract`). La sonda importa `daodan.core.container` nella sandbox: nessun pin è copiato a mano.
 - **Home.** `engine_home()` di Daodan come root (`/root/.cache/daodan/engines/kiri/0.3.0`); la radice del motore è la
   cartella `root/` lì dentro.
+- **`--root-mode` (aggiunto l'8 dicembre 2026, dopo la prima corsa e prima di ogni corsa con `pivot`).** La prima
+  corsa (`chroot-leaf-1.json`) ha fermato M3: pasta, che si chiude in un suo namespace di mount, rimonta `/`, e sotto
+  il `chroot` di `unshare --root` `/` non è un punto di mount (`Failed to remount /: Invalid argument`).
+  - `chroot`: la sequenza del piano, come sotto.
+  - `pivot` (predefinito): `unshare` senza `--root`; dentro, la `sh` e util-linux dell'host montano la radice su se
+    stessa, ne fanno `/` con `pivot_root` ed eseguono la `sh` della radice, che smonta la vecchia radice (`umount -l`)
+    e ne toglie la cartella; poi lo stesso script di `chroot`. Il motore non ha più nel suo namespace nessun mount
+    dell'host.
 - **Sequenza di avvio (B1).**
   1. Radice: l'Alpine estratto con il filtro `tar` della libreria standard, che rifiuta percorsi e collegamenti
      insicuri, rimettendo il modo del membro che il filtro toglierebbe (`/tmp` 1777, come in `ensure_distro`); i file
      di Kiri (`KIRI_FILES`) in `usr/bin` di root con modo 0755; `INSTALL_PASTA` eseguito con `unshare --mount --fork
      --root=<radice>`.
-  2. Avvio: `unshare --mount --pid --cgroup --uts --ipc --fork --kill-child --propagation private --root=<radice>`; dentro,
-     prima di `DAEMON` (invariato): proc, sysfs, cgroup2, un tmpfs su `/dev` e un tmpfs su `/run`.
-  3. Ingresso: `nsenter --target <pid> --mount --root=<radice> /usr/bin/env -i HOME=/root /usr/bin/docker -H SOCKET`.
+  2. Avvio: `unshare --mount --pid --cgroup --uts --ipc --fork --kill-child --propagation private --root=<radice>`
+     (con `pivot` senza `--root`, e prima il passo di `pivot_root`); dentro, prima di `DAEMON` (invariato): proc,
+     sysfs, cgroup2, un tmpfs su `/dev` e un tmpfs su `/run`.
+  3. Ingresso: `nsenter --target <pid> --mount --root=<radice> /usr/bin/env -i HOME=/root /usr/bin/docker -H SOCKET`
+     (con `pivot`, `--root` senza valore: `pivot_root` ha portato la radice del lanciatore sulla cartella).
 - **`/dev` del motore.** Un tmpfs con solo `null`, `zero`, `full`, `random`, `urandom`, `tty`, `pts` (devpts proprio,
   `newinstance`) con `ptmx`, `net/tun`, più `shm` e i collegamenti `fd`, `stdin`, `stdout`, `stderr`. I dispositivi
   sono creati con `mknod` dentro la radice, con i numeri fissi del kernel: dopo `--root` il `/dev` dell'host non si
@@ -78,7 +89,8 @@ proprietà di isolamento della strada Windows, e non lasciare nulla dietro di s�
   - `leaf` (predefinito): la correzione della critica; dentro il namespace il primo processo si sposta nella foglia
     `daemon`, il lanciatore torna nel suo cgroup di partenza, e la radice del namespace abilita `memory`, `pids` e `cpu`
     per i figli.
-- **Forme d'ingresso.** M4 prova la forma del piano (`--root=<radice>` sul pid di `unshare`) e la radice del processo
+- **Forme d'ingresso.** M4 prova la forma del piano (`--root=<radice>` sul pid di `unshare`, `--root` senza valore con
+  `pivot`) e la radice del processo
   stesso (`--root` senza valore sul primo processo del namespace). `nsenter` apre la cartella di `--root=<radice>` prima
   di entrare nel namespace, quindi da lì i mount fatti dentro (`/run` con il socket) potrebbero non vedersi; il codice
   usa la forma che passa.
@@ -115,6 +127,7 @@ Ogni misura registra i comandi, i codici d'uscita, l'output utile (tagliato a po
    - `nft monitor` sull'host gira ancora e non vede eventi;
    - il demone ha un namespace di rete suo; `table ip kiri` esiste nel suo namespace (`NETNS`) e non sull'host;
    - il namespace di mount del motore, letto dal lanciatore, non ha mount fuori dalla radice (si registra `CapEff`);
+     con `pivot`, il suo `/` è la cartella della radice e della vecchia radice non resta nulla;
    - la rete fatta da `internal_network` (`INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE`) nasce senza lacuna;
    - un container senza privilegi su quella rete non raggiunge: ogni porta TCP in ascolto nel namespace del motore
      (i router di Kiri, un ascoltatore della sonda), né al gateway né agli indirizzi del namespace; un ascoltatore
@@ -141,6 +154,7 @@ Ogni misura registra i comandi, i codici d'uscita, l'output utile (tagliato a po
 ```sh
 modal run benchmarks/kiri-everywhere/modal_probe.py --out benchmarks/kiri-everywhere/results/<file>.json
 modal run benchmarks/kiri-everywhere/modal_probe.py --cgroup plan --out benchmarks/kiri-everywhere/results/<file>.json
+modal run benchmarks/kiri-everywhere/modal_probe.py --root-mode chroot --out benchmarks/kiri-everywhere/results/<file>.json
 ```
 
 Il punto d'ingresso locale crea la sandbox, le passa la sonda e scrive il JSON che torna: data, id della sandbox,
@@ -150,4 +164,14 @@ Da una sessione cloud, dietro il proxy dell'ambiente, serve `pip install 'modal[
 
 ## Risultati
 
-Nessuna corsa ancora.
+I file in `results/` si chiamano `<root-mode>-<cgroup>-<corsa>.json`.
+
+| Corsa | Data | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `chroot-leaf-1` | 2026-12-08 | pass | pass | fail | skipped | skipped | skipped | skipped | fail | pass |
+
+- **`chroot-leaf-1`.** Kernel Linux 7.3.4 x86_64, Debian 12, util-linux 2.38.1, nessun AppArmor o SELinux; passt
+  2026.05.26-r0, CLI docker 29.9.2. M3: `DAEMON` esce con 4 (`daodan: no network namespace of its own for the
+  engine`) perché pasta non rimonta `/` sotto il `chroot` (`daemon.log`: `Failed to remount /: Invalid argument`;
+  `Couldn't get any nameserver address` è solo un avviso, la radice non ha `resolv.conf`). M8 non passa perché il
+  lanciatore era già uscito: non c'era nulla da uccidere. La coppia `chroot`/`leaf` non passa.

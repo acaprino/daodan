@@ -34,6 +34,8 @@ except ImportError:  # inside the sandbox, where only the probe runs
     modal = None
 
 VARIANTS = ("leaf", "plan")  # `--cgroup`, README «Parametri»
+ROOT_MODES = ("pivot", "chroot")  # `--root-mode`, README «Parametri»
+OLD_ROOT = ".daodan-old-root"  # where `pivot_root` puts the host's root, unmounted at once
 MARKER = "DAODAN_KIRI_PROBE"  # set only by the entrypoint's exec in the sandbox
 PROBE_PATH = "/repo/kiri_probe.py"
 CUT = 4000  # characters of a command's output kept in the result
@@ -73,6 +75,14 @@ DEVICES = ("mount -t tmpfs -o nosuid,noexec,mode=0755,size=1m tmpfs /dev; "
            "ln -s /proc/self/fd/2 /dev/stderr; "
            "mkdir -p /run; mount -t tmpfs -o nosuid,nodev,mode=0755 tmpfs /run; "
            "echo 'daodan-probe: mounts in place'; exec /bin/sh -c \"$1\"")
+# `--root-mode pivot`: the host's root leaves the engine's mount namespace before anything of the engine runs. The
+# host's sh and util-linux bind the root folder on itself (`pivot_root` wants a mount point), make it `/`, and exec the
+# root's sh, which unmounts the old root lazily and removes its folder; $1 is the root folder, $2 the script, $3 DAEMON.
+PIVOT = ("set -e; mount --bind \"$1\" \"$1\"; cd \"$1\"; mkdir -p " + OLD_ROOT + "; "
+         "pivot_root . " + OLD_ROOT + " || { echo 'daodan-probe: pivot_root refused'; exit 8; }; "
+         "cd /; exec /bin/sh -c \"$2\" daodan-probe \"$3\"")
+UNMOUNT_OLD_ROOT = ("set -e; umount -l /" + OLD_ROOT + " || { echo 'daodan-probe: the old root stayed'; exit 9; }; "
+                    "rmdir /" + OLD_ROOT + "; ")
 # A TCP listener that says what it hears, one line per connection (M6).
 LISTEN = ("import socket, sys\n"
           "s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n"
@@ -343,9 +353,11 @@ def measure(results: dict, key: str, title: str, needs: tuple[str, ...], body) -
 
 def entries(state: dict) -> dict[str, list[str]]:
     """The two ways into the engine (README «Forme d'ingresso»): the plan's, with the root folder as `nsenter` opens
-    it before it enters, and the root of the engine's first process as that process sees it."""
+    it before it enters, and the root of the engine's first process as that process sees it. After `pivot_root` the
+    launcher's own root is the root folder (pivot_root(2) moves it), so the plan's form takes `--root` without a value."""
     docker = ["/usr/bin/env", "-i", "HOME=/root", "/usr/bin/docker", "-H", state["container"].SOCKET]
-    return {"plan": [NSENTER, "--target", str(state["daemon"].pid), "--mount", f"--root={state['root']}", *docker],
+    root = "--root" if state["root_mode"] == "pivot" else f"--root={state['root']}"
+    return {"plan": [NSENTER, "--target", str(state["daemon"].pid), "--mount", root, *docker],
             "target-root": [NSENTER, "--target", str(state["child"]), "--mount", "--root", *docker]}
 
 
@@ -533,15 +545,18 @@ def prepare_host(state: dict) -> None:
 
 
 def start(m: Measure, state: dict):
-    container, f, variant = state["container"], m.facts, state["variant"]
+    container, f, variant, mode = state["container"], m.facts, state["variant"], state["root_mode"]
     own = CGROUPS / OWN_CGROUP
-    f["variant"], f["host_setup"] = variant, state["host_setup"]
+    f["variant"], f["root_mode"], f["host_setup"] = variant, mode, state["host_setup"]
     own.mkdir()
     f["own_cgroup_controllers"] = read(own / "cgroup.controllers").split()
     origin = own_cgroup_path()
     script = MOUNTS + (LEAF if variant == "leaf" else "") + DEVICES
-    argv = [UNSHARE, "--mount", "--pid", "--cgroup", "--uts", "--ipc", "--fork", "--kill-child", "--propagation",
-            "private", f"--root={state['root']}", "/bin/sh", "-c", script, "daodan-probe", container.DAEMON]
+    spaces = [UNSHARE, "--mount", "--pid", "--cgroup", "--uts", "--ipc", "--fork", "--kill-child", "--propagation",
+              "private"]
+    argv = ([*spaces, "/bin/sh", "-c", PIVOT, "daodan-probe", str(state["root"]), UNMOUNT_OLD_ROOT + script,
+             container.DAEMON] if mode == "pivot"
+            else [*spaces, f"--root={state['root']}", "/bin/sh", "-c", script, "daodan-probe", container.DAEMON])
 
     def into_own_cgroup() -> None:  # in the child before exec: `unshare` starts in the launcher's cgroup
         (own / "cgroup.procs").write_text("0")
@@ -678,11 +693,22 @@ def isolation(m: Measure, state: dict):
     f["daemon_netns"], f["host_netns"] = ours, host_net
     if ours == host_net:
         failures.append("the daemon is in the host's network namespace")
-    # The host's files: the launcher shares the engine's mount namespace but keeps the host's root, so its mountinfo
-    # lists every mount of that namespace (proc(5); a chrooted process's own list hides those outside its root).
+    # The host's files. With `chroot` the launcher shares the engine's mount namespace but keeps the host's root, so
+    # its mountinfo lists every mount of that namespace (proc(5); a chrooted process's own list hides those outside
+    # its root). With `pivot` the old root was unmounted, and the launcher's root is the engine's: the namespace's `/`
+    # must be the root folder bound on itself (its root within the filesystem is not `/`), and nothing of the old root
+    # may stay.
     launcher, root = state["daemon"].pid, str(state["root"])
-    points = [line.split()[4] for line in read(f"/proc/{launcher}/mountinfo").splitlines() if len(line.split()) > 4]
-    outside = [point for point in points if point != root and not point.startswith(root + "/")]
+    rows = [line.split() for line in read(f"/proc/{launcher}/mountinfo").splitlines() if len(line.split()) > 4]
+    points = [row[4] for row in rows]
+    if state["root_mode"] == "pivot":
+        top = [row[3] for row in rows if row[4] == "/"]
+        f["namespace_root"] = top
+        outside = [point for point in points if point.startswith("/" + OLD_ROOT)]
+        if len(top) != 1 or top[0] == "/" or not root.endswith(top[0]):
+            outside.append(f"/ is {top or 'absent'}, not the root folder {root}")
+    else:
+        outside = [point for point in points if point != root and not point.startswith(root + "/")]
     f["mount_namespaces"] = {"launcher": os.readlink(f"/proc/{launcher}/ns/mnt"),
                              "engine": os.readlink(f"/proc/{child}/ns/mnt"),
                              "host": os.readlink("/proc/self/ns/mnt")}
@@ -904,13 +930,13 @@ def cleanup(m: Measure, state: dict):
     return not failures, "; ".join(failures) or "nothing of the engine left on the host"
 
 
-def inside(variant: str) -> dict:
+def inside(variant: str, root_mode: str) -> dict:
     # The marker alone is a variable anyone can set: the file must also be where only the image puts it.
     if (os.environ.get(MARKER) != "sandbox" or Path(__file__).resolve() != Path(PROBE_PATH) or sys.platform != "linux"
-            or os.geteuid() != 0 or variant not in VARIANTS):
+            or os.geteuid() != 0 or variant not in VARIANTS or root_mode not in ROOT_MODES):
         raise SystemExit("the probe runs only as root inside the Modal VM Sandbox that modal_probe.py creates")
     from daodan.core import container
-    state, results = {"container": container, "variant": variant}, {}
+    state, results = {"container": container, "variant": variant, "root_mode": root_mode}, {}
     measure(results, "M1", "kernel", (), lambda m: kernel(m, state))
     measure(results, "M2", "root", (), lambda m: root_folder(m, state))
     measure(results, "M9", "home ownership", ("M2",), lambda m: ownership(m, state))
@@ -935,6 +961,7 @@ def inside(variant: str) -> dict:
     raw = log.read_bytes() if log and log.is_file() else b""
     return {"date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "variant": variant,
+            "root_mode": root_mode,
             "kernel": results["M1"]["facts"].get("uname"),
             "versions": {"kiri": {"pinned": container.KIRI_VERSION, "server": state.get("kiri")},
                          "kiri_package": results["M2"]["facts"].get("kiri_package"),
@@ -961,9 +988,11 @@ if modal is not None and __name__ != "__main__":
     app = modal.App("daodan-kiri-everywhere", image=image)
 
     @app.local_entrypoint()
-    def main(out: str, cgroup: str = "leaf"):
+    def main(out: str, cgroup: str = "leaf", root_mode: str = "pivot"):
         if cgroup not in VARIANTS:
             raise SystemExit(f"--cgroup is one of {', '.join(VARIANTS)}")
+        if root_mode not in ROOT_MODES:
+            raise SystemExit(f"--root-mode is one of {', '.join(ROOT_MODES)}")
         boxes = modal.App.lookup("daodan-kiri-everywhere-boxes", create_if_missing=True)
         vm = ({"runtime": "vm"} if "runtime" in inspect.signature(modal.Sandbox.create).parameters
               else {"experimental_options": {"vm_runtime": True}})
@@ -971,7 +1000,7 @@ if modal is not None and __name__ != "__main__":
         result, code, pending, said = None, None, "", ""
         try:
             process = box.exec("env", "-u", "DAODAN_SHARED_DIR", "-u", "XDG_CACHE_HOME", "HOME=/root",
-                               "PYTHONPATH=/repo", f"{MARKER}=sandbox", "python", "-B", PROBE_PATH, "inside", cgroup,
+                               "PYTHONPATH=/repo", f"{MARKER}=sandbox", "python", "-B", PROBE_PATH, "inside", cgroup, root_mode,
                                workdir="/repo", timeout=3000)
             for chunk in process.stdout:
                 *lines, pending = (pending + chunk).split("\n")
@@ -998,5 +1027,5 @@ if modal is not None and __name__ != "__main__":
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["inside"]:
-    measured = inside(sys.argv[2] if len(sys.argv) > 2 else "leaf")
+    measured = inside(sys.argv[2] if len(sys.argv) > 2 else "leaf", sys.argv[3] if len(sys.argv) > 3 else "pivot")
     print("RESULT " + json.dumps(measured, ensure_ascii=False), flush=True)
