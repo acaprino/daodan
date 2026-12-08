@@ -422,6 +422,7 @@ def test_multi_surface_and_library_with_aux_cli_round_trip(tmp_path):
 
 def test_visual_inputs_stamp_invalidates_when_runnable_box_changes(tmp_path):
     """Important #1: ViewCache stamp includes runnable-box.json so module classification updates are never stale."""
+    import json
     from daodan.core import visual
     from daodan.core.boxes import runnable
 

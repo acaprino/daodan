@@ -395,6 +395,9 @@ def test_lift_system_nodes_parent_uses_deterministic_majority_vote():
 
 def test_externals_never_attach_to_internal_system_node_and_accept_canonical_unit_key():
     """Important #2, #3, #4: externals skip internal system nodes, accept unambiguous unit_key in used_by, and reject self-loops."""
+    import pytest
+    import real_references
+
     sys_same_name = {
         "case": "c", "commit": "1" * 40, "made": "2026-12-08",
         "areas": [], "packages": [], "gaps": [],
