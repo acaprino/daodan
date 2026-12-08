@@ -1,194 +1,207 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "kotaemon",
- "modules": [
-  {
-   "name": "kotaemon-app",
-   "root": ".",
-   "manifest": "pyproject.toml",
-   "tool": "uv",
-   "lockfile": "uv.lock",
-   "languages": [
-    "python"
-   ],
-   "technologies": [
-    "python",
-    "uv",
-    "setuptools"
-   ],
-   "runnable": true,
-   "type": "web",
-   "description": "Root app whose app.py launches the kotaemon Gradio document-chat web UI built from the ktem package."
-  },
-  {
-   "name": "kotaemon",
-   "root": "libs/kotaemon",
-   "manifest": "libs/kotaemon/pyproject.toml",
-   "tool": "uv",
-   "lockfile": "uv.lock",
-   "languages": [
-    "python"
-   ],
-   "technologies": [
-    "python",
-    "uv",
-    "setuptools"
-   ],
-   "runnable": true,
-   "type": "web",
-   "description": "Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script for prompt-engineering utilities."
-  },
-  {
-   "name": "ktem",
-   "root": "libs/ktem",
-   "manifest": "libs/ktem/pyproject.toml",
-   "tool": "uv",
-   "lockfile": "uv.lock",
-   "languages": [
-    "python"
-   ],
-   "technologies": [
-    "python",
-    "uv",
-    "setuptools",
-    "gradio",
-    "sqlalchemy"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Gradio application package (pages, indices, reasoning pipelines, SQL storage) that the root app instantiates and launches."
-  }
- ],
- "module_edges": [
-  {
-   "from": "kotaemon-app",
-   "to": "kotaemon",
-   "kind": "uv-workspace-dependency",
-   "at": "pyproject.toml:21"
-  },
-  {
-   "from": "kotaemon-app",
-   "to": "ktem",
-   "kind": "uv-workspace-dependency",
-   "at": "pyproject.toml:22"
-  },
-  {
-   "from": "ktem",
-   "to": "kotaemon",
-   "kind": "imports",
-   "at": "libs/ktem/ktem/reasoning/simple.py:34"
-  }
- ],
- "externals": [
-  {
-   "name": "Configured language model",
-   "type": "servizio o API",
-   "used_by": [
-    "libs/ktem/ktem/reasoning/simple.py:308"
-   ]
-  },
-  {
-   "name": "Github Actions",
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "used_by": [
-    ".github/workflows/unit-test.yaml:1",
-    ".github/workflows/build-push-docker.yaml:18"
-   ]
-  }
- ],
- "entry_points": {
-  "main": [
-   {
-    "module": "kotaemon-app",
-    "at": "app.py:18"
-   },
-   {
-    "module": "kotaemon",
-    "symbol": "libs/kotaemon/kotaemon/cli.py::main",
-    "at": "libs/kotaemon/kotaemon/cli.py:20"
-   }
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "kotaemon",
+  "modules": [
+    {
+      "name": "kotaemon-app",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "setuptools"
+      ],
+      "runnable": true,
+      "description": "Root app whose app.py launches the kotaemon Gradio document-chat web UI built from the ktem package.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    },
+    {
+      "name": "kotaemon",
+      "root": "libs/kotaemon",
+      "manifest": "libs/kotaemon/pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "setuptools"
+      ],
+      "runnable": true,
+      "description": "Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script for prompt-engineering utilities.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    },
+    {
+      "name": "ktem",
+      "root": "libs/ktem",
+      "manifest": "libs/ktem/pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "setuptools",
+        "gradio",
+        "sqlalchemy"
+      ],
+      "runnable": false,
+      "description": "Gradio application package (pages, indices, reasoning pipelines, SQL storage) that the root app instantiates and launches.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    }
   ],
-  "page": [
-   {
-    "module": "ktem",
-    "at": "libs/ktem/ktem/main.py:61",
-    "name": "Chat"
-   },
-   {
-    "module": "ktem",
-    "at": "libs/ktem/ktem/main.py:79",
-    "name": "Files"
-   }
+  "module_edges": [
+    {
+      "from": "kotaemon-app",
+      "to": "kotaemon",
+      "kind": "dependency",
+      "at": "pyproject.toml:21",
+      "via": "uv-workspace-dependency"
+    },
+    {
+      "from": "kotaemon-app",
+      "to": "ktem",
+      "kind": "dependency",
+      "at": "pyproject.toml:22",
+      "via": "uv-workspace-dependency"
+    },
+    {
+      "from": "ktem",
+      "to": "kotaemon",
+      "kind": "dependency",
+      "at": "libs/ktem/ktem/reasoning/simple.py:34",
+      "via": "imports"
+    }
   ],
-  "test": [
-   {
-    "module": "kotaemon",
-    "at": "libs/kotaemon/tests/test_indexing_retrieval.py"
-   }
+  "externals": [
+    {
+      "name": "Configured language model",
+      "type": "servizio o API",
+      "used_by": [
+        "libs/ktem/ktem/reasoning/simple.py:308"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/unit-test.yaml:1",
+        ".github/workflows/build-push-docker.yaml:18"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "kotaemon-app",
+        "at": "app.py:18"
+      },
+      {
+        "module": "kotaemon",
+        "symbol": "libs/kotaemon/kotaemon/cli.py::main",
+        "at": "libs/kotaemon/kotaemon/cli.py:20"
+      }
+    ],
+    "page": [
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/main.py:61",
+        "name": "Chat"
+      },
+      {
+        "module": "ktem",
+        "at": "libs/ktem/ktem/main.py:79",
+        "name": "Files"
+      }
+    ],
+    "test": [
+      {
+        "module": "kotaemon",
+        "at": "libs/kotaemon/tests/test_indexing_retrieval.py"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "libs/ktem/ktem/reasoning/simple.py:308",
+      "to": "Configured language model",
+      "kind": "configured pipeline",
+      "operation": "Stream an answer using retrieved evidence"
+    }
+  ],
+  "stores": {
+    "sqlite": {
+      "kind": "sqlite",
+      "declared_in": "flowsettings.py:85",
+      "reads": [
+        "libs/ktem/ktem/db/engine.py:4"
+      ],
+      "writes": []
+    },
+    "docstore": {
+      "kind": "LanceDB",
+      "declared_in": "flowsettings.py:95",
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:182"
+      ],
+      "writes": [
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:82"
+      ]
+    },
+    "vectorstore": {
+      "kind": "Chroma",
+      "declared_in": "flowsettings.py:100",
+      "reads": [
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:170"
+      ],
+      "writes": [
+        "libs/kotaemon/kotaemon/indices/vectorindex.py:90"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Gradio launch and temporary path",
+      "at": "app.py:18"
+    },
+    {
+      "name": "Docker server port",
+      "at": "launch.sh:7"
+    },
+    {
+      "name": "SQLite, LanceDB and Chroma local defaults",
+      "at": "flowsettings.py:85"
+    },
+    {
+      "name": "uv workspace members",
+      "at": "pyproject.toml:41"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Gradio-generated API and optional SSO",
+      "why": "The ordinary app has Gradio components, not handwritten endpoint declarations. Optional standalone wrappers contain separate auth routes."
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {
-   "caller": "libs/ktem/ktem/reasoning/simple.py:308",
-   "to": "Configured language model",
-   "kind": "configured pipeline",
-   "operation": "Stream an answer using retrieved evidence"
-  }
- ],
- "stores": {
-  "sqlite": {
-   "kind": "sqlite",
-   "declared_in": "flowsettings.py:85",
-   "reads": [
-    "libs/ktem/ktem/db/engine.py:4"
-   ],
-   "writes": []
-  },
-  "docstore": {
-   "kind": "LanceDB",
-   "declared_in": "flowsettings.py:95",
-   "reads": [
-    "libs/kotaemon/kotaemon/indices/vectorindex.py:182"
-   ],
-   "writes": [
-    "libs/kotaemon/kotaemon/indices/vectorindex.py:82"
-   ]
-  },
-  "vectorstore": {
-   "kind": "Chroma",
-   "declared_in": "flowsettings.py:100",
-   "reads": [
-    "libs/kotaemon/kotaemon/indices/vectorindex.py:170"
-   ],
-   "writes": [
-    "libs/kotaemon/kotaemon/indices/vectorindex.py:90"
-   ]
-  }
- },
- "config": [
-  {
-   "name": "Gradio launch and temporary path",
-   "at": "app.py:18"
-  },
-  {
-   "name": "Docker server port",
-   "at": "launch.sh:7"
-  },
-  {
-   "name": "SQLite, LanceDB and Chroma local defaults",
-   "at": "flowsettings.py:85"
-  },
-  {
-   "name": "uv workspace members",
-   "at": "pyproject.toml:41"
-  }
- ],
- "gaps": [
-  {
-   "what": "Gradio-generated API and optional SSO",
-   "why": "The ordinary app has Gradio components, not handwritten endpoint declarations. Optional standalone wrappers contain separate auth routes."
-  }
- ]
 }

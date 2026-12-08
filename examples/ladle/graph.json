@@ -19,8 +19,10 @@
         "eslint"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Private root of the pnpm workspace: Turbo scripts that build and test every package, lint, type check and release."
+      "description": "Private root of the pnpm workspace: Turbo scripts that build and test every package, lint, type check and release.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "example",
@@ -37,8 +39,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example story catalogue served and built with the ladle command."
+      "description": "Example story catalogue served and built with the ladle command.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "@ladle/react",
@@ -60,8 +64,12 @@
         "vitest"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Ladle: the ladle command line and programmatic API that serve, build and preview a React story catalogue in the browser with Vite."
+      "description": "Ladle: the ladle command line and programmatic API that serve, build and preview a React story catalogue in the browser with Vite.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "website",
@@ -79,8 +87,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "The Ladle documentation site, built with Docusaurus."
+      "description": "The Ladle documentation site, built with Docusaurus.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "test-addons",
@@ -96,8 +106,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising the add-ons (a11y, actions, backgrounds, controls, docs, MDX, source, width), driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising the add-ons (a11y, actions, backgrounds, controls, docs, MDX, source, width), driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-babel",
@@ -113,8 +125,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising a custom Babel setup, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a custom Babel setup, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-config",
@@ -130,8 +144,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising a JavaScript Ladle config, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a JavaScript Ladle config, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-config-ts",
@@ -147,8 +163,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising a TypeScript Ladle config, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a TypeScript Ladle config, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-css",
@@ -164,8 +182,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising CSS handling, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising CSS handling, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-decorators",
@@ -181,8 +201,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising story decorators, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising story decorators, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-playwright",
@@ -198,8 +220,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising Playwright visual snapshots of stories, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Playwright visual snapshots of stories, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@ladle/playwright-config",
@@ -215,8 +239,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Shared Playwright configuration factory for the end-to-end fixtures (base URL and web server command per port)."
+      "description": "Shared Playwright configuration factory for the end-to-end fixtures (base URL and web server command per port).",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-programmatic",
@@ -233,8 +259,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising the programmatic serve, preview, build and meta API, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising the programmatic serve, preview, build and meta API, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-provider",
@@ -250,8 +278,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising a global provider, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a global provider, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-baseweb",
@@ -267,8 +297,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising Base Web components, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Base Web components, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-msw",
@@ -284,148 +316,173 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end fixture: a Ladle story catalogue exercising Mock Service Worker handlers, driven by Playwright tests."
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Mock Service Worker handlers, driven by Playwright tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "example",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "packages/example/package.json:13"
+      "kind": "dependency",
+      "at": "packages/example/package.json:13",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-addons",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/addons/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/addons/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-addons",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/addons/package.json:18"
+      "kind": "dependency",
+      "at": "e2e/addons/package.json:18",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-babel",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/babel/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/babel/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-babel",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/babel/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/babel/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-config",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/config/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/config/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-config",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/config/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/config/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-config-ts",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/config-ts/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/config-ts/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-config-ts",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/config-ts/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/config-ts/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-css",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/css/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/css/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-css",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/css/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/css/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-decorators",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/decorators/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/decorators/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-decorators",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/decorators/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/decorators/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-playwright",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/playwright/package.json:18"
+      "kind": "dependency",
+      "at": "e2e/playwright/package.json:18",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-playwright",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/playwright/package.json:19"
+      "kind": "dependency",
+      "at": "e2e/playwright/package.json:19",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-programmatic",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/programmatic/package.json:18"
+      "kind": "dependency",
+      "at": "e2e/programmatic/package.json:18",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-programmatic",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/programmatic/package.json:19"
+      "kind": "dependency",
+      "at": "e2e/programmatic/package.json:19",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-provider",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/provider/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/provider/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-provider",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/provider/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/provider/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-baseweb",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/baseweb/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/baseweb/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-baseweb",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/baseweb/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/baseweb/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-msw",
       "to": "@ladle/playwright-config",
-      "kind": "workspace-dependency",
-      "at": "e2e/msw/package.json:16"
+      "kind": "dependency",
+      "at": "e2e/msw/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "test-msw",
       "to": "@ladle/react",
-      "kind": "workspace-dependency",
-      "at": "e2e/msw/package.json:17"
+      "kind": "dependency",
+      "at": "e2e/msw/package.json:17",
+      "via": "workspace-dependency"
     }
   ],
   "externals": [

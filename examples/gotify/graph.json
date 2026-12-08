@@ -55,8 +55,12 @@
         "docker-buildx"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Gotify server: a Go and Gin push notification server with a REST API, a WebSocket stream, plugins and the embedded Web UI."
+      "description": "Gotify server: a Go and Gin push notification server with a REST API, a WebSocket stream, plugins and the embedded Web UI.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "gotify-ui",
@@ -113,31 +117,38 @@
         "docker"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "React and Vite Web UI of Gotify that manages applications, clients, users, plugins and shows the messages."
+      "description": "React and Vite Web UI of Gotify that manages applications, clients, users, plugins and shows the messages.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "github.com/gotify/server/v3",
       "to": "gotify-ui",
-      "kind": "embeds-build-output",
+      "kind": "embeds",
       "declared_in": "ui/serve.go:15",
-      "what": "go:embed of ui/build/* produced by the Vite build"
+      "what": "go:embed of ui/build/* produced by the Vite build",
+      "via": "embeds-build-output"
     },
     {
       "from": "gotify-ui",
       "to": "github.com/gotify/server/v3",
-      "kind": "dev-proxy",
+      "kind": "http",
       "declared_in": "ui/vite.config.ts:48",
-      "what": "Vite dev server proxies API, image and auth paths to the Go server"
+      "what": "Vite dev server proxies API, image and auth paths to the Go server",
+      "via": "dev-proxy"
     },
     {
       "from": "gotify-ui",
       "to": "github.com/gotify/server/v3",
-      "kind": "test-builds-binary",
+      "kind": "tests",
       "declared_in": "ui/src/tests/setup.ts:150",
-      "what": "end-to-end tests build app.go (or copy GOTIFY_EXE) and start it with serve"
+      "what": "end-to-end tests build app.go (or copy GOTIFY_EXE) and start it with serve",
+      "via": "test-builds-binary"
     }
   ],
   "externals": [

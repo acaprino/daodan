@@ -58,7 +58,7 @@
         "windows-exe-info",
         "inno-setup",
         "flatpak",
-        "github-actions",
+        "github.actions",
         "cargo-nextest",
         "clippy",
         "rustfmt",
@@ -77,8 +77,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "The Halloy IRC client, a native desktop application built with iced."
+      "description": "The Halloy IRC client, a native desktop application built with iced.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "data",
@@ -131,8 +135,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Client state and storage of Halloy: configuration, buffers, SQLite history with full-text search, previews, keyring and file uploads."
+      "description": "Client state and storage of Halloy: configuration, buffers, SQLite history with full-text search, previews, keyring and file uploads.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ipc",
@@ -157,8 +163,10 @@
         "interprocess"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Local inter-process channel that passes URLs from a second Halloy launch to the running instance."
+      "description": "Local inter-process channel that passes URLs from a second Halloy launch to the running instance.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "irc",
@@ -196,8 +204,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Async IRC connection layer: TLS, WebSocket, proxies and Tor transports with message codec."
+      "description": "Async IRC connection layer: TLS, WebSocket, proxies and Tor transports with message codec.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "irc_proto",
@@ -230,8 +240,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "IRC protocol messages, commands and their parser."
+      "description": "IRC protocol messages, commands and their parser.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -272,8 +284,10 @@
         "port": null
       },
       "runnable": false,
-      "type": "docs",
-      "description": "The VitePress documentation site of Halloy."
+      "description": "The VitePress documentation site of Halloy.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -281,37 +295,43 @@
       "from": "halloy",
       "to": "data",
       "declared_in": "Cargo.toml:97",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "halloy",
       "to": "ipc",
       "declared_in": "Cargo.toml:98",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "halloy",
       "to": "irc",
       "declared_in": "Cargo.toml:99",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "ipc",
       "to": "data",
       "declared_in": "ipc/Cargo.toml:15",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "data",
       "to": "irc",
       "declared_in": "data/Cargo.toml:105",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "irc",
       "to": "irc_proto",
       "declared_in": "irc/Cargo.toml:41",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     }
   ],
   "externals": [

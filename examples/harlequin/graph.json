@@ -89,7 +89,7 @@
         "pre-commit",
         "pyinstrument",
         "openssh",
-        "github-actions",
+        "github.actions",
         "renovate"
       ],
       "start": {
@@ -104,8 +104,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "Textual terminal SQL IDE with a headless hsql CLI, warm sessions and bundled DuckDB and SQLite adapters."
+      "description": "Textual terminal SQL IDE with a headless hsql CLI, warm sessions and bundled DuckDB and SQLite adapters.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "hsql",
@@ -131,17 +135,20 @@
       ],
       "note": "Empty PyPI metapackage (`bypass-selection = true`) shipping no modules; pins `harlequin==2.18.0` and re-exports `harlequin.hsql:main`.",
       "runnable": false,
-      "type": "config",
-      "description": "Metapackage with no code of its own that installs Harlequin under the hsql name and re-declares its hsql console script."
+      "description": "Metapackage with no code of its own that installs Harlequin under the hsql name and re-declares its hsql console script.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "hsql",
       "to": "harlequin",
-      "kind": "metapackage_dependency",
+      "kind": "dependency",
       "declared_in": "packaging/hsql/pyproject.toml:42",
-      "what": "Exact version pin `harlequin==2.18.0` and shared console script entry point `harlequin.hsql:main`."
+      "what": "Exact version pin `harlequin==2.18.0` and shared console script entry point `harlequin.hsql:main`.",
+      "via": "metapackage_dependency"
     }
   ],
   "externals": [

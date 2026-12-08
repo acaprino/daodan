@@ -42,8 +42,10 @@
         "s6-overlay"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Workspace root: Turborepo and pnpm scripts, Docker and Kubernetes files, development scripts."
+      "description": "Workspace root: Turborepo and pnpm scripts, Docker and Kubernetes files, development scripts.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@karakeep/web",
@@ -72,15 +74,19 @@
         "drizzle-orm",
         "better-sqlite3",
         "radix-ui",
-        "tailwindcss",
+        "tailwind",
         "lexical",
         "i18next",
         "zustand",
         "vitest"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Next.js web app of Karakeep, which also serves the tRPC and REST API."
+      "description": "Next.js web app of Karakeep, which also serves the tRPC and REST API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@karakeep/workers",
@@ -114,8 +120,10 @@
         "vitest"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Background workers that crawl, index, tag and process bookmarks from the job queues."
+      "description": "Background workers that crawl, index, tag and process bookmarks from the job queues.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "@karakeep/browser-extension",
@@ -140,12 +148,16 @@
         "react",
         "react-router",
         "trpc",
-        "tailwindcss",
+        "tailwind",
         "single-file-core"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Chrome and Firefox extension that saves pages and links to Karakeep, built with Vite and CRXJS."
+      "description": "Chrome and Firefox extension that saves pages and links to Karakeep, built with Vite and CRXJS.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@karakeep/cli",
@@ -170,8 +182,10 @@
         "tsx"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command line interface for Karakeep (the karakeep binary)."
+      "description": "Command line interface for Karakeep (the karakeep binary).",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "@karakeep/landing",
@@ -193,11 +207,15 @@
       "technologies": [
         "astro",
         "react",
-        "tailwindcss"
+        "tailwind"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Astro marketing site of Karakeep."
+      "description": "Astro marketing site of Karakeep.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@karakeep/mcp",
@@ -223,8 +241,10 @@
         "vitest"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "MCP server that exposes Karakeep bookmarks, lists, tags and highlights to MCP clients."
+      "description": "MCP server that exposes Karakeep bookmarks, lists, tags and highlights to MCP clients.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@karakeep/mobile",
@@ -260,8 +280,12 @@
         "vitest"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "Expo and React Native mobile app of Karakeep for Android and iOS."
+      "description": "Expo and React Native mobile app of Karakeep for Android and iOS.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "@karakeep/docs",
@@ -286,8 +310,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Docusaurus documentation site, with the API reference generated from the OpenAPI spec."
+      "description": "Docusaurus documentation site, with the API reference generated from the OpenAPI spec.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@karakeep/api",
@@ -315,8 +341,10 @@
         "vitest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Hono REST API routes, mounted by the web app."
+      "description": "Hono REST API routes, mounted by the web app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/benchmarks",
@@ -340,8 +368,10 @@
         "docker-compose"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Benchmark runner that starts a Karakeep stack in Docker, seeds it and measures its APIs."
+      "description": "Benchmark runner that starts a Karakeep stack in Docker, seeds it and measures its APIs.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "@karakeep/db",
@@ -368,8 +398,10 @@
         "dotenv"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Drizzle schema, migrations and database access over SQLite."
+      "description": "Drizzle schema, migrations and database access over SQLite.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/e2e_tests",
@@ -394,8 +426,10 @@
         "aws-sdk"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end API and Playwright web tests run against a Docker Compose stack."
+      "description": "End-to-end API and Playwright web tests run against a Docker Compose stack.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@karakeep/open-api",
@@ -419,8 +453,10 @@
         "tsx"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Script that generates the OpenAPI spec of the REST API from Zod schemas."
+      "description": "Script that generates the OpenAPI spec of the REST API from Zod schemas.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "@karakeep/plugins",
@@ -447,8 +483,10 @@
         "vitest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Pluggable backends for asset storage, queues, rate limiting, search and vector storage."
+      "description": "Pluggable backends for asset storage, queues, rate limiting, search and vector storage.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/sdk",
@@ -472,8 +510,10 @@
         "vite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript SDK for the Karakeep API, generated from the OpenAPI spec."
+      "description": "TypeScript SDK for the Karakeep API, generated from the OpenAPI spec.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/shared",
@@ -501,8 +541,10 @@
         "vitest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared configuration, types, queues, inference clients and utilities."
+      "description": "Shared configuration, types, queues, inference clients and utilities.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/shared-react",
@@ -526,8 +568,10 @@
         "tanstack-query"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React hooks, providers and components shared by the web, mobile and extension apps."
+      "description": "React hooks, providers and components shared by the web, mobile and extension apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/shared-server",
@@ -552,8 +596,10 @@
         "vitest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Server-side shared code: tracing, logging and services used by web and workers."
+      "description": "Server-side shared code: tracing, logging and services used by web and workers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/trpc",
@@ -581,8 +627,10 @@
         "vitest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "tRPC routers and models of Karakeep's application logic."
+      "description": "tRPC routers and models of Karakeep's application logic.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@karakeep/github",
@@ -601,12 +649,14 @@
         }
       ],
       "technologies": [
-        "github-actions",
+        "github.actions",
         "pnpm"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Composite GitHub Actions setup action used by the workflows."
+      "description": "Composite GitHub Actions setup action used by the workflows.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "oxlint",
@@ -622,8 +672,10 @@
         "oxlint"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Shared oxlint configurations."
+      "description": "Shared oxlint configurations.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@karakeep/tailwind-config",
@@ -637,11 +689,13 @@
       ],
       "toolchains": [],
       "technologies": [
-        "tailwindcss"
+        "tailwind"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Shared Tailwind configuration for the web and native apps."
+      "description": "Shared Tailwind configuration for the web and native apps.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@karakeep/tsconfig",
@@ -657,8 +711,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Shared TypeScript configurations."
+      "description": "Shared TypeScript configurations.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@karakeep/compare-models",
@@ -682,8 +738,10 @@
         "chalk"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Standalone tool to compare tagging performance between AI models."
+      "description": "Standalone tool to compare tagging performance between AI models.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "@karakeep/seed-snapshot",
@@ -707,424 +765,495 @@
         "docker-compose"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Tool that records a seed snapshot of a Karakeep stack and applies it to a development database."
+      "description": "Tool that records a seed snapshot of a Karakeep stack and applies it to a development database.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@karakeep/browser-extension",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/browser-extension/package.json:17"
+      "kind": "dependency",
+      "declared_in": "apps/browser-extension/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/browser-extension",
       "to": "@karakeep/shared-react",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/browser-extension/package.json:18"
+      "kind": "dependency",
+      "declared_in": "apps/browser-extension/package.json:18",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/browser-extension",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/browser-extension/package.json:19"
+      "kind": "dependency",
+      "declared_in": "apps/browser-extension/package.json:19",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/browser-extension",
       "to": "@karakeep/tailwind-config",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/browser-extension/package.json:46"
+      "kind": "dev-dependency",
+      "declared_in": "apps/browser-extension/package.json:46",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/browser-extension",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/browser-extension/package.json:47"
+      "kind": "dev-dependency",
+      "declared_in": "apps/browser-extension/package.json:47",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/cli",
       "to": "@karakeep/shared",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/cli/package.json:19"
+      "kind": "dev-dependency",
+      "declared_in": "apps/cli/package.json:19",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/cli",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/cli/package.json:20"
+      "kind": "dev-dependency",
+      "declared_in": "apps/cli/package.json:20",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/cli",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/cli/package.json:21"
+      "kind": "dev-dependency",
+      "declared_in": "apps/cli/package.json:21",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/landing",
       "to": "@karakeep/tailwind-config",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/landing/package.json:35"
+      "kind": "dev-dependency",
+      "declared_in": "apps/landing/package.json:35",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/landing",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/landing/package.json:36"
+      "kind": "dev-dependency",
+      "declared_in": "apps/landing/package.json:36",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/mcp",
       "to": "@karakeep/shared",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/mcp/package.json:17"
+      "kind": "dev-dependency",
+      "declared_in": "apps/mcp/package.json:17",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/mcp",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/mcp/package.json:18"
+      "kind": "dev-dependency",
+      "declared_in": "apps/mcp/package.json:18",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/mcp",
       "to": "@karakeep/sdk",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/mcp/package.json:43"
+      "kind": "dependency",
+      "declared_in": "apps/mcp/package.json:43",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/mobile",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/mobile/package.json:28"
+      "kind": "dependency",
+      "declared_in": "apps/mobile/package.json:28",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/mobile",
       "to": "@karakeep/shared-react",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/mobile/package.json:29"
+      "kind": "dependency",
+      "declared_in": "apps/mobile/package.json:29",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/mobile",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/mobile/package.json:30"
+      "kind": "dependency",
+      "declared_in": "apps/mobile/package.json:30",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/mobile",
       "to": "@karakeep/tailwind-config",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/mobile/package.json:102"
+      "kind": "dev-dependency",
+      "declared_in": "apps/mobile/package.json:102",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/mobile",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/mobile/package.json:103"
+      "kind": "dev-dependency",
+      "declared_in": "apps/mobile/package.json:103",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/api",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/web/package.json:24"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:24",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/db",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/web/package.json:25"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:25",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/web/package.json:26"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:26",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/shared-react",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/web/package.json:27"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:27",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/shared-server",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/web/package.json:28"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:28",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/web/package.json:29"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:29",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/tailwind-config",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/web/package.json:104"
+      "kind": "dev-dependency",
+      "declared_in": "apps/web/package.json:104",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/web",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "apps/web/package.json:105"
+      "kind": "dev-dependency",
+      "declared_in": "apps/web/package.json:105",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/workers",
       "to": "@karakeep/db",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/workers/package.json:12"
+      "kind": "dependency",
+      "declared_in": "apps/workers/package.json:12",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/workers",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/workers/package.json:13"
+      "kind": "dependency",
+      "declared_in": "apps/workers/package.json:13",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/workers",
       "to": "@karakeep/shared-server",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/workers/package.json:14"
+      "kind": "dependency",
+      "declared_in": "apps/workers/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/workers",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/workers/package.json:15"
+      "kind": "dependency",
+      "declared_in": "apps/workers/package.json:15",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/workers",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/workers/package.json:16"
+      "kind": "dependency",
+      "declared_in": "apps/workers/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/api",
       "to": "@karakeep/db",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/api/package.json:20"
+      "kind": "dependency",
+      "declared_in": "packages/api/package.json:20",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/api",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/api/package.json:21"
+      "kind": "dependency",
+      "declared_in": "packages/api/package.json:21",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/api",
       "to": "@karakeep/shared-server",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/api/package.json:22"
+      "kind": "dependency",
+      "declared_in": "packages/api/package.json:22",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/api",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/api/package.json:23"
+      "kind": "dependency",
+      "declared_in": "packages/api/package.json:23",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/api",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/api/package.json:33"
+      "kind": "dev-dependency",
+      "declared_in": "packages/api/package.json:33",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/benchmarks",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/benchmarks/package.json:16"
+      "kind": "dependency",
+      "declared_in": "packages/benchmarks/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/benchmarks",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/benchmarks/package.json:17"
+      "kind": "dependency",
+      "declared_in": "packages/benchmarks/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/benchmarks",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/benchmarks/package.json:25"
+      "kind": "dev-dependency",
+      "declared_in": "packages/benchmarks/package.json:25",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/db",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/db/package.json:19"
+      "kind": "dependency",
+      "declared_in": "packages/db/package.json:19",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/db",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/db/package.json:27"
+      "kind": "dev-dependency",
+      "declared_in": "packages/db/package.json:27",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/e2e_tests",
       "to": "@karakeep/plugins",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/e2e_tests/package.json:20"
+      "kind": "dependency",
+      "declared_in": "packages/e2e_tests/package.json:20",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/e2e_tests",
       "to": "@karakeep/sdk",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/e2e_tests/package.json:21"
+      "kind": "dependency",
+      "declared_in": "packages/e2e_tests/package.json:21",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/e2e_tests",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/e2e_tests/package.json:22"
+      "kind": "dependency",
+      "declared_in": "packages/e2e_tests/package.json:22",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/e2e_tests",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/e2e_tests/package.json:23"
+      "kind": "dependency",
+      "declared_in": "packages/e2e_tests/package.json:23",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/e2e_tests",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/e2e_tests/package.json:29"
+      "kind": "dev-dependency",
+      "declared_in": "packages/e2e_tests/package.json:29",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/open-api",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/open-api/package.json:9"
+      "kind": "dependency",
+      "declared_in": "packages/open-api/package.json:9",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/open-api",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/open-api/package.json:13"
+      "kind": "dev-dependency",
+      "declared_in": "packages/open-api/package.json:13",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/plugins",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/plugins/package.json:29"
+      "kind": "dependency",
+      "declared_in": "packages/plugins/package.json:29",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/plugins",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/plugins/package.json:39"
+      "kind": "dev-dependency",
+      "declared_in": "packages/plugins/package.json:39",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/sdk",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/sdk/package.json:25"
+      "kind": "dev-dependency",
+      "declared_in": "packages/sdk/package.json:25",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/shared-react",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/shared-react/package.json:8"
+      "kind": "dependency",
+      "declared_in": "packages/shared-react/package.json:8",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/shared-react",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/shared-react/package.json:9"
+      "kind": "dependency",
+      "declared_in": "packages/shared-react/package.json:9",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/shared-react",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/shared-react/package.json:23"
+      "kind": "dev-dependency",
+      "declared_in": "packages/shared-react/package.json:23",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/shared-server",
       "to": "@karakeep/db",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/shared-server/package.json:8"
+      "kind": "dependency",
+      "declared_in": "packages/shared-server/package.json:8",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/shared-server",
       "to": "@karakeep/plugins",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/shared-server/package.json:9"
+      "kind": "dependency",
+      "declared_in": "packages/shared-server/package.json:9",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/shared-server",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/shared-server/package.json:10"
+      "kind": "dependency",
+      "declared_in": "packages/shared-server/package.json:10",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/shared-server",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/shared-server/package.json:28"
+      "kind": "dev-dependency",
+      "declared_in": "packages/shared-server/package.json:28",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/shared",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/shared/package.json:21"
+      "kind": "dev-dependency",
+      "declared_in": "packages/shared/package.json:21",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/trpc",
       "to": "@karakeep/db",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/trpc/package.json:16"
+      "kind": "dependency",
+      "declared_in": "packages/trpc/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/trpc",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/trpc/package.json:17"
+      "kind": "dependency",
+      "declared_in": "packages/trpc/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/trpc",
       "to": "@karakeep/shared-server",
-      "kind": "workspace-dependency",
-      "declared_in": "packages/trpc/package.json:18"
+      "kind": "dependency",
+      "declared_in": "packages/trpc/package.json:18",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/trpc",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "packages/trpc/package.json:32"
+      "kind": "dev-dependency",
+      "declared_in": "packages/trpc/package.json:32",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/tailwind-config",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "tooling/tailwind/package.json:28"
+      "kind": "dev-dependency",
+      "declared_in": "tooling/tailwind/package.json:28",
+      "via": "workspace-dev-dependency"
     },
     {
       "from": "@karakeep/compare-models",
       "to": "@karakeep/sdk",
-      "kind": "workspace-dependency",
-      "declared_in": "tools/compare-models/package.json:14"
+      "kind": "dependency",
+      "declared_in": "tools/compare-models/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/compare-models",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "tools/compare-models/package.json:15"
+      "kind": "dependency",
+      "declared_in": "tools/compare-models/package.json:15",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/seed-snapshot",
       "to": "@karakeep/shared",
-      "kind": "workspace-dependency",
-      "declared_in": "tools/seed-snapshot/package.json:17"
+      "kind": "dependency",
+      "declared_in": "tools/seed-snapshot/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/seed-snapshot",
       "to": "@karakeep/trpc",
-      "kind": "workspace-dependency",
-      "declared_in": "tools/seed-snapshot/package.json:18"
+      "kind": "dependency",
+      "declared_in": "tools/seed-snapshot/package.json:18",
+      "via": "workspace-dependency"
     },
     {
       "from": "@karakeep/seed-snapshot",
       "to": "@karakeep/tsconfig",
-      "kind": "workspace-dev-dependency",
-      "declared_in": "tools/seed-snapshot/package.json:23"
+      "kind": "dev-dependency",
+      "declared_in": "tools/seed-snapshot/package.json:23",
+      "via": "workspace-dev-dependency"
     }
   ],
   "externals": [

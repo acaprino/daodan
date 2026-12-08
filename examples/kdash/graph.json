@@ -54,63 +54,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "Ratatui terminal dashboard for Kubernetes that lists and watches cluster resources through kube-rs and runs kubectl describe, exec, edit and port-forward."
-    },
-    {
-      "name": null,
-      "root": "deployment",
-      "tool": null,
-      "manifest": null,
-      "lockfile": null,
-      "languages": [
-        "python",
-        "shell"
-      ],
-      "toolchains": [],
-      "technologies": [
-        "python",
-        "unittest"
-      ],
-      "test": {
-        "command": "python3 deployment/aur/packager_test.py",
-        "declared_in": ".github/workflows/ci.yml:144",
-        "runner": "unittest",
-        "source": "ci"
-      },
-      "runnable": false,
-      "type": "tooling",
-      "description": "Python release packagers that render the Homebrew, Chocolatey, Scoop and AUR manifests, with their unit tests."
-    },
-    {
-      "name": null,
-      "root": "scripts",
-      "tool": null,
-      "manifest": null,
-      "lockfile": null,
-      "languages": [
-        "shell",
-        "powershell",
-        "python"
-      ],
-      "toolchains": [],
-      "technologies": [
-        "bats",
-        "pexpect",
-        "powershell",
-        "pyte",
-        "python",
-        "shellcheck"
-      ],
-      "test": {
-        "command": "bats scripts/install.test.bats",
-        "declared_in": ".github/workflows/ci.yml:142",
-        "runner": "bats",
-        "source": "ci"
-      },
-      "runnable": false,
-      "type": "tooling",
-      "description": "Install scripts that download a released binary, their bats tests, and the pexpect UAT harness that records the terminal UI."
+      "description": "Ratatui terminal dashboard for Kubernetes that lists and watches cluster resources through kube-rs and runs kubectl describe, exec, edit and port-forward.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     }
   ],
   "module_edges": [],
@@ -301,49 +250,49 @@
         "kind": "tui"
       },
       {
-        "module": "scripts",
+        "module": null,
         "binary": "install.sh",
         "symbol": "scripts/install.sh",
         "at": "scripts/install.sh:1",
         "kind": "cli"
       },
       {
-        "module": "scripts",
+        "module": null,
         "binary": "install.ps1",
         "symbol": "scripts/install.ps1",
         "at": "scripts/install.ps1:29",
         "kind": "cli"
       },
       {
-        "module": "scripts",
+        "module": null,
         "binary": "harness.py",
         "symbol": "scripts/uat/harness.py::main",
         "at": "scripts/uat/harness.py:263",
         "kind": "cli"
       },
       {
-        "module": "deployment",
+        "module": null,
         "binary": "packager.py",
         "symbol": "deployment/aur/packager.py::main",
         "at": "deployment/aur/packager.py:156",
         "kind": "cli"
       },
       {
-        "module": "deployment",
+        "module": null,
         "binary": "packager.py",
         "symbol": "deployment/homebrew/packager.py",
         "at": "deployment/homebrew/packager.py:5",
         "kind": "cli"
       },
       {
-        "module": "deployment",
+        "module": null,
         "binary": "packager.py",
         "symbol": "deployment/chocolatey/packager.py",
         "at": "deployment/chocolatey/packager.py:5",
         "kind": "cli"
       },
       {
-        "module": "deployment",
+        "module": null,
         "binary": "packager.py",
         "symbol": "deployment/scoop/packager.py",
         "at": "deployment/scoop/packager.py:5",
@@ -510,19 +459,19 @@
         "kind": "unit"
       },
       {
-        "module": "scripts",
+        "module": null,
         "at": "scripts/install.test.bats:147",
         "runner": "bats",
         "kind": "unit"
       },
       {
-        "module": "deployment",
+        "module": null,
         "at": "deployment/aur/packager_test.py:55",
         "runner": "unittest",
         "kind": "unit"
       },
       {
-        "module": "scripts",
+        "module": null,
         "at": "scripts/uat/harness.py:120",
         "runner": "harness.py (pexpect, pyte)",
         "kind": "ui"

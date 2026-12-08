@@ -61,7 +61,7 @@
         "flake-parts",
         "direnv",
         "taskfile",
-        "github-actions",
+        "github.actions",
         "bash"
       ],
       "start": {
@@ -80,8 +80,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "Bubble Tea terminal UI for the Jujutsu version control system, with Lua scripting and an askpass credential server."
+      "description": "Bubble Tea terminal UI for the Jujutsu version control system, with Lua scripting and an askpass credential server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "github.com/idursun/jjui/e2e",
@@ -135,15 +139,17 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "PTY end-to-end test suite that drives the compiled jjui binary through libghostty inside Docker."
+      "description": "PTY end-to-end test suite that drives the compiled jjui binary through libghostty inside Docker.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "github.com/idursun/jjui/e2e",
       "to": "github.com/idursun/jjui",
-      "kind": "cli-binary",
+      "kind": "launches",
       "at": "e2e/setup.go:46",
       "via": "compiles ./cmd/jjui to /tmp/jjui and spawns it in a PTY via JJUI_BIN",
       "declared_in": [

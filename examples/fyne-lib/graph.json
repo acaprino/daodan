@@ -28,8 +28,10 @@
         "CGO"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Fyne, a cross-platform Go GUI toolkit with desktop, mobile and browser drivers, widgets, themes and a test driver."
+      "description": "Fyne, a cross-platform Go GUI toolkit with desktop, mobile and browser drivers, widgets, themes and a test driver.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

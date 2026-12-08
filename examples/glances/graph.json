@@ -136,8 +136,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "Glances, a cross-platform system monitor: a curses dashboard, a client/server mode, a FastAPI REST API and MCP server with the Web UI, and exporters of its metrics to many backends."
+      "description": "Glances, a cross-platform system monitor: a curses dashboard, a client/server mode, a FastAPI REST API and MCP server with the Web UI, and exporters of its metrics to many backends.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": null,
@@ -183,28 +187,35 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The Vue 3 Web UI of Glances, bundled by Webpack into the static files the Glances web server serves."
+      "description": "The Vue 3 Web UI of Glances, bundled by Webpack into the static files the Glances web server serves.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "Glances",
       "to": "glances/outputs/static",
-      "kind": "serves-static-bundle",
-      "declared_in": "glances/webserver.py:102"
+      "kind": "assets",
+      "declared_in": "glances/webserver.py:102",
+      "via": "serves-static-bundle"
     },
     {
       "from": "glances/outputs/static",
       "to": "Glances",
-      "kind": "http-api-client",
-      "declared_in": "glances/outputs/static/js/api.js:257"
+      "kind": "http",
+      "declared_in": "glances/outputs/static/js/api.js:257",
+      "via": "http-api-client"
     },
     {
       "from": "glances/outputs/static",
       "to": "Glances",
-      "kind": "dev-proxy",
-      "declared_in": "glances/outputs/static/webpack.config.js:93"
+      "kind": "http",
+      "declared_in": "glances/outputs/static/webpack.config.js:93",
+      "via": "dev-proxy"
     }
   ],
   "externals": [

@@ -77,7 +77,7 @@
         "request",
         "node-fetch",
         "@hapi/bourne",
-        "github-actions",
+        "github.actions",
         "axios",
         "bluebird",
         "then-busboy",
@@ -94,8 +94,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Human-friendly HTTP request library for Node.js with promise and stream APIs, HTTP/2, caching, retries, pagination and hooks."
+      "description": "Human-friendly HTTP request library for Node.js with promise and stream APIs, HTTP/2, caching, retries, pagination and hooks.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

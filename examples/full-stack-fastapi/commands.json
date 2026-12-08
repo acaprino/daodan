@@ -1081,7 +1081,7 @@
     },
     {
       "kind": "starts",
-      "unit": "fastapi-full-stack-template",
+      "unit": null,
       "interface": "Frontend",
       "root": ".",
       "argv": [
@@ -1102,7 +1102,8 @@
       "in_daodan": "not measured",
       "targets": [
         "frontend"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -1287,7 +1288,7 @@
     },
     {
       "kind": "starts",
-      "unit": "fastapi-full-stack-template",
+      "unit": null,
       "root": ".",
       "argv": [
         "bun",
@@ -1307,7 +1308,8 @@
       "in_daodan": "not measured",
       "targets": [
         "emails"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "builds",
@@ -1740,7 +1742,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "fastapi-full-stack-template",
       "root": ".",
       "argv": [
         "bash",
@@ -1794,7 +1796,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "fastapi-full-stack-template",
       "root": ".",
       "argv": [
         "bash",
@@ -1813,7 +1815,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@uv",
       "root": "backend",
       "argv": [
         "uv",
@@ -1864,7 +1866,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "fastapi-full-stack-template",
       "root": ".",
       "argv": [
         "bun",
@@ -1961,7 +1963,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@uv",
       "root": ".",
       "argv": [
         "uv",
@@ -1973,7 +1975,7 @@
       "declared_in": ".github/workflows/pre-commit.yml:57",
       "has": "uv sync --all-packages",
       "targets": [
-        ".",
+        ".@uv",
         "app"
       ],
       "needs": {
@@ -3531,7 +3533,7 @@
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": ".@uv",
       "what": "Commands of the uv root for checks and release: uv run prek run ... (.github/workflows/pre-commit.yml:62) and the hooks of .pre-commit-config.yaml; uv run python scripts/prepare_release.py prepare, current-version and release-notes (.github/workflows/prepare-release.yml:48, create-draft-release.yml:39-40); uv run python scripts/add_latest_release_date.py (.pre-commit-config.yaml:72); uv run fastapi deploy (.github/workflows/deploy.yml:51); uv run smokeshow upload backend/htmlcov (.github/workflows/smokeshow.yml:40); uv run coverage report --fail-under=90, from the backend folder (.github/workflows/test-backend.yml:44).",
       "why": "Checks, release and publication of reports: none of the five kinds."
     },

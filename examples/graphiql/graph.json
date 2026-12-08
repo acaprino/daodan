@@ -48,8 +48,10 @@
       ],
       "note": "the private root of the pnpm workspace: Turbo scripts that forward to the members, the repository scripts under scripts/ with their node:test specs, and the shared configuration under resources/",
       "runnable": false,
-      "type": "workspace",
-      "description": "Private root of the pnpm and Turbo workspace: scripts that build, test, lint and release the packages, with the Netlify build of the demo site."
+      "description": "Private root of the pnpm and Turbo workspace: scripts that build, test, lint and release the packages, with the Netlify build of the demo site.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "cm6-graphql",
@@ -70,8 +72,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "GraphQL language support for CodeMirror 6: a Lezer grammar with highlighting, linting and completion."
+      "description": "GraphQL language support for CodeMirror 6: a Lezer grammar with highlighting, linting and completion.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "codemirror-graphql",
@@ -91,8 +95,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "GraphQL mode and helpers for CodeMirror 5 and 6: hinting, linting, info and jump to definition."
+      "description": "GraphQL mode and helpers for CodeMirror 5 and 6: hinting, linting, info and jump to definition.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "graphiql-e2e",
@@ -117,8 +123,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "The GraphiQL demo page built with Vite and its Cypress end-to-end and accessibility suite against GraphiQL."
+      "description": "The GraphiQL demo page built with Vite and its Cypress end-to-end and accessibility suite against GraphiQL.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@graphiql/plugin-code-exporter",
@@ -137,8 +145,10 @@
         "graphiql-code-exporter"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "GraphiQL plugin that exports the current operation as code snippets."
+      "description": "GraphiQL plugin that exports the current operation as code snippets.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@graphiql/plugin-collections",
@@ -161,8 +171,10 @@
         "jsdom"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "First-party GraphiQL plugin that keeps collections of saved operations."
+      "description": "First-party GraphiQL plugin that keeps collections of saved operations.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@graphiql/plugin-doc-explorer",
@@ -185,8 +197,10 @@
         "jsdom"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "GraphiQL plugin that browses the schema documentation."
+      "description": "GraphiQL plugin that browses the schema documentation.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@graphiql/plugin-history",
@@ -207,8 +221,10 @@
         "jsdom"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "GraphiQL plugin that lists and restores past operations."
+      "description": "GraphiQL plugin that lists and restores past operations.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@graphiql/plugin-query-builder",
@@ -229,8 +245,10 @@
         "jsdom"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "First-party GraphiQL plugin with a visual query builder."
+      "description": "First-party GraphiQL plugin with a visual query builder.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@graphiql/react",
@@ -261,8 +279,10 @@
         "jsdom"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React SDK of GraphiQL: editors, stores, providers and UI components to build GraphiQL-like IDEs."
+      "description": "React SDK of GraphiQL: editors, stores, providers and UI components to build GraphiQL-like IDEs.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@graphiql/toolkit",
@@ -282,8 +302,10 @@
         "jsdom"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Utilities of GraphiQL: fetchers over HTTP, multipart and graphql-ws, and storage helpers."
+      "description": "Utilities of GraphiQL: fetchers over HTTP, multipart and graphql-ws, and storage helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "graphiql",
@@ -303,8 +325,10 @@
         "jsdom"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "GraphiQL, the in-browser GraphQL IDE as a React component."
+      "description": "GraphiQL, the in-browser GraphQL IDE as a React component.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "graphql-language-service-cli",
@@ -323,8 +347,10 @@
         "typescript"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "The graphql-lsp command line: starts the GraphQL language server and runs validation, autocompletion and outline from the terminal."
+      "description": "The graphql-lsp command line: starts the GraphQL language server and runs validation, autocompletion and outline from the terminal.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "graphql-language-service-server",
@@ -349,8 +375,10 @@
         "msw"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The GraphQL language server process logic over the Language Server Protocol, used by the CLI and the VS Code extension."
+      "description": "The GraphQL language server process logic over the Language Server Protocol, used by the CLI and the VS Code extension.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "graphql-language-service",
@@ -369,8 +397,10 @@
         "benchmark"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Runtime independent GraphQL language service: parser, autocompletion, diagnostics and hover."
+      "description": "Runtime independent GraphQL language service: parser, autocompletion, diagnostics and hover.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "monaco-graphql",
@@ -389,8 +419,10 @@
         "vitest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "GraphQL language mode for the Monaco editor, with a web worker running the language service."
+      "description": "GraphQL language mode for the Monaco editor, with a web worker running the language service.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "vscode-graphql-execution",
@@ -420,8 +452,10 @@
         "ovsx"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "VS Code extension that executes GraphQL operations embedded in source code."
+      "description": "VS Code extension that executes GraphQL operations embedded in source code.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "vscode-graphql-syntax",
@@ -447,8 +481,10 @@
         "vsce"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "VS Code extension with TextMate grammars for GraphQL files and GraphQL embedded in other languages."
+      "description": "VS Code extension with TextMate grammars for GraphQL files and GraphQL embedded in other languages.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "vscode-graphql",
@@ -476,8 +512,10 @@
         "ovsx"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "VS Code extension that runs the GraphQL language server for completion, validation, definitions and hover."
+      "description": "VS Code extension that runs the GraphQL language server for completion, validation, definitions and hover.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "netlify-function",
@@ -496,8 +534,10 @@
       ],
       "note": "imports the test schema of packages/graphiql-e2e/test by relative path and the types of @netlify/functions, which no manifest declares",
       "runnable": false,
-      "type": "example",
-      "description": "Netlify function that serves the test GraphQL schema to the hosted GraphiQL demo."
+      "description": "Netlify function that serves the test GraphQL schema to the hosted GraphiQL demo.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "test-server",
@@ -517,8 +557,10 @@
         "graphql"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Express GraphQL server with the test schema over HTTP and WebSocket, used by the end-to-end suite."
+      "description": "Express GraphQL server with the test schema over HTTP and WebSocket, used by the end-to-end suite.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "example-cm6-graphql-legacy-parcel",
@@ -538,8 +580,10 @@
       ],
       "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install",
       "runnable": false,
-      "type": "example",
-      "description": "Parcel example of codemirror-graphql with CodeMirror 6 through the legacy mode."
+      "description": "Parcel example of codemirror-graphql with CodeMirror 6 through the legacy mode.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-cm6-graphql-parcel",
@@ -559,8 +603,10 @@
       ],
       "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install",
       "runnable": false,
-      "type": "example",
-      "description": "Parcel example of the cm6-graphql CodeMirror 6 extension."
+      "description": "Parcel example of the cm6-graphql CodeMirror 6 extension.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-graphiql-cdn",
@@ -580,8 +626,10 @@
       ],
       "note": "outside the workspace; its packages come from esm.sh through the import map of index.html",
       "runnable": false,
-      "type": "example",
-      "description": "Static HTML example that loads GraphiQL from a CDN with import maps."
+      "description": "Static HTML example that loads GraphiQL from a CDN with import maps.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-graphiql-nextjs",
@@ -608,8 +656,10 @@
       ],
       "note": "outside the workspace; its README installs it with npm install",
       "runnable": false,
-      "type": "example",
-      "description": "Next.js example that renders GraphiQL."
+      "description": "Next.js example that renders GraphiQL.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-graphiql-vite-react-router",
@@ -629,8 +679,10 @@
         "graphiql"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "React Router and Vite example that renders GraphiQL."
+      "description": "React Router and Vite example that renders GraphiQL.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-graphiql-vite",
@@ -649,8 +701,10 @@
         "graphiql"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Vite example that renders GraphiQL."
+      "description": "Vite example that renders GraphiQL.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-graphiql-webpack",
@@ -673,8 +727,10 @@
         "graphiql"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Webpack example that renders GraphiQL with plugins."
+      "description": "Webpack example that renders GraphiQL with plugins.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-monaco-graphql-nextjs",
@@ -700,8 +756,10 @@
         "monaco-graphql"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Next.js example of monaco-graphql."
+      "description": "Next.js example of monaco-graphql.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-monaco-graphql-react-vite",
@@ -723,8 +781,10 @@
       ],
       "note": "src/editor.tsx, src/constants.ts and src/globals.css are symbolic links into examples/monaco-graphql-nextjs/src",
       "runnable": false,
-      "type": "example",
-      "description": "Vite and React example of monaco-graphql."
+      "description": "Vite and React example of monaco-graphql.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-monaco-graphql-webpack",
@@ -746,426 +806,477 @@
         "fork-ts-checker"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Webpack example of monaco-graphql that queries the GitHub GraphQL API."
+      "description": "Webpack example of monaco-graphql that queries the GitHub GraphQL API.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "cm6-graphql",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/cm6-graphql/package.json:25"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "codemirror-graphql",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/codemirror-graphql/package.json:48"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql-e2e",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-e2e/package.json:26"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql-e2e",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-e2e/package.json:27"
       ],
-      "at": "packages/graphiql-e2e/src/e2e.ts:5"
+      "at": "packages/graphiql-e2e/src/e2e.ts:5",
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql-e2e",
       "to": "graphiql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-e2e/package.json:28"
       ],
-      "at": "packages/graphiql-e2e/src/e2e.ts:8"
+      "at": "packages/graphiql-e2e/src/e2e.ts:8",
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/plugin-code-exporter",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-plugin-code-exporter/package.json:41",
         "packages/graphiql-plugin-code-exporter/package.json:47"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/plugin-collections",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-plugin-collections/package.json:45",
         "packages/graphiql-plugin-collections/package.json:51"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/plugin-doc-explorer",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-plugin-doc-explorer/package.json:43",
         "packages/graphiql-plugin-doc-explorer/package.json:55"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/plugin-history",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-plugin-history/package.json:40",
         "packages/graphiql-plugin-history/package.json:52"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/plugin-history",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-plugin-history/package.json:45"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/plugin-query-builder",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-plugin-query-builder/package.json:44",
         "packages/graphiql-plugin-query-builder/package.json:54"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/react",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-react/package.json:55"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/react",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-react/package.json:63"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@graphiql/react",
       "to": "monaco-graphql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql-react/package.json:67"
       ],
-      "at": "packages/graphiql-react/src/stores/monaco.ts:85"
+      "at": "packages/graphiql-react/src/stores/monaco.ts:85",
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql",
       "to": "@graphiql/plugin-collections",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql/package.json:46"
       ],
-      "at": "packages/graphiql/src/GraphiQL.tsx:54"
+      "at": "packages/graphiql/src/GraphiQL.tsx:54",
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql",
       "to": "@graphiql/plugin-doc-explorer",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql/package.json:47"
       ],
-      "at": "packages/graphiql/src/GraphiQL.tsx:51"
+      "at": "packages/graphiql/src/GraphiQL.tsx:51",
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql",
       "to": "@graphiql/plugin-history",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql/package.json:48"
       ],
-      "at": "packages/graphiql/src/GraphiQL.tsx:48"
+      "at": "packages/graphiql/src/GraphiQL.tsx:48",
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql",
       "to": "@graphiql/plugin-query-builder",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql/package.json:49"
       ],
-      "at": "packages/graphiql/src/GraphiQL.tsx:53"
+      "at": "packages/graphiql/src/GraphiQL.tsx:53",
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphiql/package.json:50"
       ],
-      "at": "packages/graphiql/src/GraphiQL.tsx:46"
+      "at": "packages/graphiql/src/GraphiQL.tsx:46",
+      "via": "workspace dependency"
     },
     {
       "from": "graphiql",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dev dependency",
+      "kind": "dev-dependency",
       "declared_in": [
         "packages/graphiql/package.json:61"
       ],
-      "at": "packages/graphiql/src/GraphiQL.tsx:47"
+      "at": "packages/graphiql/src/GraphiQL.tsx:47",
+      "via": "workspace dev dependency"
     },
     {
       "from": "graphql-language-service-cli",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphql-language-service-cli/package.json:43"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "graphql-language-service-cli",
       "to": "graphql-language-service-server",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphql-language-service-cli/package.json:44"
       ],
-      "at": "packages/graphql-language-service-cli/src/cli.ts:15"
+      "at": "packages/graphql-language-service-cli/src/cli.ts:15",
+      "via": "workspace dependency"
     },
     {
       "from": "graphql-language-service-server",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/graphql-language-service-server/package.json:57"
       ],
-      "at": "packages/graphql-language-service-server/src/GraphQLLanguageService.ts:50"
+      "at": "packages/graphql-language-service-server/src/GraphQLLanguageService.ts:50",
+      "via": "workspace dependency"
     },
     {
       "from": "monaco-graphql",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/monaco-graphql/package.json:77"
       ],
-      "at": "packages/monaco-graphql/src/LanguageService.ts:32"
+      "at": "packages/monaco-graphql/src/LanguageService.ts:32",
+      "via": "workspace dependency"
     },
     {
       "from": "vscode-graphql",
       "to": "graphql-language-service-server",
-      "kind": "workspace dependency, bundled by esbuild",
+      "kind": "assets",
       "declared_in": [
         "packages/vscode-graphql/package.json:192"
       ],
-      "at": "packages/vscode-graphql/src/serverIpc/index.ts:4"
+      "at": "packages/vscode-graphql/src/serverIpc/index.ts:4",
+      "via": "workspace dependency, bundled by esbuild"
     },
     {
       "from": "example-graphiql-vite-react-router",
       "to": "@graphiql/plugin-collections",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite-react-router/package.json:14"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-vite-react-router",
       "to": "@graphiql/plugin-history",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite-react-router/package.json:15"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-vite-react-router",
       "to": "@graphiql/plugin-query-builder",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite-react-router/package.json:16"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-vite-react-router",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite-react-router/package.json:17"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-vite-react-router",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite-react-router/package.json:18"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-vite-react-router",
       "to": "graphiql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite-react-router/package.json:22"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-vite",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite/package.json:6"
       ],
-      "at": "examples/graphiql-vite/src/App.jsx:2"
+      "at": "examples/graphiql-vite/src/App.jsx:2",
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-vite",
       "to": "graphiql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-vite/package.json:7"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-webpack",
       "to": "@graphiql/plugin-code-exporter",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-webpack/package.json:13"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-webpack",
       "to": "@graphiql/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-webpack/package.json:14"
       ],
-      "at": "examples/graphiql-webpack/src/index.jsx:8"
+      "at": "examples/graphiql-webpack/src/index.jsx:8",
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-webpack",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-webpack/package.json:15"
       ],
-      "at": "examples/graphiql-webpack/src/index.jsx:7"
+      "at": "examples/graphiql-webpack/src/index.jsx:7",
+      "via": "workspace dependency"
     },
     {
       "from": "example-graphiql-webpack",
       "to": "graphiql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/graphiql-webpack/package.json:16"
       ],
-      "at": "examples/graphiql-webpack/src/index.jsx:4"
+      "at": "examples/graphiql-webpack/src/index.jsx:4",
+      "via": "workspace dependency"
     },
     {
       "from": "example-monaco-graphql-nextjs",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/monaco-graphql-nextjs/package.json:16"
       ],
-      "at": "examples/monaco-graphql-nextjs/src/editor.tsx:11"
+      "at": "examples/monaco-graphql-nextjs/src/editor.tsx:11",
+      "via": "workspace dependency"
     },
     {
       "from": "example-monaco-graphql-nextjs",
       "to": "monaco-graphql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/monaco-graphql-nextjs/package.json:20"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-monaco-graphql-react-vite",
       "to": "@graphiql/toolkit",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/monaco-graphql-react-vite/package.json:6"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-monaco-graphql-react-vite",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/monaco-graphql-react-vite/package.json:8"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-monaco-graphql-react-vite",
       "to": "monaco-graphql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/monaco-graphql-react-vite/package.json:11"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-monaco-graphql-webpack",
       "to": "graphql-language-service",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/monaco-graphql-webpack/package.json:14"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "example-monaco-graphql-webpack",
       "to": "monaco-graphql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "examples/monaco-graphql-webpack/package.json:18"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "netlify-function",
       "to": "test-server",
-      "kind": "relative source import, undeclared",
+      "kind": "dependency",
       "declared_in": [],
-      "at": "functions/graphql.ts:12"
+      "at": "functions/graphql.ts:12",
+      "via": "relative source import, undeclared"
     },
     {
       "from": "example-monaco-graphql-react-vite",
       "to": "example-monaco-graphql-nextjs",
-      "kind": "symbolic links to source files",
+      "kind": "assets",
       "declared_in": [],
-      "at": "examples/monaco-graphql-react-vite/src/editor.tsx"
+      "at": "examples/monaco-graphql-react-vite/src/editor.tsx",
+      "via": "symbolic links to source files"
     },
     {
       "from": "graphiql-e2e",
       "to": "graphiql",
-      "kind": "build output copied into the module's folder",
+      "kind": "build-dependency",
       "declared_in": [
         "packages/graphiql-e2e/package.json:10"
       ],
-      "at": "packages/graphiql-e2e/scripts/build-demo.mjs:13"
+      "at": "packages/graphiql-e2e/scripts/build-demo.mjs:13",
+      "via": "build output copied into the module's folder"
     },
     {
       "from": "example-graphiql-webpack",
       "to": "graphiql",
-      "kind": "build output copied into the module's folder",
+      "kind": "build-dependency",
       "declared_in": [
         "examples/graphiql-webpack/package.json:9"
       ],
-      "at": "scripts/stage-demo.mts:20"
+      "at": "scripts/stage-demo.mts:20",
+      "via": "build output copied into the module's folder"
     },
     {
       "from": "example-monaco-graphql-webpack",
       "to": "graphiql",
-      "kind": "build output copied into the module's folder",
+      "kind": "build-dependency",
       "declared_in": [
         "examples/monaco-graphql-webpack/package.json:10"
       ],
-      "at": "scripts/stage-demo.mts:20"
+      "at": "scripts/stage-demo.mts:20",
+      "via": "build output copied into the module's folder"
     }
   ],
   "externals": [

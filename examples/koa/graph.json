@@ -27,8 +27,10 @@
         "c8"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Koa web app framework: an HTTP middleware library for Node.js that builds a context per request and runs an async middleware chain."
+      "description": "Koa web app framework: an HTTP middleware library for Node.js that builds a context per request and runs an async middleware chain.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

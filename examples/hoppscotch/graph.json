@@ -42,8 +42,10 @@
       ],
       "note": "the virtual root of the pnpm workspace: it holds only the scripts that forward to the members (pnpm -r do-*), the container files and aio_run.mjs",
       "runnable": true,
-      "type": "service",
-      "description": "Root of the pnpm workspace, with aio_run.mjs, the all-in-one container process that starts Caddy, the back end and the webapp server."
+      "description": "Root of the pnpm workspace, with aio_run.mjs, the all-in-one container process that starts Caddy, the back end and the webapp server.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@hoppscotch/codemirror-lang-graphql",
@@ -63,8 +65,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "GraphQL language support for CodeMirror, from a Lezer grammar."
+      "description": "GraphQL language support for CodeMirror, from a Lezer grammar.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "hoppscotch-agent",
@@ -93,14 +97,18 @@
       "technologies": [
         "vue",
         "vite",
-        "tailwindcss",
+        "tailwind",
         "tauri",
         "axios"
       ],
       "note": "the page of the Agent's window; the crate of the same name is the module with root packages/hoppscotch-agent/src-tauri",
       "runnable": true,
-      "type": "webview",
-      "description": "Vue page of the Hoppscotch Agent's Tauri window."
+      "description": "Vue page of the Hoppscotch Agent's Tauri window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "hoppscotch-backend",
@@ -150,8 +158,10 @@
         "caddy"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "NestJS back end of a self-hosted Hoppscotch: the GraphQL and REST API on PostgreSQL through Prisma."
+      "description": "NestJS back end of a self-hosted Hoppscotch: the GraphQL and REST API on PostgreSQL through Prisma.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@hoppscotch/cli",
@@ -179,8 +189,10 @@
         "zod"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command line (hopp) that runs Hoppscotch collections and test scripts in CI environments."
+      "description": "Command line (hopp) that runs Hoppscotch collections and test scripts in CI environments.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "@hoppscotch/common",
@@ -202,7 +214,7 @@
         "vite",
         "urql",
         "graphql-codegen",
-        "tailwindcss",
+        "tailwind",
         "vitest",
         "codemirror",
         "monaco-editor",
@@ -219,8 +231,10 @@
         "vite-plugin-pwa"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared Vue code of the Hoppscotch app: components, pages, services and helpers that the web and desktop apps mount."
+      "description": "Shared Vue code of the Hoppscotch app: components, pages, services and helpers that the web and desktop apps mount.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@hoppscotch/data",
@@ -238,8 +252,10 @@
         "vite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Data types, validations and migrations of Hoppscotch's public data structures."
+      "description": "Data types, validations and migrations of Hoppscotch's public data structures.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "hoppscotch-desktop",
@@ -269,14 +285,18 @@
         "vue",
         "vue-router",
         "vite",
-        "tailwindcss",
+        "tailwind",
         "vitest",
         "tauri"
       ],
       "note": "the launcher page of the desktop app; the crate of the same name is the module with root packages/hoppscotch-desktop/src-tauri",
       "runnable": true,
-      "type": "webview",
-      "description": "Vue launcher page of the Hoppscotch desktop app's Tauri window."
+      "description": "Vue launcher page of the Hoppscotch desktop app's Tauri window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "@CuriousCorrelation/plugin-appload",
@@ -302,8 +322,10 @@
       ],
       "note": "the JavaScript side of the in-repository copy of the plugin; its own pnpm-lock.yaml is ignored inside the workspace",
       "runnable": false,
-      "type": "plugin",
-      "description": "JavaScript side of the Tauri plugin that downloads and loads web app bundles into the WebView."
+      "description": "JavaScript side of the Tauri plugin that downloads and loads web app bundles into the WebView.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "tauri-app",
@@ -324,8 +346,10 @@
       ],
       "note": "the example app of the plugin copy; the crate of the same name is the module with root .../examples/tauri-app/src-tauri",
       "runnable": false,
-      "type": "example",
-      "description": "Svelte page of the example Tauri app of the appload plugin."
+      "description": "Svelte page of the example Tauri app of the appload plugin.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "@CuriousCorrelation/plugin-relay",
@@ -351,8 +375,10 @@
       ],
       "note": "the JavaScript side of the in-repository copy of the plugin",
       "runnable": false,
-      "type": "plugin",
-      "description": "JavaScript side of the HTTP request-response relay plugin for Tauri apps."
+      "description": "JavaScript side of the HTTP request-response relay plugin for Tauri apps.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@hoppscotch/js-sandbox",
@@ -379,8 +405,10 @@
         "vitest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "JavaScript sandboxes that run the external scripts of Hoppscotch clients."
+      "description": "JavaScript sandboxes that run the external scripts of Hoppscotch clients.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@hoppscotch/kernel",
@@ -399,8 +427,10 @@
         "zod"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Cross-platform runtime kernel for Hoppscotch's platform operations."
+      "description": "Cross-platform runtime kernel for Hoppscotch's platform operations.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@hoppscotch/selfhost-web",
@@ -425,7 +455,7 @@
         "vue",
         "vite",
         "graphql-codegen",
-        "tailwindcss",
+        "tailwind",
         "tauri",
         "dioc",
         "import-meta-env",
@@ -435,8 +465,12 @@
         "caddy"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Self-hosted Hoppscotch web app, a Vue single-page app built with Vite."
+      "description": "Self-hosted Hoppscotch web app, a Vue single-page app built with Vite.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "hoppscotch-sh-admin",
@@ -465,15 +499,19 @@
         "vite",
         "urql",
         "graphql-codegen",
-        "tailwindcss",
+        "tailwind",
         "import-meta-env",
         "axios",
         "vite-plugin-pages",
         "caddy"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Admin dashboard of a self-hosted Hoppscotch instance, a Vue single-page app."
+      "description": "Admin dashboard of a self-hosted Hoppscotch instance, a Vue single-page app.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "hoppscotch-relay",
@@ -492,8 +530,10 @@
       ],
       "note": "a crate in the pnpm packages folder with no package.json; no other module depends on it",
       "runnable": false,
-      "type": "library",
-      "description": "HTTP request-response relay on curl for advanced request handling (custom headers, certificates, proxies)."
+      "description": "HTTP request-response relay on curl for advanced request handling (custom headers, certificates, proxies).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "hoppscotch-desktop",
@@ -528,8 +568,12 @@
       ],
       "note": "the Rust shell of the desktop app; same name as the npm module with root packages/hoppscotch-desktop",
       "runnable": true,
-      "type": "webview",
-      "description": "Rust shell of the Hoppscotch desktop app on Tauri."
+      "description": "Rust shell of the Hoppscotch desktop app on Tauri.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "hoppscotch-agent",
@@ -559,8 +603,12 @@
       ],
       "note": "the Rust core of the Agent; same name as the npm module with root packages/hoppscotch-agent",
       "runnable": true,
-      "type": "webview",
-      "description": "Rust core of the Hoppscotch Agent on Tauri: a cross-platform HTTP request agent with a local server and a tray window."
+      "description": "Rust core of the Hoppscotch Agent on Tauri: a cross-platform HTTP request agent with a local server and a tray window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "webapp-bundler",
@@ -580,8 +628,10 @@
         "serde"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Internal build helper: a command line that packs the built web app into a zip bundle with its manifest for the desktop app."
+      "description": "Internal build helper: a command line that packs the built web app into a zip bundle with its manifest for the desktop app.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "relay",
@@ -606,8 +656,10 @@
       ],
       "note": "an in-repository copy: the Agent and the relay plugin take relay from GitHub by revision",
       "runnable": false,
-      "type": "library",
-      "description": "In-repository copy of the HTTP request-response relay crate used by the desktop app and the Agent."
+      "description": "In-repository copy of the HTTP request-response relay crate used by the desktop app and the Agent.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "tauri-plugin-appload",
@@ -635,8 +687,10 @@
       ],
       "note": "an in-repository copy: the desktop crate takes the plugin from GitHub by revision; shares its root with the npm module @CuriousCorrelation/plugin-appload",
       "runnable": false,
-      "type": "plugin",
-      "description": "Tauri plugin that downloads and loads a web app into the WebView."
+      "description": "Tauri plugin that downloads and loads a web app into the WebView.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "tauri-plugin-relay",
@@ -660,8 +714,10 @@
       ],
       "note": "an in-repository copy; shares its root with the npm module @CuriousCorrelation/plugin-relay",
       "runnable": false,
-      "type": "plugin",
-      "description": "Tauri plugin that exposes the relay crate's HTTP requests to the WebView."
+      "description": "Tauri plugin that exposes the relay crate's HTTP requests to the WebView.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "tauri-app",
@@ -685,8 +741,10 @@
       ],
       "note": "the Rust side of the plugin's example app, with no Cargo.lock; same name as the npm module with root .../examples/tauri-app",
       "runnable": false,
-      "type": "example",
-      "description": "Rust side of the example Tauri app of the appload plugin."
+      "description": "Rust side of the example Tauri app of the appload plugin.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "hoppscotch-selfhost-web/webapp-server",
@@ -722,74 +780,83 @@
       ],
       "note": "a Go module nested inside the npm package @hoppscotch/selfhost-web; its name is the module path of go.mod",
       "runnable": true,
-      "type": "service",
-      "description": "Go static web server for the Hoppscotch web app, with content bundling and verification."
+      "description": "Go static web server for the Hoppscotch web app, with content bundling and verification.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@hoppscotch/cli",
       "to": "@hoppscotch/data",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-cli/package.json:63"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/cli",
       "to": "@hoppscotch/js-sandbox",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-cli/package.json:64"
       ],
-      "at": "packages/hoppscotch-cli/src/utils/pre-request.ts:13"
+      "at": "packages/hoppscotch-cli/src/utils/pre-request.ts:13",
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/common",
       "to": "@hoppscotch/codemirror-lang-graphql",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-common/package.json:38"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/common",
       "to": "@hoppscotch/data",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-common/package.json:39"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/common",
       "to": "@hoppscotch/js-sandbox",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-common/package.json:41"
       ],
-      "at": "packages/hoppscotch-common/src/helpers/RequestRunner.ts:27"
+      "at": "packages/hoppscotch-common/src/helpers/RequestRunner.ts:27",
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/common",
       "to": "@hoppscotch/kernel",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-common/package.json:42"
       ],
-      "at": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/browser/index.ts:58"
+      "at": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/browser/index.ts:58",
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/js-sandbox",
       "to": "@hoppscotch/data",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-js-sandbox/package.json:58"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/selfhost-web",
       "to": "@hoppscotch/common",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-selfhost-web/package.json:29"
       ],
@@ -799,50 +866,55 @@
     {
       "from": "@hoppscotch/selfhost-web",
       "to": "@hoppscotch/data",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-selfhost-web/package.json:30"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "@hoppscotch/selfhost-web",
       "to": "@hoppscotch/kernel",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-selfhost-web/package.json:31"
       ],
-      "at": "packages/hoppscotch-selfhost-web/src/main.ts:8"
+      "at": "packages/hoppscotch-selfhost-web/src/main.ts:8",
+      "via": "workspace dependency"
     },
     {
-      "from": "hoppscotch-desktop",
+      "from": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "from_root": "packages/hoppscotch-desktop",
       "to": "@hoppscotch/common",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-desktop/package.json:31"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
-      "from": "hoppscotch-desktop",
+      "from": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "from_root": "packages/hoppscotch-desktop",
       "to": "@hoppscotch/kernel",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-desktop/package.json:32"
-      ]
+      ],
+      "via": "workspace dependency"
     },
     {
       "from": "hoppscotch-sh-admin",
       "to": "hoppscotch-backend",
-      "kind": "workspace dependency (dev)",
+      "kind": "dev-dependency",
       "declared_in": [
         "packages/hoppscotch-sh-admin/package.json:64"
-      ]
+      ],
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "hoppscotch-backend",
       "to": "@hoppscotch/common",
-      "kind": "generated schema",
+      "kind": "database",
       "declared_in": [
         "packages/hoppscotch-backend/package.json:18",
         "packages/hoppscotch-common/gql-codegen.yml:2"
@@ -852,7 +924,7 @@
     {
       "from": "hoppscotch-backend",
       "to": "@hoppscotch/selfhost-web",
-      "kind": "generated schema",
+      "kind": "database",
       "declared_in": [
         "packages/hoppscotch-backend/package.json:18",
         "packages/hoppscotch-selfhost-web/gql-codegen.yml"
@@ -862,7 +934,7 @@
     {
       "from": "hoppscotch-backend",
       "to": "hoppscotch-sh-admin",
-      "kind": "generated schema",
+      "kind": "database",
       "declared_in": [
         "packages/hoppscotch-backend/package.json:18",
         "packages/hoppscotch-sh-admin/gql-codegen.yml:2"
@@ -872,7 +944,7 @@
     {
       "from": "@hoppscotch/common",
       "to": "hoppscotch-backend",
-      "kind": "graphql",
+      "kind": "rpc",
       "at": "packages/hoppscotch-common/src/helpers/backend/GQLClient.ts:141",
       "via": "VITE_BACKEND_GQL_URL and VITE_BACKEND_WS_URL",
       "declared_in": [
@@ -903,7 +975,7 @@
     {
       "from": "@hoppscotch/selfhost-web",
       "to": "hoppscotch-backend",
-      "kind": "graphql",
+      "kind": "rpc",
       "at": "packages/hoppscotch-selfhost-web/src/platform/auth/web/index.ts:59",
       "via": "VITE_BACKEND_GQL_URL",
       "declared_in": [
@@ -913,7 +985,7 @@
     {
       "from": "hoppscotch-sh-admin",
       "to": "hoppscotch-backend",
-      "kind": "graphql",
+      "kind": "rpc",
       "at": "packages/hoppscotch-sh-admin/src/main.ts:39",
       "via": "VITE_BACKEND_GQL_URL",
       "declared_in": [
@@ -942,7 +1014,7 @@
     },
     {
       "from": "@hoppscotch/common",
-      "to": "hoppscotch-agent",
+      "to": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
       "to_root": "packages/hoppscotch-agent/src-tauri",
       "kind": "http",
       "at": "packages/hoppscotch-common/src/platform/std/kernel-interceptors/agent/index.ts:171",
@@ -952,32 +1024,34 @@
       ]
     },
     {
-      "from": "hoppscotch-agent",
+      "from": "hoppscotch-agent@packages/hoppscotch-agent",
       "from_root": "packages/hoppscotch-agent",
-      "to": "hoppscotch-agent",
+      "to": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
       "to_root": "packages/hoppscotch-agent/src-tauri",
-      "kind": "tauri ipc",
+      "kind": "ipc",
       "at": "packages/hoppscotch-agent/src/pages/otp.vue:73",
       "declared_in": [
         "packages/hoppscotch-agent/src-tauri/src/lib.rs:236"
-      ]
+      ],
+      "via": "tauri ipc"
     },
     {
-      "from": "hoppscotch-desktop",
+      "from": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "from_root": "packages/hoppscotch-desktop",
-      "to": "hoppscotch-desktop",
+      "to": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "to_root": "packages/hoppscotch-desktop/src-tauri",
-      "kind": "tauri ipc",
+      "kind": "ipc",
       "at": "packages/hoppscotch-desktop/src/services/updater.client.ts:35",
       "declared_in": [
         "packages/hoppscotch-desktop/src-tauri/src/lib.rs:249"
-      ]
+      ],
+      "via": "tauri ipc"
     },
     {
       "from": "@hoppscotch/common",
-      "to": "hoppscotch-desktop",
+      "to": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "to_root": "packages/hoppscotch-desktop/src-tauri",
-      "kind": "tauri ipc",
+      "kind": "ipc",
       "at": "packages/hoppscotch-common/src/kernel/store.ts:78",
       "declared_in": [
         "packages/hoppscotch-desktop/src-tauri/src/lib.rs:249"
@@ -986,9 +1060,9 @@
     },
     {
       "from": "@hoppscotch/selfhost-web",
-      "to": "hoppscotch-desktop",
+      "to": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "to_root": "packages/hoppscotch-desktop/src-tauri",
-      "kind": "tauri ipc",
+      "kind": "ipc",
       "at": "packages/hoppscotch-selfhost-web/src/components/Login.vue:75",
       "declared_in": [
         "packages/hoppscotch-desktop/src-tauri/src/lib.rs:249"
@@ -997,17 +1071,18 @@
     },
     {
       "from": "@hoppscotch/kernel",
-      "to": "hoppscotch-desktop",
+      "to": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "to_root": "packages/hoppscotch-desktop/src-tauri",
-      "kind": "tauri ipc",
+      "kind": "ipc",
       "at": "packages/hoppscotch-kernel/src/log/impl/desktop/v/1.ts:106",
       "declared_in": [
         "packages/hoppscotch-desktop/src-tauri/src/lib.rs:249"
-      ]
+      ],
+      "via": "tauri ipc"
     },
     {
       "from": "@hoppscotch/selfhost-web",
-      "to": "hoppscotch-desktop",
+      "to": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "to_root": "packages/hoppscotch-desktop/src-tauri",
       "kind": "http",
       "at": "packages/hoppscotch-selfhost-web/src/pages/device-login.vue:145",
@@ -1017,7 +1092,7 @@
       ]
     },
     {
-      "from": "hoppscotch-desktop",
+      "from": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "from_root": "packages/hoppscotch-desktop",
       "to": "hoppscotch-selfhost-web/webapp-server",
       "kind": "http",
@@ -1030,7 +1105,7 @@
     {
       "from": "hoppscotch-selfhost-web/webapp-server",
       "to": "@hoppscotch/selfhost-web",
-      "kind": "build output",
+      "kind": "build-dependency",
       "at": "packages/hoppscotch-selfhost-web/webapp-server/internal/bundle/builder.go:87",
       "via": "FRONTEND_PATH, /site/selfhost-web in the images",
       "declared_in": [
@@ -1041,51 +1116,53 @@
     {
       "from": "webapp-bundler",
       "to": "@hoppscotch/selfhost-web",
-      "kind": "build output",
+      "kind": "build-dependency",
       "declared_in": [
         "packages/hoppscotch-desktop/package.json:20"
       ],
       "via": "prepare-web packs packages/hoppscotch-selfhost-web/dist into packages/hoppscotch-desktop/bundle.zip and manifest.json"
     },
     {
-      "from": "hoppscotch-desktop",
+      "from": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "from_root": "packages/hoppscotch-desktop/src-tauri",
-      "to": "hoppscotch-desktop",
+      "to": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "to_root": "packages/hoppscotch-desktop",
-      "kind": "static assets",
+      "kind": "assets",
       "declared_in": [
         "packages/hoppscotch-desktop/src-tauri/tauri.conf.json:10"
       ],
       "via": "frontendDist ../dist"
     },
     {
-      "from": "hoppscotch-agent",
+      "from": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
       "from_root": "packages/hoppscotch-agent/src-tauri",
-      "to": "hoppscotch-agent",
+      "to": "hoppscotch-agent@packages/hoppscotch-agent",
       "to_root": "packages/hoppscotch-agent",
-      "kind": "static assets",
+      "kind": "assets",
       "declared_in": [
         "packages/hoppscotch-agent/src-tauri/tauri.conf.json:10"
       ],
       "via": "frontendDist ../dist"
     },
     {
-      "from": "tauri-app",
+      "from": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
       "from_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
       "to": "tauri-plugin-appload",
-      "kind": "path dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri/Cargo.toml:22"
-      ]
+      ],
+      "via": "path dependency"
     },
     {
-      "from": "tauri-app",
+      "from": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "from_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "to": "@CuriousCorrelation/plugin-appload",
-      "kind": "file dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json:14"
-      ]
+      ],
+      "via": "file dependency"
     }
   ],
   "externals": [
@@ -1747,7 +1824,7 @@
         "guard": "JwtAuthGuard, RESTTeamMemberGuard"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "GET",
         "path": "/handshake",
@@ -1755,7 +1832,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:12"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "POST",
         "path": "/receive-registration",
@@ -1763,7 +1840,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:14"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "POST",
         "path": "/verify-registration",
@@ -1771,7 +1848,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:18"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "GET",
         "path": "/registered-handshake",
@@ -1779,7 +1856,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:22"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "GET",
         "path": "/registration",
@@ -1787,7 +1864,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:25"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "DELETE",
         "path": "/registrations/:auth_key",
@@ -1795,7 +1872,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:27"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "POST",
         "path": "/execute",
@@ -1803,7 +1880,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:30"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "POST",
         "path": "/cancel/:req_id",
@@ -1811,7 +1888,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:31"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "method": "POST",
         "path": "/log-sink",
@@ -1819,7 +1896,7 @@
         "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:32"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "method": "GET",
         "path": "/device-token",
@@ -3352,7 +3429,7 @@
         "route": "every other path (error page)"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop",
         "template": "packages/hoppscotch-desktop/src/views/StandardHome.vue",
         "route": "/",
@@ -3360,21 +3437,21 @@
         "note": "the router loads PortableHome.vue instead when the command is_portable_mode answers true"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop",
         "template": "packages/hoppscotch-desktop/src/views/PortableHome.vue",
         "route": "/",
         "rendered_by": "packages/hoppscotch-desktop/src/router.ts:8"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent",
         "template": "packages/hoppscotch-agent/src/pages/otp.vue",
         "route": null,
         "note": "no router: the window shows the view the Rust core asks for with an event"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent",
         "template": "packages/hoppscotch-agent/src/pages/registrations.vue",
         "route": null
@@ -3403,25 +3480,25 @@
         "how": "the script of index.html"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop",
         "symbol": "packages/hoppscotch-desktop/src/main.ts:15",
         "how": "the script of the launcher page"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "symbol": "packages/hoppscotch-desktop/src-tauri/src/lib.rs::run",
         "how": "called by src/main.rs::main"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent",
         "symbol": "packages/hoppscotch-agent/src/main.ts:11",
         "how": "the script of the Agent's window"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "symbol": "packages/hoppscotch-agent/src-tauri/src/lib.rs::run",
         "how": "called by src/main.rs::main; it also starts the HTTP server on 127.0.0.1:9119"
@@ -3462,7 +3539,7 @@
         "how": "the command of the sh_admin image"
       },
       {
-        "module": "tauri-app",
+        "module": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
         "module_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
         "symbol": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri/src/main.rs",
         "how": "the example app of the in-repository plugin copy"
@@ -3507,21 +3584,21 @@
         "runs_in": "GitHub Actions"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "what": "Tauri event hopp_auth://token: the tokens the token receiver got from the browser",
         "at": "packages/hoppscotch-desktop/src-tauri/src/server.rs:36",
         "listened_at": "packages/hoppscotch-selfhost-web/src/components/Login.vue:83"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "what": "Tauri event scheme-request-received: a deep link of the app's URL scheme was opened",
         "at": "packages/hoppscotch-desktop/src-tauri/src/lib.rs:47",
         "listened_at": "packages/hoppscotch-selfhost-web/src/platform/auth/desktop/index.ts:453"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "what": "Tauri event updater-event: progress of an update",
         "at": "packages/hoppscotch-desktop/src-tauri/src/updater.rs:80",
@@ -3531,21 +3608,21 @@
         ]
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "what": "Tauri event registration-received: the one-time code to show",
         "at": "packages/hoppscotch-agent/src-tauri/src/controller.rs:71",
         "listened_at": "packages/hoppscotch-agent/src/pages/otp.vue:78"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "what": "Tauri event authenticated: a web app completed its registration",
         "at": "packages/hoppscotch-agent/src-tauri/src/controller.rs:169",
         "listened_at": "packages/hoppscotch-agent/src/pages/otp.vue:87"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "what": "Tauri event show-registrations: the tray menu asks for the list of registrations",
         "at": "packages/hoppscotch-agent/src-tauri/src/tray.rs:91",
@@ -3555,21 +3632,21 @@
         ]
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "what": "Tauri event show-otp-view: the window must show the code",
         "at": "packages/hoppscotch-agent/src-tauri/src/lib.rs:188",
         "listened_at": "packages/hoppscotch-agent/src/App.vue:214"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "what": "Tauri event window-hidden: the window was closed to the tray",
         "at": "packages/hoppscotch-agent/src-tauri/src/lib.rs:227",
         "listened_at": "packages/hoppscotch-agent/src/pages/otp.vue:83"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "what": "Tauri event single-instance: the program was started a second time (no listener in the repository)",
         "at": "packages/hoppscotch-agent/src-tauri/src/lib.rs:94"
@@ -3619,7 +3696,7 @@
         "configured_in": "packages/hoppscotch-js-sandbox/vite.config.ts"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop",
         "runner": "vitest",
         "at": "packages/hoppscotch-desktop/src/__tests__/native-dep-pins.spec.ts",
@@ -3627,7 +3704,7 @@
         "configured_in": "packages/hoppscotch-desktop/vitest.config.mts"
       },
       {
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "runner": "cargo test",
         "at": "packages/hoppscotch-agent/src-tauri/tests/trust_store.rs",
@@ -3635,7 +3712,7 @@
         "note": "an integration test target; no source file of the crate has inline tests"
       },
       {
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "runner": "cargo test",
         "at": "packages/hoppscotch-desktop/src-tauri/src/server.rs:139",
@@ -3667,7 +3744,7 @@
     "ipc": [
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "is_portable",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/lib.rs::is_portable",
@@ -3675,7 +3752,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "hopp_auth_port",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/lib.rs::hopp_auth_port",
@@ -3683,7 +3760,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "quit_app",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/lib.rs::quit_app",
@@ -3691,7 +3768,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "check_and_backup_on_version_change",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/backup.rs::check_and_backup_on_version_change",
@@ -3699,7 +3776,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "set_desktop_config",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/config.rs::set_desktop_config",
@@ -3707,7 +3784,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "check_for_updates",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/updater.rs::check_for_updates",
@@ -3715,7 +3792,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "download_and_install_update",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/updater.rs::download_and_install_update",
@@ -3723,7 +3800,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "restart_application",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/updater.rs::restart_application",
@@ -3731,7 +3808,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "cancel_update",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/updater.rs::cancel_update",
@@ -3739,7 +3816,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_download_progress",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/updater.rs::get_download_progress",
@@ -3747,7 +3824,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "is_portable_mode",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/updater.rs::is_portable_mode",
@@ -3755,7 +3832,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_config_dir",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::get_config_dir",
@@ -3763,7 +3840,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_latest_dir",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::get_latest_dir",
@@ -3771,7 +3848,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_instance_dir",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::get_instance_dir",
@@ -3779,7 +3856,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_store_dir",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::get_store_dir",
@@ -3787,7 +3864,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_backup_dir",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::get_backup_dir",
@@ -3795,7 +3872,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_logs_dir",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::get_logs_dir",
@@ -3803,7 +3880,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "get_appload_registry",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::get_appload_registry",
@@ -3811,7 +3888,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "read_log",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/path.rs::read_log",
@@ -3819,7 +3896,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-desktop",
+        "module": "hoppscotch-desktop@packages/hoppscotch-desktop",
         "module_root": "packages/hoppscotch-desktop/src-tauri",
         "name": "append_log",
         "handler": "packages/hoppscotch-desktop/src-tauri/src/logger.rs::append_log",
@@ -3827,7 +3904,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "name": "get_otp",
         "handler": "packages/hoppscotch-agent/src-tauri/src/command.rs::get_otp",
@@ -3835,7 +3912,7 @@
       },
       {
         "kind": "ipc_command",
-        "module": "hoppscotch-agent",
+        "module": "hoppscotch-agent@packages/hoppscotch-agent",
         "module_root": "packages/hoppscotch-agent/src-tauri",
         "name": "list_registrations",
         "handler": "packages/hoppscotch-agent/src-tauri/src/command.rs::list_registrations",

@@ -2446,7 +2446,7 @@
     },
     {
       "kind": "starts",
-      "unit": "graphiql-monorepo",
+      "unit": null,
       "interface": "GraphiQL Vite example",
       "root": ".",
       "argv": [
@@ -2465,11 +2465,12 @@
       "in_daodan": "not measured",
       "targets": [
         "example-graphiql-vite"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "graphiql-monorepo",
+      "unit": null,
       "interface": "GraphiQL Next.js example",
       "root": ".",
       "argv": [
@@ -2490,11 +2491,12 @@
       "in_daodan": "not measured",
       "targets": [
         "example-graphiql-nextjs"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "graphiql-monorepo",
+      "unit": null,
       "interface": "Component Storybooks",
       "root": ".",
       "argv": [
@@ -2514,7 +2516,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@graphiql/react"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",

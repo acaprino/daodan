@@ -1,270 +1,291 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "ionic-react-conference",
- "modules": [
-  {
-   "name": "ionic-react-conference-app",
-   "root": ".",
-   "manifest": "package.json",
-   "tool": "npm",
-   "lockfile": "package-lock.json",
-   "languages": [
-    "typescript",
-    "tsx"
-   ],
-   "technologies": [
-    "react",
-    "ionic",
-    "vite",
-    "vitest",
-    "playwright",
-    "capacitor"
-   ],
-   "runnable": true,
-   "type": "web",
-   "description": "Ionic React conference app built with Vite: schedule, speakers, map and session details from static data, with local preferences."
-  },
-  {
-   "name": "Android Gradle root",
-   "root": "android",
-   "manifest": "android/build.gradle",
-   "tool": "gradle",
-   "lockfile": null,
-   "languages": [
-    "groovy"
-   ],
-   "technologies": [
-    "gradle",
-    "android-gradle-plugin"
-   ],
-   "runnable": false,
-   "type": "workspace",
-   "description": "Root Gradle project of the Capacitor Android shell that includes the :app subproject."
-  },
-  {
-   "name": ":app",
-   "root": "android/app",
-   "manifest": "android/app/build.gradle",
-   "tool": "gradle",
-   "lockfile": null,
-   "languages": [
-    "java",
-    "xml",
-    "groovy"
-   ],
-   "technologies": [
-    "android",
-    "capacitor"
-   ],
-   "runnable": true,
-   "type": "android",
-   "description": "Capacitor Android shell that runs the conference web app in a native WebView."
-  },
-  {
-   "name": "App",
-   "root": "ios/App",
-   "manifest": "ios/App/App.xcodeproj/project.pbxproj",
-   "tool": "xcode",
-   "lockfile": "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-   "languages": [
-    "swift"
-   ],
-   "technologies": [
-    "ios",
-    "xcode",
-    "capacitor"
-   ],
-   "runnable": true,
-   "type": "ios",
-   "description": "Capacitor iOS shell that runs the conference web app in a native WKWebView."
-  },
-  {
-   "name": "CapApp-SPM",
-   "root": "ios/App/CapApp-SPM",
-   "manifest": "ios/App/CapApp-SPM/Package.swift",
-   "tool": "swiftpm",
-   "lockfile": null,
-   "languages": [
-    "swift"
-   ],
-   "technologies": [
-    "swift",
-    "swift-package-manager"
-   ],
-   "runnable": false,
-   "type": "config",
-   "description": "Swift package managed by the Capacitor CLI that declares the iOS shell's Capacitor plugin dependencies, with a one-line placeholder source."
-  }
- ],
- "module_edges": [
-  {
-   "from": "Android Gradle root",
-   "to": ":app",
-   "kind": "gradle-include",
-   "at": "android/settings.gradle:1"
-  },
-  {
-   "from": ":app",
-   "to": "ionic-react-conference-app",
-   "kind": "capacitor-web-assets",
-   "at": "capacitor.config.json:6"
-  },
-  {
-   "from": "App",
-   "to": "ionic-react-conference-app",
-   "kind": "capacitor-web-assets",
-   "at": "capacitor.config.json:6"
-  },
-  {
-   "from": "App",
-   "to": "CapApp-SPM",
-   "kind": "swift-package-reference",
-   "at": "ios/App/App.xcodeproj/project.pbxproj:367"
-  },
-  {
-   "from": "CapApp-SPM",
-   "to": "ionic-react-conference-app",
-   "kind": "local-capacitor-plugin-dependencies",
-   "at": "ios/App/CapApp-SPM/Package.swift:15"
-  }
- ],
- "externals": [
-  {
-   "name": "OpenStreetMap tiles",
-   "type": "servizio o API",
-   "used_by": [
-    "src/pages/MapView.tsx:61"
-   ]
-  },
-  {
-   "name": "Github Actions",
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "used_by": [
-    ".github/workflows/CI.yml:5",
-    ".github/workflows/capacitor-sync.yml:4"
-   ]
-  }
- ],
- "entry_points": {
-  "main": [
-   {
-    "module": "ionic-react-conference-app",
-    "at": "src/main.tsx:7"
-   },
-   {
-    "module": ":app",
-    "symbol": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java::MainActivity",
-    "at": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java:5"
-   },
-   {
-    "module": "App",
-    "at": "ios/App/App/AppDelegate.swift:9"
-   }
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ionic-react-conference",
+  "modules": [
+    {
+      "name": "ionic-react-conference-app",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "npm",
+      "lockfile": "package-lock.json",
+      "languages": [
+        "typescript",
+        "tsx"
+      ],
+      "technologies": [
+        "react",
+        "ionic",
+        "vite",
+        "vitest",
+        "playwright",
+        "capacitor"
+      ],
+      "runnable": true,
+      "description": "Ionic React conference app built with Vite: schedule, speakers, map and session details from static data, with local preferences.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    },
+    {
+      "name": "Android Gradle root",
+      "root": "android",
+      "manifest": "android/build.gradle",
+      "tool": "gradle",
+      "lockfile": null,
+      "languages": [
+        "groovy"
+      ],
+      "technologies": [
+        "gradle",
+        "android-gradle-plugin"
+      ],
+      "runnable": false,
+      "description": "Root Gradle project of the Capacitor Android shell that includes the :app subproject.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
+    },
+    {
+      "name": ":app",
+      "root": "android/app",
+      "manifest": "android/app/build.gradle",
+      "tool": "gradle",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "xml",
+        "groovy"
+      ],
+      "technologies": [
+        "android",
+        "capacitor"
+      ],
+      "runnable": true,
+      "description": "Capacitor Android shell that runs the conference web app in a native WebView.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
+    },
+    {
+      "name": "App",
+      "root": "ios/App",
+      "manifest": "ios/App/App.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "ios",
+        "xcode",
+        "capacitor"
+      ],
+      "runnable": true,
+      "description": "Capacitor iOS shell that runs the conference web app in a native WKWebView.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
+    },
+    {
+      "name": "CapApp-SPM",
+      "root": "ios/App/CapApp-SPM",
+      "manifest": "ios/App/CapApp-SPM/Package.swift",
+      "tool": "swiftpm",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "swift-package-manager"
+      ],
+      "runnable": false,
+      "description": "Swift package managed by the Capacitor CLI that declares the iOS shell's Capacitor plugin dependencies, with a one-line placeholder source.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
+    }
   ],
-  "page": [
-   {
-    "module": "ionic-react-conference-app",
-    "path": "/tabs/schedule",
-    "at": "src/pages/MainTabs.tsx:24",
-    "handler": "src/pages/SchedulePage.tsx::SchedulePage"
-   },
-   {
-    "module": "ionic-react-conference-app",
-    "path": "/tabs/schedule/:id",
-    "at": "src/pages/MainTabs.tsx:25",
-    "handler": "src/pages/SessionDetail.tsx::SessionDetail"
-   },
-   {
-    "module": "ionic-react-conference-app",
-    "path": "/tabs/speakers",
-    "at": "src/pages/MainTabs.tsx:26",
-    "handler": "src/pages/SpeakerList.tsx"
-   },
-   {
-    "module": "ionic-react-conference-app",
-    "path": "/tabs/map",
-    "at": "src/pages/MainTabs.tsx:29",
-    "handler": "src/pages/MapView.tsx"
-   },
-   {
-    "module": "ionic-react-conference-app",
-    "path": "/login",
-    "at": "src/App.tsx:120",
-    "handler": "src/pages/Login.tsx::Login"
-   }
+  "module_edges": [
+    {
+      "from": "Android Gradle root",
+      "to": ":app",
+      "kind": "dependency",
+      "at": "android/settings.gradle:1",
+      "via": "gradle-include"
+    },
+    {
+      "from": ":app",
+      "to": "ionic-react-conference-app",
+      "kind": "assets",
+      "at": "capacitor.config.json:6",
+      "via": "capacitor-web-assets"
+    },
+    {
+      "from": "App",
+      "to": "ionic-react-conference-app",
+      "kind": "assets",
+      "at": "capacitor.config.json:6",
+      "via": "capacitor-web-assets"
+    },
+    {
+      "from": "App",
+      "to": "CapApp-SPM",
+      "kind": "project-reference",
+      "at": "ios/App/App.xcodeproj/project.pbxproj:367",
+      "via": "swift-package-reference"
+    },
+    {
+      "from": "CapApp-SPM",
+      "to": "ionic-react-conference-app",
+      "kind": "dependency",
+      "at": "ios/App/CapApp-SPM/Package.swift:15",
+      "via": "local-capacitor-plugin-dependencies"
+    }
   ],
-  "test": [
-   {
-    "module": "ionic-react-conference-app",
-    "at": "vite.config.ts:9"
-   },
-   {
-    "module": "ionic-react-conference-app",
-    "at": "playwright.config.ts:17"
-   }
+  "externals": [
+    {
+      "name": "OpenStreetMap tiles",
+      "type": "servizio o API",
+      "used_by": [
+        "src/pages/MapView.tsx:61"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/CI.yml:5",
+        ".github/workflows/capacitor-sync.yml:4"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "ionic-react-conference-app",
+        "at": "src/main.tsx:7"
+      },
+      {
+        "module": ":app",
+        "symbol": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java::MainActivity",
+        "at": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java:5"
+      },
+      {
+        "module": "App",
+        "at": "ios/App/App/AppDelegate.swift:9"
+      }
+    ],
+    "page": [
+      {
+        "module": "ionic-react-conference-app",
+        "path": "/tabs/schedule",
+        "at": "src/pages/MainTabs.tsx:24",
+        "handler": "src/pages/SchedulePage.tsx::SchedulePage"
+      },
+      {
+        "module": "ionic-react-conference-app",
+        "path": "/tabs/schedule/:id",
+        "at": "src/pages/MainTabs.tsx:25",
+        "handler": "src/pages/SessionDetail.tsx::SessionDetail"
+      },
+      {
+        "module": "ionic-react-conference-app",
+        "path": "/tabs/speakers",
+        "at": "src/pages/MainTabs.tsx:26",
+        "handler": "src/pages/SpeakerList.tsx"
+      },
+      {
+        "module": "ionic-react-conference-app",
+        "path": "/tabs/map",
+        "at": "src/pages/MainTabs.tsx:29",
+        "handler": "src/pages/MapView.tsx"
+      },
+      {
+        "module": "ionic-react-conference-app",
+        "path": "/login",
+        "at": "src/App.tsx:120",
+        "handler": "src/pages/Login.tsx::Login"
+      }
+    ],
+    "test": [
+      {
+        "module": "ionic-react-conference-app",
+        "at": "vite.config.ts:9"
+      },
+      {
+        "module": "ionic-react-conference-app",
+        "at": "playwright.config.ts:17"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/pages/MapView.tsx:61",
+      "to": "OpenStreetMap tiles",
+      "method": "GET",
+      "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "kind": "image tiles"
+    }
+  ],
+  "stores": {
+    "conference_assets": {
+      "kind": "bundled JSON",
+      "declared_in": "src/data/dataApi.ts:9",
+      "reads": [
+        "src/data/dataApi.ts:19"
+      ],
+      "writes": []
+    },
+    "preferences": {
+      "kind": "local Capacitor Preferences",
+      "declared_in": "src/data/dataApi.ts:1",
+      "reads": [
+        "src/data/dataApi.ts:47",
+        "src/data/dataApi.ts:48",
+        "src/data/dataApi.ts:49"
+      ],
+      "writes": [
+        "src/data/dataApi.ts:63",
+        "src/data/dataApi.ts:67",
+        "src/data/dataApi.ts:77"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Vite development port",
+      "at": "vite.config.ts:8"
+    },
+    {
+      "name": "Browser tests choose development or production server on port 4314",
+      "at": "playwright.config.ts:29"
+    },
+    {
+      "name": "Capacitor web directory and app ID",
+      "at": "capacitor.config.json:6"
+    },
+    {
+      "name": "Android SDK targets",
+      "at": "android/variables.gradle:3"
+    },
+    {
+      "name": "iOS Swift package",
+      "at": "ios/App/CapApp-SPM/Package.swift:6"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Client-side routes rather than backend APIs",
+      "why": "React Router uses the paths inside the browser and Capacitor WebView. The package does not declare a separate application backend."
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {
-   "caller": "src/pages/MapView.tsx:61",
-   "to": "OpenStreetMap tiles",
-   "method": "GET",
-   "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-   "kind": "image tiles"
-  }
- ],
- "stores": {
-  "conference_assets": {
-   "kind": "bundled JSON",
-   "declared_in": "src/data/dataApi.ts:9",
-   "reads": [
-    "src/data/dataApi.ts:19"
-   ],
-   "writes": []
-  },
-  "preferences": {
-   "kind": "local Capacitor Preferences",
-   "declared_in": "src/data/dataApi.ts:1",
-   "reads": [
-    "src/data/dataApi.ts:47",
-    "src/data/dataApi.ts:48",
-    "src/data/dataApi.ts:49"
-   ],
-   "writes": [
-    "src/data/dataApi.ts:63",
-    "src/data/dataApi.ts:67",
-    "src/data/dataApi.ts:77"
-   ]
-  }
- },
- "config": [
-  {
-   "name": "Vite development port",
-   "at": "vite.config.ts:8"
-  },
-  {
-   "name": "Browser tests choose development or production server on port 4314",
-   "at": "playwright.config.ts:29"
-  },
-  {
-   "name": "Capacitor web directory and app ID",
-   "at": "capacitor.config.json:6"
-  },
-  {
-   "name": "Android SDK targets",
-   "at": "android/variables.gradle:3"
-  },
-  {
-   "name": "iOS Swift package",
-   "at": "ios/App/CapApp-SPM/Package.swift:6"
-  }
- ],
- "gaps": [
-  {
-   "what": "Client-side routes rather than backend APIs",
-   "why": "React Router uses the paths inside the browser and Capacitor WebView. The package does not declare a separate application backend."
-  }
- ]
 }

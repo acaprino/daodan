@@ -47,7 +47,7 @@
         "maven-source-plugin",
         "maven-javadoc-plugin",
         "oss-parent",
-        "github-actions",
+        "github.actions",
         "renovate"
       ],
       "build": {
@@ -61,8 +61,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "JavaPoet: a Java library with an API for generating .java source files."
+      "description": "JavaPoet: a Java library with an API for generating .java source files.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

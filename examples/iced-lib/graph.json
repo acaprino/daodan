@@ -1,2117 +1,2375 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "iced-lib",
- "modules": [
-  {
-   "name": "iced",
-   "root": ".",
-   "manifest": "Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API."
-  },
-  {
-   "name": "iced_beacon",
-   "root": "beacon",
-   "manifest": "beacon/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Client/server protocol used to monitor and supervise iced applications."
-  },
-  {
-   "name": "iced_core",
-   "root": "core",
-   "manifest": "core/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Core types and ideas of iced shared by every other crate (layout, widgets, events, colors)."
-  },
-  {
-   "name": "iced_debug",
-   "root": "debug",
-   "manifest": "debug/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Pluggable debugging API that iced applications call to report metrics and hot reloading."
-  },
-  {
-   "name": "iced_devtools",
-   "root": "devtools",
-   "manifest": "devtools/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Developer tools overlay that can be attached to any iced program."
-  },
-  {
-   "name": "arc",
-   "root": "examples/arc",
-   "manifest": "examples/arc/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that uses the `Canvas` widget to draw a rotating arc."
-  },
-  {
-   "name": "bezier_tool",
-   "root": "examples/bezier_tool",
-   "manifest": "examples/bezier_tool/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget."
-  },
-  {
-   "name": "changelog",
-   "root": "examples/changelog",
-   "manifest": "examples/changelog/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating changelog."
-  },
-  {
-   "name": "checkbox",
-   "root": "examples/checkbox",
-   "manifest": "examples/checkbox/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A box that can be checked."
-  },
-  {
-   "name": "clock",
-   "root": "examples/clock",
-   "manifest": "examples/clock/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time."
-  },
-  {
-   "name": "color_palette",
-   "root": "examples/color_palette",
-   "manifest": "examples/color_palette/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A color palette generator, based on a user-defined root color."
-  },
-  {
-   "name": "combo_box",
-   "root": "examples/combo_box",
-   "manifest": "examples/combo_box/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A dropdown list of searchable and selectable options."
-  },
-  {
-   "name": "component",
-   "root": "examples/component",
-   "manifest": "examples/component/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating component."
-  },
-  {
-   "name": "counter",
-   "root": "examples/counter",
-   "manifest": "examples/counter/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: The classic counter example explained in the `README`."
-  },
-  {
-   "name": "custom_quad",
-   "root": "examples/custom_quad",
-   "manifest": "examples/custom_quad/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating custom quad."
-  },
-  {
-   "name": "custom_shader",
-   "root": "examples/custom_shader",
-   "manifest": "examples/custom_shader/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating custom shader."
-  },
-  {
-   "name": "custom_widget",
-   "root": "examples/custom_widget",
-   "manifest": "examples/custom_widget/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A demonstration of how to build a custom widget that draws a circle."
-  },
-  {
-   "name": "delineate",
-   "root": "examples/delineate",
-   "manifest": "examples/delineate/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating delineate."
-  },
-  {
-   "name": "download_progress",
-   "root": "examples/download_progress",
-   "manifest": "examples/download_progress/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress."
-  },
-  {
-   "name": "editor",
-   "root": "examples/editor",
-   "manifest": "examples/editor/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating editor."
-  },
-  {
-   "name": "events",
-   "root": "examples/events",
-   "manifest": "examples/events/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A log of native events displayed using a conditional `Subscription`."
-  },
-  {
-   "name": "exit",
-   "root": "examples/exit",
-   "manifest": "examples/exit/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: how to exit an application based on user input."
-  },
-  {
-   "name": "ferris",
-   "root": "examples/ferris",
-   "manifest": "examples/ferris/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating ferris."
-  },
-  {
-   "name": "gallery",
-   "root": "examples/gallery",
-   "manifest": "examples/gallery/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating gallery."
-  },
-  {
-   "name": "game_of_life",
-   "root": "examples/game_of_life",
-   "manifest": "examples/game_of_life/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An interactive version of the Game of Life, invented by John Horton Conway."
-  },
-  {
-   "name": "geometry",
-   "root": "examples/geometry",
-   "manifest": "examples/geometry/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`."
-  },
-  {
-   "name": "gradient",
-   "root": "examples/gradient",
-   "manifest": "examples/gradient/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating gradient."
-  },
-  {
-   "name": "integration",
-   "root": "examples/integration",
-   "manifest": "examples/integration/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application."
-  },
-  {
-   "name": "layout",
-   "root": "examples/layout",
-   "manifest": "examples/layout/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating layout."
-  },
-  {
-   "name": "lazy",
-   "root": "examples/lazy",
-   "manifest": "examples/lazy/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating lazy."
-  },
-  {
-   "name": "loading_spinners",
-   "root": "examples/loading_spinners",
-   "manifest": "examples/loading_spinners/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: Example implementation of animated indeterminate loading spinners."
-  },
-  {
-   "name": "loupe",
-   "root": "examples/loupe",
-   "manifest": "examples/loupe/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating loupe."
-  },
-  {
-   "name": "markdown",
-   "root": "examples/markdown",
-   "manifest": "examples/markdown/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating markdown."
-  },
-  {
-   "name": "modal",
-   "root": "examples/modal",
-   "manifest": "examples/modal/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating modal."
-  },
-  {
-   "name": "multi_window",
-   "root": "examples/multi_window",
-   "manifest": "examples/multi_window/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating multi window."
-  },
-  {
-   "name": "multitouch",
-   "root": "examples/multitouch",
-   "manifest": "examples/multitouch/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating multitouch."
-  },
-  {
-   "name": "pane_grid",
-   "root": "examples/pane_grid",
-   "manifest": "examples/pane_grid/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A grid of panes that can be split, resized, and reorganized."
-  },
-  {
-   "name": "pick_list",
-   "root": "examples/pick_list",
-   "manifest": "examples/pick_list/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A dropdown list of selectable options."
-  },
-  {
-   "name": "pokedex",
-   "root": "examples/pokedex",
-   "manifest": "examples/pokedex/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that loads a random Pokédex entry using the PokéAPI."
-  },
-  {
-   "name": "progress_bar",
-   "root": "examples/progress_bar",
-   "manifest": "examples/progress_bar/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple progress bar that can be filled by using a slider."
-  },
-  {
-   "name": "qr_code",
-   "root": "examples/qr_code",
-   "manifest": "examples/qr_code/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A basic QR code generator that showcases the `QRCode` widget."
-  },
-  {
-   "name": "sandpiles",
-   "root": "examples/sandpiles",
-   "manifest": "examples/sandpiles/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating sandpiles."
-  },
-  {
-   "name": "screenshot",
-   "root": "examples/screenshot",
-   "manifest": "examples/screenshot/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating screenshot."
-  },
-  {
-   "name": "scrollable",
-   "root": "examples/scrollable",
-   "manifest": "examples/scrollable/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An example showcasing the various size and style options for the Scrollable."
-  },
-  {
-   "name": "sierpinski_triangle",
-   "root": "examples/sierpinski_triangle",
-   "manifest": "examples/sierpinski_triangle/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple Sierpiński triangle Emulator, use canvas and slider."
-  },
-  {
-   "name": "slider",
-   "root": "examples/slider",
-   "manifest": "examples/slider/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values."
-  },
-  {
-   "name": "solar_system",
-   "root": "examples/solar_system",
-   "manifest": "examples/solar_system/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms."
-  },
-  {
-   "name": "stopwatch",
-   "root": "examples/stopwatch",
-   "manifest": "examples/stopwatch/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A watch with start/stop and reset buttons showcasing how to listen to time."
-  },
-  {
-   "name": "styling",
-   "root": "examples/styling",
-   "manifest": "examples/styling/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An example showcasing custom styling with a light and dark theme."
-  },
-  {
-   "name": "svg",
-   "root": "examples/svg",
-   "manifest": "examples/svg/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget."
-  },
-  {
-   "name": "system_information",
-   "root": "examples/system_information",
-   "manifest": "examples/system_information/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating system information."
-  },
-  {
-   "name": "table",
-   "root": "examples/table",
-   "manifest": "examples/table/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating table."
-  },
-  {
-   "name": "text",
-   "root": "examples/text",
-   "manifest": "examples/text/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating text."
-  },
-  {
-   "name": "the_matrix",
-   "root": "examples/the_matrix",
-   "manifest": "examples/the_matrix/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating the matrix."
-  },
-  {
-   "name": "toast",
-   "root": "examples/toast",
-   "manifest": "examples/toast/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating toast."
-  },
-  {
-   "name": "todos",
-   "root": "examples/todos",
-   "manifest": "examples/todos/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A todos tracker inspired by TodoMVC."
-  },
-  {
-   "name": "tour",
-   "root": "examples/tour",
-   "manifest": "examples/tour/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced."
-  },
-  {
-   "name": "url_handler",
-   "root": "examples/url_handler",
-   "manifest": "examples/url_handler/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating url handler."
-  },
-  {
-   "name": "vectorial_text",
-   "root": "examples/vectorial_text",
-   "manifest": "examples/vectorial_text/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating vectorial text."
-  },
-  {
-   "name": "websocket",
-   "root": "examples/websocket",
-   "manifest": "examples/websocket/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple example that keeps a WebSocket connection open to an echo server."
-  },
-  {
-   "name": "iced_futures",
-   "root": "futures",
-   "manifest": "futures/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Commands, subscriptions and future executors used by the iced runtime."
-  },
-  {
-   "name": "iced_graphics",
-   "root": "graphics",
-   "manifest": "graphics/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Backend-agnostic graphics types used to build an iced renderer."
-  },
-  {
-   "name": "iced_highlighter",
-   "root": "highlighter",
-   "manifest": "highlighter/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Syntax highlighter for iced text editors."
-  },
-  {
-   "name": "iced_program",
-   "root": "program",
-   "manifest": "program/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Definition of an iced program shared by the runtimes and tools."
-  },
-  {
-   "name": "iced_renderer",
-   "root": "renderer",
-   "manifest": "renderer/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Official iced renderer that selects between the wgpu and vello_cpu backends."
-  },
-  {
-   "name": "iced_runtime",
-   "root": "runtime",
-   "manifest": "runtime/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Renderer-agnostic runtime of iced that drives the user interface and tasks."
-  },
-  {
-   "name": "iced_selector",
-   "root": "selector",
-   "manifest": "selector/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Abstractions for selecting data from the iced widget tree."
-  },
-  {
-   "name": "iced_test",
-   "root": "test",
-   "manifest": "test/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "test",
-   "description": "Library for testing iced applications in headless mode."
-  },
-  {
-   "name": "iced_tester",
-   "root": "tester",
-   "manifest": "tester/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Test recorder, editor and runner attached to an iced application at run time through the tester feature."
-  },
-  {
-   "name": "iced_vello_cpu",
-   "root": "vello_cpu",
-   "manifest": "vello_cpu/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Software renderer for iced built on vello_cpu."
-  },
-  {
-   "name": "iced_wgpu",
-   "root": "wgpu",
-   "manifest": "wgpu/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust",
-    "wgpu"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "GPU renderer for iced built on wgpu."
-  },
-  {
-   "name": "iced_widget",
-   "root": "widget",
-   "manifest": "widget/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Built-in widgets of iced."
-  },
-  {
-   "name": "iced_winit",
-   "root": "winit",
-   "manifest": "winit/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "cargo",
-    "rust",
-    "winit"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Native windowing runtime for iced built on winit."
-  }
- ],
- "module_edges": [
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_debug"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_futures"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_renderer"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_runtime"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_widget"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_winit"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_devtools"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_tester"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "iced",
-   "to": "iced_highlighter"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "dev",
-   "from": "iced",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "dev",
-   "from": "iced",
-   "to": "iced_test"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "dev",
-   "from": "iced",
-   "to": "iced_wgpu"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "beacon/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_beacon",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "debug/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_debug",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "debug/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_debug",
-   "to": "iced_futures"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "debug/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_debug",
-   "to": "iced_beacon"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "devtools/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_devtools",
-   "to": "iced_debug"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "devtools/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_devtools",
-   "to": "iced_widget"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "devtools/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_devtools",
-   "to": "iced_program"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/arc/Cargo.toml",
-   "scope": "runtime",
-   "from": "arc",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/bezier_tool/Cargo.toml",
-   "scope": "runtime",
-   "from": "bezier_tool",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/changelog/Cargo.toml",
-   "scope": "runtime",
-   "from": "changelog",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/checkbox/Cargo.toml",
-   "scope": "runtime",
-   "from": "checkbox",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/clock/Cargo.toml",
-   "scope": "runtime",
-   "from": "clock",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/color_palette/Cargo.toml",
-   "scope": "runtime",
-   "from": "color_palette",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/combo_box/Cargo.toml",
-   "scope": "runtime",
-   "from": "combo_box",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/component/Cargo.toml",
-   "scope": "runtime",
-   "from": "component",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/counter/Cargo.toml",
-   "scope": "runtime",
-   "from": "counter",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/counter/Cargo.toml",
-   "scope": "dev",
-   "from": "counter",
-   "to": "iced_test"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/custom_quad/Cargo.toml",
-   "scope": "runtime",
-   "from": "custom_quad",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/custom_shader/Cargo.toml",
-   "scope": "runtime",
-   "from": "custom_shader",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/custom_widget/Cargo.toml",
-   "scope": "runtime",
-   "from": "custom_widget",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/delineate/Cargo.toml",
-   "scope": "runtime",
-   "from": "delineate",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/download_progress/Cargo.toml",
-   "scope": "runtime",
-   "from": "download_progress",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/editor/Cargo.toml",
-   "scope": "runtime",
-   "from": "editor",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/events/Cargo.toml",
-   "scope": "runtime",
-   "from": "events",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/exit/Cargo.toml",
-   "scope": "runtime",
-   "from": "exit",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/ferris/Cargo.toml",
-   "scope": "runtime",
-   "from": "ferris",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/gallery/Cargo.toml",
-   "scope": "runtime",
-   "from": "gallery",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/game_of_life/Cargo.toml",
-   "scope": "runtime",
-   "from": "game_of_life",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/geometry/Cargo.toml",
-   "scope": "runtime",
-   "from": "geometry",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/gradient/Cargo.toml",
-   "scope": "runtime",
-   "from": "gradient",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/integration/Cargo.toml",
-   "scope": "runtime",
-   "from": "integration",
-   "to": "iced_winit"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/integration/Cargo.toml",
-   "scope": "runtime",
-   "from": "integration",
-   "to": "iced_wgpu"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/integration/Cargo.toml",
-   "scope": "runtime",
-   "from": "integration",
-   "to": "iced_widget"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/layout/Cargo.toml",
-   "scope": "runtime",
-   "from": "layout",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/lazy/Cargo.toml",
-   "scope": "runtime",
-   "from": "lazy",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/loading_spinners/Cargo.toml",
-   "scope": "runtime",
-   "from": "loading_spinners",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/loupe/Cargo.toml",
-   "scope": "runtime",
-   "from": "loupe",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/markdown/Cargo.toml",
-   "scope": "runtime",
-   "from": "markdown",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/modal/Cargo.toml",
-   "scope": "runtime",
-   "from": "modal",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/multi_window/Cargo.toml",
-   "scope": "runtime",
-   "from": "multi_window",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/multitouch/Cargo.toml",
-   "scope": "runtime",
-   "from": "multitouch",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/pane_grid/Cargo.toml",
-   "scope": "runtime",
-   "from": "pane_grid",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/pick_list/Cargo.toml",
-   "scope": "runtime",
-   "from": "pick_list",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/pokedex/Cargo.toml",
-   "scope": "runtime",
-   "from": "pokedex",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/progress_bar/Cargo.toml",
-   "scope": "runtime",
-   "from": "progress_bar",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/qr_code/Cargo.toml",
-   "scope": "runtime",
-   "from": "qr_code",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/sandpiles/Cargo.toml",
-   "scope": "runtime",
-   "from": "sandpiles",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/screenshot/Cargo.toml",
-   "scope": "runtime",
-   "from": "screenshot",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/scrollable/Cargo.toml",
-   "scope": "runtime",
-   "from": "scrollable",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/sierpinski_triangle/Cargo.toml",
-   "scope": "runtime",
-   "from": "sierpinski_triangle",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/slider/Cargo.toml",
-   "scope": "runtime",
-   "from": "slider",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/solar_system/Cargo.toml",
-   "scope": "runtime",
-   "from": "solar_system",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/stopwatch/Cargo.toml",
-   "scope": "runtime",
-   "from": "stopwatch",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/styling/Cargo.toml",
-   "scope": "runtime",
-   "from": "styling",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/styling/Cargo.toml",
-   "scope": "dev",
-   "from": "styling",
-   "to": "iced_test"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/svg/Cargo.toml",
-   "scope": "runtime",
-   "from": "svg",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/system_information/Cargo.toml",
-   "scope": "runtime",
-   "from": "system_information",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/table/Cargo.toml",
-   "scope": "runtime",
-   "from": "table",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/text/Cargo.toml",
-   "scope": "runtime",
-   "from": "text",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/the_matrix/Cargo.toml",
-   "scope": "runtime",
-   "from": "the_matrix",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/toast/Cargo.toml",
-   "scope": "runtime",
-   "from": "toast",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/todos/Cargo.toml",
-   "scope": "runtime",
-   "from": "todos",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/todos/Cargo.toml",
-   "scope": "dev",
-   "from": "todos",
-   "to": "iced_test"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/tour/Cargo.toml",
-   "scope": "runtime",
-   "from": "tour",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/url_handler/Cargo.toml",
-   "scope": "runtime",
-   "from": "url_handler",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/vectorial_text/Cargo.toml",
-   "scope": "runtime",
-   "from": "vectorial_text",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "examples/websocket/Cargo.toml",
-   "scope": "runtime",
-   "from": "websocket",
-   "to": "iced"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "futures/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_futures",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "graphics/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_graphics",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "graphics/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_graphics",
-   "to": "iced_futures"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "highlighter/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_highlighter",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "program/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_program",
-   "to": "iced_graphics"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "program/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_program",
-   "to": "iced_runtime"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "renderer/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_renderer",
-   "to": "iced_graphics"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "renderer/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_renderer",
-   "to": "iced_vello_cpu"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "renderer/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_renderer",
-   "to": "iced_wgpu"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "runtime/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_runtime",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "runtime/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_runtime",
-   "to": "iced_futures"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "runtime/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_runtime",
-   "to": "iced_selector"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "selector/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_selector",
-   "to": "iced_core"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "test/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_test",
-   "to": "iced_runtime"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "test/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_test",
-   "to": "iced_program"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "test/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_test",
-   "to": "iced_selector"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "test/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_test",
-   "to": "iced_futures"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "test/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_test",
-   "to": "iced_renderer"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "tester/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_tester",
-   "to": "iced_test"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "tester/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_tester",
-   "to": "iced_widget"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "vello_cpu/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_vello_cpu",
-   "to": "iced_debug"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "vello_cpu/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_vello_cpu",
-   "to": "iced_graphics"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "wgpu/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_wgpu",
-   "to": "iced_debug"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "wgpu/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_wgpu",
-   "to": "iced_graphics"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "widget/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_widget",
-   "to": "iced_renderer"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "widget/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_widget",
-   "to": "iced_runtime"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "widget/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_widget",
-   "to": "iced_highlighter"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "widget/Cargo.toml",
-   "scope": "dev",
-   "from": "iced_widget",
-   "to": "iced_test"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "widget/Cargo.toml",
-   "scope": "dev",
-   "from": "iced_widget",
-   "to": "iced_widget"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "winit/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_winit",
-   "to": "iced_debug"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "winit/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_winit",
-   "to": "iced_program"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "winit/Cargo.toml",
-   "scope": "runtime",
-   "from": "iced_winit",
-   "to": "iced_runtime"
-  }
- ],
- "externals": [
-  {
-   "name": "Github Actions",
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "used_by": [
-    ".github/workflows/test.yml:26"
-   ]
-  }
- ],
- "entry_points": {
-  "library": [
-   {
-    "module": "iced",
-    "at": "src/application.rs:82",
-    "symbol": "src/application.rs::application"
-   }
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "iced-lib",
+  "modules": [
+    {
+      "name": "iced",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_beacon",
+      "root": "beacon",
+      "manifest": "beacon/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Client/server protocol used to monitor and supervise iced applications.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_core",
+      "root": "core",
+      "manifest": "core/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Core types and ideas of iced shared by every other crate (layout, widgets, events, colors).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_debug",
+      "root": "debug",
+      "manifest": "debug/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Pluggable debugging API that iced applications call to report metrics and hot reloading.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_devtools",
+      "root": "devtools",
+      "manifest": "devtools/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Developer tools overlay that can be attached to any iced program.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "arc",
+      "root": "examples/arc",
+      "manifest": "examples/arc/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An application that uses the `Canvas` widget to draw a rotating arc.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "bezier_tool",
+      "root": "examples/bezier_tool",
+      "manifest": "examples/bezier_tool/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "changelog",
+      "root": "examples/changelog",
+      "manifest": "examples/changelog/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating changelog.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "checkbox",
+      "root": "examples/checkbox",
+      "manifest": "examples/checkbox/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A box that can be checked.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "clock",
+      "root": "examples/clock",
+      "manifest": "examples/clock/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "color_palette",
+      "root": "examples/color_palette",
+      "manifest": "examples/color_palette/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A color palette generator, based on a user-defined root color.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "combo_box",
+      "root": "examples/combo_box",
+      "manifest": "examples/combo_box/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A dropdown list of searchable and selectable options.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "component",
+      "root": "examples/component",
+      "manifest": "examples/component/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating component.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "counter",
+      "root": "examples/counter",
+      "manifest": "examples/counter/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: The classic counter example explained in the `README`.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "custom_quad",
+      "root": "examples/custom_quad",
+      "manifest": "examples/custom_quad/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating custom quad.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "custom_shader",
+      "root": "examples/custom_shader",
+      "manifest": "examples/custom_shader/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating custom shader.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "custom_widget",
+      "root": "examples/custom_widget",
+      "manifest": "examples/custom_widget/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A demonstration of how to build a custom widget that draws a circle.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "delineate",
+      "root": "examples/delineate",
+      "manifest": "examples/delineate/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating delineate.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "download_progress",
+      "root": "examples/download_progress",
+      "manifest": "examples/download_progress/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "editor",
+      "root": "examples/editor",
+      "manifest": "examples/editor/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating editor.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "events",
+      "root": "examples/events",
+      "manifest": "examples/events/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A log of native events displayed using a conditional `Subscription`.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "exit",
+      "root": "examples/exit",
+      "manifest": "examples/exit/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: how to exit an application based on user input.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "ferris",
+      "root": "examples/ferris",
+      "manifest": "examples/ferris/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating ferris.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "gallery",
+      "root": "examples/gallery",
+      "manifest": "examples/gallery/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating gallery.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "game_of_life",
+      "root": "examples/game_of_life",
+      "manifest": "examples/game_of_life/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An interactive version of the Game of Life, invented by John Horton Conway.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "geometry",
+      "root": "examples/geometry",
+      "manifest": "examples/geometry/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "gradient",
+      "root": "examples/gradient",
+      "manifest": "examples/gradient/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating gradient.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "integration",
+      "root": "examples/integration",
+      "manifest": "examples/integration/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "layout",
+      "root": "examples/layout",
+      "manifest": "examples/layout/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating layout.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "lazy",
+      "root": "examples/lazy",
+      "manifest": "examples/lazy/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating lazy.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "loading_spinners",
+      "root": "examples/loading_spinners",
+      "manifest": "examples/loading_spinners/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: Example implementation of animated indeterminate loading spinners.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "loupe",
+      "root": "examples/loupe",
+      "manifest": "examples/loupe/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating loupe.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "markdown",
+      "root": "examples/markdown",
+      "manifest": "examples/markdown/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating markdown.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "modal",
+      "root": "examples/modal",
+      "manifest": "examples/modal/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating modal.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "multi_window",
+      "root": "examples/multi_window",
+      "manifest": "examples/multi_window/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating multi window.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "multitouch",
+      "root": "examples/multitouch",
+      "manifest": "examples/multitouch/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating multitouch.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "pane_grid",
+      "root": "examples/pane_grid",
+      "manifest": "examples/pane_grid/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A grid of panes that can be split, resized, and reorganized.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "pick_list",
+      "root": "examples/pick_list",
+      "manifest": "examples/pick_list/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A dropdown list of selectable options.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "pokedex",
+      "root": "examples/pokedex",
+      "manifest": "examples/pokedex/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An application that loads a random Pokédex entry using the PokéAPI.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "progress_bar",
+      "root": "examples/progress_bar",
+      "manifest": "examples/progress_bar/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A simple progress bar that can be filled by using a slider.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "qr_code",
+      "root": "examples/qr_code",
+      "manifest": "examples/qr_code/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A basic QR code generator that showcases the `QRCode` widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "sandpiles",
+      "root": "examples/sandpiles",
+      "manifest": "examples/sandpiles/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating sandpiles.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "screenshot",
+      "root": "examples/screenshot",
+      "manifest": "examples/screenshot/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating screenshot.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "scrollable",
+      "root": "examples/scrollable",
+      "manifest": "examples/scrollable/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An example showcasing the various size and style options for the Scrollable.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "sierpinski_triangle",
+      "root": "examples/sierpinski_triangle",
+      "manifest": "examples/sierpinski_triangle/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A simple Sierpiński triangle Emulator, use canvas and slider.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "slider",
+      "root": "examples/slider",
+      "manifest": "examples/slider/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "solar_system",
+      "root": "examples/solar_system",
+      "manifest": "examples/solar_system/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "stopwatch",
+      "root": "examples/stopwatch",
+      "manifest": "examples/stopwatch/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A watch with start/stop and reset buttons showcasing how to listen to time.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "styling",
+      "root": "examples/styling",
+      "manifest": "examples/styling/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An example showcasing custom styling with a light and dark theme.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "svg",
+      "root": "examples/svg",
+      "manifest": "examples/svg/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "system_information",
+      "root": "examples/system_information",
+      "manifest": "examples/system_information/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating system information.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "table",
+      "root": "examples/table",
+      "manifest": "examples/table/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating table.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "text",
+      "root": "examples/text",
+      "manifest": "examples/text/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating text.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "the_matrix",
+      "root": "examples/the_matrix",
+      "manifest": "examples/the_matrix/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating the matrix.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "toast",
+      "root": "examples/toast",
+      "manifest": "examples/toast/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating toast.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "todos",
+      "root": "examples/todos",
+      "manifest": "examples/todos/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A todos tracker inspired by TodoMVC.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "tour",
+      "root": "examples/tour",
+      "manifest": "examples/tour/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "url_handler",
+      "root": "examples/url_handler",
+      "manifest": "examples/url_handler/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating url handler.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "vectorial_text",
+      "root": "examples/vectorial_text",
+      "manifest": "examples/vectorial_text/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example application demonstrating vectorial text.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "websocket",
+      "root": "examples/websocket",
+      "manifest": "examples/websocket/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Iced example: A simple example that keeps a WebSocket connection open to an echo server.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "iced_futures",
+      "root": "futures",
+      "manifest": "futures/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Commands, subscriptions and future executors used by the iced runtime.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_graphics",
+      "root": "graphics",
+      "manifest": "graphics/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Backend-agnostic graphics types used to build an iced renderer.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_highlighter",
+      "root": "highlighter",
+      "manifest": "highlighter/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Syntax highlighter for iced text editors.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_program",
+      "root": "program",
+      "manifest": "program/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Definition of an iced program shared by the runtimes and tools.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_renderer",
+      "root": "renderer",
+      "manifest": "renderer/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Official iced renderer that selects between the wgpu and vello_cpu backends.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_runtime",
+      "root": "runtime",
+      "manifest": "runtime/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Renderer-agnostic runtime of iced that drives the user interface and tasks.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_selector",
+      "root": "selector",
+      "manifest": "selector/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Abstractions for selecting data from the iced widget tree.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_test",
+      "root": "test",
+      "manifest": "test/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Library for testing iced applications in headless mode.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "iced_tester",
+      "root": "tester",
+      "manifest": "tester/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Test recorder, editor and runner attached to an iced application at run time through the tester feature.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_vello_cpu",
+      "root": "vello_cpu",
+      "manifest": "vello_cpu/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Software renderer for iced built on vello_cpu.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_wgpu",
+      "root": "wgpu",
+      "manifest": "wgpu/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "wgpu"
+      ],
+      "runnable": false,
+      "description": "GPU renderer for iced built on wgpu.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_widget",
+      "root": "widget",
+      "manifest": "widget/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "runnable": false,
+      "description": "Built-in widgets of iced.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "iced_winit",
+      "root": "winit",
+      "manifest": "winit/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "winit"
+      ],
+      "runnable": false,
+      "description": "Native windowing runtime for iced built on winit.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    }
   ],
-  "main": [
-   {
-    "module": "todos",
-    "at": "examples/todos/src/main.rs:15",
-    "symbol": "examples/todos/src/main.rs::main"
-   },
-   {
-    "module": "tour",
-    "at": "examples/tour/src/main.rs:9",
-    "symbol": "examples/tour/src/main.rs::main"
-   }
+  "module_edges": [
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_debug",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_futures",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_renderer",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_runtime",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_widget",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_winit",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_devtools",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_tester",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "iced",
+      "to": "iced_highlighter",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "dev",
+      "from": "iced",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "dev",
+      "from": "iced",
+      "to": "iced_test",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "dev",
+      "from": "iced",
+      "to": "iced_wgpu",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "beacon/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_beacon",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "debug/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_debug",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "debug/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_debug",
+      "to": "iced_futures",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "debug/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_debug",
+      "to": "iced_beacon",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "devtools/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_devtools",
+      "to": "iced_debug",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "devtools/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_devtools",
+      "to": "iced_widget",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "devtools/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_devtools",
+      "to": "iced_program",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/arc/Cargo.toml",
+      "scope": "runtime",
+      "from": "arc",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/bezier_tool/Cargo.toml",
+      "scope": "runtime",
+      "from": "bezier_tool",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/changelog/Cargo.toml",
+      "scope": "runtime",
+      "from": "changelog",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/checkbox/Cargo.toml",
+      "scope": "runtime",
+      "from": "checkbox",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/clock/Cargo.toml",
+      "scope": "runtime",
+      "from": "clock",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/color_palette/Cargo.toml",
+      "scope": "runtime",
+      "from": "color_palette",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/combo_box/Cargo.toml",
+      "scope": "runtime",
+      "from": "combo_box",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/component/Cargo.toml",
+      "scope": "runtime",
+      "from": "component",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/counter/Cargo.toml",
+      "scope": "runtime",
+      "from": "counter",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/counter/Cargo.toml",
+      "scope": "dev",
+      "from": "counter",
+      "to": "iced_test",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/custom_quad/Cargo.toml",
+      "scope": "runtime",
+      "from": "custom_quad",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/custom_shader/Cargo.toml",
+      "scope": "runtime",
+      "from": "custom_shader",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/custom_widget/Cargo.toml",
+      "scope": "runtime",
+      "from": "custom_widget",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/delineate/Cargo.toml",
+      "scope": "runtime",
+      "from": "delineate",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/download_progress/Cargo.toml",
+      "scope": "runtime",
+      "from": "download_progress",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/editor/Cargo.toml",
+      "scope": "runtime",
+      "from": "editor",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/events/Cargo.toml",
+      "scope": "runtime",
+      "from": "events",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/exit/Cargo.toml",
+      "scope": "runtime",
+      "from": "exit",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/ferris/Cargo.toml",
+      "scope": "runtime",
+      "from": "ferris",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/gallery/Cargo.toml",
+      "scope": "runtime",
+      "from": "gallery",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/game_of_life/Cargo.toml",
+      "scope": "runtime",
+      "from": "game_of_life",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/geometry/Cargo.toml",
+      "scope": "runtime",
+      "from": "geometry",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/gradient/Cargo.toml",
+      "scope": "runtime",
+      "from": "gradient",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/integration/Cargo.toml",
+      "scope": "runtime",
+      "from": "integration",
+      "to": "iced_winit",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/integration/Cargo.toml",
+      "scope": "runtime",
+      "from": "integration",
+      "to": "iced_wgpu",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/integration/Cargo.toml",
+      "scope": "runtime",
+      "from": "integration",
+      "to": "iced_widget",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/layout/Cargo.toml",
+      "scope": "runtime",
+      "from": "layout",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/lazy/Cargo.toml",
+      "scope": "runtime",
+      "from": "lazy",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/loading_spinners/Cargo.toml",
+      "scope": "runtime",
+      "from": "loading_spinners",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/loupe/Cargo.toml",
+      "scope": "runtime",
+      "from": "loupe",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/markdown/Cargo.toml",
+      "scope": "runtime",
+      "from": "markdown",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/modal/Cargo.toml",
+      "scope": "runtime",
+      "from": "modal",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/multi_window/Cargo.toml",
+      "scope": "runtime",
+      "from": "multi_window",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/multitouch/Cargo.toml",
+      "scope": "runtime",
+      "from": "multitouch",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/pane_grid/Cargo.toml",
+      "scope": "runtime",
+      "from": "pane_grid",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/pick_list/Cargo.toml",
+      "scope": "runtime",
+      "from": "pick_list",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/pokedex/Cargo.toml",
+      "scope": "runtime",
+      "from": "pokedex",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/progress_bar/Cargo.toml",
+      "scope": "runtime",
+      "from": "progress_bar",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/qr_code/Cargo.toml",
+      "scope": "runtime",
+      "from": "qr_code",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/sandpiles/Cargo.toml",
+      "scope": "runtime",
+      "from": "sandpiles",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/screenshot/Cargo.toml",
+      "scope": "runtime",
+      "from": "screenshot",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/scrollable/Cargo.toml",
+      "scope": "runtime",
+      "from": "scrollable",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/sierpinski_triangle/Cargo.toml",
+      "scope": "runtime",
+      "from": "sierpinski_triangle",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/slider/Cargo.toml",
+      "scope": "runtime",
+      "from": "slider",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/solar_system/Cargo.toml",
+      "scope": "runtime",
+      "from": "solar_system",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/stopwatch/Cargo.toml",
+      "scope": "runtime",
+      "from": "stopwatch",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/styling/Cargo.toml",
+      "scope": "runtime",
+      "from": "styling",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/styling/Cargo.toml",
+      "scope": "dev",
+      "from": "styling",
+      "to": "iced_test",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/svg/Cargo.toml",
+      "scope": "runtime",
+      "from": "svg",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/system_information/Cargo.toml",
+      "scope": "runtime",
+      "from": "system_information",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/table/Cargo.toml",
+      "scope": "runtime",
+      "from": "table",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/text/Cargo.toml",
+      "scope": "runtime",
+      "from": "text",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/the_matrix/Cargo.toml",
+      "scope": "runtime",
+      "from": "the_matrix",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/toast/Cargo.toml",
+      "scope": "runtime",
+      "from": "toast",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/todos/Cargo.toml",
+      "scope": "runtime",
+      "from": "todos",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/todos/Cargo.toml",
+      "scope": "dev",
+      "from": "todos",
+      "to": "iced_test",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/tour/Cargo.toml",
+      "scope": "runtime",
+      "from": "tour",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/url_handler/Cargo.toml",
+      "scope": "runtime",
+      "from": "url_handler",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/vectorial_text/Cargo.toml",
+      "scope": "runtime",
+      "from": "vectorial_text",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "examples/websocket/Cargo.toml",
+      "scope": "runtime",
+      "from": "websocket",
+      "to": "iced",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "futures/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_futures",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "graphics/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_graphics",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "graphics/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_graphics",
+      "to": "iced_futures",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "highlighter/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_highlighter",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "program/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_program",
+      "to": "iced_graphics",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "program/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_program",
+      "to": "iced_runtime",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "renderer/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_renderer",
+      "to": "iced_graphics",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "renderer/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_renderer",
+      "to": "iced_vello_cpu",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "renderer/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_renderer",
+      "to": "iced_wgpu",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "runtime/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_runtime",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "runtime/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_runtime",
+      "to": "iced_futures",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "runtime/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_runtime",
+      "to": "iced_selector",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "selector/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_selector",
+      "to": "iced_core",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "test/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_test",
+      "to": "iced_runtime",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "test/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_test",
+      "to": "iced_program",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "test/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_test",
+      "to": "iced_selector",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "test/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_test",
+      "to": "iced_futures",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "test/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_test",
+      "to": "iced_renderer",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "tester/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_tester",
+      "to": "iced_test",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "tester/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_tester",
+      "to": "iced_widget",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "vello_cpu/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_vello_cpu",
+      "to": "iced_debug",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "vello_cpu/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_vello_cpu",
+      "to": "iced_graphics",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "wgpu/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_wgpu",
+      "to": "iced_debug",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "wgpu/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_wgpu",
+      "to": "iced_graphics",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "widget/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_widget",
+      "to": "iced_renderer",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "widget/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_widget",
+      "to": "iced_runtime",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "widget/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_widget",
+      "to": "iced_highlighter",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "widget/Cargo.toml",
+      "scope": "dev",
+      "from": "iced_widget",
+      "to": "iced_test",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "widget/Cargo.toml",
+      "scope": "dev",
+      "from": "iced_widget",
+      "to": "iced_widget",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "winit/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_winit",
+      "to": "iced_debug",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "winit/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_winit",
+      "to": "iced_program",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "winit/Cargo.toml",
+      "scope": "runtime",
+      "from": "iced_winit",
+      "to": "iced_runtime",
+      "via": "cargo-path-dependency"
+    }
   ],
-  "test": [
-   {
-    "module": "iced_test",
-    "at": "test/src/simulator.rs:260",
-    "symbol": "test/src/simulator.rs::snapshot"
-   }
+  "externals": [
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/test.yml:26"
+      ]
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "iced",
+        "at": "src/application.rs:82",
+        "symbol": "src/application.rs::application"
+      }
+    ],
+    "main": [
+      {
+        "module": "todos",
+        "at": "examples/todos/src/main.rs:15",
+        "symbol": "examples/todos/src/main.rs::main"
+      },
+      {
+        "module": "tour",
+        "at": "examples/tour/src/main.rs:9",
+        "symbol": "examples/tour/src/main.rs::main"
+      }
+    ],
+    "test": [
+      {
+        "module": "iced_test",
+        "at": "test/src/simulator.rs:260",
+        "symbol": "test/src/simulator.rs::snapshot"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {
+    "todos_json": {
+      "kind": "filesystem",
+      "declared_in": "examples/todos/src/main.rs:508",
+      "reads": [
+        "examples/todos/src/main.rs:514"
+      ],
+      "writes": [
+        "examples/todos/src/main.rs:535"
+      ]
+    },
+    "todos_browser": {
+      "kind": "browser local storage",
+      "declared_in": "examples/todos/src/main.rs:552",
+      "reads": [
+        "examples/todos/src/main.rs:559"
+      ],
+      "writes": [
+        "examples/todos/src/main.rs:572"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Default features and renderer selection",
+      "at": "Cargo.toml:25"
+    },
+    {
+      "name": "Workspace Rust MSRV",
+      "at": "Cargo.toml:178"
+    },
+    {
+      "name": "Headless test renderer",
+      "at": ".github/workflows/test.yml:8"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No inbound application routes in the representative library and Todos flows",
+      "why": "The application API uses local messages and event callbacks. Optional networking demonstrations are not modeled as library-wide routes."
+    }
   ]
- },
- "routes": [],
- "external_calls": [],
- "stores": {
-  "todos_json": {
-   "kind": "filesystem",
-   "declared_in": "examples/todos/src/main.rs:508",
-   "reads": [
-    "examples/todos/src/main.rs:514"
-   ],
-   "writes": [
-    "examples/todos/src/main.rs:535"
-   ]
-  },
-  "todos_browser": {
-   "kind": "browser local storage",
-   "declared_in": "examples/todos/src/main.rs:552",
-   "reads": [
-    "examples/todos/src/main.rs:559"
-   ],
-   "writes": [
-    "examples/todos/src/main.rs:572"
-   ]
-  }
- },
- "config": [
-  {
-   "name": "Default features and renderer selection",
-   "at": "Cargo.toml:25"
-  },
-  {
-   "name": "Workspace Rust MSRV",
-   "at": "Cargo.toml:178"
-  },
-  {
-   "name": "Headless test renderer",
-   "at": ".github/workflows/test.yml:8"
-  }
- ],
- "gaps": [
-  {
-   "what": "No inbound application routes in the representative library and Todos flows",
-   "why": "The application API uses local messages and event callbacks. Optional networking demonstrations are not modeled as library-wide routes."
-  }
- ]
 }

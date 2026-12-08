@@ -59,116 +59,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
-      "unit": "py",
-      "targets": [
-        "wonders"
-      ],
-      "root": ".",
-      "argv": [
-        "flutter",
-        "pub",
-        "get",
-        "&&",
-        "flutter",
-        "pub",
-        "run",
-        "icons_launcher:create"
-      ],
-      "shell": true,
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "py/icon-builder.py:3",
-      "has": "flutter pub get && flutter pub run icons_launcher:create",
-      "inside": "py/icon-builder.py",
-      "needs": {
-        "files": [
-          {
-            "name": "pubspec.yaml",
-            "at": "pubspec.yaml:64"
-          }
-        ],
-        "tools": [
-          {
-            "name": "Flutter ^3.44.0",
-            "at": "pubspec.yaml:8"
-          }
-        ]
-      },
-      "what": "Installs dependencies and regenerates web, Android, iOS, and macOS app launcher icons.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "py",
-      "targets": [
-        "wonders"
-      ],
-      "root": ".",
-      "argv": [
-        "flutter",
-        "pub",
-        "run",
-        "flutter_native_splash:create"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "py/splash-builder.py:3",
-      "has": "flutter pub run flutter_native_splash:create",
-      "also_in": [
-        "flutter_native_splash.yaml:5"
-      ],
-      "inside": "py/splash-builder.py",
-      "needs": {
-        "files": [
-          {
-            "name": "flutter_native_splash.yaml",
-            "at": "flutter_native_splash.yaml:1"
-          }
-        ],
-        "commands": [
-          {
-            "name": "flutter pub get",
-            "at": ".github/workflows/build_web.yml:34"
-          }
-        ]
-      },
-      "what": "Regenerates native Android, iOS, and Web splash screen assets from flutter_native_splash.yaml.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "py",
-      "targets": [
-        "wonders"
-      ],
-      "root": ".",
-      "argv": [
-        "flutter",
-        "pub",
-        "run",
-        "build_runner",
-        "build",
-        "--delete-conflicting-outputs"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "py/builder.py:3",
-      "has": "flutter pub run build_runner build --delete-conflicting-outputs",
-      "inside": "py/builder.py",
-      "needs": {
-        "commands": [
-          {
-            "name": "flutter pub get",
-            "at": ".github/workflows/build_web.yml:34"
-          }
-        ]
-      },
-      "what": "Legacy wrapper script invoking Dart build_runner code generation.",
-      "note": "build_runner is no longer listed in pubspec.yaml, so this legacy script requires adding build_runner to run.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "builds",
       "unit": "wonders",
       "interface": "Wonderous App",
@@ -855,12 +745,6 @@
       "unit": "wonders",
       "what": "SDK setup commands in README.md:29-30 (flutter channel stable, flutter upgrade), splash removal comment in flutter_native_splash.yaml:7 (flutter pub run flutter_native_splash:remove), and SFTP release deployment steps in .github/workflows/build_and_deploy_web_staging.yml:33-43 and .github/workflows/build_and_deploy_web_production.yml:25-35",
       "why": "SDK management, asset teardown, and SFTP release deployment fall outside the five command kinds."
-    },
-    {
-      "class": "not_established",
-      "unit": "py",
-      "what": "Whether py/builder.py still succeeds on this commit",
-      "why": "py/builder.py:3 runs flutter pub run build_runner build --delete-conflicting-outputs, but build_runner is absent from pubspec.yaml."
     }
   ]
 }

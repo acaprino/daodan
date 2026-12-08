@@ -916,7 +916,7 @@
     },
     {
       "kind": "starts",
-      "unit": "@karakeep/root",
+      "unit": null,
       "root": ".",
       "argv": [
         "pnpm",
@@ -933,7 +933,8 @@
         "@karakeep/web",
         "@karakeep/browser-extension",
         "@karakeep/landing"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",

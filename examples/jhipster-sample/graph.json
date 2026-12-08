@@ -4,14 +4,17 @@
   "modules": [
     {
       "name": "jhipster-sample-application",
-      "kind": "npm-package",
+      "kind": "app",
       "root": ".",
       "tool": "npm",
       "manifest": "package.json",
       "lockfile": null,
       "languages": [
         "typescript",
-        "javascript"
+        "javascript",
+        "markup",
+        "scss",
+        "css"
       ],
       "source_roots": [
         "src/main/webapp",
@@ -56,53 +59,8 @@
         "lint-staged",
         "concurrently",
         "wait-on",
-        "jhipster"
-      ],
-      "start": null,
-      "test": {
-        "command": "cypress run --e2e --browser chrome",
-        "declared_in": "package.json:40",
-        "needs": "the application listening on http://localhost:8080"
-      },
-      "lint": {
-        "command": "eslint .",
-        "declared_in": "package.json:59"
-      },
-      "runnable": true,
-      "type": "web",
-      "description": "Angular single-page front end of the JHipster sample application, with its npm scripts that build, serve and test the whole application."
-    },
-    {
-      "name": "jhipster-sample-application",
-      "kind": "angular-project",
-      "root": ".",
-      "tool": "angular",
-      "manifest": "angular.json",
-      "lockfile": null,
-      "languages": [
-        "typescript",
-        "markup",
-        "scss",
-        "css"
-      ],
-      "source_roots": [
-        "src/main/webapp"
-      ],
-      "toolchains": [
-        {
-          "tool": "angular-cli",
-          "version": "22.1.8",
-          "declared_in": "package.json:107"
-        },
-        {
-          "tool": "typescript",
-          "version": "6.0.3",
-          "declared_in": "package.json:140"
-        }
-      ],
-      "technologies": [
+        "jhipster",
         "angular",
-        "typescript",
         "bootstrap",
         "ng-bootstrap",
         "ngx-translate",
@@ -117,27 +75,30 @@
         "sass",
         "swagger-ui"
       ],
-      "start": {
-        "command": "ng serve --hmr",
-        "declared_in": "package.json:66",
-        "port": 9060
-      },
+      "start": null,
       "test": {
-        "command": "ng test --coverage",
-        "declared_in": "package.json:69"
+        "command": "cypress run --e2e --browser chrome",
+        "declared_in": "package.json:40",
+        "needs": "the application listening on http://localhost:8080"
       },
-      "build": {
-        "command": "ng build --configuration production",
-        "declared_in": "package.json:74",
-        "output": "target/classes/static/"
+      "lint": {
+        "command": "eslint .",
+        "declared_in": "package.json:59"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Angular single-page front end of the JHipster sample application, with its npm scripts that build, serve and test the whole application."
+      "description": "Angular single-page front end of the JHipster sample application, with its npm scripts that build, serve and test the whole application.",
+      "manifests": [
+        "package.json",
+        "angular.json"
+      ],
+      "category": "module",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "io.github.jhipster.sample:jhipster-sample-application",
-      "kind": "maven-module",
+      "kind": "app",
       "root": ".",
       "tool": "maven",
       "manifest": "pom.xml",
@@ -238,8 +199,11 @@
         "declared_in": "package.json:53"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Spring Boot back end of the JHipster sample application, serving the REST API with JWT security, JPA and Liquibase and the built Angular front end."
+      "description": "Spring Boot back end of the JHipster sample application, serving the REST API with JWT security, JPA and Liquibase and the built Angular front end.",
+      "category": "module",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [
@@ -260,7 +224,7 @@
       "from": "jhipster-sample-application",
       "from_kind": "angular-project",
       "to": "io.github.jhipster.sample:jhipster-sample-application",
-      "kind": "files",
+      "kind": "assets",
       "at": "angular.json:25",
       "via": "the Angular build writes to target/classes/static/, the Maven output folder; the server serves it",
       "declared_in": [
@@ -272,7 +236,7 @@
       "from": "io.github.jhipster.sample:jhipster-sample-application",
       "to": "jhipster-sample-application",
       "to_kind": "npm-package",
-      "kind": "build call",
+      "kind": "build-dependency",
       "at": "pom.xml:1219",
       "via": "frontend-maven-plugin installs Node and npm into target/ and runs npm install and npm run webapp:build (profile webapp), webapp:prod and webapp:test (profile prod)",
       "declared_in": [
@@ -286,7 +250,7 @@
       "from": "jhipster-sample-application",
       "from_kind": "npm-package",
       "to": "io.github.jhipster.sample:jhipster-sample-application",
-      "kind": "build call",
+      "kind": "build-dependency",
       "at": "package.json:9",
       "via": "scripts app:start, backend:* and java:* run ./mvnw",
       "declared_in": [
@@ -296,21 +260,6 @@
         "package.json:49",
         "package.json:53",
         "package.json:56"
-      ]
-    },
-    {
-      "from": "jhipster-sample-application",
-      "from_kind": "npm-package",
-      "to": "jhipster-sample-application",
-      "to_kind": "angular-project",
-      "kind": "build call",
-      "at": "package.json:73",
-      "via": "scripts start, test and webapp:* run the Angular CLI targets of angular.json",
-      "declared_in": [
-        "package.json:66",
-        "package.json:69",
-        "package.json:73",
-        "package.json:74"
       ]
     }
   ],

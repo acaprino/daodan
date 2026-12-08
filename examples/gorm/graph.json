@@ -24,8 +24,10 @@
         "database/sql"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Go ORM library with dialect plugins, chainable queries, callbacks, associations, transactions and auto-migration."
+      "description": "Go ORM library with dialect plugins, chainable queries, callbacks, associations, transactions and auto-migration.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "gorm.io/gorm/tests",
@@ -63,17 +65,20 @@
         "openGauss"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Separate Go module with GORM's integration tests against SQLite, MySQL, PostgreSQL, SQL Server, TiDB and openGauss."
+      "description": "Separate Go module with GORM's integration tests against SQLite, MySQL, PostgreSQL, SQL Server, TiDB and openGauss.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "gorm.io/gorm/tests",
       "to": "gorm.io/gorm",
-      "kind": "replace",
+      "kind": "dependency",
       "at": "tests/go.mod:40",
-      "what": "Integration tests use the local GORM module instead of the published version."
+      "what": "Integration tests use the local GORM module instead of the published version.",
+      "via": "replace"
     }
   ],
   "externals": [

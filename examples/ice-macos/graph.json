@@ -53,7 +53,7 @@
         "compactslider",
         "ifrit",
         "swiftlint",
-        "github-actions",
+        "github.actions",
         "macos"
       ],
       "build": {
@@ -64,8 +64,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "Native macOS SwiftUI/AppKit menu bar manager that hides, shows and rearranges menu bar items."
+      "description": "Native macOS SwiftUI/AppKit menu bar manager that hides, shows and rearranges menu bar items.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     }
   ],
   "module_edges": [],

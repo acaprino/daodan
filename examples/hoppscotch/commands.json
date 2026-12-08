@@ -64,7 +64,7 @@
         "@hoppscotch/cli",
         "@hoppscotch/common",
         "@hoppscotch/js-sandbox",
-        "hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop"
       ]
     },
     {
@@ -98,7 +98,7 @@
         "@hoppscotch/cli",
         "@hoppscotch/common",
         "@hoppscotch/js-sandbox",
-        "hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop"
       ]
     },
     {
@@ -158,14 +158,14 @@
       "targets": [
         "hoppscotch-app",
         "@hoppscotch/codemirror-lang-graphql",
-        "hoppscotch-agent",
+        "hoppscotch-agent@packages/hoppscotch-agent",
         "hoppscotch-backend",
         "@hoppscotch/cli",
         "@hoppscotch/common",
         "@hoppscotch/data",
-        "hoppscotch-desktop",
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
         "@CuriousCorrelation/plugin-appload",
-        "tauri-app",
+        "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
         "@CuriousCorrelation/plugin-relay",
         "@hoppscotch/js-sandbox",
         "@hoppscotch/kernel",
@@ -3224,7 +3224,7 @@
     },
     {
       "kind": "tests",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3243,7 +3243,7 @@
     },
     {
       "kind": "tests",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3262,7 +3262,7 @@
     },
     {
       "kind": "tests",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3280,7 +3280,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "interface": "Desktop app",
       "root": "packages/hoppscotch-desktop",
@@ -3330,7 +3330,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "interface": "Desktop app",
       "root": "packages/hoppscotch-desktop",
@@ -3355,7 +3355,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "interface": "Launcher screen",
       "root": "packages/hoppscotch-desktop",
@@ -3375,7 +3375,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "interface": "Launcher screen",
       "root": "packages/hoppscotch-desktop",
@@ -3396,7 +3396,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "interface": "Launcher screen",
       "root": "packages/hoppscotch-desktop",
@@ -3415,7 +3415,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3435,7 +3435,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3452,7 +3452,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3480,7 +3480,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3501,7 +3501,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": "packages/hoppscotch-desktop",
       "argv": [
@@ -3534,7 +3534,7 @@
       ],
       "shell": true,
       "targets": [
-        "hoppscotch-desktop",
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
         "@hoppscotch/selfhost-web",
         "webapp-bundler"
       ],
@@ -3555,7 +3555,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": ".",
       "argv": [
@@ -3610,7 +3610,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": ".",
       "argv": [
@@ -3664,7 +3664,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": ".",
       "argv": [
@@ -3763,7 +3763,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": ".",
       "argv": [
@@ -3804,7 +3804,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": ".",
       "argv": [
@@ -3870,7 +3870,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": ".",
       "argv": [
@@ -3936,7 +3936,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "root": ".",
       "argv": [
@@ -4002,7 +4002,7 @@
     },
     {
       "kind": "tests",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "unit_root": "packages/hoppscotch-desktop/src-tauri",
       "root": "packages/hoppscotch-desktop/src-tauri",
       "argv": [
@@ -4022,7 +4022,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "unit_root": "packages/hoppscotch-desktop/src-tauri",
       "interface": "Desktop app",
       "root": "packages/hoppscotch-desktop/src-tauri",
@@ -4051,7 +4051,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "interface": "Agent",
       "root": "packages/hoppscotch-agent",
@@ -4102,7 +4102,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "interface": "Agent",
       "root": "packages/hoppscotch-agent",
@@ -4122,7 +4122,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "interface": "Agent",
       "root": "packages/hoppscotch-agent",
@@ -4143,7 +4143,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "interface": "Agent",
       "root": "packages/hoppscotch-agent",
@@ -4162,7 +4162,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4182,7 +4182,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4199,7 +4199,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4218,7 +4218,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4239,7 +4239,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4276,7 +4276,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4352,7 +4352,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4422,7 +4422,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4469,7 +4469,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4515,7 +4515,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4573,7 +4573,7 @@
     },
     {
       "kind": "builds",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "root": "packages/hoppscotch-agent",
       "argv": [
@@ -4633,7 +4633,7 @@
     },
     {
       "kind": "tests",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
       "unit_root": "packages/hoppscotch-agent/src-tauri",
       "root": "packages/hoppscotch-agent/src-tauri",
       "argv": [
@@ -4653,7 +4653,7 @@
     },
     {
       "kind": "starts",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
       "unit_root": "packages/hoppscotch-agent/src-tauri",
       "interface": "Agent",
       "root": "packages/hoppscotch-agent/src-tauri",
@@ -4749,7 +4749,7 @@
       "kind": "prepares",
       "unit": "webapp-bundler",
       "targets": [
-        "hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop"
       ],
       "target_roots": [
         "packages/hoppscotch-desktop"
@@ -4958,7 +4958,7 @@
     },
     {
       "kind": "starts",
-      "unit": "tauri-app",
+      "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "argv": [
@@ -4976,7 +4976,7 @@
     },
     {
       "kind": "starts",
-      "unit": "tauri-app",
+      "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "argv": [
@@ -4994,7 +4994,7 @@
     },
     {
       "kind": "builds",
-      "unit": "tauri-app",
+      "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "argv": [
@@ -5010,7 +5010,7 @@
     },
     {
       "kind": "starts",
-      "unit": "tauri-app",
+      "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
       "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
       "argv": [
@@ -6164,9 +6164,9 @@
       "name": "TAURI_DEV_HOST",
       "secret": false,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent",
-        "tauri-app"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent",
+        "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app"
       ],
       "used_for": [
         "starts"
@@ -6334,7 +6334,7 @@
       "name": "DESKTOP_PATH",
       "secret": false,
       "units": [
-        "hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop"
       ],
       "used_for": [
         "builds",
@@ -6403,7 +6403,7 @@
       "name": "RUST_LOG",
       "secret": false,
       "units": [
-        "hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop"
       ],
       "used_for": [
         "release"
@@ -6424,7 +6424,7 @@
       "name": "PERL",
       "secret": false,
       "units": [
-        "hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop"
       ],
       "used_for": [
         "release"
@@ -6445,7 +6445,7 @@
       "name": "OPENSSL_SRC_PERL",
       "secret": false,
       "units": [
-        "hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop"
       ],
       "used_for": [
         "release"
@@ -6466,8 +6466,8 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6493,8 +6493,8 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6520,8 +6520,8 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6547,8 +6547,8 @@
       "name": "TAURI_PRIVATE_KEY",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6577,8 +6577,8 @@
       "name": "TAURI_KEY_PASSWORD",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6607,8 +6607,8 @@
       "name": "APPLE_ID",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6635,8 +6635,8 @@
       "name": "APPLE_PASSWORD",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6663,8 +6663,8 @@
       "name": "APPLE_TEAM_ID",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6691,8 +6691,8 @@
       "name": "APPLE_SIGNING_IDENTITY",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6719,8 +6719,8 @@
       "name": "AZURE_TENANT_ID",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6747,8 +6747,8 @@
       "name": "AZURE_CLIENT_ID",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6775,8 +6775,8 @@
       "name": "AZURE_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -6887,8 +6887,8 @@
       "name": "WINDOWS_SIGN_COMMAND",
       "secret": false,
       "units": [
-        "hoppscotch-desktop",
-        "hoppscotch-agent"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
       ],
       "used_for": [
         "release"
@@ -7372,7 +7372,7 @@
     },
     {
       "interface": "Registration code",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent/src-tauri",
       "method": "token",
       "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:18",
@@ -7422,7 +7422,7 @@
     },
     {
       "class": "no_tests",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "what": "no test file in the npm module",
       "why": "only the crate of the same name has a test"
@@ -7465,14 +7465,14 @@
     },
     {
       "class": "no_ui_tests",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "what": "no test drives the Desktop app",
       "why": "no WebDriver or other runner for its window in the repository"
     },
     {
       "class": "no_ui_tests",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "what": "no test drives the Agent's window",
       "why": "no WebDriver or other runner for its window in the repository"
@@ -7497,28 +7497,28 @@
     },
     {
       "class": "no_debug",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "what": "no debug command",
       "why": "a page: it is debugged in the window's developer tools, no configuration declares it"
     },
     {
       "class": "no_debug",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop/src-tauri",
       "what": "no debug command",
       "why": "no configuration of a native debugger, and Rust has no single documented way to attach"
     },
     {
       "class": "no_debug",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "what": "no debug command",
       "why": "a page: it is debugged in the window's developer tools, no configuration declares it"
     },
     {
       "class": "no_debug",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent/src-tauri",
       "what": "no debug command",
       "why": "no configuration of a native debugger, and Rust has no single documented way to attach"
@@ -7537,21 +7537,21 @@
     },
     {
       "class": "port_not_declared",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "what": "the port of vite preview",
       "why": "the configuration gives the port of the development server only"
     },
     {
       "class": "port_not_declared",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "what": "the port of vite preview",
       "why": "the configuration gives the port of the development server only"
     },
     {
       "class": "port_not_declared",
-      "unit": "tauri-app",
+      "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "what": "the port of vite preview",
       "why": "the configuration gives the port of the development server only"
@@ -7612,21 +7612,21 @@
     },
     {
       "class": "other_kind",
-      "unit": "hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "what": "lint, lint:ts, lintfix, prod-lint, do-lint, do-typecheck, do-lintfix, and tauri, a pass-through to the Tauri CLI",
       "why": "style and types"
     },
     {
       "class": "other_kind",
-      "unit": "hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
       "what": "lint, lint:ts, lintfix, prod-lint, do-lint, do-typecheck, do-lintfix, and tauri, a pass-through to the Tauri CLI; the signing step of the portable build",
       "why": "style, types and release"
     },
     {
       "class": "other_kind",
-      "unit": "tauri-app",
+      "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "what": "tauri, a pass-through to the Tauri CLI",
       "why": "it has no words of its own"

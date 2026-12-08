@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "mise",
@@ -149,7 +149,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "cp",
@@ -176,7 +176,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bin/setup"
@@ -214,7 +214,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "gem",
@@ -240,7 +240,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -293,7 +293,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -330,7 +330,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "APP_SECRET_TOKEN=$APP_SECRET_TOKEN",
@@ -393,7 +393,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bin/rails",
@@ -423,7 +423,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -500,7 +500,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -567,7 +567,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -629,7 +629,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -676,7 +676,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -730,7 +730,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -764,7 +764,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -798,7 +798,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -832,7 +832,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -878,7 +878,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "rake",
@@ -913,7 +913,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "APP_SECRET_TOKEN=$APP_SECRET_TOKEN",
@@ -964,7 +964,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "go",
@@ -1001,7 +1001,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "/scripts/prepare"
@@ -1019,7 +1019,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "/scripts/standalone-packages"
@@ -1034,7 +1034,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "dot",
@@ -1164,7 +1164,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -1189,7 +1189,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "APP_SECRET_TOKEN=$APP_SECRET_TOKEN",
@@ -1257,7 +1257,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -1376,7 +1376,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": "docker/test",
       "argv": [
         "docker",
@@ -1414,7 +1414,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "docker",
@@ -1446,7 +1446,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -1550,7 +1550,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -1758,7 +1758,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -1826,7 +1826,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -1907,7 +1907,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -1938,7 +1938,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -2071,7 +2071,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -2149,7 +2149,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -2221,7 +2221,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "env",
@@ -2311,7 +2311,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -2380,7 +2380,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -2854,7 +2854,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "smokescreen",
@@ -2899,7 +2899,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "/usr/local/bin/mysqld_safe",
@@ -2924,7 +2924,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -2976,7 +2976,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "/scripts/init",
@@ -3004,7 +3004,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -3247,7 +3247,7 @@
     },
     {
       "kind": "debug",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -3350,7 +3350,7 @@
     },
     {
       "kind": "debug",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -3424,7 +3424,7 @@
       "name": "APP_SECRET_TOKEN",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3478,7 +3478,7 @@
       "name": "SECRET_KEY_BASE",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -3494,7 +3494,7 @@
       "name": "RAILS_ENV",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3569,7 +3569,7 @@
       "name": "CI",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests",
@@ -3603,7 +3603,7 @@
       "name": "DOMAIN",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3632,7 +3632,7 @@
       "name": "PORT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3664,7 +3664,7 @@
       "name": "IP",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3690,7 +3690,7 @@
       "name": "WEB_CONCURRENCY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3706,7 +3706,7 @@
       "name": "RAILS_MAX_THREADS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -3721,7 +3721,7 @@
       "name": "PUMA_FORK_WORKER_AFTER_REQUESTS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -3737,7 +3737,7 @@
       "name": "RAILS_LOG_TO_STDOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -3763,7 +3763,7 @@
       "name": "RAILS_SERVE_STATIC_FILES",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -3788,7 +3788,7 @@
       "name": "ASSET_HOST",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -3813,7 +3813,7 @@
       "name": "FORCE_SSL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -3844,7 +3844,7 @@
       "name": "DATABASE_ADAPTER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3904,7 +3904,7 @@
       "name": "DATABASE_ENCODING",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3936,7 +3936,7 @@
       "name": "DATABASE_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -3966,7 +3966,7 @@
       "name": "TEST_DATABASE_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests",
@@ -3993,7 +3993,7 @@
       "name": "DATABASE_POOL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4019,7 +4019,7 @@
       "name": "DATABASE_USERNAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4066,7 +4066,7 @@
       "name": "DATABASE_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4113,7 +4113,7 @@
       "name": "DATABASE_HOST",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4161,7 +4161,7 @@
       "name": "DATABASE_PORT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4194,7 +4194,7 @@
       "name": "DATABASE_SOCKET",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4244,7 +4244,7 @@
       "name": "NATIVE_JSON_COLUMNS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares",
@@ -4276,7 +4276,7 @@
       "name": "ON_HEROKU",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4336,7 +4336,7 @@
       "name": "HEROKU_POSTGRESQL_ROSE_URL",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4355,7 +4355,7 @@
       "name": "HEROKU_POSTGRESQL_GOLD_URL",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4374,7 +4374,7 @@
       "name": "SEED_USERNAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares"
@@ -4395,7 +4395,7 @@
       "name": "SEED_EMAIL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares"
@@ -4416,7 +4416,7 @@
       "name": "SEED_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares"
@@ -4442,7 +4442,7 @@
       "name": "INVITATION_CODE",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4468,7 +4468,7 @@
       "name": "SKIP_INVITATION_CODE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4490,7 +4490,7 @@
       "name": "REQUIRE_CONFIRMED_EMAIL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4521,7 +4521,7 @@
       "name": "ALLOW_UNCONFIRMED_ACCESS_FOR",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4542,7 +4542,7 @@
       "name": "CONFIRM_WITHIN",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4563,7 +4563,7 @@
       "name": "MIN_PASSWORD_LENGTH",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4584,7 +4584,7 @@
       "name": "RESET_PASSWORD_WITHIN",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4605,7 +4605,7 @@
       "name": "LOCK_STRATEGY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4626,7 +4626,7 @@
       "name": "MAX_FAILED_LOGIN_ATTEMPTS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4647,7 +4647,7 @@
       "name": "UNLOCK_STRATEGY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4668,7 +4668,7 @@
       "name": "UNLOCK_AFTER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4689,7 +4689,7 @@
       "name": "REMEMBER_FOR",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4710,7 +4710,7 @@
       "name": "IMPORT_DEFAULT_SCENARIO_FOR_ALL_USERS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4732,7 +4732,7 @@
       "name": "DEFAULT_SCENARIO_FILE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -4759,7 +4759,7 @@
       "name": "SMTP_DELIVERY_METHOD",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4780,7 +4780,7 @@
       "name": "SMTP_DOMAIN",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4802,7 +4802,7 @@
       "name": "SMTP_SERVER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4824,7 +4824,7 @@
       "name": "SMTP_PORT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4846,7 +4846,7 @@
       "name": "SMTP_ENABLE_STARTTLS_AUTO",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4868,7 +4868,7 @@
       "name": "SMTP_SSL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4890,7 +4890,7 @@
       "name": "SMTP_AUTHENTICATION",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4912,7 +4912,7 @@
       "name": "SMTP_USER_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4934,7 +4934,7 @@
       "name": "SMTP_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4956,7 +4956,7 @@
       "name": "SMTP_OPENSSL_VERIFY_MODE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -4978,7 +4978,7 @@
       "name": "SMTP_OPENSSL_CA_PATH",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5000,7 +5000,7 @@
       "name": "SMTP_OPENSSL_CA_FILE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5022,7 +5022,7 @@
       "name": "SMTP_OPEN_TIMEOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5040,7 +5040,7 @@
       "name": "SMTP_READ_TIMEOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5058,7 +5058,7 @@
       "name": "SEND_EMAIL_IN_DEVELOPMENT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5080,7 +5080,7 @@
       "name": "EMAIL_FROM_ADDRESS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5105,7 +5105,7 @@
       "name": "AGENT_LOG_LENGTH",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5126,7 +5126,7 @@
       "name": "TWITTER_OAUTH_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5157,7 +5157,7 @@
       "name": "TWITTER_OAUTH_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5188,7 +5188,7 @@
       "name": "TUMBLR_OAUTH_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5219,7 +5219,7 @@
       "name": "TUMBLR_OAUTH_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5250,7 +5250,7 @@
       "name": "DROPBOX_OAUTH_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5278,7 +5278,7 @@
       "name": "DROPBOX_OAUTH_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5306,7 +5306,7 @@
       "name": "EVERNOTE_OAUTH_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5334,7 +5334,7 @@
       "name": "EVERNOTE_OAUTH_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5362,7 +5362,7 @@
       "name": "USE_EVERNOTE_SANDBOX",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5387,7 +5387,7 @@
       "name": "GOOGLE_CLIENT_ID",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5415,7 +5415,7 @@
       "name": "GOOGLE_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5443,7 +5443,7 @@
       "name": "THREADS_APP_ID",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5474,7 +5474,7 @@
       "name": "THREADS_APP_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5505,7 +5505,7 @@
       "name": "RAINDROP_CLIENT_ID",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5531,7 +5531,7 @@
       "name": "RAINDROP_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5557,7 +5557,7 @@
       "name": "OPENAI_API_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5582,7 +5582,7 @@
       "name": "OPENAI_BASE_URL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5604,7 +5604,7 @@
       "name": "ADDITIONAL_GEMS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares",
@@ -5641,7 +5641,7 @@
       "name": "FARADAY_HTTP_BACKEND",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5662,7 +5662,7 @@
       "name": "GRPC_USE_SYSTEM_ROOTS_OVER_LANGUAGE_CALLBACK",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5678,7 +5678,7 @@
       "name": "OUTBOUND_NETWORK_OPEN_TIMEOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5699,7 +5699,7 @@
       "name": "OUTBOUND_NETWORK_TIMEOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5720,7 +5720,7 @@
       "name": "DEFAULT_HTTP_USER_AGENT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5741,7 +5741,7 @@
       "name": "ENABLE_INSECURE_AGENTS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -5773,7 +5773,7 @@
       "name": "ALLOW_UNRESTRICTED_AGENT_WEB_RESPONSES",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5795,7 +5795,7 @@
       "name": "OUTBOUND_PROXY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5825,7 +5825,7 @@
       "name": "AGENT_PROXY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5957,7 +5957,7 @@
       "name": "ENABLE_SECOND_PRECISION_SCHEDULE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -5979,7 +5979,7 @@
       "name": "SCHEDULER_FREQUENCY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6000,7 +6000,7 @@
       "name": "EVENT_EXPIRATION_CHECK",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6021,7 +6021,7 @@
       "name": "USE_JQ",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -6049,7 +6049,7 @@
       "name": "USE_GRAPHVIZ_DOT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6084,7 +6084,7 @@
       "name": "DIAGRAM_DEFAULT_LAYOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6106,7 +6106,7 @@
       "name": "TIMEZONE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6130,7 +6130,7 @@
       "name": "LOCALE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6151,7 +6151,7 @@
       "name": "FAILED_JOBS_TO_KEEP",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -6178,7 +6178,7 @@
       "name": "DELAYED_JOB_MAX_RUNTIME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6199,7 +6199,7 @@
       "name": "DELAYED_JOB_SHUTDOWN_GRACE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6223,7 +6223,7 @@
       "name": "AGENT_EXECUTION_LOCK_TIMEOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6244,7 +6244,7 @@
       "name": "DELAYED_JOB_SLEEP_DELAY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6265,7 +6265,7 @@
       "name": "DELAYED_JOB_WORKERS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6291,7 +6291,7 @@
       "name": "DELAYED_JOB_MAX_MEMORY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -6312,7 +6312,7 @@
       "name": "SPRING",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares",
@@ -6333,7 +6333,7 @@
       "name": "BUNDLE_GEMFILE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -6350,7 +6350,7 @@
       "name": "BACKTRACE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -6368,7 +6368,7 @@
       "name": "COVERAGE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests"
@@ -6384,7 +6384,7 @@
       "name": "RSPEC_TASK",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests"
@@ -6406,7 +6406,7 @@
       "name": "CHROME_BIN",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests"
@@ -6441,7 +6441,7 @@
       "name": "USE_HEADED_CHROME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests"
@@ -6457,7 +6457,7 @@
       "name": "OUTDATED_DOCKER_REGISTRY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -7004,7 +7004,7 @@
       "name": "CAPISTRANO_DEPLOY_SERVER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -7026,7 +7026,7 @@
       "name": "CAPISTRANO_DEPLOY_USER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -7047,7 +7047,7 @@
       "name": "CAPISTRANO_DEPLOY_PORT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -7062,7 +7062,7 @@
       "name": "CAPISTRANO_DEPLOY_REPO_URL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -7083,7 +7083,7 @@
       "name": "CAPISTRANO_DEPLOY_BRANCH",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -7098,7 +7098,7 @@
       "name": "BRANCH",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -7113,7 +7113,7 @@
       "name": "VERSION",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -7221,7 +7221,7 @@
   "logins": [
     {
       "interface": "Web app",
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "form",
       "at": "app/views/devise/sessions/new.html.erb:9",
       "has": "url: session_path(resource_name)",
@@ -7254,7 +7254,7 @@
     },
     {
       "interface": "Web app",
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "form",
       "at": "app/views/devise/sessions/new.html.erb:9",
       "has": "url: session_path(resource_name)",
@@ -7283,7 +7283,7 @@
     },
     {
       "interface": "Web app",
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "form",
       "at": "spec/fixtures/users.yml:3",
       "has": "bob:",
@@ -7304,7 +7304,7 @@
     },
     {
       "interface": "Web app",
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "form",
       "at": "spec/fixtures/users.yml:9",
       "has": "jane:",
@@ -7323,7 +7323,7 @@
     },
     {
       "interface": null,
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "token",
       "at": "config/routes.rb:99",
       "has": "/users/:user_id/web_requests/:agent_id/:secret",
@@ -7354,49 +7354,49 @@
     },
     {
       "class": "no_debug",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "no debug command proposed for bin/delayed_job_master",
       "why": "bin/delayed_job_master forks managed child worker processes with a watchdog supervisor, so attaching a single-process rdbg session directly to the master is not a plain convention"
     },
     {
       "class": "port_not_declared",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "port of the Capybara test web server during RSpec feature specs",
       "why": "spec/capybara_helper.rb leaves Capybara.server_port unset so Capybara binds an ephemeral localhost port"
     },
     {
       "class": "port_not_declared",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "port of bundle exec rake production:start and embedded mysqld_safe",
       "why": "production Puma binds unix://tmp/sockets/puma.sock behind Nginx (config/puma.rb:28, deployment/nginx/huginn:13) and embedded mysqld binds /app/tmp/sockets/mysqld.sock (docker/scripts/setup_env:136)"
     },
     {
       "class": "environment_file",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "tracked environment files docker/mysql.env (5 vars), docker/postgres.env (6 vars), and spec/env.test (21 vars)",
       "why": "tracked files of values: only variable names were extracted, their values were never read"
     },
     {
       "class": "secret_in_source",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "literal default or test credentials in config/database.yml:34, docker/multi-process/Dockerfile:50,56,57, docker/single-process/Dockerfile:47,53,54, .github/workflows/ci.yml:36,42,54, docker/test/develop.yml:6,18,37,57, bin/screenshots:69, and default invitation code at app/models/user.rb:8",
       "why": "placeholders or test credentials written directly in source/CI/compose files; their values were not copied"
     },
     {
       "class": "external_account_required",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "third-party OAuth app credentials and SaaS API keys for OAuth service connections and external-API Agents",
       "why": "connecting X, Tumblr, Dropbox, Evernote, Google OAuth, Threads, or Raindrop.io services and running cloud Agents (OpenAI, AWS S3, Slack, Telegram, Twilio, Pirate Weather, Google Calendar/Translate, Jira, AfterShip, etc.) requires external accounts and credentials"
     },
     {
       "class": "outside_repository",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "Docker release integration specs in huginn/huginn_docker_specs and reusable lockfile-maintenance workflow",
       "why": ".github/workflows/docker-tag.yml:51 checks out external repo huginn/huginn_docker_specs to run bundle exec rake at line 71, and .github/workflows/lockfile-maintenance.yml:14 calls external workflow knu/lockfile-maintenance-action"
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "maintenance, lint, release, and utility commands: rubocop (Gemfile:158), cap production deploy (doc/manual/capistrano.md:30), bin/setup_heroku (bin/setup_heroku:1), bin/screenshots (bin/screenshots:1), bin/decrypt_backup.rb (bin/decrypt_backup.rb:11), rake icons (lib/tasks/icon.rake:5), rake agents:migrate_jsonpaths (lib/tasks/jsonpath.rake:3), rake stats:containers:collect and stats:containers:record (lib/tasks/stats.rake:6,15), rake vendor:update_dotenv (lib/tasks/vendor.rake:7), rake production:check/stop/force_stop/status/restart (lib/tasks/production.rake:25-50), bundle update --ruby (.github/workflows/renovate_bundle_install_ruby.yml:34), gh actions-lock --verify (.github/workflows/actions-lock.yml:28), and docker buildx imagetools create / build --push (.github/workflows/ci.yml:322,372, .github/workflows/docker-tag.yml:145)",
       "why": "linting, deployment, release tagging, icon/screenshot generation, data migration, and maintenance tasks outside the five command kinds"
     }

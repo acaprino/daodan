@@ -81,8 +81,12 @@
         "declared_in": ".github/workflows/main.yml:141"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Phoenix application serving the Hex package registry: the hex.pm website, the repository API and its background jobs."
+      "description": "Phoenix application serving the Hex package registry: the hex.pm website, the repository API and its background jobs.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

@@ -130,7 +130,7 @@
         "graphviz",
         "jq",
         "mise",
-        "github-actions",
+        "github.actions",
         "heroku",
         "openshift-s2i"
       ],
@@ -145,8 +145,12 @@
         "runner": "rspec"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Rails automation platform where users build agents that watch the web, create and consume events and act on them, with a web UI, a scheduler and background job workers."
+      "description": "Rails automation platform where users build agents that watch the web, create and consume events and act on them, with a web UI, a scheduler and background job workers.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "huginn",
@@ -186,29 +190,31 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "npm manifest of the front-end libraries served by the Rails assets and of the URL polyfill that esbuild bundles for the JavaScript agent."
+      "description": "npm manifest of the front-end libraries served by the Rails assets and of the URL polyfill that esbuild bundles for the JavaScript agent.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
-      "from": ".",
+      "from": ".@bundler",
       "to": "huginn",
-      "kind": "builds",
+      "kind": "build-dependency",
       "at": "lib/tasks/javascript_agent.rake:4",
       "via": "rake javascript_agent:build_url_polyfill (enhanced onto assets:precompile and spec) invokes npm run build"
     },
     {
-      "from": ".",
+      "from": ".@bundler",
       "to": "huginn",
-      "kind": "reads bundle",
+      "kind": "assets",
       "at": "app/models/agents/java_script_agent.rb:17",
       "via": "JavaScriptAgent loads tmp/build/url-polyfill.js produced by esbuild from build/url-polyfill-entry.js"
     },
     {
-      "from": ".",
+      "from": ".@bundler",
       "to": "huginn",
-      "kind": "loads assets",
+      "kind": "assets",
       "at": "config/initializers/assets.rb:13",
       "via": "Sprockets appends node_modules/@fortawesome/fontawesome-free, vanilla-jsoneditor, and leaflet/dist"
     }
@@ -760,7 +766,7 @@
   "entry_points": {
     "route": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/",
         "literal": "root :to => \"home#index\"",
@@ -768,14 +774,14 @@
         "at": "config/routes.rb:115"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/about",
         "handler": "app/controllers/home_controller.rb::HomeController.about",
         "at": "config/routes.rb:114"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents",
         "literal": "resources :agents",
@@ -784,7 +790,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/new",
         "literal": "resources :agents",
@@ -793,7 +799,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents",
         "literal": "resources :agents",
@@ -802,7 +808,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/:id",
         "literal": "resources :agents",
@@ -811,7 +817,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/:id/edit",
         "literal": "resources :agents",
@@ -820,7 +826,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/agents/:id",
         "literal": "resources :agents",
@@ -829,7 +835,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/agents/:id",
         "literal": "resources :agents",
@@ -838,7 +844,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/agents/:id",
         "literal": "resources :agents",
@@ -847,7 +853,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents/:id/run",
         "literal": "post :run",
@@ -856,7 +862,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents/:id/handle_details_post",
         "literal": "post :handle_details_post",
@@ -865,7 +871,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/agents/:id/leave_scenario",
         "literal": "put :leave_scenario",
@@ -874,7 +880,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents/:id/reemit_events",
         "literal": "post :reemit_events",
@@ -883,7 +889,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/agents/:id/remove_events",
         "literal": "delete :remove_events",
@@ -892,7 +898,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/agents/:id/memory",
         "literal": "delete :memory",
@@ -901,7 +907,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/agents/toggle_visibility",
         "literal": "put :toggle_visibility",
@@ -910,7 +916,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents/propagate",
         "literal": "post :propagate",
@@ -919,7 +925,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/type_details",
         "literal": "get :type_details",
@@ -928,7 +934,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/event_descriptions",
         "literal": "get :event_descriptions",
@@ -937,7 +943,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents/validate",
         "literal": "post :validate",
@@ -946,7 +952,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents/complete",
         "literal": "post :complete",
@@ -955,7 +961,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/agents/undefined",
         "literal": "delete :undefined",
@@ -964,7 +970,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/:agent_id/logs",
         "literal": "resources :logs",
@@ -973,7 +979,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/agents/:agent_id/logs/clear",
         "literal": "delete :clear",
@@ -982,7 +988,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/:agent_id/events",
         "literal": "resources :events",
@@ -991,7 +997,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/agents/:agent_id/dry_runs",
         "literal": "resources :dry_runs",
@@ -1000,7 +1006,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/agents/:agent_id/dry_runs",
         "literal": "resources :dry_runs",
@@ -1009,7 +1015,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/dry_runs",
         "literal": "resources :dry_runs",
@@ -1018,7 +1024,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/dry_runs",
         "literal": "resources :dry_runs",
@@ -1027,7 +1033,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/diagram",
         "literal": "resource :diagram",
@@ -1036,7 +1042,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/events",
         "literal": "resources :events",
@@ -1045,7 +1051,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/events/:id",
         "literal": "resources :events",
@@ -1054,7 +1060,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/events/:id",
         "literal": "resources :events",
@@ -1063,7 +1069,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/events/:id/reemit",
         "literal": "post :reemit",
@@ -1072,7 +1078,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios",
         "literal": "resources :scenarios",
@@ -1081,7 +1087,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios/new",
         "literal": "resources :scenarios",
@@ -1090,7 +1096,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/scenarios",
         "literal": "resources :scenarios",
@@ -1099,7 +1105,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios/:id",
         "literal": "resources :scenarios",
@@ -1108,7 +1114,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios/:id/edit",
         "literal": "resources :scenarios",
@@ -1117,7 +1123,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/scenarios/:id",
         "literal": "resources :scenarios",
@@ -1126,7 +1132,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/scenarios/:id",
         "literal": "resources :scenarios",
@@ -1135,7 +1141,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/scenarios/:id",
         "literal": "resources :scenarios",
@@ -1144,7 +1150,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios/scenario_imports/new",
         "literal": "resource :scenario_imports",
@@ -1153,7 +1159,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/scenarios/scenario_imports",
         "literal": "resource :scenario_imports",
@@ -1162,7 +1168,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios/:id/share",
         "literal": "get :share",
@@ -1171,7 +1177,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios/:id/export",
         "literal": "get :export",
@@ -1180,7 +1186,7 @@
         "auth": "public or owner"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/scenarios/:id/enable_or_disable_all_agents",
         "literal": "put :enable_or_disable_all_agents",
@@ -1189,7 +1195,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/scenarios/:scenario_id/diagram",
         "literal": "resource :diagram",
@@ -1198,7 +1204,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/user_credentials",
         "literal": "resources :user_credentials",
@@ -1207,7 +1213,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/user_credentials/new",
         "literal": "resources :user_credentials",
@@ -1216,7 +1222,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/user_credentials",
         "literal": "resources :user_credentials",
@@ -1225,7 +1231,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/user_credentials/:id/edit",
         "literal": "resources :user_credentials",
@@ -1234,7 +1240,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/user_credentials/:id",
         "literal": "resources :user_credentials",
@@ -1243,7 +1249,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/user_credentials/:id",
         "literal": "resources :user_credentials",
@@ -1252,7 +1258,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/user_credentials/:id",
         "literal": "resources :user_credentials",
@@ -1261,7 +1267,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/user_credentials/import",
         "literal": "post :import",
@@ -1270,7 +1276,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/services",
         "literal": "resources :services",
@@ -1279,7 +1285,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/services/:id",
         "literal": "resources :services",
@@ -1288,7 +1294,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/services/:id/toggle_availability",
         "literal": "post :toggle_availability",
@@ -1297,7 +1303,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/jobs",
         "literal": "resources :jobs",
@@ -1306,7 +1312,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/jobs/:id",
         "literal": "resources :jobs",
@@ -1315,7 +1321,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/jobs/:id/run",
         "literal": "put :run",
@@ -1324,7 +1330,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/jobs/destroy_failed",
         "literal": "delete :destroy_failed",
@@ -1333,7 +1339,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/jobs/destroy_all",
         "literal": "delete :destroy_all",
@@ -1342,7 +1348,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/jobs/retry_queued",
         "literal": "post :retry_queued",
@@ -1351,7 +1357,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/admin/users",
         "literal": "resources :users",
@@ -1360,7 +1366,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/admin/users/new",
         "literal": "resources :users",
@@ -1369,7 +1375,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/admin/users",
         "literal": "resources :users",
@@ -1378,7 +1384,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/admin/users/:id/edit",
         "literal": "resources :users",
@@ -1387,7 +1393,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/admin/users/:id",
         "literal": "resources :users",
@@ -1396,7 +1402,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/admin/users/:id",
         "literal": "resources :users",
@@ -1405,7 +1411,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/admin/users/:id",
         "literal": "resources :users",
@@ -1414,7 +1420,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/admin/users/:id/deactivate",
         "literal": "put :deactivate",
@@ -1423,7 +1429,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/admin/users/:id/activate",
         "literal": "put :activate",
@@ -1432,7 +1438,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/admin/users/:id/switch_to_user",
         "literal": "post :switch_to_user",
@@ -1441,7 +1447,7 @@
         "auth": "authenticate_admin!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/admin/users/switch_back",
         "literal": "post :switch_back",
@@ -1450,7 +1456,7 @@
         "auth": "authenticate_user! (requires session[:original_admin_user_id])"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/worker_status",
         "handler": "app/controllers/worker_status_controller.rb::WorkerStatusController.show",
@@ -1458,7 +1464,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/:user_id/web_requests/:agent_id/:secret",
         "handler": "app/controllers/web_requests_controller.rb::WebRequestsController.handle_request",
@@ -1466,7 +1472,7 @@
         "auth": "agent secret token"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/:user_id/web_requests/:agent_id/:secret",
         "handler": "app/controllers/web_requests_controller.rb::WebRequestsController.handle_request",
@@ -1474,7 +1480,7 @@
         "auth": "agent secret token"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/users/:user_id/web_requests/:agent_id/:secret",
         "handler": "app/controllers/web_requests_controller.rb::WebRequestsController.handle_request",
@@ -1482,7 +1488,7 @@
         "auth": "agent secret token"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/users/:user_id/web_requests/:agent_id/:secret",
         "handler": "app/controllers/web_requests_controller.rb::WebRequestsController.handle_request",
@@ -1490,7 +1496,7 @@
         "auth": "agent secret token"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/:user_id/webhooks/:agent_id/:secret",
         "handler": "app/controllers/web_requests_controller.rb::WebRequestsController.handle_request",
@@ -1498,7 +1504,7 @@
         "auth": "agent secret token (legacy)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/:user_id/update_location/:secret",
         "handler": "app/controllers/web_requests_controller.rb::WebRequestsController.update_location",
@@ -1506,7 +1512,7 @@
         "auth": "agent secret token (legacy)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/sign_in",
         "literal": "devise_for :users",
@@ -1514,7 +1520,7 @@
         "served_by": "Devise::SessionsController#new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/sign_in",
         "literal": "devise_for :users",
@@ -1522,7 +1528,7 @@
         "served_by": "Devise::SessionsController#create"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/users/sign_out",
         "literal": "devise_for :users",
@@ -1530,7 +1536,7 @@
         "served_by": "Devise::SessionsController#destroy"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/sign_out",
         "literal": "devise_for :users",
@@ -1538,7 +1544,7 @@
         "served_by": "Devise::SessionsController#destroy"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/sign_up",
         "literal": "devise_for :users",
@@ -1546,7 +1552,7 @@
         "at": "config/routes.rb:103"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users",
         "literal": "devise_for :users",
@@ -1554,7 +1560,7 @@
         "at": "config/routes.rb:103"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/edit",
         "literal": "devise_for :users",
@@ -1563,7 +1569,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/users",
         "literal": "devise_for :users",
@@ -1572,7 +1578,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/users",
         "literal": "devise_for :users",
@@ -1581,7 +1587,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/users",
         "literal": "devise_for :users",
@@ -1590,7 +1596,7 @@
         "auth": "authenticate_user!"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/password/new",
         "literal": "devise_for :users",
@@ -1598,7 +1604,7 @@
         "served_by": "Devise::PasswordsController#new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/password",
         "literal": "devise_for :users",
@@ -1606,7 +1612,7 @@
         "served_by": "Devise::PasswordsController#create"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/password/edit",
         "literal": "devise_for :users",
@@ -1614,7 +1620,7 @@
         "served_by": "Devise::PasswordsController#edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/users/password",
         "literal": "devise_for :users",
@@ -1622,7 +1628,7 @@
         "served_by": "Devise::PasswordsController#update"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/users/password",
         "literal": "devise_for :users",
@@ -1630,7 +1636,7 @@
         "served_by": "Devise::PasswordsController#update"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/confirmation/new",
         "literal": "devise_for :users",
@@ -1638,7 +1644,7 @@
         "served_by": "Devise::ConfirmationsController#new (when REQUIRE_CONFIRMED_EMAIL=true)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/confirmation",
         "literal": "devise_for :users",
@@ -1646,7 +1652,7 @@
         "served_by": "Devise::ConfirmationsController#create (when REQUIRE_CONFIRMED_EMAIL=true)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/confirmation",
         "literal": "devise_for :users",
@@ -1654,7 +1660,7 @@
         "served_by": "Devise::ConfirmationsController#show (when REQUIRE_CONFIRMED_EMAIL=true)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/unlock/new",
         "literal": "devise_for :users",
@@ -1662,7 +1668,7 @@
         "served_by": "Devise::UnlocksController#new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users/unlock",
         "literal": "devise_for :users",
@@ -1670,7 +1676,7 @@
         "served_by": "Devise::UnlocksController#create"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/unlock",
         "literal": "devise_for :users",
@@ -1678,7 +1684,7 @@
         "served_by": "Devise::UnlocksController#show"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/auth/:provider",
         "literal": "omniauth_callbacks: 'omniauth_callbacks'",
@@ -1686,7 +1692,7 @@
         "at": "config/routes.rb:105"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/auth/:provider/callback",
         "literal": "omniauth_callbacks: 'omniauth_callbacks'",
@@ -1694,7 +1700,7 @@
         "at": "config/routes.rb:105"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/auth/:provider/callback",
         "literal": "omniauth_callbacks: 'omniauth_callbacks'",
@@ -1702,7 +1708,7 @@
         "at": "config/routes.rb:105"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "ANY",
         "path": "/letter_opener",
         "at": "config/routes.rb:111",
@@ -1712,49 +1718,49 @@
     ],
     "page": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/home/index.html.erb",
         "title": "Huginn",
         "rendered_by": "app/controllers/home_controller.rb::HomeController.index",
         "route": "/"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/home/about.html.erb",
         "title": "Example page header",
         "rendered_by": "app/controllers/home_controller.rb::HomeController.about",
         "route": "/about"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/agents/index.html.erb",
         "title": "Agents",
         "rendered_by": "app/controllers/agents_controller.rb::AgentsController.index",
         "route": "/agents"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/agents/new.html.erb",
         "title": "Create Agent",
         "rendered_by": "app/controllers/agents_controller.rb::AgentsController.new",
         "route": "/agents/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/agents/show.html.erb",
         "title": "{agent.name}",
         "rendered_by": "app/controllers/agents_controller.rb::AgentsController.show",
         "route": "/agents/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/agents/edit.html.erb",
         "title": "Edit {agent.name}",
         "rendered_by": "app/controllers/agents_controller.rb::AgentsController.edit",
         "route": "/agents/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/agents/dry_runs/index.html.erb",
         "title": null,
         "kind": "modal fragment",
@@ -1762,7 +1768,7 @@
         "route": "/agents/:agent_id/dry_runs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/agents/dry_runs/create.html.erb",
         "title": null,
         "kind": "modal fragment",
@@ -1770,7 +1776,7 @@
         "route": "/agents/:agent_id/dry_runs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/logs/index.html.erb",
         "title": null,
         "kind": "tab fragment",
@@ -1778,168 +1784,168 @@
         "route": "/agents/:agent_id/logs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/diagrams/show.html.erb",
         "title": "Agent event flow",
         "rendered_by": "app/controllers/diagrams_controller.rb::DiagramsController.show",
         "route": "/diagram"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/events/index.html.erb",
         "title": "Events",
         "rendered_by": "app/controllers/events_controller.rb::EventsController.index",
         "route": "/events"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/events/show.html.erb",
         "title": "Event {id}",
         "rendered_by": "app/controllers/events_controller.rb::EventsController.show",
         "route": "/events/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/scenarios/index.html.erb",
         "title": "Scenarios",
         "rendered_by": "app/controllers/scenarios_controller.rb::ScenariosController.index",
         "route": "/scenarios"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/scenarios/new.html.erb",
         "title": "Create a new Scenario",
         "rendered_by": "app/controllers/scenarios_controller.rb::ScenariosController.new",
         "route": "/scenarios/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/scenarios/show.html.erb",
         "title": "{scenario.name}",
         "rendered_by": "app/controllers/scenarios_controller.rb::ScenariosController.show",
         "route": "/scenarios/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/scenarios/edit.html.erb",
         "title": "Edit {scenario.name}",
         "rendered_by": "app/controllers/scenarios_controller.rb::ScenariosController.edit",
         "route": "/scenarios/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/scenarios/share.html.erb",
         "title": "Share {scenario.name}",
         "rendered_by": "app/controllers/scenarios_controller.rb::ScenariosController.share",
         "route": "/scenarios/:id/share"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/scenario_imports/new.html.erb",
         "title": "Import Scenario",
         "rendered_by": "app/controllers/scenario_imports_controller.rb::ScenarioImportsController.new",
         "route": "/scenarios/scenario_imports/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/user_credentials/index.html.erb",
         "title": "Credentials",
         "rendered_by": "app/controllers/user_credentials_controller.rb::UserCredentialsController.index",
         "route": "/user_credentials"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/user_credentials/new.html.erb",
         "title": "Create Credential",
         "rendered_by": "app/controllers/user_credentials_controller.rb::UserCredentialsController.new",
         "route": "/user_credentials/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/user_credentials/edit.html.erb",
         "title": "{credential_name}",
         "rendered_by": "app/controllers/user_credentials_controller.rb::UserCredentialsController.edit",
         "route": "/user_credentials/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/services/index.html.erb",
         "title": "Services",
         "rendered_by": "app/controllers/services_controller.rb::ServicesController.index",
         "route": "/services"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/jobs/index.html.erb",
         "title": "Jobs",
         "rendered_by": "app/controllers/jobs_controller.rb::JobsController.index",
         "route": "/jobs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/admin/users/index.html.erb",
         "title": "Users",
         "rendered_by": "app/controllers/admin/users_controller.rb::Admin::UsersController.index",
         "route": "/admin/users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/admin/users/new.html.erb",
         "title": "Create User",
         "rendered_by": "app/controllers/admin/users_controller.rb::Admin::UsersController.new",
         "route": "/admin/users/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/admin/users/edit.html.erb",
         "title": "Edit {username}",
         "rendered_by": "app/controllers/admin/users_controller.rb::Admin::UsersController.edit",
         "route": "/admin/users/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/sessions/new.html.erb",
         "title": "Log in",
         "route": "/users/sign_in"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/registrations/new.html.erb",
         "title": "Sign up",
         "route": "/users/sign_up"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/registrations/edit.html.erb",
         "title": "Account",
         "route": "/users/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/passwords/new.html.erb",
         "title": "Reset password",
         "route": "/users/password/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/passwords/edit.html.erb",
         "title": "Change password",
         "route": "/users/password/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/confirmations/new.html.erb",
         "title": "Resend confirmation",
         "route": "/users/confirmation/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/unlocks/new.html.erb",
         "title": "Resend unlock code",
         "route": "/users/unlock/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/application/undefined_agents.html.erb",
         "title": "Undefined Agents",
         "rendered_by": "app/controllers/application_controller.rb::ApplicationController",
@@ -1949,79 +1955,79 @@
     ],
     "email": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/system_mailer/send_message.html.erb",
         "also": "app/views/system_mailer/send_message.text.erb",
         "rendered_by": "app/mailers/system_mailer.rb::SystemMailer.send_message",
         "at": "app/mailers/system_mailer.rb:4"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/mailer/confirmation_instructions.html.erb",
         "at": "app/models/user.rb:6"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/mailer/reset_password_instructions.html.erb",
         "at": "app/models/user.rb:3"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/mailer/unlock_instructions.html.erb",
         "at": "app/models/user.rb:3"
       }
     ],
     "main": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "config.ru",
         "at": "config.ru:5",
         "how": "Rack entrypoint run by bundle exec puma -C config/puma.rb (Procfile:6) and deployment/heroku/puma.rb"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "bin/threaded.rb",
         "at": "bin/threaded.rb:5",
         "how": "Threaded AgentRunner (HuginnScheduler + DelayedJobWorker + LongRunnable agents) via bundle exec rails runner bin/threaded.rb (Procfile:7)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "bin/agent_runner.rb",
         "at": "bin/agent_runner.rb:9",
         "how": "Separate AgentRunner without DelayedJobWorker (Procfile:11)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "bin/schedule.rb",
         "at": "bin/schedule.rb:8",
         "how": "HuginnScheduler-only process"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "bin/delayed_job_master",
         "at": "bin/delayed_job_master:8",
         "how": "Multi-process Delayed::Master worker supervisor (Procfile:12, config/delayed_job_master.rb)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "script/delayed_job",
         "at": "script/delayed_job:5",
         "how": "Legacy single Delayed::Job daemon script"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "docker/multi-process/scripts/init",
         "at": "docker/multi-process/scripts/init:19",
         "how": "Multi-process Docker container CMD launching supervisord -> bootstrap -> optional mysqld/smokescreen + foreman start"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "docker/single-process/scripts/init",
         "at": "docker/single-process/scripts/init:39",
         "how": "Single-process Docker container CMD launching puma or rails runner worker"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": ".s2i/bin/run",
         "at": ".s2i/bin/run:39",
         "how": "OpenShift S2I entrypoint running db:create/migrate/seed and Puma"
@@ -2029,62 +2035,62 @@
     ],
     "command": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake database_test:ping",
         "at": "lib/tasks/database_test.rake:3"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake icons / icon:all",
         "at": "lib/tasks/icon.rake:5"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake javascript_agent:build_url_polyfill",
         "at": "lib/tasks/javascript_agent.rake:3"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake agents:migrate_jsonpaths",
         "at": "lib/tasks/jsonpath.rake:3"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake production:start|stop|restart|status|export",
         "at": "lib/tasks/production.rake:46"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake spec:nofeatures",
         "at": "lib/tasks/rspec.rake:4"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake stats:containers:collect / record",
         "at": "lib/tasks/stats.rake:6"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "rake vendor:update_dotenv",
         "at": "lib/tasks/vendor.rake:7"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "bin/setup",
         "at": "bin/setup:1"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "bin/setup_heroku",
         "at": "bin/setup_heroku:1"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "bin/screenshots",
         "at": "bin/screenshots:389"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "bin/decrypt_backup.rb",
         "at": "bin/decrypt_backup.rb:11"
       },
@@ -2096,49 +2102,49 @@
     ],
     "hook": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/application_controller.rb::ApplicationController.authenticate_user!",
         "at": "app/controllers/application_controller.rb:2",
         "runs": "before every controller action except Home, Scenarios#export, and WebRequests"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/application_controller.rb::ApplicationController.authenticate_admin!",
         "at": "app/controllers/application_controller.rb:25",
         "runs": "before Admin::UsersController and JobsController actions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/application_controller.rb::ApplicationController.configure_permitted_parameters",
         "at": "app/controllers/application_controller.rb:3",
         "runs": "before Devise controller actions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/users/registrations_controller.rb::RegistrationsController.create_default_scenario",
         "at": "app/controllers/users/registrations_controller.rb:3",
         "runs": "after user registration"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/models/event.rb::Event.possibly_propagate",
         "at": "app/models/event.rb:27",
         "runs": "after_create_commit on Event to immediately propagate to receivers with propagate_immediately=true"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/models/service.rb::Service.disable_agents",
         "at": "app/models/service.rb:13",
         "runs": "before_destroy on Service to disable dependent agents"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/outbound_proxy.rb::OutboundProxy.configure!",
         "at": "config/initializers/outbound_proxy.rb:2",
         "runs": "on Rails to_prepare"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/network_timeout.rb::NetworkTimeout.configure!",
         "at": "config/initializers/network_timeout.rb:2",
         "runs": "on Rails to_prepare"
@@ -2146,61 +2152,61 @@
     ],
     "job": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "AgentCheckJob",
         "symbol": "app/jobs/agent_check_job.rb::AgentCheckJob.perform",
         "at": "app/jobs/agent_check_job.rb:3",
         "enqueued_at": "app/models/agent.rb:522"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "AgentReceiveJob",
         "symbol": "app/jobs/agent_receive_job.rb::AgentReceiveJob.perform",
         "at": "app/jobs/agent_receive_job.rb:4",
         "enqueued_at": "app/models/agent.rb:493"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "AgentPropagateJob (queue: propagation)",
         "symbol": "app/jobs/agent_propagate_job.rb::AgentPropagateJob.perform",
         "at": "app/jobs/agent_propagate_job.rb:4",
         "enqueued_at": "lib/huginn_scheduler.rb:178"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "AgentRunScheduleJob",
         "symbol": "app/jobs/agent_run_schedule_job.rb::AgentRunScheduleJob.perform",
         "at": "app/jobs/agent_run_schedule_job.rb:4",
         "enqueued_at": "lib/huginn_scheduler.rb:166"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "AgentCleanupExpiredJob",
         "symbol": "app/jobs/agent_cleanup_expired_job.rb::AgentCleanupExpiredJob.perform",
         "at": "app/jobs/agent_cleanup_expired_job.rb:4",
         "enqueued_at": "lib/huginn_scheduler.rb:185"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "AgentReemitJob",
         "symbol": "app/jobs/agent_reemit_job.rb::AgentReemitJob.perform",
         "at": "app/jobs/agent_reemit_job.rb:3",
         "enqueued_at": "app/controllers/agents_controller.rb:107"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "DelayedJobWorker (LongRunnable)",
         "symbol": "lib/delayed_job_worker.rb::DelayedJobWorker.run",
         "at": "lib/delayed_job_worker.rb:5"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "JabberAgent::Worker (LongRunnable)",
         "symbol": "app/models/agents/jabber_agent.rb::Worker",
         "at": "app/models/agents/jabber_agent.rb:102"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "LocalFileAgent::Worker (LongRunnable)",
         "symbol": "app/models/agents/local_file_agent.rb::Worker",
         "at": "app/models/agents/local_file_agent.rb:158"
@@ -2208,62 +2214,62 @@
     ],
     "scheduled": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "event propagation (AgentPropagateJob)",
         "symbol": "lib/huginn_scheduler.rb::HuginnScheduler.propagate!",
         "at": "lib/huginn_scheduler.rb:119",
         "every": "1m"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "expired event cleanup (AgentCleanupExpiredJob)",
         "symbol": "lib/huginn_scheduler.rb::HuginnScheduler.cleanup_expired_events!",
         "at": "lib/huginn_scheduler.rb:124",
         "every": "EVENT_EXPIRATION_CHECK (default 6h)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "failed delayed_jobs pruning",
         "symbol": "lib/huginn_scheduler.rb::HuginnScheduler.cleanup_failed_jobs!",
         "at": "lib/huginn_scheduler.rb:129",
         "every": "1h"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "repeating and hourly Agent schedules (AgentRunScheduleJob)",
         "symbol": "lib/huginn_scheduler.rb::HuginnScheduler.run_schedule",
         "at": "lib/huginn_scheduler.rb:135",
         "every": "1m..7d and hourly crons"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "SchedulerAgent dynamic cron registration",
         "symbol": "lib/huginn_scheduler.rb::HuginnScheduler.setup",
         "at": "lib/huginn_scheduler.rb:149",
         "every": "1m"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "AgentRunner dead-worker watchdog and reload",
         "symbol": "lib/agent_runner.rb::AgentRunner.restart_dead_workers",
         "at": "lib/agent_runner.rb:19",
         "every": "5s restart / 60s reload"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "browser navigation bar worker status poll",
         "symbol": "app/assets/javascripts/components/worker-checker.js",
         "at": "app/assets/javascripts/components/worker-checker.js:84",
         "every": "2000ms"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "GitHub Actions container downloads collection",
         "at": ".github/workflows/container-downloads.yml:5",
         "every": "50 17 * * *"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "GitHub Actions lockfile maintenance",
         "at": ".github/workflows/lockfile-maintenance.yml:5",
         "every": "0 0 * * 5"
@@ -2271,55 +2277,55 @@
     ],
     "test": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/features/create_an_agent_spec.rb:3",
         "runner": "rspec",
         "scope": "ui"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/features/admin_users_spec.rb:3",
         "runner": "rspec",
         "scope": "ui"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/features/dry_running_spec.rb:1",
         "runner": "rspec",
         "scope": "ui"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/features/scenario_import_spec.rb:1",
         "runner": "rspec",
         "scope": "ui"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/features/java_script_agent_spec.rb:1",
         "runner": "rspec",
         "scope": "ui"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/controllers/agents_controller_spec.rb:1",
         "runner": "rspec",
         "scope": "integration"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/controllers/web_requests_controller_spec.rb:1",
         "runner": "rspec",
         "scope": "integration"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/models/agent_spec.rb:1",
         "runner": "rspec",
         "scope": "unit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/lib/container_downloads_spec.rb:1",
         "runner": "rspec",
         "scope": "unit"

@@ -51,7 +51,7 @@
         "kotlin-test",
         "testng",
         "assertj",
-        "github-actions",
+        "github.actions",
         "travis-ci",
         "gpg",
         "kobalt"
@@ -63,8 +63,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Gradle root of Klaxon: includes the two library subprojects and holds the TestNG suite that runs the JSON tests against both the default and the Jackson parser."
+      "description": "Gradle root of Klaxon: includes the two library subprojects and holds the TestNG suite that runs the JSON tests against both the default and the Jackson parser.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "klaxon",
@@ -102,8 +104,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Klaxon, a Kotlin JSON library: a streaming lexer and parser, a JsonObject/JsonArray DSL with path queries, and reflection-based object binding with converters."
+      "description": "Klaxon, a Kotlin JSON library: a streaming lexer and parser, a JsonObject/JsonArray DSL with path queries, and reflection-based object binding with converters.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "klaxon-jackson",
@@ -129,8 +133,10 @@
         "jackson-databind"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Optional Klaxon parser backed by Jackson's streaming parser, exposed as Parser.jackson()."
+      "description": "Optional Klaxon parser backed by Jackson's streaming parser, exposed as Parser.jackson().",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "buildSrc",
@@ -155,45 +161,52 @@
         "gradle-kotlin-dsl"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Gradle buildSrc that holds the Kotlin and Klaxon version constants used by the build scripts."
+      "description": "Gradle buildSrc that holds the Kotlin and Klaxon version constants used by the build scripts.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "klaxon-root",
       "to": "klaxon",
-      "kind": "implementation",
+      "kind": "dependency",
       "declared_in": "build.gradle.kts:44",
-      "what": "root project depends on :klaxon for cross-parser tests"
+      "what": "root project depends on :klaxon for cross-parser tests",
+      "via": "implementation"
     },
     {
       "from": "klaxon-root",
       "to": "klaxon-jackson",
-      "kind": "implementation",
+      "kind": "dependency",
       "declared_in": "build.gradle.kts:44",
-      "what": "root project depends on :klaxon-jackson for cross-parser tests"
+      "what": "root project depends on :klaxon-jackson for cross-parser tests",
+      "via": "implementation"
     },
     {
       "from": "klaxon-jackson",
       "to": "klaxon",
-      "kind": "implementation",
+      "kind": "dependency",
       "declared_in": "klaxon-jackson/build.gradle.kts:16",
-      "what": "JacksonParser implements Parser and builds Klaxon JsonObject/JsonArray instances"
+      "what": "JacksonParser implements Parser and builds Klaxon JsonObject/JsonArray instances",
+      "via": "implementation"
     },
     {
       "from": "klaxon-root",
       "to": "buildSrc",
-      "kind": "build-logic",
+      "kind": "build-dependency",
       "declared_in": "build.gradle.kts:4",
-      "what": "uses KOTLIN_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt"
+      "what": "uses KOTLIN_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt",
+      "via": "build-logic"
     },
     {
       "from": "klaxon",
       "to": "buildSrc",
-      "kind": "build-logic",
+      "kind": "build-dependency",
       "declared_in": "klaxon/build.gradle.kts:4",
-      "what": "uses KLAXON_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt"
+      "what": "uses KLAXON_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt",
+      "via": "build-logic"
     }
   ],
   "externals": [

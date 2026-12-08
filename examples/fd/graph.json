@@ -28,8 +28,10 @@
         "globset"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "fd, a simple, fast and user-friendly command-line alternative to find that searches the file system in parallel with ignore rules and regex or glob patterns."
+      "description": "fd, a simple, fast and user-friendly command-line alternative to find that searches the file system in parallel with ignore rules and regex or glob patterns.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     }
   ],
   "module_edges": [],

@@ -62,8 +62,10 @@
         "declared_in": ".github/workflows/ci.yaml"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Gin and GORM back end of the admin system, with role-based access through Casbin, code generation, plugins and an MCP server."
+      "description": "Gin and GORM back end of the admin system, with role-based access through Casbin, code generation, plugins and an MCP server.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "gin-vue-admin",
@@ -130,8 +132,12 @@
         "declared_in": "web/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Vue 3 and Element Plus admin front end built with Vite that calls the Gin server."
+      "description": "Vue 3 and Element Plus admin front end built with Vite that calls the Gin server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [

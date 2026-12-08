@@ -199,9 +199,9 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "jellyfin-ios",
       "targets": [
-        ".",
+        "jellyfin-ios",
         "Jellyfin"
       ],
       "root": ".",
@@ -708,7 +708,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": "jellyfin-ios",
       "targets": [
         "Jellyfin"
       ],
@@ -893,7 +893,7 @@
       "name": "APP_STORE_CONNECT_API_KEY_KEY_ID",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "builds",
@@ -916,7 +916,7 @@
       "name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "builds",
@@ -939,7 +939,7 @@
       "name": "APP_STORE_CONNECT_API_KEY_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "builds",
@@ -961,7 +961,7 @@
       "name": "FL_CODE_SIGN_IDENTITY",
       "secret": false,
       "units": [
-        ".",
+        ".@bundler",
         "Jellyfin"
       ],
       "used_for": [
@@ -985,7 +985,7 @@
       "name": "FL_PROVISIONING_PROFILE_SPECIFIER",
       "secret": false,
       "units": [
-        ".",
+        ".@bundler",
         "Jellyfin"
       ],
       "used_for": [
@@ -1009,7 +1009,7 @@
       "name": "PILOT_CHANGELOG",
       "secret": false,
       "units": [
-        "."
+        "jellyfin-ios"
       ],
       "used_for": [
         "release"
@@ -1031,7 +1031,7 @@
       "name": "PILOT_NOTIFY_EXTERNAL_TESTERS",
       "secret": false,
       "units": [
-        "."
+        "jellyfin-ios"
       ],
       "used_for": [
         "release"
@@ -1208,7 +1208,7 @@
     },
     {
       "class": "external_account_required",
-      "unit": ".",
+      "unit": "jellyfin-ios",
       "what": "The lane beta needs an Apple developer account: an App Store Connect API key, a signing certificate and a provisioning profile.",
       "why": "fastlane/Fastfile:23 stops without the variables, and the values are secrets of the CI."
     },
@@ -1244,7 +1244,7 @@
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "The release part of the lane beta (upload_to_testflight, fastlane/Fastfile:58) and the signing steps of the workflow (security create-keychain, security import and the others, .github/workflows/publish-beta.yml:61 to 75).",
       "why": "Release: they have no use in a local run or a test."
     }

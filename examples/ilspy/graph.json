@@ -15,12 +15,15 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "Microsoft.Sbom.Targets"
+        "Microsoft.Sbom.Targets",
+        "avalonia"
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "library",
-      "description": "Cross-platform library that decompiles BAML resources back to XAML."
+      "description": "Cross-platform library that decompiles BAML resources back to XAML.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.Decompiler.AotTest",
@@ -38,8 +41,10 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "test",
-      "description": "Console program of the Native AOT gate: it decompiles one assembly to a file so the native and the managed build of the decompiler can be compared."
+      "description": "Console program of the Native AOT gate: it decompiles one assembly to a file so the native and the managed build of the decompiler can be compared.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.Decompiler.Generators",
@@ -58,8 +63,10 @@
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
-      "type": "plugin",
-      "description": "Roslyn source generators that write the decompiler's settings and syntax tree boilerplate at compile time."
+      "description": "Roslyn source generators that write the decompiler's settings and syntax tree boilerplate at compile time.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.Decompiler.PowerShell",
@@ -80,8 +87,10 @@
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
-      "type": "plugin",
-      "description": "PowerShell binary module with cmdlets that decompile assemblies through the ILSpy decompiler engine."
+      "description": "PowerShell binary module with cmdlets that decompile assemblies through the ILSpy decompiler engine.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.Decompiler.TestRunner",
@@ -99,8 +108,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "test",
-      "description": "Console host that loads a compiled test assembly in its own load context and runs its entry point, used out of process by the decompiler tests."
+      "description": "Console host that loads a compiled test assembly in its own load context and runs its entry point, used out of process by the decompiler tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.Decompiler.Tests",
@@ -138,8 +149,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "test",
-      "description": "NUnit test project of the decompiler engine: pretty, correctness, IL, PDB and type system tests over compiled test cases."
+      "description": "NUnit test project of the decompiler engine: pretty, correctness, IL, PDB and type system tests over compiled test cases.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.Decompiler",
@@ -163,8 +176,10 @@
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
-      "type": "library",
-      "description": "The decompiler engine used in ILSpy, a library that turns .NET assemblies into C# and IL."
+      "description": "The decompiler engine used in ILSpy, a library that turns .NET assemblies into C# and IL.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.ILSpyCmd.Tests",
@@ -187,8 +202,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "test",
-      "description": "NUnit test project of the ilspycmd command line: argument parsing and the output of its options."
+      "description": "NUnit test project of the ilspycmd command line: argument parsing and the output of its options.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.ILSpyCmd",
@@ -209,8 +226,10 @@
       ],
       "target_framework": "net10.0",
       "runnable": true,
-      "type": "cli",
-      "description": "ilspycmd, the command-line decompiler packaged as a .NET tool on the ILSpy decompilation engine."
+      "description": "ilspycmd, the command-line decompiler packaged as a .NET tool on the ILSpy decompilation engine.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "ICSharpCode.ILSpyX",
@@ -235,8 +254,10 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "library",
-      "description": "Core cross-platform library shared by the ILSpy front ends: assembly lists, loaded assemblies, analyzers, search and PDB providers."
+      "description": "Core cross-platform library shared by the ILSpy front ends: assembly lists, loaded assemblies, analyzers, search and PDB providers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ILSpy.AddIn.VS2022",
@@ -261,8 +282,10 @@
       ],
       "target_framework": "net472",
       "runnable": false,
-      "type": "plugin",
-      "description": "Visual Studio 2022 extension (VSIX) that opens references, projects and code elements in ILSpy."
+      "description": "Visual Studio 2022 extension (VSIX) that opens references, projects and code elements in ILSpy.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "ILSpy.BamlDecompiler.Tests.Windows",
@@ -286,8 +309,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "test",
-      "description": "Windows-only NUnit test project that compiles WPF XAML fixtures to BAML and checks the BAML decompiler against them."
+      "description": "Windows-only NUnit test project that compiles WPF XAML fixtures to BAML and checks the BAML decompiler against them.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ILSpy.BamlDecompiler.Tests",
@@ -311,8 +336,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "test",
-      "description": "Cross-platform NUnit test project of the BAML decompiler."
+      "description": "Cross-platform NUnit test project of the BAML decompiler.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ILSpy.Installer",
@@ -331,8 +358,10 @@
       ],
       "target_framework": "net472",
       "runnable": false,
-      "type": "tooling",
-      "description": "WixSharp builder program that produces the ILSpy MSI installers from the published binaries; the project runs it as its post-build step."
+      "description": "WixSharp builder program that produces the ILSpy MSI installers from the published binaries; the project runs it as its post-build step.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "ILSpy.ReadyToRun",
@@ -356,8 +385,10 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "plugin",
-      "description": "ILSpy plugin that adds a ReadyToRun language, disassembling the native code of ReadyToRun images."
+      "description": "ILSpy plugin that adds a ReadyToRun language, disassembling the native code of ReadyToRun images.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "ILSpy.Tests.Windows",
@@ -386,8 +417,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "test",
-      "description": "Windows-only NUnit test project of the ILSpy app: native PDB dumping, process modules, GAC dialog and image lists."
+      "description": "Windows-only NUnit test project of the ILSpy app: native PDB dumping, process modules, GAC dialog and image lists.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ILSpy.Tests",
@@ -415,8 +448,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "test",
-      "description": "Headless Avalonia NUnit test project of the ILSpy desktop app."
+      "description": "Headless Avalonia NUnit test project of the ILSpy desktop app.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ILSpy",
@@ -456,8 +491,12 @@
       ],
       "target_framework": "net10.0",
       "runnable": true,
-      "type": "desktop",
-      "description": "ILSpy, the cross-platform Avalonia desktop assembly browser and decompiler."
+      "description": "ILSpy, the cross-platform Avalonia desktop assembly browser and decompiler.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "Generate",
@@ -476,8 +515,10 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "test",
-      "description": "One-shot console tool that writes the binary resource fixtures (images, icons, .resources) into TestFixtures.Resources/fixtures."
+      "description": "One-shot console tool that writes the binary resource fixtures (images, icons, .resources) into TestFixtures.Resources/fixtures.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "TestFixtures.Resources",
@@ -495,8 +536,10 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "test",
-      "description": "Fixture assembly that embeds sample resources of every kind for manual testing of ILSpy's resource nodes."
+      "description": "Fixture assembly that embeds sample resources of every kind for manual testing of ILSpy's resource nodes.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "TestPlugin",
@@ -517,8 +560,10 @@
       ],
       "target_framework": "net10.0",
       "runnable": false,
-      "type": "example",
-      "description": "Sample ILSpy plugin that exercises the plugin extension points: a language, menu commands, an options page and an about-page addition."
+      "description": "Sample ILSpy plugin that exercises the plugin extension points: a language, menu commands, an options page and an about-page addition.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -687,15 +732,6 @@
   ],
   "externals": [
     {
-      "name": "Avalonia desktop runtime",
-      "type": "servizio o API",
-      "declared_in": [
-        "ILSpy/Program.cs:52",
-        "ILSpy/App.axaml.cs:52"
-      ],
-      "registry": "avalonia"
-    },
-    {
       "name": "Github Actions",
       "type": "servizio o API",
       "declared_in": [
@@ -773,20 +809,6 @@
   },
   "routes": [],
   "external_calls": [
-    {
-      "to": "Avalonia desktop runtime",
-      "caller": "ILSpy/Program.cs:52",
-      "at": "ILSpy/Program.cs:52",
-      "kind": "desktop API",
-      "operation": "StartWithClassicDesktopLifetime"
-    },
-    {
-      "to": "Avalonia desktop runtime",
-      "caller": "ILSpy/App.axaml.cs:52",
-      "at": "ILSpy/App.axaml.cs:52",
-      "kind": "desktop API",
-      "operation": "Load Avalonia XAML"
-    },
     {
       "to": "NuGet package index",
       "caller": "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:43",

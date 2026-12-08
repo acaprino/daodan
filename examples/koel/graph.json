@@ -94,8 +94,12 @@
         "declared_in": "composer.json:126"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Laravel back end of the Koel personal music streaming server: the REST API, authentication, media scanning, streaming, queues and the page that hosts the player."
+      "description": "Laravel back end of the Koel personal music streaming server: the REST API, authentication, media scanning, streaming, queues and the page that hosts the player.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "koel",
@@ -136,7 +140,7 @@
         "vitepress-plugin-llms",
         "typescript",
         "vue-tsc",
-        "tailwindcss",
+        "tailwind",
         "postcss",
         "autoprefixer",
         "laravel-vite-plugin",
@@ -187,8 +191,12 @@
         "declared_in": "package.json:18"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Vue and Vite front end of Koel (the web player and remote control) built into the Laravel app's assets, with the VitePress documentation site."
+      "description": "Vue and Vite front end of Koel (the web player and remote control) built into the Laravel app's assets, with the VitePress documentation site.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [
@@ -205,7 +213,7 @@
     {
       "from": "koel",
       "to": "koel/koel",
-      "kind": "websocket",
+      "kind": "ipc",
       "at": "resources/assets/js/services/broadcastSubscriber.ts:53",
       "via": "Pusher or Reverb channels",
       "declared_in": [
@@ -216,7 +224,7 @@
     {
       "from": "koel/koel",
       "to": "koel",
-      "kind": "build output",
+      "kind": "build-dependency",
       "at": "resources/views/index.blade.php:25",
       "via": "@vite of resources/assets/js/app.ts",
       "declared_in": [
@@ -226,14 +234,14 @@
     {
       "from": "koel/koel",
       "to": "koel",
-      "kind": "command",
+      "kind": "dependency",
       "at": "app/Console/Commands/InitCommand.php:375",
       "via": "koel:init runs pnpm install and pnpm run build"
     },
     {
       "from": "koel/koel",
       "to": "koel",
-      "kind": "command",
+      "kind": "dependency",
       "at": "app/Providers/AppServiceProvider.php:61",
       "via": "php artisan dev runs vp dev"
     }

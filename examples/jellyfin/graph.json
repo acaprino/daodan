@@ -28,8 +28,10 @@
       ],
       "package_id": "Jellyfin.Naming",
       "runnable": false,
-      "type": "library",
-      "description": "Parses media file and folder names into titles, seasons, episodes and other naming metadata."
+      "description": "Parses media file and folder names into titles, seasons, episodes and other naming metadata.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Emby.Photos",
@@ -57,8 +59,10 @@
         "taglibsharp"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Provides photo metadata to the server by reading image tags."
+      "description": "Provides photo metadata to the server by reading image tags.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Emby.Server.Implementations",
@@ -91,8 +95,10 @@
         "dotnet-glob"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Implements the server's core services: library scanning, sessions, scheduled tasks, playlists and the application host."
+      "description": "Implements the server's core services: library scanning, sessions, scheduled tasks, playlists and the application host.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Api",
@@ -121,8 +127,10 @@
         "swashbuckle"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Holds the ASP.NET Core controllers, middleware and models of the server's HTTP API."
+      "description": "Holds the ASP.NET Core controllers, middleware and models of the server's HTTP API.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Data",
@@ -150,8 +158,10 @@
       ],
       "package_id": "Jellyfin.Data",
       "runnable": false,
-      "type": "library",
-      "description": "Defines shared data types of the server: DTOs, enums, events and queries."
+      "description": "Defines shared data types of the server: DTOs, enums, events and queries.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Server",
@@ -189,8 +199,12 @@
       "sdk": "Microsoft.NET.Sdk.Web",
       "assembly": "jellyfin",
       "runnable": true,
-      "type": "web",
-      "description": "The Jellyfin media server executable: an ASP.NET Core host that serves the HTTP API and the web client."
+      "description": "The Jellyfin media server executable: an ASP.NET Core host that serves the HTTP API and the web client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "Jellyfin.Server.Implementations",
@@ -219,8 +233,10 @@
         "asynckeyedlock"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Implements server services backed by the database: users, devices, activity log, item repository and security."
+      "description": "Implements server services backed by the database: users, devices, activity log, item repository and security.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaBrowser.Common",
@@ -249,8 +265,10 @@
       ],
       "package_id": "Jellyfin.Common",
       "runnable": false,
-      "type": "library",
-      "description": "Common contracts and helpers shared by the server and its plugins: configuration, networking, plugins and providers."
+      "description": "Common contracts and helpers shared by the server and its plugins: configuration, networking, plugins and providers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaBrowser.Controller",
@@ -278,8 +296,10 @@
       ],
       "package_id": "Jellyfin.Controller",
       "runnable": false,
-      "type": "library",
-      "description": "Defines the server's domain interfaces and entities (library items, managers, providers) used by the server and plugins."
+      "description": "Defines the server's domain interfaces and entities (library items, managers, providers) used by the server and plugins.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaBrowser.LocalMetadata",
@@ -306,8 +326,10 @@
         "dotnet"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Reads and writes local XML metadata and images stored beside the media."
+      "description": "Reads and writes local XML metadata and images stored beside the media.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaBrowser.MediaEncoding",
@@ -339,8 +361,10 @@
         "utf-unknown"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Drives ffmpeg to probe, transcode and extract subtitles and attachments from media."
+      "description": "Drives ffmpeg to probe, transcode and extract subtitles and attachments from media.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaBrowser.Model",
@@ -369,8 +393,10 @@
       ],
       "package_id": "Jellyfin.Model",
       "runnable": false,
-      "type": "library",
-      "description": "Shared model classes of the server and its clients: DTOs, configuration and enums."
+      "description": "Shared model classes of the server and its clients: DTOs, configuration and enums.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaBrowser.Providers",
@@ -410,8 +436,10 @@
         "utf-unknown"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Metadata and image providers that fetch information from TMDb, MusicBrainz, OMDb, TheAudioDB and others."
+      "description": "Metadata and image providers that fetch information from TMDb, MusicBrainz, OMDb, TheAudioDB and others.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaBrowser.XbmcMetadata",
@@ -438,8 +466,10 @@
         "dotnet"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Reads and writes Kodi (XBMC) NFO metadata files."
+      "description": "Reads and writes Kodi (XBMC) NFO metadata files.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.CodeAnalysis",
@@ -467,8 +497,10 @@
         "roslyn"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Roslyn analyzer of the repository's own coding rules, loaded by the compiler."
+      "description": "Roslyn analyzer of the repository's own coding rules, loaded by the compiler.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Database.Implementations",
@@ -498,8 +530,10 @@
       ],
       "package_id": "Jellyfin.Database.Implementations",
       "runnable": false,
-      "type": "library",
-      "description": "The Entity Framework Core database context, entities and provider abstractions of the server."
+      "description": "The Entity Framework Core database context, entities and provider abstractions of the server.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Database.Providers.Sqlite",
@@ -528,8 +562,10 @@
         "sqlite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The SQLite database provider of the server, with its Entity Framework migrations."
+      "description": "The SQLite database provider of the server, with its Entity Framework migrations.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Drawing",
@@ -557,8 +593,10 @@
         "asynckeyedlock"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Image processing service of the server that resizes and caches images through an encoder."
+      "description": "Image processing service of the server that resizes and caches images through an encoder.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Drawing.Skia",
@@ -589,8 +627,10 @@
         "harfbuzzsharp"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Image encoder of the server built on SkiaSharp."
+      "description": "Image encoder of the server built on SkiaSharp.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Extensions",
@@ -620,8 +660,10 @@
       ],
       "package_id": "Jellyfin.Extensions",
       "runnable": false,
-      "type": "library",
-      "description": "General extension methods and JSON converters used across the server."
+      "description": "General extension methods and JSON converters used across the server.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.LiveTv",
@@ -650,8 +692,10 @@
         "jellyfin-xmltv"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Live TV and DVR support: tuners, guide providers, recordings and channels."
+      "description": "Live TV and DVR support: tuners, guide providers, recordings and channels.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.MediaEncoding.Hls",
@@ -678,8 +722,10 @@
         "dotnet"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Generates HLS playlists for streaming from keyframe data."
+      "description": "Generates HLS playlists for streaming from keyframe data.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.MediaEncoding.Keyframes",
@@ -709,8 +755,10 @@
       ],
       "package_id": "Jellyfin.MediaEncoding.Keyframes",
       "runnable": false,
-      "type": "library",
-      "description": "Extracts keyframe positions from media files with ffprobe or Matroska parsing."
+      "description": "Extracts keyframe positions from media files with ffprobe or Matroska parsing.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Networking",
@@ -737,8 +785,10 @@
         "dotnet"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Network management of the server: interfaces, LAN detection, auto-discovery and connection helpers."
+      "description": "Network management of the server: interfaces, LAN detection, auto-discovery and connection helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Emby.Server.Implementations.Fuzz",
@@ -769,8 +819,10 @@
         "moq"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "SharpFuzz harness that fuzzes functions of Emby.Server.Implementations with AFL."
+      "description": "SharpFuzz harness that fuzzes functions of Emby.Server.Implementations with AFL.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Api.Fuzz",
@@ -801,8 +853,10 @@
       ],
       "sdk": "Microsoft.NET.Sdk.Web",
       "runnable": false,
-      "type": "test",
-      "description": "SharpFuzz harness that fuzzes the URL-decoding query feature of Jellyfin.Api with AFL."
+      "description": "SharpFuzz harness that fuzzes the URL-decoding query feature of Jellyfin.Api with AFL.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Api.Tests",
@@ -834,8 +888,10 @@
         "aspnetcore-mvc-testing"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Api code."
+      "description": "xUnit tests of the server's Api code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Common.Tests",
@@ -865,8 +921,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Common code."
+      "description": "xUnit tests of the server's Common code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Controller.Tests",
@@ -896,8 +954,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Controller code."
+      "description": "xUnit tests of the server's Controller code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Drawing.Skia.Tests",
@@ -926,8 +986,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Drawing.Skia code."
+      "description": "xUnit tests of the server's Drawing.Skia code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Extensions.Tests",
@@ -957,8 +1019,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Extensions code."
+      "description": "xUnit tests of the server's Extensions code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.LiveTv.Tests",
@@ -989,8 +1053,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's LiveTv code."
+      "description": "xUnit tests of the server's LiveTv code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.MediaEncoding.Hls.Tests",
@@ -1019,8 +1085,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's MediaEncoding.Hls code."
+      "description": "xUnit tests of the server's MediaEncoding.Hls code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.MediaEncoding.Keyframes.Tests",
@@ -1049,8 +1117,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's MediaEncoding.Keyframes code."
+      "description": "xUnit tests of the server's MediaEncoding.Keyframes code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.MediaEncoding.Tests",
@@ -1081,8 +1151,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's MediaEncoding code."
+      "description": "xUnit tests of the server's MediaEncoding code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Model.Tests",
@@ -1113,8 +1185,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Model code."
+      "description": "xUnit tests of the server's Model code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Naming.Tests",
@@ -1144,8 +1218,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Naming code."
+      "description": "xUnit tests of the server's Naming code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Networking.Tests",
@@ -1176,8 +1252,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Networking code."
+      "description": "xUnit tests of the server's Networking code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Providers.Tests",
@@ -1208,8 +1286,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Providers code."
+      "description": "xUnit tests of the server's Providers code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Server.Implementations.Tests",
@@ -1240,8 +1320,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Server.Implementations code."
+      "description": "xUnit tests of the server's Server.Implementations code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Server.Integration.Tests",
@@ -1274,8 +1356,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit integration tests that start the server in memory and call its HTTP API."
+      "description": "xUnit integration tests that start the server in memory and call its HTTP API.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.Server.Tests",
@@ -1307,8 +1391,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's Server code."
+      "description": "xUnit tests of the server's Server code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Jellyfin.XbmcMetadata.Tests",
@@ -1338,586 +1424,684 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the server's XbmcMetadata code."
+      "description": "xUnit tests of the server's XbmcMetadata code.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "Emby.Naming",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "Emby.Naming/Emby.Naming.csproj:32"
+      "kind": "project-reference",
+      "at": "Emby.Naming/Emby.Naming.csproj:32",
+      "via": "project reference"
     },
     {
       "from": "Emby.Naming",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "Emby.Naming/Emby.Naming.csproj:33"
+      "kind": "project-reference",
+      "at": "Emby.Naming/Emby.Naming.csproj:33",
+      "via": "project reference"
     },
     {
       "from": "Emby.Photos",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "Emby.Photos/Emby.Photos.csproj:9"
+      "kind": "project-reference",
+      "at": "Emby.Photos/Emby.Photos.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "Emby.Photos",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "Emby.Photos/Emby.Photos.csproj:10"
+      "kind": "project-reference",
+      "at": "Emby.Photos/Emby.Photos.csproj:10",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "Emby.Naming",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:9"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "Jellyfin.Api",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:10"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:10",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "Jellyfin.Server.Implementations",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:11"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:11",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:12"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:12",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:13"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:13",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:14"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:14",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "MediaBrowser.Providers",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:15"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:15",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "MediaBrowser.XbmcMetadata",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:16"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:16",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "MediaBrowser.LocalMetadata",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:17"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:17",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "Emby.Photos",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:18"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:18",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "Jellyfin.Drawing",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:19"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "MediaBrowser.MediaEncoding",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:20"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations",
       "to": "Jellyfin.Database.Implementations",
-      "kind": "project reference",
-      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:21"
+      "kind": "project-reference",
+      "at": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Api",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "Jellyfin.Api/Jellyfin.Api.csproj:21"
+      "kind": "project-reference",
+      "at": "Jellyfin.Api/Jellyfin.Api.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Api",
       "to": "MediaBrowser.MediaEncoding",
-      "kind": "project reference",
-      "at": "Jellyfin.Api/Jellyfin.Api.csproj:22"
+      "kind": "project-reference",
+      "at": "Jellyfin.Api/Jellyfin.Api.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Api",
       "to": "Jellyfin.MediaEncoding.Hls",
-      "kind": "project reference",
-      "at": "Jellyfin.Api/Jellyfin.Api.csproj:23"
+      "kind": "project-reference",
+      "at": "Jellyfin.Api/Jellyfin.Api.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Api",
       "to": "Jellyfin.Networking",
-      "kind": "project reference",
-      "at": "Jellyfin.Api/Jellyfin.Api.csproj:24"
+      "kind": "project-reference",
+      "at": "Jellyfin.Api/Jellyfin.Api.csproj:24",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Data",
       "to": "Jellyfin.Database.Implementations",
-      "kind": "project reference",
-      "at": "Jellyfin.Data/Jellyfin.Data.csproj:42"
+      "kind": "project-reference",
+      "at": "Jellyfin.Data/Jellyfin.Data.csproj:42",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations",
       "to": "Jellyfin.Data",
-      "kind": "project reference",
-      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:34"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:34",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:35"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:35",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:36"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:36",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations",
       "to": "Jellyfin.Database.Implementations",
-      "kind": "project reference",
-      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:37"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:37",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations",
       "to": "Jellyfin.Database.Providers.Sqlite",
-      "kind": "project reference",
-      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:38"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:38",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server",
       "to": "Jellyfin.Drawing",
-      "kind": "project reference",
-      "at": "Jellyfin.Server/Jellyfin.Server.csproj:62"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server/Jellyfin.Server.csproj:62",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server",
       "to": "Emby.Server.Implementations",
-      "kind": "project reference",
-      "at": "Jellyfin.Server/Jellyfin.Server.csproj:63"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server/Jellyfin.Server.csproj:63",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server",
       "to": "Jellyfin.Drawing.Skia",
-      "kind": "project reference",
-      "at": "Jellyfin.Server/Jellyfin.Server.csproj:64"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server/Jellyfin.Server.csproj:64",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server",
       "to": "Jellyfin.LiveTv",
-      "kind": "project reference",
-      "at": "Jellyfin.Server/Jellyfin.Server.csproj:65"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server/Jellyfin.Server.csproj:65",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server",
       "to": "Jellyfin.Server.Implementations",
-      "kind": "project reference",
-      "at": "Jellyfin.Server/Jellyfin.Server.csproj:66"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server/Jellyfin.Server.csproj:66",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server",
       "to": "Jellyfin.MediaEncoding.Hls",
-      "kind": "project reference",
-      "at": "Jellyfin.Server/Jellyfin.Server.csproj:67"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server/Jellyfin.Server.csproj:67",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server",
       "to": "Jellyfin.Database.Implementations",
-      "kind": "project reference",
-      "at": "Jellyfin.Server/Jellyfin.Server.csproj:68"
+      "kind": "project-reference",
+      "at": "Jellyfin.Server/Jellyfin.Server.csproj:68",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Common",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "MediaBrowser.Common/MediaBrowser.Common.csproj:18"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Common/MediaBrowser.Common.csproj:18",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Controller",
       "to": "Emby.Naming",
-      "kind": "project reference",
-      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:25"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:25",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Controller",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:26"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:26",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Controller",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:27"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:27",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Controller",
       "to": "Jellyfin.MediaEncoding.Keyframes",
-      "kind": "project reference",
-      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:28"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:28",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.LocalMetadata",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj:9"
+      "kind": "project-reference",
+      "at": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.LocalMetadata",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj:10"
+      "kind": "project-reference",
+      "at": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj:10",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.MediaEncoding",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj:20"
+      "kind": "project-reference",
+      "at": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.MediaEncoding",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj:21"
+      "kind": "project-reference",
+      "at": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.MediaEncoding",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj:22"
+      "kind": "project-reference",
+      "at": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Model",
       "to": "Jellyfin.Data",
-      "kind": "project reference",
-      "at": "MediaBrowser.Model/MediaBrowser.Model.csproj:66"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Model/MediaBrowser.Model.csproj:66",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Model",
       "to": "Jellyfin.Extensions",
-      "kind": "project reference",
-      "at": "MediaBrowser.Model/MediaBrowser.Model.csproj:67"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Model/MediaBrowser.Model.csproj:67",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Providers",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "MediaBrowser.Providers/MediaBrowser.Providers.csproj:9"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Providers/MediaBrowser.Providers.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.Providers",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "MediaBrowser.Providers/MediaBrowser.Providers.csproj:10"
+      "kind": "project-reference",
+      "at": "MediaBrowser.Providers/MediaBrowser.Providers.csproj:10",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.XbmcMetadata",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj:9"
+      "kind": "project-reference",
+      "at": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "MediaBrowser.XbmcMetadata",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj:10"
+      "kind": "project-reference",
+      "at": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj:10",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations.Fuzz",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj:15"
+      "kind": "project-reference",
+      "at": "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj:15",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Api.Fuzz",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj:15"
+      "kind": "project-reference",
+      "at": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj:15",
+      "via": "project reference"
     },
     {
       "from": "Emby.Server.Implementations.Fuzz",
       "to": "Emby.Server.Implementations",
-      "kind": "instrumented assembly",
-      "at": "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh:5"
+      "kind": "dependency",
+      "at": "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh:5",
+      "via": "instrumented assembly"
     },
     {
       "from": "Jellyfin.Api.Fuzz",
       "to": "Jellyfin.Api",
-      "kind": "instrumented assembly",
-      "at": "fuzz/Jellyfin.Api.Fuzz/fuzz.sh:5"
+      "kind": "dependency",
+      "at": "fuzz/Jellyfin.Api.Fuzz/fuzz.sh:5",
+      "via": "instrumented assembly"
     },
     {
       "from": "Jellyfin.Database.Providers.Sqlite",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj:27"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj:27",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Database.Providers.Sqlite",
       "to": "Jellyfin.Database.Implementations",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj:28"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj:28",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Drawing.Skia",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj:31"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj:31",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Drawing.Skia",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj:32"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj:32",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Drawing.Skia",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj:33"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj:33",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Drawing",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj:15"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj:15",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Drawing",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj:16"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj:16",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Drawing",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj:17"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj:17",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.LiveTv",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj:19"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.LiveTv",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj:20"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.LiveTv",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj:21"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Hls",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:9"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Hls",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:10"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:10",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Hls",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:11"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:11",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Hls",
       "to": "Jellyfin.MediaEncoding.Keyframes",
-      "kind": "project reference",
-      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:12"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:12",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Networking",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Networking/Jellyfin.Networking.csproj:13"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Networking/Jellyfin.Networking.csproj:13",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Networking",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "src/Jellyfin.Networking/Jellyfin.Networking.csproj:14"
+      "kind": "project-reference",
+      "at": "src/Jellyfin.Networking/Jellyfin.Networking.csproj:14",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Api.Tests",
       "to": "Jellyfin.Api",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj:25"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj:25",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Api.Tests",
       "to": "Jellyfin.Server.Implementations",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj:26"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj:26",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Common.Tests",
       "to": "MediaBrowser.Common",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj:21"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Common.Tests",
       "to": "MediaBrowser.Providers",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Controller.Tests",
       "to": "MediaBrowser.Controller",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj:21"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Drawing.Skia.Tests",
       "to": "Jellyfin.Drawing.Skia",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj:23"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Extensions.Tests",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Extensions.Tests",
       "to": "Jellyfin.Extensions",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj:23"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.LiveTv.Tests",
       "to": "Jellyfin.LiveTv",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj:27"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj:27",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Hls.Tests",
       "to": "Jellyfin.MediaEncoding.Hls",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj:21"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Hls.Tests",
       "to": "Jellyfin.MediaEncoding.Keyframes",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Keyframes.Tests",
       "to": "Jellyfin.MediaEncoding.Keyframes",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj:21"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.MediaEncoding.Tests",
       "to": "MediaBrowser.MediaEncoding",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj:30"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj:30",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Model.Tests",
       "to": "MediaBrowser.Model",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj:26"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj:26",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Naming.Tests",
       "to": "Emby.Naming",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj:21"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Networking.Tests",
       "to": "Jellyfin.Networking",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Providers.Tests",
       "to": "MediaBrowser.Providers",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj:31"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj:31",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations.Tests",
       "to": "Emby.Server.Implementations",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:30"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:30",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations.Tests",
       "to": "Jellyfin.Server.Implementations",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:31"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:31",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations.Tests",
       "to": "Jellyfin.Server.Integration.Tests",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:32"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:32",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Implementations.Tests",
       "to": "Jellyfin.Database.Implementations",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:33"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:33",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Integration.Tests",
       "to": "Jellyfin.Server",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj:34"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj:34",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.Server.Tests",
       "to": "Jellyfin.Server",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj:23"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.XbmcMetadata.Tests",
       "to": "MediaBrowser.XbmcMetadata",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj:25"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj:25",
+      "via": "project reference"
     },
     {
       "from": "Jellyfin.XbmcMetadata.Tests",
       "to": "MediaBrowser.Providers",
-      "kind": "project reference",
-      "at": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj:26"
+      "kind": "project-reference",
+      "at": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj:26",
+      "via": "project reference"
     }
   ],
   "externals": [
@@ -8060,22 +8244,22 @@
     },
     {
       "caller": "MediaBrowser.Providers/Manager/ProviderManager.cs:213",
-      "to": null,
+      "to": "Remote metadata image URL",
       "what": "GET of an image at the address a metadata service gave"
     },
     {
       "caller": "Jellyfin.Api/Helpers/FileStreamResponseHelpers.cs:57",
-      "to": null,
+      "to": "Remote media source URL",
       "what": "GET of a remote media source, passed on to the client"
     },
     {
       "caller": "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs:176",
-      "to": null,
+      "to": "Remote subtitle URL",
       "what": "GET of a remote subtitle"
     },
     {
       "caller": "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs:1023",
-      "to": null,
+      "to": "Remote subtitle URL",
       "what": "GET of a remote subtitle"
     },
     {
@@ -8130,7 +8314,7 @@
     },
     {
       "caller": "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:828",
-      "to": null,
+      "to": "Configured post-processing command",
       "what": "the post-processing program the administrator chose for recordings"
     }
   ],

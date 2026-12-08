@@ -106,14 +106,18 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Tornado web application and REST API that monitors and administers Celery clusters in real time."
+      "description": "Tornado web application and REST API that monitors and administers Celery clusters in real time.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],
   "externals": [
     {
-      "registry": "celery",
+      "registry": null,
       "type": "coda",
       "declared_in": [
         "requirements/default.txt:1",
@@ -125,7 +129,8 @@
         "flower/inspector.py::Inspector",
         "flower/api/control.py::ControlHandler",
         "flower/api/tasks.py::BaseTaskHandler"
-      ]
+      ],
+      "name": "Celery broker and workers"
     },
     {
       "registry": "rabbitmq",
@@ -976,27 +981,27 @@
   "external_calls": [
     {
       "caller": "flower/events.py:218",
-      "to": "celery",
+      "to": "Celery broker and workers",
       "what": "EventReceiver captures real-time Celery worker and task events from the configured broker"
     },
     {
       "caller": "flower/events.py:276",
-      "to": "celery",
+      "to": "Celery broker and workers",
       "what": "Periodic broadcast of capp.control.enable_events every 5 seconds"
     },
     {
       "caller": "flower/inspector.py:80",
-      "to": "celery",
+      "to": "Celery broker and workers",
       "what": "Remote-control inspection (stats, active_queues, registered, scheduled, active, reserved, revoked, conf)"
     },
     {
       "caller": "flower/api/control.py:65",
-      "to": "celery",
+      "to": "Celery broker and workers",
       "what": "Broadcast shutdown, pool_restart, pool_grow, pool_shrink, autoscale, add_consumer, cancel_consumer, revoke, time_limit, rate_limit"
     },
     {
       "caller": "flower/api/tasks.py:156",
-      "to": "celery",
+      "to": "Celery broker and workers",
       "what": "Publish tasks with apply_async/send_task and read/abort AsyncResult via Celery backend"
     },
     {

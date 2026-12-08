@@ -65,8 +65,12 @@
         "runner": "vitest+playwright"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Ionic Angular conference app (schedule, speakers, venue map, account) served as a web app/PWA and packaged by Capacitor."
+      "description": "Ionic Angular conference app (schedule, speakers, venue map, account) served as a web app/PWA and packaged by Capacitor.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": ":",
@@ -96,8 +100,10 @@
       "build": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Gradle root project of the Capacitor Android shell, configuring the :app subproject."
+      "description": "Gradle root project of the Capacitor Android shell, configuring the :app subproject.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -138,8 +144,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "android",
-      "description": "Capacitor Android shell that hosts the built web app in a WebView."
+      "description": "Capacitor Android shell that hosts the built web app in a WebView.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "App",
@@ -170,8 +180,12 @@
       "build": null,
       "test": null,
       "runnable": true,
-      "type": "ios",
-      "description": "Capacitor iOS shell Xcode project that hosts the built web app in a WKWebView."
+      "description": "Capacitor iOS shell Xcode project that hosts the built web app in a WKWebView.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "CapApp-SPM",
@@ -199,36 +213,42 @@
       "build": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Capacitor-managed Swift package that only declares the native Capacitor plugin dependencies linked into the iOS app."
+      "description": "Capacitor-managed Swift package that only declares the native Capacitor plugin dependencies linked into the iOS app.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": ":",
       "to": ":app",
-      "kind": "gradle-subproject",
-      "at": "android/settings.gradle:1"
+      "kind": "workspace-member",
+      "at": "android/settings.gradle:1",
+      "via": "gradle-subproject"
     },
     {
       "from": "App",
       "to": "CapApp-SPM",
-      "kind": "swiftpm-local-package",
-      "at": "ios/App/App.xcodeproj/project.pbxproj:365"
+      "kind": "project-reference",
+      "at": "ios/App/App.xcodeproj/project.pbxproj:365",
+      "via": "swiftpm-local-package"
     },
     {
       "from": ":app",
       "to": "ionic-angular-conference-app",
-      "kind": "capacitor-web-bundle",
+      "kind": "assets",
       "at": "capacitor.config.ts:6",
-      "note": "npx cap sync copies www/ from angular.json into android/app/src/main/assets/public"
+      "note": "npx cap sync copies www/ from angular.json into android/app/src/main/assets/public",
+      "via": "capacitor-web-bundle"
     },
     {
       "from": "App",
       "to": "ionic-angular-conference-app",
-      "kind": "capacitor-web-bundle",
+      "kind": "assets",
       "at": "capacitor.config.ts:6",
-      "note": "npx cap sync copies www/ from angular.json into ios/App/App/public"
+      "note": "npx cap sync copies www/ from angular.json into ios/App/App/public",
+      "via": "capacitor-web-bundle"
     }
   ],
   "externals": [
