@@ -206,6 +206,9 @@ MARKER = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_.-]*)\}")  # where a fact names a
 RESOLVE = r'''import fnmatch, json, os, re, sys, time
 PATTERNS = @@PATTERNS@@  # secrets.ENV_PATTERNS: the environment files, whose values the project does not publish
 LINE = re.compile(r"[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*=[ \t]*(.*)")
+ASSIGN = re.compile(r"([ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*=)(.*)")
+BLANK = re.compile(r"[ \t]*(?:#.*)?")
+UNMASKED = re.compile(r"(?i:true|false|yes|no|on|off)|[0-9]{1,5}")
 REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?[-+?])([^}]*))?\}|([A-Za-z_][A-Za-z0-9_]*))")
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
 
@@ -266,8 +269,41 @@ def public(found, seconds):
     return held
 
 
-found = {os.path.normpath(path): values(open(path, encoding="utf-8", errors="replace").read()) for path in sys.argv[1:]}
+def placeholder(path, text):
+    rel = os.path.normpath(path).replace("\\", "/")
+    file_hex = rel.encode("utf-8").hex()
+    out, lines, i = [], text.splitlines(), 0
+    while i < len(lines):
+        line, i = lines[i], i + 1
+        if BLANK.fullmatch(line):
+            out.append(line)
+            continue
+        matched = ASSIGN.fullmatch(line)
+        if not matched:
+            continue
+        head, name, rest = matched.groups()
+        stripped = rest.lstrip(" \t")
+        multiline = False
+        if stripped[:1] in ("'", '"'):
+            quote, body = stripped[0], stripped[1:]
+            closing = re.compile(r"(?<!\\)" + quote)
+            while not closing.search(body) and i < len(lines):
+                body, i, multiline = body + "\n" + lines[i], i + 1, True
+        v = re.sub(r"[ \t]+#.*$", "", stripped).rstrip(" \t")
+        if not multiline and len(v) > 1 and v[0] in ("'", '"') and v[-1] == v[0]:
+            v = v[1:-1]
+        if not multiline and (v == "" or UNMASKED.fullmatch(v)):
+            out.append(head + v)
+        else:
+            out.append(head + "./daodan-dotenv-" + file_hex + "-" + name.encode("utf-8").hex())
+    return ("\n".join(out) + "\n") if out else ""
+
+
+raw = {os.path.normpath(path).replace("\\", "/"): open(path, encoding="utf-8", errors="replace").read()
+       for path in sys.argv[1:]}
+found = {path: values(text) for path, text in raw.items()}
 print("@@daodan-dotenv " + json.dumps(found))
+print("@@daodan-named " + json.dumps({path: placeholder(path, text) for path, text in raw.items()}))
 if os.environ.get("DAODAN_PUBLIC"):
     print("@@daodan-public " + json.dumps(sorted(value.decode("utf-8", "replace") for value in public(
         found, float(os.environ["DAODAN_PUBLIC"])))))
@@ -970,17 +1006,20 @@ def named(root: str = WORKDIR, values: str | None = None) -> str:
         f"{{}} +) | sed -n 's/^@@daodan-dotenv //p' > {into}; "
         f"[ -s {into} ] || echo '{{}}' > {into}; }}\n")
     return kept + (f"{secrets.find_env_shell(root)} | while IFS= read -r f; "
-                   f"do REL=\"${{f#{root}/}}\" awk '{awk}' \"$f\" > \"$f.daodan\" && mv -f \"$f.daodan\" \"$f\"; done\n")
+                   f"do REL=\"${{f#{root}/}}\" awk '{awk}' \"$f\" > \"$f.daodan\" && mv -f \"$f.daodan\" \"$f\" "
+                   f"|| exit 1; done || exit 1\n")
 
 
 def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
-                  tracked: list[str] = ()) -> tuple[dict[str, dict[str, str]], set[str]]:
+                  tracked: list[str] = (), *, placeholders: dict[str, str] | None = None
+                  ) -> tuple[dict[str, dict[str, str]], set[str]]:
     """The variables of the tracked `.env` files of the copy (`files`, relative to the project), by file, and the
     values the project's other tracked files (`tracked`) hold, which it publishes (`secret`): read in a container
     of Daodan's, `RESOLVE` in the proxy's image with no network, over those files alone at their place under /work,
     within `PUBLIC_SECONDS`; `run` is the engine's command line. The values live in the run, for the services that
-    name them (`filled`) and the masks (`masker`), never on record. RuntimeError when the container does not
-    answer."""
+    name them (`filled`) and the masks (`masker`), never on record. When `placeholders` is given, it receives the
+    placeholder text (`./daodan-dotenv-<file>-<name>`) for each tracked `.env` file (`_named_answer`). RuntimeError
+    when the container does not answer."""
     box = f"daodan-dotenv-{token}"
     hold("containers", box)
     try:
@@ -997,7 +1036,10 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
         except (OSError, subprocess.TimeoutExpired):
             pass  # the run still holds this container for cleanup
     text = said.stdout.decode("utf-8", "replace")
-    return dotenv_answer(text, said.returncode), published(text)
+    found = dotenv_answer(text, said.returncode)
+    if placeholders is not None:
+        placeholders.update(_named_answer(text))
+    return found, published(text)
 
 
 def dotenv_answer(stdout: str, code: int | None) -> dict[str, dict[str, str]]:
@@ -1007,6 +1049,39 @@ def dotenv_answer(stdout: str, code: int | None) -> dict[str, dict[str, str]]:
             return json.loads(line[len("@@daodan-dotenv "):])
     raise RuntimeError(f"the reader of the tracked .env files answered with code {code} and no values: the run, which "
                        "could not mask them in what it keeps, does not start")
+
+
+def _named_answer(stdout: str) -> dict[str, str]:
+    """`RESOLVE`'s placeholder texts for the tracked `.env` files, by relative path; empty without its line."""
+    for line in stdout.splitlines():
+        if line.startswith("@@daodan-named "):
+            return json.loads(line[len("@@daodan-named "):])
+    return {}
+
+
+def _named_copy(source: Path, target: Path, files: list[str], replacements: dict[str, str]) -> Path:
+    """A copy of tar `source` at `target` whose tracked non-example `.env` files (`files`) carry `RESOLVE`'s
+    placeholder texts (`replacements`) instead of secret values. Raises RuntimeError if any file has no
+    replacement or is missing from `source`."""
+    missing = [rel for rel in files if rel not in replacements]
+    if missing:
+        raise RuntimeError(f"cannot replace tracked .env files with placeholders before start: {', '.join(missing)}")
+    by_member = {f"work/{rel}": replacements[rel].encode("utf-8") for rel in files}
+    seen: set[str] = set()
+    with tarfile.open(source, "r") as reader, tarfile.open(target, "w", format=tarfile.PAX_FORMAT) as writer:
+        for member in reader:
+            if member.isfile() and member.name in by_member:
+                data = by_member[member.name]
+                entry = tarfile.TarInfo(member.name)
+                entry.size, entry.mtime, entry.mode = len(data), member.mtime, member.mode
+                writer.addfile(entry, io.BytesIO(data))
+                seen.add(member.name)
+            else:
+                writer.addfile(member, reader.extractfile(member) if member.isfile() else None)
+    if len(seen) != len(by_member):
+        absent = sorted(name.removeprefix("work/") for name in by_member if name not in seen)
+        raise RuntimeError(f"tracked .env files missing from copy archive: {', '.join(absent)}")
+    return target
 
 
 def published(stdout: str) -> set[str]:
@@ -2089,7 +2164,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              engine: Engine | str | None = None,
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
-             node_restore: dict | None = None, tools: dict | None = None,
+             real_env: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
@@ -2116,9 +2191,12 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     everything the preparation wrote
     (a Dockerfile's build stage installs into the image's own folders: `docker_build.py`): its container committed
     as `daodan-prepared-<token>`, on record before it exists and removed by name as the volumes are; an engine that
-    does not commit it is a gap with its answer. `blind`: the command never sees a value of the tracked .env files
-    (`run_commands`, over their placeholders): without services or `dotenv_env`, which take the values, none is
-    read, and what the run keeps is neither masked nor withheld.
+    does not commit it is a gap with its answer. Tracked non-example `.env` files carry `./daodan-dotenv-<file>-<name>`
+    placeholders in the container's `/work` copy by default (`_named_copy`); pass `real_env=True` only when Daodan's
+    own helper or a masking test must read the tracked files' real values inside the container (still masked on exit).
+    `blind`: the command never sees a value of the tracked .env files (`run_commands`, over their placeholders):
+    without services or `dotenv_env`, which take the values, none is read, and what the run keeps is neither masked
+    nor withheld.
     With `node_restore`, the analysis prepares the checkout in separate volumes and clones them read-only into
     this run's private work and state volumes before its own preparation. Each run still installs its adapter.
     With `tools` (`preparation.setup`'s `{lines, caps}`: the recipes of `preparation.NEEDS`) the preparation is a
@@ -2184,8 +2262,13 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             digest = copy_perimeter(project, copy, given)
             if digest["gaps"]:  # what the copy left out of the project (`copy_perimeter`)
                 result["gaps"] = digest["gaps"]
-            values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"]) if (
-                digest.get("dotenv") and not (blind and not services and not dotenv_env)) else ({}, set())
+            named_texts: dict[str, str] = {}
+            read_dotenv = bool(digest.get("dotenv")) and not (blind and not services and not dotenv_env)
+            values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"],
+                                           placeholders=named_texts) if read_dotenv else ({}, set())
+            secret_envs = [rel for rel in digest.get("dotenv") or () if not secrets.is_env_example(rel)]
+            if secret_envs and not real_env and read_dotenv:
+                copy = _named_copy(copy, Path(scratch) / "copy-named.tar", secret_envs, named_texts)
             hidden_values = secret(values, public)  # not an example's, nor a value the project publishes
             if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
                 hidden_values = {**hidden_values, "user": dict(merged_secrets)}
@@ -2278,7 +2361,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 split = tools is not None
                 if node_restore:
                     from daodan.core import node_preparation
-                    visibility = ("blind" if blind else "values") if digest.get("dotenv") else "plain"
+                    visibility = ("blind" if blind else "values" if real_env else "named") if digest.get("dotenv") else "plain"
                     prepare_copy, restore_gaps = node_preparation.clone(
                         found, image, project, copy, node_restore, visibility, mounts, limits, prepare_timeout, out_dir, hide)
                     if restore_gaps:
@@ -2460,7 +2543,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
 
             options["inputs"] = inputs
         result = run_in_container(project, argv["execute"], image=image, out_dir=out_dir, outputs=[RESULTS],
-                                  blind=not values, prepare=argv.get("prepare"), **options)
+                                  blind=not values, real_env=values, prepare=argv.get("prepare"), **options)
     if "execute" in large and result.get("exit_code") == SCRIPT_REFUSED:
         result.update(state="failed", cause="could not verify the staged execution script; see execute.log")
     folder, results = out_dir / Path(RESULTS).name, []
@@ -2646,8 +2729,12 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             digest = copy_perimeter(project, copy, readable=True)
             if digest["gaps"]:
                 result["gaps"] = [*result["gaps"], *digest["gaps"]]
-            values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"]) if (
-                digest.get("dotenv")) else ({}, set())
+            named_texts: dict[str, str] = {}
+            values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"],
+                                           placeholders=named_texts) if digest.get("dotenv") else ({}, set())
+            secret_envs = [rel for rel in digest.get("dotenv") or () if not secrets.is_env_example(rel)]
+            if secret_envs:
+                copy = _named_copy(copy, Path(scratch) / "copy-named.tar", secret_envs, named_texts)
             hidden_values = secret(values, public)
             hide = masker(hidden_values)
             if said_partial := partial(hidden_values):

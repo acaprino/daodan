@@ -55,7 +55,7 @@ def test_secrets_package_is_standalone_and_never_imports_daodan_core():
 
 def test_check_and_cli_work_in_process_and_subprocess(tmp_path):
     assert secrets.check() == []
-    assert secrets.ENV_PATTERNS == (".env", ".env.*", "*.env")
+    assert secrets.ENV_PATTERNS == (".env", ".env.*", ".env-*", ".env_*", ".flaskenv", ".flaskenv.*", "*.env")
 
     check_out = io.StringIO()
     assert secrets.main(["check"], stdout=check_out) == 0
@@ -128,6 +128,15 @@ def test_secret_files_catalog_is_part_of_parser_fingerprint(tmp_path, monkeypatc
         ".env.sample.prod",
         ".env.template.bak",
         ".env.dist.override",
+        ".env-prod",
+        ".env-staging",
+        ".env-example-local",
+        ".env_local",
+        ".env_prod",
+        ".env_sample_prod",
+        ".flaskenv",
+        ".flaskenv.local",
+        ".flaskenv.production",
         "service.env",
         "netbox.env",
         "docker-compose.env",
@@ -165,6 +174,13 @@ def test_real_environment_files_are_classified_as_env_secret(name: str):
         ".env.local.sample",
         ".env.prod.template",
         ".env.ci.dist",
+        ".env-example",
+        ".env-sample",
+        ".env-prod-template",
+        ".env_example",
+        ".env_template",
+        ".flaskenv.example",
+        ".flaskenv.dist",
         "template.env",
         "example.env",
         "sample.env",
@@ -216,9 +232,13 @@ def test_published_environment_examples_are_classified_as_env_example(name: str)
         ("jvm/app.jceks", "*.jceks"),
         ("ops/vault.kdbx", "*.kdbx"),
         ("vpn/corp-access.ovpn", "*.ovpn"),
-        # Cloud, Firebase, Kubernetes, Terraform state, HashiCorp Vault
+        # Cloud, Firebase, Kubernetes, Terraform state/vars, direnv, HashiCorp Vault
+        (".envrc", ".envrc"),
+        ("sub/.envrc.local", ".envrc.*"),
         ("gcp-service-account.json", "*service-account*.json"),
         ("infra/prod_service-account_key.json", "*service-account*.json"),
+        ("gcp_service_account.json", "*service_account*.json"),
+        ("keys/serviceAccountKey.json", "*serviceaccount*.json"),
         ("myproj-firebase-adminsdk-ab12c-9876543210.json", "*firebase*adminsdk*.json"),
         ("kubeconfig", "*kubeconfig*"),
         ("prod.kubeconfig", "*kubeconfig*"),
@@ -226,6 +246,9 @@ def test_published_environment_examples_are_classified_as_env_example(name: str)
         ("terraform.tfstate", "*.tfstate"),
         ("main.tfstate.backup", "*.tfstate.*"),
         ("infra/prod.tfstate.1700000000.backup", "*.tfstate.*"),
+        ("terraform.tfvars", "*.tfvars"),
+        ("infra/prod.tfvars", "*.tfvars"),
+        ("infra/prod.tfvars.json", "*.tfvars.json"),
         (".vault-token", ".vault-token"),
         (".s3cfg", ".s3cfg"),
         # Package manager, Git, HTTP & DB credential dotfiles
@@ -324,13 +347,13 @@ def test_suspect_names_without_path_are_flagged_suspect_not_forbidden(name: str)
         "cert.crt",
         "ca-bundle.cer",
         "game.p8",  # PICO-8 Lua cartridge (in Linguist): must not false-positive
-        "variables.tfvars",
+        "variables.tf",
+        "terraform.tfvars.example",
+        "terraform.tfvars.json.example",
         "main.tf",
         "env.txt",
         "env.example",
         "environment.py",
-        ".envrc",
-        ".flaskenv",
         "env",
         "dotenv.config.js",
         "README.md",
@@ -579,6 +602,12 @@ def test_cross_module_consistency_across_ui_source_files_and_review_guard(tmp_pa
         ".env",
         ".env.local",
         ".env.example.local",
+        ".env-prod",
+        ".env_local",
+        ".flaskenv",
+        ".envrc",
+        "infra/prod.tfvars",
+        "serviceAccountKey.json",
         "api/service.env",
         "certs/server.pem",
         "ssh/id_ecdsa",

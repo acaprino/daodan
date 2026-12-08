@@ -467,9 +467,11 @@ class FakeEngineTest(unittest.TestCase):
         name = run[run.index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             files = {member.name: member.mode for member in bundle.getmembers() if member.isfile()}
+            env_body = bundle.extractfile("work/.env").read().decode("utf-8")
         self.assertEqual(sorted(files), ["work/.env", "work/.gitignore", "work/.mvn/jvm.config",  # .env: tracked
                                          "work/.mvn/wrapper/maven-wrapper.properties", "work/data/fixture.csv",
                                          "work/mvnw", "work/package.json", "work/src/app.js"])
+        self.assertEqual(env_body, f"TOKEN=./daodan-dotenv-{b'.env'.hex()}-{b'TOKEN'.hex()}\n")
         self.assertEqual(files["work/mvnw"], 0o755)
         self.assertEqual(files["work/.mvn/jvm.config"], 0o644)
 
@@ -2403,7 +2405,9 @@ elif verb == "create":
     (state / "containers" / name / "args.json").write_text(json.dumps(args))
     print(name)
 elif verb == "cp":
-    sys.stdin.buffer.read()
+    target = args[-1]
+    name = target.split(":", 1)[0]
+    (state / "containers" / name / "copy.tar").write_bytes(sys.stdin.buffer.read())
 elif verb == "inspect":
     fmt = args[args.index("--format") + 1]
     name = args[-1]
@@ -2421,6 +2425,18 @@ elif verb == "logs":
             sys.stdout.write((state / "refused.log").read_text())
 elif verb == "start":
     name = args[-1]
+    if "-a" in args and "dotenv" in name:
+        import tarfile, tempfile, subprocess
+        box_args = json.loads((state / "containers" / name / "args.json").read_text())
+        script_at = box_args.index("-c") + 1
+        with tempfile.TemporaryDirectory() as tmp:
+            with tarfile.open(state / "containers" / name / "copy.tar") as bundle:
+                bundle.extractall(tmp, filter="data")
+            ran = subprocess.run([sys.executable, "-c", *box_args[script_at:]], cwd=Path(tmp) / "work",
+                                 capture_output=True)
+            sys.stdout.buffer.write(ran.stdout)
+            sys.stderr.buffer.write(ran.stderr)
+            sys.exit(ran.returncode)
     if "-a" in args and "bctl" in name:
         if (state / "fail.stderr").is_file():
             sys.stderr.write((state / "fail.stderr").read_text())
@@ -2545,6 +2561,32 @@ class BuildImageTest(unittest.TestCase):
         self.assertIn(container.LOG_CUT, log)
         self.assertLess(len(log), 4096 + container.BUILD_LOG_TAIL + 1024)
         self.assertIn(b"error: build failed", log)
+
+    def test_build_image_replaces_tracked_env_files_with_placeholders_in_build_context(self):
+        git = shutil.which("git")
+        if not git:
+            self.skipTest("git is needed to track .env files")
+        subprocess.run([git, "init", "-q", str(self.project)], check=True)
+        (self.project / ".env").write_text("API_SECRET=supersecretvalue\nPORT=8080\n", encoding="utf-8")
+        (self.project / ".env.example").write_text("PUBLIC_HOST=localhost\n", encoding="utf-8")
+        subprocess.run([git, "-C", str(self.project), "add", "Dockerfile", ".env", ".env.example"], check=True)
+        res = container.build_image(
+            self.project,
+            {"dockerfile": "Dockerfile", "context": ".", "args": {"TOKEN": "${API_SECRET}"},
+             "dotenv": {"API_SECRET": ".env"}},
+            out_dir=self.out, engine=self.engine, keep_engine=True,
+        )
+        self.assertEqual(res["state"], "built", res)
+        calls = self._calls()
+        bctl = next(c for c in calls if c[:2] == ["create", "--name"] and "daodan-bctl-" in c[2])
+        self.assertIn("build-arg:TOKEN=supersecretvalue", bctl)
+        with tarfile.open(self.state / "containers" / bctl[2] / "copy.tar") as bundle:
+            env_text = bundle.extractfile("work/.env").read().decode("utf-8")
+            example_text = bundle.extractfile("work/.env.example").read().decode("utf-8")
+        self.assertEqual(env_text, f"API_SECRET=./daodan-dotenv-{b'.env'.hex()}-{b'API_SECRET'.hex()}\nPORT=8080\n")
+        self.assertNotIn("supersecretvalue", env_text)
+        self.assertEqual(example_text, "PUBLIC_HOST=localhost\n")
+        container.remove_image(self.engine, res["image"], res["registry_entry"])
 
     def test_local_image_service_skips_pull_and_uses_explicit_ports_and_wait_seconds(self):
         calls = []

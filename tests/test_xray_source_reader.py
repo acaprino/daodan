@@ -7,6 +7,7 @@ remain visible, while unrelated callable bodies are not silently read in depth.
 import builtins
 import copy
 import hashlib
+import io
 import json
 import os
 import re
@@ -15,15 +16,20 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 
+TESTS_DIR = Path(__file__).resolve().parent
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
 
+import fake_secretlint  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import source_reader  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
@@ -948,6 +954,34 @@ class SourceGraphTests(unittest.TestCase):
 
         self.assertEqual(invalid.returncode, 2)
         self.assertIn("--hops", invalid.stderr)
+
+    def test_cli_masks_secrets_and_withholds_fail_closed_when_secretlint_fails(self):
+        fake_key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
+        write(self.root, "leak.py", f'KEY = """{fake_key}"""\ndef read_it():\n    return KEY\n')
+        manifest_path = self.root / "manifest-secret.json"
+        manifest_path.write_text(json.dumps(read_manifest(self.root)), encoding="utf-8")
+        program = fake_secretlint.install(self.root / ".fake-secretlint")
+
+        with mock.patch.object(secret_mask, "executable", lambda: program):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = source_reader.main(["read", str(manifest_path), "--path", "leak.py", "--full"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("MIIB0gIBAAJBAKj3", out.getvalue())
+        packet = json.loads(out.getvalue())
+        self.assertEqual(packet["masked_secrets"], 1)
+        self.assertIn("*****", packet["files"][0]["blocks"][0]["source"])
+
+        with mock.patch.object(secret_mask, "executable", lambda: program), \
+                mock.patch.dict(os.environ, {"FAKE_SECRETLINT": "fail"}):
+            failed_out = io.StringIO()
+            with redirect_stdout(failed_out):
+                failed_code = source_reader.main(["read", str(manifest_path), "--path", "leak.py", "--full"])
+        self.assertEqual(failed_code, 1)
+        self.assertEqual(json.loads(failed_out.getvalue()), {
+            "status": "withheld", "error": secret_mask.UNAVAILABLE,
+        })
+        self.assertNotIn("read_it", failed_out.getvalue())
 
     def test_inventoried_alias_config_resolves_imports_and_changed_config_requires_refresh(self):
         write(self.root, "lib/core.ts", "export function save() { return 7; }\n")

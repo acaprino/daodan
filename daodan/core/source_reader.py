@@ -629,8 +629,10 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, OSError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
+    from daodan.core import secret_mask
+    packet = secret_mask.tool_result(packet)
     print(json.dumps(packet, ensure_ascii=False, separators=(",", ":")))
-    return 0
+    return 0 if packet.get("status") != "withheld" else 1
 
 
 if __name__ == "__main__":

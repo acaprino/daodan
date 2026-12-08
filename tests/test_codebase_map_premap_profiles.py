@@ -262,6 +262,7 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
             "  TRANSACTIONS_API_ADDR: \"ledgermonolith-service:8080\"\n"
             "  BALANCES_API_ADDR: \"ledgermonolith-service:8080\"\n"
         ),
+        "iac/main.tf": "variable \"project_id\" {}\n",
         "iac/prod.tfvars": "project_id = \"demo\"\n",
         "src/main/resources/application-prod.yml": "server:\n  port: 8080\n",
     })

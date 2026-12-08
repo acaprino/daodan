@@ -14,6 +14,7 @@ import contextlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -973,14 +974,15 @@ def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_c
     """`secrets.ENV_PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
     are read in the container alone, and the shell that writes their placeholders finds it too."""
     import subprocess
-    assert secrets.ENV_PATTERNS == (".env", ".env.*", "*.env")
-    write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", "app/.env": "C=d\n", "env.txt": "E=f\n"}
+    assert secrets.ENV_PATTERNS == (".env", ".env.*", ".env-*", ".env_*", ".flaskenv", ".flaskenv.*", "*.env")
+    write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", ".env-prod": "P=q\n",
+                   ".flaskenv": "F=g\n", "app/.env": "C=d\n", "env.txt": "E=f\n"}
     for rel, text in write_files.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text, encoding="utf-8")
     found = subprocess.run(["sh", "-c", secrets.find_env_shell(".")], cwd=tmp_path, capture_output=True, text=True,
                            check=True).stdout.split()
-    assert sorted(found) == ["./.env.docker", "./app/.env", "./service.env"]
+    assert sorted(found) == ["./.env-prod", "./.env.docker", "./.flaskenv", "./app/.env", "./service.env"]
     assert container.RESOLVE.count(repr(list(secrets.ENV_PATTERNS)).replace("'", '"')) == 1
 
 
@@ -1740,7 +1742,8 @@ class PodTest(unittest.TestCase):
         (project / ".env").chmod(0o600)  # the user's own: the reader, not root, still reads it (T3.A.6a)
         with container.beside([spec], {}) as said:
             result = container.run_in_container(project, ["sh", "-c", script], image="fake/runtime:1",
-                                                out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
+                                                out_dir=self.out, engine=self.engine, outputs=["/daodan/out"],
+                                                real_env=True)
         reader = [call for call in self.created("daodan-dotenv-")]
         with tarfile.open(self.state / "containers" / reader[0][2] / "copy.tar") as given:
             assert {m.mode & 0o444 for m in given.getmembers() if m.isfile()} == {0o444}
@@ -1808,7 +1811,7 @@ class PodTest(unittest.TestCase):
                   ' && printf "scip\\000%s\\001" "$(sed -n "s/^SECRET_KEY=//p" .env)" > ../daodan/out/secret.scip'
                   ' && echo shared $(sed -n "s/^SHARED=//p" .env.example)')
         result = container.run_in_container(project, ["sh", "-c", script], image="fake/runtime:1", out_dir=self.out,
-                                            engine=self.engine, outputs=["/daodan/out"])
+                                            engine=self.engine, outputs=["/daodan/out"], real_env=True)
         assert result["state"] == "done", result
         assert [Path(path).name for path in result["outputs"]] == ["public.scip"]
         assert Path(result["outputs"][0]).read_bytes() == b"scip\x00http://localhost:3000 http://localhost:9159\x01"
@@ -1824,7 +1827,8 @@ class PodTest(unittest.TestCase):
         project = git_project(self.scratch / "short", {".env": "DB=app\nDEBUG=true\nSECRET_KEY=changethis\n",
                                                        "main.js": "\n"}, [".env", "main.js"])  # no path holds `app`
         result = container.run_in_container(project, ["sh", "-c", "cat .env && echo application"],
-                                            image="fake/runtime:1", out_dir=self.out, engine=self.engine)
+                                            image="fake/runtime:1", out_dir=self.out, engine=self.engine,
+                                            real_env=True)
         assert result["state"] == "done", result
         log = (self.out / "execute.log").read_text(encoding="utf-8")
         assert "DB=[.env:DB]" in log and "application" in log and "SECRET_KEY=[.env:SECRET_KEY]" in log
@@ -1867,7 +1871,8 @@ class PodTest(unittest.TestCase):
                   " && printf '{\"key\": \"%s\"}' \"$key\" > ../daodan/out/answer.json"
                   " && printf 'scip\\000%s\\001' \"$key\" > ../daodan/out/index.scip")
         result = container.run_in_container(self.acme_project(), ["sh", "-c", script], image="fake/runtime:1",
-                                            out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
+                                            out_dir=self.out, engine=self.engine, outputs=["/daodan/out"],
+                                            real_env=True)
         assert result["state"] == "done", result
         assert [Path(path).name for path in result["outputs"]] == ["answer.json"]
         assert json.loads((self.out / "out" / "answer.json").read_text(encoding="utf-8")) == {
@@ -1902,6 +1907,69 @@ class PodTest(unittest.TestCase):
         assert not [call for call in self.calls() if call[0] == "create" and "fake/runtime:1" in call]
         assert not [call for call in self.created("daodan-dotenv-") if not [
             other for other in self.calls() if other[:2] == ["rm", "-f"] and other[-1] == call[call.index("--name") + 1]]]
+
+    def test_tracked_env_files_carry_placeholders_by_default_while_examples_stay_and_services_still_get_values(self):
+        """By default (`real_env=False`), tracked non-example env files enter `/work` with `./daodan-dotenv-...`
+        placeholders instead of secret values, published examples stay untouched, `.envrc`/`*.tfvars` are withheld
+        from the copy entirely, and services still receive their interpolated `.env` values."""
+        project = git_project(self.scratch / "default-named", {
+            ".env": "# cfg\nSECRET_KEY=changethis\nPOSTGRES_PASSWORD=changethis\nPORT=5432\nDEBUG=true\n",
+            ".env-prod": "PROD_TOKEN=prodsecret99\n",
+            ".flaskenv": "FLASK_SECRET=flasksecret88\n",
+            ".env.example": "PUBLIC_URL=http://localhost:3000\n",
+            ".envrc": "export DIRENV_SECRET=direnvsecret77\n",
+            "prod.tfvars": 'db_pass = "tfvarssecret66"\n',
+            "app.js": "module.exports = 1;\n",
+        }, [".env", ".env-prod", ".flaskenv", ".env.example", ".envrc", "prod.tfvars", "app.js"])
+        spec = {**SPEC, "env": {"POSTGRES_PASSWORD": "${POSTGRES_PASSWORD}"}, "dotenv": {"POSTGRES_PASSWORD": ".env"}}
+        script = (
+            "mkdir -p ../daodan/out && cp .env ../daodan/out/seen-env.txt "
+            "&& cp .env-prod ../daodan/out/seen-prod.txt && cp .flaskenv ../daodan/out/seen-flask.txt "
+            "&& cp .env.example ../daodan/out/seen-example.txt "
+            "&& test ! -e .envrc && test ! -e prod.tfvars"
+        )
+        with container.beside([spec], {}) as said:
+            result = container.run_in_container(project, ["sh", "-c", script], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
+        assert result["state"] == "done" and result["exit_code"] == 0, result
+        seen_env = (self.out / "out" / "seen-env.txt").read_text(encoding="utf-8")
+        assert seen_env == (
+            f"# cfg\nSECRET_KEY={placed('.env', 'SECRET_KEY')}\n"
+            f"POSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\nPORT=5432\nDEBUG=true\n"
+        )
+        assert (self.out / "out" / "seen-prod.txt").read_text(encoding="utf-8") == (
+            f"PROD_TOKEN={placed('.env-prod', 'PROD_TOKEN')}\n"
+        )
+        assert (self.out / "out" / "seen-flask.txt").read_text(encoding="utf-8") == (
+            f"FLASK_SECRET={placed('.flaskenv', 'FLASK_SECRET')}\n"
+        )
+        assert (self.out / "out" / "seen-example.txt").read_text(encoding="utf-8") == (
+            "PUBLIC_URL=http://localhost:3000\n"
+        )
+        withheld = {gap["path"] for gap in result.get("gaps") or () if gap["kind"] == "file_withheld"}
+        assert {".envrc", "prod.tfvars"} <= withheld
+        [service] = self.created("daodan-svc-")
+        assert "POSTGRES_PASSWORD=changethis" in service
+        kept = "\n".join(path.read_text(encoding="utf-8") for path in self.out.rglob("*") if path.is_file())
+        for secret_val in ("changethis", "prodsecret99", "flasksecret88", "direnvsecret77", "tfvarssecret66"):
+            assert secret_val not in kept and secret_val not in json.dumps(result) and secret_val not in json.dumps(said)
+
+    def test_named_shell_fails_closed_when_placeholder_rewrite_fails(self):
+        """If `awk` or `mv` fails inside `container.named()`, the shell exits non-zero before running commands."""
+        work = self.scratch / "named-fail"
+        work.mkdir()
+        (work / ".env").write_text("SECRET=mustnotleak\n", encoding="utf-8")
+        fake_bin = self.scratch / "fake-bin"
+        fake_bin.mkdir()
+        bad_awk = fake_bin / "awk"
+        bad_awk.write_text("#!/bin/sh\nexit 7\n", encoding="utf-8")
+        bad_awk.chmod(0o755)
+        marker = self.scratch / "ran-after"
+        script = container.named(str(work)) + f"touch {shlex.quote(str(marker))}\n"
+        env = {**os.environ, "PATH": f"{fake_bin}{os.pathsep}{os.environ.get('PATH', '')}"}
+        done = subprocess.run(["sh", "-c", script], env=env, capture_output=True, text=True)
+        assert done.returncode != 0
+        assert not marker.exists()
 
     def test_without_services_nothing_of_a_pod(self):
         self.run_operation(())
