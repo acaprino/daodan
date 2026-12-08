@@ -51,7 +51,12 @@ class Project:
 
     def cited(self, at: str, has: str | None, where: str) -> list[str]:
         """What is wrong with the citation `path` or `path:line`, and with the text it must hold."""
-        rel, _, line = at.partition(":")
+        if not isinstance(at, str) or not at.strip():
+            return [f"{where}: an empty citation"]
+        if ":" in at and "::" not in at:
+            rel, _, line = at.rpartition(":")
+        else:
+            rel, line = at, ""
         if not rel:
             return [f"{where}: an empty citation"]
         if SECRETS.search(rel) and not TEMPLATES.search(rel):
@@ -65,6 +70,8 @@ class Project:
             return [f"{where}: {at} is outside the file ({len(lines)} lines)"]
         if has and has not in "\n".join(lines[max(0, int(line) - 1 - NEAR):int(line) + NEAR]):
             return [f"{where}: «{has}» is not within {NEAR} lines of {at}"]
+        if not lines[int(line) - 1].strip():
+            return [f"{where}: {at} points to an empty line"]
         return []
 
     def member(self, member: str, where: str) -> list[str]:
@@ -73,7 +80,8 @@ class Project:
         rel, _, symbol = member.partition("::")
         if not rel or not self.kind(rel):
             return [f"{where}: member {rel} is not in the project"]
-        if symbol and not re.search(rf"\b{re.escape(symbol.split('.')[-1])}\b", "\n".join(self.text(rel))):
+        ident = symbol.rsplit(".", 1)[-1].rsplit("::", 1)[-1] if symbol else ""
+        if ident and not re.search(rf"\b{re.escape(ident)}\b", "\n".join(self.text(rel))):
             return [f"{where}: {rel} does not name {symbol}"]
         return []
 
@@ -167,6 +175,9 @@ def _nodes(value: dict, project: Project) -> tuple[dict, list[str]]:
                 break
             seen.add(at["name"])
             at = nodes[system_map.key(at["inside"])]
+    internal_roots = [n["name"] for n in nodes.values() if not n.get("inside") and n.get("position", "internal") == "internal"]
+    if len(internal_roots) != 1 and not value.get("title"):
+        problems.append(f"system map requires exactly one internal root node (or explicit title), found {internal_roots!r}")
     return nodes, problems
 
 

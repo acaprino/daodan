@@ -1,0 +1,626 @@
+#!/usr/bin/env python3
+"""Official 4-layer read-only verifier for the Daodan reference corpus (`examples/<case>/`).
+
+    python tests/references/verify_corpus.py [--cases C1,C2 | --all] [--layers 1,2,3,4] [--cache DIR] [--json OUT]
+
+Layers (see `docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`, §5):
+- L1: SQLite `.daodan` integrity (`project_file.open_project`, `check`, `to_envelope`, source metadata, sync vs generator).
+- L2: Cross-file coherence (`strict_shape`, `strict_commands_shape`, zero silent drops via `project_files.rows_of(strict=True)`,
+      `store:*` and `externals` parity, `species` vs `service-registry.json`, single root / `project.name`, `app_view.view()`).
+- L3: Manifest completeness (every `manifest` is a blob, never a tree; `root` exists; root workspace manifests covered;
+      no unresolved `TECH_ALIASES`; `expected.json` units aligned).
+- L4: Source veracity against immutable GitHub commits (GraphQL batched blobs + automatic raw fallback when
+      `len(text.encode("utf-8")) < byteSize` for blobs > 512 KB; zero empty/out-of-range lines, symbols, `has`, or route literals).
+
+Strictly read-only: never executes any code of an analyzed project.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import posixpath
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Sequence
+from contextlib import closing
+from pathlib import Path
+from typing import Protocol
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[1]), str(HERE.parents[1] / "daodan/core")]
+import app_view  # noqa: E402
+import module_taxonomy  # noqa: E402
+import project_file  # noqa: E402
+import project_files  # noqa: E402
+import project_rows  # noqa: E402
+import real_references  # noqa: E402
+import reference  # noqa: E402
+import service_registry  # noqa: E402
+import system_map  # noqa: E402
+
+NEAR = reference.NEAR
+APP_ID = 0x44414F44
+NON_SERVICE_EXTERNAL_SPECIES = frozenset({"attore", "dispositivo", "filesystem"})
+
+
+def _load_json(folder: Path, name: str) -> dict | None:
+    path = folder / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def _case_files(case: str, fixtures: Path = real_references.FIXTURES) -> tuple[Path, dict, dict, dict, dict | None, dict | None]:
+    folder = fixtures / case
+    source = _load_json(folder, "source.json") or {}
+    system = _load_json(folder, "system.json") or {}
+    graph = _load_json(folder, "graph.json") or {}
+    commands = _load_json(folder, "commands.json")
+    expected = _load_json(folder, "expected.json")
+    return folder, source, system, graph, commands, expected
+
+
+# ------------------------------------------------------------------ L1: SQLite & sync
+
+
+def check_l1_sqlite(
+    case: str,
+    *,
+    cache_dir: Path | None = None,
+    fixtures: Path = real_references.FIXTURES,
+) -> list[str]:
+    """L1: `.daodan` opens cleanly, passes `project_file.check`, builds an envelope, and stays synced with references."""
+    folder, source, system, graph, commands, _ = _case_files(case, fixtures)
+    daodan_path = folder / f"{case}.daodan"
+    if not daodan_path.is_file():
+        return [f"{case} [L1]: missing {daodan_path.name}"]
+    errors: list[str] = []
+    try:
+        with closing(project_file.open_project(daodan_path)) as db:
+            app_id = db.execute("PRAGMA application_id").fetchone()[0]
+            user_ver = db.execute("PRAGMA user_version").fetchone()[0]
+            if app_id != APP_ID:
+                errors.append(f"{case} [L1]: application_id={app_id:#x}, expected {APP_ID:#x}")
+            if user_ver != 1:
+                errors.append(f"{case} [L1]: user_version={user_ver}, expected 1")
+            check_errs = project_file.check(db)
+            errors += [f"{case} [L1]: project_file.check: {e}" for e in check_errs]
+            src = project_file.source_of(db)
+            if src.get("repository_uri") != source.get("repo"):
+                errors.append(f"{case} [L1]: repository_uri {src.get('repository_uri')!r} != {source.get('repo')!r}")
+            if src.get("git_commit") != source.get("commit"):
+                errors.append(f"{case} [L1]: git_commit {src.get('git_commit')!r} != {source.get('commit')!r}")
+            committed_at = src.get("git_committed_at") or ""
+            if not committed_at.endswith("Z"):
+                errors.append(f"{case} [L1]: git_committed_at {committed_at!r} is not UTC (Z)")
+            head = project_file.head(db)
+            if head != 1:
+                errors.append(f"{case} [L1]: head_rev={head}, expected 1 for generated reference")
+            env = project_rows.to_envelope(db)
+            if env.get("schema") != "daodan/visual@1":
+                errors.append(f"{case} [L1]: unexpected envelope schema {env.get('schema')!r}")
+            if cache_dir is not None and (cache_dir / f"{case}.json").is_file():
+                cached = json.loads((cache_dir / f"{case}.json").read_text(encoding="utf-8"))
+                blobs = frozenset(cached.get("blobs") or ())
+                folders = frozenset(posixpath.join(*parts[:i]) for f in blobs
+                                    for parts in [f.split("/")] for i in range(1, len(parts)))
+                expected_rows = project_files.rows_of(
+                    source, system, graph, commands or {}, folders, files=blobs, strict=True
+                )
+                expected_keys = {r["key"] for r in expected_rows if r["kind"] in ("node", "edge", "flow")}
+                actual_state = project_file.state(db, head)
+                actual_keys = {
+                    ((r["fields"].get("attributes") or {}).get("identity") or {}).get("key")
+                    for r in actual_state.values()
+                    if r["kind"] in ("node", "edge", "flow")
+                }
+                missing_k = sorted(expected_keys - actual_keys)
+                extra_k = sorted(k for k in (actual_keys - expected_keys) if k is not None)
+                if missing_k or extra_k:
+                    errors.append(
+                        f"{case} [L1]: .daodan out of sync with generator "
+                        f"(missing={len(missing_k)} e.g. {missing_k[:3]}, extra={len(extra_k)} e.g. {extra_k[:3]})"
+                    )
+    except Exception as exc:
+        errors.append(f"{case} [L1]: failed to open/verify {daodan_path.name}: {exc}")
+    return errors
+
+
+# ------------------------------------------------------------------ L2: Cross-file coherence & views
+
+
+def check_l2_coherence(
+    case: str,
+    *,
+    cache_dir: Path | None = None,
+    fixtures: Path = real_references.FIXTURES,
+) -> list[str]:
+    """L2: Strict taxonomy, zero silent drops, store/external/species parity, title, and `app_view` invariants."""
+    folder, source, system, graph, commands, _ = _case_files(case, fixtures)
+    errors: list[str] = []
+    if not source or not system or not graph:
+        return [f"{case} [L2]: missing source.json, system.json, or graph.json"]
+
+    errors += [f"[L2] {e}" for e in real_references.strict_shape(case, graph)]
+    if commands is not None:
+        errors += [f"[L2] {e}" for e in real_references.strict_commands_shape(case, graph=graph, commands=commands, system=system)]
+
+    # Single internal system root / title check
+    try:
+        expected_title = project_files._title_of(case, system, strict=True)
+    except ValueError as exc:
+        errors.append(f"{case} [L2]: {exc}")
+        expected_title = None
+
+    # Store parity: every store:* in system.json must exist in graph.json["stores"]
+    stores = graph.get("stores") or {}
+    for node in system.get("nodes", []):
+        for member in project_files._as_list(node.get("members")):
+            if isinstance(member, str) and member.startswith("store:"):
+                sname = member.removeprefix("store:")
+                if sname not in stores:
+                    errors.append(f"{case} [L2]: system node {node['name']!r} cites {member!r} missing from graph.stores")
+
+    # Externals & species parity against service-registry.json
+    reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
+    sys_ext_regs: set[str] = set()
+    for node in system.get("nodes", []):
+        if node.get("position") != "external":
+            continue
+        reg = node.get("registry")
+        if reg and reg in reg_entries:
+            entry = reg_entries[reg]
+            cat = entry.get("category") or ("service" if entry.get("kind") == "service" else "tool")
+            if cat in ("framework", "library"):
+                errors.append(f"{case} [L2]: system external {node['name']!r} uses {cat} registry id {reg!r}")
+            reg_type = entry.get("type")
+            if reg_type and node.get("type") != reg_type and node.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
+                errors.append(
+                    f"{case} [L2]: system external {node['name']!r} ({reg}) has type {node.get('type')!r} != registry {reg_type!r}"
+                )
+            if node.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
+                sys_ext_regs.add(reg)
+
+    graph_ext_regs: set[str] = set()
+    for ext in graph.get("externals", []):
+        reg = ext.get("registry")
+        if reg and reg in reg_entries:
+            entry = reg_entries[reg]
+            reg_type = entry.get("type")
+            if reg_type and ext.get("type") != reg_type and ext.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
+                errors.append(
+                    f"{case} [L2]: graph external {reg!r} has type {ext.get('type')!r} != registry {reg_type!r}"
+                )
+            if ext.get("type") not in NON_SERVICE_EXTERNAL_SPECIES:
+                graph_ext_regs.add(reg)
+
+    only_sys = sorted(sys_ext_regs - graph_ext_regs)
+    only_graph = sorted(graph_ext_regs - sys_ext_regs)
+    if only_sys:
+        errors.append(f"{case} [L2]: external registry ids in system.json missing from graph.json: {only_sys}")
+    if only_graph:
+        errors.append(f"{case} [L2]: external registry ids in graph.json missing from system.json: {only_graph}")
+
+    # Zero silent drops in project_files.rows_of(strict=True)
+    blobs: frozenset[str] = frozenset()
+    folders: frozenset[str] = frozenset()
+    if cache_dir is not None and (cache_dir / f"{case}.json").is_file():
+        cached = json.loads((cache_dir / f"{case}.json").read_text(encoding="utf-8"))
+        blobs = frozenset(cached.get("blobs") or ())
+        folders = frozenset(posixpath.join(*parts[:i]) for f in blobs
+                            for parts in [f.split("/")] for i in range(1, len(parts)))
+    try:
+        project_files.rows_of(source, system, graph, commands or {}, folders, files=blobs, strict=True)
+    except ValueError as exc:
+        errors.append(f"{case} [L2]: project_files strict drop/ambiguity: {exc}")
+
+    # Opened .daodan checks (title, app_view unassigned, flow executability)
+    daodan_path = folder / f"{case}.daodan"
+    if daodan_path.is_file():
+        try:
+            with closing(project_file.open_project(daodan_path)) as db:
+                title = db.execute("SELECT name FROM project").fetchone()[0]
+                if expected_title and title != expected_title:
+                    errors.append(f"{case} [L2]: project.name {title!r} != expected {expected_title!r}")
+                env = project_rows.to_envelope(db)
+            view = app_view.view(env)
+            mod_roots = [module_taxonomy.norm_root(m.get("root")) for m in graph.get("modules", [])]
+            has_root_dot = "." in mod_roots
+            if has_root_dot and view["unassigned"]["count"] > 0:
+                errors.append(
+                    f"{case} [L2]: app_view has {view['unassigned']['count']} unassigned files despite root '.' module "
+                    f"(areas={view['unassigned']['areas'][:3]})"
+                )
+            elif not has_root_dot and view["unassigned"]["count"] > 0:
+                # Files inside any declared module root must still never be unassigned
+                _, entities, files_list, _, owner = app_view._top(env, include_ui=app_view._has_persone(env))
+                leaked = [
+                    entities[ref]["path"] for ref in files_list
+                    if ref not in owner and any(
+                        entities[ref]["path"] == r or entities[ref]["path"].startswith(r + "/") for r in mod_roots
+                    )
+                ]
+                if leaked:
+                    errors.append(f"{case} [L2]: {len(leaked)} files inside module roots are unassigned: {leaked[:3]}")
+            for fl in env.get("flows", []):
+                app_view.flow(env, fl["ref"])
+        except Exception as exc:
+            errors.append(f"{case} [L2]: app_view verification failed: {exc}")
+    return errors
+
+
+# ------------------------------------------------------------------ L3: Completeness & manifests
+
+
+def check_l3_completeness(
+    case: str,
+    blobs: set[str],
+    trees: set[str],
+    *,
+    fixtures: Path = real_references.FIXTURES,
+) -> list[str]:
+    """L3: Every manifest is a real blob (never a tree), module roots exist, workspace roots and expected.json align."""
+    _, _, _, graph, _, expected = _case_files(case, fixtures)
+    if not graph:
+        return [f"{case} [L3]: missing graph.json"]
+    errors: list[str] = []
+    modules = graph.get("modules", [])
+    covered_roots: set[str] = set()
+    covered_manifests: set[str] = set()
+
+    for m in modules:
+        label = m.get("name") or m.get("root")
+        root = module_taxonomy.norm_root(m.get("root"))
+        covered_roots.add(root)
+        if root != "." and root not in trees:
+            errors.append(f"{case} [L3]: module {label!r} root {root!r} is not a directory in repo tree")
+        manifest = m.get("manifest")
+        if not isinstance(manifest, str) or not manifest.strip():
+            errors.append(f"{case} [L3]: module {label!r} has no manifest")
+        else:
+            mpath = manifest.strip().rstrip("/")
+            covered_manifests.add(mpath)
+            if mpath in trees:
+                errors.append(f"{case} [L3]: module {label!r} manifest {mpath!r} is a directory (tree), not a file")
+            elif mpath not in blobs:
+                errors.append(f"{case} [L3]: module {label!r} manifest {mpath!r} does not exist in repo blobs")
+        for tech in m.get("technologies") or ():
+            if isinstance(tech, str) and tech.casefold() in real_references.TECH_ALIASES:
+                errors.append(f"{case} [L3]: module {label!r} uses unresolved tech alias {tech!r}")
+
+    # Root Cargo.toml / workspace manifests present in repo must be covered in graph.json (or declared as a gap)
+    gap_text = " ".join(
+        str(g.get("what", "")) + " " + str(g.get("why", ""))
+        for g in graph.get("gaps", []) if isinstance(g, dict)
+    )
+    for root_manifest in ("Cargo.toml", "go.work", "pnpm-workspace.yaml", "package.json", "pyproject.toml", "composer.json", "pom.xml"):
+        if root_manifest in blobs and root_manifest not in covered_manifests and "." not in covered_roots:
+            if root_manifest not in gap_text:
+                errors.append(f"{case} [L3]: root manifest {root_manifest!r} exists in repo but is uncovered in graph.modules")
+
+    # expected.json units alignment
+    if expected is None:
+        errors.append(f"{case} [L3]: missing expected.json")
+    elif "units" not in expected:
+        errors.append(f"{case} [L3]: expected.json lacks 'units' field")
+    else:
+        exp_roots = {module_taxonomy.norm_root(u.get("root")) for u in expected.get("units", []) if isinstance(u, dict)}
+        if exp_roots != covered_roots:
+            only_exp = sorted(exp_roots - covered_roots)
+            only_graph = sorted(covered_roots - exp_roots)
+            errors.append(
+                f"{case} [L3]: expected.json unit roots disagree with graph.json "
+                f"(only_expected={only_exp[:5]}, only_graph={only_graph[:5]})"
+            )
+    return errors
+
+
+# ------------------------------------------------------------------ L4: Source veracity (GraphQL + raw >512 KB fallback)
+
+
+class BlobFetcher(Protocol):
+    def tree(self, repo: str, commit: str) -> tuple[set[str], set[str], str]:
+        """Return `(blobs, trees, committed_at_iso)` for the immutable commit."""
+        ...
+
+    def blobs(self, repo: str, commit: str, paths: Sequence[str]) -> dict[str, tuple[str | None, int | None]]:
+        """Batch-fetch blobs via GraphQL: returns `{path: (text_or_none, byte_size_or_none)}`."""
+        ...
+
+    def raw_blob(self, repo: str, commit: str, path: str) -> str:
+        """Fetch full raw UTF-8 text of a single blob at `(repo, commit, path)` (fallback for >512 KB GraphQL truncation)."""
+        ...
+
+
+def _repo_owner_name(repo_url: str) -> tuple[str, str]:
+    cleaned = repo_url.rstrip("/")
+    if cleaned.endswith(".git"):
+        cleaned = cleaned[:-4]
+    parts = cleaned.split("/")
+    return parts[-2], parts[-1]
+
+
+class GitHubBlobFetcher:
+    """Read-only GitHub REST/GraphQL fetcher with optional local tree cache and automatic raw >512 KB fallback."""
+
+    def __init__(self, *, token: str | None = None, cache_dir: Path | None = None):
+        self._token = token
+        self.cache_dir = cache_dir
+
+    def _auth_token(self) -> str:
+        if self._token is None:
+            self._token = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
+        return self._token
+
+    def _request_json(self, url: str, body: dict | None = None) -> dict:
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={
+                "Authorization": f"Bearer {self._auth_token()}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "daodan-verify-corpus",
+                **({"Content-Type": "application/json"} if data is not None else {}),
+            },
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def tree(self, repo: str, commit: str, *, case: str | None = None) -> tuple[set[str], set[str], str]:
+        if self.cache_dir is not None and case and (self.cache_dir / f"{case}.json").is_file():
+            cached = json.loads((self.cache_dir / f"{case}.json").read_text(encoding="utf-8"))
+            if cached.get("commit") == commit:
+                return set(cached.get("blobs") or ()), set(cached.get("trees") or ()), cached.get("committed_at") or ""
+        owner, name = _repo_owner_name(repo)
+        commit_data = self._request_json(f"https://api.github.com/repos/{owner}/{name}/git/commits/{commit}")
+        tree_sha = commit_data["tree"]["sha"]
+        committed_at = commit_data["committer"]["date"]
+        tree_data = self._request_json(f"https://api.github.com/repos/{owner}/{name}/git/trees/{tree_sha}?recursive=1")
+        blobs = {item["path"] for item in tree_data.get("tree", []) if item.get("type") == "blob"}
+        trees = {item["path"] for item in tree_data.get("tree", []) if item.get("type") == "tree"}
+        return blobs, trees, committed_at
+
+    def blobs(self, repo: str, commit: str, paths: Sequence[str]) -> dict[str, tuple[str | None, int | None]]:
+        owner, name = _repo_owner_name(repo)
+        out: dict[str, tuple[str | None, int | None]] = {}
+        chunk_size = 40
+        for start in range(0, len(paths), chunk_size):
+            batch = list(paths[start:start + chunk_size])
+            fields = []
+            for idx, path in enumerate(batch):
+                expr = json.dumps(f"{commit}:{path}")
+                fields.append(f"f{idx}: object(expression: {expr}) {{ ... on Blob {{ text byteSize }} }}")
+            query = f'query {{ repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{ {" ".join(fields)} }} }}'
+            resp = self._request_json("https://api.github.com/graphql", {"query": query})
+            repo_obj = (resp.get("data") or {}).get("repository") or {}
+            for idx, path in enumerate(batch):
+                obj = repo_obj.get(f"f{idx}")
+                if isinstance(obj, dict):
+                    out[path] = (obj.get("text"), obj.get("byteSize"))
+                else:
+                    out[path] = (None, None)
+        return out
+
+    def raw_blob(self, repo: str, commit: str, path: str) -> str:
+        owner, name = _repo_owner_name(repo)
+        encoded = "/".join(urllib.parse.quote(seg, safe="") for seg in path.split("/"))
+        url = f"https://raw.githubusercontent.com/{owner}/{name}/{commit}/{encoded}"
+        req = urllib.request.Request(
+            url,
+            headers={"Authorization": f"Bearer {self._auth_token()}", "User-Agent": "daodan-verify-corpus"},
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.read().decode("utf-8", errors="replace")
+
+
+def _collect_veracity_checks(system: dict, graph: dict, commands: dict | None) -> tuple[list[tuple[str, str, str | None]], list[tuple[str, str, str]], list[tuple[str, str, str]]]:
+    """Return `(place_citations, symbol_checks, route_literal_checks)` across system, graph, and commands."""
+    # place_citations: (where, place_str, has_or_none)
+    citations: list[tuple[str, str, str | None]] = []
+    symbols: list[tuple[str, str, str]] = []
+    routes: list[tuple[str, str, str]] = []
+
+    for node in system.get("nodes", []):
+        where = f"system node {node.get('name')}"
+        for m in project_files._as_list(node.get("members")):
+            if isinstance(m, str) and not m.startswith(("store:", "module:")) and m != ".":
+                citations.append((f"{where} member", m, None))
+        for ev in project_files._as_list(node.get("evidence")):
+            if isinstance(ev, str):
+                citations.append((f"{where} evidence", ev, None))
+        for pr in node.get("proof", []):
+            if isinstance(pr, dict) and pr.get("at"):
+                citations.append((f"{where} proof", pr["at"], pr.get("has")))
+    for fl in system.get("flows", []):
+        for idx, arrow in enumerate(fl.get("arrows", [])):
+            if arrow.get("cite"):
+                citations.append((f"flow {fl.get('name')}[{idx}]", arrow["cite"], arrow.get("has")))
+
+    for place in real_references._places(graph):
+        citations.append(("graph", place, None))
+    for route in (graph.get("entry_points") or {}).get("route", []):
+        if route.get("at"):
+            lit = route.get("literal")
+            if lit is None:
+                lit = route["path"].split("*")[0].rstrip("/") or "/"
+            routes.append((f"route {route.get('path')}", route["at"], lit))
+
+    if commands:
+        for place in real_references._places(commands, None, real_references.COMMAND_PLACES):
+            citations.append(("commands", place, None))
+        for idx, cmd in enumerate(commands.get("commands", [])):
+            if cmd.get("declared_in"):
+                citations.append((f"command[{idx}]", cmd["declared_in"], cmd.get("has")))
+        for idx, login in enumerate(commands.get("logins", [])):
+            if login.get("at"):
+                citations.append((f"login[{idx}]", login["at"], login.get("has")))
+
+    for where, place, _ in citations:
+        parsed = real_references.parse_place(place)
+        if parsed and parsed[2]:
+            symbols.append((where, parsed[0], parsed[2]))
+    return citations, symbols, routes
+
+
+def check_l4_veracity(
+    case: str,
+    fetcher: BlobFetcher,
+    *,
+    fixtures: Path = real_references.FIXTURES,
+) -> list[str]:
+    """L4: Verify every cited path, line (non-empty), `has` (±3 lines), symbol, and route literal against the repo commit."""
+    _, source, system, graph, commands, _ = _case_files(case, fixtures)
+    repo, commit = source.get("repo") or "", source.get("commit") or ""
+    if not repo or not commit:
+        return [f"{case} [L4]: missing repo or commit in source.json"]
+
+    errors: list[str] = []
+    if isinstance(fetcher, GitHubBlobFetcher):
+        blobs_set, trees_set, _ = fetcher.tree(repo, commit, case=case)
+    else:
+        blobs_set, trees_set, _ = fetcher.tree(repo, commit)
+
+    citations, symbols, routes = _collect_veracity_checks(system, graph, commands)
+    needed_files: set[str] = set()
+
+    for where, place, _ in citations:
+        parsed = real_references.parse_place(place)
+        if parsed is None:
+            errors.append(f"{case} [L4] {where}: malformed place {place!r}")
+            continue
+        rel, line, sym = parsed
+        rel = rel.rstrip("/")
+        if reference.SECRETS.search(rel) and not reference.TEMPLATES.search(rel):
+            errors.append(f"{case} [L4] {where}: {rel!r} is a secret file")
+        if rel in blobs_set:
+            if line is not None or sym is not None:
+                needed_files.add(rel)
+        elif rel in trees_set or rel == ".":
+            if line is not None or sym is not None:
+                errors.append(f"{case} [L4] {where}: {place!r} cites a line/symbol inside directory {rel!r}")
+        else:
+            errors.append(f"{case} [L4] {where}: {rel!r} does not exist at commit {commit[:10]}")
+
+    for where, at, _ in routes:
+        parsed = real_references.parse_place(at)
+        if parsed and parsed[0].rstrip("/") in blobs_set:
+            needed_files.add(parsed[0].rstrip("/"))
+
+    fetched = fetcher.blobs(repo, commit, sorted(needed_files)) if needed_files else {}
+    lines_by_file: dict[str, list[str]] = {}
+    for path in sorted(needed_files):
+        text, byte_size = fetched.get(path, (None, None))
+        # Review Focus #4: GraphQL silently truncates blobs > 512 KB (`len(text.encode()) < byteSize`); fall back to raw.
+        if text is None or (byte_size is not None and len(text.encode("utf-8")) < byte_size):
+            text = fetcher.raw_blob(repo, commit, path)
+        lines_by_file[path] = text.splitlines()
+
+    for where, place, has in citations:
+        parsed = real_references.parse_place(place)
+        if parsed is None:
+            continue
+        rel, line, _ = parsed
+        rel = rel.rstrip("/")
+        if line is None or rel not in lines_by_file:
+            continue
+        lines = lines_by_file[rel]
+        if not (1 <= line <= len(lines)):
+            errors.append(f"{case} [L4] {where}: {place!r} outside file ({len(lines)} lines)")
+            continue
+        if not lines[line - 1].strip():
+            errors.append(f"{case} [L4] {where}: {place!r} points to an empty line")
+        if has:
+            window = "\n".join(lines[max(0, line - 1 - NEAR):line + NEAR])
+            if has not in window:
+                errors.append(f"{case} [L4] {where}: {has!r} not within ±{NEAR} lines of {place!r}")
+
+    for where, rel, sym in symbols:
+        rel = rel.rstrip("/")
+        if rel not in lines_by_file:
+            continue
+        ident = sym.rsplit(".", 1)[-1].rsplit("::", 1)[-1]
+        if ident and not any(ident in line for line in lines_by_file[rel]):
+            errors.append(f"{case} [L4] {where}: symbol {sym!r} not written in {rel!r}")
+
+    for where, at, lit in routes:
+        parsed = real_references.parse_place(at)
+        if parsed is None or parsed[1] is None:
+            continue
+        rel, line, _ = parsed
+        rel = rel.rstrip("/")
+        lines = lines_by_file.get(rel)
+        if lines is not None and 1 <= line <= len(lines):
+            if lit not in lines[line - 1]:
+                errors.append(f"{case} [L4] {where}: line {at!r} does not hold {lit!r}")
+
+    return errors
+
+
+# ------------------------------------------------------------------ CLI
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="4-layer read-only verifier for the Daodan reference corpus.")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--all", action="store_true", help="Verify all cases in examples/.")
+    group.add_argument("--cases", help="Comma-separated case names.")
+    parser.add_argument("--layers", default="1,2,3", help="Comma-separated subset of 1,2,3,4 (default: 1,2,3).")
+    parser.add_argument("--cache", type=Path, help="Directory of cached GitHub tree JSONs (<dir>/<case>.json).")
+    parser.add_argument("--json", type=Path, dest="out_json", help="Write full report JSON to this path.")
+    args = parser.parse_args(argv)
+
+    layers = {int(part.strip()) for part in args.layers.split(",") if part.strip()}
+    selected = real_references.cases() if args.all else [c.strip() for c in args.cases.split(",") if c.strip()]
+    fetcher = GitHubBlobFetcher(cache_dir=args.cache) if (3 in layers or 4 in layers) else None
+
+    report: dict[str, dict[str, list[str]]] = {}
+    totals = {1: 0, 2: 0, 3: 0, 4: 0}
+    for case in selected:
+        case_errs: dict[str, list[str]] = {}
+        if 1 in layers:
+            e1 = check_l1_sqlite(case, cache_dir=args.cache)
+            totals[1] += len(e1)
+            if e1:
+                case_errs["L1"] = e1
+        if 2 in layers:
+            e2 = check_l2_coherence(case, cache_dir=args.cache)
+            totals[2] += len(e2)
+            if e2:
+                case_errs["L2"] = e2
+        if 3 in layers:
+            source = _load_json(real_references.FIXTURES / case, "source.json") or {}
+            blobs, trees, _ = fetcher.tree(source.get("repo", ""), source.get("commit", ""), case=case)  # type: ignore[union-attr]
+            e3 = check_l3_completeness(case, blobs, trees)
+            totals[3] += len(e3)
+            if e3:
+                case_errs["L3"] = e3
+        if 4 in layers:
+            e4 = check_l4_veracity(case, fetcher)  # type: ignore[arg-type]
+            totals[4] += len(e4)
+            if e4:
+                case_errs["L4"] = e4
+        if case_errs:
+            report[case] = case_errs
+
+    if args.out_json:
+        args.out_json.write_text(
+            json.dumps({"cases": len(selected), "layers": sorted(layers), "totals": totals, "errors": report},
+                       ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+    total_errors = sum(totals[layer] for layer in layers)
+    summary = ", ".join(f"L{layer}={totals[layer]}" for layer in sorted(layers))
+    print(f"Verified {len(selected)} cases ({summary}) -> total_errors={total_errors}")
+    for case, per_layer in list(report.items())[:25]:
+        for layer_name, errs in per_layer.items():
+            for msg in errs[:5]:
+                print(f"  {msg}")
+    return 0 if total_errors == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -35,14 +35,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from daodan.core import registry_build, system_map  # noqa: E402
+from daodan.core import registry_build, service_registry, system_map  # noqa: E402
 from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
                                         LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
-from daodan.core.module_taxonomy import (MODULE_KINDS as MODULE_TYPES, SUPPORT_KINDS as SUPPORT,  # noqa: E402
-                                         SURFACES, validate_module_classification)
+from daodan.core.module_taxonomy import (MODULE_EDGE_KINDS, MODULE_KINDS as MODULE_TYPES,  # noqa: E402
+                                         SUPPORT_KINDS as SUPPORT, SURFACES, duplicate_unit_identities,
+                                         norm_root, unit_key, validate_module_classification)
 from reference import Project  # noqa: E402
 
 TYPES = (*SURFACES, *(k for k in MODULE_TYPES if k != "app"), "engine", *SUPPORT)
+TECH_ALIASES = {"github-actions": "github.actions", "tailwindcss": "tailwind", "junit4": "junit", "junit5": "junit"}
 
 FIXTURES = HERE.parents[1] / "examples"
 GRAPH_SCHEMA = "daodan/real-graph-expected/v1"
@@ -214,6 +216,159 @@ def _command_problems(one: dict, units: set, interfaces: set) -> list[str]:
     return problems
 
 
+def _unit_index(modules: list[dict]) -> tuple[dict[str, dict], set[str], set[str]]:
+    """Return `(by_unit_key, unique_aliases, ambiguous_names)` for a case's modules."""
+    by_key: dict[str, dict] = {}
+    name_counts: dict[str, int] = {}
+    root_counts: dict[str, int] = {}
+    for mod in modules:
+        name = mod.get("name")
+        root = norm_root(mod.get("root"))
+        if isinstance(name, str) and name.strip():
+            name_counts[name] = name_counts.get(name, 0) + 1
+        root_counts[root] = root_counts.get(root, 0) + 1
+    ambiguous = {n for n, c in name_counts.items() if c > 1} | {r for r, c in root_counts.items() if c > 1}
+    accepted: set[str] = set()
+    for mod in modules:
+        ukey = unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
+        by_key[ukey] = mod
+        accepted.add(ukey)
+        name = mod.get("name")
+        root = norm_root(mod.get("root"))
+        if isinstance(name, str) and name.strip() and name_counts[name] == 1:
+            accepted.add(name)
+        if root_counts[root] == 1:
+            accepted.add(root)
+    return by_key, accepted, ambiguous
+
+
+def _resolve_unit_key(ref: object, modules: list[dict]) -> str | None:
+    """Resolve an unambiguous module reference (`unit_key`, unique `name`, or unique `root`) to its `unit_key`."""
+    if not isinstance(ref, str) or not ref.strip():
+        return None
+    name_counts: dict[str, int] = {}
+    root_counts: dict[str, int] = {}
+    for mod in modules:
+        name = mod.get("name")
+        root = norm_root(mod.get("root"))
+        if isinstance(name, str) and name.strip():
+            name_counts[name] = name_counts.get(name, 0) + 1
+        root_counts[root] = root_counts.get(root, 0) + 1
+    for mod in modules:
+        ukey = unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
+        if ref == ukey:
+            return ukey
+    for mod in modules:
+        name = mod.get("name")
+        if isinstance(name, str) and name == ref and name_counts.get(name) == 1:
+            return unit_key(name, mod.get("root"), mod.get("tool"), all_units=modules)
+    norm = norm_root(ref)
+    for mod in modules:
+        root = norm_root(mod.get("root"))
+        if (ref == root or (norm == root and ("/" in ref or ref == "."))) and root_counts.get(root) == 1:
+            return unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
+    return None
+
+
+def strict_shape(case: str, graph: dict | None = None) -> list[str]:
+    """Canonical protocol validation for `graph.json` (taxonomy, identity, edge kinds, externals, aliases)."""
+    graph = _load(case) if graph is None else graph
+    problems: list[str] = []
+    if graph.get("schema") != GRAPH_SCHEMA or graph.get("case") != case or set(graph) != GRAPH_FIELDS:
+        problems.append(f"{case}: schema {GRAPH_SCHEMA}, its case and the fields {', '.join(sorted(GRAPH_FIELDS))}")
+    reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
+    modules = graph.get("modules", [])
+    problems += [f"{case}: {err}" for err in duplicate_unit_identities(modules)]
+
+    for m in modules:
+        label = m.get("name") or m.get("root")
+        if not m.get("description"):
+            problems.append(f"{case}: module {label}: missing description")
+        if not isinstance(m.get("manifest"), str) or not m["manifest"].strip():
+            problems.append(f"{case}: module {label}: manifest is required (never null)")
+        problems += [f"{case}: module {label}: {err}" for err in validate_module_classification(m)]
+        for tech in m.get("technologies") or ():
+            if isinstance(tech, str) and tech.casefold() in TECH_ALIASES:
+                problems.append(f"{case}: module {label}: technology alias {tech!r} must use {TECH_ALIASES[tech.casefold()]!r}")
+
+    for idx, edge in enumerate(graph.get("module_edges", [])):
+        if edge.get("kind") not in MODULE_EDGE_KINDS:
+            problems.append(f"{case}: module_edges[{idx}]: kind {edge.get('kind')!r} not in MODULE_EDGE_KINDS")
+        for side in ("from", "to"):
+            if _resolve_unit_key(edge.get(side), modules) is None:
+                problems.append(f"{case}: module_edges[{idx}].{side}: unresolved or ambiguous module {edge.get(side)!r}")
+
+    for ext in graph.get("externals", []):
+        reg = ext.get("registry")
+        if reg:
+            if reg not in reg_entries:
+                problems.append(f"{case}: {reg} is not an id of the service registry")
+            else:
+                cat = reg_entries[reg].get("category") or ("service" if reg_entries[reg].get("kind") == "service" else "tool")
+                if cat in ("framework", "library"):
+                    problems.append(f"{case}: external {reg!r} has registry category {cat!r} (not a service)")
+
+    for entries in graph.get("entry_points", {}).values():
+        for entry in entries:
+            mod_ref = entry.get("module")
+            if mod_ref is not None and _resolve_unit_key(mod_ref, modules) is None:
+                problems.append(f"{case}: entry_point module {mod_ref!r} is unresolved or ambiguous")
+    return problems
+
+
+def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dict | None = None, system: dict | None = None) -> list[str]:
+    """Canonical protocol validation for `commands.json` (unambiguous unit keys, no support starts)."""
+    commands = _commands(case) if commands is None else commands
+    if commands is None:
+        return []
+    graph = _load(case) if graph is None else graph
+    system = _system(case) if system is None else system
+    modules = graph.get("modules", [])
+    by_key, accepted, ambiguous = _unit_index(modules)
+    problems: list[str] = []
+    if commands.get("schema") != COMMANDS_SCHEMA or commands.get("case") != case or set(commands) != COMMANDS_FIELDS:
+        problems.append(f"{case}: commands: schema {COMMANDS_SCHEMA}, its case and the fields {', '.join(sorted(COMMANDS_FIELDS))}")
+    interfaces = {node["name"] for node in system["nodes"]}
+    for index, one in enumerate(commands.get("commands", [])):
+        where = f"{case}: command {index} ({one.get('kind')} of {one.get('unit')})"
+        problems += [f"{where}: {problem}" for problem in _command_problems(one, accepted, interfaces)]
+        unit_ref = one.get("unit")
+        if not one.get("whole_system") and isinstance(unit_ref, str):
+            resolved = _resolve_unit_key(unit_ref, modules)
+            if resolved is None:
+                if unit_ref in ambiguous:
+                    problems.append(f"{where}: ambiguous unit {unit_ref!r}; use unit_key")
+            else:
+                mod = by_key[resolved]
+                if one.get("kind") == "starts" and mod.get("category") == "support":
+                    problems.append(f"{where}: support unit ({mod.get('kind')}) cannot own a 'starts' command; use whole_system or targets")
+        for tgt in one.get("targets") or ():
+            if _resolve_unit_key(tgt, modules) is None:
+                problems.append(f"{where}: target {tgt!r} is unresolved or ambiguous")
+    for gap in commands.get("gaps", []):
+        unit_ref = gap.get("unit")
+        if unit_ref is not None and _resolve_unit_key(unit_ref, modules) is None:
+            problems.append(f"{case}: gap unit {unit_ref!r} is unresolved or ambiguous")
+    for env in commands.get("environment", []):
+        for u in env.get("units") or ():
+            if _resolve_unit_key(u, modules) is None:
+                problems.append(f"{case}: env {env.get('name')!r} unit {u!r} is unresolved or ambiguous")
+    acted = {(one.get("kind"), _resolve_unit_key(u, modules))
+             for one in commands.get("commands", [])
+             for u in (one.get("unit"), *(one.get("targets") or ())) if u}
+    told = {(LABELLED_GAPS.get(gap.get("class")), _resolve_unit_key(gap.get("unit"), modules))
+            for gap in commands.get("gaps", []) if gap.get("unit")}
+    gapped = {_resolve_unit_key(gap.get("unit"), modules) for gap in commands.get("gaps", []) if gap.get("unit")}
+    runs = sorted(ukey for ukey, mod in by_key.items() if mod.get("runnable"))
+    passive = sorted(ukey for ukey, mod in by_key.items()
+                     if not mod.get("runnable") and mod.get("category") != "support" and mod.get("type") not in SUPPORT)
+    problems += [f"{case}: module {ukey}: it runs, with no {kind} command and no gap of its own that says why"
+                 for ukey in runs for kind in ASKED if (kind, ukey) not in acted | told]
+    problems += [f"{case}: module {ukey}: no command builds or tests it, and no gap of its own that says why"
+                 for ukey in passive if not any((kind, ukey) in acted for kind in MODULE_KINDS) and ukey not in gapped]
+    return problems
+
+
 def commands_shape(case: str) -> list[str]:
     """What is wrong in the commands reference of a case without reading its code; nothing where it has none."""
     commands = _commands(case)
@@ -222,24 +377,47 @@ def commands_shape(case: str) -> list[str]:
     problems = []
     if commands.get("schema") != COMMANDS_SCHEMA or commands.get("case") != case or set(commands) != COMMANDS_FIELDS:
         problems.append(f"{case}: commands: schema {COMMANDS_SCHEMA}, its case and the fields {', '.join(sorted(COMMANDS_FIELDS))}")
-    units = {module["name"] or module["root"] for module in _load(case)["modules"]}
+    raw_modules = _load(case)["modules"]
+    by_key, accepted, _ = _unit_index(raw_modules)
+    units = accepted | {module["name"] or module["root"] for module in raw_modules}
     interfaces = {node["name"] for node in _system(case)["nodes"]}
     for index, one in enumerate(commands.get("commands", [])):
         where = f"{case}: command {index} ({one.get('kind')} of {one.get('unit')})"
         problems += [f"{where}: {problem}" for problem in _command_problems(one, units, interfaces)]
-    acted = {(one.get("kind"), unit) for one in commands.get("commands", [])
-             for unit in (one.get("unit"), *(one.get("targets") or ()))}
-    told = {(LABELLED_GAPS.get(gap.get("class")), gap.get("unit")) for gap in commands.get("gaps", [])}
-    gapped = {gap.get("unit") for gap in commands.get("gaps", [])}
-    modules = {module["name"] or module["root"]: module for module in _load(case)["modules"]}
-    runs = sorted(unit for unit, module in modules.items() if module.get("runnable"))
-    passive = sorted(unit for unit, module in modules.items()
+    # Match both raw names (legacy) and unit_keys (canonical) during migration
+    acted = set()
+    for one in commands.get("commands", []):
+        for u in (one.get("unit"), *(one.get("targets") or ())):
+            if u:
+                acted.add((one.get("kind"), u))
+                if (resolved := _resolve_unit_key(u, raw_modules)) is not None:
+                    acted.add((one.get("kind"), resolved))
+    told, gapped = set(), set()
+    for gap in commands.get("gaps", []):
+        u = gap.get("unit")
+        if u:
+            told.add((LABELLED_GAPS.get(gap.get("class")), u))
+            gapped.add(u)
+            if (resolved := _resolve_unit_key(u, raw_modules)) is not None:
+                told.add((LABELLED_GAPS.get(gap.get("class")), resolved))
+                gapped.add(resolved)
+    runs = sorted(ukey for ukey, module in by_key.items() if module.get("runnable"))
+    passive = sorted(ukey for ukey, module in by_key.items()
                      if not module.get("runnable") and module.get("category") != "support"
                      and module.get("type") not in SUPPORT)
-    problems += [f"{case}: module {unit}: it runs, with no {kind} command and no gap of its own that says why"
-                 for unit in runs for kind in ASKED if (kind, unit) not in acted | told]
-    problems += [f"{case}: module {unit}: no command builds or tests it, and no gap of its own that says why"
-                 for unit in passive if not any((kind, unit) in acted for kind in MODULE_KINDS) and unit not in gapped]
+    def _has_acted(kind: str, ukey: str, mod: dict) -> bool:
+        raw = mod.get("name") or mod.get("root")
+        return (kind, ukey) in acted or (kind, raw) in acted
+    def _has_told(kind: str, ukey: str, mod: dict) -> bool:
+        raw = mod.get("name") or mod.get("root")
+        return (kind, ukey) in told or (kind, raw) in told
+    def _has_gap(ukey: str, mod: dict) -> bool:
+        raw = mod.get("name") or mod.get("root")
+        return ukey in gapped or raw in gapped
+    problems += [f"{case}: module {by_key[ukey].get('name') or by_key[ukey].get('root')}: it runs, with no {kind} command and no gap of its own that says why"
+                 for ukey in runs for kind in ASKED if not (_has_acted(kind, ukey, by_key[ukey]) or _has_told(kind, ukey, by_key[ukey]))]
+    problems += [f"{case}: module {by_key[ukey].get('name') or by_key[ukey].get('root')}: no command builds or tests it, and no gap of its own that says why"
+                 for ukey in passive if not any(_has_acted(kind, ukey, by_key[ukey]) for kind in MODULE_KINDS) and not _has_gap(ukey, by_key[ukey])]
     names = [one.get("name") for one in commands.get("environment", [])]
     problems += [f"{case}: variable {one.get('name')}: one entry per name, with secret, required, read_in, a default_in "
                  f"(a place or null), its units among the modules and what"
