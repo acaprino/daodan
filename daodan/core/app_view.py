@@ -642,7 +642,9 @@ def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tu
             children, parent = _block(ref, 1, children, rest), ref
             opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "species": node["species"],
                            "parent": holder[ref],  # a module its stack, an application its UI metadata
-                           **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind", "technology", "root", "analysis_name")
+                           **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind",
+                                                         "technology", "root", "analysis_name",
+                                                         "module_category", "module_kind", "surfaces", "runnable")
                               if key in node}})
         for child, item in children.items():
             nodes[child], holder[child], top[child] = item, parent, top[ref]
@@ -724,7 +726,9 @@ def _node(item: dict, name: str, status: str | None = None) -> dict:
             "node_type": item.get("node_type"), "mark": item.get("mark"), "status": item.get("status") or status,
             "provenance": item.get("provenance"), "responsibility": item.get("description") or "",
             "evidence": item.get("evidence", []), "files": [],
-            **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name") if item.get(key) is not None},
+            **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name",
+                                          "module_category", "module_kind", "surfaces", "runnable")
+               if item.get(key) is not None},
             # a name or a description chosen by hand (`project_file.applied`), and an open conflict on it
             **{key: True for key in ("manual", "conflict") if item.get(key)}}
 

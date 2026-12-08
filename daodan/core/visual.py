@@ -183,19 +183,35 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     entity, relation = _collector(entities, relations)
 
     # Modules: components, features, external modules and build units, with their own states.
+    from daodan.core.boxes import runnable as runnable_box
+    runnable_rec = runnable_box.recorded(manifest)
+    classified = ({one["id"]: one for one in (runnable_rec.get("output") or {}).get("modules") or ()
+                   if isinstance(one, dict) and one.get("id")}
+                  if runnable_rec.get("state") == "ran" else {})
     by_id = {}
     for module in graph.get("modules", []):
         ref = _module_ref(module)
         by_id[module["id"]] = ref
         external = module.get("location") == "external"
         kind = ref.split(":", 1)[0]
+        verdict = classified.get(module["id"])
+        classification = {}
+        if verdict is not None:
+            if verdict.get("category") is not None:
+                classification["module_category"] = verdict["category"]
+            if verdict.get("kind") is not None:
+                classification["module_kind"] = verdict["kind"]
+            if isinstance(verdict.get("surfaces"), list):
+                classification["surfaces"] = list(verdict["surfaces"])
+            if isinstance(verdict.get("runnable"), bool):
+                classification["runnable"] = verdict["runnable"]
         entity(ref, kind, module["name"], description=module.get("responsibility") or module.get("description") or "",
                provenance=module.get("provenance"), status=module.get("status"),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
                languages=module.get("languages"), toolchains=module.get("toolchains"),
                location="external" if external else "internal",
                evidence=[{"path": item.get("path"), "line": item.get("line")} for item in module.get("evidence", [])],
-               gaps=list(module.get("gaps", [])))
+               gaps=list(module.get("gaps", [])), **classification)
         if external and not any(item.get("resolved") for item in module.get("evidence", [])):
             gaps.append({"refs": [ref], "reason": "external module without resolved evidence"})
         for conflict in module.get("conflicts", []):

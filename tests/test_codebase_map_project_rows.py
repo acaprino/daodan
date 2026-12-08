@@ -360,3 +360,61 @@ def test_to_envelope_preserves_system_map_hierarchy_features_and_step_labels(tmp
     flows = {f["ref"]: f for f in rebuilt["flows"]}
     assert flows["flow:Cast"]["steps"][0]["label"] == "choice of one option"
     assert "label" not in flows["flow:Plain"]["steps"][0]
+
+
+def test_multi_surface_and_library_with_aux_cli_round_trip(tmp_path):
+    """Review Focus #5 (envelope/.daodan/app_view layer): multi-surface app, library with aux CLI, and support workspace
+    preserve module_category, module_kind, surfaces, and runnable end-to-end without altering species=='modulo'."""
+    from daodan.core import app_view
+
+    entities = [
+        _entity("module:bsky", "module", "bsky.app", location="internal", status="confirmed",
+                module_category="module", module_kind="app", surfaces=["android", "ios", "web"], runnable=True),
+        _entity("module:bp", "module", "@blueprintjs/core", location="internal", status="confirmed",
+                module_category="module", module_kind="library", surfaces=[], runnable=False),
+        _entity("module:root", "module", "repo-root", location="internal", status="confirmed",
+                module_category="support", module_kind="workspace", surfaces=[], runnable=False),
+        _entity("file:apps/bsky/index.ts", "file", "index.ts", path="apps/bsky/index.ts", location="internal"),
+        _entity("file:packages/core/index.ts", "file", "index.ts", path="packages/core/index.ts", location="internal"),
+        _entity("file:package.json", "file", "package.json", path="package.json", location="internal"),
+    ]
+    memberships = [
+        {"member": "file:apps/bsky/index.ts", "group": "module:bsky", "view": "logical"},
+        {"member": "file:packages/core/index.ts", "group": "module:bp", "view": "logical"},
+        {"member": "file:package.json", "group": "module:root", "view": "logical"},
+    ]
+    env = {"schema": "daodan/visual@1", "meta": {}, "entities": entities, "relations": [],
+           "memberships": memberships, "gaps": [], "flows": [], "technologies": []}
+    rows = project_rows.assign(project_rows.from_envelope(env), {})
+    path = tmp_path / "taxonomy.daodan"
+    project_file.create(path, name="demo", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}}, rows=rows)
+    with closing(project_file.open_project(path)) as db:
+        rebuilt = project_rows.to_envelope(db)
+    by_ref = {item["ref"]: item for item in rebuilt["entities"]}
+    assert by_ref["module:bsky"]["species"] == "modulo"
+    assert (by_ref["module:bsky"]["module_category"], by_ref["module:bsky"]["module_kind"],
+            by_ref["module:bsky"]["surfaces"], by_ref["module:bsky"]["runnable"]) == (
+        "module", "app", ["android", "ios", "web"], True
+    )
+    assert (by_ref["module:bp"]["module_category"], by_ref["module:bp"]["module_kind"],
+            by_ref["module:bp"]["surfaces"], by_ref["module:bp"]["runnable"]) == (
+        "module", "library", [], False
+    )
+    assert (by_ref["module:root"]["module_category"], by_ref["module:root"]["module_kind"],
+            by_ref["module:root"]["surfaces"], by_ref["module:root"]["runnable"]) == (
+        "support", "workspace", [], False
+    )
+    shown = {node["id"]: node for node in app_view.view(rebuilt)["nodes"]}
+    assert (shown["module:bsky"]["module_category"], shown["module:bsky"]["module_kind"],
+            shown["module:bsky"]["surfaces"], shown["module:bsky"]["runnable"]) == (
+        "module", "app", ["android", "ios", "web"], True
+    )
+    assert (shown["module:bp"]["module_category"], shown["module:bp"]["module_kind"],
+            shown["module:bp"]["surfaces"], shown["module:bp"]["runnable"]) == (
+        "module", "library", [], False
+    )
+    assert (shown["module:root"]["module_category"], shown["module:root"]["module_kind"],
+            shown["module:root"]["surfaces"], shown["module:root"]["runnable"]) == (
+        "support", "workspace", [], False
+    )
