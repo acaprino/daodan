@@ -172,9 +172,44 @@ I file in `results/` si chiamano `<root-mode>-<cgroup>-<corsa>.json`.
 | Corsa | Data | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `chroot-leaf-1` | 2026-12-08 | pass | pass | fail | skipped | skipped | skipped | skipped | fail | pass |
+| `pivot-leaf-1` | 2026-12-08 | pass | pass | pass | pass | fail | skipped | skipped | pass | pass |
+| `pivot-leaf-2` | 2026-12-08 | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| `pivot-plan-1` | 2026-12-08 | pass | pass | pass | pass | pass | pass | fail | pass | pass |
+| `pivot-leaf-3` | 2026-12-08 | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 
 - **`chroot-leaf-1`.** Kernel Linux 7.3.4 x86_64, Debian 12, util-linux 2.38.1, nessun AppArmor o SELinux; passt
   2026.05.26-r0, CLI docker 29.9.2. M3: `DAEMON` esce con 4 (`daodan: no network namespace of its own for the
   engine`) perché pasta non rimonta `/` sotto il `chroot` (`daemon.log`: `Failed to remount /: Invalid argument`;
   `Couldn't get any nameserver address` è solo un avviso, la radice non ha `resolv.conf`). M8 non passa perché il
   lanciatore era già uscito: non c'era nulla da uccidere. La coppia `chroot`/`leaf` non passa.
+- **`pivot-leaf-1`.** Con `pivot_root` il demone risponde in 0,7 s e Kiri 0.3.0 (API 1.47) si raggiunge con entrambe
+  le forme d'ingresso. M5 non passa con il criterio di allora («solo `lo`»): il container mostra anche i dispositivi di
+  ripiego dei tunnel del kernel della VM di Kiri (`gre0`, `sit0`, `tunl0`...). Il criterio è stato corretto dopo questa
+  corsa (vedi M5); la corsa resta e non conta fra le due che la regola chiede.
+- **`pivot-leaf-2`, `pivot-leaf-3`.** Tutte le misure passano in entrambe: la coppia `pivot`/`leaf` passa, quindi la
+  sonda passa. In M6 il `/` del namespace di mount è la cartella della radice e non resta nessun mount dell'host;
+  `table ip kiri` e `ip6 kiri` stanno solo nel namespace del demone; host invariato e `nft monitor` muto; nessun
+  dispositivo a blocchi nel `/dev` del motore. In M7 Kiri crea i cgroup dei container sotto la foglia del suo
+  lanciatore con i limiti chiesti.
+- **`pivot-plan-1`.** M7 non passa: senza la foglia il demone sta nella radice del suo namespace cgroup e il container
+  vede `0::/` senza limiti. È quanto la critica (punto 2) prevedeva: la coppia `pivot`/`plan` non passa e non serve una
+  seconda corsa.
+
+**Esito.** Per la regola, il percorso Linux come root può entrare nel codice con `--root-mode pivot` e `--cgroup leaf`:
+due passi che il piano non aveva, `pivot_root` con lo smontaggio della vecchia radice e la foglia `daemon` del cgroup.
+Poi vale il punto 2 della regola (`RealEngineSmokeTest` e il test di namespace generalizzato in due corse).
+
+**Che cosa la sonda ha trovato e il codice deve fare.**
+- **DNS.** In tutte le corse il pull riesce solo dopo aver copiato il `resolv.conf` dell'host nella radice: pasta legge
+  i nameserver dal `/etc/resolv.conf` della sua radice e, senza, Kiri non risolve i nomi (`Couldn't get any nameserver
+  address`, poi `failed to lookup address information`). Su Windows quel file lo scrive WSL; su Linux lo deve dare
+  Daodan a ogni avvio.
+
+**Che cosa la sonda non misura (lacune aperte).**
+- **Capability del demone.** Il demone ha tutte le capability (`CapEff 000001ffffffffff`) e nessun controllo dei
+  dispositivi del cgroup: senza mount dell'host nel suo namespace, potrebbe comunque creare con `mknod` il dispositivo
+  di un disco dell'host e montarlo. Nessuna misura lo prova; lo dicono `CapEff` e l'assenza di un programma BPF dei
+  dispositivi. Finché una misura non mostra che quel `mknod` fallisce, la proprietà 6 («file dell'host») è vera per i
+  mount, non per i dispositivi.
+- **Altri host.** Una sola VM (kernel 7.3.4, Debian 12, util-linux 2.38.1, senza AppArmor né SELinux): per il punto 5
+  della regola un host con AppArmor attivo o SELinux enforcing resta una lacuna.
