@@ -24,7 +24,7 @@
         "preact",
         "preact-signals",
         "typescript",
-        "tailwindcss",
+        "tailwind",
         "deno-kv",
         "deno-kv-oauth",
         "stripe",
@@ -38,7 +38,7 @@
         "deno-deploy",
         "docker",
         "docker-compose",
-        "github-actions",
+        "github.actions",
         "codecov",
         "dependabot"
       ],
@@ -58,8 +58,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Deno Fresh SaaS starter web app (Deno Hunt) with Deno KV storage, GitHub OAuth sign-in and optional Stripe billing."
+      "description": "Deno Fresh SaaS starter web app (Deno Hunt) with Deno KV storage, GitHub OAuth sign-in and optional Stripe billing.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

@@ -21,8 +21,10 @@
         "Tkinter"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe."
+      "description": "Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     }
   ],
   "module_edges": [],

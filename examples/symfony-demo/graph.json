@@ -102,8 +102,12 @@
         "declared_in": ".github/workflows/lint.yaml"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Symfony Demo Application: a blog with an admin back end, on Doctrine and SQLite, with Twig pages and assets from the import map."
+      "description": "Symfony Demo Application: a blog with an admin back end, on Doctrine and SQLite, with Twig pages and assets from the import map.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

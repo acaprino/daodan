@@ -36,8 +36,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Flask API that generates random avatar SVGs with python-avatars."
+      "description": "Flask API that generates random avatar SVGs with python-avatars.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "web",
@@ -86,8 +88,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "React and Vite single-page app that shows avatars fetched from the API through a /api proxy."
+      "description": "React and Vite single-page app that shows avatars fetched from the API through a /api proxy.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [

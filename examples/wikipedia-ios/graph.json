@@ -20,8 +20,12 @@
         "webkit"
       ],
       "runnable": true,
-      "type": "ios",
-      "description": "The official Wikipedia iOS app, a UIKit and SwiftUI application that reads, searches, saves and edits Wikipedia articles."
+      "description": "The official Wikipedia iOS app, a UIKit and SwiftUI application that reads, searches, saves and edits Wikipedia articles.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "WMF",
@@ -38,8 +42,10 @@
         "xcode"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "WMF framework with the app logic shared between the main app and its extensions: networking, article cache, reading lists, configuration."
+      "description": "WMF framework with the app logic shared between the main app and its extensions: networking, article cache, reading lists, configuration.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "WikipediaUnitTests",
@@ -56,8 +62,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "XCTest bundle with the unit tests of the app and of the WMF framework."
+      "description": "XCTest bundle with the unit tests of the app and of the WMF framework.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "WikipediaUITests",
@@ -74,8 +82,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "XCUITest bundle that drives the app in the simulator through the UITests test plan."
+      "description": "XCUITest bundle that drives the app in the simulator through the UITests test plan.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "WidgetsExtension",
@@ -92,8 +102,10 @@
         "widgetkit"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "WidgetKit extension with the app's home screen widgets (featured article, top read, on this day, picture of the day)."
+      "description": "WidgetKit extension with the app's home screen widgets (featured article, top read, on this day, picture of the day).",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "ContinueReadingWidget",
@@ -109,8 +121,10 @@
         "xcode"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Today extension that shows the article the user was last reading."
+      "description": "Today extension that shows the article the user was last reading.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "NotificationServiceExtension",
@@ -126,8 +140,10 @@
         "xcode"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Notification service extension that enriches the app's push notifications before display."
+      "description": "Notification service extension that enriches the app's push notifications before display.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "Wikipedia Stickers",
@@ -143,8 +159,10 @@
         "xcode"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "iMessage sticker pack of Wikipedia stickers: an asset catalog and an Info.plist, no code."
+      "description": "iMessage sticker pack of Wikipedia stickers: an asset catalog and an Info.plist, no code.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "WMFComponents",
@@ -160,8 +178,10 @@
         "swiftpm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Swift package of the app's SwiftUI and UIKit components and screens."
+      "description": "Swift package of the app's SwiftUI and UIKit components and screens.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "WMFData",
@@ -177,8 +197,10 @@
         "swiftpm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Swift package of the data layer: data controllers, network services and stores, with mocks and test support."
+      "description": "Swift package of the data layer: data controllers, network services and stores, with mocks and test support.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "WMFLocalizations",
@@ -194,8 +216,10 @@
         "swiftpm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Swift package that resolves the app's localized strings, native and from translatewiki."
+      "description": "Swift package that resolves the app's localized strings, native and from translatewiki.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "WMFTestKitchen",
@@ -211,82 +235,96 @@
         "swiftpm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Swift package client of Wikimedia's Test Kitchen: instrumentation events, experiments and stream configuration."
+      "description": "Swift package client of Wikimedia's Test Kitchen: instrumentation events, experiments and stream configuration.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "Wikipedia",
       "to": "WMF",
-      "kind": "imports",
-      "at": "Wikipedia/Code/ArticleViewController.swift:1"
+      "kind": "dependency",
+      "at": "Wikipedia/Code/ArticleViewController.swift:1",
+      "via": "imports"
     },
     {
       "from": "Wikipedia",
       "to": "WMFComponents",
-      "kind": "imports",
-      "at": "Wikipedia/Code/ArticleViewController.swift:4"
+      "kind": "dependency",
+      "at": "Wikipedia/Code/ArticleViewController.swift:4",
+      "via": "imports"
     },
     {
       "from": "Wikipedia",
       "to": "WMFData",
-      "kind": "imports",
-      "at": "Wikipedia/Code/ArticleViewController.swift:5"
+      "kind": "dependency",
+      "at": "Wikipedia/Code/ArticleViewController.swift:5",
+      "via": "imports"
     },
     {
       "from": "Wikipedia",
       "to": "WMFLocalizations",
-      "kind": "imports",
-      "at": "Wikipedia/Code/ArticleViewController.swift:6"
+      "kind": "dependency",
+      "at": "Wikipedia/Code/ArticleViewController.swift:6",
+      "via": "imports"
     },
     {
       "from": "Wikipedia",
       "to": "WMFTestKitchen",
-      "kind": "imports",
-      "at": "Wikipedia/Code/ArticleViewController.swift:8"
+      "kind": "dependency",
+      "at": "Wikipedia/Code/ArticleViewController.swift:8",
+      "via": "imports"
     },
     {
       "from": "WMFComponents",
       "to": "WMFData",
-      "kind": "local-package",
-      "at": "WMFComponents/Package.swift:16"
+      "kind": "dependency",
+      "at": "WMFComponents/Package.swift:16",
+      "via": "local-package"
     },
     {
       "from": "WMFComponents",
       "to": "WMFLocalizations",
-      "kind": "local-package",
-      "at": "WMFComponents/Package.swift:17"
+      "kind": "dependency",
+      "at": "WMFComponents/Package.swift:17",
+      "via": "local-package"
     },
     {
       "from": "WMFData",
       "to": "WMFTestKitchen",
-      "kind": "local-package",
-      "at": "WMFData/Package.swift:20"
+      "kind": "dependency",
+      "at": "WMFData/Package.swift:20",
+      "via": "local-package"
     },
     {
       "from": "WikipediaUITests",
       "to": "Wikipedia",
-      "kind": "tests-host",
-      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:75"
+      "kind": "tests",
+      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:75",
+      "via": "tests-host"
     },
     {
       "from": "WikipediaUnitTests",
       "to": "Wikipedia",
-      "kind": "tests-host",
-      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18"
+      "kind": "tests",
+      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18",
+      "via": "tests-host"
     },
     {
       "from": "ContinueReadingWidget",
       "to": "WMF",
-      "kind": "imports",
-      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:3"
+      "kind": "dependency",
+      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:3",
+      "via": "imports"
     },
     {
       "from": "NotificationServiceExtension",
       "to": "WMF",
-      "kind": "imports",
-      "at": "NotificationServiceExtension/NotificationService.swift:2"
+      "kind": "dependency",
+      "at": "NotificationServiceExtension/NotificationService.swift:2",
+      "via": "imports"
     }
   ],
   "externals": [

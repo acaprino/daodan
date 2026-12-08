@@ -55,8 +55,12 @@
         "needs": "the whole system of result/docker-compose.test.yml: vote, result, worker, redis and db"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Node.js Express web app that shows the results of the vote live over Socket.IO, read from Postgres."
+      "description": "Node.js Express web app that shows the results of the vote live over Socket.IO, read from Postgres.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "Worker",
@@ -98,8 +102,10 @@
         "declared_in": "worker/Dockerfile"
       },
       "runnable": true,
-      "type": "worker",
-      "description": ".NET worker that takes the votes from the Redis list and stores them in Postgres."
+      "description": ".NET worker that takes the votes from the Redis list and stores them in Postgres.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": null,
@@ -140,14 +146,18 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "Python Flask web app where a voter chooses between two options; it pushes the vote to Redis."
+      "description": "Python Flask web app where a voter chooses between two options; it pushes the vote to Redis.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
       "root": "seed-data",
       "tool": "docker",
-      "manifest": null,
+      "manifest": "seed-data/Dockerfile",
       "lockfile": null,
       "dockerfile": "seed-data/Dockerfile",
       "languages": [
@@ -172,15 +182,17 @@
       },
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Development helper container that seeds the database by sending generated votes to the vote app with Apache Bench."
+      "description": "Development helper container that seeds the database by sending generated votes to the vote app with Apache Bench.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "vote",
       "to": "Worker",
-      "kind": "queue",
+      "kind": "message",
       "direction": "writer to reader",
       "at": "vote/app.py:37",
       "read_at": "worker/Program.cs:40",
@@ -194,7 +206,7 @@
     {
       "from": "Worker",
       "to": "result",
-      "kind": "database table",
+      "kind": "database",
       "direction": "writer to reader",
       "at": "worker/Program.cs:138",
       "read_at": "result/server.js:44",
@@ -230,7 +242,7 @@
     {
       "from": "result",
       "to": "Worker",
-      "kind": "container",
+      "kind": "embeds",
       "variant": "tests",
       "at": "result/docker-compose.test.yml:35",
       "via": "the test Compose file of result builds ../vote/ and ../worker/ to have the whole system",

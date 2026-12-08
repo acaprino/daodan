@@ -3,6 +3,21 @@
   "case": "ratatui-lib",
   "modules": [
     {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "runnable": false,
+      "languages": [
+        "rust"
+      ],
+      "technologies": [],
+      "description": "Cargo workspace root aggregating the crates of ratatui-lib."
+    },
+    {
       "name": "advanced-widget-impl",
       "root": "examples/apps/advanced-widget-impl",
       "manifest": "examples/apps/advanced-widget-impl/Cargo.toml",
@@ -15,8 +30,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app showing an advanced implementation of Ratatui widgets."
+      "description": "Example terminal app showing an advanced implementation of Ratatui widgets.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "async-github",
@@ -31,8 +48,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app that loads GitHub pull requests asynchronously and renders them with Ratatui."
+      "description": "Example terminal app that loads GitHub pull requests asynchronously and renders them with Ratatui.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "canvas",
@@ -47,8 +66,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating the Ratatui canvas widget."
+      "description": "Example terminal app demonstrating the Ratatui canvas widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "chart",
@@ -63,8 +84,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating the Ratatui chart widget."
+      "description": "Example terminal app demonstrating the Ratatui chart widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "color-explorer",
@@ -79,8 +102,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app that demonstrates how to handle colors in Ratatui."
+      "description": "Example terminal app that demonstrates how to handle colors in Ratatui.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "colors-rgb",
@@ -95,8 +120,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app showing the full range of RGB colors the terminal can display."
+      "description": "Example terminal app showing the full range of RGB colors the terminal can display.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "constraint-explorer",
@@ -111,8 +138,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app for exploring Ratatui layout constraints interactively."
+      "description": "Example terminal app for exploring Ratatui layout constraints interactively.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "constraints",
@@ -127,8 +156,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating Ratatui layout constraints."
+      "description": "Example terminal app demonstrating Ratatui layout constraints.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "custom-widget",
@@ -143,8 +174,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app showing how to write a custom Ratatui widget."
+      "description": "Example terminal app showing how to write a custom Ratatui widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "demo",
@@ -159,8 +192,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "The original Ratatui demo terminal app showing many widgets."
+      "description": "The original Ratatui demo terminal app showing many widgets.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "demo2",
@@ -175,8 +210,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Second Ratatui demo terminal app showcasing widgets and styling."
+      "description": "Second Ratatui demo terminal app showcasing widgets and styling.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "flex",
@@ -191,8 +228,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating Ratatui flex layouts."
+      "description": "Example terminal app demonstrating Ratatui flex layouts.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "gauge",
@@ -207,8 +246,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating the Ratatui gauge widget."
+      "description": "Example terminal app demonstrating the Ratatui gauge widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "hello-world",
@@ -223,8 +264,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Minimal hello world terminal app built with Ratatui."
+      "description": "Minimal hello world terminal app built with Ratatui.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "hyperlink",
@@ -239,8 +282,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app showing hyperlinks in Ratatui."
+      "description": "Example terminal app showing hyperlinks in Ratatui.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "inline",
@@ -255,8 +300,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating the inline viewport."
+      "description": "Example terminal app demonstrating the inline viewport.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "inline-resizable",
@@ -271,8 +318,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating the resizable inline viewport."
+      "description": "Example terminal app demonstrating the resizable inline viewport.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "input-form",
@@ -287,8 +336,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app that demonstrates input form focus handling."
+      "description": "Example terminal app that demonstrates input form focus handling.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "minimal",
@@ -303,8 +354,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "A minimal example of a Ratatui application."
+      "description": "A minimal example of a Ratatui application.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "modifiers",
@@ -319,8 +372,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating text style modifiers."
+      "description": "Example terminal app demonstrating text style modifiers.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "mouse-drawing",
@@ -335,8 +390,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app that draws with mouse events."
+      "description": "Example terminal app that draws with mouse events.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "panic",
@@ -351,8 +408,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app showing how to restore the terminal on panic."
+      "description": "Example terminal app showing how to restore the terminal on panic.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "popup",
@@ -367,8 +426,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app that demonstrates how to handle popups."
+      "description": "Example terminal app that demonstrates how to handle popups.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "release-header",
@@ -383,8 +444,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Release helper that renders the terminal banner used in Ratatui's README, docs and release materials."
+      "description": "Release helper that renders the terminal banner used in Ratatui's README, docs and release materials.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "scrollbar",
@@ -399,8 +462,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating the Ratatui scrollbar widget."
+      "description": "Example terminal app demonstrating the Ratatui scrollbar widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "table",
@@ -415,8 +480,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating the Ratatui table widget."
+      "description": "Example terminal app demonstrating the Ratatui table widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "table-detail-tea",
@@ -431,8 +498,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app showing the Elm architecture with a table and a detail view."
+      "description": "Example terminal app showing the Elm architecture with a table and a detail view.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "todo-list",
@@ -447,8 +516,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app implementing a todo list with Ratatui."
+      "description": "Example terminal app implementing a todo list with Ratatui.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "tracing",
@@ -463,8 +534,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app showing how to use tracing with Ratatui."
+      "description": "Example terminal app showing how to use tracing with Ratatui.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "user-input",
@@ -479,8 +552,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating text user input."
+      "description": "Example terminal app demonstrating text user input.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "volatility-surface",
@@ -495,8 +570,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app demonstrating 3D perspective projection in the terminal."
+      "description": "Example terminal app demonstrating 3D perspective projection in the terminal.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "weather",
@@ -511,8 +588,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example terminal app rendering weather data with the BarChart widget."
+      "description": "Example terminal app rendering weather data with the BarChart widget.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "widget-ref-container",
@@ -527,8 +606,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example showing how to store heterogeneous widgets in a container with WidgetRef."
+      "description": "Example showing how to store heterogeneous widgets in a container with WidgetRef.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "ratatui-state-examples",
@@ -543,8 +624,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Examples of state management patterns in Ratatui applications."
+      "description": "Examples of state management patterns in Ratatui applications.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "ratatui",
@@ -566,8 +649,10 @@
         }
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Library for building terminal user interfaces in Rust."
+      "description": "Library for building terminal user interfaces in Rust.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-calendar",
@@ -582,8 +667,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "A calendar widget for Ratatui terminal user interfaces."
+      "description": "A calendar widget for Ratatui terminal user interfaces.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-core",
@@ -598,8 +685,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Core types and traits of Ratatui shared by widget and backend crates."
+      "description": "Core types and traits of Ratatui shared by widget and backend crates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-crossterm",
@@ -614,8 +703,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Crossterm backend for the Ratatui terminal UI library."
+      "description": "Crossterm backend for the Ratatui terminal UI library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-macros",
@@ -630,8 +721,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Macros that simplify building Ratatui layouts and text."
+      "description": "Macros that simplify building Ratatui layouts and text.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-termina",
@@ -646,8 +739,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Termina backend for the Ratatui terminal UI library."
+      "description": "Termina backend for the Ratatui terminal UI library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-termion",
@@ -662,8 +757,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Termion backend for the Ratatui terminal UI library."
+      "description": "Termion backend for the Ratatui terminal UI library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-termwiz",
@@ -678,8 +775,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Termwiz backend for the Ratatui terminal UI library."
+      "description": "Termwiz backend for the Ratatui terminal UI library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ratatui-widgets",
@@ -694,8 +793,10 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The built-in widgets of Ratatui."
+      "description": "The built-in widgets of Ratatui.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "xtask",
@@ -710,505 +811,562 @@
         "Rust"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Development task runner of the repository for CI, linting, testing and docs."
+      "description": "Development task runner of the repository for CI, linting, testing and docs.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "advanced-widget-impl",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/advanced-widget-impl/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "async-github",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/async-github/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "canvas",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/canvas/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "chart",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/chart/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "color-explorer",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/color-explorer/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "colors-rgb",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/colors-rgb/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "constraint-explorer",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/constraint-explorer/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "constraints",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/constraints/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "custom-widget",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/custom-widget/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "demo",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/demo/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "demo2",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/demo2/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "flex",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/flex/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "gauge",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/gauge/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "hello-world",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/hello-world/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "hyperlink",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/hyperlink/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "inline",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/inline/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "inline-resizable",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/inline-resizable/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "input-form",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/input-form/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "minimal",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/minimal/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "modifiers",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/modifiers/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "mouse-drawing",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/mouse-drawing/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "panic",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/panic/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "popup",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/popup/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "release-header",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/release-header/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "scrollbar",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/scrollbar/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "table",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/table/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "table-detail-tea",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/table-detail-tea/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "todo-list",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/todo-list/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "tracing",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/tracing/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "user-input",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/user-input/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "volatility-surface",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/volatility-surface/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "weather",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/weather/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "widget-ref-container",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/apps/widget-ref-container/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-state-examples",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "examples/concepts/state/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-calendar",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-crossterm",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-macros",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-termina",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-termwiz",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-widgets",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui",
       "to": "ratatui-termion",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-calendar",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-calendar/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-calendar",
       "to": "ratatui-widgets",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-calendar/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-calendar",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-calendar/Cargo.toml",
       "scopes": [
         "test"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-crossterm",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-crossterm/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-macros",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-macros/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-macros",
       "to": "ratatui-widgets",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-macros/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-termina",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-termina/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-termina",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-termina/Cargo.toml",
       "scopes": [
         "test"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-termion",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-termion/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-termwiz",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-termwiz/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-termwiz",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-termwiz/Cargo.toml",
       "scopes": [
         "test"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-widgets",
       "to": "ratatui-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-widgets/Cargo.toml",
       "scopes": [
         "runtime"
-      ]
+      ],
+      "via": "depends_on"
     },
     {
       "from": "ratatui-widgets",
       "to": "ratatui",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "ratatui-widgets/Cargo.toml",
       "scopes": [
         "test"
-      ]
+      ],
+      "via": "depends_on"
     }
   ],
   "externals": [

@@ -76,8 +76,12 @@
         "declared_in": ".github/workflows/ruff.yml"
       },
       "runnable": true,
-      "type": "web",
-      "description": "wger, a self-hosted Django web app and REST API to manage workouts, nutrition and body weight, with Celery tasks."
+      "description": "wger, a self-hosted Django web app and REST API to manage workouts, nutrition and body weight, with Celery tasks.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -118,29 +122,31 @@
         "declared_in": "package.json"
       },
       "runnable": false,
-      "type": "config",
-      "description": "npm manifest of the front-end libraries that Django serves, with the script that compiles the Bootstrap style sheet."
+      "description": "npm manifest of the front-end libraries that Django serves, with the script that compiles the Bootstrap style sheet.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "wger",
-      "to": ".",
-      "kind": "static files",
+      "to": ".@npm",
+      "kind": "assets",
       "at": "settings/settings_global.py:238",
       "via": "STATICFILES_DIRS serves node_modules under the prefix node"
     },
     {
       "from": "wger",
-      "to": ".",
-      "kind": "script",
+      "to": ".@npm",
+      "kind": "build-dependency",
       "at": "wger/tasks.py:96",
       "via": "wger bootstrap runs npm install and npm run build:css:sass"
     },
     {
-      "from": ".",
+      "from": ".@npm",
       "to": "wger",
-      "kind": "files",
+      "kind": "assets",
       "at": "package.json:22",
       "via": "the Sass source and the compiled style sheet are in wger/core/static"
     }

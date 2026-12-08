@@ -60,15 +60,19 @@
         "docker-compose",
         "nginx",
         "alpine",
-        "github-actions",
+        "github.actions",
         "nsis",
         "dpkg",
         "linuxdeploy",
         "create-dmg"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "Go module of Tiny RDM, a Redis desktop client that builds either a Wails desktop app or, with the web tag, a Gin web server for the same interface."
+      "description": "Go module of Tiny RDM, a Redis desktop client that builds either a Wails desktop app or, with the web tag, a Gin web server for the same interface.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "frontend",
@@ -122,65 +126,74 @@
         "websocket"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "Vue and Naive UI interface of Tiny RDM, loaded in the Wails web view or served to a browser through HTTP and WebSocket adapters."
+      "description": "Vue and Naive UI interface of Tiny RDM, loaded in the Wails web view or served to a browser through HTTP and WebSocket adapters.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "frontend",
       "to": "tinyrdm",
-      "kind": "wails-ipc-binding",
+      "kind": "ipc",
       "declared_in": [
         "main.go:104",
         "frontend/vite.config.js:45",
         "frontend/src/stores/browser.js:40"
       ],
-      "note": "Desktop build: the stores and a few components import the Wails-generated bindings wailsjs/go/services/*.js (frontend/wailsjs, git-ignored) of the seven structs bound in main.go, and subscribe to runtime events."
+      "note": "Desktop build: the stores and a few components import the Wails-generated bindings wailsjs/go/services/*.js (frontend/wailsjs, git-ignored) of the seven structs bound in main.go, and subscribe to runtime events.",
+      "via": "wails-ipc-binding"
     },
     {
       "from": "frontend",
       "to": "tinyrdm",
-      "kind": "http-api",
+      "kind": "http",
       "declared_in": [
         "frontend/vite.config.js:33",
         "frontend/src/utils/api.js:6",
         "backend/api/router.go:66",
         "docker/nginx.conf:14"
       ],
-      "note": "Web build (VITE_WEB=true): Vite aliases the same imports to src/utils/api.js, which calls the Gin routes under /api; nginx in the image and the Vite dev proxy forward /api to port 8088."
+      "note": "Web build (VITE_WEB=true): Vite aliases the same imports to src/utils/api.js, which calls the Gin routes under /api; nginx in the image and the Vite dev proxy forward /api to port 8088.",
+      "via": "http-api"
     },
     {
       "from": "frontend",
       "to": "tinyrdm",
-      "kind": "websocket-events",
+      "kind": "ipc",
       "declared_in": [
         "frontend/vite.config.js:35",
         "frontend/src/utils/websocket.js:21",
         "backend/api/router.go:63",
         "main_web.go:22"
       ],
-      "note": "Web build: the Wails runtime events are replaced by a WebSocket on /ws; main_web.go wires services.EmitEventFunc to the hub."
+      "note": "Web build: the Wails runtime events are replaced by a WebSocket on /ws; main_web.go wires services.EmitEventFunc to the hub.",
+      "via": "websocket-events"
     },
     {
       "from": "tinyrdm",
       "to": "frontend",
-      "kind": "embedded-assets",
+      "kind": "embeds",
       "declared_in": [
         "main.go:24",
         "wails.json:6"
       ],
-      "note": "Desktop build: main.go embeds frontend/dist, which wails build fills with npm run build."
+      "note": "Desktop build: main.go embeds frontend/dist, which wails build fills with npm run build.",
+      "via": "embedded-assets"
     },
     {
       "from": "tinyrdm",
       "to": "frontend",
-      "kind": "static-assets",
+      "kind": "assets",
       "declared_in": [
         "Dockerfile:39",
         "docker/nginx.conf:5"
       ],
-      "note": "Web image: the built front end is copied into nginx's root, next to the Go server binary."
+      "note": "Web image: the built front end is copied into nginx's root, next to the Go server binary.",
+      "via": "static-assets"
     }
   ],
   "externals": [

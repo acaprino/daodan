@@ -87,8 +87,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The TeslaMate Phoenix LiveView web app and data logger: it polls and streams Tesla vehicle data into PostgreSQL, publishes it over MQTT and serves the settings, charges and drives pages."
+      "description": "The TeslaMate Phoenix LiveView web app and data logger: it polls and streams Tesla vehicle data into PostgreSQL, publishes it over MQTT and serves the settings, charges and drives pages.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "assets",
@@ -120,8 +124,10 @@
         "phoenix-liveview"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Browser assets of the TeslaMate web app: the LiveView client, Leaflet map hooks and Bulma styles, bundled with esbuild."
+      "description": "Browser assets of the TeslaMate web app: the LiveView client, Leaflet map hooks and Bulma styles, bundled with esbuild.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "teslamate-rust",
@@ -158,8 +164,10 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "cli",
-      "description": "Early Rust port of TeslaMate: a command line with configuration, OpenTelemetry logging and version handling."
+      "description": "Early Rust port of TeslaMate: a command line with configuration, OpenTelemetry logging and version handling.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "teslamate",
@@ -193,8 +201,10 @@
         "port": null
       },
       "runnable": false,
-      "type": "docs",
-      "description": "The TeslaMate documentation site, built with Docusaurus."
+      "description": "The TeslaMate documentation site, built with Docusaurus.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": null,
@@ -221,8 +231,12 @@
         "port": 3000
       },
       "runnable": true,
-      "type": "web",
-      "description": "TeslaMate's Grafana image: the provisioned PostgreSQL data source and the dashboards that show drives, charges and statistics."
+      "description": "TeslaMate's Grafana image: the provisioned PostgreSQL data source and the dashboards that show drives, charges and statistics.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -260,69 +274,79 @@
         "treefmt",
         "reuse",
         "zizmor",
-        "github-actions",
+        "github.actions",
         "mosquitto",
         "postgresql",
         "grafana"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Repository root: the Dockerfile and Makefile of the app image, the Nix flake with the package, NixOS module, devenv services and checks."
+      "description": "Repository root: the Dockerfile and Makefile of the app image, the Nix flake with the package, NixOS module, devenv services and checks.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
-      "from": "teslamate",
+      "from": "teslamate@elixir",
       "from_root": "elixir",
       "to": "assets",
-      "kind": "builds-assets",
-      "declared_in": "elixir/mix.exs:96"
+      "kind": "assets",
+      "declared_in": "elixir/mix.exs:96",
+      "via": "builds-assets"
     },
     {
       "from": "assets",
-      "to": "teslamate",
+      "to": "teslamate@elixir",
       "to_root": "elixir",
-      "kind": "local-file-dependency",
-      "declared_in": "elixir/assets/package.json:16"
+      "kind": "dependency",
+      "declared_in": "elixir/assets/package.json:16",
+      "via": "local-file-dependency"
     },
     {
-      "from": "teslamate",
+      "from": "teslamate@elixir",
       "from_root": "elixir",
       "to": "grafana",
-      "kind": "reads-dashboards-at-compile-time",
-      "declared_in": "elixir/lib/teslamate_web/views/layout_view.ex:7"
+      "kind": "shared-storage",
+      "declared_in": "elixir/lib/teslamate_web/views/layout_view.ex:7",
+      "via": "reads-dashboards-at-compile-time"
     },
     {
       "from": "grafana",
-      "to": "teslamate",
+      "to": "teslamate@elixir",
       "to_root": "elixir",
-      "kind": "links-to-routes",
-      "declared_in": "grafana/dashboards/internal/drive-details.json:38"
+      "kind": "http",
+      "declared_in": "grafana/dashboards/internal/drive-details.json:38",
+      "via": "links-to-routes"
     },
     {
       "from": ".",
-      "to": "teslamate",
+      "to": "teslamate@elixir",
       "to_root": "elixir",
-      "kind": "packages-release",
-      "declared_in": "nix/flake-modules/package.nix:87"
+      "kind": "embeds",
+      "declared_in": "nix/flake-modules/package.nix:87",
+      "via": "packages-release"
     },
     {
       "from": ".",
       "to": "assets",
-      "kind": "packages-assets",
-      "declared_in": "nix/flake-modules/package.nix:70"
+      "kind": "assets",
+      "declared_in": "nix/flake-modules/package.nix:70",
+      "via": "packages-assets"
     },
     {
       "from": ".",
       "to": "teslamate-rust",
-      "kind": "packages-crate",
-      "declared_in": "nix/flake-modules/teslamate-rust.nix:18"
+      "kind": "dependency",
+      "declared_in": "nix/flake-modules/teslamate-rust.nix:18",
+      "via": "packages-crate"
     },
     {
       "from": ".",
       "to": "grafana",
-      "kind": "provisions-dashboards",
-      "declared_in": "nix/module.nix:417"
+      "kind": "dependency",
+      "declared_in": "nix/module.nix:417",
+      "via": "provisions-dashboards"
     }
   ],
   "externals": [
@@ -532,7 +556,7 @@
   "entry_points": {
     "route": [
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/",
         "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index",
@@ -540,28 +564,28 @@
         "auth": "redirect_unless_signed_in"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/drive/:id/gpx",
         "handler": "elixir/lib/teslamate_web/controllers/drive_controller.ex::gpx",
         "at": "elixir/lib/teslamate_web/router.ex:38"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/notice",
         "handler": "elixir/lib/teslamate_web/controllers/legal_controller.ex::notice",
         "at": "elixir/lib/teslamate_web/router.ex:39"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/license",
         "handler": "elixir/lib/teslamate_web/controllers/legal_controller.ex::license",
         "at": "elixir/lib/teslamate_web/router.ex:40"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/sign_in",
         "kind": "live",
@@ -569,7 +593,7 @@
         "at": "elixir/lib/teslamate_web/router.ex:43"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/settings",
         "kind": "live",
@@ -577,7 +601,7 @@
         "at": "elixir/lib/teslamate_web/router.ex:44"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/geo-fences",
         "kind": "live",
@@ -585,7 +609,7 @@
         "at": "elixir/lib/teslamate_web/router.ex:45"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/geo-fences/new",
         "kind": "live",
@@ -593,7 +617,7 @@
         "at": "elixir/lib/teslamate_web/router.ex:46"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/geo-fences/:id/edit",
         "kind": "live",
@@ -601,7 +625,7 @@
         "at": "elixir/lib/teslamate_web/router.ex:47"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/charge-cost/:id",
         "kind": "live",
@@ -609,7 +633,7 @@
         "at": "elixir/lib/teslamate_web/router.ex:48"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/import",
         "kind": "live",
@@ -617,7 +641,7 @@
         "at": "elixir/lib/teslamate_web/router.ex:49"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "PUT",
         "path": "/api/car/:id/logging/resume",
         "literal": "/car/:id/logging/resume",
@@ -626,7 +650,7 @@
         "prefix_at": "elixir/lib/teslamate_web/router.ex:53"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "PUT",
         "path": "/api/car/:id/logging/suspend",
         "literal": "/car/:id/logging/suspend",
@@ -635,7 +659,7 @@
         "prefix_at": "elixir/lib/teslamate_web/router.ex:53"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/health_check",
         "kind": "plug",
@@ -643,7 +667,7 @@
         "at": "elixir/lib/teslamate_web/health_check.ex:6"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/live",
         "kind": "websocket",
@@ -651,7 +675,7 @@
         "at": "elixir/lib/teslamate_web/endpoint.ex:13"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "method": "GET",
         "path": "/assets/*",
         "literal": "Plug.Static",
@@ -661,7 +685,7 @@
     ],
     "page": [
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/car_live/index.html.heex",
         "title": "Home",
         "rendered_by": "elixir/lib/teslamate_web/live/car_live/index.ex::mount",
@@ -669,7 +693,7 @@
         "route": "/"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/car_live/summary.html.heex",
         "title": null,
         "kind": "nested live view per car",
@@ -678,7 +702,7 @@
         "route": "/"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/signin_live/index.html.heex",
         "title": "Sign in",
         "rendered_by": "elixir/lib/teslamate_web/live/signin_live/index.ex::mount",
@@ -686,7 +710,7 @@
         "route": "/sign_in"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/settings_live/index.html.heex",
         "title": "Settings",
         "rendered_by": "elixir/lib/teslamate_web/live/settings_live/index.ex::mount",
@@ -694,7 +718,7 @@
         "route": "/settings"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex",
         "title": "Geo-Fences",
         "rendered_by": "elixir/lib/teslamate_web/live/geofence_live/index.ex::mount",
@@ -702,7 +726,7 @@
         "route": "/geo-fences"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex",
         "title": "Geo-Fences",
         "rendered_by": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount",
@@ -711,7 +735,7 @@
         "also": "/geo-fences/:id/edit"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/charge_live/cost.html.heex",
         "title": "Charge Cost",
         "rendered_by": "elixir/lib/teslamate_web/live/charge_live/cost.ex::mount",
@@ -719,7 +743,7 @@
         "route": "/charge-cost/:id"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "template": "elixir/lib/teslamate_web/live/import_live/index.html.heex",
         "title": "Import",
         "rendered_by": "elixir/lib/teslamate_web/live/import_live/index.ex::mount",
@@ -727,7 +751,7 @@
         "route": "/import"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@website",
         "template": "website/src/pages/index.js",
         "title": "TeslaMate Docs",
         "rendered_by": "website/src/pages/index.js::Home",
@@ -885,19 +909,19 @@
     ],
     "main": [
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate/application.ex::start",
         "at": "elixir/lib/teslamate/application.ex:6",
         "how": "OTP Application callback started by mix phx.server and bin/teslamate start"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate/release.ex::wait_for_database_and_migrate",
         "at": "elixir/lib/teslamate/release.ex:18",
         "how": "Invoked by entrypoint.sh:13 via bin/teslamate eval before server start"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate/release.ex::migrate",
         "at": "elixir/lib/teslamate/release.ex:10",
         "how": "Invoked by NixOS systemd ExecStartPre (nix/module.nix:232)"
@@ -929,42 +953,42 @@
     ],
     "scheduled": [
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Tesla OAuth2 token refresh",
         "symbol": "elixir/lib/teslamate/api.ex::schedule_refresh",
         "at": "elixir/lib/teslamate/api.ex:252",
         "every": "derived from token expires_in (5 minutes retry on error)"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Vehicle state polling",
         "symbol": "elixir/lib/teslamate/vehicles/vehicle.ex::schedule_fetch",
         "at": "elixir/lib/teslamate/vehicles/vehicle.ex:2505",
         "every": "state-dependent polling interval (default 2.5s driving, 5s charging, 15s default, 60s online)"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Address backfill repair",
         "symbol": "elixir/lib/teslamate/repair.ex::init",
         "at": "elixir/lib/teslamate/repair.ex:29",
         "every": "1 hour (plus immediate startup run)"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Terrain elevation backfill repair",
         "symbol": "elixir/lib/teslamate/terrain/repair.ex::handle_continue",
         "at": "elixir/lib/teslamate/terrain/repair.ex:66",
         "every": "6 hours"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "GitHub release update check",
         "symbol": "elixir/lib/teslamate/updater.ex::init",
         "at": "elixir/lib/teslamate/updater.ex:42",
         "every": "72 hours (first run after 5 minutes)"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "LiveView duration counter refresh",
         "symbol": "elixir/lib/teslamate_web/live/car_live/summary.ex::handle_info",
         "at": "elixir/lib/teslamate_web/live/car_live/summary.ex:56",
@@ -973,43 +997,43 @@
     ],
     "event": [
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Phoenix.PubSub vehicle list changes",
         "symbol": "elixir/lib/teslamate/vehicles.ex::subscribe",
         "at": "elixir/lib/teslamate/vehicles.ex:95"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Phoenix.PubSub per-vehicle summary broadcasts",
         "symbol": "elixir/lib/teslamate/vehicles/vehicle.ex::subscribe_to_summary",
         "at": "elixir/lib/teslamate/vehicles/vehicle.ex:230"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Phoenix.PubSub car settings updates",
         "symbol": "elixir/lib/teslamate/settings.ex::subscribe_to_changes",
         "at": "elixir/lib/teslamate/settings.ex:104"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Phoenix.PubSub geo-fence changes",
         "symbol": "elixir/lib/teslamate/locations.ex::subscribe_to_geofences",
         "at": "elixir/lib/teslamate/locations.ex:243"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Phoenix.PubSub import status updates",
         "symbol": "elixir/lib/teslamate/import.ex::subscribe",
         "at": "elixir/lib/teslamate/import.ex:102"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "Tortoise311 MQTT connection lifecycle",
         "symbol": "elixir/lib/teslamate/mqtt/handler.ex::connection",
         "at": "elixir/lib/teslamate/mqtt/handler.ex:7"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "what": "WebSockex Tesla streaming frame handling",
         "symbol": "elixir/lib/tesla_api/stream.ex::handle_connect",
         "at": "elixir/lib/tesla_api/stream.ex:78"
@@ -1023,31 +1047,31 @@
     ],
     "hook": [
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate_web/health_check.ex::call",
         "at": "elixir/lib/teslamate_web/endpoint.ex:11",
         "runs": "before LiveSocket and router on every HTTP request"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate_web/plugs/locale.ex::call",
         "at": "elixir/lib/teslamate_web/router.ex:22",
         "runs": "browser pipeline locale negotiation and Gettext setup"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate_web/router.ex::fetch_settings",
         "at": "elixir/lib/teslamate_web/router.ex:27",
         "runs": "browser pipeline global settings load and session sync"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate_web/live/init_assigns.ex::on_mount",
         "at": "elixir/lib/teslamate_web/live/init_assigns.ex:11",
         "runs": "LiveView on_mount hook restoring Gettext locale"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "symbol": "elixir/lib/teslamate_web/controllers/fallback_controller.ex::call",
         "at": "elixir/lib/teslamate_web/controllers/car_controller.ex:14",
         "runs": "action_fallback for controller errors"
@@ -1055,25 +1079,25 @@
     ],
     "test": [
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "at": "elixir/test/test_helper.exs:29",
         "symbol": "elixir/test/teslamate/vehicles/vehicle_test.exs",
         "runner": "exunit"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "at": "elixir/test/teslamate/grafana/dashboard_queries_test.exs:1",
         "symbol": "elixir/test/teslamate/grafana/dashboard_queries_test.exs",
         "runner": "exunit"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "at": "elixir/test/teslamate_web/live/sign_in_test.exs:1",
         "symbol": "elixir/test/teslamate_web/live/sign_in_test.exs",
         "runner": "exunit"
       },
       {
-        "module": "teslamate",
+        "module": "teslamate@elixir",
         "at": "elixir/test/teslamate_web/controllers/car_controller_test.exs:1",
         "symbol": "elixir/test/teslamate_web/controllers/car_controller_test.exs",
         "runner": "exunit"

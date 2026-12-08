@@ -25,8 +25,10 @@
         "pytest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Python HTTP library: request functions, sessions with cookies and authentication, and a urllib3 transport adapter."
+      "description": "Python HTTP library: request functions, sessions with cookies and authentication, and a urllib3 transport adapter.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

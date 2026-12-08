@@ -112,7 +112,7 @@
         "jacoco",
         "cyclonedx",
         "jmeter",
-        "github-actions",
+        "github.actions",
         "gitpod",
         "devcontainer"
       ],
@@ -128,8 +128,12 @@
         "also": "./gradlew build"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Spring Boot reference web app with Thymeleaf pages to manage a pet clinic's owners, pets, visits and vets over H2, MySQL or PostgreSQL."
+      "description": "Spring Boot reference web app with Thymeleaf pages to manage a pet clinic's owners, pets, visits and vets over H2, MySQL or PostgreSQL.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

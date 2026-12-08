@@ -83,12 +83,16 @@
         "flatpak",
         "foundry",
         "flatpak-builder",
-        "github-actions",
+        "github.actions",
         "flat-manager"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "GJS GTK4/libadwaita playground for prototyping GNOME user interfaces and code in several languages, with a library of demos and a command line for checking them."
+      "description": "GJS GTK4/libadwaita playground for prototyping GNOME user interfaces and code in several languages, with a library of demos and a command line for checking them.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": null,
@@ -117,8 +121,10 @@
         "ltx"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Root npm manifest of the repository's development tools: ESLint, Prettier, Husky hooks and the Rollup bundling of the vendored libraries in src/lib."
+      "description": "Root npm manifest of the repository's development tools: ESLint, Prettier, Husky hooks and the Rollup bundling of the vendored libraries in src/lib.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "workbench-previewer-module",
@@ -143,8 +149,12 @@
         "d-bus"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Vala previewer process that Workbench drives over D-Bus to show the preview window of Vala and Rust sessions."
+      "description": "Vala previewer process that Workbench drives over D-Bus to show the preview window of Vala and Rust sessions.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "workbench-crasher",
@@ -162,8 +172,10 @@
         "libadwaita"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Vala helper that builds a UI definition in a throwaway process so the previewer can detect whether it crashes."
+      "description": "Vala helper that builds a UI definition in a throwaway process so the previewer can detect whether it crashes.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "workbench-0",
@@ -187,8 +199,10 @@
         "gresource"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "C shared library libworkbench, with GObject introspection and VAPI, of widgets and helpers used by the app and the previewer."
+      "description": "C shared library libworkbench, with GObject introspection and VAPI, of widgets and helpers used by the app and the previewer.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "demo",
@@ -216,45 +230,52 @@
         "cdylib"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Rust cdylib template of a Rust session, built with cargo and loaded at run time by the Vala previewer."
+      "description": "Rust cdylib template of a Rust session, built with cargo and loaded at run time by the Vala previewer.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "workbench-previewer-module",
       "to": "workbench-0",
-      "kind": "link",
+      "kind": "dependency",
       "at": "src/Previewer/meson.build:6",
-      "note": "The Vala previewer links libworkbench and uses its VAPI."
+      "note": "The Vala previewer links libworkbench and uses its VAPI.",
+      "via": "link"
     },
     {
       "from": "Workbench",
       "to": "workbench-0",
-      "kind": "gi_import",
+      "kind": "dependency",
       "at": "src/widgets/CodeView.js:13",
-      "note": "The GJS app imports libworkbench through GObject introspection (gi://Workbench)."
+      "note": "The GJS app imports libworkbench through GObject introspection (gi://Workbench).",
+      "via": "gi_import"
     },
     {
       "from": "Workbench",
       "to": "workbench-previewer-module",
-      "kind": "process_spawn",
+      "kind": "launches",
       "at": "src/Previewer/DBusPreviewer.js:32",
-      "note": "Started with the address of a private D-Bus server, then driven through re.sonny.Workbench.previewer_module."
+      "note": "Started with the address of a private D-Bus server, then driven through re.sonny.Workbench.previewer_module.",
+      "via": "process_spawn"
     },
     {
       "from": "Workbench",
       "to": "workbench-crasher",
-      "kind": "process_spawn",
+      "kind": "launches",
       "at": "src/Previewer/utils.js:158",
-      "note": "Run in safe mode to check that a UI definition does not crash."
+      "note": "Run in safe mode to check that a UI definition does not crash.",
+      "via": "process_spawn"
     },
     {
       "from": "Workbench",
       "to": "demo",
-      "kind": "template_copy",
+      "kind": "embeds",
       "at": "src/langs/rust/rust.js:43",
-      "note": "Cargo.toml and Cargo.lock of the template are copied into a Rust session, then built with cargo."
+      "note": "Cargo.toml and Cargo.lock of the template are copied into a Rust session, then built with cargo.",
+      "via": "template_copy"
     }
   ],
   "externals": [

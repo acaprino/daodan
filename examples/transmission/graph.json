@@ -50,8 +50,10 @@
         "gettext"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "libtransmission, the core BitTorrent engine library (sessions, peers, trackers, DHT, RPC server) shared by every Transmission client."
+      "description": "libtransmission, the core BitTorrent engine library (sessions, peers, trackers, DHT, RPC server) shared by every Transmission client.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "transmission-app",
@@ -80,8 +82,10 @@
         "fmt"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Helper library with application-level settings and conversions shared by the Qt and GTK clients."
+      "description": "Helper library with application-level settings and conversions shared by the Qt and GTK clients.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "transmission-daemon",
@@ -112,8 +116,10 @@
         "fmt"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Headless BitTorrent daemon that runs a libtransmission session and serves the RPC interface and Web UI."
+      "description": "Headless BitTorrent daemon that runs a libtransmission session and serves the RPC interface and Web UI.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "transmission-cli",
@@ -142,8 +148,10 @@
         "fmt"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Deprecated command-line client that downloads a single torrent."
+      "description": "Deprecated command-line client that downloads a single torrent.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "transmission-create",
@@ -174,8 +182,10 @@
         "fmt"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command-line tool that creates .torrent files."
+      "description": "Command-line tool that creates .torrent files.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "transmission-edit",
@@ -206,8 +216,10 @@
         "fmt"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command-line tool that edits the announce URLs of .torrent files."
+      "description": "Command-line tool that edits the announce URLs of .torrent files.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "transmission-remote",
@@ -239,8 +251,10 @@
         "json-rpc"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command-line remote control for a Transmission daemon or client over RPC."
+      "description": "Command-line remote control for a Transmission daemon or client over RPC.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "transmission-show",
@@ -271,8 +285,10 @@
         "fmt"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command-line tool that prints the metadata of a .torrent file or magnet link."
+      "description": "Command-line tool that prints the metadata of a .torrent file or magnet link.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "transmission-qt-lib",
@@ -307,8 +323,10 @@
         "json-rpc"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Static library with the dialogs, models and RPC client of the Qt desktop client."
+      "description": "Static library with the dialogs, models and RPC client of the Qt desktop client.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "transmission-qt",
@@ -338,8 +356,12 @@
         "qt6"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Qt desktop BitTorrent client, the executable built on transmission-qt-lib."
+      "description": "Qt desktop BitTorrent client, the executable built on transmission-qt-lib.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "transmission-gtk",
@@ -380,8 +402,12 @@
         "dbus"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "GTK desktop BitTorrent client for Linux desktops."
+      "description": "GTK desktop BitTorrent client for Linux desktops.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "vdkqueue",
@@ -405,8 +431,10 @@
         "kqueue"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Objective-C kqueue file-watching library linked into the macOS client."
+      "description": "Objective-C kqueue file-watching library linked into the macOS client.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "transmission-mac-qlappex",
@@ -437,8 +465,10 @@
         "appkit"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "macOS QuickLook extension that previews .torrent files in Finder."
+      "description": "macOS QuickLook extension that previews .torrent files in Finder.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "transmission-mac",
@@ -471,8 +501,12 @@
         "usernotifications"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Native macOS Cocoa BitTorrent client built with CMake."
+      "description": "Native macOS Cocoa BitTorrent client built with CMake.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "MadlerCrcany",
@@ -500,8 +534,10 @@
         "cmake"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Vendored CRC computation library linked into libtransmission."
+      "description": "Vendored CRC computation library linked into libtransmission.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "wildmat",
@@ -529,8 +565,10 @@
         "cmake"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Vendored wildcard pattern matching library linked into libtransmission."
+      "description": "Vendored wildcard pattern matching library linked into libtransmission.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "subprocess-test",
@@ -553,8 +591,10 @@
         "cmake"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Helper executable spawned by the libtransmission subprocess tests."
+      "description": "Helper executable spawned by the libtransmission subprocess tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "libtransmission-test",
@@ -580,8 +620,10 @@
         "ctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "GoogleTest suite of libtransmission."
+      "description": "GoogleTest suite of libtransmission.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "libtransmission-app-test",
@@ -606,8 +648,10 @@
         "ctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "GoogleTest suite of libtransmission-app."
+      "description": "GoogleTest suite of libtransmission-app.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "qt-test-filterbar",
@@ -632,8 +676,10 @@
         "ctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Qt Test of the Qt client's filter bar."
+      "description": "Qt Test of the Qt client's filter bar.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "qt-test-prefs",
@@ -658,8 +704,10 @@
         "ctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Qt Test of the Qt client's preferences."
+      "description": "Qt Test of the Qt client's preferences.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "qt-test-rpcclient",
@@ -684,8 +732,10 @@
         "ctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Qt Test of the Qt client's RPC client."
+      "description": "Qt Test of the Qt client's RPC client.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "qt-test-session",
@@ -710,8 +760,10 @@
         "ctest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Qt Test of the Qt client's session handling."
+      "description": "Qt Test of the Qt client's session handling.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "transmission-web",
@@ -753,8 +805,12 @@
         "json-rpc"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Browser Web UI for remote control of Transmission, bundled with esbuild and served by the daemon's RPC server."
+      "description": "Browser Web UI for remote control of Transmission, bundled with esbuild and served by the daemon's RPC server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -806,8 +862,10 @@
         "vcpkg"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Android library that builds libtransmission with the NDK for a host Android app."
+      "description": "Android library that builds libtransmission with the NDK for a host Android app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Transmission",
@@ -836,8 +894,12 @@
         "quicklook"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Native macOS Cocoa BitTorrent client built from the Xcode project."
+      "description": "Native macOS Cocoa BitTorrent client built from the Xcode project.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "QuickLookExtension",
@@ -862,8 +924,10 @@
         "quicklook"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Xcode target of the QuickLook extension that previews .torrent files in Finder, embedded in Transmission.app."
+      "description": "Xcode target of the QuickLook extension that previews .torrent files in Finder, embedded in Transmission.app.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "libtransmission",
@@ -882,8 +946,10 @@
         "commoncrypto"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Xcode target of the libtransmission static library linked into the macOS app and tools."
+      "description": "Xcode target of the libtransmission static library linked into the macOS app and tools.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "transmissioncli",
@@ -900,208 +966,243 @@
         "cpp20"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Xcode target of the deprecated command-line client built from cli/cli.cc."
+      "description": "Xcode target of the deprecated command-line client built from cli/cli.cc.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "transmission",
       "to": "MadlerCrcany",
-      "kind": "cmake-link",
-      "declared_in": "libtransmission/CMakeLists.txt:295"
+      "kind": "project-reference",
+      "declared_in": "libtransmission/CMakeLists.txt:295",
+      "via": "cmake-link"
     },
     {
       "from": "transmission",
       "to": "wildmat",
-      "kind": "cmake-link",
-      "declared_in": "libtransmission/CMakeLists.txt:293"
+      "kind": "project-reference",
+      "declared_in": "libtransmission/CMakeLists.txt:293",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-daemon",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "daemon/CMakeLists.txt:35"
+      "kind": "project-reference",
+      "declared_in": "daemon/CMakeLists.txt:35",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-cli",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "cli/CMakeLists.txt:9"
+      "kind": "project-reference",
+      "declared_in": "cli/CMakeLists.txt:9",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-create",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "utils/CMakeLists.txt:10"
+      "kind": "project-reference",
+      "declared_in": "utils/CMakeLists.txt:10",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-edit",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "utils/CMakeLists.txt:10"
+      "kind": "project-reference",
+      "declared_in": "utils/CMakeLists.txt:10",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-remote",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "utils/CMakeLists.txt:10"
+      "kind": "project-reference",
+      "declared_in": "utils/CMakeLists.txt:10",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-show",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "utils/CMakeLists.txt:10"
+      "kind": "project-reference",
+      "declared_in": "utils/CMakeLists.txt:10",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-qt-lib",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "qt/CMakeLists.txt:217"
+      "kind": "project-reference",
+      "declared_in": "qt/CMakeLists.txt:217",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-qt-lib",
       "to": "transmission-app",
-      "kind": "cmake-link",
-      "declared_in": "qt/CMakeLists.txt:216"
+      "kind": "project-reference",
+      "declared_in": "qt/CMakeLists.txt:216",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-qt",
       "to": "transmission-qt-lib",
-      "kind": "cmake-link",
-      "declared_in": "qt/CMakeLists.txt:243"
+      "kind": "project-reference",
+      "declared_in": "qt/CMakeLists.txt:243",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-gtk",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "gtk/CMakeLists.txt:185"
+      "kind": "project-reference",
+      "declared_in": "gtk/CMakeLists.txt:185",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-gtk",
       "to": "transmission-app",
-      "kind": "cmake-link",
-      "declared_in": "gtk/CMakeLists.txt:184"
+      "kind": "project-reference",
+      "declared_in": "gtk/CMakeLists.txt:184",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-mac-qlappex",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "macosx/QuickLookExtension/CMakeLists.txt:100"
+      "kind": "project-reference",
+      "declared_in": "macosx/QuickLookExtension/CMakeLists.txt:100",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-mac",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "macosx/CMakeLists.txt:404"
+      "kind": "project-reference",
+      "declared_in": "macosx/CMakeLists.txt:404",
+      "via": "cmake-link"
     },
     {
       "from": "transmission-mac",
       "to": "vdkqueue",
-      "kind": "cmake-link",
-      "declared_in": "macosx/CMakeLists.txt:406"
+      "kind": "project-reference",
+      "declared_in": "macosx/CMakeLists.txt:406",
+      "via": "cmake-link"
     },
     {
       "from": "subprocess-test",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "tests/libtransmission/CMakeLists.txt:124"
+      "kind": "project-reference",
+      "declared_in": "tests/libtransmission/CMakeLists.txt:124",
+      "via": "cmake-link"
     },
     {
       "from": "libtransmission-test",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "tests/libtransmission/CMakeLists.txt:94"
+      "kind": "project-reference",
+      "declared_in": "tests/libtransmission/CMakeLists.txt:94",
+      "via": "cmake-link"
     },
     {
       "from": "libtransmission-test",
       "to": "subprocess-test",
-      "kind": "cmake-dependency",
-      "declared_in": "tests/libtransmission/CMakeLists.txt:126"
+      "kind": "project-reference",
+      "declared_in": "tests/libtransmission/CMakeLists.txt:126",
+      "via": "cmake-dependency"
     },
     {
       "from": "libtransmission-app-test",
       "to": "transmission",
-      "kind": "cmake-link",
-      "declared_in": "tests/libtransmission-app/CMakeLists.txt:18"
+      "kind": "project-reference",
+      "declared_in": "tests/libtransmission-app/CMakeLists.txt:18",
+      "via": "cmake-link"
     },
     {
       "from": "libtransmission-app-test",
       "to": "transmission-app",
-      "kind": "cmake-link",
-      "declared_in": "tests/libtransmission-app/CMakeLists.txt:17"
+      "kind": "project-reference",
+      "declared_in": "tests/libtransmission-app/CMakeLists.txt:17",
+      "via": "cmake-link"
     },
     {
       "from": "qt-test-filterbar",
       "to": "transmission-qt-lib",
-      "kind": "cmake-link",
-      "declared_in": "tests/qt/CMakeLists.txt:6"
+      "kind": "project-reference",
+      "declared_in": "tests/qt/CMakeLists.txt:6",
+      "via": "cmake-link"
     },
     {
       "from": "qt-test-prefs",
       "to": "transmission-qt-lib",
-      "kind": "cmake-link",
-      "declared_in": "tests/qt/CMakeLists.txt:6"
+      "kind": "project-reference",
+      "declared_in": "tests/qt/CMakeLists.txt:6",
+      "via": "cmake-link"
     },
     {
       "from": "qt-test-rpcclient",
       "to": "transmission-qt-lib",
-      "kind": "cmake-link",
-      "declared_in": "tests/qt/CMakeLists.txt:6"
+      "kind": "project-reference",
+      "declared_in": "tests/qt/CMakeLists.txt:6",
+      "via": "cmake-link"
     },
     {
       "from": "qt-test-session",
       "to": "transmission-qt-lib",
-      "kind": "cmake-link",
-      "declared_in": "tests/qt/CMakeLists.txt:6"
+      "kind": "project-reference",
+      "declared_in": "tests/qt/CMakeLists.txt:6",
+      "via": "cmake-link"
     },
     {
       "from": "android",
       "to": "transmission",
-      "kind": "external-native-build",
-      "declared_in": "android/build.gradle:43"
+      "kind": "build-dependency",
+      "declared_in": "android/build.gradle:43",
+      "via": "external-native-build"
     },
     {
       "from": "Transmission",
       "to": "libtransmission",
-      "kind": "xcode-dependency",
-      "declared_in": "Transmission.xcodeproj/project.pbxproj:2747"
+      "kind": "project-reference",
+      "declared_in": "Transmission.xcodeproj/project.pbxproj:2747",
+      "via": "xcode-dependency"
     },
     {
       "from": "Transmission",
       "to": "QuickLookExtension",
-      "kind": "xcode-dependency",
-      "declared_in": "Transmission.xcodeproj/project.pbxproj:2748"
+      "kind": "project-reference",
+      "declared_in": "Transmission.xcodeproj/project.pbxproj:2748",
+      "via": "xcode-dependency"
     },
     {
       "from": "QuickLookExtension",
       "to": "libtransmission",
-      "kind": "xcode-dependency",
-      "declared_in": "Transmission.xcodeproj/project.pbxproj:2993"
+      "kind": "project-reference",
+      "declared_in": "Transmission.xcodeproj/project.pbxproj:2993",
+      "via": "xcode-dependency"
     },
     {
       "from": "transmissioncli",
       "to": "libtransmission",
-      "kind": "xcode-dependency",
-      "declared_in": "Transmission.xcodeproj/project.pbxproj:2727"
+      "kind": "project-reference",
+      "declared_in": "Transmission.xcodeproj/project.pbxproj:2727",
+      "via": "xcode-dependency"
     },
     {
       "from": "transmission-web",
       "to": "transmission",
-      "kind": "http-rpc",
-      "declared_in": "web/src/remote.js:55"
+      "kind": "rpc",
+      "declared_in": "web/src/remote.js:55",
+      "via": "http-rpc"
     },
     {
       "from": "transmission-qt-lib",
       "to": "transmission",
-      "kind": "http-rpc",
-      "declared_in": "qt/RpcClient.cc:139"
+      "kind": "rpc",
+      "declared_in": "qt/RpcClient.cc:139",
+      "via": "http-rpc"
     },
     {
       "from": "transmission-remote",
       "to": "transmission",
-      "kind": "http-rpc",
-      "declared_in": "utils/remote.cc:2458"
+      "kind": "rpc",
+      "declared_in": "utils/remote.cc:2458",
+      "via": "http-rpc"
     }
   ],
   "externals": [

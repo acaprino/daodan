@@ -94,7 +94,7 @@
         "pkg-config",
         "gcov",
         "qemu",
-        "github-actions",
+        "github.actions",
         "oss-fuzz",
         "chocolatey",
         "apt",
@@ -130,8 +130,10 @@
         "runner": "ctest"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The zlib C compression library (deflate, inflate, gzip file functions), built as shared and static libz with its example and minigzip test programs."
+      "description": "The zlib C compression library (deflate, inflate, gzip file functions), built as shared and static libz with its example and minigzip test programs.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "minizip",
@@ -200,8 +202,10 @@
         "runner": "make"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Contributed zip and unzip library on top of zlib (libminizip), with the minizip and miniunz demo programs."
+      "description": "Contributed zip and unzip library on top of zlib (libminizip), with the minizip and miniunz demo programs.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "blast",
@@ -237,8 +241,10 @@
         "runner": "make"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Contributed C routine that decompresses the output of the PKWare Data Compression Library, with a test driver."
+      "description": "Contributed C routine that decompresses the output of the PKWare Data Compression Library, with a test driver.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "puff",
@@ -281,8 +287,10 @@
         "runner": "make"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Small, low-memory reference inflate routine that also documents the deflate format, with a test driver."
+      "description": "Small, low-memory reference inflate routine that also documents the deflate format, with a test driver.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "untgz",
@@ -324,8 +332,10 @@
         "declared_in": "contrib/untgz/Makefile:4"
       },
       "runnable": false,
-      "type": "example",
-      "description": "Contributed sample program that lists and extracts gzip'd tar files using zlib."
+      "description": "Contributed sample program that lists and extracts gzip'd tar files using zlib.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "DotZLib",
@@ -367,8 +377,10 @@
         "declared_in": "contrib/dotzlib/readme.txt:48"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Contributed .NET class library that wraps the zlib DLL for C# and Visual C++ .NET."
+      "description": "Contributed .NET class library that wraps the zlib DLL for C# and Visual C++ .NET.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "nuget",
@@ -401,8 +413,10 @@
         "zlib"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "MSBuild packaging project with no code that produces a NuGet package of the prebuilt zlib libraries."
+      "description": "MSBuild packaging project with no code that produces a NuGet package of the prebuilt zlib libraries.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "Zlib",
@@ -436,8 +450,10 @@
         "declared_in": "contrib/ada/readme.txt:41"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Contributed Ada binding of zlib (ZLib.Ada) with small demo and test programs."
+      "description": "Contributed Ada binding of zlib (ZLib.Ada) with small demo and test programs.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -480,66 +496,76 @@
         "miniunz"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Visual Studio solutions and project files, with no code of their own, that build zlib and minizip on Windows."
+      "description": "Visual Studio solutions and project files, with no code of their own, that build zlib and minizip on Windows.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "minizip",
       "to": "zlib",
-      "kind": "links",
+      "kind": "dependency",
       "declared_in": "contrib/minizip/Makefile:4",
-      "note": "Links ../../libz.a in Makefile and -lz in Makefile.am:25"
+      "note": "Links ../../libz.a in Makefile and -lz in Makefile.am:25",
+      "via": "links"
     },
     {
       "from": "untgz",
       "to": "zlib",
-      "kind": "links",
+      "kind": "dependency",
       "declared_in": "contrib/untgz/Makefile:4",
-      "note": "Links ../../libz.a (or ..\\..\\zlib.lib in Makefile.msc:4) and builds root zlib if missing"
+      "note": "Links ../../libz.a (or ..\\..\\zlib.lib in Makefile.msc:4) and builds root zlib if missing",
+      "via": "links"
     },
     {
       "from": "DotZLib",
       "to": "zlib",
-      "kind": "ffi",
+      "kind": "ipc",
       "declared_in": "contrib/dotzlib/DotZLib/Deflater.cs:21",
-      "note": "P/Invoke bindings against ZLIB1.dll across Deflater.cs, Inflater.cs, GZipStream.cs, ChecksumImpl.cs, and DotZLib.cs"
+      "note": "P/Invoke bindings against ZLIB1.dll across Deflater.cs, Inflater.cs, GZipStream.cs, ChecksumImpl.cs, and DotZLib.cs",
+      "via": "ffi"
     },
     {
       "from": "Zlib",
       "to": "zlib",
-      "kind": "links",
+      "kind": "dependency",
       "declared_in": "contrib/ada/zlib.gpr:13",
-      "note": "Ada thin/thick binding linking -lz"
+      "note": "Ada thin/thick binding linking -lz",
+      "via": "links"
     },
     {
       "from": "contrib/vstudio",
       "to": "zlib",
-      "kind": "compiles",
+      "kind": "build-dependency",
       "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:817",
-      "note": "Compiles the 15 root zlib C sources into zlibwapi.dll and zlibstat.lib"
+      "note": "Compiles the 15 root zlib C sources into zlibwapi.dll and zlibstat.lib",
+      "via": "compiles"
     },
     {
       "from": "contrib/vstudio",
       "to": "minizip",
-      "kind": "compiles",
+      "kind": "build-dependency",
       "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:829",
-      "note": "Bundles ioapi.c, iowin32.c, unzip.c, zip.c into zlibwapi.dll and builds minizip/miniunz projects"
+      "note": "Bundles ioapi.c, iowin32.c, unzip.c, zip.c into zlibwapi.dll and builds minizip/miniunz projects",
+      "via": "compiles"
     },
     {
       "from": "nuget",
       "to": "contrib/vstudio",
-      "kind": "packages",
+      "kind": "dependency",
       "declared_in": "contrib/nuget/nuget.csproj:24",
-      "note": "Packages Windows zlibwapi.dll and zlibwapi.pdb from ../vstudio/vc17/"
+      "note": "Packages Windows zlibwapi.dll and zlibwapi.pdb from ../vstudio/vc17/",
+      "via": "packages"
     },
     {
       "from": "nuget",
       "to": "zlib",
-      "kind": "packages",
+      "kind": "dependency",
       "declared_in": "contrib/nuget/nuget.csproj:34",
-      "note": "Packages prebuilt Linux libz.so and macOS libz.dylib binaries into madler.zlib.redist"
+      "note": "Packages prebuilt Linux libz.so and macOS libz.dylib binaries into madler.zlib.redist",
+      "via": "packages"
     }
   ],
   "externals": [

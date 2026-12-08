@@ -70,7 +70,7 @@
         "batch",
         "jupyter",
         "google-colab",
-        "github-actions"
+        "github.actions"
       ],
       "start": {
         "command": "python app.py",
@@ -84,8 +84,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Gradio web interface for Whisper: transcribes files, YouTube links and microphone audio to subtitles, with voice activity detection, background music separation, speaker diarization and subtitle translation."
+      "description": "Gradio web interface for Whisper: transcribes files, YouTube links and microphone audio to subtitles, with voice activity detection, background music separation, speaker diarization and subtitle translation.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -142,7 +146,7 @@
         "ffmpeg",
         "docker",
         "docker-compose",
-        "github-actions"
+        "github.actions"
       ],
       "start": {
         "command": "uvicorn backend.main:app --host 0.0.0.0 --port 8000",
@@ -156,15 +160,17 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "service",
-      "description": "FastAPI REST API over the same modules: transcription, VAD and background music separation tasks, polled through task records in a database."
+      "description": "FastAPI REST API over the same modules: transcription, VAD and background music separation tasks, polled through task records in a database.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "backend",
       "to": ".",
-      "kind": "includes ../requirements.txt and imports modules.*",
+      "kind": "dependency",
       "declared_in": [
         "backend/requirements-backend.txt:2",
         "backend/main.py:18",
@@ -172,7 +178,8 @@
         "backend/routers/transcription/router.py:13",
         "backend/routers/vad/router.py:12",
         "backend/routers/bgm_separation/router.py:14"
-      ]
+      ],
+      "via": "includes ../requirements.txt and imports modules.*"
     }
   ],
   "externals": [

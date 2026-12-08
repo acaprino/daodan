@@ -41,11 +41,13 @@
         "compose-compiler",
         "room",
         "ktfmt",
-        "github-actions"
+        "github.actions"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Root Gradle build that declares the plugin aliases and the modules of the Seal app."
+      "description": "Root Gradle build that declares the plugin aliases and the modules of the Seal app.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -94,13 +96,17 @@
         "youtubedl-android",
         "ffmpeg",
         "aria2c",
-        "junit4",
+        "junit",
         "espresso",
         "ktfmt"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "Jetpack Compose Android app that downloads video and audio with an embedded yt-dlp, FFmpeg and aria2c."
+      "description": "Jetpack Compose Android app that downloads video and audio with an embedded yt-dlp, FFmpeg and aria2c.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": ":color",
@@ -138,8 +144,10 @@
         "material-color-utilities"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Android library generating Material You dynamic color schemes for the app's Compose theme."
+      "description": "Android library generating Material You dynamic color schemes for the app's Compose theme.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":buildSrc",
@@ -162,34 +170,40 @@
         "gradle-kotlin-dsl"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Gradle build logic holding the app's version definitions used at configuration time."
+      "description": "Gradle build logic holding the app's version definitions used at configuration time.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": ":",
       "to": ":app",
-      "kind": "gradle-workspace-member",
-      "declared_in": "settings.gradle.kts:20"
+      "kind": "workspace-member",
+      "declared_in": "settings.gradle.kts:20",
+      "via": "gradle-workspace-member"
     },
     {
       "from": ":",
       "to": ":color",
-      "kind": "gradle-workspace-member",
-      "declared_in": "settings.gradle.kts:21"
+      "kind": "workspace-member",
+      "declared_in": "settings.gradle.kts:21",
+      "via": "gradle-workspace-member"
     },
     {
       "from": ":app",
       "to": ":color",
-      "kind": "gradle-project-dependency",
-      "declared_in": "app/build.gradle.kts:162"
+      "kind": "dependency",
+      "declared_in": "app/build.gradle.kts:162",
+      "via": "gradle-project-dependency"
     },
     {
       "from": ":app",
       "to": ":buildSrc",
-      "kind": "gradle-buildsrc-convention",
-      "declared_in": "app/build.gradle.kts:25"
+      "kind": "config",
+      "declared_in": "app/build.gradle.kts:25",
+      "via": "gradle-buildsrc-convention"
     }
   ],
   "externals": [

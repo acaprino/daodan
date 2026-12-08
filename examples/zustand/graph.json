@@ -18,8 +18,10 @@
         "pnpm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "State management library for React, with a vanilla store and optional middleware such as persistence."
+      "description": "State management library for React, with a vanilla store and optional middleware such as persistence.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "zustand-demo",
@@ -36,8 +38,10 @@
         "Vite"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets."
+      "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "zustand-starter",
@@ -54,8 +58,10 @@
         "Vite"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Vite and React starter example: a counter kept in a Zustand store."
+      "description": "Vite and React starter example: a counter kept in a Zustand store.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [],

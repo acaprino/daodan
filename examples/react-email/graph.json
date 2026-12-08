@@ -20,8 +20,10 @@
         "Next.js"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release."
+      "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "demo",
@@ -37,8 +39,10 @@
         "React Email demo"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Preview app of the checked-in example email templates, served by the email CLI run from source."
+      "description": "Preview app of the checked-in example email templates, served by the email CLI run from source.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "docs",
@@ -54,8 +58,10 @@
         "Mintlify"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "The Mintlify documentation site of React Email."
+      "description": "The Mintlify documentation site of React Email.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "web",
@@ -71,8 +77,12 @@
         "Next.js"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The react.email website, a Next.js app with the component gallery and editor examples."
+      "description": "The react.email website, a Next.js app with the component gallery and editor examples.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@benchmarks/tailwind-component",
@@ -88,8 +98,10 @@
         "Tailwind CSS"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "tinybench benchmarks that measure the rendering cost of the Tailwind component."
+      "description": "tinybench benchmarks that measure the rendering cost of the Tailwind component.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "@benchmarks/ui",
@@ -105,8 +117,10 @@
         "React"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "tinybench benchmarks that time email previews served by the preview server."
+      "description": "tinybench benchmarks that time email previews served by the preview server.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "create-email",
@@ -122,8 +136,10 @@
         "Node.js"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command line that scaffolds a new React Email project from a template."
+      "description": "Command line that scaffolds a new React Email project from a template.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "@react-email/editor",
@@ -139,8 +155,10 @@
         "React editor"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "A rich text editor for editing and building email templates."
+      "description": "A rich text editor for editing and building email templates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "react-email",
@@ -156,8 +174,10 @@
         "React Email CLI"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "The email command line (dev, build, start, export of a live preview of email templates) and the React Email components."
+      "description": "The email command line (dev, build, start, export of a live preview of email templates) and the React Email components.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "@react-email/render",
@@ -173,8 +193,10 @@
         "React DOM streaming"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Transforms React components into HTML email templates."
+      "description": "Transforms React components into HTML email templates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "tsconfig",
@@ -190,8 +212,10 @@
         "TypeScript config"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Shared TypeScript configuration files of the workspace."
+      "description": "Shared TypeScript configuration files of the workspace.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@react-email/ui",
@@ -207,8 +231,12 @@
         "React"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The Next.js preview app that shows email templates live in the browser."
+      "description": "The Next.js preview app that shows email templates live in the browser.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "email-dev",
@@ -224,8 +252,10 @@
         "tsx"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Private wrapper that runs the email command line from its TypeScript source with tsx."
+      "description": "Private wrapper that runs the email command line from its TypeScript source with tsx.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "playground",
@@ -241,166 +271,194 @@
         "React Email preview"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Playground to experiment with the components from source in the live preview."
+      "description": "Playground to experiment with the components from source in the live preview.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "demo",
       "to": "react-email",
-      "kind": "workspace-dependency",
-      "at": "apps/demo/package.json"
+      "kind": "dependency",
+      "at": "apps/demo/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "demo",
       "to": "email-dev",
-      "kind": "workspace-dependency",
-      "at": "apps/demo/package.json"
+      "kind": "dependency",
+      "at": "apps/demo/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "demo",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "apps/demo/package.json"
+      "kind": "dependency",
+      "at": "apps/demo/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "demo",
       "to": "@react-email/ui",
-      "kind": "workspace-dependency",
-      "at": "apps/demo/package.json"
+      "kind": "dependency",
+      "at": "apps/demo/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "@react-email/editor",
-      "kind": "workspace-dependency",
-      "at": "apps/web/package.json"
+      "kind": "dependency",
+      "at": "apps/web/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "@react-email/render",
-      "kind": "workspace-dependency",
-      "at": "apps/web/package.json"
+      "kind": "dependency",
+      "at": "apps/web/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "email-dev",
-      "kind": "workspace-dependency",
-      "at": "apps/web/package.json"
+      "kind": "dependency",
+      "at": "apps/web/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "react-email",
-      "kind": "workspace-dependency",
-      "at": "apps/web/package.json"
+      "kind": "dependency",
+      "at": "apps/web/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "@react-email/ui",
-      "kind": "workspace-dependency",
-      "at": "apps/web/package.json"
+      "kind": "dependency",
+      "at": "apps/web/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "apps/web/package.json"
+      "kind": "dependency",
+      "at": "apps/web/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/tailwind-component",
       "to": "@react-email/render",
-      "kind": "workspace-dependency",
-      "at": "benchmarks/tailwind/package.json"
+      "kind": "dependency",
+      "at": "benchmarks/tailwind/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/tailwind-component",
       "to": "react-email",
-      "kind": "workspace-dependency",
-      "at": "benchmarks/tailwind/package.json"
+      "kind": "dependency",
+      "at": "benchmarks/tailwind/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/tailwind-component",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "benchmarks/tailwind/package.json"
+      "kind": "dependency",
+      "at": "benchmarks/tailwind/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/ui",
       "to": "react-email",
-      "kind": "workspace-dependency",
-      "at": "benchmarks/ui/package.json"
+      "kind": "dependency",
+      "at": "benchmarks/ui/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/ui",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "benchmarks/ui/package.json"
+      "kind": "dependency",
+      "at": "benchmarks/ui/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "create-email",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "packages/create-email/package.json"
+      "kind": "dependency",
+      "at": "packages/create-email/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@react-email/editor",
       "to": "react-email",
-      "kind": "workspace-dependency",
-      "at": "packages/editor/package.json"
+      "kind": "dependency",
+      "at": "packages/editor/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@react-email/editor",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "packages/editor/package.json"
+      "kind": "dependency",
+      "at": "packages/editor/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "react-email",
       "to": "@react-email/render",
-      "kind": "workspace-dependency",
-      "at": "packages/react-email/package.json"
+      "kind": "dependency",
+      "at": "packages/react-email/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@react-email/render",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "packages/render/package.json"
+      "kind": "dependency",
+      "at": "packages/render/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "@react-email/ui",
       "to": "react-email",
-      "kind": "workspace-dependency",
-      "at": "packages/ui/package.json"
+      "kind": "dependency",
+      "at": "packages/ui/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "react-email",
-      "kind": "workspace-dependency",
-      "at": "playground/package.json"
+      "kind": "dependency",
+      "at": "playground/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "email-dev",
-      "kind": "workspace-dependency",
-      "at": "playground/package.json"
+      "kind": "dependency",
+      "at": "playground/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "@react-email/ui",
-      "kind": "workspace-dependency",
-      "at": "playground/package.json"
+      "kind": "dependency",
+      "at": "playground/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "playground/package.json"
+      "kind": "dependency",
+      "at": "playground/package.json",
+      "via": "workspace-dependency"
     },
     {
       "from": "react-email-monorepo",
       "to": "tsconfig",
-      "kind": "workspace-dependency",
-      "at": "package.json"
+      "kind": "dependency",
+      "at": "package.json",
+      "via": "workspace-dependency"
     }
   ],
   "externals": [],

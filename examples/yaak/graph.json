@@ -25,8 +25,10 @@
         "rusqlite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Orchestrates sending, importing and plugin events on top of the models, templates and HTTP engine."
+      "description": "Orchestrates sending, importing and plugin events on top of the models, templates and HTTP engine.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-api",
@@ -50,8 +52,10 @@
         "reqwest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "HTTP client for Yaak's own web API."
+      "description": "HTTP client for Yaak's own web API.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-commands",
@@ -76,8 +80,10 @@
         "rusqlite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Command handlers of the RPC surface, written against a host trait instead of a particular host."
+      "description": "Command handlers of the RPC surface, written against a host trait instead of a particular host.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-common",
@@ -101,8 +107,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared helpers: subprocess commands, data directories, platform detection and serde utilities."
+      "description": "Shared helpers: subprocess commands, data directories, platform detection and serde utilities.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-core",
@@ -125,8 +133,10 @@
         "cargo"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Core abstractions and context types that let Yaak run without Tauri."
+      "description": "Core abstractions and context types that let Yaak run without Tauri.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-crypto",
@@ -152,8 +162,10 @@
         "keyring"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Encryption of workspace secrets with master and per-workspace keys."
+      "description": "Encryption of workspace secrets with master and per-workspace keys.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-filter",
@@ -176,8 +188,10 @@
         "cargo"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "JSONPath and XPath filtering of response text."
+      "description": "JSONPath and XPath filtering of response text.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-git",
@@ -204,8 +218,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Git operations (clone, commit, branch, push, pull) for synced workspaces."
+      "description": "Git operations (clone, commit, branch, push, pull) for synced workspaces.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-grpc",
@@ -232,8 +248,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "gRPC client with reflection and dynamic messages."
+      "description": "gRPC client with reflection and dynamic messages.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-http",
@@ -258,8 +276,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The HTTP send engine: client, cookies, DNS and decompression."
+      "description": "The HTTP send engine: client, cookies, DNS and decompression.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-lifecycle",
@@ -282,8 +302,10 @@
         "cargo"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Lifecycle hooks shared by the desktop, browser and CLI hosts."
+      "description": "Lifecycle hooks shared by the desktop, browser and CLI hosts.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-mcp",
@@ -309,8 +331,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Yaak's MCP server tools and their stdio and streamable HTTP transports, served by the CLI."
+      "description": "Yaak's MCP server tools and their stdio and streamable HTTP transports, served by the CLI.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-models",
@@ -339,8 +363,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The SQLite data model of Yaak: migrations, queries and blob storage."
+      "description": "The SQLite data model of Yaak: migrations, queries and blob storage.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-plugins",
@@ -368,8 +394,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Plugin manager that starts the Node plugin runtime and exchanges events with plugins."
+      "description": "Plugin manager that starts the Node plugin runtime and exchanges events with plugins.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-proxy",
@@ -395,8 +423,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The intercepting HTTP/HTTPS proxy engine with certificate generation and body decoding."
+      "description": "The intercepting HTTP/HTTPS proxy engine with certificate generation and body decoding.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-query",
@@ -422,8 +452,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The search query language of Yaak and Yaak Proxy, also compiled to wasm."
+      "description": "The search query language of Yaak and Yaak Proxy, also compiled to wasm.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-sse",
@@ -448,8 +480,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Server-sent events parsing."
+      "description": "Server-sent events parsing.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-sync",
@@ -476,8 +510,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Synchronises workspaces with a directory on disk and watches it for changes."
+      "description": "Synchronises workspaces with a directory on disk and watches it for changes.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-templates",
@@ -504,8 +540,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Parser and renderer of Yaak's template language, also compiled to wasm."
+      "description": "Parser and renderer of Yaak's template language, also compiled to wasm.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-tls",
@@ -529,8 +567,10 @@
         "rustls"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TLS configuration: certificate verification and client certificates."
+      "description": "TLS configuration: certificate verification and client certificates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-wasm",
@@ -556,8 +596,10 @@
         "sqlite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The desktop's model layer compiled to wasm for a browser tab, over SQLite in IndexedDB."
+      "description": "The desktop's model layer compiled to wasm for a browser tab, over SQLite in IndexedDB.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-ws",
@@ -583,8 +625,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "WebSocket connections and their rendering."
+      "description": "WebSocket connections and their rendering.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-database",
@@ -610,8 +654,10 @@
         "sqlcipher"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "SQLite connection pool, migrations and database encryption shared by the stores."
+      "description": "SQLite connection pool, migrations and database encryption shared by the stores.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-rpc",
@@ -635,8 +681,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The RPC envelope and router the hosts use to dispatch app commands."
+      "description": "The RPC envelope and router the hosts use to dispatch app commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-rpc-schema",
@@ -661,8 +709,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The wire schema of the app's RPC surface: command names, requests and responses."
+      "description": "The wire schema of the app's RPC surface: command names, requests and responses.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-proxy-lib",
@@ -694,8 +744,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The engine of Yaak Proxy: flow capture, storage, control and its RPC commands."
+      "description": "The engine of Yaak Proxy: flow capture, storage, control and its RPC commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-web",
@@ -729,8 +781,12 @@
         "port": 8080
       },
       "runnable": true,
-      "type": "web",
-      "description": "Axum server for Yaak in the browser: executes the page's sends and can serve the built client."
+      "description": "Axum server for Yaak in the browser: executes the page's sends and can serve the built client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "yaak-playground",
@@ -757,8 +813,10 @@
         "tower-http"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "A small disposable demo API (yaak.run) for trying Yaak against."
+      "description": "A small disposable demo API (yaak.run) for trying Yaak against.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "yaak-cli",
@@ -786,8 +844,10 @@
         "tokio"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "The yaak command line: sends requests, manages workspaces and plugins, and serves MCP."
+      "description": "The yaak command line: sends requests, manages workspaces and plugins, and serves MCP.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "yaak-app-client",
@@ -831,8 +891,12 @@
         "port": 1420
       },
       "runnable": true,
-      "type": "webview",
-      "description": "The Tauri desktop shell of the Yaak API client."
+      "description": "The Tauri desktop shell of the Yaak API client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "yaak-app-proxy",
@@ -870,8 +934,12 @@
         "port": 2420
       },
       "runnable": true,
-      "type": "webview",
-      "description": "The Tauri desktop shell of Yaak Proxy, the HTTP debugging proxy."
+      "description": "The Tauri desktop shell of Yaak Proxy, the HTTP debugging proxy.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "yaak-fonts",
@@ -897,8 +965,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Tauri plugin that lists the system fonts."
+      "description": "Tauri plugin that lists the system fonts.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "yaak-license",
@@ -925,8 +995,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Tauri plugin that checks, activates and deactivates the Yaak licence."
+      "description": "Tauri plugin that checks, activates and deactivates the Yaak licence.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "yaak-mac-window",
@@ -952,8 +1024,10 @@
         "cocoa"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Tauri plugin for macOS window title and theme."
+      "description": "Tauri plugin for macOS window title and theme.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "yaak-proxy-helper",
@@ -977,8 +1051,10 @@
         "ts-rs"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Yaak Proxy's privileged macOS launchd daemon that sets the system web proxy, plus its protocol library."
+      "description": "Yaak Proxy's privileged macOS launchd daemon that sets the system web proxy, plus its protocol library.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "yaak-system-appearance",
@@ -1002,8 +1078,10 @@
         "tauri"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Watches the operating system's light or dark appearance for the apps."
+      "description": "Watches the operating system's light or dark appearance for the apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-tauri-utils",
@@ -1027,8 +1105,10 @@
         "tauri"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Window helpers shared by the Tauri crates."
+      "description": "Window helpers shared by the Tauri crates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-updater",
@@ -1056,8 +1136,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The update flow shared by Yaak and Yaak Proxy."
+      "description": "The update flow shared by Yaak and Yaak Proxy.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-window",
@@ -1082,8 +1164,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Window creation and window state persistence for the Tauri apps."
+      "description": "Window creation and window state persistence for the Tauri apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yaak-monorepo",
@@ -1119,7 +1203,7 @@
         "vite-plus",
         "vitest",
         "typescript",
-        "tailwindcss",
+        "tailwind",
         "tauri-cli",
         "npm-run-all",
         "wasm-pack"
@@ -1136,8 +1220,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "npm workspace root with the scripts that bootstrap, start, build and test the apps."
+      "description": "npm workspace root with the scripts that bootstrap, start, build and test the apps.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/yaak-client",
@@ -1164,7 +1250,7 @@
         "tanstack-query",
         "jotai",
         "codemirror",
-        "tailwindcss",
+        "tailwind",
         "tauri-api",
         "motion"
       ],
@@ -1178,8 +1264,12 @@
         "declared_in": "apps/yaak-client/package.json:8"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "React frontend of the Yaak API client, shown in the Tauri webview or in a browser tab."
+      "description": "React frontend of the Yaak API client, shown in the Tauri webview or in a browser tab.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "@yaakapp/yaak-proxy",
@@ -1204,7 +1294,7 @@
         "vite-plus",
         "tanstack-query",
         "jotai",
-        "tailwindcss",
+        "tailwind",
         "tauri-api",
         "motion"
       ],
@@ -1218,8 +1308,12 @@
         "declared_in": "apps/yaak-proxy/package.json:8"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "React frontend of Yaak Proxy, shown in its Tauri webview."
+      "description": "React frontend of Yaak Proxy, shown in its Tauri webview.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "@yaakapp-internal/lib",
@@ -1241,8 +1335,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared TypeScript utilities (debounce, ids, sizes, JSONPath, body decoding)."
+      "description": "Shared TypeScript utilities (debounce, ids, sizes, JSONPath, body decoding).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/model-store",
@@ -1265,8 +1361,10 @@
         "jotai"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Jotai store of the models the frontends display."
+      "description": "Jotai store of the models the frontends display.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/platform",
@@ -1291,8 +1389,10 @@
         "indexeddb"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Platform host for the frontend: Tauri on desktop, an IndexedDB worker host in the browser."
+      "description": "Platform host for the frontend: Tauri on desktop, an IndexedDB worker host in the browser.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/plugin-runtime",
@@ -1321,8 +1421,10 @@
         "declared_in": "packages/plugin-runtime/package.json:6"
       },
       "runnable": true,
-      "type": "worker",
-      "description": "Node sidecar that loads plugins and talks to the app over a WebSocket."
+      "description": "Node sidecar that loads plugins and talks to the app over a WebSocket.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/api",
@@ -1349,8 +1451,10 @@
         "declared_in": "packages/plugin-runtime-types/package.json:25"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The published TypeScript API and types for Yaak plugin authors."
+      "description": "The published TypeScript API and types for Yaak plugin authors.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/tailwind-config",
@@ -1369,11 +1473,13 @@
         }
       ],
       "technologies": [
-        "tailwindcss"
+        "tailwind"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Shared Tailwind CSS configuration."
+      "description": "Shared Tailwind CSS configuration.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/theme",
@@ -1396,8 +1502,10 @@
         "tauri-api"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Theme and appearance handling for the frontends."
+      "description": "Theme and appearance handling for the frontends.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/ui",
@@ -1420,8 +1528,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared React UI components of the frontends."
+      "description": "Shared React UI components of the frontends.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaak/faker",
@@ -1451,8 +1561,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for generating fake data using FakerJS."
+      "description": "Template functions for generating fake data using FakerJS.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/httpsnippet",
@@ -1476,8 +1588,10 @@
         "httpsnippet"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Generates code snippets for HTTP requests in various languages and frameworks."
+      "description": "Generates code snippets for HTTP requests in various languages and frameworks.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/mcp-server",
@@ -1502,8 +1616,10 @@
         "zod"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Exposes Yaak functionality via Model Context Protocol."
+      "description": "Exposes Yaak functionality via Model Context Protocol.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/action-copy-curl",
@@ -1532,8 +1648,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Copies a request as a curl command."
+      "description": "Copies a request as a curl command.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/action-copy-grpcurl",
@@ -1562,8 +1680,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Copies a gRPC request as a grpcurl command."
+      "description": "Copies a gRPC request as a grpcurl command.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/action-send-folder",
@@ -1586,8 +1706,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Sends all HTTP requests in a folder sequentially in tree order."
+      "description": "Sends all HTTP requests in a folder sequentially in tree order.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-apikey",
@@ -1610,8 +1732,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using an API key."
+      "description": "Authenticates requests using an API key.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-aws",
@@ -1634,8 +1758,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using AWS SigV4 signing."
+      "description": "Authenticates requests using AWS SigV4 signing.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-basic",
@@ -1664,8 +1790,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using Basic Auth."
+      "description": "Authenticates requests using Basic Auth.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-bearer",
@@ -1694,8 +1822,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using bearer authentication."
+      "description": "Authenticates requests using bearer authentication.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-digest",
@@ -1724,8 +1854,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using HTTP Digest authentication."
+      "description": "Authenticates requests using HTTP Digest authentication.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-jwt",
@@ -1748,8 +1880,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using JSON web tokens."
+      "description": "Authenticates requests using JSON web tokens.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-ntlm",
@@ -1778,8 +1912,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using NTLM authentication."
+      "description": "Authenticates requests using NTLM authentication.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-oauth1",
@@ -1808,8 +1944,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using OAuth 1.0a."
+      "description": "Authenticates requests using OAuth 1.0a.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/auth-oauth2",
@@ -1838,8 +1976,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Authenticates requests using OAuth 2.0."
+      "description": "Authenticates requests using OAuth 2.0.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/importer-bruno",
@@ -1868,8 +2008,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Imports Bruno collections."
+      "description": "Imports Bruno collections.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/importer-curl",
@@ -1898,8 +2040,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Imports requests from cURL commands."
+      "description": "Imports requests from cURL commands.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/importer-insomnia",
@@ -1928,8 +2072,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Imports data from Insomnia."
+      "description": "Imports data from Insomnia.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/importer-openapi",
@@ -1959,8 +2105,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Imports API specifications from OpenAPI/Swagger."
+      "description": "Imports API specifications from OpenAPI/Swagger.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/importer-postman-environment",
@@ -1989,8 +2137,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Imports environments from Postman."
+      "description": "Imports environments from Postman.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/importer-postman",
@@ -2019,8 +2169,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Imports collections from Postman."
+      "description": "Imports collections from Postman.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/importer-yaak",
@@ -2049,8 +2201,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Imports data from Yaak export files."
+      "description": "Imports data from Yaak export files.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-1password",
@@ -2073,8 +2227,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template function for accessing 1Password secrets."
+      "description": "Template function for accessing 1Password secrets.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-cookie",
@@ -2097,8 +2253,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for working with cookies."
+      "description": "Template functions for working with cookies.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-ctx",
@@ -2121,8 +2279,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for accessing attributes of the current window."
+      "description": "Template functions for accessing attributes of the current window.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-encode",
@@ -2145,8 +2305,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for encoding and decoding data."
+      "description": "Template functions for encoding and decoding data.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-fs",
@@ -2169,8 +2331,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for working with the file system."
+      "description": "Template functions for working with the file system.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-hash",
@@ -2193,8 +2357,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for generating hash values."
+      "description": "Template functions for generating hash values.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-json",
@@ -2223,8 +2389,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for working with JSON data."
+      "description": "Template functions for working with JSON data.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-prompt",
@@ -2247,8 +2415,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for prompting for user input."
+      "description": "Template functions for prompting for user input.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-random",
@@ -2271,8 +2441,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for generating random values."
+      "description": "Template functions for generating random values.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-regex",
@@ -2301,8 +2473,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for working with regular expressions."
+      "description": "Template functions for working with regular expressions.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-request",
@@ -2325,8 +2499,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for extracting values from requests."
+      "description": "Template functions for extracting values from requests.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-response",
@@ -2349,8 +2525,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for request chaining."
+      "description": "Template functions for request chaining.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-timestamp",
@@ -2379,8 +2557,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for dealing with timestamps."
+      "description": "Template functions for dealing with timestamps.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-uuid",
@@ -2403,8 +2583,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for generating UUIDs."
+      "description": "Template functions for generating UUIDs.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/template-function-xml",
@@ -2433,8 +2615,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Template functions for working with XML data."
+      "description": "Template functions for working with XML data.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaak/themes-yaak",
@@ -2457,8 +2641,10 @@
         "yaakcli"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Default themes for Yaak."
+      "description": "Default themes for Yaak.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/tauri-client",
@@ -2480,8 +2666,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings of the client app's Tauri commands."
+      "description": "TypeScript bindings of the client app's Tauri commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/tauri-proxy",
@@ -2503,8 +2691,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings of the proxy app's types."
+      "description": "TypeScript bindings of the proxy app's types.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/fonts",
@@ -2526,8 +2716,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript wrapper of the fonts Tauri plugin."
+      "description": "TypeScript wrapper of the fonts Tauri plugin.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/license",
@@ -2550,8 +2742,10 @@
         "tanstack-query"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript wrapper and hooks of the licence Tauri plugin."
+      "description": "TypeScript wrapper and hooks of the licence Tauri plugin.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/mac-window",
@@ -2573,8 +2767,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript wrapper of the macOS window Tauri plugin."
+      "description": "TypeScript wrapper of the macOS window Tauri plugin.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/tauri-updater",
@@ -2596,8 +2792,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings of the updater's types."
+      "description": "TypeScript bindings of the updater's types.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/rpc-schema",
@@ -2620,8 +2818,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings of the RPC schema."
+      "description": "TypeScript bindings of the RPC schema.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/crypto",
@@ -2643,8 +2843,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript wrapper of the encryption commands."
+      "description": "TypeScript wrapper of the encryption commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/git",
@@ -2667,8 +2869,10 @@
         "tanstack-query"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript wrapper and hooks of the git commands."
+      "description": "TypeScript wrapper and hooks of the git commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/models",
@@ -2692,8 +2896,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings, atoms and store of the models."
+      "description": "TypeScript bindings, atoms and store of the models.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/plugins",
@@ -2716,8 +2922,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings and wrappers of the plugin commands."
+      "description": "TypeScript bindings and wrappers of the plugin commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/query",
@@ -2745,8 +2953,10 @@
         "declared_in": "crates/yaak-query/package.json:8"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The query language compiled to wasm for the frontends."
+      "description": "The query language compiled to wasm for the frontends.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/sse",
@@ -2775,8 +2985,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings and summary helpers of server-sent events."
+      "description": "TypeScript bindings and summary helpers of server-sent events.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/sync",
@@ -2798,8 +3010,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript wrapper of the directory sync commands."
+      "description": "TypeScript wrapper of the directory sync commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/templates",
@@ -2827,8 +3041,10 @@
         "declared_in": "crates/yaak-templates/package.json:8"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The template parser compiled to wasm for the frontends."
+      "description": "The template parser compiled to wasm for the frontends.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/wasm",
@@ -2856,8 +3072,10 @@
         "declared_in": "crates/yaak-wasm/package.json:8"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The wasm model layer packaged for the browser client."
+      "description": "The wasm model layer packaged for the browser client.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/ws",
@@ -2879,8 +3097,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript wrapper of the WebSocket commands."
+      "description": "TypeScript wrapper of the WebSocket commands.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/proxy-lib",
@@ -2903,8 +3123,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings of the proxy engine's types."
+      "description": "TypeScript bindings of the proxy engine's types.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp-internal/web",
@@ -2927,8 +3149,10 @@
         "ts-rs"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript bindings of the browser send server's types."
+      "description": "TypeScript bindings of the browser send server's types.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/cli",
@@ -2945,8 +3169,10 @@
         "optional-platform-binaries"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "npm distribution of the yaak CLI: a launcher that runs the platform binary."
+      "description": "npm distribution of the yaak CLI: a launcher that runs the platform binary.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/cli-darwin-arm64",
@@ -2962,8 +3188,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "npm package manifest that carries the darwin-arm64 yaak CLI binary at release."
+      "description": "npm package manifest that carries the darwin-arm64 yaak CLI binary at release.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/cli-darwin-x64",
@@ -2979,8 +3207,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "npm package manifest that carries the darwin-x64 yaak CLI binary at release."
+      "description": "npm package manifest that carries the darwin-x64 yaak CLI binary at release.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/cli-linux-arm64",
@@ -2996,8 +3226,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "npm package manifest that carries the linux-arm64 yaak CLI binary at release."
+      "description": "npm package manifest that carries the linux-arm64 yaak CLI binary at release.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/cli-linux-x64",
@@ -3013,8 +3245,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "npm package manifest that carries the linux-x64 yaak CLI binary at release."
+      "description": "npm package manifest that carries the linux-x64 yaak CLI binary at release.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/cli-win32-arm64",
@@ -3030,8 +3264,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "npm package manifest that carries the win32-arm64 yaak CLI binary at release."
+      "description": "npm package manifest that carries the win32-arm64 yaak CLI binary at release.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@yaakapp/cli-win32-x64",
@@ -3047,830 +3283,967 @@
         "npm"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "npm package manifest that carries the win32-x64 yaak CLI binary at release."
+      "description": "npm package manifest that carries the win32-x64 yaak CLI binary at release.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "yaak-cli",
       "to": "yaak",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:46"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:46",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-api",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:47"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:47",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:48"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:48",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-core",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:49"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:49",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-crypto",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:50"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:50",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-http",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:51"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:51",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-lifecycle",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:52"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:52",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-mcp",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:53"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:53",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:54"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:54",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-plugins",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:55"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:55",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-cli",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-cli/yaak-cli/Cargo.toml:56"
+      "kind": "dependency",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:56",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:28"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:28",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-crypto",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:29"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:29",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-database",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:31"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:31",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-filter",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:32"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:32",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-grpc",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:33"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:33",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-http",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:34"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:34",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-lifecycle",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:35"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:35",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:36"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:36",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-proxy",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:37"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:37",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-proxy-helper",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:38"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:38",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-query",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:40"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:40",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-rpc",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:41"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:41",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-proxy-lib",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:42"
+      "kind": "dependency",
+      "declared_in": "crates-proxy/yaak-proxy-lib/Cargo.toml:42",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-web",
       "to": "yaak-http",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-server/yaak-web/Cargo.toml:35"
+      "kind": "dependency",
+      "declared_in": "crates-server/yaak-web/Cargo.toml:35",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-web",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-server/yaak-web/Cargo.toml:36"
+      "kind": "dependency",
+      "declared_in": "crates-server/yaak-web/Cargo.toml:36",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-rpc",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:76"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:76",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-rpc-schema",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:77"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:77",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-api",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:79"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:79",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:80"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:80",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-tauri-utils",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:81"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:81",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-core",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:82"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:82",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:83"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:83",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-commands",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:84"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:84",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-crypto",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:85"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:85",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-filter",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:86"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:86",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-fonts",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:87"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:87",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-git",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:88"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:88",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-grpc",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:89"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:89",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-http",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:90"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:90",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-license",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:91"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:91",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-mac-window",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:92"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:92",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-lifecycle",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:93"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:93",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-mcp",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:94"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:94",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:95"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:95",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-plugins",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:96"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:96",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-sse",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:97"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:97",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-system-appearance",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:98"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:98",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-sync",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:99"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:99",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:100"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:100",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-tls",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:101"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:101",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-updater",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:102"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:102",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-window",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:103"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:103",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-client",
       "to": "yaak-ws",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:104"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-client/Cargo.toml:104",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-proxy",
       "to": "yaak-mac-window",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:30"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:30",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-proxy",
       "to": "yaak-proxy-lib",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:31"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:31",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-proxy",
       "to": "yaak-rpc",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:32"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:32",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-proxy",
       "to": "yaak-updater",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:33"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:33",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-app-proxy",
       "to": "yaak-window",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:34"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-app-proxy/Cargo.toml:34",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-license",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-license/Cargo.toml:17"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-license/Cargo.toml:17",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-license",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-license/Cargo.toml:18"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-license/Cargo.toml:18",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-license",
       "to": "yaak-api",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-license/Cargo.toml:19"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-license/Cargo.toml:19",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-tauri-utils",
       "to": "yaak-core",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates-tauri/yaak-tauri-utils/Cargo.toml:10"
+      "kind": "dependency",
+      "declared_in": "crates-tauri/yaak-tauri-utils/Cargo.toml:10",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-git",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:11"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:11",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-grpc",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:12"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:12",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:13",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-plugins",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:14"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:14",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-sse",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:15"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:15",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-sync",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:16"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:16",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:17"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:17",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-rpc-schema",
       "to": "yaak-ws",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:18"
+      "kind": "dependency",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:18",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-api",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-api/Cargo.toml:12"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-api/Cargo.toml:12",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-commands",
       "to": "yaak",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-commands/Cargo.toml:11"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-commands/Cargo.toml:11",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-commands",
       "to": "yaak-core",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-commands/Cargo.toml:12"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-commands/Cargo.toml:12",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-commands",
       "to": "yaak-crypto",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-commands/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-commands/Cargo.toml:13",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-commands",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-commands/Cargo.toml:14"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-commands/Cargo.toml:14",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-commands",
       "to": "yaak-plugins",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-commands/Cargo.toml:15"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-commands/Cargo.toml:15",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-commands",
       "to": "yaak-rpc-schema",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-commands/Cargo.toml:16"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-commands/Cargo.toml:16",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-commands",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-commands/Cargo.toml:17"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-commands/Cargo.toml:17",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-crypto",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-crypto/Cargo.toml:15"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-crypto/Cargo.toml:15",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-git",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-git/Cargo.toml:18"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-git/Cargo.toml:18",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-git",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-git/Cargo.toml:19"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-git/Cargo.toml:19",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-git",
       "to": "yaak-sync",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-git/Cargo.toml:20"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-git/Cargo.toml:20",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-grpc",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-grpc/Cargo.toml:26"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-grpc/Cargo.toml:26",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-grpc",
       "to": "yaak-tls",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-grpc/Cargo.toml:27"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-grpc/Cargo.toml:27",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-http",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-http/Cargo.toml:36"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-http/Cargo.toml:36",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-http",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-http/Cargo.toml:37"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-http/Cargo.toml:37",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-http",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-http/Cargo.toml:38"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-http/Cargo.toml:38",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-http",
       "to": "yaak-tls",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-http/Cargo.toml:39"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-http/Cargo.toml:39",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-lifecycle",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-lifecycle/Cargo.toml:10"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-lifecycle/Cargo.toml:10",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-mcp",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-mcp/Cargo.toml:23"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-mcp/Cargo.toml:23",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-mcp",
       "to": "yaak-plugins",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-mcp/Cargo.toml:24"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-mcp/Cargo.toml:24",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-models",
       "to": "yaak-database",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-models/Cargo.toml:9"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-models/Cargo.toml:9",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-models",
       "to": "yaak-core",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-models/Cargo.toml:24"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-models/Cargo.toml:24",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-models",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-models/Cargo.toml:25"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-models/Cargo.toml:25",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-plugins",
       "to": "yaak-common",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-plugins/Cargo.toml:26"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-plugins/Cargo.toml:26",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-plugins",
       "to": "yaak-crypto",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-plugins/Cargo.toml:27"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-plugins/Cargo.toml:27",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-plugins",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-plugins/Cargo.toml:28"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-plugins/Cargo.toml:28",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-plugins",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-plugins/Cargo.toml:29"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-plugins/Cargo.toml:29",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-sync",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-sync/Cargo.toml:19"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-sync/Cargo.toml:19",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-tls",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-tls/Cargo.toml:17"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-tls/Cargo.toml:17",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-wasm",
       "to": "yaak-lifecycle",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-wasm/Cargo.toml:28"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-wasm/Cargo.toml:28",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-wasm",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-wasm/Cargo.toml:29"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-wasm/Cargo.toml:29",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-wasm",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-wasm/Cargo.toml:31"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-wasm/Cargo.toml:31",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-ws",
       "to": "yaak-http",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-ws/Cargo.toml:21"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-ws/Cargo.toml:21",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-ws",
       "to": "yaak-tls",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-ws/Cargo.toml:22"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-ws/Cargo.toml:22",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-ws",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-ws/Cargo.toml:23"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-ws/Cargo.toml:23",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak-ws",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak-ws/Cargo.toml:24"
+      "kind": "dependency",
+      "declared_in": "crates/yaak-ws/Cargo.toml:24",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-http",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:18"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:18",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-core",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:19"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:19",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-crypto",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:20"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:20",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-filter",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:21"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:21",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-models",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:22"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:22",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-plugins",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:23"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:23",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-templates",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:24"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:24",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "yaak",
       "to": "yaak-tls",
-      "kind": "cargo-workspace-dependency",
-      "declared_in": "crates/yaak/Cargo.toml:25"
+      "kind": "dependency",
+      "declared_in": "crates/yaak/Cargo.toml:25",
+      "via": "cargo-workspace-dependency"
     },
     {
       "from": "@yaakapp/yaak-client",
       "to": "@yaakapp-internal/theme",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "apps/yaak-client/package.json:92"
+      "kind": "dependency",
+      "declared_in": "apps/yaak-client/package.json:92",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp/yaak-client",
       "to": "@yaakapp-internal/ui",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "apps/yaak-client/package.json:93"
+      "kind": "dependency",
+      "declared_in": "apps/yaak-client/package.json:93",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp/yaak-proxy",
       "to": "@yaakapp-internal/proxy-lib",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "apps/yaak-proxy/package.json:19"
+      "kind": "dependency",
+      "declared_in": "apps/yaak-proxy/package.json:19",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp/yaak-proxy",
       "to": "@yaakapp-internal/theme",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "apps/yaak-proxy/package.json:20"
+      "kind": "dependency",
+      "declared_in": "apps/yaak-proxy/package.json:20",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp/yaak-proxy",
       "to": "@yaakapp-internal/ui",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "apps/yaak-proxy/package.json:21"
+      "kind": "dependency",
+      "declared_in": "apps/yaak-proxy/package.json:21",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp-internal/platform",
       "to": "@yaakapp-internal/models",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "packages/platform/package.json:12"
+      "kind": "dependency",
+      "declared_in": "packages/platform/package.json:12",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp-internal/platform",
       "to": "@yaakapp-internal/rpc-schema",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "packages/platform/package.json:13"
+      "kind": "dependency",
+      "declared_in": "packages/platform/package.json:13",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp-internal/platform",
       "to": "@yaakapp-internal/web",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "packages/platform/package.json:14"
+      "kind": "dependency",
+      "declared_in": "packages/platform/package.json:14",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp-internal/platform",
       "to": "@yaakapp-internal/wasm",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "packages/platform/package.json:15"
+      "kind": "dependency",
+      "declared_in": "packages/platform/package.json:15",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp-internal/theme",
       "to": "@yaakapp-internal/plugins",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "packages/theme/package.json:10"
+      "kind": "dependency",
+      "declared_in": "packages/theme/package.json:10",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaak/template-function-response",
       "to": "@yaak/template-function-xml",
-      "kind": "npm-workspace-dependency",
-      "declared_in": "plugins/template-function-response/package.json:12"
+      "kind": "dependency",
+      "declared_in": "plugins/template-function-response/package.json:12",
+      "via": "npm-workspace-dependency"
     },
     {
       "from": "@yaakapp/cli",
       "to": "@yaakapp/cli-darwin-arm64",
-      "kind": "npm-optional-dependency",
-      "declared_in": "npm/cli/package.json:19"
+      "kind": "dependency",
+      "declared_in": "npm/cli/package.json:19",
+      "via": "npm-optional-dependency"
     },
     {
       "from": "@yaakapp/cli",
       "to": "@yaakapp/cli-darwin-x64",
-      "kind": "npm-optional-dependency",
-      "declared_in": "npm/cli/package.json:20"
+      "kind": "dependency",
+      "declared_in": "npm/cli/package.json:20",
+      "via": "npm-optional-dependency"
     },
     {
       "from": "@yaakapp/cli",
       "to": "@yaakapp/cli-linux-arm64",
-      "kind": "npm-optional-dependency",
-      "declared_in": "npm/cli/package.json:21"
+      "kind": "dependency",
+      "declared_in": "npm/cli/package.json:21",
+      "via": "npm-optional-dependency"
     },
     {
       "from": "@yaakapp/cli",
       "to": "@yaakapp/cli-linux-x64",
-      "kind": "npm-optional-dependency",
-      "declared_in": "npm/cli/package.json:22"
+      "kind": "dependency",
+      "declared_in": "npm/cli/package.json:22",
+      "via": "npm-optional-dependency"
     },
     {
       "from": "@yaakapp/cli",
       "to": "@yaakapp/cli-win32-arm64",
-      "kind": "npm-optional-dependency",
-      "declared_in": "npm/cli/package.json:23"
+      "kind": "dependency",
+      "declared_in": "npm/cli/package.json:23",
+      "via": "npm-optional-dependency"
     },
     {
       "from": "@yaakapp/cli",
       "to": "@yaakapp/cli-win32-x64",
-      "kind": "npm-optional-dependency",
-      "declared_in": "npm/cli/package.json:24"
+      "kind": "dependency",
+      "declared_in": "npm/cli/package.json:24",
+      "via": "npm-optional-dependency"
     },
     {
       "from": "@yaakapp/yaak-client",
       "to": "yaak-app-client",
-      "kind": "tauri frontend bundle and IPC",
+      "kind": "ipc",
       "declared_in": [
         "crates-tauri/yaak-app-client/tauri.conf.json:9",
         "packages/platform/src/tauri/index.ts:104",
         "crates-tauri/yaak-app-client/src/lib.rs:1369"
       ],
-      "note": "Vite builds dist/apps/yaak-client, embedded by Tauri; the webview calls the one `rpc` command that dispatches about 114 commands of yaak-rpc-schema, plus 6 host plugin commands"
+      "note": "Vite builds dist/apps/yaak-client, embedded by Tauri; the webview calls the one `rpc` command that dispatches about 114 commands of yaak-rpc-schema, plus 6 host plugin commands",
+      "via": "tauri frontend bundle and IPC"
     },
     {
       "from": "@yaakapp/yaak-proxy",
       "to": "yaak-app-proxy",
-      "kind": "tauri frontend bundle and IPC",
+      "kind": "ipc",
       "declared_in": [
         "crates-tauri/yaak-app-proxy/tauri.conf.json:9",
         "apps/yaak-proxy/lib/rpc.ts:10",
         "crates-tauri/yaak-app-proxy/src/lib.rs:240"
       ],
-      "note": "Vite builds dist/apps/yaak-proxy, embedded by Tauri; the webview calls `rpc` (dispatching the define_rpc! commands of yaak-proxy-lib) and five other commands"
+      "note": "Vite builds dist/apps/yaak-proxy, embedded by Tauri; the webview calls `rpc` (dispatching the define_rpc! commands of yaak-proxy-lib) and five other commands",
+      "via": "tauri frontend bundle and IPC"
     },
     {
       "from": "@yaakapp-internal/platform",
@@ -3886,21 +4259,23 @@
     {
       "from": "@yaakapp-internal/platform",
       "to": "yaak-wasm",
-      "kind": "wasm-bindgen package in a SharedWorker",
+      "kind": "dependency",
       "declared_in": [
         "packages/platform/src/web/worker.ts:99",
         "packages/platform/src/web/connection.ts:86"
-      ]
+      ],
+      "via": "wasm-bindgen package in a SharedWorker"
     },
     {
       "from": "yaak-app-client",
       "to": "@yaakapp-internal/plugin-runtime",
-      "kind": "child process over websocket",
+      "kind": "ipc",
       "declared_in": [
         "crates/yaak-plugins/src/nodejs.rs:39",
         "packages/plugin-runtime/src/index.ts:19"
       ],
-      "note": "Rust spawns the bundled Node runtime with HOST and PORT; it connects back to the plugin websocket server"
+      "note": "Rust spawns the bundled Node runtime with HOST and PORT; it connects back to the plugin websocket server",
+      "via": "child process over websocket"
     }
   ],
   "externals": [
@@ -3953,14 +4328,15 @@
       ]
     },
     {
-      "registry": "mcp",
+      "registry": null,
       "type": "servizio o API",
       "declared_in": [
         "plugins-external/mcp-server/package.json:20"
       ],
       "used_by": [
         "plugins-external/mcp-server"
-      ]
+      ],
+      "name": "External MCP server"
     }
   ],
   "entry_points": {

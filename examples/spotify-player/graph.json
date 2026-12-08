@@ -3,6 +3,21 @@
   "case": "spotify-player",
   "modules": [
     {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "runnable": false,
+      "languages": [
+        "rust"
+      ],
+      "technologies": [],
+      "description": "Cargo workspace root aggregating the crates of spotify-player."
+    },
+    {
       "name": "spotify_player",
       "root": "spotify_player",
       "tool": "cargo",
@@ -62,7 +77,7 @@
         "docker",
         "nix",
         "cross",
-        "github-actions"
+        "github.actions"
       ],
       "test": {
         "command": "cargo test --no-default-features --features ${{ env.RUST_FEATURES }}",
@@ -71,8 +86,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "Terminal Spotify client with a ratatui interface, CLI subcommands, an optional daemon and Spotify Connect streaming."
+      "description": "Terminal Spotify client with a ratatui interface, CLI subcommands, an optional daemon and Spotify Connect streaming.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "lyric_finder",
@@ -98,8 +117,10 @@
       ],
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "A library that searches and fetches the lyrics of a song."
+      "description": "A library that searches and fetches the lyrics of a song.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

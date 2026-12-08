@@ -59,8 +59,12 @@
         "declared_in": "Makefile"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Symfony web application and API of wallabag, a self-hostable read-it-later service."
+      "description": "Symfony web application and API of wallabag, a self-hostable read-it-later service.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "wallabag",
@@ -106,8 +110,10 @@
       "test": null,
       "note": "built and watched, not served: the pages of wallabag/wallabag load its output",
       "runnable": false,
-      "type": "library",
-      "description": "Scripts and styles of the web interface, built with webpack Encore into the files the PHP pages load."
+      "description": "Scripts and styles of the web interface, built with webpack Encore into the files the PHP pages load.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "github.com/wallabag/wallabag/doc",
@@ -144,15 +150,17 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "docs",
-      "description": "Hugo documentation site of wallabag."
+      "description": "Hugo documentation site of wallabag.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "wallabag/wallabag",
       "to": "wallabag",
-      "kind": "built assets",
+      "kind": "assets",
       "at": "templates/layout.html.twig:30",
       "via": "web/build/manifest.json",
       "declared_in": [
@@ -163,7 +171,7 @@
     {
       "from": "wallabag/wallabag",
       "to": "wallabag",
-      "kind": "built assets",
+      "kind": "assets",
       "at": "templates/Entry/share.html.twig:22",
       "via": "the public entry of webpack",
       "declared_in": [
@@ -173,7 +181,7 @@
     {
       "from": "wallabag/wallabag",
       "to": "wallabag",
-      "kind": "Stimulus controllers named in the pages",
+      "kind": "dependency",
       "at": "templates/base.html.twig:3",
       "via": "data-controller attributes",
       "declared_in": [
@@ -193,7 +201,7 @@
     {
       "from": "wallabag",
       "to": "wallabag/wallabag",
-      "kind": "page navigation",
+      "kind": "dependency",
       "at": "assets/controllers/shortcuts_controller.js:15",
       "via": "Routing.generate of FOSJsRoutingBundle",
       "declared_in": [

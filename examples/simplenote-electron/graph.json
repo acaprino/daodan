@@ -94,8 +94,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "Simplenote, the Electron and web note-taking client in React, Redux and TypeScript, synchronized in real time through Simperium."
+      "description": "Simplenote, the Electron and web note-taking client in React, Redux and TypeScript, synchronized in real time through Simperium.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "simplenote",
@@ -119,8 +123,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "Express server on WordPress VIP that serves the built Simplenote web app."
+      "description": "Express server on WordPress VIP that serves the built Simplenote web app.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -153,17 +161,20 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Bundler setup of the Fastlane release lane that configures macOS code signing, with RuboCop."
+      "description": "Bundler setup of the Fastlane release lane that configures macOS code signing, with RuboCop.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
-      "from": "vip",
-      "to": "simplenote",
-      "kind": "static-bundle",
+      "from": "simplenote@vip",
+      "to": "simplenote@.",
+      "kind": "assets",
       "at": "vip/webapp/index.js:7",
-      "note": "VIP Express server serves dist/ built by root webpack config; bin/deploy.sh overlays vip/* onto root on webapp* deploy branches."
+      "note": "VIP Express server serves dist/ built by root webpack config; bin/deploy.sh overlays vip/* onto root on webapp* deploy branches.",
+      "via": "static-bundle"
     }
   ],
   "externals": [
@@ -350,7 +361,7 @@
   "entry_points": {
     "route": [
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "GET",
         "path": "/*",
         "literal": "express.static('dist')",
@@ -359,7 +370,7 @@
         "kind": "static web SPA bundle served by Express on WordPress VIP"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://appStateUpdate",
         "literal": "'appStateUpdate'",
@@ -368,7 +379,7 @@
         "kind": "Electron ipcMain listener updating menus, auth flag, and nativeTheme"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://clearCookies",
         "literal": "'clearCookies'",
@@ -377,7 +388,7 @@
         "kind": "Electron ipcMain listener clearing session cookies and reloading window"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://setAutoHideMenuBar",
         "literal": "'setAutoHideMenuBar'",
@@ -386,7 +397,7 @@
         "kind": "Electron ipcMain listener toggling auto-hide menu bar"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://wpLogin",
         "literal": "'wpLogin'",
@@ -395,7 +406,7 @@
         "kind": "Electron ipcMain listener opening WordPress.com OAuth URL in system browser"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://importNotes",
         "literal": "'importNotes'",
@@ -404,7 +415,7 @@
         "kind": "Electron ipcMain listener starting Evernote .enex file import"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://reload",
         "literal": "'reload'",
@@ -413,7 +424,7 @@
         "kind": "Electron ipcMain listener reloading mainWindow"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://reallyCloseWindow",
         "literal": "'reallyCloseWindow'",
@@ -422,7 +433,7 @@
         "kind": "Electron ipcMain listener destroying mainWindow after unsynced check"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://appCommand",
         "literal": "'appCommand'",
@@ -431,7 +442,7 @@
         "kind": "Renderer IPC listener dispatching desktop menu and window-close actions"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://editorCommand",
         "literal": "'editorCommand'",
@@ -440,7 +451,7 @@
         "kind": "Renderer IPC listener triggering Monaco editor commands from desktop menus"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://tokenLogin",
         "literal": "'tokenLogin'",
@@ -449,7 +460,7 @@
         "kind": "Renderer IPC listener handling simplenote://login deep-link tokens"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://wpLogin-callback",
         "literal": "'wpLogin'",
@@ -458,7 +469,7 @@
         "kind": "Renderer IPC listener completing WordPress.com OAuth simplenote://auth callback"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "method": "INVOKE",
         "path": "ipc://noteImportChannel",
         "literal": "'noteImportChannel'",
@@ -469,116 +480,116 @@
     ],
     "main": [
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/index.js:1",
         "symbol": "desktop/app.js::main",
         "what": "Electron main process entry"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/preload.js:66",
         "symbol": "desktop/preload.js::electronAPI",
         "what": "Electron contextBridge preload script exposing window.electron"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/boot.ts:206",
         "symbol": "lib/boot.ts::run",
         "what": "Shared webpack SPA entry for Electron renderer and web browser"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "vip/webapp/index.js:9",
         "what": "WordPress VIP Express web server entry"
       }
     ],
     "page": [
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/auth/index.tsx:35",
         "symbol": "lib/auth/index.tsx::Auth",
         "title": "Log in / Sign up"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/app.tsx:65",
         "symbol": "lib/app.tsx::AppComponent",
         "title": "Notes workspace"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/note-revisions/index.tsx:172",
         "symbol": "lib/note-revisions/index.tsx::NoteRevisions",
         "title": "History"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/settings/index.tsx:21",
         "symbol": "lib/dialogs/settings/index.tsx::SettingsDialog",
         "title": "Settings"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/share/index.tsx:29",
         "symbol": "lib/dialogs/share/index.tsx::ShareDialog",
         "title": "Collaborate"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/import/index.tsx:17",
         "symbol": "lib/dialogs/import/index.tsx::ImportDialog",
         "title": "Import Notes"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/email-verification/index.tsx:29",
         "symbol": "lib/email-verification/index.tsx::EmailVerification",
         "title": "Review Your Account / Verify Your Email"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/alternate-login-prompt/index.tsx:27",
         "symbol": "lib/alternate-login-prompt/index.tsx::AlternateLoginPrompt",
         "title": "Logout?"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/about/index.tsx:16",
         "symbol": "lib/dialogs/about/index.tsx::AboutDialog",
         "title": "About"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/keybindings/index.tsx:40",
         "symbol": "lib/dialogs/keybindings/index.tsx::AboutDialog",
         "title": "Keyboard Shortcuts"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/logout-confirmation/index.tsx:15",
         "symbol": "lib/dialogs/logout-confirmation/index.tsx::LogoutConfirmation",
         "title": "Unsynchronized Notes (Logout)"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/close-window-confirmation/index.tsx:15",
         "symbol": "lib/dialogs/close-window-confirmation/index.tsx::CloseWindowConfirmation",
         "title": "Unsynchronized Notes (Close Window)"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/trash-tag-confirmation/index.tsx:21",
         "symbol": "lib/dialogs/trash-tag-confirmation/index.tsx::TrashTagConfirmation",
         "title": "Delete Tag"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/dialogs/beta-warning/index.tsx:16",
         "symbol": "lib/dialogs/beta-warning/index.tsx::BetaWarning",
         "title": "Beta Warning"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/logging-out.tsx:6",
         "symbol": "lib/logging-out.tsx::LoggingOut",
         "title": "Logging out"
@@ -586,251 +597,251 @@
     ],
     "event": [
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/app.js:45",
         "what": "Electron app will-finish-launching (delayed update ping and macOS open-url registration)"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/app.js:47",
         "what": "macOS open-url simplenote://auth and simplenote://login deep link handler"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/app.js:187",
         "what": "BrowserWindow close interceptor checking unsynchronized notes"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/app.js:219",
         "what": "Electron second-instance handler focusing window and forwarding Windows/Linux simplenote:// deep links"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/context-menu/index.js:11",
         "what": "webContents context-menu right-click popup"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:66",
         "what": "Simperium unauthorized event triggering logout"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:79",
         "what": "Simperium note bucket remote update listener"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:102",
         "what": "Simperium note bucket remote remove listener"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:134",
         "what": "Simperium tag bucket remote update listener"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:157",
         "what": "Simperium tag bucket remote remove listener"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:195",
         "what": "Simperium account bucket email-verification listener"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:210",
         "what": "Simperium preferences bucket analytics_enabled listener"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/middleware.ts:258",
         "what": "window storage event listener for cross-tab simplenote_logout"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/boot.ts:194",
         "what": "window storage event listener for cross-tab stored_user login"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/functions/tab-close-confirmation.ts:6",
         "what": "window beforeunload listener warning about unsynced notes on web"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/browser/index.ts:37",
         "what": "window resize and prefers-color-scheme media query listeners"
       }
     ],
     "test": [
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/evernote-import/test/enml-to-markdown.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/menus/test/help-menu.js:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "desktop/menus/test/utils.js:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/analytics/test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/components/tag-chip/test.tsx:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/markdown-decorations.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/note-content-editor.test.tsx:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/note-detail/render-to-node.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/note-list/get-note-title-and-preview.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/note-revisions/test.tsx:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/slash-commands.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/state/simperium/functions/bucket-queue.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/tag-suggestions/test.tsx:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/clipboard/copy.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/clipboard/html-to-markdown.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/export/test/normalize-line-breaks.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/import/evernote/test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/import/simplenote/test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/import/test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/is-dev-config/test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/note-utils.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/test/is-email-tag.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/url-safety.test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "lib/utils/validate-password/test.ts:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "scripts/azure-sign.test.js:1",
         "runner": "jest"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "scripts/web-index-html.test.js:1",
         "runner": "jest"
       }
     ],
     "ci": [
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": ".buildkite/pipeline.yml:8",
         "what": "Buildkite Lint step"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": ".buildkite/pipeline.yml:19",
         "what": "Buildkite Test step"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": ".buildkite/pipeline.yml:42",
         "what": "Buildkite Package on macOS step"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": ".buildkite/pipeline.yml:68",
         "what": "Buildkite Package on Windows step"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": ".buildkite/pipeline.yml:86",
         "what": "Buildkite Package on Linux step"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "fastlane/Fastfile:52",
         "what": "Fastlane mac configure_code_signing lane"
       },
       {
-        "module": "simplenote",
+        "module": "simplenote@.",
         "at": "bin/deploy.sh:1",
         "what": "WordPress VIP web deployment script"
       }

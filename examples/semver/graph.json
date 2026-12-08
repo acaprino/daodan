@@ -72,7 +72,7 @@
         "cargo-outdated",
         "nodejs",
         "npm",
-        "github-actions"
+        "github.actions"
       ],
       "features": {
         "default": [
@@ -92,8 +92,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Parser and evaluator for Cargo's flavor of Semantic Versioning: versions, version requirements and their comparison."
+      "description": "Parser and evaluator for Cargo's flavor of Semantic Versioning: versions, version requirements and their comparison.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "semver-fuzz",
@@ -117,21 +119,24 @@
         "cargo-fuzz",
         "libfuzzer-sys",
         "cargo-outdated",
-        "github-actions"
+        "github.actions"
       ],
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "cargo-fuzz targets that fuzz semver's version and requirement parsing and version sorting."
+      "description": "cargo-fuzz targets that fuzz semver's version and requirement parsing and version sorting.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "semver-fuzz",
       "to": "semver",
-      "kind": "path_dependency",
-      "declared_in": "fuzz/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "fuzz/Cargo.toml:13",
+      "via": "path_dependency"
     }
   ],
   "externals": [

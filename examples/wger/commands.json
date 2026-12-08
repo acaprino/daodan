@@ -265,8 +265,7 @@
       "from_docs": true,
       "configured_in": "wger/tasks.py:80",
       "targets": [
-        "wger",
-        "."
+        "wger"
       ],
       "needs": {
         "tools": [
@@ -1405,7 +1404,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1425,7 +1424,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1445,7 +1444,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1466,7 +1465,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1488,7 +1487,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "sass",
@@ -1513,7 +1512,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",

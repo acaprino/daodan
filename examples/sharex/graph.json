@@ -20,8 +20,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
-      "description": "Shared Avalonia UI layer of ShareX: theming, controls, imaging and input helpers used by the other projects."
+      "description": "Shared Avalonia UI layer of ShareX: theming, controls, imaging and input helpers used by the other projects.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.HelpersLib",
@@ -39,8 +41,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "General helpers of ShareX: file, native interop, settings and localization utilities."
+      "description": "General helpers of ShareX: file, native interop, settings and localization utilities.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.HistoryLib",
@@ -60,8 +64,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "Capture and upload history of ShareX stored in SQLite, with its views."
+      "description": "Capture and upload history of ShareX stored in SQLite, with its views.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.Icons",
@@ -79,8 +85,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
-      "description": "SVG icon packs of ShareX embedded as resources, with the catalog and Avalonia drawing code."
+      "description": "SVG icon packs of ShareX embedded as resources, with the catalog and Avalonia drawing code.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.ImageEditor.App",
@@ -99,8 +107,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "example",
-      "description": "Standalone Avalonia host that opens the ShareX image editor on its own, outside the delivered application."
+      "description": "Standalone Avalonia host that opens the ShareX image editor on its own, outside the delivered application.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "ShareX.ImageEditor",
@@ -120,8 +130,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
-      "description": "Avalonia image editor of ShareX: annotation tools, image effects and the editor window."
+      "description": "Avalonia image editor of ShareX: annotation tools, image effects and the editor window.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.ImageEffectsLib",
@@ -139,8 +151,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "Image effects and effect presets of ShareX with their configuration UI."
+      "description": "Image effects and effect presets of ShareX with their configuration UI.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.NativeMessagingHost",
@@ -158,8 +172,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": true,
-      "type": "cli",
-      "description": "Native messaging host that receives data from the ShareX browser extension and passes it to ShareX.exe."
+      "description": "Native messaging host that receives data from the ShareX browser extension and passes it to ShareX.exe.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "ShareX.OCR",
@@ -179,8 +195,10 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "type": "library",
-      "description": "Offline OCR using PaddleOCR ONNX models."
+      "description": "Offline OCR using PaddleOCR ONNX models.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.PhotoEditor",
@@ -200,8 +218,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "Avalonia photo editor of ShareX built on the image editor."
+      "description": "Avalonia photo editor of ShareX built on the image editor.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.PixelEditor",
@@ -221,8 +241,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "Avalonia pixel art editor of ShareX built on the photo editor."
+      "description": "Avalonia pixel art editor of ShareX built on the photo editor.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.ScreenCaptureLib",
@@ -242,8 +264,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "Screen and region capture of ShareX using Direct3D 11 and GDI."
+      "description": "Screen and region capture of ShareX using Direct3D 11 and GDI.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.ScreenRecordingLib",
@@ -263,8 +287,10 @@
       ],
       "target_framework": "net11.0-windows10.0.22621.0",
       "runnable": false,
-      "type": "library",
-      "description": "Windows-native GPU screen recording and WASAPI audio capture with Media Foundation."
+      "description": "Windows-native GPU screen recording and WASAPI audio capture with Media Foundation.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.Setup",
@@ -283,8 +309,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "tooling",
-      "description": "Release tool that packages ShareX into the installer, portable, Steam and Microsoft Store outputs."
+      "description": "Release tool that packages ShareX into the installer, portable, Steam and Microsoft Store outputs.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "ShareX.Steam",
@@ -303,8 +331,10 @@
       ],
       "target_framework": "net48",
       "runnable": true,
-      "type": "cli",
-      "description": "Steam launcher of ShareX that installs updates from the Steam folder and starts ShareX.exe."
+      "description": "Steam launcher of ShareX that installs updates from the Steam folder and starts ShareX.exe.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "ShareX.Tools",
@@ -322,8 +352,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "Utility tool windows of ShareX such as the color picker, window inspector, monitor test and remote storage browser."
+      "description": "Utility tool windows of ShareX such as the color picker, window inspector, monitor test and remote storage browser.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX.UploadersLib",
@@ -344,8 +376,10 @@
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "type": "library",
-      "description": "Upload destinations of ShareX: HTTP, FTP, SFTP and custom uploaders."
+      "description": "Upload destinations of ShareX: HTTP, FTP, SFTP and custom uploaders.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ShareX",
@@ -366,8 +400,12 @@
       ],
       "target_framework": "net11.0-windows10.0.22621.0",
       "runnable": true,
-      "type": "desktop",
-      "description": "Main ShareX application: an Avalonia desktop app for screen capture, recording, editing, history and upload to configured destinations."
+      "description": "Main ShareX application: an Avalonia desktop app for screen capture, recording, editing, history and upload to configured destinations.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     }
   ],
   "module_edges": [

@@ -47,8 +47,12 @@
         "argon2"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Rust Rocket server that implements the Bitwarden client API, serves the Web Vault and an admin panel, and runs scheduled jobs over SQLite, MySQL or PostgreSQL."
+      "description": "Rust Rocket server that implements the Bitwarden client API, serves the Web Vault and an admin panel, and runs scheduled jobs over SQLite, MySQL or PostgreSQL.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "macros",
@@ -72,8 +76,10 @@
         "quote"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Procedural macro crate that derives the conversion of UUID and id types from Rocket request parameters, used by the server."
+      "description": "Procedural macro crate that derives the conversion of UUID and id types from Rocket request parameters, used by the server.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "scenarios",
@@ -95,22 +101,26 @@
         "dotenv"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end scenarios that drive the Web Vault against the server in a Docker Compose stack with mail, SSO and databases."
+      "description": "Playwright end-to-end scenarios that drive the Web Vault against the server in a Docker Compose stack with mail, SSO and databases.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "vaultwarden",
       "to": "macros",
-      "kind": "path-dependency",
-      "declared_in": "Cargo.toml:67"
+      "kind": "dependency",
+      "declared_in": "Cargo.toml:67",
+      "via": "path-dependency"
     },
     {
       "from": "scenarios",
       "to": "vaultwarden",
-      "kind": "builds-image",
-      "declared_in": "playwright/docker-compose.yml:7"
+      "kind": "embeds",
+      "declared_in": "playwright/docker-compose.yml:7",
+      "via": "builds-image"
     }
   ],
   "externals": [

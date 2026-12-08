@@ -36,8 +36,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Express service of the shopping cart: keeps each cart in Redis, adds, updates and renames carts, and takes the shipping cost."
+      "description": "Express service of the shopping cart: keeps each cart in Redis, adds, updates and renames carts, and takes the shipping cost.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "catalogue",
@@ -71,8 +73,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Express service of the product catalogue: lists, searches and returns products and categories from MongoDB."
+      "description": "Express service of the product catalogue: lists, searches and returns products and categories from MongoDB.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "user",
@@ -107,8 +111,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Express service of the users: registration, login, anonymous ids in Redis and the order history in MongoDB."
+      "description": "Express service of the users: registration, login, anonymous ids in Redis and the order history in MongoDB.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "com.instana:shipping",
@@ -152,8 +158,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot service of shipping: country codes and cities from MySQL, the shipping cost calculation and the confirmation into the cart."
+      "description": "Spring Boot service of shipping: country codes and cities from MySQL, the shipping cost calculation and the confirmation into the cart.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
@@ -195,8 +203,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Symfony micro-kernel PHP service served by Apache: stores and returns product ratings in MySQL."
+      "description": "Symfony micro-kernel PHP service served by Apache: stores and returns product ratings in MySQL.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
@@ -233,8 +243,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Flask service run by uWSGI that takes a payment for a cart, records the order with the user service and publishes it to the RabbitMQ orders queue."
+      "description": "Flask service run by uWSGI that takes a payment for a cart, records the order with the user service and publishes it to the RabbitMQ orders queue.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
@@ -264,14 +276,16 @@
       },
       "test": null,
       "runnable": false,
-      "type": "benchmark",
-      "description": "Locust load generator that plays shoppers against the web front end, run headless from its container entrypoint."
+      "description": "Locust load generator that plays shoppers against the web front end, run headless from its container entrypoint.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": null,
       "root": "dispatch",
-      "tool": "go",
-      "manifest": null,
+      "tool": "docker",
+      "manifest": "dispatch/Dockerfile",
       "lockfile": null,
       "languages": [
         "go"
@@ -296,14 +310,16 @@
       },
       "test": null,
       "runnable": true,
-      "type": "worker",
-      "description": "Go worker that consumes the orders queue of RabbitMQ and processes each order."
+      "description": "Go worker that consumes the orders queue of RabbitMQ and processes each order.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": null,
       "root": "web",
-      "tool": null,
-      "manifest": null,
+      "tool": "docker",
+      "manifest": "web/Dockerfile",
       "lockfile": null,
       "languages": [
         "markup",
@@ -326,14 +342,18 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "The storefront: AngularJS static pages served by nginx, which also proxies the API paths to the back-end services."
+      "description": "The storefront: AngularJS static pages served by nginx, which also proxies the API paths to the back-end services.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
       "root": "mongo",
-      "tool": null,
-      "manifest": null,
+      "tool": "docker",
+      "manifest": "mongo/Dockerfile",
       "lockfile": null,
       "languages": [
         "javascript"
@@ -351,14 +371,16 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "MongoDB image of the shop, seeded at first start with the catalogue and the users."
+      "description": "MongoDB image of the shop, seeded at first start with the catalogue and the users.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
       "root": "mysql",
-      "tool": null,
-      "manifest": null,
+      "tool": "docker",
+      "manifest": "mysql/Dockerfile",
       "lockfile": null,
       "languages": [
         "sql",
@@ -377,8 +399,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "MySQL image of the shop, loaded at first start with the cities dump and the ratings schema."
+      "description": "MySQL image of the shop, loaded at first start with the cities dump and the ratings schema.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "robot-shop",
@@ -397,8 +421,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys the published images of the shop's services to Kubernetes or OpenShift."
+      "description": "Helm chart that deploys the published images of the shop's services to Kubernetes or OpenShift.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -566,7 +592,7 @@
     {
       "from": "payment",
       "to": "dispatch",
-      "kind": "queue",
+      "kind": "message",
       "at": "payment/rabbitmq.py:29",
       "via": "RabbitMQ at AMQP_HOST (rabbitmq by default): direct exchange robot-shop, routing key orders, queue orders consumed at dispatch/main.go:219",
       "declared_in": [
@@ -590,70 +616,70 @@
     {
       "from": "robot-shop",
       "to": "cart",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/cart-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-cart"
     },
     {
       "from": "robot-shop",
       "to": "catalogue",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/catalogue-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-catalogue"
     },
     {
       "from": "robot-shop",
       "to": "user",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/user-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-user"
     },
     {
       "from": "robot-shop",
       "to": "com.instana:shipping",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/shipping-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-shipping"
     },
     {
       "from": "robot-shop",
       "to": "ratings/html",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/ratings-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-ratings"
     },
     {
       "from": "robot-shop",
       "to": "payment",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/payment-deployment.yaml:25",
       "via": "{{ .Values.image.repo }}/rs-payment"
     },
     {
       "from": "robot-shop",
       "to": "dispatch",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/dispatch-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-dispatch"
     },
     {
       "from": "robot-shop",
       "to": "web",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/web-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-web"
     },
     {
       "from": "robot-shop",
       "to": "mongo",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/mongodb-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-mongodb"
     },
     {
       "from": "robot-shop",
       "to": "mysql",
-      "kind": "image",
+      "kind": "embeds",
       "at": "K8s/helm/templates/mysql-deployment.yaml:22",
       "via": "{{ .Values.image.repo }}/rs-mysql-db"
     }

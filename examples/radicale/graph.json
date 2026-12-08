@@ -162,8 +162,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "CalDAV and CardDAV server for calendars and contacts with a built-in web interface, filesystem storage and pluggable authentication, rights and hooks."
+      "description": "CalDAV and CardDAV server for calendars and contacts with a built-in web interface, filesystem storage and pluggable authentication, rights and hooks.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],
