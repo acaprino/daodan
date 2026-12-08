@@ -258,9 +258,12 @@ def test_static_routes_and_tech_aliases_and_no_framework_externals():
     by_key = {r["key"]: r for r in rows}
     # Case-insensitive inside lookup via system_map.key()
     assert by_key["node:Orders"]["fields"]["parent_id"] == "node:Shop"
-    # Aliases resolved into canonical technology nodes
+    # Aliases resolved to canonical registry ids on the module; only framework/tool (`junit`) becomes a technology node
+    mod_attrs = by_key["module:app"]["fields"]["attributes"]
+    assert mod_attrs["technologies"] == ["github.actions", "tailwind", "junit"]
+    assert "libraries" not in mod_attrs
     tech_ids = {r["fields"]["catalog_id"] for r in rows if r["kind"] == "node" and r["fields"]["species"] == "tecnologia"}
-    assert {"github.actions", "tailwind", "junit"} <= tech_ids
+    assert tech_ids == {"junit"}
     # Static route creates route edge to public/logo.svg
     route_edges = [(r["fields"]["source_id"], r["fields"]["target_id"]) for r in rows
                    if r["kind"] == "edge" and r["fields"]["kind"] == "route"]
