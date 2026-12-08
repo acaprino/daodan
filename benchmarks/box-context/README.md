@@ -1273,6 +1273,17 @@ Risultati (8 dicembre 2026, `results/selection-v5-*.json`, `results/selection-v7
 - La prima corsa v5 con Sonnet aveva due chiamate fallite su otel-demo, con le quattro corse in parallelo. La
   chiamata, rifatta da sola, risponde. La corsa v5 con Sonnet è stata rifatta per intero, da sola: è quella riportata.
 
+#### `runnable` v8: la definizione di `workspace` (8 dicembre 2026, un solo tentativo)
+
+La v8 cambia solo la definizione di `workspace` nella riga su `type`: vale solo per una radice o un contenitore degli
+altri senza codice e senza avvii propri; una radice che ha codice proprio o avvia qualcosa di proprio prende il tipo
+di ciò che fa. È la regola generale dei riferimenti del corpus, per ogni monorepo con una radice mista.
+
+Regola, scritta prima della misura e uguale a quella della v7: con ciascun modello la v8, su due corse sommate, tiene
+almeno il 90% dei rilevanti e nessuno in meno della v5, con tutte le chiamate che rispondono. Si confronta con le
+risposte v5 già salvate (`results/selection-v5-*.json`, stesso `results/runnable-given-static.json`). Il tentativo è
+uno solo: se la v8 non regge, `runnable` resta alla v5 e non si prova una v9.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

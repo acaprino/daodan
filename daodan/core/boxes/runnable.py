@@ -38,7 +38,7 @@ from daodan.core import boxes
 from daodan.core.boxes import commands
 from daodan.core.registry_build import SURFACES
 
-NAME, VERSION = "runnable", 7
+NAME, VERSION = "runnable", 8
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
 KINDS = ("service", "engine", "worker", "cli", "library", "plugin")  # an active module with no interface
@@ -71,8 +71,9 @@ SYSTEM = (
     "configuration alone. A module with an entry (a binary, a console script, a service) starts, whatever else its "
     "stack says. In doubt, true.\n"
     "- type: the interface it serves, or service, engine, worker or cli; library or plugin for code of the software "
-    "that does not start (called or loaded at run time). A unit outside the software's flows: workspace (a root or "
-    "container of the others, with no product code), config (configuration alone), tooling (the repository's own "
+    "that does not start (called or loaded at run time). A unit outside the software's flows: workspace (only a root "
+    "or container of the others with no code and no start of its own; a root that holds code of its own or starts "
+    "something of its own is typed by what it does), config (configuration alone), tooling (the repository's own "
     "development helpers), test, benchmark, example (a demo or sample beside the product), docs. Null where none "
     "fits.\n"
     "- description: one sentence on what the module does, from these lines alone; null where they do not say.")
