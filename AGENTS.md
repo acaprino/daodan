@@ -75,10 +75,12 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
   - `linux` (Ubuntu): in `viewer/` typecheck, `npm test`, `sigrid-check` e `imago-check`; i test di `tests/references/`;
   - `windows`: solo `cargo fmt --check` e `cargo clippy` della finestra (`apps/desktop/src-tauri`), che su Linux non si
     compila. Niente test, build, Python privato o smoke.
-- I controlli pesanti non girano su develop. La release della wheel (`.github/release.json`, su Ubuntu), prima della
-  build, ricostruisce le pagine e controlla che siano quelle committate, poi esegue `npm run test:ui` (Playwright) sulle
-  pagine che la wheel porta. La finestra non si pubblica: la sua build, il suo smoke e le foto delle pagine
-  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`), che si avvia solo a mano: una corsa costa.
+- I controlli pesanti non girano su develop. La release (`.github/workflows/release.yml`) costruisce su Ubuntu la wheel
+  (`.github/release.json`: ricostruisce le pagine, controlla che siano quelle committate ed esegue `npm run test:ui` con
+  Playwright) e su Windows lo zip portabile della finestra (`Daodan-<versione>-windows-x64.zip`, con `Daodan.exe`,
+  Python privato `runtime/` e `tests/test_daodan_desktop.py`). Lo smoke della finestra e le foto delle pagine
+  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`), che si
+  avvia solo a mano: una corsa costa.
 - Un controllo nuovo entra in Verify solo se è veloce ed economico su Linux; un test end-to-end, nativo o che
   costruisce l'app va nella release, o non entra.
 
@@ -92,16 +94,17 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Un push in `develop` non costruisce nessun pacchetto. Avviato a mano su `develop` (`gh workflow run release.yml
   --ref develop`, o «Run workflow» su GitHub), `.github/workflows/release.yml` (con accanto `release-plan.yml`,
   `release-desktop.yml` e `release-publish.yml`, gli stessi in ogni app della suite) costruisce la wheel con i comandi
-  di `.github/release.json` (su Ubuntu: il test del pacchetto, poi `uv build --wheel` in `release/`), con la versione
-  che i file contengono, e la pubblica come pre-release `dev-<commit>`; restano le dieci più recenti.
+  di `.github/release.json` (su Ubuntu: il test del pacchetto, poi `uv build --wheel` in `release/`) e lo zip portabile
+  Windows (`Daodan-<versione>-windows-x64.zip`), con la versione che i file contengono, e li pubblica come pre-release
+  `dev-<commit>`; restano le dieci più recenti.
 - Prima della pull request, su `develop`: `node .github/scripts/release.mjs bump <patch|minor|major>` scrive la
   versione successiva in ogni file che `.github/release.json` elenca (`pyproject.toml` e la voce di `daodan` in
   `uv.lock`), e `CHANGELOG.md` riceve la sezione `## <versione>`: che cosa cambia per chi usa Daodan. La pull request
   ha un testo. Il controllo «version and changelog» la rifiuta senza; si unisce quando quel controllo e i controlli di
   Daodan su `develop` sono verdi.
-- Il merge costruisce la wheel e pubblica il tag `v<versione>` e la sua GitHub Release, con la sezione di
-  `CHANGELOG.md` come note. In `main` non si committa nulla. Una versione pubblicata non si sostituisce e il suo tag
-  non si sposta; se la build fallisce non si pubblica nulla.
+- Il merge costruisce la wheel e lo zip portabile Windows e pubblica il tag `v<versione>` e la sua GitHub Release, con
+  la sezione di `CHANGELOG.md` come note. In `main` non si committa nulla. Una versione pubblicata non si sostituisce e
+  il suo tag non si sposta; se la build fallisce non si pubblica nulla.
 - Mai creare un tag o una release a mano, e mai cambiare una versione se non con `release.mjs bump` su `develop`.
 
 ## Nothing is compiled on this machine (the owner's absolute rule)

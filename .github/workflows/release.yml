@@ -32,8 +32,8 @@ jobs:
   plan:
     uses: ./.github/workflows/release-plan.yml
 
-  # Daodan's build is the wheel: release-desktop.yml runs the commands of release.json on its runner (Ubuntu), the
-  # build and check the same wheel, then hand over the files of release/.
+  # Daodan's wheel: release-desktop.yml runs the commands of release.json on its runner (Ubuntu), builds and checks
+  # the wheel, then hands over the files of release/.
   wheel:
     needs: plan
     if: needs.plan.outputs.mode != 'pull-request'
@@ -41,8 +41,127 @@ jobs:
     with:
       runner: ${{ needs.plan.outputs.runner }}
 
+  # Daodan's Windows window: viewer/start embedded in Daodan.exe beside a private Python 3.13 runtime carrying this
+  # checkout's wheel, tested with test_daodan_desktop.py and zipped as Daodan-<version>-windows-x64.zip.
+  desktop:
+    needs: plan
+    if: needs.plan.outputs.mode != 'pull-request'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Quick profile
+        if: github.ref != 'refs/heads/main'
+        run: |
+          'CARGO_PROFILE_RELEASE_LTO=false', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16', "CARGO_BUILD_JOBS=$([Environment]::ProcessorCount)" | Add-Content -Path $env:GITHUB_ENV
+
+      - name: Rust toolchain
+        working-directory: apps/desktop/src-tauri
+        run: rustup show active-toolchain
+
+      - name: Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/desktop/src-tauri
+          shared-key: release
+
+      - name: Build start page
+        working-directory: viewer
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit 1 }
+          npm run build:start
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Build window
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:RC_x86_64_pc_windows_msvc) {
+            $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\rc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+            if ($rc) { $env:RC_x86_64_pc_windows_msvc = $rc.FullName }
+          }
+          $version = node .github/scripts/release.mjs current
+          if ($LASTEXITCODE) { exit 1 }
+          $env:TAURI_CONFIG = @{ version = $version } | ConvertTo-Json -Compress
+          Set-Location apps/desktop/src-tauri
+          cargo build --locked --release --features custom-protocol
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Stage runtime and package
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $app = node .github/scripts/release.mjs config app
+          if ($LASTEXITCODE) { exit 1 }
+          $version = node .github/scripts/release.mjs current
+          if ($LASTEXITCODE) { exit 1 }
+
+          $folder = Join-Path $env:RUNNER_TEMP "portable/$app"
+          if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          Copy-Item apps/desktop/src-tauri/target/release/daodan-desktop.exe (Join-Path $folder "$app.exe")
+
+          python -m pip install -q uv==0.11.28
+          if ($LASTEXITCODE) { exit 1 }
+          uv build --wheel --out-dir "$env:RUNNER_TEMP/wheel"
+          if ($LASTEXITCODE) { exit 1 }
+          uv python install 3.13 --install-dir "$env:RUNNER_TEMP/python" --no-bin --no-registry
+          if ($LASTEXITCODE) { exit 1 }
+          # uv also makes a link named by the minor version alone: the folder is the one that is not a link.
+          $python = @(Get-ChildItem "$env:RUNNER_TEMP/python" -Directory -Filter 'cpython-3.13.*' | Where-Object { -not $_.LinkType })
+          if ($python.Count -ne 1) { throw "one Python, not $($python.Count)" }
+          $runtime = Join-Path $folder 'runtime'
+          Move-Item $python[0].FullName $runtime
+          $wheel = @(Get-Item "$env:RUNNER_TEMP/wheel/daodan-*.whl")
+          if ($wheel.Count -ne 1) { throw "one wheel, not $($wheel.Count)" }
+          uv pip install --python "$runtime/python.exe" --break-system-packages $wheel[0].FullName
+          if ($LASTEXITCODE) { exit 1 }
+
+          $installed = (Get-FileHash "$runtime/Lib/site-packages/daodan/assets/app/index.html").Hash
+          $committed = (Get-FileHash 'daodan/assets/app/index.html').Hash
+          if ($installed -ne $committed) { throw 'the installed page is not the one of the checkout' }
+
+          # Precompile bytecode by unchecked source hash so the unzipped folder starts fast.
+          & "$runtime/python.exe" -I -m compileall -q -j 0 --invalidation-mode unchecked-hash -x '[\\/](test|tests|idlelib|turtledemo)[\\/]' "$runtime/Lib"
+          if ($LASTEXITCODE) { exit 1 }
+
+          $env:PYTHONUTF8 = '1'
+          & "$runtime/python.exe" -I -B tests/test_daodan_desktop.py
+          if ($LASTEXITCODE) { exit 1 }
+
+          $out = Join-Path $env:RUNNER_TEMP 'assets'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $zip = Join-Path $out "$app-$version-windows-x64.zip"
+          Compress-Archive -Path $folder -DestinationPath $zip -Force
+          $assets = @(Get-ChildItem $out -File)
+          if (-not $assets) { Write-Host '::error::desktop assets folder is empty'; exit 1 }
+          $assets | ForEach-Object { Write-Host "$($_.Name)  $($_.Length) bytes" }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-window
+          path: ${{ runner.temp }}/assets
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
   publish:
-    needs: [plan, wheel]
+    needs: [plan, wheel, desktop]
     # Also when a build of this app that some runs skip was skipped; never when one failed.
     if: ${{ !failure() && !cancelled() && needs.plan.outputs.mode != 'pull-request' }}
     # The only job that writes.
