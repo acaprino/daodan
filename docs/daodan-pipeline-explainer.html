@@ -1971,7 +1971,7 @@
               <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
               <span>RAM bassa (&lt; 2,5 GiB)</span>
             </button>
-            <button type="button" class="switch-btn" id="sw-win" role="switch" aria-checked="false">
+            <button type="button" class="switch-btn" id="sw-win" role="switch" aria-checked="true">
               <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
               <span>Host Windows (Kiri 0.3.0)</span>
             </button>
@@ -2052,7 +2052,7 @@
                 <div class="lane-bridge" id="e-2-3">
                   <span class="bridge-pill" id="boundary-label">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15m6-5.625L12 19.5l-6-5.625"/></svg>
-                    <span id="boundary-text">Confine container (Docker / Podman) · copia tar /work · proxy 443</span>
+                    <span id="boundary-text">Confine container (Kiri 0.3.0 WSL 2) · copia tar /work · proxy 443</span>
                   </span>
                 </div>
 
@@ -2279,7 +2279,7 @@
                   </tr>
                   <tr>
                     <th scope="row">Runtime per OS</th>
-                    <td>Linux/macOS usano <code>docker</code> o <code>podman</code>; Windows usa sempre <strong>Kiri 0.3.0</strong> in distro WSL 2 dedicata.</td>
+                    <td>Windows usa sempre il <strong>Kiri 0.3.0</strong> di Daodan in distro WSL 2 dedicata; su Linux/macOS gli step isolati sono lacune (<code>NO_KIRI_HERE</code>) finché Kiri non gira lì. Mai il <code>docker</code> o il <code>podman</code> dell'utente.</td>
                   </tr>
                   <tr>
                     <th scope="row">Assenza di container</th>
@@ -2295,7 +2295,7 @@
       <!-- SIGRID Footer with view-scoped boxed Kbd hints -->
       <footer class="sheet-footer">
         <div class="sheet-footer-inner">
-          <span id="stage-runtime">Host Linux / macOS · Docker / Podman · sorgenti: <code>daodan/core/pipeline/__init__.py</code></span>
+          <span id="stage-runtime">Host Windows · Kiri 0.3.0 (WSL 2) · sorgenti: <code>daodan/core/pipeline/__init__.py</code></span>
           <span class="key-hints" id="key-hints" role="group" aria-label="Scorciatoie da tastiera: frecce per cambiare step, Esc per mettere in pausa">
             <span class="key-hint-item"><kbd>←</kbd><kbd>→</kbd> Step</span>
             <span class="key-hint-item"><kbd>Esc</kbd> Pausa</span>
@@ -2538,7 +2538,7 @@
         containerOn: true,
         dynamicOn: false,
         lowRamOn: false,
-        isWindows: false,
+        isWindows: true,
         fileQuery: 'app/api/orders/route.ts',
         scheme: 'dark'
       };
@@ -2658,6 +2658,11 @@
         }
       }
 
+      // Daodan's engine is only its own Kiri, which runs only on Windows today: elsewhere every isolated step is a gap.
+      function boxOn() {
+        return state.containerOn && state.isWindows;
+      }
+
       function analyzerNeedsBox(an) {
         if (an.container === 'win-only') return state.isWindows;
         return Boolean(an.container);
@@ -2698,38 +2703,38 @@
           ]
         });
 
-        const boxName = state.isWindows ? 'Kiri 0.3.0 (WSL 2)' : 'Docker / Podman';
+        const boxName = 'Kiri 0.3.0 (WSL 2)';
         const t3 = s.modHost.map(x => ({ ...x, state: 'ok' })).concat(
-          s.modBox.map(x => ({ ...x, state: state.containerOn ? 'ok' : 'gap' }))
+          s.modBox.map(x => ({ ...x, state: boxOn() ? 'ok' : 'gap' }))
         );
-        if (!state.containerOn) {
+        if (!boxOn()) {
           s.modBox.forEach(x => gaps.push({ step: 3, text: `Step 4 (${x.name}): container assente, comando not_run` }));
         }
         steps.push({
-          status: state.containerOn ? 'container' : 'skipped',
-          env: state.containerOn ? 'CONTAINER' : 'PARZIALE',
-          sub: state.containerOn ? s.modBox[0].name.split(' ')[0] : 'solo lettori host',
+          status: boxOn() ? 'container' : 'skipped',
+          env: boxOn() ? 'CONTAINER' : 'PARZIALE',
+          sub: boxOn() ? s.modBox[0].name.split(' ')[0] : 'solo lettori host',
           inp: 'Inventario + ID build da step 3',
-          bannerKind: state.containerOn ? 'calm' : 'warn',
-          bannerText: state.containerOn
+          bannerKind: boxOn() ? 'calm' : 'warn',
+          bannerText: boxOn()
             ? `Build tool ufficiali eseguiti in container isolato (${boxName}); sorgenti copiati via tar in /work.`
             : "Senza container i lettori sull'host creano comunque i moduli; i build tool restano lacune (not_run) senza mai girare sull'host.",
           tools: t3
         });
 
-        const t4 = s.entryBox.map(x => ({ ...x, state: state.containerOn ? 'ok' : 'gap' })).concat(
+        const t4 = s.entryBox.map(x => ({ ...x, state: boxOn() ? 'ok' : 'gap' })).concat(
           s.entryHost.map(x => ({ ...x, state: 'ok' }))
         );
-        if (!state.containerOn) {
+        if (!boxOn()) {
           s.entryBox.forEach(x => gaps.push({ step: 4, text: `Step 5 (${x.name}): container assente, rotte non estratte` }));
         }
         steps.push({
-          status: state.containerOn ? 'container' : 'skipped',
-          env: state.containerOn ? 'CONTAINER' : 'PARZIALE',
-          sub: state.containerOn ? s.entryBox[0].name.split(' ')[0] : 'solo tree-sitter',
+          status: boxOn() ? 'container' : 'skipped',
+          env: boxOn() ? 'CONTAINER' : 'PARZIALE',
+          sub: boxOn() ? s.entryBox[0].name.split(' ')[0] : 'solo tree-sitter',
           inp: 'Pre-mappa + ID framework (step 3) + snapshot',
-          bannerKind: state.containerOn ? 'calm' : 'warn',
-          bannerText: state.containerOn
+          bannerKind: boxOn() ? 'calm' : 'warn',
+          bannerText: boxOn()
             ? "Noir e gli strumenti dei framework in READERS girano nel container; binder.py lega le rotte sull'host."
             : 'Senza container Noir e gli strumenti dei framework restano lacune; restano attive solo le query tree-sitter locali.',
           tools: t4
@@ -2739,7 +2744,7 @@
         const ramLimit = 2.5;
         const t5 = s.analyzers.map(an => {
           const box = analyzerNeedsBox(an);
-          if (box && !state.containerOn) {
+          if (box && !boxOn()) {
             gaps.push({ step: 5, text: `Step 6 (${an.name}): unavailable, nessun container` });
             return { name: an.name, ver: an.ver, where: 'container', state: 'gap', note: an.note + ' [bloccato: container assente]' };
           }
@@ -2796,7 +2801,7 @@
             bannerText: 'Spento di default (step.skipped): Daodan pianifica i comandi in offered.json, ma non esegue nulla finché non attivi lo step 7.',
             tools: s.observers.map(o => ({ ...o, state: 'skipped' }))
           });
-        } else if (!state.containerOn) {
+        } else if (!boxOn()) {
           s.observers.forEach(o => gaps.push({ step: 6, text: `Step 7 (${o.name}): unavailable, container assente` }));
           steps.push({
             status: 'gap', env: 'LACUNA', sub: 'container assente',
@@ -3024,15 +3029,16 @@
 
         // Lane & trust boundary state
         const containerLane = document.getElementById('lane-container');
-        containerLane.dataset.off = state.containerOn ? 'false' : 'true';
-        document.getElementById('container-lane-dot').className = 'dot ' + (state.containerOn ? 'dot-container' : 'dot-gap');
-        document.getElementById('container-lane-label').textContent = state.containerOn ? 'CONTAINER ISOLATO' : 'CONTAINER ASSENTE';
-        document.getElementById('container-lane-sub').textContent = state.containerOn
+        containerLane.dataset.off = boxOn() ? 'false' : 'true';
+        document.getElementById('container-lane-dot').className = 'dot ' + (boxOn() ? 'dot-container' : 'dot-gap');
+        document.getElementById('container-lane-label').textContent = boxOn() ? 'CONTAINER ISOLATO' : 'CONTAINER ASSENTE';
+        document.getElementById('container-lane-sub').textContent = boxOn()
           ? 'build tool, framework, SCIP, test e app'
           : "nessun ripiego sull'host: gli step isolati emettono lacune";
-        document.getElementById('boundary-text').textContent = state.containerOn
-          ? `Confine container (${state.isWindows ? 'Kiri 0.3.0 WSL 2' : 'Docker / Podman'}) · copia tar /work · proxy 443`
-          : "Container assente · nessuno step ripiega sull'host";
+        document.getElementById('boundary-text').textContent = boxOn()
+          ? 'Confine container (Kiri 0.3.0 WSL 2) · copia tar /work · proxy 443'
+          : (state.isWindows ? "Container assente · nessuno step ripiega sull'host"
+            : "Nessun motore su Linux/macOS (NO_KIRI_HERE) · nessuno step ripiega sull'host");
 
         // Cumulative metrics & gaps
         let toolsCount = 0, boxCount = 0, readyArts = 0;
@@ -3111,7 +3117,7 @@
           if (!conn) continue;
           const active = i < state.step;
           const targetStatus = sim.steps[i + 1].status;
-          if (i === 2 && !state.containerOn) {
+          if (i === 2 && !boxOn()) {
             conn.dataset.state = 'gap';
           } else if (!active) {
             conn.dataset.state = 'idle';
@@ -3199,9 +3205,11 @@
           finishBox.dataset.tone = gapsSoFar.length > 0 ? 'warn' : 'ok';
           const actBtn = document.getElementById('btn-finish-action');
           const hasStep6Oom = state.lowRamOn && sim.gaps.some(g => g.step === 5);
-          if (!state.containerOn) {
-            document.getElementById('finish-detail').textContent = 'Riattiva il container per vedere build tool, Noir e SCIP accendersi negli step 4–6.';
-            actBtn.textContent = 'Riattiva container';
+          if (!boxOn()) {
+            document.getElementById('finish-detail').textContent = state.isWindows
+              ? 'Riattiva il container per vedere build tool, Noir e SCIP accendersi negli step 4–6.'
+              : 'Su Linux e macOS il Kiri di Daodan non gira ancora: passa a host Windows per vedere build tool, Noir e SCIP accendersi negli step 4–6.';
+            actBtn.textContent = state.isWindows ? 'Riattiva container' : 'Passa a host Windows';
             actBtn.dataset.action = 'enable-container';
           } else if (!state.dynamicOn) {
             document.getElementById('finish-detail').textContent = 'Il grafo è statico: puoi attivare lo step 7 per includere test e UI nel container.';
@@ -3221,7 +3229,7 @@
           finishBox.hidden = true;
         }
 
-        const hostDesc = state.isWindows ? 'Windows · Kiri 0.3.0 (WSL 2)' : 'Linux / macOS · Docker / Podman';
+        const hostDesc = state.isWindows ? 'Windows · Kiri 0.3.0 (WSL 2)' : 'Linux / macOS · nessun motore (NO_KIRI_HERE)';
         document.getElementById('stage-runtime').innerHTML =
           `Host ${hostDesc} · sorgenti: <code>daodan/core/pipeline/__init__.py</code>`;
 
@@ -3230,7 +3238,7 @@
         if (!state.dynamicOn) {
           engBadge.className = 'badge badge-warning';
           engBadge.textContent = 'Step 7 · spento';
-        } else if (!state.containerOn) {
+        } else if (!boxOn()) {
           engBadge.className = 'badge badge-danger';
           engBadge.textContent = 'Step 7 · lacuna';
         } else {
@@ -3409,7 +3417,9 @@
         state.containerOn = !state.containerOn;
         saveState();
         render();
-        toast(state.containerOn ? 'Container attivo.' : 'Container disattivato: gli step isolati emettono lacune.');
+        toast(state.containerOn
+          ? (state.isWindows ? 'Container attivo.' : 'Container attivo, ma su Linux/macOS il Kiri di Daodan non gira ancora: gli step isolati sono lacune (NO_KIRI_HERE).')
+          : 'Container disattivato: gli step isolati emettono lacune.');
       });
 
       document.getElementById('sw-dynamic').addEventListener('click', () => {
@@ -3433,14 +3443,14 @@
         state.isWindows = !state.isWindows;
         saveState();
         render();
-        toast(state.isWindows ? 'Host Windows: container gestiti da Kiri 0.3.0 (WSL 2).' : 'Host Linux/macOS: container Docker o Podman.');
+        toast(state.isWindows ? 'Host Windows: container gestiti dal Kiri 0.3.0 di Daodan (WSL 2).' : 'Host Linux/macOS: il Kiri di Daodan non gira ancora, gli step isolati sono lacune (NO_KIRI_HERE); mai Docker o Podman.');
       });
 
       document.getElementById('btn-finish-action').addEventListener('click', (e) => {
         const act = e.currentTarget.dataset.action;
         stopPlay();
         if (act === 'enable-container') {
-          state.containerOn = true; state.step = 3; saveState(); render();
+          state.containerOn = true; state.isWindows = true; state.step = 3; saveState(); render();
           document.getElementById('ins-title').focus(); toast('Container riattivato · vista sullo step 4.');
         } else if (act === 'enable-dynamic') {
           state.dynamicOn = true; state.step = 6; saveState(); render();
@@ -3592,7 +3602,7 @@
 
         if (!rule.isSecret && /\.(py|pyi)$/i.test(clean)) {
           if (state.isWindows) {
-            if (state.containerOn) {
+            if (boxOn()) {
               s6 = 'scip-python 0.6.8 + Pyright 1.1.414 (1,875 GiB · container python:3.13-slim · Kiri 0.3.0)';
               s6Tone = ['badge-info', 'container'];
             } else {
@@ -3603,7 +3613,7 @@
             s6 = 'scip-python 0.6.8 + Pyright 1.1.414 (1,875 GiB · host POSIX, NEEDS_CONTAINER=False)';
             s6Tone = ['badge-success', 'host'];
           }
-        } else if (!rule.isSecret && rule.kind === 'container' && !state.containerOn) {
+        } else if (!rule.isSecret && rule.kind === 'container' && !boxOn()) {
           s6 = 'Lacuna unavailable (container spento): ' + rule.s6;
           s6Tone = ['badge-danger', 'lacuna'];
         } else if (!rule.isSecret && state.lowRamOn && rule.ram > 2.5) {
@@ -3622,7 +3632,7 @@
         } else if (!state.dynamicOn) {
           s7 = 'Saltato (Step 7 spento · run_commands=none) — pronto: ' + rule.s7;
           s7Tone = ['badge-warning', 'spento'];
-        } else if (!state.containerOn) {
+        } else if (!boxOn()) {
           s7 = "Lacuna unavailable (container spento) — mai eseguito sull'host";
           s7Tone = ['badge-danger', 'lacuna'];
         } else if (s6Tone[1] === 'OOM') {

@@ -1,0 +1,117 @@
+{
+  "languages": [
+    {
+      "path": "chat/chat.py",
+      "language": "Python"
+    },
+    {
+      "path": "rxconfig.py",
+      "language": "Python"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/demo.gif",
+      "why": "binary"
+    },
+    {
+      "path": "assets/favicon.ico",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "requirements.txt",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "rxconfig.py",
+          "chat/chat.py"
+        ],
+        "packages": [
+          "chat"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": "3.10",
+      "declared_in": ".github/workflows/ci.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ".",
+      "name": "reflex",
+      "declared": ">=0.7.11",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": ".",
+      "name": "openai",
+      "declared": ">=1.78.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Reflex",
+      "unit": ".",
+      "evidence": "rxconfig.py#L3"
+    }
+  ],
+  "services": [
+    {
+      "name": "OpenAI",
+      "kind": "api",
+      "evidence": "chat/state.py#L148"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "requirements.txt is the only Python manifest and has no lockfile or project name, so the unit name is null even though rxconfig.py sets app_name=\"chat\" to locate the chat package",
+    "Reflex compiles Python UI definitions in chat/chat.py and chat/components/*.py into a generated Next.js/React frontend under .web/ at init/run/export time; no JavaScript or TypeScript files exist in the repository",
+    "chat/state.py:8-9 raises an Exception at import time if OPENAI_API_KEY is unset; .github/workflows/ci.yml:3 supplies a literal value so reflex init and reflex export can import chat.state",
+    "pyright is installed ad-hoc in .github/workflows/ci.yml:22 outside requirements.txt without a version pin, and ruff runs via astral-sh/ruff-action rather than a declared dependency",
+    "OPENAI_MODEL is read optionally with default gpt-3.5-turbo at chat/state.py:149, while OPENAI_API_KEY is both explicitly guarded at chat/state.py:8 and consumed implicitly by OpenAI() at chat/state.py:148",
+    "chat/state.py:88 defines an unused State.set_new_chat_name handler assigning an undeclared attribute self.new_chat_name"
+  ],
+  "cases": [
+    "unit-no-name",
+    "no-lockfile",
+    "version-range",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "saas-service",
+    "framework-from-files"
+  ]
+}

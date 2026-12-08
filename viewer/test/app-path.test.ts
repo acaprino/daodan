@@ -39,7 +39,9 @@ test('the list says how a step is, never why: the step on the screen says it', (
   const cause = 'PermissionError: [WinError 5] Accesso negato: \'C:\\Users\\x\'';
   assert.equal(detail('run_and_observe', { state: 'failed', cause, remedy: 'run the analysis again' }), 'Non riuscita');
   assert.equal(detail('run_and_observe', { state: 'skipped', cause, remedy: 'choose the commands' }), 'Saltata');
-  assert.equal(detail('link_calls', { state: 'running' }, { progress: { step: 'link_calls', done: 2, total: 4 } }), 'In corso · 2/4');
+  const runningRow = pathRows(of({ context, job: { state: 'ready' }, run: { pass: { state: 'fresh' }, plan: PLAN, progress: { step: 'link_calls', done: 2, total: 4 } } }))
+    .find(row => row.id === 'link_calls')!;
+  assert.deepEqual([runningRow.detail, runningRow.meta, runningRow.progress], ['In corso · 2/4', '2/4', 50]);
 });
 
 test('the foot has the way back, one action, and why it waits or what comes after it', () => {

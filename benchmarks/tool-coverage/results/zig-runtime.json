@@ -1,0 +1,61 @@
+{
+  "args": "tests/test_zig_build_steps.py -k native_zig_targets_reach -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "zig",
+      "repository": "mitchellh/libxev",
+      "commit": "05c89fbbb140254510fa812dce1a35c289bec4ca",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "zig",
+        "build",
+        "test",
+        "--summary",
+        "all"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "Build Summary: 1/3 steps succeeded (1 failed); 107/146 tests passed (4 skipped, 35 failed)",
+      "gap": "PermissionDenied in Linux IoUring.init_params"
+    },
+    {
+      "tool": "zig",
+      "repository": "mitchellh/libxev",
+      "commit": "05c89fbbb140254510fa812dce1a35c289bec4ca",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "zig",
+        "build",
+        "test",
+        "--summary",
+        "all",
+        "-Dtest-filter=backend.epoll.test."
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Build Summary: 3/3 steps succeeded; 37/37 tests passed",
+      "gap": ""
+    },
+    {
+      "tool": "zig",
+      "repository": "ziglibs/ini",
+      "commit": "d5b82337a2a61fd5c985e126ab5e8739660a0e94",
+      "phase": "test",
+      "cwd": "tools/ini",
+      "argv": [
+        "zig",
+        "build",
+        "test",
+        "--summary",
+        "all"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Build Summary: 8/8 steps succeeded; 16/16 tests passed",
+      "gap": ""
+    }
+  ]
+}

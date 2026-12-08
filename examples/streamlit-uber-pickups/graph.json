@@ -1,0 +1,270 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "streamlit-uber-pickups",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pip",
+      "manifest": "requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "python",
+        "streamlit",
+        "pandas",
+        "numpy",
+        "pydeck",
+        "altair",
+        "mapbox",
+        "github"
+      ],
+      "start": {
+        "command": "streamlit run https://raw.githubusercontent.com/streamlit/demo-uber-nyc-pickups/main/streamlit_app.py",
+        "declared_in": "README.md:11",
+        "port": null,
+        "note": "README runs the remote raw GitHub URL; locally the checked-out script runs via streamlit run streamlit_app.py"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "Streamlit app that explores Uber pickups in New York City with hexagon maps and hourly histograms."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/uber-raw-data-sep14.csv.gz",
+      "declared_in": [
+        "streamlit_app.py:35"
+      ],
+      "used_by": [
+        "streamlit_app.py::load_data"
+      ]
+    },
+    {
+      "registry": "mapbox",
+      "type": "servizio o API",
+      "url": "mapbox://styles/mapbox/light-v9",
+      "declared_in": [
+        "streamlit_app.py:59"
+      ],
+      "used_by": [
+        "streamlit_app.py::map"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "page": [
+      {
+        "module": ".",
+        "title": "NYC Ridesharing Demo",
+        "heading": "NYC Uber Ridesharing Data",
+        "at": "streamlit_app.py:27",
+        "route": "/",
+        "query_params": [
+          "pickup_hour"
+        ]
+      }
+    ],
+    "action": [
+      {
+        "module": ".",
+        "label": "Select hour of pickup",
+        "widget": "slider",
+        "in": "streamlit_app.py",
+        "at": "streamlit_app.py:132",
+        "handler": "streamlit_app.py::update_query_params",
+        "does": "updates session_state['pickup_hour'] and st.query_params['pickup_hour'] and triggers a Streamlit rerun to refresh the four PyDeck maps and the Altair per-minute histogram"
+      }
+    ],
+    "main": [
+      {
+        "module": ".",
+        "at": "streamlit_app.py:107",
+        "what": "Top-level Streamlit script execution: loads cached dataset, syncs pickup_hour query parameter on initial load, and renders the slider, four PyDeck maps, and Altair area chart."
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "streamlit_app.py:37",
+      "to": "github",
+      "method": "GET",
+      "url": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/uber-raw-data-sep14.csv.gz",
+      "what": "fallback HTTPS download of the gzipped CSV pickup dataset via pandas.read_csv when uber-raw-data-sep14.csv.gz is not present locally",
+      "used_by": [
+        "streamlit_app.py::load_data"
+      ]
+    },
+    {
+      "caller": "streamlit_app.py:59",
+      "to": "mapbox",
+      "what": "requests mapbox://styles/mapbox/light-v9 basemap style in the browser via PyDeck/deck.gl for each of the four 3D hexagon maps",
+      "used_by": [
+        "streamlit_app.py::map"
+      ]
+    }
+  ],
+  "stores": {
+    "files/uber-raw-data-sep14.csv.gz": {
+      "node_type": "filesystem",
+      "kind": "committed gzipped CSV dataset on local disk (6.8 MB), read before falling back to GitHub",
+      "declared_in": [
+        "streamlit_app.py:33"
+      ],
+      "writes": [],
+      "reads": [
+        "streamlit_app.py::load_data"
+      ]
+    },
+    "cache/load_data": {
+      "node_type": "entità",
+      "kind": "Streamlit @st.cache_resource in-memory cache holding the 100,000-row pickup DataFrame",
+      "declared_in": [
+        "streamlit_app.py:31"
+      ],
+      "writes": [
+        "streamlit_app.py::load_data"
+      ],
+      "reads": [
+        "streamlit_app.py:107"
+      ]
+    },
+    "cache/derived_views": {
+      "node_type": "entità",
+      "kind": "Streamlit @st.cache_data in-memory caches for hourly filtered DataFrames, citywide midpoint, and per-minute histograms",
+      "declared_in": [
+        "streamlit_app.py:83",
+        "streamlit_app.py:89",
+        "streamlit_app.py:95"
+      ],
+      "writes": [
+        "streamlit_app.py::filterdata",
+        "streamlit_app.py::mpoint",
+        "streamlit_app.py::histdata"
+      ],
+      "reads": [
+        "streamlit_app.py:154",
+        "streamlit_app.py:160",
+        "streamlit_app.py:164",
+        "streamlit_app.py:168",
+        "streamlit_app.py:172",
+        "streamlit_app.py:175"
+      ]
+    },
+    "streamlit/session_state/pickup_hour": {
+      "node_type": "entità",
+      "kind": "Streamlit session_state keys pickup_hour and url_synced",
+      "declared_in": [
+        "streamlit_app.py:115",
+        "streamlit_app.py:118",
+        "streamlit_app.py:133"
+      ],
+      "writes": [
+        "streamlit_app.py:118",
+        "streamlit_app.py:119",
+        "streamlit_app.py:132"
+      ],
+      "reads": [
+        "streamlit_app.py:115",
+        "streamlit_app.py::update_query_params"
+      ]
+    },
+    "browser/query_params/pickup_hour": {
+      "node_type": "entità",
+      "kind": "Browser URL query parameter ?pickup_hour=<0-23> synchronized through st.query_params",
+      "declared_in": [
+        "streamlit_app.py:117",
+        "streamlit_app.py:127"
+      ],
+      "writes": [
+        "streamlit_app.py::update_query_params"
+      ],
+      "reads": [
+        "streamlit_app.py:117"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "page_config",
+      "kind": "literal Streamlit page configuration",
+      "value": {
+        "layout": "wide",
+        "page_title": "NYC Ridesharing Demo",
+        "page_icon": ":taxi:"
+      },
+      "declared_in": [
+        "streamlit_app.py:27"
+      ],
+      "reads": []
+    },
+    {
+      "key": "nrows",
+      "kind": "literal constant limiting CSV rows loaded to 100,000 (~10% of the dataset)",
+      "value": 100000,
+      "declared_in": [
+        "streamlit_app.py:39"
+      ],
+      "reads": [
+        "streamlit_app.py::load_data"
+      ]
+    },
+    {
+      "key": "map_style",
+      "kind": "literal constant",
+      "value": "mapbox://styles/mapbox/light-v9",
+      "declared_in": [
+        "streamlit_app.py:59"
+      ],
+      "reads": [
+        "streamlit_app.py::map"
+      ]
+    },
+    {
+      "key": "airport_coordinates",
+      "kind": "literal constants (la_guardia, jfk, newark, zoom_level)",
+      "declared_in": [
+        "streamlit_app.py:150",
+        "streamlit_app.py:151",
+        "streamlit_app.py:152",
+        "streamlit_app.py:153"
+      ],
+      "reads": [
+        "streamlit_app.py:164",
+        "streamlit_app.py:168",
+        "streamlit_app.py:172"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "altair, numpy, pandas and pydeck are imported directly in streamlit_app.py (lines 20-23) without being declared in requirements.txt",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "Streamlit serves the single-page web UI over its internal HTTP and WebSocket server without explicit HTTP route declarations in project code",
+      "class": "framework_routes"
+    },
+    {
+      "what": "PyDeck/deck.gl fetches Mapbox styles and map tiles in the browser from mapbox://styles/mapbox/light-v9 (streamlit_app.py:59); exact HTTP endpoints and any token lookup reside in the library",
+      "class": "address_in_library"
+    },
+    {
+      "what": "histdata(df, hr) at streamlit_app.py:97 indexes the module-level global data using a mask computed on parameter df, assuming df and data are identical",
+      "class": "note"
+    },
+    {
+      "what": "if ?pickup_hour= is given a non-integer value, int(st.query_params['pickup_hour']) at streamlit_app.py:117 raises ValueError because only KeyError is caught at line 120",
+      "class": "note"
+    }
+  ]
+}

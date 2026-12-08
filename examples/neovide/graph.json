@@ -1,0 +1,146 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "neovide",
+  "modules": [
+    {
+      "name": "neovide",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "nightly-2026-10-18",
+          "declared_in": "rust-toolchain.toml:2"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/workflows/build.yml:161"
+        }
+      ],
+      "technologies": [
+        "Rust",
+        "winit",
+        "Skia",
+        "Tokio",
+        "nvim-rs"
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "Neovide, a graphical user interface for Neovim rendered with Skia in a winit window."
+    },
+    {
+      "name": "neovide-derive",
+      "root": "neovide-derive",
+      "manifest": "neovide-derive/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "procedural macros",
+        "syn"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Derive macros for the settings of the Neovide GUI."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "neovide",
+      "to": "neovide-derive",
+      "kind": "depends_on",
+      "at": "Cargo.toml:69"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Embedded Neovim",
+      "type": "servizio o API",
+      "declared_in": "src/bridge/session.rs:389"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/build.yml:88",
+      "registry": "github.actions"
+    }
+  ],
+  "entry_points": {
+    "desktop": [
+      {
+        "module": "neovide",
+        "symbol": "src/main.rs::main",
+        "at": "src/main.rs:99"
+      }
+    ],
+    "test": [
+      {
+        "module": "neovide",
+        "symbol": "src/bridge/session.rs::ui_detach_finishes_session_without_eof",
+        "at": "src/bridge/session.rs:606"
+      }
+    ],
+    "macro": [
+      {
+        "module": "neovide-derive",
+        "symbol": "neovide-derive/src/lib.rs::setting_group",
+        "at": "neovide-derive/src/lib.rs:24"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/bridge/session.rs:366",
+      "at": "src/bridge/session.rs:389",
+      "to": "Embedded Neovim",
+      "kind": "local subprocess",
+      "what": "Opens the embedded editor with piped stdio."
+    },
+    {
+      "caller": "src/bridge/mod.rs:336",
+      "at": "src/bridge/mod.rs:336",
+      "to": "Embedded Neovim",
+      "kind": "messagepack RPC",
+      "what": "Attaches the graphical UI to the Neovim session."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "src/settings/config.rs:28",
+      "what": "Per-user Neovide TOML configuration."
+    },
+    {
+      "at": ".config/nextest.toml:1",
+      "what": "CI runner JUnit configuration."
+    },
+    {
+      "at": "Cargo.toml:225",
+      "what": "Cargo feature flags allow alternative profiling builds."
+    },
+    {
+      "at": "Cargo.toml:8",
+      "what": "The application declares build.rs as its Cargo build script."
+    },
+    {
+      "at": "neovide-derive/Cargo.toml:11",
+      "what": "The workspace member is a procedural macro crate."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative embedded session",
+      "why": "Neovide can also attach to a separately launched Neovim via --server. Separate packaging paths and advanced session transitions are outside the map."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "zustand",
+  "modules": [
+    {
+      "name": "zustand",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "React",
+        "Rollup",
+        "Vitest",
+        "pnpm"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "State management library for React, with a vanilla store and optional middleware such as persistence."
+    },
+    {
+      "name": "zustand-demo",
+      "root": "examples/demo",
+      "manifest": "examples/demo/package.json",
+      "tool": "pnpm",
+      "lockfile": null,
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "technologies": [
+        "React",
+        "Vite"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets."
+    },
+    {
+      "name": "zustand-starter",
+      "root": "examples/starter",
+      "manifest": "examples/starter/package.json",
+      "tool": "pnpm",
+      "lockfile": null,
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "technologies": [
+        "React",
+        "Vite"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React starter example: a counter kept in a Zustand store."
+    }
+  ],
+  "module_edges": [],
+  "externals": [],
+  "entry_points": {
+    "main": [
+      {
+        "module": "zustand",
+        "at": "src/react.ts:30",
+        "name": "React store hook"
+      },
+      {
+        "module": "zustand-demo",
+        "at": "examples/demo/src/main.jsx:6",
+        "name": "Demo browser entry"
+      },
+      {
+        "module": "zustand-starter",
+        "at": "examples/starter/src/index.tsx",
+        "name": "Starter browser entry"
+      }
+    ],
+    "test": [
+      {
+        "module": "zustand",
+        "at": "tests/basic.test.tsx:131",
+        "name": "Selector re-render test"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {
+    "Application storage": {
+      "kind": "caller-selected storage",
+      "declared_in": "src/middleware/persist.ts:195",
+      "reads": [
+        "src/middleware/persist.ts:259"
+      ],
+      "writes": [
+        "src/middleware/persist.ts:212"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Build export targets",
+      "at": "rollup.config.mjs"
+    },
+    {
+      "name": "Browser examples use Vite defaults",
+      "at": "examples/starter/vite.config.ts:5"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Repository has no docs server package.",
+      "why": "Local preview is provided by the separate pmndrs/docs repository documented in CONTRIBUTING.md."
+    }
+  ]
+}

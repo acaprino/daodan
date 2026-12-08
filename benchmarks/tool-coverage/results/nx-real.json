@@ -1,0 +1,76 @@
+{
+  "args": "tests/test_real_monorepo_build_tools.py -k real_nx_resolves -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "nx",
+      "repository": "nrwl/nx-recipes",
+      "commit": "92439b943c0b9547aca818fc2492dd5399d29773",
+      "phase": "discovery",
+      "cwd": "npm-workspaces",
+      "argv": [
+        "./node_modules/.bin/nx",
+        "show",
+        "projects",
+        "--json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "apps/demo/package.json owns inferred vite:build: ['npx', '--no', 'nx', 'run', '@tuskdesign/demo:vite:build']",
+      "gap": ""
+    },
+    {
+      "tool": "nx",
+      "repository": "nrwl/nx-recipes",
+      "commit": "92439b943c0b9547aca818fc2492dd5399d29773",
+      "phase": "prerequisite",
+      "cwd": "npm-workspaces",
+      "argv": [
+        "npx",
+        "--no",
+        "nx",
+        "run",
+        "@tuskdesign/demo:build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "\u001b[39m Using tsconfig: tsconfig.json\n\u001b[34mCLI\u001b[39m tsup v6.2.2\n\u001b[34mCLI\u001b[39m Target: node14\n\u001b[34mESM\u001b[39m Build start\n\u001b[34mCJS\u001b[39m Build start\n\u001b[32mESM\u001b[39m \u001b[1mdist/index.mjs \u001b[22m\u001b[32m371.00 B\u001b[39m\n\u001b[32mESM\u001b[39m \u26a1\ufe0f Build success in 16ms\n\u001b[32mCJS\u001b[39m \u001b[1mdist/index.js \u001b[22m\u001b[32m1.45 KB\u001b[39m\n\u001b[32mCJS\u001b[39m \u26a1\ufe0f Build success in 7ms\n\u001b[34mDTS\u001b[39m Build start\n\u001b[32mDTS\u001b[39m \u26a1\ufe0f Build success in 796ms\n\u001b[32mDTS\u001b[39m \u001b[1mdist/index.d.ts \u001b[22m\u001b[32m67.00 B\u001b[39m\n\n> nx run @tuskdesign/demo:build\n\n> @tuskdesign/demo@0.0.0 prebuild\n> npm run typecheck\n> @tuskdesign/demo@0.0.0 typecheck\n> tsc\n> @tuskdesign/demo@0.0.0 build\n> nx vite:build\n\u001b[2m> \u001b[22m\u001b[2mnx run\u001b[22m @tuskdesign/demo:\"vite:build\"\n\u001b[2m> \u001b[22mvite build\n\u001b[36mvite v5.1.3 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m\u2713\u001b[39m 35 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m../../dist/demo/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.46 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  0.30 kB\u001b[22m\n\u001b[2m../../dist/demo/\u001b[22m\u001b[2massets/\u001b[22m\u001b[32mreact-CHdo91hT.svg  \u001b[39m\u001b[1m\u001b[2m  4.13 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  2.05 kB\u001b[22m\n\u001b[2m../../dist/demo/\u001b[22m\u001b[2massets/\u001b[22m\u001b[35mindex-DiwrgTda.css  \u001b[39m\u001b[1m\u001b[2m  1.39 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  0.72 kB\u001b[22m\n\u001b[2m../../dist/demo/\u001b[22m\u001b[2massets/\u001b[22m\u001b[36mindex-DSAHlFmW.js   \u001b[39m\u001b[1m\u001b[2m143.45 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip: 46.15 kB\u001b[22m\n\u001b[32m\u2713 built in 504ms\u001b[39m\n\u001b[0m\u001b[7m\u001b[1m\u001b[32m NX \u001b[39m\u001b[22m\u001b[27m\u001b[0m  \u001b[32mSuccessfully ran target vite:build for project @tuskdesign/demo\u001b[39m\n\n\n\n NX   Successfully ran target build for project @tuskdesign/demo and 5 tasks it depends on\n\n\n\n(node:25) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n",
+      "gap": ""
+    },
+    {
+      "tool": "nx",
+      "repository": "nrwl/nx-recipes",
+      "commit": "92439b943c0b9547aca818fc2492dd5399d29773",
+      "phase": "build",
+      "cwd": "npm-workspaces",
+      "argv": [
+        "npx",
+        "--no",
+        "nx",
+        "run",
+        "@tuskdesign/demo:vite:build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "\n> nx run @tuskdesign/demo:\"vite:build\"\n\n> vite build\n\n\u001b[36mvite v5.1.3 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m\u2713\u001b[39m 35 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m../../dist/demo/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.46 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  0.30 kB\u001b[22m\n\u001b[2m../../dist/demo/\u001b[22m\u001b[2massets/\u001b[22m\u001b[32mreact-CHdo91hT.svg  \u001b[39m\u001b[1m\u001b[2m  4.13 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  2.05 kB\u001b[22m\n\u001b[2m../../dist/demo/\u001b[22m\u001b[2massets/\u001b[22m\u001b[35mindex-DiwrgTda.css  \u001b[39m\u001b[1m\u001b[2m  1.39 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  0.72 kB\u001b[22m\n\u001b[2m../../dist/demo/\u001b[22m\u001b[2massets/\u001b[22m\u001b[36mindex-DSAHlFmW.js   \u001b[39m\u001b[1m\u001b[2m143.45 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip: 46.15 kB\u001b[22m\n\u001b[32m\u2713 built in 499ms\u001b[39m\n\n\n\n NX   Successfully ran target vite:build for project @tuskdesign/demo\n\n\n\n\u001b[33m\n\u001b[1m(!)\u001b[22m outDir \u001b[37m\u001b[2m/work/dist/demo\u001b[22m\u001b[33m is not inside project root and will not be emptied.\nUse --emptyOutDir to override.\n\u001b[39m\n",
+      "gap": ""
+    },
+    {
+      "tool": "nx",
+      "repository": "nrwl/nx-recipes",
+      "commit": "92439b943c0b9547aca818fc2492dd5399d29773",
+      "phase": "discovery",
+      "cwd": "react-monorepo",
+      "argv": [
+        "./node_modules/.bin/nx",
+        "show",
+        "projects",
+        "--json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "apps/inventory/package.json owns inferred build: ['npx', '--no', 'nx', 'run', '@react-monorepo/inventory:build']",
+      "gap": ""
+    }
+  ]
+}

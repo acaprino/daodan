@@ -1,4 +1,10 @@
-"""Exact import diagnostics using disk-backed work tables and bounded Python state."""
+"""Exact import diagnostics using disk-backed work tables and bounded Python state.
+
+PageRank (Brin & Page 1998) by power iteration, then import cycles as strongly connected
+components by the Kosaraju-Sharir algorithm (Sharir 1981). Both run on SQLite tables, so
+memory stays bounded whatever the size of the graph; `graph_algorithms.py` has PageRank and
+the components (by Tarjan's algorithm) for graphs held in memory, with the same results.
+"""
 from __future__ import annotations
 
 import math
@@ -6,7 +12,7 @@ import math
 from daodan.core.snapshot_store import _pack, _unpack
 
 
-def build_metrics(db, *, prefix, temporary, nodes, edges):
+def build_pagerank_and_cycles(db, *, prefix, temporary, nodes, edges):
     if prefix not in {"sem", "q"}:
         raise ValueError("invalid graph metrics namespace")
     modifier = "TEMP " if temporary else ""
@@ -99,7 +105,7 @@ def build_metrics(db, *, prefix, temporary, nodes, edges):
     return values
 
 
-def metric_metadata(db, prefix="sem"):
+def pagerank_metadata(db, prefix="sem"):
     if prefix not in {"sem", "q"}:
         raise ValueError("invalid graph metrics namespace")
     return {key: _unpack(payload) for key, payload in db.execute(f"SELECT key,payload FROM {prefix}_graph_meta")}

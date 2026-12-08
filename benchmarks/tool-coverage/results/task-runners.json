@@ -1,0 +1,241 @@
+{
+  "args": "tests/test_real_native_task_tools.py -q --tb=short -k 'test_real_make_goal_is_built_and_started_by_the_dynamic_step or test_real_make_check_runs_under_callgrind_after_the_projects_own_configure or test_real_mise_task_is_built_and_started_by_the_dynamic_step or test_real_task_runner_recipe_is_started_by_the_dynamic_step or test_real_just_recipe_a_justfile_imports_is_cited_in_the_imported_file or test_real_task_reads_a_lower_case_taskfile'",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "make",
+      "repository": "cesanta/mongoose",
+      "commit": "c80fbf29c820418b070e803fbcc57e68a385085f",
+      "phase": "discovery",
+      "cwd": "tutorials/http/http-restful-server",
+      "argv": [
+        "make",
+        "-pnk",
+        "--no-print-directory"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "all at Makefile:19, example at Makefile:23",
+      "gap": ""
+    },
+    {
+      "tool": "make",
+      "repository": "cesanta/mongoose",
+      "commit": "c80fbf29c820418b070e803fbcc57e68a385085f",
+      "phase": "start",
+      "cwd": "tutorials/http/http-restful-server",
+      "argv": [
+        "make",
+        "example",
+        "&&",
+        "make",
+        "all"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "make family: built with make example, started with make all; port 8000 answered",
+      "gap": ""
+    },
+    {
+      "tool": "make",
+      "repository": "madler/zlib",
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "if [ -x ./configure ]; then ./configure; else sh ./configure; fi && make -pnk"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "check at Makefile.in:80; no command_origin_missing",
+      "gap": ""
+    },
+    {
+      "tool": "make",
+      "repository": "madler/zlib",
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "phase": "tests",
+      "cwd": ".",
+      "argv": [
+        "valgrind",
+        "--tool=callgrind",
+        "make",
+        "check"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "./configure then make check under Callgrind: exit 0, 309 call sites in adler32.c, compress.c, crc32.c, deflate.c, gzclose.c, gzlib.c",
+      "gap": ""
+    },
+    {
+      "tool": "mise",
+      "repository": "atomfinger/brunost",
+      "commit": "648174e1ef3d2a7453adf47d31e8ecd547489875",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "mise",
+        "tasks",
+        "ls",
+        "--json",
+        "--hidden"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "demo:start at mise.toml:23, build at mise.toml:5",
+      "gap": ""
+    },
+    {
+      "tool": "mise",
+      "repository": "atomfinger/brunost",
+      "commit": "648174e1ef3d2a7453adf47d31e8ecd547489875",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "mise",
+        "run",
+        "build",
+        "&&",
+        "mise",
+        "run",
+        "demo:start"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "mise family, toolchains installed by mise: zig 0.16.0, python 3; port 8765 answered",
+      "gap": ""
+    },
+    {
+      "tool": "mise",
+      "repository": "NeckBeardPrince/nes-outage-status-checker",
+      "commit": "c1b92f9542e27df7ef8f352d089a084b3009164c",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "mise",
+        "tasks",
+        "ls",
+        "--json",
+        "--hidden"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "serve at mise.toml:1",
+      "gap": ""
+    },
+    {
+      "tool": "mise",
+      "repository": "NeckBeardPrince/nes-outage-status-checker",
+      "commit": "c1b92f9542e27df7ef8f352d089a084b3009164c",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "mise",
+        "run",
+        "serve"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "mise family, toolchains installed by mise: none; port 8000 answered",
+      "gap": ""
+    },
+    {
+      "tool": "just",
+      "repository": "pivoshenko/catppuccin-startpage",
+      "commit": "9beb2f4518c76b1845eb9a3516e63452029feb8a",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "just",
+        "--dump",
+        "--dump-format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "run-dev-server at justfile:23",
+      "gap": ""
+    },
+    {
+      "tool": "just",
+      "repository": "pivoshenko/catppuccin-startpage",
+      "commit": "9beb2f4518c76b1845eb9a3516e63452029feb8a",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "just",
+        "run-dev-server"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "just family at 1.59.0; port 8000 answered",
+      "gap": ""
+    },
+    {
+      "tool": "task",
+      "repository": "RemyVim/ink-if-story-template",
+      "commit": "ec38b1d8190777232f0861d91b16465b204fae8c",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "--list-all",
+        "--json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "serve at Taskfile.yml:184",
+      "gap": ""
+    },
+    {
+      "tool": "task",
+      "repository": "RemyVim/ink-if-story-template",
+      "commit": "ec38b1d8190777232f0861d91b16465b204fae8c",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "serve"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "task family at 3.55.0; port 8000 answered",
+      "gap": ""
+    },
+    {
+      "tool": "just",
+      "repository": "thechangelog/pipely",
+      "commit": "1b0c914fe7e81ec07177b2de3827a98c4dd1b62d",
+      "phase": "discovery",
+      "cwd": "fly.io/cdn-2025-12-06",
+      "argv": [
+        "just",
+        "--dump",
+        "--dump-format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "16 recipes of ../../just/fly.just cited there, deploy at just/fly.just:5",
+      "gap": "2 recipes of flyctl.just and op.just uncited: the grammar reads no [private] over a variable"
+    },
+    {
+      "tool": "task",
+      "repository": "koaning/arxiv-frontpage",
+      "commit": "96c7e55517e16c25959fdf6c8cce11d1752c2c9e",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "--list-all",
+        "--json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "index at taskfile.yml:4",
+      "gap": ""
+    }
+  ]
+}

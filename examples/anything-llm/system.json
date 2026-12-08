@@ -67,7 +67,7 @@
       "inside": "AnythingLLM",
       "members": ["server/utils/vectorDbProviders", "server/utils/EmbeddingEngines"],
       "on": ["LanceDB"],
-      "what": "Pluggable vector database and embedding layer defaulting to embedded LanceDB under server/storage/lancedb, with 10 optional external vector database providers and 14 embedding engines.",
+      "what": "Pluggable vector database and embedding layer defaulting to embedded LanceDB under server/storage/lancedb, with 9 optional external vector database providers and 14 embedding engines.",
       "proof": [
         {"at": "server/utils/vectorDbProviders/lance/index.js:1", "has": "@lancedb/lancedb"},
         {"at": "server/.env.example:329", "has": "VECTOR_DB=\"lancedb\""}
@@ -766,7 +766,7 @@
       "role": "mailbox integration for AI agent skill",
       "mode": "Google API calls from Gmail agent plugin",
       "evidence": ["server/utils/agents/aibitat/plugins/gmail/index.js:33"],
-      "what": "Gmail API accessed by the AI agent skill to search threads, draft replies, and send emails.",
+      "what": "The user's Gmail, reached by the AI agent skill through a Google Apps Script web app the user deploys (script.google.com/macros), to search threads, draft replies, and send emails.",
       "proof": [
         {"at": "server/utils/agents/aibitat/plugins/gmail/index.js:33", "has": "gmailAgent"}
       ]
@@ -780,7 +780,7 @@
       "role": "calendar integration for AI agent skill",
       "mode": "Google API calls from Google Calendar agent plugin",
       "evidence": ["server/utils/agents/aibitat/plugins/google-calendar/index.js:14"],
-      "what": "Google Calendar API accessed by the AI agent skill to inspect schedules and create or update events.",
+      "what": "The user's Google Calendar, reached by the AI agent skill through a Google Apps Script web app the user deploys (script.google.com/macros), to inspect schedules and create or update events.",
       "proof": [
         {"at": "server/utils/agents/aibitat/plugins/google-calendar/index.js:14", "has": "googleCalendarAgent"}
       ]
@@ -876,12 +876,12 @@
       "arrows": [
         {"from": "End user", "to": "Login and SSO screen", "data": "password or username and password submission", "kind": "attiva", "cite": "frontend/src/components/Modals/Password/MultiUserAuth.jsx:200", "has": "System.requestToken(data)"},
         {"from": "Login and SSO screen", "to": "Auth and system routes", "data": "credentials payload on POST /api/request-token", "kind": "chiama", "cite": "frontend/src/models/system.js:138", "has": "${API_BASE}/request-token"},
-        {"from": "System setting and credential record", "to": "Auth and system routes", "data": "multi-user mode flag", "kind": "legge", "cite": "server/endpoints/system.js:205", "has": "app.post(\"/request-token\""},
-        {"from": "User", "to": "Auth and system routes", "data": "user record and bcrypt password hash", "kind": "legge", "cite": "server/endpoints/system.js:228", "has": "failed_login_invalid_username"},
+        {"from": "System setting and credential record", "to": "Auth and system routes", "data": "multi-user mode flag", "kind": "legge", "cite": "server/endpoints/system.js:209", "has": "SystemSettings.isMultiUserMode()"},
+        {"from": "User", "to": "Auth and system routes", "data": "user record and bcrypt password hash", "kind": "legge", "cite": "server/endpoints/system.js:222", "has": "User._get({ username"},
         {"from": "Auth and system routes", "to": "System setting and credential record", "data": "login audit event", "kind": "scrive", "cite": "server/endpoints/system.js:287", "has": "\"login_event\""},
         {"from": "Auth and system routes", "to": "Login and SSO screen", "data": "signed JWT session token and user profile", "kind": "trasferisce", "cite": "server/endpoints/system.js:297", "has": "makeJWT("},
-        {"from": "Login and SSO screen", "to": "Browser session storage", "data": "JWT token and user profile saved to localStorage", "kind": "scrive", "cite": "frontend/src/components/Modals/Password/SingleUserAuth.jsx:41", "has": "window.localStorage.setItem(AUTH_TOKEN, token)"},
-        {"from": "Login and SSO screen", "to": "Workspace chat", "data": "redirect to home workspace view", "kind": "chiama", "cite": "frontend/src/components/Modals/Password/SingleUserAuth.jsx:42", "has": "window.location = paths.home()"}
+        {"from": "Login and SSO screen", "to": "Browser session storage", "data": "JWT token and user profile saved to localStorage", "kind": "scrive", "cite": "frontend/src/components/Modals/Password/MultiUserAuth.jsx:210", "has": "window.localStorage.setItem(AUTH_TOKEN, token)"},
+        {"from": "Login and SSO screen", "to": "Workspace chat", "data": "redirect to home workspace view", "kind": "chiama", "cite": "frontend/src/components/Modals/Password/MultiUserAuth.jsx:211", "has": "window.location = paths.home()"}
       ],
       "entries": [{"node": "Login and SSO screen", "kind": "controllo dell'interfaccia", "what": "Sign-in form submit in single-user or multi-user mode"}],
       "effects": [
@@ -900,7 +900,7 @@
         {"from": "Login and SSO screen", "to": "Auth and system routes", "data": "temporary auth token on GET /api/request-token/sso/simple", "kind": "chiama", "cite": "frontend/src/pages/Login/SSO/simple.jsx:23", "has": "System.simpleSSOLogin"},
         {"from": "System setting and credential record", "to": "Auth and system routes", "data": "temporary auth token validation and consumption", "kind": "legge", "cite": "server/endpoints/system.js:366", "has": "TemporaryAuthToken.validate"},
         {"from": "User", "to": "Auth and system routes", "data": "user account associated with temporary token", "kind": "legge", "cite": "server/endpoints/system.js:366", "has": "TemporaryAuthToken.validate"},
-        {"from": "Auth and system routes", "to": "Login and SSO screen", "data": "session JWT and user profile", "kind": "trasferisce", "cite": "server/endpoints/system.js:386", "has": "\"login_event\""},
+        {"from": "Auth and system routes", "to": "Login and SSO screen", "data": "session JWT and user profile", "kind": "trasferisce", "cite": "server/endpoints/system.js:397", "has": "token: sessionToken"},
         {"from": "Login and SSO screen", "to": "Browser session storage", "data": "JWT token, timestamp, and user stored in localStorage", "kind": "scrive", "cite": "frontend/src/pages/Login/SSO/simple.jsx:28", "has": "window.localStorage.setItem(AUTH_TOKEN, res.token)"},
         {"from": "Login and SSO screen", "to": "Workspace chat", "data": "redirect to target workspace route", "kind": "chiama", "cite": "frontend/src/pages/Login/SSO/simple.jsx:49", "has": "window.location.replace(redirectPath)"}
       ],
@@ -918,10 +918,10 @@
       "arrows": [
         {"from": "End user", "to": "Workspace chat", "data": "selected file uploaded in workspace document modal", "kind": "attiva", "cite": "frontend/src/components/Modals/ManageWorkspace/Documents/UploadFile/FileUploadProgress/index.jsx:56", "has": "Workspace.uploadFile(slug, formData)"},
         {"from": "Workspace chat", "to": "Workspace and document routes", "data": "multipart file upload to POST /api/workspace/:slug/upload", "kind": "chiama", "cite": "frontend/src/models/workspace.js:296", "has": "${API_BASE}/workspace/${slug}/upload"},
-        {"from": "Workspace and document routes", "to": "Collector hotdir and scratch storage", "data": "uploaded file persisted into collector/hotdir via multer", "kind": "scrive", "cite": "server/endpoints/workspaces.js:120", "has": "app.post("},
+        {"from": "Workspace and document routes", "to": "Collector hotdir and scratch storage", "data": "uploaded file persisted into collector/hotdir via multer", "kind": "scrive", "cite": "server/utils/files/multer.js:15", "has": "../../../collector/hotdir"},
         {"from": "Workspace and document routes", "to": "Collector HTTP client", "data": "hotdir filename and processing options", "kind": "chiama", "cite": "server/endpoints/workspaces.js:156", "has": "Collector.processDocument("},
         {"from": "Collector HTTP client", "to": "Document processing routes", "data": "RSA-signed POST /process request to 127.0.0.1:8888", "kind": "chiama", "cite": "server/utils/collectorApi/index.js:126", "has": "${this.endpoint}/process"},
-        {"from": "Collector hotdir and scratch storage", "to": "Document processing routes", "data": "raw uploaded file read from hotdir", "kind": "legge", "cite": "collector/processSingleFile/index.js:25", "has": "async function processSingleFile"},
+        {"from": "Collector hotdir and scratch storage", "to": "Document processing routes", "data": "raw uploaded file read from hotdir", "kind": "legge", "cite": "collector/processSingleFile/index.js:27", "has": "path.resolve(WATCH_DIRECTORY, targetFilename)"},
         {"from": "Document processing routes", "to": "Server storage directory", "data": "normalized extracted document JSON written under server/storage/documents", "kind": "scrive", "cite": "collector/utils/files/index.js:120", "has": "function writeToServerDocuments"}
       ],
       "entries": [{"node": "Workspace chat", "kind": "controllo dell'interfaccia", "what": "Document upload dropzone"}],
@@ -937,11 +937,11 @@
       "arrows": [
         {"from": "End user", "to": "Workspace chat", "data": "save and embed documents action", "kind": "attiva", "cite": "frontend/src/components/Modals/ManageWorkspace/Documents/index.jsx:89", "has": "Workspace.modifyEmbeddings("},
         {"from": "Workspace chat", "to": "Workspace and document routes", "data": "adds and deletes list on POST /api/workspace/:slug/update-embeddings", "kind": "chiama", "cite": "frontend/src/models/workspace.js:44", "has": "${API_BASE}/workspace/${slug}/update-embeddings"},
-        {"from": "Workspace and document routes", "to": "Background worker scheduler", "data": "queued document paths dispatched to isolated embedding-worker process", "kind": "chiama", "cite": "server/endpoints/workspaces.js:277", "has": "Document.addDocuments("},
-        {"from": "Server storage directory", "to": "Background worker scheduler", "data": "processed document text and metadata JSON", "kind": "legge", "cite": "server/jobs/embedding-worker.js:26", "has": "fileData"},
-        {"from": "Background worker scheduler", "to": "Vector store", "data": "chunked document text vectorized and upserted to namespace", "kind": "chiama", "cite": "server/models/documents.js:157", "has": "VectorDb.addDocumentToNamespace("},
-        {"from": "Vector store", "to": "Document vector", "data": "stored vector embeddings and chunk payloads", "kind": "scrive", "cite": "server/utils/vectorDbProviders/lance/index.js:29", "has": "path.resolve(basePath, \"lancedb\")"},
-        {"from": "Background worker scheduler", "to": "Workspace document", "data": "workspace_documents and document_vectors rows created", "kind": "scrive", "cite": "server/models/documents.js:157", "has": "addDocumentToNamespace("}
+        {"from": "Workspace and document routes", "to": "Background worker scheduler", "data": "queued document paths dispatched to isolated embedding-worker process (native embedder only; other embedders run Document.addDocuments in the request)", "kind": "chiama", "cite": "server/endpoints/workspaces.js:262", "has": "await embedFiles("},
+        {"from": "Server storage directory", "to": "Background worker scheduler", "data": "processed document text and metadata JSON", "kind": "legge", "cite": "server/jobs/embedding-worker.js:78", "has": "await fileData(filePath)"},
+        {"from": "Background worker scheduler", "to": "Vector store", "data": "chunked document text vectorized and upserted to namespace", "kind": "chiama", "cite": "server/jobs/embedding-worker.js:108", "has": "VectorDb.addDocumentToNamespace("},
+        {"from": "Vector store", "to": "Document vector", "data": "stored vector embeddings and chunk payloads", "kind": "scrive", "cite": "server/utils/vectorDbProviders/lance/index.js:265", "has": "await collection.add(data)"},
+        {"from": "Background worker scheduler", "to": "Workspace document", "data": "workspace_documents row created", "kind": "scrive", "cite": "server/jobs/embedding-worker.js:126", "has": "workspace_documents.create"}
       ],
       "entries": [{"node": "Workspace chat", "kind": "controllo dell'interfaccia", "what": "Save and Embed button in Manage Workspace modal"}],
       "effects": [
@@ -957,12 +957,12 @@
       "arrows": [
         {"from": "End user", "to": "Workspace chat", "data": "chat prompt submission", "kind": "attiva", "cite": "frontend/src/components/WorkspaceChat/ChatContainer/index.jsx:100", "has": "const handleSubmit"},
         {"from": "Workspace chat", "to": "Chat and streaming routes", "data": "SSE POST /api/workspace/:slug/stream-chat with prompt and attachments", "kind": "chiama", "cite": "frontend/src/models/workspace.js:184", "has": "fetchEventSource(`${API_BASE}/workspace/${slug}/stream-chat`"},
-        {"from": "Workspace", "to": "Chat and streaming routes", "data": "workspace settings, prompt, and chat provider selection", "kind": "legge", "cite": "server/endpoints/chat.js:66", "has": "streamChatWithWorkspace("},
+        {"from": "Workspace", "to": "Chat and streaming routes", "data": "workspace settings, prompt, and chat provider selection", "kind": "legge", "cite": "server/endpoints/chat.js:25", "has": "validWorkspaceSlug"},
         {"from": "Document vector", "to": "Chat and streaming routes", "data": "top-N similar document chunks for RAG context", "kind": "legge", "cite": "server/utils/chats/stream.js:196", "has": "VectorDb.performSimilaritySearch("},
         {"from": "Chat and streaming routes", "to": "LLM and audio provider layer", "data": "assembled messages with retrieved context and chat history", "kind": "chiama", "cite": "server/utils/chats/stream.js:342", "has": "LLMConnector.streamGetChatCompletion"},
-        {"from": "LLM and audio provider layer", "to": "Openai", "data": "streaming chat completion request", "kind": "chiama", "cite": "server/utils/AiProviders/openAi/index.js:28", "has": "new OpenAIApi("},
+        {"from": "LLM and audio provider layer", "to": "Openai", "data": "streaming Responses API request", "kind": "chiama", "cite": "server/utils/AiProviders/openAi/index.js:222", "has": "this.openai.responses.create(body)"},
         {"from": "Chat and streaming routes", "to": "Workspace chat and thread", "data": "prompt, streamed answer, and source citations saved", "kind": "scrive", "cite": "server/utils/chats/stream.js:375", "has": "WorkspaceChats.new(completedChat)"},
-        {"from": "Chat and streaming routes", "to": "Workspace chat", "data": "Server-Sent Events token chunks and citations", "kind": "trasferisce", "cite": "server/endpoints/chat.js:66", "has": "streamChatWithWorkspace("}
+        {"from": "Chat and streaming routes", "to": "Workspace chat", "data": "Server-Sent Events token chunks and citations", "kind": "trasferisce", "cite": "server/utils/chats/stream.js:377", "has": "writeResponseChunk(response, {"}
       ],
       "entries": [{"node": "Workspace chat", "kind": "controllo dell'interfaccia", "what": "Chat prompt input submit"}],
       "effects": [
@@ -974,17 +974,19 @@
       "name": "AI agent WebSocket session and tool execution",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["End user", "Workspace chat", "AI agent and MCP runtime", "Workspace chat and thread", "LLM and audio provider layer", "External MCP servers", "Gmail", "Google Calendar", "Microsoft Outlook"],
+      "nodes": ["End user", "Workspace chat", "Chat and streaming routes", "AI agent and MCP runtime", "Workspace chat and thread", "LLM and audio provider layer", "External MCP servers", "Gmail", "Google Calendar", "Microsoft Outlook"],
       "arrows": [
         {"from": "End user", "to": "Workspace chat", "data": "@agent prompt invocation", "kind": "attiva", "cite": "frontend/src/components/WorkspaceChat/ChatContainer/index.jsx:100", "has": "const handleSubmit"},
-        {"from": "Workspace chat", "to": "AI agent and MCP runtime", "data": "WebSocket connection to WS /api/agent-invocation/:uuid", "kind": "chiama", "cite": "frontend/src/utils/chat/agent.js:107", "has": "VITE_API_BASE"},
+        {"from": "Workspace chat", "to": "Chat and streaming routes", "data": "@agent prompt on SSE POST /api/workspace/:slug/stream-chat", "kind": "chiama", "cite": "frontend/src/models/workspace.js:184", "has": "fetchEventSource(`${API_BASE}/workspace/${slug}/stream-chat`"},
+        {"from": "Chat and streaming routes", "to": "Workspace chat and thread", "data": "agent invocation record with prompt and UUID", "kind": "scrive", "cite": "server/utils/chats/agents.js:96", "has": "WorkspaceAgentInvocation.new({"},
+        {"from": "Workspace chat", "to": "AI agent and MCP runtime", "data": "WebSocket connection to WS /api/agent-invocation/:uuid", "kind": "chiama", "cite": "frontend/src/components/WorkspaceChat/ChatContainer/index.jsx:384", "has": "new WebSocket("},
         {"from": "Workspace chat and thread", "to": "AI agent and MCP runtime", "data": "agent invocation UUID, prompt, and workspace context", "kind": "legge", "cite": "server/endpoints/agentWebsocket.js:31", "has": "new AgentHandler("},
         {"from": "AI agent and MCP runtime", "to": "LLM and audio provider layer", "data": "multi-turn tool-calling completions", "kind": "chiama", "cite": "server/endpoints/agentWebsocket.js:69", "has": "agentHandler.startAgentCluster()"},
         {"from": "AI agent and MCP runtime", "to": "External MCP servers", "data": "MCP tool discovery and invocation over stdio, SSE, or HTTP", "kind": "chiama", "cite": "server/utils/MCP/hypervisor/index.js:486", "has": "StdioClientTransport"},
-        {"from": "AI agent and MCP runtime", "to": "Gmail", "data": "email search, draft, and send actions", "kind": "chiama", "cite": "server/utils/agents/aibitat/plugins/gmail/index.js:40", "has": "GmailGetInbox"},
-        {"from": "AI agent and MCP runtime", "to": "Google Calendar", "data": "calendar list and event creation actions", "kind": "chiama", "cite": "server/utils/agents/aibitat/plugins/google-calendar/index.js:21", "has": "GCalListCalendars"},
-        {"from": "AI agent and MCP runtime", "to": "Microsoft Outlook", "data": "Microsoft Graph inbox search and draft actions", "kind": "chiama", "cite": "server/utils/agents/aibitat/plugins/outlook/index.js:24", "has": "OutlookGetInbox"},
-        {"from": "AI agent and MCP runtime", "to": "Workspace chat", "data": "streamed thought traces, tool approvals, and final response", "kind": "trasferisce", "cite": "server/endpoints/agentWebsocket.js:29", "has": "app.ws(\"/agent-invocation/:uuid\""}
+        {"from": "AI agent and MCP runtime", "to": "Gmail", "data": "email search, draft, and send actions posted to the user's Google Apps Script web app deployment", "kind": "chiama", "cite": "server/utils/agents/aibitat/plugins/gmail/lib.js:349", "has": "fetch(this.#getBaseUrl()"},
+        {"from": "AI agent and MCP runtime", "to": "Google Calendar", "data": "calendar list and event actions posted to the user's Google Apps Script web app deployment", "kind": "chiama", "cite": "server/utils/agents/aibitat/plugins/google-calendar/lib.js:142", "has": "fetch(this.#getBaseUrl()"},
+        {"from": "AI agent and MCP runtime", "to": "Microsoft Outlook", "data": "Microsoft Graph inbox search and draft actions", "kind": "chiama", "cite": "server/utils/agents/aibitat/plugins/outlook/lib.js:970", "has": "fetch(url, {"},
+        {"from": "AI agent and MCP runtime", "to": "Workspace chat", "data": "streamed thought traces, tool approvals, and final response", "kind": "trasferisce", "cite": "server/utils/agents/aibitat/plugins/websocket.js:209", "has": "socket.send("}
       ],
       "entries": [{"node": "AI agent and MCP runtime", "kind": "rotta", "what": "WS /api/agent-invocation/:uuid"}],
       "effects": [
@@ -1003,7 +1005,7 @@
         {"from": "Document vector", "to": "Embed, extension and mobile APIs", "data": "workspace RAG chunks", "kind": "legge", "cite": "server/utils/chats/embed.js:118", "has": "VectorDb.performSimilaritySearch("},
         {"from": "Embed, extension and mobile APIs", "to": "LLM and audio provider layer", "data": "embed prompt and retrieved context", "kind": "chiama", "cite": "server/utils/chats/embed.js:219", "has": "LLMConnector.streamGetChatCompletion"},
         {"from": "Embed, extension and mobile APIs", "to": "Embed config and chat", "data": "embed chat transcript stored", "kind": "scrive", "cite": "server/utils/chats/embed.js:232", "has": "EmbedChats.new("},
-        {"from": "Embed, extension and mobile APIs", "to": "Embed chat widget", "data": "streamed SSE reply chunks", "kind": "trasferisce", "cite": "server/endpoints/embed/index.js:42", "has": "streamChatWithForEmbed("}
+        {"from": "Embed, extension and mobile APIs", "to": "Embed chat widget", "data": "streamed SSE reply chunks", "kind": "trasferisce", "cite": "server/utils/chats/embed.js:220", "has": "LLMConnector.handleStream(response, stream"}
       ],
       "entries": [{"node": "Embed, extension and mobile APIs", "kind": "rotta", "what": "POST /api/embed/:embedId/stream-chat"}],
       "effects": [
@@ -1022,7 +1024,7 @@
         {"from": "Document vector", "to": "Developer and OpenAI API", "data": "workspace similarity search chunks", "kind": "legge", "cite": "server/utils/chats/openaiCompatible.js:141", "has": "VectorDb.performSimilaritySearch("},
         {"from": "Developer and OpenAI API", "to": "LLM and audio provider layer", "data": "chat completion request", "kind": "chiama", "cite": "server/utils/chats/openaiCompatible.js:222", "has": "LLMConnector.getChatCompletion"},
         {"from": "Developer and OpenAI API", "to": "Workspace chat and thread", "data": "API chat record persisted", "kind": "scrive", "cite": "server/utils/chats/openaiCompatible.js:243", "has": "WorkspaceChats.new("},
-        {"from": "Developer and OpenAI API", "to": "API client", "data": "OpenAI-formatted JSON or SSE completion response", "kind": "trasferisce", "cite": "server/endpoints/api/openai/index.js:77", "has": "\"/v1/openai/chat/completions\""}
+        {"from": "Developer and OpenAI API", "to": "API client", "data": "OpenAI-formatted JSON or SSE completion response", "kind": "trasferisce", "cite": "server/endpoints/api/openai/index.js:158", "has": "response.status(200).json(chatResult)"}
       ],
       "entries": [{"node": "Developer and OpenAI API", "kind": "rotta", "what": "POST /api/v1/openai/chat/completions"}],
       "effects": [
@@ -1036,9 +1038,9 @@
       "types": ["funzionale"],
       "nodes": ["Administrator", "Workspace chat", "Workspace and document routes", "Collector HTTP client", "Data connector routes", "GitHub", "Confluence", "Youtube", "Server storage directory"],
       "arrows": [
-        {"from": "Administrator", "to": "Workspace chat", "data": "repository, wiki, or YouTube URL submitted in Data Connectors modal", "kind": "attiva", "cite": "frontend/src/models/dataConnector.js:29", "has": "${API_BASE}/ext/github/repo"},
-        {"from": "Workspace chat", "to": "Workspace and document routes", "data": "connector request on POST /api/ext/*", "kind": "chiama", "cite": "server/endpoints/extensions/index.js:39", "has": "\"/ext/:repo_platform/repo\""},
-        {"from": "Workspace and document routes", "to": "Collector HTTP client", "data": "forwarded connector payload", "kind": "chiama", "cite": "server/utils/collectorApi/index.js:265", "has": "forwardExtensionRequest"},
+        {"from": "Administrator", "to": "Workspace chat", "data": "repository, wiki, or YouTube URL submitted in Data Connectors modal", "kind": "attiva", "cite": "frontend/src/components/Modals/ManageWorkspace/DataConnectors/Connectors/Github/index.jsx:34", "has": "System.dataConnectors.github.collect"},
+        {"from": "Workspace chat", "to": "Workspace and document routes", "data": "connector request on POST /api/ext/*", "kind": "chiama", "cite": "frontend/src/models/dataConnector.js:29", "has": "${API_BASE}/ext/github/repo"},
+        {"from": "Workspace and document routes", "to": "Collector HTTP client", "data": "forwarded connector payload", "kind": "chiama", "cite": "server/endpoints/extensions/index.js:50", "has": "forwardExtensionRequest({"},
         {"from": "Collector HTTP client", "to": "Data connector routes", "data": "RSA-signed POST /ext/* call to collector", "kind": "chiama", "cite": "server/utils/collectorApi/index.js:267", "has": "fetch(`${this.endpoint}${endpoint}`"},
         {"from": "Data connector routes", "to": "GitHub", "data": "repository tree and file content fetch", "kind": "chiama", "cite": "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js:27", "has": "https://api.github.com"},
         {"from": "Data connector routes", "to": "Confluence", "data": "Confluence space pages fetch", "kind": "chiama", "cite": "collector/utils/extensions/Confluence/index.js:52", "has": "ConfluencePagesLoader"},
@@ -1056,12 +1058,12 @@
       "types": ["operativo"],
       "nodes": ["Background worker scheduler", "Workspace document", "Collector HTTP client", "Data connector routes", "Vector store", "Document vector"],
       "arrows": [
-        {"from": "Workspace document", "to": "Background worker scheduler", "data": "stale watched document queue entries due for refresh", "kind": "legge", "cite": "server/utils/BackgroundWorkers/index.js:58", "has": "\"sync-watched-documents\""},
+        {"from": "Workspace document", "to": "Background worker scheduler", "data": "stale watched document queue entries due for refresh", "kind": "legge", "cite": "server/jobs/sync-watched-documents.js:265", "has": "DocumentSyncQueue.staleDocumentQueues()"},
         {"from": "Background worker scheduler", "to": "Collector HTTP client", "data": "resync request with original source metadata", "kind": "chiama", "cite": "server/jobs/sync-watched-documents.js:58", "has": "collector.forwardExtensionRequest"},
         {"from": "Collector HTTP client", "to": "Data connector routes", "data": "RSA-signed POST /ext/resync-source-document", "kind": "chiama", "cite": "collector/extensions/index.js:16", "has": "\"/ext/resync-source-document\""},
         {"from": "Background worker scheduler", "to": "Vector store", "data": "re-embedded refreshed document content", "kind": "chiama", "cite": "server/jobs/sync-watched-documents.js:109", "has": "vectorDatabase.addDocumentToNamespace"},
-        {"from": "Vector store", "to": "Document vector", "data": "updated chunk vectors in namespace", "kind": "scrive", "cite": "server/jobs/sync-watched-documents.js:109", "has": "addDocumentToNamespace("},
-        {"from": "Background worker scheduler", "to": "Workspace document", "data": "updated nextSyncAt and document_sync_executions run status", "kind": "scrive", "cite": "server/jobs/sync-watched-documents.js:271", "has": "new CollectorApi()"}
+        {"from": "Vector store", "to": "Document vector", "data": "updated chunk vectors in namespace", "kind": "scrive", "cite": "server/utils/vectorDbProviders/lance/index.js:265", "has": "await collection.add(data)"},
+        {"from": "Background worker scheduler", "to": "Workspace document", "data": "updated nextSyncAt and document_sync_executions run status", "kind": "scrive", "cite": "server/jobs/sync-watched-documents.js:236", "has": "nextSyncAt:"}
       ],
       "entries": [{"node": "Background worker scheduler", "kind": "orario", "what": "Hourly Bree sync-watched-documents job"}],
       "effects": [
@@ -1073,11 +1075,11 @@
       "name": "Automated chat memory extraction",
       "area": "dati dell'utente",
       "types": ["operativo"],
-      "nodes": ["Background worker scheduler", "Workspace chat and thread", "Memory", "LLM and audio provider layer"],
+      "nodes": ["Background worker scheduler", "Workspace chat and thread", "Memory", "AI agent and MCP runtime"],
       "arrows": [
         {"from": "Workspace chat and thread", "to": "Background worker scheduler", "data": "unprocessed visible chat turns", "kind": "legge", "cite": "server/jobs/extract-memories.js:34", "has": "WorkspaceChats.where("},
         {"from": "Memory", "to": "Background worker scheduler", "data": "existing user and workspace memories for deduplication", "kind": "legge", "cite": "server/jobs/extract-memories.js:101", "has": "Memory.forUserWorkspace("},
-        {"from": "Background worker scheduler", "to": "LLM and audio provider layer", "data": "conversation summary prompt for memory extraction", "kind": "chiama", "cite": "server/utils/BackgroundWorkers/index.js:49", "has": "\"extract-memories\""},
+        {"from": "Background worker scheduler", "to": "AI agent and MCP runtime", "data": "observer prompt over recent chats run through an AIbitat instance on the system LLM provider", "kind": "chiama", "cite": "server/jobs/helpers/memory-extraction-utils.js:138", "has": "new AIbitat({ provider, model, maxRounds: 3 })"},
         {"from": "Background worker scheduler", "to": "Memory", "data": "newly extracted memories persisted", "kind": "scrive", "cite": "server/jobs/extract-memories.js:169", "has": "Memory.applyExtractedMemories("},
         {"from": "Background worker scheduler", "to": "Workspace chat and thread", "data": "processed chat turns marked memory_processed", "kind": "scrive", "cite": "server/jobs/extract-memories.js:181", "has": "WorkspaceChats.markMemoryProcessed("}
       ],
@@ -1096,9 +1098,9 @@
         {"from": "End user", "to": "Telegram", "data": "message sent to configured Telegram bot", "kind": "attiva", "cite": "server/utils/telegramBot/index.js:481", "has": "this.#bot.on(\"message\""},
         {"from": "Telegram", "to": "Telegram and Web Push gateways", "data": "long-polled message update", "kind": "chiama", "cite": "server/utils/telegramBot/index.js:481", "has": "this.#bot.on(\"message\""},
         {"from": "Telegram and Web Push gateways", "to": "Background worker scheduler", "data": "forked handle-telegram-chat worker process", "kind": "chiama", "cite": "server/utils/telegramBot/index.js:504", "has": "handle-telegram-chat.js"},
-        {"from": "Background worker scheduler", "to": "LLM and audio provider layer", "data": "chat or agent completion", "kind": "chiama", "cite": "server/utils/telegramBot/index.js:504", "has": "handle-telegram-chat.js"},
-        {"from": "Background worker scheduler", "to": "Workspace chat and thread", "data": "conversation turn persisted", "kind": "scrive", "cite": "server/utils/telegramBot/index.js:522", "has": "worker.on(\"message\""},
-        {"from": "Telegram and Web Push gateways", "to": "Telegram", "data": "formatted bot reply and generated files", "kind": "chiama", "cite": "server/utils/telegramBot/index.js:115", "has": "new TelegramBot("}
+        {"from": "Background worker scheduler", "to": "LLM and audio provider layer", "data": "chat or agent completion", "kind": "chiama", "cite": "server/utils/telegramBot/chat/stream.js:280", "has": "LLMConnector.streamGetChatCompletion(messages)"},
+        {"from": "Background worker scheduler", "to": "Workspace chat and thread", "data": "conversation turn persisted", "kind": "scrive", "cite": "server/utils/telegramBot/chat/stream.js:333", "has": "WorkspaceChats.new({"},
+        {"from": "Telegram and Web Push gateways", "to": "Telegram", "data": "formatted bot reply and generated files", "kind": "chiama", "cite": "server/utils/telegramBot/index.js:631", "has": "this.#bot.sendMessage(chatId, messageText"}
       ],
       "entries": [{"node": "Telegram and Web Push gateways", "kind": "messaggio", "what": "Incoming Telegram Bot API message event"}],
       "effects": [
@@ -1130,28 +1132,29 @@
       "types": ["funzionale"],
       "nodes": ["Administrator", "Admin and system settings", "Admin and governance routes", "AnythingLLM Community Hub", "System setting and credential record", "Server storage directory"],
       "arrows": [
-        {"from": "Administrator", "to": "Admin and system settings", "data": "explore or import item by Community Hub ID", "kind": "attiva", "cite": "frontend/src/models/communityHub.js:54", "has": "${API_BASE}/community-hub/import"},
-        {"from": "Admin and system settings", "to": "Admin and governance routes", "data": "POST /api/community-hub/import with importId", "kind": "chiama", "cite": "server/endpoints/communityHub.js:131", "has": "\"/community-hub/import\""},
+        {"from": "Administrator", "to": "Admin and system settings", "data": "explore or import item by Community Hub ID", "kind": "attiva", "cite": "frontend/src/pages/GeneralSettings/CommunityHub/ImportItem/Steps/PullAndReview/HubItem/AgentSkill.jsx:22", "has": "CommunityHub.importBundleItem(settings.itemId)"},
+        {"from": "Admin and system settings", "to": "Admin and governance routes", "data": "POST /api/community-hub/import with importId", "kind": "chiama", "cite": "frontend/src/models/communityHub.js:54", "has": "${API_BASE}/community-hub/import"},
         {"from": "System setting and credential record", "to": "Admin and governance routes", "data": "optional Community Hub connection key", "kind": "legge", "cite": "server/models/communityHub.js:78", "has": "SystemSettings.hubSettings()"},
         {"from": "Admin and governance routes", "to": "AnythingLLM Community Hub", "data": "GET /v1/explore or /{entityType}/{entityId}/pull", "kind": "chiama", "cite": "server/models/communityHub.js:80", "has": "${this.apiBase}/${entityType}/${entityId}/pull"},
-        {"from": "Admin and governance routes", "to": "Server storage directory", "data": "imported agent plugin or agent flow bundle written to storage/plugins", "kind": "scrive", "cite": "server/endpoints/communityHub.js:140", "has": "CommunityHub."}
+        {"from": "Admin and governance routes", "to": "Server storage directory", "data": "imported agent skill zip extracted into storage/plugins (agent-skill is the only importable bundle type)", "kind": "scrive", "cite": "server/endpoints/communityHub.js:140", "has": "CommunityHub."}
       ],
       "entries": [{"node": "Admin and governance routes", "kind": "rotta", "what": "POST /api/community-hub/import"}],
       "effects": [
-        {"node": "Server storage directory", "kind": "state change", "what": "Community Hub agent skill or flow installed"}
+        {"node": "Server storage directory", "kind": "state change", "what": "Community Hub agent skill installed"}
       ]
     },
     {
       "name": "Browser extension and mobile pairing",
       "area": "integrazioni esterne",
       "types": ["funzionale"],
-      "nodes": ["End user", "Browser extension", "Mobile device", "Embed, extension and mobile APIs", "System setting and credential record", "Collector HTTP client", "Document processing routes"],
+      "nodes": ["End user", "Browser extension", "Mobile device", "Embed, extension and mobile APIs", "System setting and credential record", "Collector HTTP client", "Document processing routes", "Workspace document"],
       "arrows": [
         {"from": "End user", "to": "Browser extension", "data": "clip current web page to workspace", "kind": "attiva", "cite": "server/endpoints/browserExtension.js:112", "has": "\"/browser-extension/embed-content\""},
         {"from": "Browser extension", "to": "Embed, extension and mobile APIs", "data": "POST /api/browser-extension/embed-content with extension Bearer key", "kind": "chiama", "cite": "server/endpoints/browserExtension.js:112", "has": "\"/browser-extension/embed-content\""},
         {"from": "System setting and credential record", "to": "Embed, extension and mobile APIs", "data": "extension API key validation", "kind": "legge", "cite": "server/utils/middleware/validBrowserExtensionApiKey.js:21", "has": "BrowserExtensionApiKey.validate"},
         {"from": "Embed, extension and mobile APIs", "to": "Collector HTTP client", "data": "raw page text forwarded for document conversion", "kind": "chiama", "cite": "server/endpoints/browserExtension.js:127", "has": "new CollectorApi()"},
         {"from": "Collector HTTP client", "to": "Document processing routes", "data": "RSA-signed POST /process-raw-text", "kind": "chiama", "cite": "server/utils/collectorApi/index.js:202", "has": "${this.endpoint}/process-raw-text"},
+        {"from": "Embed, extension and mobile APIs", "to": "Workspace document", "data": "converted page document embedded into the target workspace", "kind": "scrive", "cite": "server/endpoints/browserExtension.js:138", "has": "Document.addDocuments("},
         {"from": "Mobile device", "to": "Embed, extension and mobile APIs", "data": "device registration on POST /api/mobile/register", "kind": "chiama", "cite": "server/endpoints/mobile/index.js:122", "has": "\"/mobile/register\""},
         {"from": "Embed, extension and mobile APIs", "to": "System setting and credential record", "data": "desktop_mobile_devices pairing entry created", "kind": "scrive", "cite": "server/endpoints/mobile/index.js:127", "has": "MobileDevice.create("}
       ],
@@ -1169,7 +1172,7 @@
       "types": ["funzionale"],
       "nodes": ["Administrator", "Admin and system settings", "Admin and governance routes", "User", "System setting and credential record"],
       "arrows": [
-        {"from": "Administrator", "to": "Admin and system settings", "data": "create user, invite, or developer API key", "kind": "attiva", "cite": "frontend/src/models/admin.js:19", "has": "${API_BASE}/admin/users/new"},
+        {"from": "Administrator", "to": "Admin and system settings", "data": "create user, invite, or developer API key", "kind": "attiva", "cite": "frontend/src/pages/Admin/Users/NewUserModal/index.jsx:39", "has": "Admin.newUser(data)"},
         {"from": "Admin and system settings", "to": "Admin and governance routes", "data": "admin POST /api/admin/users/new, /invite/new, /generate-api-key", "kind": "chiama", "cite": "frontend/src/models/admin.js:209", "has": "${API_BASE}/admin/generate-api-key"},
         {"from": "Admin and governance routes", "to": "User", "data": "new user record persisted", "kind": "scrive", "cite": "server/endpoints/admin.js:68", "has": "User.create("},
         {"from": "Admin and governance routes", "to": "System setting and credential record", "data": "invite code or generated API key stored", "kind": "scrive", "cite": "server/endpoints/admin.js:536", "has": "ApiKey.create("}
@@ -1191,7 +1194,7 @@
         {"from": "Auth and system routes", "to": "Background worker scheduler", "data": "Bree scheduler boot for cleanup, sync, memory, and cron jobs", "kind": "chiama", "cite": "server/utils/boot/index.js:74", "has": "new BackgroundService().boot()"},
         {"from": "Auth and system routes", "to": "Telegram and Web Push gateways", "data": "VAPID Web Push initialization and Telegram bot boot if active", "kind": "chiama", "cite": "server/utils/boot/index.js:77", "has": "TelegramBotService.bootIfActive()"},
         {"from": "Auth and system routes", "to": "Telemetry client", "data": "server_boot telemetry event with git version", "kind": "chiama", "cite": "server/utils/telemetry/index.js:27", "has": "Telemetry.sendTelemetry(\"server_boot\""},
-        {"from": "Telemetry client", "to": "PostHog", "data": "anonymized usage event when telemetry enabled in production", "kind": "chiama", "cite": "server/models/telemetry.js:52", "has": "new PostHog(this.pubkey)"}
+        {"from": "Telemetry client", "to": "PostHog", "data": "anonymized usage event when telemetry enabled in production", "kind": "chiama", "cite": "server/models/telemetry.js:114", "has": "client.capture({"}
       ],
       "entries": [{"node": "Auth and system routes", "kind": "avvio di un processo", "what": "Express server bootHTTP / bootSSL callback"}],
       "effects": [
@@ -1240,7 +1243,7 @@
   "gaps": [
     {"what": "Top-level documentation folders images/ and locales/ and root markdown/dot files", "why": "Documentation assets, translated READMEs, and repo metadata with no runtime role"},
     {"what": "Submodules embed/ and browser-extension/ source code", "why": "Tracked as Git submodules pointing to separate Mintplex-Labs repositories and absent in a shallow/non-recursive checkout; represented as unseen nodes"},
-    {"what": "40+ pluggable LLM providers, 10 optional external vector databases, 14 embedding engines, 7 TTS/STT providers, 16 web-search engines, and 3 SQL agent database connectors", "why": "Modeled via representative external service nodes (Openai, Anthropic, Ollama, Pinecone, Postgres, LanceDB, SQLite) rather than 90+ separate optional provider nodes; full provider catalog is listed in graph.json externals"},
+    {"what": "39 pluggable LLM provider adapters, 9 optional vector databases besides LanceDB, 14 embedding engines, the TTS/STT providers, the agent web-search engines, and the SQL agent database connectors", "why": "Modeled via representative external service nodes (Openai, Anthropic, Ollama, Pinecone, Postgres, LanceDB, SQLite) rather than 90+ separate optional provider nodes; full provider catalog is listed in graph.json externals"},
     {"what": "External data connectors GitLab, Gitea, Paperless-ngx, DrupalWiki, and Obsidian Vault", "why": "Follow the identical Collector HTTP client -> Data connector routes pattern shown with GitHub, Confluence, and YouTube"},
     {"what": "extras/translator/index.mjs and extras/support/announcements/", "why": "Maintainer-only i18n translation helper script and static in-app announcement JSON/image assets, not part of the core runtime services"},
     {"what": "server/utils/agents/aibitat/example/", "why": "Standalone developer example scripts explicitly excluded from Docker image release triggers in .github/workflows/build-and-push-image.yaml:27"}

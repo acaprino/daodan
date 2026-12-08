@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/TomSchimansky/CustomTkinter",
+  "commit": "33a77cb1dbe40a7d869d7d13567090e21e8846af",
+  "licence": "MIT AND Apache-2.0 (bundled Roboto fonts)",
+  "why": "Python desktop widget library with Tkinter event loops, themed canvas rendering, appearance and DPI tracking, optional Pillow-backed images, runnable desktop examples, script-based GUI tests, and a setuptools build. LICENSE and the setup.cfg classifier say MIT, while the setup.cfg license field says CC0."
+}

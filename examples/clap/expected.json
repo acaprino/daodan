@@ -1,0 +1,799 @@
+{
+ "languages": [
+  {
+   "path": "src/lib.rs",
+   "language": "Rust"
+  },
+  {
+   "path": ".github/workflows/release-notes.py",
+   "language": "Python"
+  },
+  {
+   "path": "Makefile",
+   "language": "Makefile"
+  },
+  {
+   "path": "clap_complete/tests/snapshots/basic.bash",
+   "language": "Shell"
+  },
+  {
+   "path": "clap_complete/tests/snapshots/basic.zsh",
+   "language": "Shell"
+  },
+  {
+   "path": "clap_complete/tests/snapshots/basic.fish",
+   "language": "fish"
+  },
+  {
+   "path": "clap_complete/tests/snapshots/basic.ps1",
+   "language": "PowerShell"
+  },
+  {
+   "path": "clap_complete/tests/snapshots/home/static/exhaustive/elvish/elvish/rc.elv",
+   "language": "Elvish"
+  },
+  {
+   "path": "clap_complete_nushell/tests/snapshots/basic.nu",
+   "language": "Nushell"
+  },
+  {
+   "path": "clap_mangen/tests/snapshots/basic.bash.roff",
+   "language": "Roff"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "assets/clap.png",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": "clap",
+   "kind": "cargo-crate",
+   "root": ".",
+   "manifest": "Cargo.toml",
+   "source_roots": [
+    "src",
+    "tests",
+    "examples"
+   ],
+   "depends_on": [
+    "clap_builder",
+    "clap_derive"
+   ],
+   "config": {
+    "entry_files": [
+     "src/lib.rs",
+     "src/bin/stdio-fixture.rs"
+    ],
+    "packages": [
+     "clap"
+    ],
+    "build_tags": [
+     "std",
+     "color",
+     "help",
+     "usage",
+     "error-context",
+     "suggestions",
+     "debug",
+     "unstable-doc",
+     "deprecated",
+     "derive",
+     "cargo",
+     "wrap_help",
+     "env",
+     "unicode",
+     "string",
+     "unstable-v5",
+     "unstable-ext",
+     "unstable-styles",
+     "unstable-derive-ui-tests",
+     "unstable-markdown"
+    ],
+    "examples": 58
+   }
+  },
+  {
+   "name": "clap_builder",
+   "kind": "cargo-crate",
+   "root": "clap_builder",
+   "manifest": "clap_builder/Cargo.toml",
+   "source_roots": [
+    "clap_builder/src"
+   ],
+   "depends_on": [
+    "clap_lex"
+   ],
+   "config": {
+    "entry_files": [
+     "clap_builder/src/lib.rs"
+    ],
+    "packages": [
+     "clap_builder"
+    ],
+    "build_tags": [
+     "std",
+     "color",
+     "help",
+     "usage",
+     "error-context",
+     "suggestions",
+     "debug",
+     "unstable-doc",
+     "deprecated",
+     "cargo",
+     "wrap_help",
+     "env",
+     "unicode",
+     "string",
+     "unstable-v5",
+     "unstable-ext",
+     "unstable-styles"
+    ]
+   }
+  },
+  {
+   "name": "clap_derive",
+   "kind": "cargo-crate",
+   "root": "clap_derive",
+   "manifest": "clap_derive/Cargo.toml",
+   "source_roots": [
+    "clap_derive/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "clap_derive/src/lib.rs"
+    ],
+    "packages": [
+     "clap_derive"
+    ],
+    "proc_macro": true,
+    "build_tags": [
+     "debug",
+     "unstable-v5",
+     "deprecated",
+     "raw-deprecated",
+     "unstable-markdown"
+    ]
+   }
+  },
+  {
+   "name": "clap_lex",
+   "kind": "cargo-crate",
+   "root": "clap_lex",
+   "manifest": "clap_lex/Cargo.toml",
+   "source_roots": [
+    "clap_lex/src",
+    "clap_lex/tests"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "clap_lex/src/lib.rs"
+    ],
+    "packages": [
+     "clap_lex"
+    ]
+   }
+  },
+  {
+   "name": "clap_complete",
+   "kind": "cargo-crate",
+   "root": "clap_complete",
+   "manifest": "clap_complete/Cargo.toml",
+   "source_roots": [
+    "clap_complete/src",
+    "clap_complete/tests",
+    "clap_complete/examples"
+   ],
+   "depends_on": [
+    "clap",
+    "clap_lex"
+   ],
+   "config": {
+    "entry_files": [
+     "clap_complete/src/lib.rs"
+    ],
+    "packages": [
+     "clap_complete"
+    ],
+    "build_tags": [
+     "unstable-doc",
+     "unstable-dynamic",
+     "unstable-shell-tests",
+     "debug"
+    ]
+   }
+  },
+  {
+   "name": "clap_complete_nushell",
+   "kind": "cargo-crate",
+   "root": "clap_complete_nushell",
+   "manifest": "clap_complete_nushell/Cargo.toml",
+   "source_roots": [
+    "clap_complete_nushell/src",
+    "clap_complete_nushell/tests",
+    "clap_complete_nushell/examples"
+   ],
+   "depends_on": [
+    "clap",
+    "clap_complete"
+   ],
+   "config": {
+    "entry_files": [
+     "clap_complete_nushell/src/lib.rs"
+    ],
+    "packages": [
+     "clap_complete_nushell"
+    ],
+    "build_tags": [
+     "unstable-shell-tests"
+    ]
+   }
+  },
+  {
+   "name": "clap_mangen",
+   "kind": "cargo-crate",
+   "root": "clap_mangen",
+   "manifest": "clap_mangen/Cargo.toml",
+   "source_roots": [
+    "clap_mangen/src",
+    "clap_mangen/tests",
+    "clap_mangen/examples"
+   ],
+   "depends_on": [
+    "clap"
+   ],
+   "config": {
+    "entry_files": [
+     "clap_mangen/src/lib.rs"
+    ],
+    "packages": [
+     "clap_mangen"
+    ],
+    "build_tags": [
+     "env",
+     "debug"
+    ]
+   }
+  },
+  {
+   "name": "clap_bench",
+   "kind": "cargo-crate",
+   "root": "clap_bench",
+   "manifest": "clap_bench/Cargo.toml",
+   "source_roots": [
+    "clap_bench/src",
+    "clap_bench/benches"
+   ],
+   "depends_on": [
+    "clap"
+   ],
+   "config": {
+    "entry_files": [
+     "clap_bench/src/lib.rs"
+    ],
+    "packages": [
+     "clap_bench"
+    ]
+   }
+  }
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "members": [
+   ".",
+   "clap_bench",
+   "clap_builder",
+   "clap_derive",
+   "clap_lex",
+   "clap_complete",
+   "clap_complete_nushell",
+   "clap_mangen"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "rust",
+   "version": "1.85",
+   "declared_in": "Cargo.toml#workspace.package.rust-version"
+  },
+  {
+   "tool": "rust",
+   "version": "1.100",
+   "declared_in": ".github/workflows/ci.yml#env.RUST_TOOLCHAIN_STABLE"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.include.rust"
+  },
+  {
+   "tool": "rust",
+   "version": "1.85",
+   "declared_in": ".github/workflows/ci.yml#jobs.check.strategy.matrix.include.rust"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#jobs.check.strategy.matrix.include.rust"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#jobs.minimal-versions.steps.Install stable Rust"
+  },
+  {
+   "tool": "rust",
+   "version": "nightly",
+   "declared_in": ".github/workflows/ci.yml#jobs.minimal-versions.steps.Install nightly Rust"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#jobs.lockfile.steps.Install Rust"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#jobs.coverage.steps.Install Rust"
+  },
+  {
+   "tool": "rust",
+   "version": "1.100",
+   "declared_in": "Makefile#STABLE"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/rust-next.yml#jobs.test.strategy.matrix.include.rust"
+  },
+  {
+   "tool": "rust",
+   "version": "beta",
+   "declared_in": ".github/workflows/rust-next.yml#jobs.test.strategy.matrix.include.rust"
+  },
+  {
+   "tool": "rust",
+   "version": "nightly",
+   "declared_in": ".github/workflows/rust-next.yml#jobs.test.strategy.matrix.include.rust"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/rust-next.yml#jobs.latest.strategy.matrix.include.rust"
+  },
+  {
+   "tool": "prek",
+   "version": "v0.5.12",
+   "declared_in": ".github/workflows/pre-commit.yml#jobs.pre-commit.steps.prek.with.prek-version"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "clap",
+   "name": "trybuild",
+   "declared": "1.0.119",
+   "resolved": "1.0.125",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "rustversion",
+   "declared": "1.0.23",
+   "resolved": "1.0.23",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "trycmd",
+   "declared": "1.2.1",
+   "resolved": "1.2.1",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "jiff",
+   "declared": "0.2.45",
+   "resolved": "0.2.46",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "snapbox",
+   "declared": "1.2.2",
+   "resolved": "1.2.2",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "shlex",
+   "declared": "2.0.1",
+   "resolved": "2.0.1",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "automod",
+   "declared": "1.0.17",
+   "resolved": "1.0.17",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "clap-cargo",
+   "declared": "0.15.2",
+   "resolved": "0.15.2",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap",
+   "name": "semver",
+   "declared": "1.0.28",
+   "resolved": "1.0.28",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "unicase",
+   "declared": "2.10.0",
+   "resolved": "2.10.0",
+   "scope": "optional",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "strsim",
+   "declared": "0.11.1",
+   "resolved": "0.11.1",
+   "scope": "optional",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "anstream",
+   "declared": "1.0.0",
+   "resolved": "1.0.0",
+   "scope": "optional",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "anstyle",
+   "declared": "1.0.14",
+   "resolved": "1.0.14",
+   "scope": "runtime",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "terminal_size",
+   "declared": "0.4.4",
+   "resolved": "0.4.4",
+   "scope": "optional",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "backtrace",
+   "declared": "0.3.76",
+   "resolved": "0.3.76",
+   "scope": "optional",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "unicode-width",
+   "declared": "0.2.3",
+   "resolved": "0.2.3",
+   "scope": "optional",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "static_assertions",
+   "declared": "1.1.0",
+   "resolved": "1.1.0",
+   "scope": "dev",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "unic-emoji-char",
+   "declared": "0.9.0",
+   "resolved": "0.9.0",
+   "scope": "dev",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "color-print",
+   "declared": "0.3.7",
+   "resolved": "0.3.7",
+   "scope": "dev",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_builder",
+   "name": "snapbox",
+   "declared": "1.2.2",
+   "resolved": "1.2.2",
+   "scope": "dev",
+   "declared_in": "clap_builder/Cargo.toml"
+  },
+  {
+   "unit": "clap_derive",
+   "name": "syn",
+   "declared": "3.0.10",
+   "resolved": "3.0.10",
+   "scope": "runtime",
+   "declared_in": "clap_derive/Cargo.toml"
+  },
+  {
+   "unit": "clap_derive",
+   "name": "quote",
+   "declared": "1.0.47",
+   "resolved": "1.0.47",
+   "scope": "runtime",
+   "declared_in": "clap_derive/Cargo.toml"
+  },
+  {
+   "unit": "clap_derive",
+   "name": "proc-macro2",
+   "declared": "1.0.107",
+   "resolved": "1.0.107",
+   "scope": "runtime",
+   "declared_in": "clap_derive/Cargo.toml"
+  },
+  {
+   "unit": "clap_derive",
+   "name": "heck",
+   "declared": "0.5.0",
+   "resolved": "0.5.0",
+   "scope": "runtime",
+   "declared_in": "clap_derive/Cargo.toml"
+  },
+  {
+   "unit": "clap_derive",
+   "name": "pulldown-cmark",
+   "declared": "0.13.6",
+   "resolved": "0.13.6",
+   "scope": "optional",
+   "declared_in": "clap_derive/Cargo.toml"
+  },
+  {
+   "unit": "clap_derive",
+   "name": "anstyle",
+   "declared": "1.0.14",
+   "resolved": "1.0.14",
+   "scope": "optional",
+   "declared_in": "clap_derive/Cargo.toml"
+  },
+  {
+   "unit": "clap_lex",
+   "name": "automod",
+   "declared": "1.0.17",
+   "resolved": "1.0.17",
+   "scope": "dev",
+   "declared_in": "clap_lex/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete",
+   "name": "is_executable",
+   "declared": "1.0.6",
+   "resolved": "1.0.6",
+   "scope": "optional",
+   "declared_in": "clap_complete/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete",
+   "name": "shlex",
+   "declared": "2.0.1",
+   "resolved": "2.0.1",
+   "scope": "optional",
+   "declared_in": "clap_complete/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete",
+   "name": "completest",
+   "declared": "1.1.0",
+   "resolved": "1.1.0",
+   "scope": "optional",
+   "declared_in": "clap_complete/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete",
+   "name": "completest-pty",
+   "declared": "1.1.1",
+   "resolved": "1.1.1",
+   "scope": "optional",
+   "declared_in": "clap_complete/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete",
+   "name": "snapbox",
+   "declared": "1.2.2",
+   "resolved": "1.2.2",
+   "scope": "dev",
+   "declared_in": "clap_complete/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete",
+   "name": "trycmd",
+   "declared": "1.2.1",
+   "resolved": "1.2.1",
+   "scope": "dev",
+   "declared_in": "clap_complete/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete",
+   "name": "automod",
+   "declared": "1.0.17",
+   "resolved": "1.0.17",
+   "scope": "dev",
+   "declared_in": "clap_complete/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete_nushell",
+   "name": "completest",
+   "declared": "1.1.0",
+   "resolved": "1.1.0",
+   "scope": "optional",
+   "declared_in": "clap_complete_nushell/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete_nushell",
+   "name": "completest-nu",
+   "declared": "1.1.0",
+   "resolved": "1.1.0",
+   "scope": "optional",
+   "declared_in": "clap_complete_nushell/Cargo.toml"
+  },
+  {
+   "unit": "clap_complete_nushell",
+   "name": "snapbox",
+   "declared": "1.2.2",
+   "resolved": "1.2.2",
+   "scope": "dev",
+   "declared_in": "clap_complete_nushell/Cargo.toml"
+  },
+  {
+   "unit": "clap_mangen",
+   "name": "roff",
+   "declared": "1.1.1",
+   "resolved": "1.1.1",
+   "scope": "runtime",
+   "declared_in": "clap_mangen/Cargo.toml"
+  },
+  {
+   "unit": "clap_mangen",
+   "name": "snapbox",
+   "declared": "1.2.2",
+   "resolved": "1.2.2",
+   "scope": "dev",
+   "declared_in": "clap_mangen/Cargo.toml"
+  },
+  {
+   "unit": "clap_mangen",
+   "name": "automod",
+   "declared": "1.0.17",
+   "resolved": "1.0.17",
+   "scope": "dev",
+   "declared_in": "clap_mangen/Cargo.toml"
+  },
+  {
+   "unit": "clap_bench",
+   "name": "divan",
+   "declared": "0.1.21",
+   "resolved": "0.1.21",
+   "scope": "dev",
+   "declared_in": "clap_bench/Cargo.toml"
+  },
+  {
+   "unit": "clap_bench",
+   "name": "lazy_static",
+   "declared": "1.5.1",
+   "resolved": "1.5.1",
+   "scope": "dev",
+   "declared_in": "clap_bench/Cargo.toml"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "trycmd",
+   "unit": "clap",
+   "evidence": "tests/examples.rs"
+  },
+  {
+   "name": "trybuild",
+   "unit": "clap",
+   "evidence": "tests/derive_ui.rs"
+  },
+  {
+   "name": "snapbox",
+   "unit": "clap",
+   "evidence": "Cargo.toml"
+  },
+  {
+   "name": "snapbox",
+   "unit": "clap_builder",
+   "evidence": "clap_builder/Cargo.toml"
+  },
+  {
+   "name": "trycmd",
+   "unit": "clap_complete",
+   "evidence": "clap_complete/tests/examples.rs"
+  },
+  {
+   "name": "snapbox",
+   "unit": "clap_complete",
+   "evidence": "clap_complete/tests/testsuite/common.rs"
+  },
+  {
+   "name": "snapbox",
+   "unit": "clap_complete_nushell",
+   "evidence": "clap_complete_nushell/tests/common.rs"
+  },
+  {
+   "name": "snapbox",
+   "unit": "clap_mangen",
+   "evidence": "clap_mangen/tests/testsuite/common.rs"
+  },
+  {
+   "name": "divan",
+   "unit": "clap_bench",
+   "evidence": "clap_bench/benches/simple.rs"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": true,
+  "reason": "clap_derive is a proc-macro crate of the project: expanding the derive examples, the derive tests and the facade's re-exports means compiling and running project code, and the trycmd tests compile every example; Daodan runs builds only in a container"
+ },
+ "traps": [
+  "the root Cargo.toml is both the workspace root and the package clap (not a virtual root): the workspace members list does not name it, but it is a member",
+  "clap is a facade: src/lib.rs re-exports clap_builder::* and, with the derive feature, clap_derive; it pins them exactly (=4.6.10 and =4.6.9)",
+  "clap_complete, clap_complete_nushell, clap_mangen and clap_bench depend on clap by path ../ with version 4.6.6 while the local package is 4.6.10; Cargo.lock also holds a registry clap 4.6.6 (and clap_builder 4.6.6) pulled in by divan and by the Nushell crates behind completest-nu (nu-command, uu_*)",
+  "the same package is declared twice in one manifest: clap appears under [dependencies] and [dev-dependencies] of clap_complete, clap_complete_nushell and clap_mangen with different features",
+  "Cargo.lock holds two versions of shlex (1.3.0, 2.0.1), syn (2.0.119, 3.0.10), heck, terminal_size, unicode-width and clap_lex (registry 1.0.0, local 1.1.2): the direct ones are shlex 2.0.1, syn 3.0.10, heck 0.5.0, terminal_size 0.4.4, unicode-width 0.2.3",
+  "repository, license, edition, rust-version, include and lints are inherited from [workspace.package] and [workspace.lints] (license.workspace = true): no member writes its own",
+  "58 [[example]] targets in the root Cargo.toml, most with required-features and many with a path whose file name differs from the target name (busybox -> examples/multicall-busybox.rs, 01_quick_derive -> examples/tutorial_derive/01_quick.rs)",
+  "src/bin/stdio-fixture.rs is an auto-discovered binary target used only as a test fixture by tests/ui.rs",
+  "tests/derive_ui.rs compiles only with the feature unstable-derive-ui-tests and is ignored unless the toolchain is stable 1.100 (rustversion attribute)",
+  "src/_cookbook, src/_derive, src/_tutorial.rs and the other src/_*.rs files are documentation modules compiled only with the unstable-doc feature",
+  "the Makefile has only pattern rules (check-%, build-%, test-%, clippy-%, test-ui-%) whose feature flags come from _FEATURES_<name> variables; CI calls make test-${{matrix.features}}",
+  "the CI check job declares rust 1.85 for msrv in its matrix but installs $RUST_TOOLCHAIN_STABLE (1.100); .cargo/config.toml sets incompatible-rust-versions = fallback",
+  "rust-version 1.85 (MSRV) and the CI stable toolchain 1.100 disagree on purpose",
+  "clap_bench has publish = false and only [[bench]] targets with harness = false (divan); its src/lib.rs is empty of entry points",
+  ".github/renovate.json5 is JSON5 with comments",
+  "Cargo.lock is committed; caret requirements such as trybuild 1.0.119 and jiff 0.2.45 resolve to 1.0.125 and 0.2.46"
+ ],
+ "cases": [
+  "inherited-settings",
+  "locked-versions",
+  "internal-link",
+  "build-variants",
+  "version-matrix",
+  "version-disagree",
+  "version-range",
+  "dot-folder-facts",
+  "needs-build",
+  "binary-file",
+  "templated-config",
+  "test-only-framework",
+  "framework-per-unit"
+ ]
+}

@@ -750,7 +750,7 @@ class SemanticResolverTests(unittest.TestCase):
         self.assertNotEqual(meta1["Store.method"]["body_hash"], meta2["Store.method"]["body_hash"])
 
     def test_go_semantics_and_personalized_pagerank_validation(self):
-        from daodan.core.dependency_graph import dependency_graph_metrics
+        from daodan.core.dependency_graph import pagerank_and_cycles
         from daodan.core.languages.semantic import go_semantics
         from daodan.core.languages._treesitter import get_parser, get_tags_query, query_tags
         if get_parser("rust") is not None:
@@ -801,16 +801,16 @@ class SemanticResolverTests(unittest.TestCase):
         self.assertTrue(decls["helper"].get("lexical", True))
 
         graph = {"a.py": ["b.py"], "b.py": [], "x.py": ["y.py"], "y.py": []}
-        uniform = dependency_graph_metrics(graph)["pagerank"]
-        seeded = dependency_graph_metrics(graph, personalization=["a.py"])["pagerank"]
-        weighted = dependency_graph_metrics(graph, personalization={"a.py": 3.0, "x.py": 1.0})["pagerank"]
+        uniform = pagerank_and_cycles(graph)["pagerank"]
+        seeded = pagerank_and_cycles(graph, personalization=["a.py"])["pagerank"]
+        weighted = pagerank_and_cycles(graph, personalization={"a.py": 3.0, "x.py": 1.0})["pagerank"]
         self.assertAlmostEqual(uniform["b.py"], uniform["y.py"])
         self.assertGreater(seeded["b.py"], seeded["y.py"])
         self.assertGreater(weighted["b.py"], weighted["y.py"])
         for bad in ("a.py", b"a.py", [123], {1: 1.0}, {"a.py": True}, {"a.py": -1.0},
                     {"a.py": float("inf")}, {"a.py": float("nan")}):
             with self.assertRaises(ValueError):
-                dependency_graph_metrics(graph, personalization=bad)
+                pagerank_and_cycles(graph, personalization=bad)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,588 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "android"
+     ],
+     "source": "project",
+     "declared_in": "justfile:442",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "just",
+       "android_build"
+      ],
+      "source": "project",
+      "declared_in": "justfile:398",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "just",
+       "setup_android"
+      ],
+      "source": "project",
+      "declared_in": "justfile:230",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "added",
+     "modules": {
+      "app": [
+       "android"
+      ],
+      "cedinia @cedinia": [
+       "android"
+      ],
+      "cedinia @cedinia/android": [
+       "android"
+      ],
+      "project": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "justfile:333",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "cedinia @cedinia": [
+       null
+      ],
+      "cedinia @cedinia/android": [
+       null
+      ],
+      "czkawka_cli": [
+       null
+      ],
+      "czkawka_core": [
+       null
+      ],
+      "czkawka_gui": [
+       null
+      ],
+      "krokiet": [
+       null
+      ],
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "itests"
+     ],
+     "source": "project",
+     "declared_in": "justfile:32",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "just",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "ci_tester": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_cli"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "czkawka_cli": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_gui"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "czkawka_gui": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "e2e"
+     ],
+     "source": "project",
+     "declared_in": "justfile:21",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "e2e"
+     ],
+     "source": "project",
+     "declared_in": "justfile:21",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "runk_femtovg_o"
+     ],
+     "source": "project",
+     "declared_in": "justfile:58",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "krokiet": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "runk_software"
+     ],
+     "source": "project",
+     "declared_in": "justfile:54",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_cli",
+      "--",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "test_resize",
+      "<images-dir>"
+     ],
+     "source": "project",
+     "declared_in": "justfile:328",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "test_image_perf": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "add_icon_exe is a command-line helper that embeds a PNG icon into a Windows executable. No node, FOUND command or README in the shown text declares how it is invoked or what arguments it takes, and its help or version flag is not shown. The source under misc/add_icon_exe/src is not among the files given, so no start command can be stated without inventing arguments.",
+     "unit": "add_icon_exe"
+    },
+    {
+     "kind": "tests",
+     "why": "The module's only file is build.gradle.kts, and no test sources or Gradle test task appear in the text. The root justfile `test` node runs `cargo test --workspace`, which does not run this Gradle module, so no test command can be attributed to cedinia/android/app.",
+     "unit": "app"
+    },
+    {
+     "kind": "starts",
+     "why": "ci_tester is a command-line test driver with no interface or server. Its only run path is the itests recipe, which is the test command, so no development start applies.",
+     "unit": "ci_tester"
+    },
+    {
+     "kind": "starts",
+     "why": "czkawka_core is a library crate with no process of its own. It is started only through the frontends that embed it (krokiet, czkawka_cli, czkawka_gui, cedinia). The only build command in its README, `cargo build --release -p czkawka_core`, compiles the crate but starts nothing.",
+     "unit": "czkawka_core"
+    },
+    {
+     "kind": "starts",
+     "why": "The module is a Python package of helper scripts (ai_translate, change_version, gen_cedinia_licenses, test_image_perf) with no serving process, interface, or ENTRY. The justfile nodes that run these scripts (translate, validate_translations, change-version, gen_cedinia_licenses) are one-shot commands, not starts.",
+     "unit": "test"
+    },
+    {
+     "kind": "tests",
+     "why": "No test node in the text targets this module. The justfile test and ignored nodes run `cargo test --workspace` (and `-- --ignored`) from the root, and neither runs misc/. The test_resize node builds misc/test_image_perf, which is a performance tool, not a test suite. No test files or test runner configuration for misc/ appear in the shown text.",
+     "unit": "test"
+    },
+    {
+     "kind": "tests",
+     "why": "This module declares no test command. Its files show no test declarations, and the root `test` node (`cargo test --workspace`) is not shown to include this crate.",
+     "unit": "test_compilation_speed_size"
+    },
+    {
+     "kind": "tests",
+     "why": "No test functions appear in the module's declared source (SKELETON lists only main, hash_image, clean_disk_cache, is_running_as_sudo and Timer methods), and no test node in the justfile names this module. The root test node runs cargo test --workspace, but this text does not show whether the crate is a workspace member, so it cannot be confirmed that it runs this module's tests.",
+     "unit": "test_image_perf"
+    },
+    {
+     "kind": "tests",
+     "why": "The crate's files declare no test functions (SKELETON lists only the benchmark helpers in src/main.rs), and no NODES entry names this module. The root `test` node runs `cargo test --workspace`, but the text does not show whether this crate is a workspace member.",
+     "unit": "test_read_perf"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_item_malformed",
+    "detail": "commands[0]: prepare: {'node': None, 'args': [], 'root': 'misc/test_compilation_speed_size', 'argv': ['cargo', 'install', '--path', '.'], 'source': 'project', 'declared_in': 'misc/test_compilation_speed_size/README.md:5', 'has': 'install app `cargo install --path .`', 'rests_on': [], 'why': \"Install"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "add_icon_exe: 'misc/add_icon_exe/Cargo.toml:2' does not hold 'cargo test'"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "test_read_perf: 'misc/test_read_perf/Cargo.toml:2' does not hold 'cargo run --release'"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "add_icon_exe",
+  "app",
+  "cedinia @cedinia",
+  "cedinia @cedinia/android",
+  "ci_tester",
+  "czkawka_cli",
+  "czkawka_core",
+  "czkawka_gui",
+  "e2e",
+  "krokiet",
+  "project",
+  "test",
+  "test_compilation_speed_size",
+  "test_image_perf",
+  "test_read_perf"
+ ],
+ "cost": {
+  "calls": 17,
+  "sent": 562675,
+  "repeated": 271691,
+  "received": 18717,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"misc/add_icon_exe\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"misc/add_icon_exe/Cargo.toml:2\",\"has\":\"cargo test\",\"rests_on\":[],\"why\":\"The module is a Cargo crate, so cargo's own test command applies to it. Its manifest names the crate, and the text shows no test node for it. The root justfile's `test` node runs `cargo test --workspace`, but this text does not show whether the crate is a workspace member, so that node is not used here.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"add_icon_exe is a command-line helper that embeds a PNG icon into a Windows executable. No node, FOUND command or README in the shown text declares how it is invoked or what arguments it takes, and its help or version flag is not shown. The source under misc/add_icon_exe/src is not among the files given, so no start command can be stated without inventing arguments.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs android_build, then android_install (adb install -r of the APK onto a connected device or emulator), then android_run (am start of io.github.qarmin.cedinia). Needs a device reachable by adb (VAR adb := \\\"adb\\\"). Run from the repository root.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"justfile:android_build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"android depends on android_build, which must produce target/debug/apk/cedinia.apk before android_install runs.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The module's only file is build.gradle.kts, and no test sources or Gradle test task appear in the text. The root justfile `test` node runs `cargo test --workspace`, which does not run this Gradle module, so no test command can be attributed to cedinia/android/app.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"just android runs android_build, android_install and android_run to build the cedinia APK, install it with adb on a connected Android device or emulator, and launch it. It needs an Android NDK (ANDROID_NDK_HOME) and adb. The README says full setup instructions are missing.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"justfile:android_build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"android needs android_build, which reads the keystore_pass file, substitutes the keystore password into cedinia/Cargo.toml and builds the debug APK before android_install.\"},\"prepare\":{\"node\":\"justfile:setup_android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"android_build reads the keystore_pass file. setup_android needs gen_keystores, which is expected to create the keystores under keystore_dir (justfile:370) and that file. The shown lines do not confirm it.\"}},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"cargo test --workspace runs the tests of every workspace member, and cedinia is one of them (Cargo.toml:6). No cedinia-only test node exists.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":\"justfile:itests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The justfile recipe builds ci_tester and czkawka_cli, fetches TestFiles.zip if it is missing, and runs ci_tester against target/release/czkawka_cli.\",\"surface\":null,\"port\":null,\"runner\":\"just\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"ci_tester is a command-line test driver with no interface or server. Its only run path is the itests recipe, which is the test command, so no development start applies.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Recipe `android` runs android_build (debug APK, with the keystore password temporarily substituted into cedinia/Cargo.toml), then android_install (adb install -r) and android_run (adb shell am start). It needs a connected device or emulator and ANDROID_NDK_HOME set. Run `just android` from the repository root.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"justfile:android_build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Debug APK build, run first by the android recipe.\"},\"prepare\":{\"node\":\"justfile:setup_android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Generates the keystores (gen_keystores) that android_build reads through keystore_pass. Run once before the first build.\"}},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The justfile `test` recipe runs `cargo test --workspace` from the repository root. It does not name cedinia/android, and no Gradle test task is visible in this text, so it is unconfirmed whether it covers this module. Check the readme or AGENTS.md read below.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[{\"path\":\"cedinia/AGENTS.md\",\"from\":1,\"to\":200}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_core/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs `cargo test --workspace` from the repository root, which includes czkawka_core's tests. The README notes that the similar_videos tool needs ffmpeg at runtime, so those tests may depend on it being installed.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"czkawka_core is a library crate with no process of its own. It is started only through the frontends that embed it (krokiet, czkawka_cli, czkawka_gui, cedinia). The only build command in its README, `cargo build --release -p czkawka_core`, compiles the crate but starts nothing.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_gui/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_gui\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The justfile's run recipe runs `cargo run --bin {{args}}`; with the argument czkawka_gui it starts the GTK desktop frontend in dev mode. The GTK 4 system libraries from the README must already be installed.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The root justfile's test recipe runs `cargo test --workspace`, which includes the czkawka_gui crate as a workspace member.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md",
+    "cedinia/AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"`just android` builds the cedinia APK (android_build), installs it on a connected device with adb (android_install), and launches it (android_run). Needs a device or emulator visible to adb and ANDROID_NDK_HOME set for the build. The keystore it reads comes from setup_android.\",\"surface\":\"android\",\"port\":null,\"runner\":\"just\",\"premap_id\":null,\"build\":{\"node\":\"justfile:android_build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"android needs android_build first; it reads keystore_pass and substitutes the password into cedinia/Cargo.toml before building.\"},\"prepare\":{\"node\":\"justfile:setup_android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"setup_android runs gen_keystores, which creates the keystore_pass and keystore files that android_build reads. Run it once before the first build.\"}},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"`just test` runs `cargo test --workspace` from the repository root, which covers the cedinia crates as part of the workspace. It runs on the host, not on a device.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_cli/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_cli\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"czkawka_cli is a command-line program with no interface to serve, so surface is null. The justfile run node runs `cargo run --bin <name>`, and the name argument selects czkawka_cli. Once built, help is available with `czkawka_cli --help` (czkawka_cli/README.md:30).\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The justfile test node runs `cargo test --workspace`, which includes the czkawka_cli crate.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "krokiet/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:runk_femtovg_o\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the krokiet binary with the winit FemtoVG (OpenGL) renderer via cargo run. It is the desktop GUI start for this module and needs no extra arguments. cargo run builds the binary itself, so no separate build step is needed.\",\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs cargo test across the workspace, which includes the krokiet package. The node takes no parameters.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The justfile node e2e runs the e2e harness against a krokiet binary it builds first. The harness is a command line process that serves no interface itself, so surface and port are null.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The e2e harness runs its scenarios (renderers, window_size, cli_scan) through this node, so it is the module's test run. No separate cargo test command for the e2e crate is declared in the text, and the justfile test node (cargo test --workspace) does not show whether e2e is a workspace member.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The module is a Python package of helper scripts (ai_translate, change_version, gen_cedinia_licenses, test_image_perf) with no serving process, interface, or ENTRY. The justfile nodes that run these scripts (translate, validate_translations, change-version, gen_cedinia_licenses) are one-shot commands, not starts.\"},{\"kind\":\"tests\",\"why\":\"No test node in the text targets this module. The justfile test and ignored nodes run `cargo test --workspace` (and `-- --ignored`) from the root, and neither runs misc/. The test_resize node builds misc/test_image_perf, which is a performance tool, not a test suite. No test files or test runner configuration for misc/ appear in the shown text.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:runk_software\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Krokiet is the Slint desktop GUI frontend. runk_software runs cargo run --bin krokiet with the winit_software feature, which needs the least GPU support of the runk_* recipes.\",\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Cedinia is the Android frontend. The android node builds the APK, installs it with adb, and launches it, so it needs a connected device or emulator. setup_android provides the SDK and keystores it depends on.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":\"justfile:setup_android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs the Android SDK, NDK and keystores that the android chain uses. The README and doctor recipe say the JDK must be installed first.\"}},{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_cli\",\"--\",\"--help\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The CLI has no interface, so it is started with its help. run(+args) runs cargo run --bin with the words given, here czkawka_cli -- --help.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs cargo test --workspace over every crate in the workspace. It has no prerequisites.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"misc/test_read_perf\",\"argv\":[\"cargo\",\"run\",\"--release\"],\"source\":\"convention\",\"declared_in\":\"misc/test_read_perf/Cargo.toml:2\",\"has\":\"cargo run --release\",\"rests_on\":[],\"why\":\"This is a cargo crate with no interface, so it starts as a command-line program. cargo run builds and runs it. The crate declares no node for it, and the SKELETON shows no argument parsing, so the arguments it accepts are unknown.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The crate's files declare no test functions (SKELETON lists only the benchmark helpers in src/main.rs), and no NODES entry names this module. The root `test` node runs `cargo test --workspace`, but the text does not show whether this crate is a workspace member.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "misc/test_compilation_speed_size/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"misc/test_compilation_speed_size\",\"argv\":[\"test_compilation_speed_size\",\"config.json\"],\"source\":\"project\",\"declared_in\":\"misc/test_compilation_speed_size/README.md:8\",\"has\":\"run `test_compilation_speed_size config.json`\",\"rests_on\":[],\"why\":\"The README's run line for this command-line tool. It takes a JSON config (test.json or krokiet.json), and no help or version flag is declared in the text, so the start uses the README line as written. It starts a long compile-and-measure run, not a quick check.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\"misc/test_compilation_speed_size\",\"argv\":[\"cargo\",\"install\",\"--path\",\".\"],\"source\":\"project\",\"declared_in\":\"misc/test_compilation_speed_size/README.md:5\",\"has\":\"install app `cargo install --path .`\",\"rests_on\":[],\"why\":\"Installs the tool's binary so the start command can find it on PATH. This is the tool's own install, not a dependency install.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"This module declares no test command. Its files show no test declarations, and the root `test` node (`cargo test --workspace`) is not shown to include this crate.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:test_resize\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The root justfile node test_resize(arg) names this module (`*`). It builds the crate in release (`cd misc/test_image_perf; cargo build --release`) and runs the binary under sudo with one quoted argument. The argument is open in this text and the node's `arg` parameter is not filled, so args stays empty until main() shows what the binary expects. The binary is a command line with no interface, so surface is null.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The module's only file, src/main.rs, declares no test functions in its skeleton (print_items, main, hash_image, clean_disk_cache, is_running_as_sudo, Timer methods). The root justfile test node runs `cargo test --workspace`, which reaches this crate only if it is a workspace member, and this text does not show that.\"}],\"read\":[{\"path\":\"misc/test_image_perf/src/main.rs\",\"from\":79,\"to\":154}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "misc/test_image_perf/src/main.rs"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:test_resize\",\"args\":[\"<images-dir>\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"This module is a command-line benchmark with no help or version flag, so it is started through the test_resize recipe with the directory of test images as its argument. The recipe builds the binary in release mode and runs it under sudo, because the program refuses to run unless it is root on unix and clears the disk cache between iterations. The placeholder in args stands for that directory.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test functions appear in the module's declared source (SKELETON lists only main, hash_image, clean_disk_cache, is_running_as_sudo and Timer methods), and no test node in the justfile names this module. The root test node runs cargo test --workspace, but this text does not show whether the crate is a workspace member, so it cannot be confirmed that it runs this module's tests.\"}],\"read\":[]}\n```\n"
+  }
+ ]
+}

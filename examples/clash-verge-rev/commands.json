@@ -1,0 +1,1197 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "clash-verge-rev",
+  "commit": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--global",
+        "corepack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:57",
+      "has": "npm install --global corepack",
+      "what": "Installs Corepack when it is absent from the development environment.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "corepack",
+        "enable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:58",
+      "has": "corepack enable",
+      "what": "Enables Corepack shims so the project can pick the pinned pnpm version.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/frontend-check.yml:42",
+      "has": "pnpm install --frozen-lockfile",
+      "what": "Installs the JavaScript dependency graph from the lock file and executes the package prepare lifecycle.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:68",
+        ".github/workflows/contract-parity.yml:69"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:80",
+      "has": "pnpm run prebuild",
+      "what": "Downloads and stages the native core, service, and bundle resources for the current target.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "package.json:16",
+        ".github/workflows/release.yml:240"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "interface": "Tauri desktop application",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "prebuild",
+        "--force"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:81",
+      "has": "pnpm run prebuild --force",
+      "what": "Refreshes the previously downloaded native build resources.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "interface": "Tauri desktop application",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "prebuild",
+        "${{ matrix.target }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:240",
+      "has": "pnpm run prebuild",
+      "what": "Prepares the build resources for the platform target selected by the release matrix.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/release.yml:239"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "interface": "Tauri desktop application",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "i18n:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "\"i18n:types\": \"node scripts/generate-i18n-keys.mjs\"",
+      "what": "Regenerates TypeScript translation key declarations from the checked-in locale files.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/frontend-check.yml:46"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "gen:contract"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "\"gen:contract\": \"node scripts/gen-contract.mjs\"",
+      "what": "Regenerates the TypeScript bindings exported from the Rust command contract.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild"
+          ],
+          "declared_in": "CONTRIBUTING.md:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "starts",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "web:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "\"web:dev\": \"vite\"",
+      "what": "Runs the Vite frontend by itself on port 3000.",
+      "in_daodan": "not measured",
+      "interface": "React webview",
+      "surface": "web",
+      "port": 3000,
+      "port_in": "vite.config.mts:10",
+      "also_in": [
+        "CONTRIBUTING.md:97",
+        "src-tauri/tauri.conf.json:26"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "note": "Native Tauri IPC is only available in the desktop host."
+    },
+    {
+      "kind": "starts",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "web:serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "\"web:serve\": \"vite preview\"",
+      "what": "Previews the built frontend through Vite.",
+      "in_daodan": "not measured",
+      "interface": "React webview",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "web:build"
+          ],
+          "declared_in": "src-tauri/tauri.conf.json:24"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:7",
+      "has": "tauri dev",
+      "what": "Starts the native desktop application in development mode. Tauri starts the Vite server automatically.",
+      "in_daodan": "not measured",
+      "surface": "webview",
+      "interface": "Tauri desktop application",
+      "port": 3000,
+      "port_in": "src-tauri/tauri.conf.json:27",
+      "also_in": [
+        "CONTRIBUTING.md:93",
+        "src-tauri/tauri.conf.json:26"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild"
+          ],
+          "declared_in": "CONTRIBUTING.md:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dev:tauri"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "tauri dev -f tauri-dev",
+      "what": "Starts the desktop app in development mode with the optional Tauri DevTools plugin enabled.",
+      "in_daodan": "not measured",
+      "surface": "webview",
+      "interface": "Tauri desktop application",
+      "port": 3000,
+      "port_in": "src-tauri/tauri.conf.json:27",
+      "also_in": [
+        "CONTRIBUTING.md:94",
+        "src-tauri/Cargo.toml:22"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild"
+          ],
+          "declared_in": "CONTRIBUTING.md:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "web:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "tsrs -p . --noEmit && vite build",
+      "what": "Type checks the frontend and emits the renderer bundle to dist.",
+      "in_daodan": "not measured",
+      "interface": "React webview",
+      "also_in": [
+        "src-tauri/tauri.conf.json:24"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "tauri build",
+      "what": "Builds the Tauri desktop bundle. Tauri runs the renderer build before packaging.",
+      "in_daodan": "not measured",
+      "interface": "Tauri desktop application",
+      "also_in": [
+        "CONTRIBUTING.md:104",
+        "src-tauri/tauri.conf.json:24"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild"
+          ],
+          "declared_in": "CONTRIBUTING.md:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build:fast"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "tauri build -- --profile fast-release",
+      "what": "Builds the desktop application with the Cargo fast-release profile for a shorter iteration.",
+      "in_daodan": "not measured",
+      "interface": "Tauri desktop application",
+      "also_in": [
+        "CONTRIBUTING.md:110"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild"
+          ],
+          "declared_in": "CONTRIBUTING.md:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build:macos:debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "tauri build --bundles app --config src-tauri/tauri.macos.debug.conf.json",
+      "what": "Builds the macOS app bundle with the dedicated debug packaging override.",
+      "in_daodan": "not measured",
+      "interface": "Tauri desktop application",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild"
+          ],
+          "declared_in": "CONTRIBUTING.md:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ]
+      },
+      "platform": "macos",
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build",
+        "--target",
+        "${{ matrix.target }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:395",
+      "has": "pnpm build --target",
+      "what": "Builds a Linux ARM release bundle for the CI matrix target.",
+      "in_daodan": "not measured",
+      "interface": "Tauri desktop application",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/release.yml:338"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/release.yml:339"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ]
+      },
+      "platform": "linux",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the one-shot frontend suite in Vitest’s Node environment.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/frontend-check.yml:62",
+        "CONTRIBUTING.md:160"
+      ],
+      "configured_in": "vitest.config.mts:16",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs the frontend suite interactively in Vitest watch mode.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/frontend-check.yml:42"
+        }
+      ],
+      "configured_in": "vitest.config.mts:16",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "test",
+        "--all-features",
+        "--target",
+        "x86_64-pc-windows-msvc"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-clippy.yml:70",
+      "has": "cargo test --all-features --target",
+      "what": "Runs native Rust tests using the Windows target selected by the workflow.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "platform": "windows",
+      "also_in": [
+        ".github/workflows/lint-clippy.yml:26"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          },
+          {
+            "name": "Stable Rust with x86_64-pc-windows-msvc target",
+            "at": ".github/workflows/lint-clippy.yml:44"
+          }
+        ]
+      },
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "tauri-apps/tauri-action@v1.0.0",
+        "args": "--target ${{ matrix.target }}"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:243",
+      "has": "uses: tauri-apps/tauri-action@v1.0.0",
+      "what": "Packages the main release matrix through the Tauri GitHub Action.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "tauri-apps/tauri-action@v1.0.0",
+        "args": "--target ${{ matrix.target }}"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:480",
+      "has": "uses: tauri-apps/tauri-action@v1.0.0",
+      "what": "Packages the Windows release variant that bundles a fixed WebView2 runtime.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-draft",
+      "root": "crates/clash-verge-draft",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-draft/Cargo.toml:2",
+      "has": "name = \"clash-verge-draft\"",
+      "evidence": "crates/clash-verge-draft/tests/test_me.rs:12",
+      "what": "Unit and integration tests of the draft crate.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-task",
+      "root": "crates/clash-verge-task",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-task/Cargo.toml:2",
+      "has": "name = \"clash-verge-task\"",
+      "evidence": "crates/clash-verge-task/tests/drivers.rs:60",
+      "what": "Integration tests of the task drivers.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-limiter",
+      "root": "crates/clash-verge-limiter",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-limiter/Cargo.toml:2",
+      "has": "name = \"clash-verge-limiter\"",
+      "evidence": "crates/clash-verge-limiter/src/lib.rs:77",
+      "what": "Unit tests of the limiter.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-signal",
+      "root": "crates/clash-verge-signal",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-signal/Cargo.toml:2",
+      "has": "name = \"clash-verge-signal\"",
+      "evidence": "crates/clash-verge-signal/src/lib.rs:77",
+      "what": "Unit tests of the signal bridge.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clash-verge-media-unlock",
+      "root": "crates/clash-verge-media-unlock",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml:2",
+      "has": "name = \"clash-verge-media-unlock\"",
+      "what": "Builds the media-unlock crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clash-verge-logging",
+      "root": "crates/clash-verge-logging",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/clash-verge-logging/Cargo.toml:2",
+      "has": "name = \"clash-verge-logging\"",
+      "what": "Builds the logging crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "root": "crates/tauri-plugin-clash-verge-sysinfo",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml:2",
+      "has": "name = \"tauri-plugin-clash-verge-sysinfo\"",
+      "what": "Builds the sysinfo Tauri plugin, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clash-verge-i18n",
+      "root": "crates/clash-verge-i18n",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/clash-verge-i18n/Cargo.toml:2",
+      "has": "name = \"clash-verge-i18n\"",
+      "what": "Builds the i18n crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "required": false,
+      "read_in": "package.json:7",
+      "default_in": "package.json:7",
+      "units": [
+        "clash-verge"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "package.json:7"
+        }
+      ],
+      "what": "Development scripts set full Rust backtraces in their own environment."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "required": false,
+      "read_in": "package.json:9",
+      "default_in": "package.json:9",
+      "units": [
+        "clash-verge"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "package.json:9"
+        }
+      ],
+      "what": "Desktop packaging scripts set a larger Node heap for the frontend bundle."
+    }
+  ],
+  "logins": [
+    {
+      "unit": "clash-verge",
+      "interface": "React webview",
+      "external": "WebDAV server",
+      "method": "external provider",
+      "account": {
+        "from": "external"
+      },
+      "at": "src-tauri/src/cmd/webdav.rs:11",
+      "has": "pub async fn save_webdav_config",
+      "what": "Stores user-supplied WebDAV connection settings for optional remote backup. The desktop application itself has no login prerequisite."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The specialized macOS performance runner is maintained separately.",
+      "why": "scripts/perf/GUIDE.md documents a local adapter and an external harness repository that owns its build and run commands."
+    },
+    {
+      "class": "not_established",
+      "unit": "clash-verge",
+      "what": "The clean and portable commands in CONTRIBUTING.md have no corresponding package scripts.",
+      "why": "The guide lists pnpm clean and pnpm portable, but the pinned package.json does not declare either script."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "Native helper and sidecar runtime internals are external.",
+      "why": "Prebuild stages these assets and Tauri bundles them; platform behavior is not executed in this reference."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "clash-verge",
+      "what": "Optional remote backup requires WebDAV connection settings.",
+      "why": "save_webdav_config receives settings through the UI rather than bootstrap environment variables; a standard local dev run does not require an account."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Linters, formatting, publication, and signing are distinct from the lifecycle commands; so is pnpm gen:contract --check (.github/workflows/contract-parity.yml:80), which checks that the generated IPC bindings are up to date.",
+      "why": "package.json and release workflows declare these tasks; they are outside starts, prepares, builds, tests, and debug."
+    }
+  ]
+}

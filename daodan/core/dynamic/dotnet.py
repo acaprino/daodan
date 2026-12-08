@@ -206,24 +206,32 @@ def read(folder: Path) -> dict:
     its file, its statement (`line`, `column`, `end_line`, `end_column`, from 1), the name, type and assembly it
     calls, the project methods it reached (`callees`, each with its kind, name, type, assembly, file and first line)
     and whether it also ran `outside` the rewritten code; `assemblies`, the rewritten ones; `skipped`, the project's
-    assemblies left as built, with why; `processes`, the files read; `errors`, what the recorder could not do."""
+    assemblies left as built, with why; `processes`, the files read; `errors`, what the recorder could not do.
+    The project's processes write in that folder too, so the files are untrusted (`dynamic.recorded`): a line of
+    the table whose numbers are none, and a line of a process that is not one the recorder writes, are left out."""
     methods, sites, assemblies, skipped = {}, {}, set(), {}
-    table = Path(folder) / "table.tsv"
-    for line in table.read_text(encoding="utf-8", errors="replace").splitlines() if table.is_file() else ():
+    try:
+        table = dynamic.recorded(Path(folder) / "table.tsv", "replace").splitlines()
+    except (OSError, ValueError):
+        table = []
+    for line in table:
         cells = line.split("\t")
-        if cells[0] == "m" and len(cells) >= 13:
-            methods[int(cells[1])] = {"kind": cells[6], "kickoff": int(cells[7]) if cells[7] else None,
-                                      "file": cells[8] or None, "line": int(cells[9]) if cells[9] else None,
-                                      "name": cells[10], "type": cells[11], "assembly": cells[12]}
-        elif cells[0] == "s" and len(cells) >= 12:
-            sites[int(cells[1])] = {"method": int(cells[2]), "file": cells[4] or None,
-                                    **{key: int(value) if value else None for key, value in
-                                       zip(("line", "column", "end_line", "end_column"), cells[5:9])},
-                                    "name": cells[9], "type": cells[10], "scope": cells[11]}
-        elif cells[0] == "a" and len(cells) >= 4:
-            assemblies.add(cells[3])
-        elif cells[0] == "x" and len(cells) >= 3:
-            skipped[cells[1]] = cells[2]
+        try:
+            if cells[0] == "m" and len(cells) >= 13:
+                methods[int(cells[1])] = {"kind": cells[6], "kickoff": int(cells[7]) if cells[7] else None,
+                                          "file": cells[8] or None, "line": int(cells[9]) if cells[9] else None,
+                                          "name": cells[10], "type": cells[11], "assembly": cells[12]}
+            elif cells[0] == "s" and len(cells) >= 12:
+                sites[int(cells[1])] = {"method": int(cells[2]), "file": cells[4] or None,
+                                        **{key: int(value) if value else None for key, value in
+                                           zip(("line", "column", "end_line", "end_column"), cells[5:9])},
+                                        "name": cells[9], "type": cells[10], "scope": cells[11]}
+            elif cells[0] == "a" and len(cells) >= 4:
+                assemblies.add(cells[3])
+            elif cells[0] == "x" and len(cells) >= 3:
+                skipped[cells[1]] = cells[2]
+        except ValueError:
+            continue  # a number that is none: no line of the rewriter's
     for machine in methods.values():  # an async or iterator method's body is its state machine's
         written = methods.get(machine["kickoff"]) if machine["kickoff"] else None
         if written is not None and written["line"] is None:
@@ -235,17 +243,24 @@ def read(folder: Path) -> dict:
     calls, outside, errors, processes = collections.defaultdict(set), set(), [], 0
     for path in sorted((Path(folder) / "calls").glob("*.jsonl")):
         processes += 1
-        for text in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            lines = dynamic.recorded(path, "replace").splitlines()
+        except (OSError, ValueError):
+            lines = []
+        for text in lines:
             try:
-                row = json.loads(text)
+                row = dynamic.decoded(text)
             except ValueError:
                 continue  # the line a process was writing when it was killed
-            if "call" in row:
-                calls[row["call"][0]].add(row["call"][1])
-            elif "outside" in row:
+            if not isinstance(row, dict):
+                continue
+            call = row.get("call")
+            if isinstance(call, list) and len(call) == 2 and all(type(number) is int for number in call):
+                calls[call[0]].add(call[1])
+            elif type(row.get("outside")) is int:
                 outside.add(row["outside"])
-            elif "error" in row:
-                errors.append(str(row["error"]))
+            elif isinstance(row.get("error"), str):
+                errors.append(row["error"])
     observed = []
     for identity in sorted(set(calls) | outside):
         site = sites.get(identity)

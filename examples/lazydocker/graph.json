@@ -1,0 +1,150 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "lazydocker",
+  "modules": [
+    {
+      "name": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": "go.sum",
+      "languages": [
+        "go"
+      ],
+      "technologies": [
+        "go",
+        "docker",
+        "docker compose",
+        "gocui",
+        "flaggy",
+        "goreleaser"
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Terminal interface for Docker and Docker Compose: containers, services, images, volumes, their logs and statistics."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Docker Engine",
+      "type": "servizio o API",
+      "used_by": [
+        "pkg/commands/docker.go:378",
+        "pkg/gui/gui.go:339",
+        "pkg/gui/container_logs.go:108"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/cd.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "main.go:35",
+        "name": "Terminal UI or configuration output",
+        "symbol": "main.go::main"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/commands/docker_test.go:19"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/commands/container_stats_test.go:9"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/panels/filtered_list_test.go:61"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "pkg/commands/docker.go:378",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "List container state"
+    },
+    {
+      "caller": "pkg/gui/gui.go:339",
+      "to": "Docker Engine",
+      "kind": "Docker SDK event stream",
+      "operation": "Subscribe to state-change notifications"
+    },
+    {
+      "caller": "pkg/gui/container_logs.go:108",
+      "to": "Docker Engine",
+      "kind": "Docker SDK log stream",
+      "operation": "Read logs from the selected container"
+    },
+    {
+      "caller": "pkg/commands/docker.go:194",
+      "to": "Docker Engine",
+      "kind": "Docker SDK stats stream",
+      "operation": "Read CPU and memory measurements from the selected container"
+    }
+  ],
+  "stores": {
+    "Local lazydocker settings": {
+      "kind": "YAML file",
+      "declared_in": "pkg/config/app_config.go:563",
+      "reads": [
+        "pkg/config/app_config.go:577"
+      ],
+      "writes": [
+        "pkg/config/app_config.go:567",
+        "pkg/config/app_config.go:608"
+      ]
+    },
+    "Container statistics history": {
+      "kind": "in-memory samples",
+      "declared_in": "pkg/commands/container_stats.go:158",
+      "reads": [
+        "pkg/commands/container_stats.go:180"
+      ],
+      "writes": [
+        "pkg/commands/container_stats.go:162"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Debug and Compose project flags",
+      "at": "main.go:53"
+    },
+    {
+      "name": "Config directory override",
+      "at": "pkg/config/app_config.go:528"
+    },
+    {
+      "name": "Docker endpoint precedence",
+      "at": "pkg/commands/docker.go:531"
+    },
+    {
+      "name": "Vendored dependency inventory",
+      "at": "vendor/modules.txt"
+    },
+    {
+      "name": "GoReleaser build matrix",
+      "at": ".goreleaser.yml:8"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No inbound application HTTP routes",
+      "why": "The terminal program is a Docker Engine client and paints its output locally."
+    }
+  ]
+}

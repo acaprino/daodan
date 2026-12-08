@@ -1,0 +1,792 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "add_icon_exe"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "add_icon_exe": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "justfile:333",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "add_icon_exe": [
+       null
+      ],
+      "app": [
+       null
+      ],
+      "cedinia @cedinia": [
+       null
+      ],
+      "cedinia @cedinia/android": [
+       null
+      ],
+      "czkawka_cli": [
+       null
+      ],
+      "czkawka_gui": [
+       null
+      ],
+      "project": [
+       null
+      ],
+      "test": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "android"
+     ],
+     "source": "project",
+     "declared_in": "justfile:442",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "just",
+       "gen_keystores"
+      ],
+      "source": "project",
+      "declared_in": "justfile:373",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "app": [
+       "android"
+      ],
+      "cedinia @cedinia": [
+       "android"
+      ],
+      "cedinia @cedinia/android": [
+       "android"
+      ],
+      "project": [
+       "android"
+      ]
+     },
+     "premap": {
+      "starts:1": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "itests"
+     ],
+     "source": "project",
+     "declared_in": "justfile:32",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "ci_tester": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:2": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "ci_tester",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "ci_tester/Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "ci_tester": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:1": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_cli",
+      "--",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "czkawka_cli": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:3": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "test",
+      "-p",
+      "czkawka_core",
+      "-p",
+      "krokiet"
+     ],
+     "source": "project",
+     "declared_in": "Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "czkawka_core": [
+       null
+      ],
+      "krokiet": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "czkawka_gui",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "czkawka_gui"
+     ],
+     "source": "project",
+     "declared_in": "czkawka_gui/src/main.rs",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "czkawka_gui": [
+       "desktop"
+      ]
+     },
+     "premap": {
+      "starts:4": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "e2e"
+     ],
+     "source": "project",
+     "declared_in": "justfile:21",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "e2e": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:5": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "e2e",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "e2e/Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "e2e": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:2": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "krokiet",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "krokiet"
+     ],
+     "source": "project",
+     "declared_in": "krokiet/src/main.rs",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "krokiet": [
+       "desktop"
+      ]
+     },
+     "premap": {
+      "starts:6": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "krokiet"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_cli",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "misc/test_compilation_speed_size",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "test_compilation_speed_size",
+      "config.json"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_compilation_speed_size/src/main.rs",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": "misc/test_compilation_speed_size",
+      "argv": [
+       "cargo",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "test_compilation_speed_size": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:7": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "misc/test_compilation_speed_size",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_compilation_speed_size/Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "test_compilation_speed_size": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:3": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "test_resize",
+      "arg"
+     ],
+     "source": "project",
+     "declared_in": "justfile:328",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "test_image_perf": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:8": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "misc/test_image_perf",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_image_perf/Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "test_image_perf": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:4": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "misc/test_read_perf",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "test_read_perf"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_read_perf/src/main.rs",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": "misc/test_read_perf",
+      "argv": [
+       "cargo",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "misc/test_read_perf/Cargo.toml",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "test_read_perf": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:9": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "misc/test_read_perf",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_read_perf/Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "test_read_perf": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:5": "confirmed"
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "czkawka_core is a pure Rust library crate with no UI or binary of its own. Its README only documents `cargo build --release -p czkawka_core`, and the frontends (krokiet, czkawka_cli, cedinia) start it instead.",
+     "unit": "czkawka_core"
+    },
+    {
+     "kind": "starts",
+     "why": "The module is a collection of Python helper scripts (translation, version change, screenshot tooling) with no application, server or interface of its own. No entry point in the SKELETON or NODES starts it as a service or UI.",
+     "unit": "test"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_read_dropped",
+    "detail": "czkawka_cli: justfile: over the 60000 characters of a call, cut"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "add_icon_exe",
+  "app",
+  "cedinia @cedinia",
+  "cedinia @cedinia/android",
+  "ci_tester",
+  "czkawka_cli",
+  "czkawka_core",
+  "czkawka_gui",
+  "e2e",
+  "krokiet",
+  "project",
+  "test",
+  "test_compilation_speed_size",
+  "test_image_perf",
+  "test_read_perf"
+ ],
+ "cost": {
+  "calls": 16,
+  "sent": 562933,
+  "repeated": 250142,
+  "received": 8920,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"add_icon_exe\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:itests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:2\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:1\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:1\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_core/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"convention\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"czkawka_core is a pure Rust library crate with no UI or binary of its own. Its README only documents `cargo build --release -p czkawka_core`, and the frontends (krokiet, czkawka_cli, cedinia) start it instead.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_cli/README.md"
+   ],
+   "last": false,
+   "answer": "\n<invoke name=\"noop\">\n</invoke>\n```json\n{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"czkawka_cli/AGENTS.md\",\"from\":null,\"to\":null},{\"path\":\"justfile\",\"from\":null,\"to\":null}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_gui/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:4\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:4\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "krokiet/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:6\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"convention\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:6\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"convention\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:5\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:2\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:2\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_cli/README.md",
+    "czkawka_cli/AGENTS.md",
+    "justfile"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_cli\",\"--\",\"--help\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"krokiet\"],\"root\":null,\"argv\":[],\"source\":\"ci\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_cli\",\"--help\"],\"root\":null,\"argv\":[],\"source\":\"ci\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"ci\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":\"justfile:gen_keystores\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"ci\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null}},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"ci\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The module is a collection of Python helper scripts (translation, version change, screenshot tooling) with no application, server or interface of its own. No entry point in the SKELETON or NODES starts it as a service or UI.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "misc/test_compilation_speed_size/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:7\",\"args\":[\"config.json\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:7\",\"build\":{\"node\":\"builds:6\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:3\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:3\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:test_resize\",\"args\":[\"arg\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:8\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:4\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:4\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:9\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"convention\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:9\",\"build\":{\"node\":\"builds:8\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"convention\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:5\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"convention\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":\"tests:5\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

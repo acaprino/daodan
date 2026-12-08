@@ -190,7 +190,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:169",
       "has": "bundle exec rspec",
-      "evidence": "spec/system/signing_form_spec.rb",
+      "evidence": "spec/system/signing_form_spec.rb:12",
       "needs": {
         "services": [
           {

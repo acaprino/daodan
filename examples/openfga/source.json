@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/openfga/openfga",
+  "commit": "a6d23adba6a686d94d337958816559acb191f4c1",
+  "licence": "Apache-2.0",
+  "why": "Single Go module running a Zanzibar-style authorization server: a gRPC API (OpenFGA and AuthZEN services) with an in-process grpc-gateway HTTP API whose route contract lives in the external openfga/api proto module, four pluggable datastores (memory, Postgres, MySQL, SQLite) with goose migrations, OIDC or preshared-key authentication, an embedded deprecated Playground page that frames play.fga.dev, and a cobra CLI (run, migrate, validate-models, version)."
+}

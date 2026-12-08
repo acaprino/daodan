@@ -1,0 +1,1027 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ripgrep",
+  "modules": [
+    {
+      "name": "ripgrep",
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "cargo-deb",
+        "lexopt",
+        "pcre2",
+        "rust",
+        "serde",
+        "serde_json",
+        "termcolor",
+        "tikv-jemallocator"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Line-oriented search tool (the rg binary) that recursively searches directories for a regex pattern while respecting gitignore rules."
+    },
+    {
+      "name": "grep-cli",
+      "root": "crates/cli",
+      "tool": "cargo",
+      "manifest": "crates/cli/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "termcolor"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Utilities for search-oriented command line applications (output coloring, decompression, hostname, stdin and pattern handling)."
+    },
+    {
+      "name": "globset",
+      "root": "crates/globset",
+      "tool": "cargo",
+      "manifest": "crates/globset/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88",
+          "declared_in": "crates/globset/Cargo.toml:16"
+        }
+      ],
+      "technologies": [
+        "aho-corasick",
+        "cargo",
+        "regex-automata",
+        "regex-syntax",
+        "rust",
+        "serde"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Cross-platform glob matching that matches a path against many globs at once."
+    },
+    {
+      "name": "grep",
+      "root": "crates/grep",
+      "tool": "cargo",
+      "manifest": "crates/grep/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "pcre2",
+        "rust"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Facade crate re-exporting ripgrep's search libraries (matcher, regex, pcre2, searcher, printer, cli)."
+    },
+    {
+      "name": "ignore",
+      "root": "crates/ignore",
+      "tool": "cargo",
+      "manifest": "crates/ignore/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88",
+          "declared_in": "crates/ignore/Cargo.toml:15"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "crossbeam-deque",
+        "regex-automata",
+        "rust",
+        "walkdir"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Fast recursive directory iterator that respects gitignore, ignore files and file type filters."
+    },
+    {
+      "name": "grep-matcher",
+      "root": "crates/matcher",
+      "tool": "cargo",
+      "manifest": "crates/matcher/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "memchr",
+        "rust"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Trait interface for regular expression matchers used by the search libraries."
+    },
+    {
+      "name": "grep-pcre2",
+      "root": "crates/pcre2",
+      "tool": "cargo",
+      "manifest": "crates/pcre2/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "pcre2",
+        "rust"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "PCRE2 implementation of the grep-matcher interface."
+    },
+    {
+      "name": "grep-printer",
+      "root": "crates/printer",
+      "tool": "cargo",
+      "manifest": "crates/printer/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "serde",
+        "serde_json",
+        "termcolor"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Printers of search results in standard grep-like, summary and JSON formats."
+    },
+    {
+      "name": "grep-regex",
+      "root": "crates/regex",
+      "tool": "cargo",
+      "manifest": "crates/regex/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "regex-automata",
+        "regex-syntax",
+        "rust"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Rust regex-based implementation of the grep-matcher interface."
+    },
+    {
+      "name": "grep-searcher",
+      "root": "crates/searcher",
+      "tool": "cargo",
+      "manifest": "crates/searcher/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "encoding_rs",
+        "memchr",
+        "memmap2",
+        "rust"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Line-oriented searcher that runs a matcher over files, memory maps or readers and reports matches to a sink."
+    },
+    {
+      "name": "fuzz",
+      "root": "fuzz",
+      "tool": "cargo",
+      "manifest": "fuzz/Cargo.toml",
+      "lockfile": "fuzz/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "cargo",
+        "cargo-fuzz",
+        "libfuzzer-sys",
+        "rust"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "cargo-fuzz harness with a libFuzzer target exercising globset's glob parsing and matching."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "ripgrep",
+      "to": "grep",
+      "kind": "cargo-dependency",
+      "declared_in": "Cargo.toml:57"
+    },
+    {
+      "from": "ripgrep",
+      "to": "ignore",
+      "kind": "cargo-dependency",
+      "declared_in": "Cargo.toml:58"
+    },
+    {
+      "from": "grep-cli",
+      "to": "globset",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/cli/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-cli",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-pcre2",
+      "kind": "cargo-optional-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-printer",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-regex",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-searcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "ignore",
+      "to": "globset",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/ignore/Cargo.toml"
+    },
+    {
+      "from": "grep-pcre2",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/pcre2/Cargo.toml"
+    },
+    {
+      "from": "grep-printer",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/printer/Cargo.toml"
+    },
+    {
+      "from": "grep-printer",
+      "to": "grep-searcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/printer/Cargo.toml"
+    },
+    {
+      "from": "grep-printer",
+      "to": "grep-regex",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "crates/printer/Cargo.toml"
+    },
+    {
+      "from": "grep-regex",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/regex/Cargo.toml"
+    },
+    {
+      "from": "grep-searcher",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/searcher/Cargo.toml"
+    },
+    {
+      "from": "grep-searcher",
+      "to": "grep-regex",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "crates/searcher/Cargo.toml"
+    },
+    {
+      "from": "fuzz",
+      "to": "globset",
+      "kind": "cargo-dependency",
+      "declared_in": "fuzz/Cargo.toml:12"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/publish.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:31",
+        ".github/workflows/release.yml:57",
+        ".github/workflows/publish.yml:5"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/BurntSushi/ripgrep",
+      "declared_in": [
+        ".github/workflows/release.yml:48",
+        "pkg/brew/ripgrep-bin.rb:7",
+        "ci/sha256-releases:14"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:303",
+        ".github/workflows/release.yml:392",
+        "ci/sha256-releases:15"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish.yml:14",
+        ".github/workflows/publish.yml:19"
+      ],
+      "used_by": [
+        ".github/workflows/publish.yml:19"
+      ]
+    },
+    {
+      "name": "External decompression and preprocessor tools",
+      "type": "altro",
+      "declared_in": [
+        "crates/cli/src/decompress.rs:597",
+        "crates/core/search.rs:305",
+        "crates/core/flags/hiargs.rs:1515"
+      ],
+      "used_by": [
+        "crates/cli/src/decompress.rs::command",
+        "crates/cli/src/decompress.rs::command_by_magic",
+        "crates/core/search.rs::search_preprocessor",
+        "crates/core/flags/hiargs.rs::hostname"
+      ]
+    },
+    {
+      "name": "Local Git CLI",
+      "type": "altro",
+      "declared_in": [
+        "build.rs:37"
+      ],
+      "used_by": [
+        "build.rs::set_git_revision_hash"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "ripgrep",
+        "binary": "rg",
+        "symbol": "crates/core/main.rs::main",
+        "at": "crates/core/main.rs:43",
+        "kind": "cli"
+      },
+      {
+        "module": "fuzz",
+        "binary": "fuzz_glob",
+        "symbol": "fuzz/fuzz_targets/fuzz_glob.rs::fuzz_target",
+        "at": "fuzz/fuzz_targets/fuzz_glob.rs:7",
+        "kind": "fuzzer"
+      },
+      {
+        "module": "grep",
+        "binary": "simplegrep",
+        "symbol": "crates/grep/examples/simplegrep.rs::main",
+        "at": "crates/grep/examples/simplegrep.rs:14",
+        "kind": "example"
+      },
+      {
+        "module": "ignore",
+        "binary": "walk",
+        "symbol": "crates/ignore/examples/walk.rs::main",
+        "at": "crates/ignore/examples/walk.rs:5",
+        "kind": "example"
+      },
+      {
+        "module": "grep-searcher",
+        "binary": "search-stdin",
+        "symbol": "crates/searcher/examples/search-stdin.rs::main",
+        "at": "crates/searcher/examples/search-stdin.rs:10",
+        "kind": "example"
+      }
+    ],
+    "cli_mode": [
+      {
+        "module": "ripgrep",
+        "name": "Mode::Search (single-threaded)",
+        "symbol": "crates/core/main.rs::search",
+        "at": "crates/core/main.rs:107"
+      },
+      {
+        "module": "ripgrep",
+        "name": "Mode::Search (parallel)",
+        "symbol": "crates/core/main.rs::search_parallel",
+        "at": "crates/core/main.rs:164"
+      },
+      {
+        "module": "ripgrep",
+        "name": "Mode::Files (single-threaded)",
+        "symbol": "crates/core/main.rs::files",
+        "at": "crates/core/main.rs:247"
+      },
+      {
+        "module": "ripgrep",
+        "name": "Mode::Files (parallel)",
+        "symbol": "crates/core/main.rs::files_parallel",
+        "at": "crates/core/main.rs:283"
+      },
+      {
+        "module": "ripgrep",
+        "name": "Mode::Types (--type-list)",
+        "symbol": "crates/core/main.rs::types",
+        "at": "crates/core/main.rs:341"
+      },
+      {
+        "module": "ripgrep",
+        "name": "Mode::Generate (--generate man/completions)",
+        "symbol": "crates/core/main.rs::generate",
+        "at": "crates/core/main.rs:367"
+      },
+      {
+        "module": "ripgrep",
+        "name": "SpecialMode (--help/--version/--pcre2-version)",
+        "symbol": "crates/core/main.rs::special",
+        "at": "crates/core/main.rs:396"
+      }
+    ],
+    "build_script": [
+      {
+        "module": "ripgrep",
+        "symbol": "build.rs::main",
+        "at": "build.rs:1"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": null,
+        "schedule": "00 01 * * *",
+        "at": ".github/workflows/ci.yml:8",
+        "what": "Daily CI test run across OS, Rust toolchain, and cross-compilation matrix"
+      }
+    ],
+    "test": [
+      {
+        "module": "ripgrep",
+        "at": "tests/tests.rs:11",
+        "kind": "integration"
+      },
+      {
+        "module": "ripgrep",
+        "at": "crates/core/flags/config.rs:115",
+        "kind": "unit"
+      },
+      {
+        "module": "ripgrep",
+        "at": "ci/test-complete:19",
+        "kind": "integration"
+      },
+      {
+        "module": "grep-cli",
+        "at": "crates/cli/src/decompress.rs:647",
+        "kind": "unit"
+      },
+      {
+        "module": "globset",
+        "at": "crates/globset/src/lib.rs:1172",
+        "kind": "unit"
+      },
+      {
+        "module": "ignore",
+        "at": "crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs:15",
+        "kind": "integration"
+      },
+      {
+        "module": "ignore",
+        "at": "crates/ignore/tests/gitignore_skip_bom.rs:9",
+        "kind": "integration"
+      },
+      {
+        "module": "grep-matcher",
+        "at": "crates/matcher/tests/test_matcher.rs:20",
+        "kind": "integration"
+      },
+      {
+        "module": "grep-pcre2",
+        "at": "crates/pcre2/src/matcher.rs:434",
+        "kind": "unit"
+      },
+      {
+        "module": "grep-printer",
+        "at": "crates/printer/src/json.rs:941",
+        "kind": "unit"
+      },
+      {
+        "module": "grep-regex",
+        "at": "crates/regex/src/ast.rs:18",
+        "kind": "unit"
+      },
+      {
+        "module": "grep-searcher",
+        "at": "crates/searcher/src/lines.rs:217",
+        "kind": "unit"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "build.rs:37",
+      "to": "Local Git CLI",
+      "what": "Runs git rev-parse --short=10 HEAD to embed RIPGREP_BUILD_GIT_HASH at compile time",
+      "used_by": [
+        "build.rs::main"
+      ]
+    },
+    {
+      "caller": "crates/cli/src/decompress.rs:189",
+      "to": "External decompression and preprocessor tools",
+      "what": "Spawns decompression binary matched by file extension (gzip, bzip2, xz, lz4, brotli, zstd, uncompress)",
+      "used_by": [
+        "crates/core/search.rs::search_decompress"
+      ]
+    },
+    {
+      "caller": "crates/cli/src/decompress.rs:212",
+      "to": "External decompression and preprocessor tools",
+      "what": "Spawns decompression binary matched by file magic header bytes",
+      "used_by": [
+        "crates/core/search.rs::search_decompress_by_magic"
+      ]
+    },
+    {
+      "caller": "crates/core/search.rs:305",
+      "to": "External decompression and preprocessor tools",
+      "what": "Spawns user-configured --pre preprocessor command with file path argument and file on stdin",
+      "used_by": [
+        "crates/core/search.rs::search_preprocessor"
+      ]
+    },
+    {
+      "caller": "crates/core/flags/hiargs.rs:1515",
+      "to": "External decompression and preprocessor tools",
+      "what": "Spawns user-configured --hostname-bin command to resolve hostname for terminal hyperlinks",
+      "used_by": [
+        "crates/core/flags/hiargs.rs::hostname"
+      ]
+    },
+    {
+      "caller": ".github/workflows/release.yml:48",
+      "to": "github",
+      "what": "Creates draft GitHub release via gh release create",
+      "used_by": [
+        ".github/workflows/release.yml:25"
+      ]
+    },
+    {
+      "caller": ".github/workflows/release.yml:303",
+      "to": "github",
+      "what": "Uploads cross-platform release archives and SHA256 checksums via gh release upload",
+      "used_by": [
+        ".github/workflows/release.yml:57"
+      ]
+    },
+    {
+      "caller": ".github/workflows/release.yml:392",
+      "to": "github",
+      "what": "Uploads Debian .deb release package and SHA256 checksum via gh release upload",
+      "used_by": [
+        ".github/workflows/release.yml:305"
+      ]
+    },
+    {
+      "caller": "ci/sha256-releases:15",
+      "to": "github",
+      "what": "Downloads published GitHub release tarballs via curl to compute SHA256 sums for Homebrew formula",
+      "used_by": [
+        "ci/sha256-releases:14"
+      ]
+    },
+    {
+      "caller": ".github/workflows/publish.yml:19",
+      "to": "crates-io",
+      "what": "Publishes all 10 workspace crates in dependency order via cargo publish",
+      "used_by": [
+        ".github/workflows/publish.yml:5"
+      ]
+    }
+  ],
+  "stores": {
+    "target_files": {
+      "node_type": "filesystem",
+      "kind": "Local directory trees and target files searched by rg",
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:897",
+        "crates/searcher/src/searcher/mod.rs:658"
+      ],
+      "reads": [
+        "crates/ignore/src/walk.rs::build",
+        "crates/ignore/src/walk.rs::build_parallel",
+        "crates/searcher/src/searcher/mod.rs::search_path",
+        "crates/cli/src/decompress.rs::build_by_magic"
+      ],
+      "writes": []
+    },
+    "ripgrep_config": {
+      "node_type": "filesystem",
+      "kind": "Line-delimited CLI arguments file pointed to by RIPGREP_CONFIG_PATH",
+      "declared_in": [
+        "crates/core/flags/config.rs:17"
+      ],
+      "reads": [
+        "crates/core/flags/config.rs::args"
+      ],
+      "writes": []
+    },
+    "pattern_files": {
+      "node_type": "filesystem",
+      "kind": "Line-delimited regex pattern files passed via -f/--file",
+      "declared_in": [
+        "crates/cli/src/pattern.rs:84",
+        "crates/core/flags/hiargs.rs:1229"
+      ],
+      "reads": [
+        "crates/cli/src/pattern.rs::patterns_from_path",
+        "crates/core/flags/hiargs.rs:1229"
+      ],
+      "writes": []
+    },
+    "ignore_files": {
+      "node_type": "filesystem",
+      "kind": "Hierarchical .gitignore, .ignore, .rgignore, .git/info/exclude, and --ignore-file rule files",
+      "declared_in": [
+        "crates/ignore/src/dir.rs:440",
+        "crates/ignore/src/dir.rs:454",
+        "crates/core/flags/hiargs.rs:927"
+      ],
+      "reads": [
+        "crates/ignore/src/dir.rs:440",
+        "crates/ignore/src/dir.rs:454",
+        "crates/ignore/src/dir.rs:471"
+      ],
+      "writes": []
+    },
+    "git_global_config": {
+      "node_type": "filesystem",
+      "kind": "Global and system git config and excludes files (~/.gitconfig, /etc/gitconfig, $XDG_CONFIG_HOME/git/config, $XDG_CONFIG_HOME/git/ignore)",
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:663",
+        "crates/ignore/src/gitignore.rs:676",
+        "crates/ignore/src/gitignore.rs:697"
+      ],
+      "reads": [
+        "crates/ignore/src/gitignore.rs::gitconfig_global_env_contents",
+        "crates/ignore/src/gitignore.rs::gitconfig_system_contents",
+        "crates/ignore/src/gitignore.rs::gitconfig_home_contents",
+        "crates/ignore/src/gitignore.rs::gitconfig_xdg_contents"
+      ],
+      "writes": []
+    },
+    "windows_manifest": {
+      "node_type": "filesystem",
+      "kind": "Windows application manifest XML embedded at link time on MSVC targets",
+      "declared_in": [
+        "build.rs:13",
+        "pkg/windows/Manifest.xml:1"
+      ],
+      "reads": [
+        "build.rs::set_windows_exe_options"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "key": "RIPGREP_CONFIG_PATH",
+      "declared_in": [
+        "crates/core/flags/config.rs:17"
+      ],
+      "reads": [
+        "crates/core/flags/config.rs:17"
+      ]
+    },
+    {
+      "key": "RIPGREP_THREADS",
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:1376"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:1376"
+      ]
+    },
+    {
+      "key": "NO_COLOR",
+      "declared_in": [
+        "crates/core/flags/defs.rs:727"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:351",
+        "crates/cli/src/wtr.rs:23"
+      ]
+    },
+    {
+      "key": "TERM",
+      "declared_in": [
+        "crates/core/flags/defs.rs:724"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:351",
+        "crates/cli/src/wtr.rs:23"
+      ]
+    },
+    {
+      "key": "WSL_DISTRO_NAME",
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:1584"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:1584"
+      ]
+    },
+    {
+      "key": "PWD",
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:1481"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:1481"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [
+        "crates/cli/src/decompress.rs:568"
+      ],
+      "reads": [
+        "crates/cli/src/decompress.rs:568"
+      ]
+    },
+    {
+      "key": "GIT_CONFIG_GLOBAL",
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:663"
+      ],
+      "reads": [
+        "crates/ignore/src/gitignore.rs:663"
+      ]
+    },
+    {
+      "key": "GIT_CONFIG_SYSTEM",
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:676"
+      ],
+      "reads": [
+        "crates/ignore/src/gitignore.rs:676"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:697"
+      ],
+      "reads": [
+        "crates/ignore/src/gitignore.rs:697",
+        "crates/ignore/src/gitignore.rs:711"
+      ]
+    },
+    {
+      "key": "RIPGREP_BUILD_GIT_HASH",
+      "declared_in": [
+        "build.rs:49"
+      ],
+      "reads": [
+        "crates/core/flags/doc/version.rs:15"
+      ]
+    },
+    {
+      "key": "CARGO_CFG_TARGET_OS",
+      "declared_in": [
+        "build.rs:15"
+      ],
+      "reads": [
+        "build.rs:15"
+      ]
+    },
+    {
+      "key": "CARGO_CFG_TARGET_ENV",
+      "declared_in": [
+        "build.rs:16"
+      ],
+      "reads": [
+        "build.rs:16"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "declared_in": [
+        "crates/core/flags/doc/version.rs:14"
+      ],
+      "reads": [
+        "crates/core/flags/doc/version.rs:14"
+      ]
+    },
+    {
+      "key": "CARGO_BIN_EXE_rg",
+      "declared_in": [
+        "tests/util.rs:174"
+      ],
+      "reads": [
+        "tests/util.rs:174"
+      ]
+    },
+    {
+      "key": "CROSS_RUNNER",
+      "declared_in": [
+        "tests/util.rs:488"
+      ],
+      "reads": [
+        "tests/util.rs:488",
+        "tests/util.rs:508"
+      ]
+    },
+    {
+      "key": "PCRE2_SYS_STATIC",
+      "declared_in": [
+        ".github/workflows/release.yml:76",
+        "README.md:489"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:76",
+        ".github/workflows/release.yml:315"
+      ]
+    },
+    {
+      "key": "RUST_BACKTRACE",
+      "declared_in": [
+        ".github/workflows/ci.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:48",
+        ".github/workflows/release.yml:74"
+      ]
+    },
+    {
+      "key": "RUSTDOCFLAGS",
+      "declared_in": [
+        ".github/workflows/ci.yml:252"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:252"
+      ]
+    },
+    {
+      "key": "TARGET_DIR",
+      "declared_in": [
+        "ci/test-complete:21"
+      ],
+      "reads": [
+        "ci/test-complete:21"
+      ]
+    },
+    {
+      "key": "_RG_COMPLETE_LIST_ARGS",
+      "declared_in": [
+        "ci/test-complete:16"
+      ],
+      "reads": [
+        "crates/core/flags/complete/rg.zsh:29",
+        "crates/core/flags/complete/rg.zsh:371"
+      ]
+    },
+    {
+      "key": "CARGO_REGISTRY_TOKEN",
+      "declared_in": [
+        ".github/workflows/publish.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:22"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:46",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:299",
+        ".github/workflows/release.yml:387"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_http_routes",
+      "what": "routes is empty because ripgrep is a local command-line search tool and Rust library workspace with no HTTP server or web frontend."
+    },
+    {
+      "class": "non_module_scripts",
+      "what": "Standalone Python and shell scripts (benchsuite/benchsuite, scripts/copy-examples, ci/sha256-releases, ci/test-complete, ci/ubuntu-install-packages, ci/utils.sh) and Homebrew formula (pkg/brew/ripgrep-bin.rb) live outside Cargo modules."
+    }
+  ]
+}

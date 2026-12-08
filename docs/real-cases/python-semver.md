@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 14 |
 | stores | 0 |
 | declared commands | 24 |
-| proposed commands | 1 |
+| proposed commands | 0 |
 | environment variables | 6 |
 | of which secret | 0 |
 | logins | 0 |
@@ -483,9 +483,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | cli | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| semver | . | uv | pyproject.toml | uv.lock | python, makefile, batch, markup, css | `[{"tool": "python", "version": ">=3.10", "declared_in": "pyproject.toml:17"}, {"tool": "python", "version": "3.10", "declared_in": ".github/workflows/python-testing.yml:88"}, {"tool": "python", "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15", "declared_in": ".github/workflows/python-testing.yml:106"}, {"tool": "python", "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15", "declared_in": "tox.ini:4"}, {"tool": "python", "version": "3.11", "declared_in": ".readthedocs.yaml:12"}]` | python, argparse, setuptools, setuptools-scm, uv, fast-semver-rs-backend, pytest, pytest-cov, coverage, tox, tox-gh-actions, ruff, mypy, pyright, docformatter, pycodestyle, black, sphinx, sphinx-argparse, sphinx-autodoc-typehints, alabaster, jinja, towncrier, twine, build, packaging, restructuredtext, make, github-actions, codeql, dependabot, readthedocs | `{"command": "pysemver", "symbol": "src/semver/cli.py::main", "declared_in": "pyproject.toml:62"}` | `{"command": "uv run tox run -e ${{ matrix.python-version }}", "declared_in": ".github/workflows/python-testing.yml:130", "runner": "pytest", "source": "ci"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | cli | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| semver | cli | . | uv | pyproject.toml | uv.lock | python, makefile, batch, markup, css | `[{"tool": "python", "version": ">=3.10", "declared_in": "pyproject.toml:17"}, {"tool": "python", "version": "3.10", "declared_in": ".github/workflows/python-testing.yml:88"}, {"tool": "python", "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15", "declared_in": ".github/workflows/python-testing.yml:106"}, {"tool": "python", "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15", "declared_in": "tox.ini:4"}, {"tool": "python", "version": "3.11", "declared_in": ".readthedocs.yaml:12"}]` | python, argparse, setuptools, setuptools-scm, uv, fast-semver-rs-backend, pytest, pytest-cov, coverage, tox, tox-gh-actions, ruff, mypy, pyright, docformatter, pycodestyle, black, sphinx, sphinx-argparse, sphinx-autodoc-typehints, alabaster, jinja, towncrier, twine, build, packaging, restructuredtext, make, github-actions, codeql, dependabot, readthedocs | `{"command": "pysemver", "symbol": "src/semver/cli.py::main", "declared_in": "pyproject.toml:62"}` | `{"command": "uv run tox run -e ${{ matrix.python-version }}", "declared_in": ".github/workflows/python-testing.yml:130", "runner": "pytest", "source": "ci"}` | yes | Python library to parse, compare and bump Semantic Versioning strings, with the pysemver command line. |
 
 ## 7. Edges between modules
 
@@ -839,9 +839,7 @@ None.
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | rests_on | note | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| debug | semver | pysemver CLI | . | python3, -m, debugpy, --listen, 5678, --wait-for-client, -m, semver | proposal | proposto | Launches the pysemver CLI under debugpy waiting for a debugger connection on port 5678. | No debug configuration is declared in the repository; debugpy is Python's documented attach convention, using --wait-for-client so the one-shot CLI pauses for a debugger before exiting. | src/semver/__main__.py:5, src/semver/cli.py:155, pyproject.toml:62 | debugpy is not declared in pyproject.toml and must be installed separately; append a subcommand such as check 1.2.3 after semver. | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -893,11 +891,10 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| semver | the semver Python library is not started as a standalone process or service | semver is imported by Python callers; only its pysemver console script / python3 -m semver CLI runs as a one-shot command, and neither listens on a network port | not_started |
 | semver | pysemver CLI has no end-to-end subprocess tests invoking the installed console script | tests/test_pysemver-cli.py tests createparser, cmd_*, main, and __main__.main in-process under pytest rather than spawning the pysemver binary in a shell | no_ui_tests |
-| semver | no declared debug configuration for semver or pysemver CLI, and no standalone process to debug for the library | no IDE launch config or debug script is declared; only pysemver CLI has a proposed debugpy command (and debugpy is not a declared dependency) | no_debug |
 |  | the system has no authentication or login flow | semver is an offline Semantic Versioning library and CLI with no user accounts or credentials | no_login |
 | semver | uploading packages to TestPyPI and PyPI via twine upload (release-procedure.md:111, release-procedure.md:126) | requires maintainer API tokens stored in ~/.pypirc outside the repository (release-procedure.md:8-16) | external_account_required |
 | semver | lint, type-check, docstring-check, packaging check, changelog, README preview, and release upload commands: uv run tox run -e checks (.github/workflows/python-testing.yml:96), ruff check (tox.ini:53), mypy {posargs:src} (tox.ini:36), docformatter --check --diff {posargs:src} (tox.ini:44), twine check dist/* (tox.ini:88), towncrier {posargs:build --draft} (tox.ini:98), uvx tox r -e changelog / build (release-procedure.md:75, release-procedure.md:81), uvx restview -b README.rst (release-procedure.md:92), restview --long-description (docs/contribute/release-procedure.rst:78), twine upload to TestPyPI/PyPI (release-procedure.md:111, release-procedure.md:126, docs/contribute/release-procedure.rst:103, docs/contribute/release-procedure.rst:123) | linting, static analysis, metadata validation, changelog generation, documentation preview, and release upload are outside the five command kinds | other_kind |
 | semver | whether Makefile:2 (python setup.py sdist bdist_wheel --universal) or tox.ini:66 (uvx make -C docs html) succeeds | setup.py does not exist in the repository, and uvx executes Python tools rather than a system make binary; tox.ini:59 also pins older Sphinx packages in docs/requirements.txt than pyproject.toml:89-94 | not_established |
 | semver | how tests/conftest.py:9 obtains packaging.version in minimal pytest environments | packaging is imported by tests/conftest.py for doctests but is not declared directly in pyproject.toml's test group (present only transitively via pytest/tox/build in uv.lock) | not_established |
+| semver | no declared debug configuration for semver or pysemver CLI, and no standalone process to debug for the library | no IDE launch config or debug script is declared, and debugpy is not a declared dependency in pyproject.toml | no_debug |

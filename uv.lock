@@ -196,7 +196,7 @@ wheels = [
 
 [[package]]
 name = "daodan"
-version = "1.4.1"
+version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "keyring" },

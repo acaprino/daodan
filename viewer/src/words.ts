@@ -16,6 +16,7 @@ export const WORDS: WordsOverride = {
   steps: {
     done: 'completato', current: 'passo attuale', upcoming: 'da fare', error: 'non riuscito', running: 'in corso', skipped: 'non eseguito',
     summary: (position, total) => `Passo ${position} di ${total}`,
+    retry: 'Riprova da qui',
   },
   list: { unread: 'Non letto', more: count => (count === 1 ? 'un altro' : `altri ${count}`) },
   palette: { placeholder: 'Cerca un comando', empty: 'Nessun comando', command: 'Comandi', keys: 'Tasti' },
@@ -44,6 +45,23 @@ export const WORDS: WordsOverride = {
     line: (item, way, label) => `${label ? `${label}, ` : ''}${way === 'to' ? 'verso' : way === 'from' ? 'da' : 'con'} ${item}`,
     lineName: (from, to, both, label) => `${from} ${both ? 'e' : 'verso'} ${to}${label ? `, ${label}` : ''}`,
   },
+  permission: {
+    allow: 'Consenti', deny: 'Rifiuta', change: 'Cambia', scope: 'Durata della risposta', asks: 'Cosa richiede',
+  },
+  chart: {
+    empty: 'Nessun dato da mostrare',
+    seriesSummary: (series, points) => `${plural(series, 'serie', 'serie')}, ${plural(points, 'punto', 'punti')}`,
+    other: 'Altro',
+    share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
+  },
+  steering: {
+    plan: 'Piano', queue: 'In attesa del prossimo passo', field: 'Guida l’analisi', placeholder: 'Indicazioni per il prossimo passo…',
+    send: 'Accoda per il prossimo passo', now: 'Subito', nowOf: note => `Applica subito: ${note}`, remove: note => `Rimuovi: ${note}`,
+    pause: 'Pausa', resume: 'Riprendi', ended: 'L’analisi è terminata', running: 'in corso', paused: 'in pausa', done: 'completata',
+    hint: key => `Invio accoda per il prossimo passo, ${key} applica subito`, note: 'Nota',
+    queued: 'Accodata per il prossimo passo', applied: 'Applicata al passo in corso', removed: 'Rimossa dalla coda',
+    taken: step => `Una nota è stata presa dal passo ${step}`,
+  },
 };
 
 // What the person asked the window for.
@@ -67,7 +85,7 @@ const rest = (n: number, one: string, many: string, other: 'altro' | 'altra' = '
 export const MORE = {
   steps: (n: number) => rest(n, 'passo', 'passi'),
   flows: (n: number) => rest(n, 'flusso', 'flussi'),
-  links: (n: number) => rest(n, 'collegamento', 'collegamenti'),
+  links: (n: number) => rest(n, 'relazione', 'relazioni', 'altra'),
   evidence: (n: number) => rest(n, 'evidenza', 'evidenze', 'altra'),
   files: (n: number) => rest(n, 'file', 'file'),
   symbols: (n: number) => rest(n, 'simbolo', 'simboli'),
@@ -75,7 +93,7 @@ export const MORE = {
   relations: (n: number) => rest(n, 'relazione', 'relazioni', 'altra'),
   events: (n: number) => rest(n, 'evento', 'eventi'),
   hosts: (n: number) => rest(n, 'host', 'host'),
-  uncertain: (n: number) => rest(n, 'collegamento incerto', 'collegamenti incerti'),
+  uncertain: (n: number) => rest(n, 'relazione incerta', 'relazioni incerte', 'altra'),
 };
 
 // -- the model's closed lists ------------------------------------------------------------------------------------------
@@ -113,7 +131,8 @@ export const LINK_LABEL: Record<string, string> = {
 };
 // How many of each kind a relation counts: «2 chiamate, 1 import».
 const RELATIONS: Record<string, [string, string]> = {
-  calls: ['chiamata', 'chiamate'], imports: ['import', 'import'], uses: ['utilizzo', 'utilizzi'], reads: ['lettura', 'letture'],
+  calls: ['chiamata', 'chiamate'], imports: ['import', 'import'], uses: ['utilizzo', 'utilizzi'], reads: ['lettura', 'letture'], writes: ['scrittura', 'scritture'],
+  route: ['rotta', 'rotte'],
   declares: ['dichiarazione', 'dichiarazioni'], on: ['esecuzione su', 'esecuzioni su'], triggers: ['attivazione', 'attivazioni'],
 };
 export const relationCounts = (counts: Record<string, number>) => Object.entries(counts).map(([kind, count]) =>

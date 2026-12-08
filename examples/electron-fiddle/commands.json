@@ -1,0 +1,498 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "electron-fiddle",
+  "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "corepack",
+        "enable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:25",
+      "has": "corepack enable",
+      "what": "Enable Corepack's Yarn shim if using Corepack.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "install",
+        "--immutable"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:56",
+      "has": "yarn install --immutable",
+      "what": "Install workspace dependencies from the lockfile. The Electron postinstall downloads the app runtime.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "generate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:62",
+      "has": "yarn generate",
+      "what": "Generate EIPC bindings and locale catalogs.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "also_in": [
+        "package.json:15"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:31",
+      "has": "yarn start",
+      "what": "Start the Electron Forge development desktop app with Vite hot reload; the app script generates sources first.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "surface": "webview",
+      "interface": "Fiddle desktop app",
+      "also_in": [
+        "package.json:13",
+        "packages/app/package.json:18"
+      ],
+      "targets": [
+        "electron-fiddle"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "start:xvfb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "\"start:xvfb\"",
+      "what": "Start the desktop app using a virtual display on Linux.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "surface": "webview",
+      "interface": "Fiddle desktop app",
+      "also_in": [
+        "packages/app/package.json:19"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xvfb",
+            "at": "packages/app/tools/electron-run.mjs:65"
+          }
+        ]
+      },
+      "targets": [
+        "electron-fiddle"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "\"package\":",
+      "what": "Package the app through Electron Forge in packages/app/out/.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "generate"
+          ],
+          "declared_in": ".github/workflows/ci.yml:62"
+        }
+      ],
+      "interface": "Fiddle desktop app",
+      "also_in": [
+        "CONTRIBUTING.md:43"
+      ],
+      "targets": [
+        "electron-fiddle"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "make"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "\"make\":",
+      "what": "Build platform installers with Electron Forge in packages/app/out/.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "generate"
+          ],
+          "declared_in": ".github/workflows/ci.yml:62"
+        }
+      ],
+      "interface": "Fiddle desktop app",
+      "also_in": [
+        "CONTRIBUTING.md:43"
+      ],
+      "targets": [
+        "electron-fiddle"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:79",
+      "has": "yarn test",
+      "what": "Generate and run unit and component tests.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "also_in": [
+        "package.json:24"
+      ],
+      "targets": [
+        "electron-fiddle",
+        "@electron/fiddle-core"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "\"test:watch\"",
+      "what": "Run Vitest in watch mode.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "generate"
+          ],
+          "declared_in": ".github/workflows/ci.yml:62"
+        }
+      ],
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "test:e2e"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:89",
+      "has": "yarn test:e2e",
+      "what": "Generate sources and run desktop end-to-end tests against a real Electron build.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "surface": "webview",
+      "interface": "Fiddle desktop app",
+      "runner": "vitest",
+      "scope": "ui",
+      "also_in": [
+        "package.json:26"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xvfb on Linux unless an existing display is configured",
+            "at": "packages/app/e2e/driver.ts:448"
+          }
+        ]
+      },
+      "targets": [
+        "electron-fiddle"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "i18n:test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:71",
+      "has": "yarn i18n:test",
+      "what": "Run tests of the translation maintenance script with Node's test runner.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install",
+            "--immutable"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "runner": "node --test",
+      "scope": "unit",
+      "also_in": [
+        "packages/app/package.json:17"
+      ],
+      "targets": [
+        "electron-fiddle"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@electron/fiddle-core",
+      "root": "packages/core",
+      "argv": [
+        "yarn",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/core/package.json:16",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the Vitest tests of the package.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "FIDDLE_E2E_WORKERS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/app/e2e/vitest.config.mts:11"
+      ],
+      "default_in": "packages/app/e2e/vitest.config.mts:13",
+      "units": [
+        "electron-fiddle"
+      ],
+      "what": "Overrides concurrent E2E spec workers with a positive integer."
+    },
+    {
+      "name": "FIDDLE_E2E_DISPLAY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/app/e2e/driver.ts:444"
+      ],
+      "default_in": null,
+      "units": [
+        "electron-fiddle"
+      ],
+      "what": "Uses an existing X11 display instead of the driver's private Linux display."
+    },
+    {
+      "name": "FIDDLE_E2E_SKIP_BUILD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/app/e2e/global-setup.ts:6"
+      ],
+      "default_in": null,
+      "units": [
+        "electron-fiddle"
+      ],
+      "what": "Reuses the previous end-to-end app build when set to 1."
+    },
+    {
+      "name": "FIDDLE_E2E_VERBOSE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/app/e2e/driver.ts:550"
+      ],
+      "default_in": null,
+      "units": [
+        "electron-fiddle"
+      ],
+      "what": "Shows captured app output during end-to-end tests when set to 1."
+    },
+    {
+      "name": "FIDDLE_E2E_FOREGROUND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/app/e2e/driver.ts:413"
+      ],
+      "default_in": null,
+      "units": [
+        "electron-fiddle"
+      ],
+      "what": "Lets macOS E2E test windows open in front when set to 1."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "electron-fiddle",
+      "what": "No dedicated debugger launch instruction is declared.",
+      "why": "The development path is yarn start with Electron Forge and Vite hot reload."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "Optional distribution signing needs platform signing accounts and keys.",
+      "why": "The documented signing setup is specific to packaging and external account configuration."
+    },
+    {
+      "class": "other_kind",
+      "unit": "electron-fiddle",
+      "what": "The repository also models CLI and automation tooling outside the desktop lifecycle.",
+      "why": "The reference covers the local editor and build/test entry points, without execution or access-control workflows."
+    },
+    {
+      "class": "other_kind",
+      "unit": "electron-fiddle",
+      "what": "Headless fiddle and automation entry points have inputs beyond the normal desktop start command.",
+      "why": "The root package.json:27–28 exposes separate driver and fiddle scripts. The headless branch at packages/app/tools/electron-run.mjs:66 builds the main bundle and passes caller arguments to the app."
+    }
+  ]
+}

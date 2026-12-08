@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/mountain-loop/yaak",
+  "commit": "6196bf2a21ecac4f8ba3e3c8d4a2d1e7496ab452",
+  "licence": "MIT",
+  "why": "Large Cargo + npm monorepo: two Tauri v2 desktop shells (API client and HTTP debugging proxy) whose React webviews reach Rust through one `rpc` IPC envelope over a shared command schema, the same client also run in a browser tab against SQLite-in-wasm and a stateless Axum send executor, a Rust CLI, a Node plugin runtime with 40+ TypeScript plugins, and SQLite stores."
+}

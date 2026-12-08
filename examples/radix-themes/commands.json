@@ -1,0 +1,333 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "radix-themes",
+  "commit": "1faff10ac26ae17f09944d418c6949b93fc6b566",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": null,
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "declared_in": ".github/actions/ci-setup/action.yml:19",
+      "has": "pnpm install --frozen-lockfile",
+      "what": "Installs all workspace dependencies from the pinned lockfile.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "unit": null,
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "declared_in": ".github/CONTRIBUTING.md:104",
+      "has": "pnpm dev",
+      "what": "Starts the playground and the workspace watch tasks through Turbo.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "whole_system": true,
+      "surface": "web",
+      "interface": "Playground web app",
+      "port": 3000,
+      "port_in": ".github/CONTRIBUTING.md:107",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/ci-setup/action.yml:19"
+        }
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "declared_in": ".github/CONTRIBUTING.md:111",
+      "has": "pnpm build",
+      "what": "Builds theme distributions and the Next.js playground in dependency order.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/ci-setup/action.yml:19"
+        }
+      ]
+    },
+    {
+      "unit": "@radix-ui/themes",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@radix-ui/*",
+        "build"
+      ],
+      "declared_in": ".github/workflows/ci.yml:24",
+      "has": "pnpm --filter \"@radix-ui/*\" build",
+      "what": "Builds the library's CommonJS, ESM, type declarations and CSS.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/ci-setup/action.yml:19"
+        }
+      ]
+    },
+    {
+      "unit": "playground",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "declared_in": "apps/playground/package.json:7",
+      "has": "next build",
+      "what": "Builds the playground from its own package.",
+      "source": "project",
+      "root": "apps/playground",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@radix-ui/*",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ci.yml:24"
+        }
+      ]
+    },
+    {
+      "unit": "playground",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "run",
+        "start"
+      ],
+      "declared_in": "apps/playground/package.json:8",
+      "has": "next start",
+      "what": "Serves the production build of the playground.",
+      "source": "project",
+      "root": "apps/playground",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Playground web app",
+      "port": 3000,
+      "port_in": "apps/playground/playwright.config.ts:15",
+      "before": [
+        {
+          "root": "apps/playground",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "apps/playground/package.json:7"
+        }
+      ]
+    },
+    {
+      "unit": "playground",
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "playground",
+        "exec",
+        "playwright",
+        "install",
+        "--with-deps"
+      ],
+      "declared_in": ".github/workflows/ci.yml:81",
+      "has": "pnpm --filter \"playground\" exec playwright install --with-deps",
+      "what": "Installs Playwright browser binaries and native dependencies.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "playground",
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "test:vr"
+      ],
+      "declared_in": ".github/workflows/ci.yml:84",
+      "has": "pnpm test:vr",
+      "what": "Runs visual snapshots against Playwright's production playground web server.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "surface": "web",
+      "interface": "Playground web app",
+      "port": 3000,
+      "port_in": "apps/playground/playwright.config.ts:15",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/ci-setup/action.yml:19"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@radix-ui/*",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ci.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "playground",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:81"
+        }
+      ],
+      "targets": [
+        "@radix-ui/themes"
+      ]
+    },
+    {
+      "unit": "playground",
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:vr:ui"
+      ],
+      "declared_in": "apps/playground/package.json:12",
+      "has": "playwright test --ui",
+      "what": "Opens Playwright's interactive test interface for the playground.",
+      "source": "project",
+      "root": "apps/playground",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/ci-setup/action.yml:19"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@radix-ui/*",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ci.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "playground",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:81"
+        }
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "interactive": true,
+      "targets": [
+        "@radix-ui/themes"
+      ]
+    },
+    {
+      "unit": "@radix-ui/themes",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "packages/radix-ui-themes/package.json:87",
+      "has": "pnpm dev:js & pnpm dev:css",
+      "what": "Watches library JavaScript and CSS builds without serving a web app.",
+      "source": "project",
+      "root": "packages/radix-ui-themes",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "Uses the workspace dependencies and shell job control."
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "what": "Lint and formatting checks",
+      "why": "The workspace defines separate lint and format checks. These are not visual regression tests."
+    }
+  ]
+}

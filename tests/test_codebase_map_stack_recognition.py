@@ -198,8 +198,8 @@ def test_the_evidence_the_snapshot_lacks_is_counted_with_its_first_five_distinct
     items = [evidence("redis", "package", "redis", f"/{name}.toml", line=line)
              for name, line in (("g", 1), ("b", 1), ("b", 2), ("e", 1), ("a", 1), ("f", 1), ("c", 1), ("d", 1))]
     out, gaps = stack_recognition.found(component(*items, evidence("python", "extension", ".py", "/x/y.py")), registry(REDIS), set(), ())
-    assert out == [] and gaps == [{"kind": "evidence_outside_snapshot", "count": 8,
-                                   "paths": ["a.toml", "b.toml", "c.toml", "d.toml", "e.toml"]}]  # extension proves nothing
+    assert out == [] and gaps == [{"kind": "evidence_outside_snapshot", "count": 9,
+                                   "paths": ["a.toml", "b.toml", "c.toml", "d.toml", "e.toml"]}]
 
 
 def test_evidence_without_a_technology_is_not_counted_as_outside_the_snapshot():
@@ -207,9 +207,17 @@ def test_evidence_without_a_technology_is_not_counted_as_outside_the_snapshot():
     assert gaps == [{"kind": "evidence_without_technology", "count": 1}]
 
 
-def test_extension_evidence_alone_recognizes_nothing():
-    payload = component(evidence("python", "extension", ".py", "/app/main.py"))
-    assert stack_recognition.found(payload, registry(), {"app/main.py"}, ()) == ([], [])  # not even a gap: no entry comes out
+@pytest.mark.parametrize("locations", [("/sdk",), ("/sdk/app.d.ts",), ("/sdk", "/sdk/app.d.ts")],
+                         ids=["directory", "file", "both"])
+def test_extension_evidence_names_one_inventoried_file_with_the_reported_suffix(locations):
+    payload = component(*(evidence("typescript", "extension", ".d.ts", path) for path in locations))
+    files = {"sdk/.d.ts", "sdk/A.D.TS", "sdk/a.d.ts", "sdk/a/child.d.ts", "sdk/aa.ts",
+             "sdk/app.d.ts", "sdk/z.d.ts", "elsewhere/a.d.ts"}
+    [entry], gaps = stack_recognition.found(payload, registry({"id": "typescript"}), files, ("sdk/a.d.ts",))
+    assert gaps == []
+    assert entry["id"] == "typescript" and entry["signs"] == [
+        {"sign": "extension", "value": ".d.ts", "path": "sdk/app.d.ts", "line": None,
+         "source": "stack-analyser", "strength": "declared"}]
 
 
 def test_evidence_without_a_technology_is_one_gap_with_its_count():
@@ -275,7 +283,8 @@ def test_the_recorded_payload_gives_the_expected_technologies():
     assert {e["id"] for e in out} == {"docker", "fastapi", "postgresql", "python", "redis", "setuptools", "sqlalchemy"}
     assert gaps == []  # every rule of the release is an entry of the registry
     by_id = {e["id"]: e for e in out}
-    assert [(s["sign"], s["path"]) for s in by_id["python"]["signs"]] == [("package", "Dockerfile")]  # `.py` proves nothing
+    assert [(s["sign"], s["path"]) for s in by_id["python"]["signs"]] == [
+        ("extension", "app/__init__.py"), ("package", "Dockerfile")]
     assert [(s["sign"], s["path"]) for s in by_id["redis"]["signs"]] == [("package", "docker-compose.yml"),
                                                                          ("package", "pyproject.toml")]
     assert (by_id["redis"]["kind"], by_id["fastapi"]["kind"]) == ("service", "project")
@@ -320,7 +329,8 @@ def test_run_sends_the_perimeter_and_no_declaration_and_answers_in_the_shape_of_
     nothing is declared."""
     answer = stack_recognition.run(manifest, REGISTRY)
     [(project, kwargs)] = started
-    assert project.resolve() == (manifest.parents[1] / "app").resolve()
+    assert project != (manifest.parents[1] / "app").resolve()
+    assert not project.exists()
     assert kwargs == {"skip_dirs": (".git", "gen", "node_modules"), "ignore": (".gitattributes", ".gitignore", "api/gen")}
     assert list(answer) == ["found", "checkers", "gaps", "ran"] and answer["gaps"] == [OUTSIDE]
     assert answer["ran"] == ["registry_hosts", "stack-analyser"]
@@ -465,6 +475,55 @@ def test_ran_names_the_tool_and_the_host_check_when_each_ran(manifest, started, 
     assert stack_recognition.run(manifest, REGISTRY)["ran"] == ["stack-analyser"]
 
 
+def test_a_legacy_inventory_requires_refresh_before_stack_reads_source(tmp_path, monkeypatch):
+    from daodan.core import confinement
+    from daodan.core.snapshot_store import SnapshotWriter
+
+    root = tmp_path / "app"
+    root.mkdir()
+    (root / "app.py").write_text("import redis\n", encoding="utf-8")
+    manifest = tmp_path / "legacy.sqlite"
+    with SnapshotWriter(manifest) as writer:
+        writer.put_inventory("app.py", {"size": 13, "mtime": 0.0, "language": "python"})
+        writer.finish({"schema": 1, "root": root.resolve().as_posix(), "target": ".", "reading": "not-started"})
+
+    def unexpected(*_args, **_kwargs):
+        pytest.fail("unverified source was read")
+
+    monkeypatch.setattr(confinement, "read_source", unexpected)
+    monkeypatch.setattr(stack_analyser, "run", unexpected)
+    record = stack_recognition.run(manifest, registry(REDIS))
+    assert stack_recognition.tools(record) is None
+    assert any(gap.get("kind") == "checker_failed" and "refresh the snapshot" in gap.get("detail", "")
+               for gap in record["gaps"])
+
+
+def test_a_stack_scan_rejects_changed_inputs_even_without_findings(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"api/requirements.txt": "redis==1\n"})
+    (tmp_path / "app/api/requirements.txt").write_text("# no dependencies\n", encoding="utf-8")
+
+    calls = []
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: calls.append(args) or component())
+    record = stack_recognition.run(manifest, registry(REDIS))
+    assert calls == []
+    assert record["found"] == []
+    assert stack_recognition.tools(record) is None
+    assert any("source changed since the snapshot" in gap.get("detail", "") for gap in record["gaps"])
+
+
+def test_a_stack_scan_reads_the_verified_copy_if_the_source_moves(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"api/requirements.txt": "redis==1\n"})
+
+    def scan(copy, **_kwargs):
+        (tmp_path / "app/api/requirements.txt").write_text("# no dependencies\n", encoding="utf-8")
+        assert (copy / "api/requirements.txt").read_text(encoding="utf-8") == "redis==1\n"
+        return component(evidence("redis", "package", "redis", "/api/requirements.txt"))
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    record = stack_recognition.run(manifest, registry(REDIS))
+    assert [entry["id"] for entry in record["found"]] == ["redis"]
+
+
 # ---------------------------------------------------------------------------------------------- the review of B2
 
 def inventory_of(work: Path, files: dict[str, str]) -> Path:
@@ -496,6 +555,22 @@ def test_the_files_come_from_the_inventory_not_from_the_parse_table(tmp_path, st
     by_id = {e["id"]: e for e in answer["found"]}
     assert [s["path"] for s in by_id["redis"]["signs"]] == ["api/requirements.txt"]
     assert [s["value"] for s in by_id["stripe"]["signs"]] == ["api.stripe.com"]  # the host mention is read
+
+
+def test_extension_evidence_respects_content_the_perimeter_and_the_cited_folder(tmp_path, monkeypatch):
+    manifest = inventory_of(tmp_path, {
+        "i18n/app_it.ts": '<?xml version="1.0"?>\n<!DOCTYPE TS>\n<TS/>\n',
+        "i18n/generated/main.ts": "export {};\n",
+        "web/a-secret.ts": "export {};\n",
+        "web/start.ts": "export {};\n",
+    })
+    payload = component(*(evidence("typescript", "extension", ".ts", path)
+                          for path in ("/i18n", "/i18n/app_it.ts", "/web", "/web/a-secret.ts")))
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
+    record = stack_recognition.run(manifest, registry({"id": "typescript"}))
+    assert record["gaps"] == []
+    [entry] = record["found"]
+    assert [s["path"] for s in entry["signs"]] == ["web/start.ts"]
 
 
 WORKFLOW = ".github/workflows/x.yml"
@@ -592,6 +667,21 @@ def test_without_the_tool_no_build_tool_is_named_and_every_source_runs(tmp_path,
     monkeypatch.setattr(stack_analyser, "run", broken)
     record = stack_recognition.ensure(manifest, registry(PYTHON))
     assert record["tools"] is None and record["ran"] == ["registry_hosts"]
+
+
+def test_a_cached_negative_from_v1_is_replaced_with_the_grounded_extension(tmp_path, monkeypatch):
+    manifest = inventory_of(tmp_path, {"main.py": "pass\n"})
+    payload = component(evidence("python", "extension", ".py", "/"))
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
+    catalog = registry(PYTHON)
+    current = stack_recognition.ensure(manifest, catalog)
+    old = {**current, "schema": "daodan/stack/v1", "found": [], "tools": []}
+    stack_recognition.path(manifest).write_text(json.dumps(old), encoding="utf-8")
+    assert stack_recognition.state(manifest, catalog) == "stale"
+    assert stack_recognition.named(manifest, current["inventory_digest"]) is None
+    refreshed = stack_recognition.ensure(manifest, catalog)
+    assert refreshed["tools"] == ["python"]
+    assert refreshed["found"][0]["signs"][0]["path"] == "main.py"
 
 
 def test_the_real_tool_recognizes_the_python_ui_frameworks(real_stack, tmp_path):

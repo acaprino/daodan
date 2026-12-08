@@ -1,0 +1,595 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "clash-verge-rev",
+  "modules": [
+    {
+      "name": "clash-verge",
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript",
+        "scss",
+        "html"
+      ],
+      "technologies": [
+        "pnpm",
+        "React",
+        "Vite",
+        "Vitest",
+        "TypeScript",
+        "Material UI"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "12.25.1",
+          "declared_in": ".tool-versions:2"
+        },
+        {
+          "tool": "node",
+          "version": "26.14.0",
+          "declared_in": ".tool-versions:1"
+        }
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "React and Vite frontend of Clash Verge Rev, rendered in the Tauri webview, with its pnpm scripts that drive the whole app."
+    },
+    {
+      "name": "clash-verge",
+      "root": "src-tauri",
+      "tool": "cargo",
+      "manifest": "src-tauri/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "Tauri",
+        "Tokio",
+        "Serde"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        },
+        {
+          "tool": "rust",
+          "version": "1.100",
+          "declared_in": "src-tauri/Cargo.toml:11"
+        }
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Tauri 2 application of Clash Verge Rev that manages the Mihomo core, profiles, system proxy and tray, and hosts the webview."
+    },
+    {
+      "name": "clash-verge-draft",
+      "root": "crates/clash-verge-draft",
+      "tool": "cargo",
+      "manifest": "crates/clash-verge-draft/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "parking_lot",
+        "anyhow",
+        "tokio"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Draft-and-commit state container used by the app to edit configuration safely."
+    },
+    {
+      "name": "clash-verge-task",
+      "root": "crates/clash-verge-task",
+      "tool": "cargo",
+      "manifest": "crates/clash-verge-task/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "futures",
+        "parking_lot",
+        "tokio"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Single-owner task drivers (countdown, scheduled and watch tasks) with caller-managed runtime and cancellation."
+    },
+    {
+      "name": "clash-verge-media-unlock",
+      "root": "crates/clash-verge-media-unlock",
+      "tool": "cargo",
+      "manifest": "crates/clash-verge-media-unlock/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "specta",
+        "clash-verge-logging",
+        "chrono",
+        "log",
+        "reqwest",
+        "rust_iso3166",
+        "serde",
+        "serde_json",
+        "tokio"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Checks whether streaming and AI services (Netflix, Disney+, ChatGPT and others) are reachable through the proxy."
+    },
+    {
+      "name": "clash-verge-logging",
+      "root": "crates/clash-verge-logging",
+      "tool": "cargo",
+      "manifest": "crates/clash-verge-logging/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "log",
+        "parking_lot",
+        "anyhow",
+        "flexi_logger",
+        "tracing-estuary"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Logging setup and helpers of the app, built on flexi_logger."
+    },
+    {
+      "name": "clash-verge-signal",
+      "root": "crates/clash-verge-signal",
+      "tool": "cargo",
+      "manifest": "crates/clash-verge-signal/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "clash-verge-logging",
+        "log",
+        "tokio"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Linux termination-signal bridge that lets the app shut down cleanly when the session ends."
+    },
+    {
+      "name": "tauri-plugin-clash-verge-sysinfo",
+      "root": "crates/tauri-plugin-clash-verge-sysinfo",
+      "tool": "cargo",
+      "manifest": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "specta",
+        "tauri",
+        "tauri-plugin-clipboard-manager",
+        "parking_lot",
+        "serde",
+        "sysinfo"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Tauri plugin that exposes system information commands to the webview."
+    },
+    {
+      "name": "clash-verge-i18n",
+      "root": "crates/clash-verge-i18n",
+      "tool": "cargo",
+      "manifest": "crates/clash-verge-i18n/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "rust-i18n",
+        "sys-locale"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Translations and locale detection of the Rust side of the app."
+    },
+    {
+      "name": "clash-verge-limiter",
+      "root": "crates/clash-verge-limiter",
+      "tool": "cargo",
+      "manifest": "crates/clash-verge-limiter/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.100.1",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Time-based rate limiter used by the app."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": ".",
+      "to": "src-tauri",
+      "kind": "invoke",
+      "at": "src/services/bindings.ts:136",
+      "what": "Frontend commands call the desktop Rust backend through generated Tauri bindings."
+    },
+    {
+      "from": "src-tauri",
+      "to": "clash-verge-draft",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "src-tauri",
+      "to": "clash-verge-task",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "src-tauri",
+      "to": "clash-verge-media-unlock",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "src-tauri",
+      "to": "clash-verge-logging",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "src-tauri",
+      "to": "clash-verge-i18n",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "src-tauri",
+      "to": "clash-verge-limiter",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "src-tauri",
+      "to": "tauri-plugin-clash-verge-sysinfo",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "src-tauri",
+      "to": "clash-verge-signal",
+      "kind": "uses",
+      "at": "src-tauri/Cargo.toml",
+      "target_platform": "linux"
+    },
+    {
+      "from": "crates/clash-verge-media-unlock",
+      "to": "clash-verge-logging",
+      "kind": "uses",
+      "at": "crates/clash-verge-media-unlock/Cargo.toml",
+      "target_platform": null
+    },
+    {
+      "from": "crates/clash-verge-signal",
+      "to": "clash-verge-logging",
+      "kind": "uses",
+      "at": "crates/clash-verge-signal/Cargo.toml",
+      "target_platform": null
+    }
+  ],
+  "externals": [
+    {
+      "name": "GitHub Releases",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": "src-tauri/tauri.conf.json:36",
+      "used_by": [
+        "src-tauri/src/core/updater.rs:378"
+      ]
+    },
+    {
+      "name": "WebDAV server",
+      "type": "servizio o API",
+      "declared_in": "src-tauri/src/core/backup.rs:197",
+      "used_by": [
+        "src-tauri/src/core/backup.rs:197"
+      ]
+    },
+    {
+      "name": "Mihomo sidecar",
+      "type": "servizio o API",
+      "declared_in": "src-tauri/tauri.conf.json:17",
+      "used_by": [
+        "src-tauri/src/core/manager/lifecycle.rs:661"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "clash-verge",
+        "symbol": "src/main.tsx::bootstrap",
+        "at": "src/main.tsx:62",
+        "how": "React renderer bootstrap in the Tauri webview."
+      },
+      {
+        "module": "clash-verge",
+        "symbol": "src-tauri/src/main.rs::main",
+        "at": "src-tauri/src/main.rs:17",
+        "how": "Native application delegates to app_lib::run."
+      },
+      {
+        "module": "clash-verge",
+        "symbol": "src-tauri/src/lib.rs::generate_handlers",
+        "at": "src-tauri/src/lib.rs:240",
+        "how": "Registers the Rust side of generated Tauri commands."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "clash-verge",
+        "symbol": "src-tauri/src/core/updater.rs::start_background_check",
+        "at": "src-tauri/src/core/updater.rs:441",
+        "what": "Update check task waits briefly after startup and then wakes daily."
+      },
+      {
+        "module": "clash-verge",
+        "symbol": "src-tauri/src/core/timer.rs::spawn_update_task",
+        "at": "src-tauri/src/core/timer.rs:324",
+        "what": "Starts a scheduler task for a profile configured for refresh."
+      },
+      {
+        "module": "clash-verge",
+        "symbol": "src-tauri/src/core/auto_backup.rs::execute_backup",
+        "at": "src-tauri/src/core/auto_backup.rs:201",
+        "what": "Creates a scheduled local ZIP backup and applies retention cleanup."
+      }
+    ],
+    "test": [
+      {
+        "module": "clash-verge",
+        "at": "vitest.config.mts:16",
+        "runner": "vitest",
+        "scope": "unit",
+        "what": "Node unit tests in src and tests."
+      },
+      {
+        "module": "clash-verge",
+        "at": "src-tauri/src/core/updater.rs:457",
+        "runner": "cargo test",
+        "scope": "unit",
+        "what": "Native updater unit tests."
+      },
+      {
+        "module": "clash-verge-draft",
+        "at": "crates/clash-verge-draft/tests/test_me.rs",
+        "runner": "cargo test",
+        "scope": "integration"
+      },
+      {
+        "module": "clash-verge-task",
+        "at": "crates/clash-verge-task/tests/drivers.rs",
+        "runner": "cargo test",
+        "scope": "integration"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "INVOKE",
+      "path": "get_verge_config",
+      "caller": "src/services/bindings.ts:120",
+      "handler": "src-tauri/src/cmd/verge.rs:13",
+      "what": "Reads the current desktop settings."
+    },
+    {
+      "method": "INVOKE",
+      "path": "patch_verge_config",
+      "caller": "src/services/bindings.ts:123",
+      "handler": "src-tauri/src/cmd/verge.rs:20",
+      "what": "Applies a settings patch."
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_profiles",
+      "caller": "src/services/bindings.ts:136",
+      "handler": "src-tauri/src/cmd/profile.rs:39",
+      "what": "Reads the profile list."
+    },
+    {
+      "method": "INVOKE",
+      "path": "update_profile",
+      "caller": "src/services/bindings.ts:151",
+      "handler": "src-tauri/src/cmd/profile.rs:143",
+      "what": "Updates the selected profile from its configured source."
+    },
+    {
+      "method": "INVOKE",
+      "path": "create_local_backup",
+      "caller": "src/services/bindings.ts:161",
+      "handler": "src-tauri/src/cmd/backup.rs:8",
+      "what": "Creates a local backup."
+    },
+    {
+      "method": "INVOKE",
+      "path": "create_webdav_backup",
+      "caller": "src/services/bindings.ts:171",
+      "handler": "src-tauri/src/cmd/webdav.rs:36",
+      "what": "Creates and uploads a backup to the configured WebDAV server."
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src-tauri/src/core/updater.rs:378",
+      "to": "GitHub Releases",
+      "method": "GET",
+      "at": "src-tauri/tauri.conf.json:36",
+      "what": "Tauri updater retrieves the signed release manifest from configured endpoints."
+    },
+    {
+      "caller": "src-tauri/src/core/backup.rs:197",
+      "to": "WebDAV server",
+      "method": "PUT",
+      "at": "src-tauri/src/core/backup.rs:197",
+      "what": "Uploads the generated backup archive to a user-configured server."
+    }
+  ],
+  "stores": {
+    "profiles.yaml": {
+      "kind": "yaml",
+      "declared_in": "src-tauri/src/utils/dirs.rs:23",
+      "reads": [
+        "src-tauri/src/config/profiles.rs:104"
+      ],
+      "writes": [
+        "src-tauri/src/config/profiles.rs:142"
+      ]
+    },
+    "verge.yaml": {
+      "kind": "yaml",
+      "declared_in": "src-tauri/src/utils/dirs.rs:22",
+      "reads": [
+        "src-tauri/src/config/verge.rs:302"
+      ],
+      "writes": [
+        "src-tauri/src/config/verge.rs:398"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "Cargo.toml:1",
+      "what": "Virtual Cargo workspace with the native application and eight library crates."
+    },
+    {
+      "at": "vite.config.mts:10",
+      "what": "Vite development server port is 3000."
+    },
+    {
+      "at": "src-tauri/tauri.conf.json:17",
+      "what": "Tauri bundling includes native sidecar resources."
+    },
+    {
+      "at": "src-tauri/tauri.conf.json:24",
+      "what": "Tauri delegates the webview build to pnpm."
+    },
+    {
+      "at": "src-tauri/tauri.conf.json:26",
+      "what": "Tauri launches Vite for development."
+    },
+    {
+      "at": "vitest.config.mts:16",
+      "what": "Vitest tests target the Node environment."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "The route table is representative.",
+      "why": "Generated bindings cover additional Tauri commands and events; six exact command paths establish the frontend/backend boundary."
+    },
+    {
+      "what": "Bundled sidecar behavior is outside the graph.",
+      "why": "The engine and platform service come from separately maintained binaries provisioned during prebuild."
+    },
+    {
+      "what": "User-defined profile and WebDAV destinations are deployment inputs.",
+      "why": "The checkout establishes the call and persistent settings but cannot identify configured servers."
+    }
+  ]
+}

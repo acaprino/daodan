@@ -1,0 +1,3084 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "blueprint",
+  "commit": "1cb05f067987edbb730617f2400fa0f1b721a782",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:42",
+      "has": "pnpm install --frozen-lockfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "corepack",
+            "enable"
+          ],
+          "declared_in": ".circleci/config.yml:41"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 24.14.1 (cimg/node image)",
+            "at": ".circleci/config.yml:10"
+          },
+          {
+            "name": "pnpm 12.21.0 through corepack",
+            "at": "package.json:6"
+          }
+        ]
+      },
+      "what": "Installs every workspace member from pnpm-lock.yaml; the root prepare script then installs the husky hook.",
+      "note": "the checkout-code job; every later job attaches its node_modules",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:40",
+      "has": "\"prepare\": \"husky\"",
+      "what": "Installs the git pre-commit hook; runs by itself after pnpm install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/root",
+      "targets": [
+        "@blueprintjs/docs-data",
+        "@blueprintjs/docs-app"
+      ],
+      "root": ".",
+      "argv": [
+        "nx",
+        "compile",
+        "@blueprintjs/docs-data"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "\"docs-data\": \"nx compile @blueprintjs/docs-data\"",
+      "what": "Generates the documentation data (docs.json, nav constants, npm version data) the docs app imports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/docs-data",
+      "targets": [
+        "@blueprintjs/docs-app"
+      ],
+      "root": "packages/docs-data",
+      "argv": [
+        "pnpm",
+        "nx",
+        "compile",
+        "@blueprintjs/docs-data",
+        "--excludeTaskDependencies"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:83",
+      "has": "pnpm nx compile @blueprintjs/docs-data --excludeTaskDependencies",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".circleci/config.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "the npm registry (falls back to local versions on failure)",
+            "at": "packages/docs-data/compile-docs-data.mts:184"
+          }
+        ]
+      },
+      "what": "Compiles the docs data in the compile-docs CI job, uncached, from the libraries compiled earlier.",
+      "note": "runs from the repository root in CI; root is the module it compiles",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/docs-data",
+      "targets": [
+        "@blueprintjs/docs-app"
+      ],
+      "root": "packages/docs-data",
+      "argv": [
+        "tsx",
+        "./compile-docs-data.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-data/package.json:9",
+      "has": "\"compile\": \"tsx ./compile-docs-data.mts\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm compile of the libraries (nx dependsOn ^compile)",
+            "at": "packages/docs-data/package.json:35"
+          }
+        ],
+        "services": [
+          {
+            "name": "the npm registry (falls back to local versions on failure)",
+            "at": "packages/docs-data/compile-docs-data.mts:184"
+          }
+        ]
+      },
+      "what": "Runs documentalist over the libraries and writes src/generated/docs.json, nav-constants.js and npm-data.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/docs-data",
+      "targets": [
+        "@blueprintjs/docs-app"
+      ],
+      "root": "packages/docs-data",
+      "argv": [
+        "tsx",
+        "./compile-docs-data.mts",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-data/package.json:10",
+      "has": "\"compile:docs\": \"tsx ./compile-docs-data.mts docs\"",
+      "what": "Regenerates only docs.json and nav-constants.js, without the npm request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/docs-data",
+      "targets": [
+        "@blueprintjs/docs-app"
+      ],
+      "root": "packages/docs-data",
+      "argv": [
+        "tsx",
+        "./compile-docs-data.mts",
+        "npm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-data/package.json:11",
+      "has": "\"compile:npm-data\": \"tsx ./compile-docs-data.mts npm\"",
+      "what": "Regenerates only npm-data.json from the npm registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "node scripts/generate-icon-fonts.mjs && node scripts/generate-icon-paths.mjs && node scripts/generate-icon-components.mjs && node scripts/generate-next-icon-components.mjs && node scripts/generate-icon-name-map.mjs"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:37",
+      "has": "\"generate-icon-src\": \"node scripts/generate-icon-fonts.mjs",
+      "what": "Generates the icon fonts, path modules, React components and name map into src/generated from resources/icons.",
+      "note": "the first step of the icons compile script",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/icons",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@blueprintjs/icons",
+        "generate-icon-src"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:171",
+      "has": "pnpm --filter @blueprintjs/icons generate-icon-src",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".circleci/config.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "nx",
+            "compile",
+            "@blueprintjs/test-commons"
+          ],
+          "declared_in": ".circleci/config.yml:169"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@blueprintjs/icons",
+            "icons:verify"
+          ],
+          "declared_in": ".circleci/config.yml:170"
+        }
+      ],
+      "what": "Generates the icon sources in the type-check-icons CI job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "tsx",
+        "src/design-tokens/build.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:26",
+      "has": "\"build:tokens\": \"tsx src/design-tokens/build.ts\"",
+      "what": "Builds the design token Sass files into src/design-tokens/build with Style Dictionary; compile:css runs it first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "compile",
+        "--parallel=7",
+        "--exclude",
+        "@blueprintjs/docs-data"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:66",
+      "has": "pnpm compile --parallel=7 --exclude @blueprintjs/docs-data",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".circleci/config.yml:42"
+        }
+      ],
+      "what": "Compiles every package except docs-data through Nx in the compile CI job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "compile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "\"compile\": \"nx run-many -t compile\"",
+      "what": "Compiles every package's compile target (TypeScript to lib/esm, lib/cjs, lib/esnext and Sass to lib/css) in dependency order.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dist",
+        "--parallel=7"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:132",
+      "has": "pnpm dist --parallel=7",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".circleci/config.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "nx",
+            "compile",
+            "@blueprintjs/docs-data",
+            "--excludeTaskDependencies"
+          ],
+          "declared_in": ".circleci/config.yml:83"
+        }
+      ],
+      "env": {
+        "NODE_ENV": "test"
+      },
+      "what": "Runs every dist target: CSS distribution and layout checks of the libraries, production bundles of the apps.",
+      "note": "NODE_ENV is set by the job's environment at .circleci/config.yml:127",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "\"dist\": \"nx run-many -t dist\"",
+      "what": "Runs every package's dist target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "bundle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "\"bundle\": \"nx run-many -t bundle\"",
+      "what": "Builds the webpack bundles of the four apps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/root",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build-storybook"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:136",
+      "has": "pnpm build-storybook",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "dist",
+            "--parallel=7"
+          ],
+          "declared_in": ".circleci/config.yml:132"
+        }
+      ],
+      "what": "Builds the static Storybook into storybook-static in the dist CI job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/root",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "storybook",
+        "build",
+        "--stats-json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "\"build-storybook\": \"storybook build --stats-json\"",
+      "what": "Builds the static Storybook with its stats file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/test-commons",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "compile",
+        "@blueprintjs/test-commons"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:169",
+      "has": "pnpm nx compile @blueprintjs/test-commons",
+      "what": "Compiles the test helpers before the icons type check in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:15",
+      "has": "\"compile\": \"run-p",
+      "what": "Runs compile:esm, compile:cjs, compile:esnext (tsc), compile:css (sass-compile) and compile:css-colors (generate-css-variables).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:21",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:29",
+      "has": "\"compile\": \"run-p",
+      "what": "Runs compile:esm, compile:cjs, compile:esnext (tsc -p ./src/tsconfig.build.json) and compile:css (build:tokens, then sass-compile).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:35",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs dist:css (css-dist), dist:variables (generate-css-variables) and dist:verify (assert-package-layout).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:34",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "sass-compile",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:27",
+      "has": "\"build:sass\": \"sass-compile ./src\"",
+      "what": "Compiles the core Sass into lib/css without building the design tokens first.",
+      "note": "no other script calls it; compile:css runs the same sass-compile after build:tokens",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:19",
+      "has": "\"compile\": \"run-p",
+      "what": "Compiles the TypeScript outputs and the CSS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:25",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs css-dist and assert-package-layout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:24",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:19",
+      "has": "\"compile\": \"run-p",
+      "what": "Compiles the re-exports and the CSS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:25",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs css-dist and assert-package-layout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:24",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:19",
+      "has": "\"compile\": \"run-p",
+      "what": "Compiles the docs theme TypeScript outputs and its CSS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:25",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs css-dist and assert-package-layout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:24",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "npm-run-all",
+        "-s",
+        "icons:verify",
+        "generate-icon-src",
+        "-p",
+        "compile:*",
+        "-p",
+        "copy:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:23",
+      "has": "\"compile\": \"npm-run-all -s",
+      "what": "Verifies the SVGs, generates the icon sources, compiles TypeScript and Sass, and copies the Sass variables and fonts into lib.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:31",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs css-dist and assert-package-layout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:30",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:12",
+      "has": "\"compile\": \"run-p",
+      "what": "Compiles the labs TypeScript outputs and CSS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:18",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs css-dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:24",
+      "has": "\"start\": \"pnpm dev\"",
+      "what": "The start script: runs the dev watcher (compile:esm and compile:css with --watch); does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:17",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:19",
+      "has": "\"compile\": \"run-p",
+      "what": "Compiles the select TypeScript outputs and CSS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:25",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs css-dist and assert-package-layout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:24",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "run-p",
+        "compile:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:19",
+      "has": "\"compile\": \"run-p",
+      "what": "Compiles the table TypeScript outputs and CSS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "run-s",
+        "dist:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:25",
+      "has": "\"dist\": \"run-s",
+      "what": "Runs css-dist and assert-package-layout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "run-p",
+        "compile:esm --watch",
+        "compile:css --watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:24",
+      "has": "\"dev\": \"run-p",
+      "what": "Recompiles the ESM output and the CSS on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/eslint-plugin",
+      "root": "packages/eslint-plugin",
+      "argv": [
+        "tsc",
+        "-p",
+        "src/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/eslint-plugin/package.json:8",
+      "has": "\"compile\": \"tsc -p src/\"",
+      "what": "Compiles the ESLint rules into lib.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/stylelint-plugin",
+      "root": "packages/stylelint-plugin",
+      "argv": [
+        "tsc",
+        "-p",
+        "src/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/stylelint-plugin/package.json:8",
+      "has": "\"compile\": \"tsc -p src/\"",
+      "what": "Compiles the Stylelint rules into lib.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/tslint-config",
+      "root": "packages/tslint-config",
+      "argv": [
+        "tsc",
+        "-p",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tslint-config/package.json:8",
+      "has": "\"compile\": \"tsc -p ./src\"",
+      "what": "Compiles the TSLint rules into lib.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/test-commons",
+      "root": "packages/test-commons",
+      "argv": [
+        "tsc",
+        "-p",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/test-commons/package.json:36",
+      "has": "\"compile\": \"tsc -p ./src\"",
+      "what": "Compiles the test helpers into lib.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/test-commons",
+      "root": "packages/test-commons",
+      "argv": [
+        "pnpm",
+        "compile",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/test-commons/package.json:38",
+      "has": "\"dev\": \"pnpm compile --watch\"",
+      "what": "Recompiles the test helpers on every change; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/docs-app",
+      "interface": "Documentation site",
+      "root": "packages/docs-app",
+      "argv": [
+        "webpack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:7",
+      "has": "\"bundle\": \"webpack\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm compile and pnpm docs-data",
+            "at": "packages/docs-data/src/index.js:10"
+          }
+        ]
+      },
+      "what": "Bundles the documentation site into dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/docs-app",
+      "interface": "Documentation site",
+      "root": "packages/docs-app",
+      "argv": [
+        "pnpm",
+        "bundle"
+      ],
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:11",
+      "has": "\"dist\": \"NODE_ENV=production pnpm bundle\"",
+      "what": "Production bundle of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/landing-app",
+      "interface": "Landing page",
+      "root": "packages/landing-app",
+      "argv": [
+        "webpack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:7",
+      "has": "\"bundle\": \"webpack\"",
+      "what": "Bundles the landing page into dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/landing-app",
+      "interface": "Landing page",
+      "root": "packages/landing-app",
+      "argv": [
+        "pnpm",
+        "bundle"
+      ],
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:10",
+      "has": "\"dist\": \"NODE_ENV=production pnpm bundle\"",
+      "what": "Production bundle of the landing page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/demo-app",
+      "interface": "Demo app",
+      "root": "packages/demo-app",
+      "argv": [
+        "webpack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:7",
+      "has": "\"bundle\": \"webpack\"",
+      "what": "Bundles the demo app into dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/demo-app",
+      "interface": "Demo app",
+      "root": "packages/demo-app",
+      "argv": [
+        "pnpm",
+        "bundle"
+      ],
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:11",
+      "has": "\"dist\": \"NODE_ENV=production pnpm bundle\"",
+      "what": "Production bundle of the demo app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/table-dev-app",
+      "interface": "Table dev app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "webpack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:7",
+      "has": "\"bundle\": \"webpack\"",
+      "what": "Bundles the two table dev pages into dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/table-dev-app",
+      "interface": "Table dev app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "pnpm",
+        "bundle"
+      ],
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:10",
+      "has": "\"dist\": \"NODE_ENV=production pnpm bundle\"",
+      "what": "Production bundle of the table dev app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "\"test\": \"nx run-many -t test\"",
+      "what": "Runs every package's test script after compiling their dependencies (Vitest in most, tslint --test in tslint-config, exit 0 in seven).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "vitest.config.mts:13",
+      "has": "projects: [",
+      "what": "Runs the ten package Vitest projects from the root configuration.",
+      "note": "the runner's own command for vitest.config.mts; no script of the root package.json calls it",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "run-many",
+        "-t",
+        "test:iso"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:219",
+      "has": "pnpm nx run-many -t test:iso",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".circleci/config.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Runs the isomorphic rendering tests of core, datetime, icons, select and table in node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/core",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test:vitest:run",
+        "@blueprintjs/core"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:194",
+      "has": "pnpm nx test:vitest:run @blueprintjs/core",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".circleci/config.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CIRCLE_NODE_INDEX",
+            "at": ".circleci/config.yml:192"
+          }
+        ]
+      },
+      "what": "Shard 1 of test-react-18: the core component tests in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/datetime",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test:vitest:run",
+        "@blueprintjs/datetime"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:195",
+      "has": "pnpm nx test:vitest:run @blueprintjs/datetime",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Shard 2 of test-react-18: datetime tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/icons",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test:vitest:run",
+        "@blueprintjs/icons",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=../../reports/icons.xml"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:197",
+      "has": "pnpm nx test:vitest:run @blueprintjs/icons",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Shard 3 of test-react-18: icons tests with a JUnit report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/labs",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test",
+        "@blueprintjs/labs",
+        "--excludeTaskDependencies",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=../../reports/labs.xml"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:199",
+      "has": "pnpm nx test @blueprintjs/labs --excludeTaskDependencies",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Shard 3 of test-react-18, after icons: labs tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/select",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test:vitest:run",
+        "@blueprintjs/select"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:202",
+      "has": "pnpm nx test:vitest:run @blueprintjs/select",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Shard 4 of test-react-18: select tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/table",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test:vitest:run",
+        "@blueprintjs/table"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:203",
+      "has": "pnpm nx test:vitest:run @blueprintjs/table",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Shard 5 of test-react-18: table tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/eslint-plugin",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test",
+        "@blueprintjs/eslint-plugin"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:154",
+      "has": "pnpm nx test @blueprintjs/eslint-plugin",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Shard 0 of test-node-libs: the ESLint rule tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/stylelint-plugin",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test",
+        "@blueprintjs/stylelint-plugin"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:155",
+      "has": "pnpm nx test @blueprintjs/stylelint-plugin",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "compile",
+            "--parallel=7",
+            "--exclude",
+            "@blueprintjs/docs-data"
+          ],
+          "declared_in": ".circleci/config.yml:66"
+        }
+      ],
+      "what": "Shard 1 of test-node-libs: the Stylelint rule tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/docs-data",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "test:vitest:run",
+        "@blueprintjs/docs-data",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=../../reports/docs-data.xml"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:86",
+      "has": "pnpm nx test:vitest:run @blueprintjs/docs-data",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "nx",
+            "compile",
+            "@blueprintjs/docs-data",
+            "--excludeTaskDependencies"
+          ],
+          "declared_in": ".circleci/config.yml:83"
+        }
+      ],
+      "what": "The docs data tests in the compile-docs CI job, with a JUnit report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/root",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "chromatic",
+        "--storybook-build-dir",
+        "storybook-static",
+        "--exit-zero-on-changes",
+        "--only-changed",
+        "--trace-changed"
+      ],
+      "runner": "chromatic",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:236",
+      "has": "pnpm exec chromatic --storybook-build-dir storybook-static",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build-storybook"
+          ],
+          "declared_in": ".circleci/config.yml:136"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CHROMATIC_PROJECT_TOKEN",
+            "at": ".circleci/config.yml:232"
+          }
+        ],
+        "services": [
+          {
+            "name": "Chromatic",
+            "at": "chromatic.config.json:2"
+          }
+        ]
+      },
+      "surface": "web",
+      "what": "Uploads the built Storybook to Chromatic and compares the changed stories with the baselines; only on develop or on demand.",
+      "note": "the job exits 0 without uploading when the token is not set",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/root",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "chromatic"
+      ],
+      "runner": "chromatic",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "\"chromatic\": \"chromatic\"",
+      "needs": {
+        "env": [
+          {
+            "name": "CHROMATIC_PROJECT_TOKEN",
+            "at": ".circleci/config.yml:232"
+          }
+        ]
+      },
+      "surface": "web",
+      "what": "Runs the Chromatic CLI, which builds Storybook with build-storybook (chromatic.config.json) and uploads it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "run-s",
+        "test:typeCheck",
+        "test:iso",
+        "test:vitest:run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:44",
+      "has": "\"test\": \"run-s test:typeCheck test:iso test:vitest:run\"",
+      "what": "Type-checks the tests, then runs the isomorphic tests and the jsdom tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.isotest.mts"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:45",
+      "has": "\"test:iso\": \"vitest run --config vitest.config.isotest.mts\"",
+      "inside": "packages/core/package.json:44",
+      "what": "Renders every component in node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:48",
+      "has": "\"test:vitest:run\": \"vitest run\"",
+      "inside": "packages/core/package.json:44",
+      "what": "Runs the 71 component tests in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:47",
+      "has": "\"test:vitest\": \"vitest\"",
+      "what": "Runs the tests in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "run-s",
+        "test:typeCheck",
+        "test:iso",
+        "test:vitest:run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:32",
+      "has": "\"test\": \"run-s test:typeCheck test:iso test:vitest:run\"",
+      "what": "Type-checks the tests, then runs the isomorphic and jsdom tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.isotest.mts"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:34",
+      "has": "\"test:iso\": \"vitest run --config vitest.config.isotest.mts\"",
+      "inside": "packages/datetime/package.json:32",
+      "what": "Renders every datetime component in node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:36",
+      "has": "\"test:vitest:run\": \"vitest run\"",
+      "inside": "packages/datetime/package.json:32",
+      "what": "Runs the datetime tests in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:35",
+      "has": "\"test:vitest\": \"vitest\"",
+      "what": "Runs the tests in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "run-s",
+        "test:typeCheck",
+        "test:iso",
+        "test:vitest:run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:42",
+      "has": "\"test\": \"run-s test:typeCheck test:iso test:vitest:run\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "generate-icon-src (the tests import src/generated)",
+            "at": "packages/icons/src/allPaths.ts:19"
+          }
+        ]
+      },
+      "what": "Type-checks the tests, then runs the isomorphic and jsdom tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.isotest.mts"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:44",
+      "has": "\"test:iso\": \"vitest run --config vitest.config.isotest.mts\"",
+      "inside": "packages/icons/package.json:42",
+      "what": "Imports the generated icon modules in node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:46",
+      "has": "\"test:vitest:run\": \"vitest run\"",
+      "inside": "packages/icons/package.json:42",
+      "what": "Runs the icons tests in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:45",
+      "has": "\"test:vitest\": \"vitest\"",
+      "what": "Runs the tests in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "run-s",
+        "test:typeCheck",
+        "test:iso",
+        "test:vitest:run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:32",
+      "has": "\"test\": \"run-s test:typeCheck test:iso test:vitest:run\"",
+      "what": "Type-checks the tests, then runs the isomorphic and jsdom tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.isotest.mts"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:34",
+      "has": "\"test:iso\": \"vitest run --config vitest.config.isotest.mts\"",
+      "inside": "packages/select/package.json:32",
+      "what": "Renders every select component in node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:36",
+      "has": "\"test:vitest:run\": \"vitest run\"",
+      "inside": "packages/select/package.json:32",
+      "what": "Runs the select tests in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:35",
+      "has": "\"test:vitest\": \"vitest\"",
+      "what": "Runs the tests in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "run-s",
+        "test:typeCheck",
+        "test:iso",
+        "test:vitest:run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:32",
+      "has": "\"test\": \"run-s test:typeCheck test:iso test:vitest:run\"",
+      "what": "Type-checks the tests, then runs the isomorphic and jsdom tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "vitest",
+        "run",
+        "--config",
+        "vitest.config.isotest.mts"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:34",
+      "has": "\"test:iso\": \"vitest run --config vitest.config.isotest.mts\"",
+      "inside": "packages/table/package.json:32",
+      "what": "Renders the table in node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:36",
+      "has": "\"test:vitest:run\": \"vitest run\"",
+      "inside": "packages/table/package.json:32",
+      "what": "Runs the 33 table tests in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:35",
+      "has": "\"test:vitest\": \"vitest\"",
+      "what": "Runs the tests in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:25",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the labs tests in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "vitest",
+        "watch"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:26",
+      "has": "\"test:watch\": \"vitest watch\"",
+      "what": "Runs the labs tests in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/docs-data",
+      "root": "packages/docs-data",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-data/package.json:12",
+      "has": "\"test\": \"vitest run\"",
+      "also_in": [
+        "packages/docs-data/package.json:14"
+      ],
+      "what": "Runs the compiler, navigation helper and navigation route tests in node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/docs-data",
+      "root": "packages/docs-data",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-data/package.json:13",
+      "has": "\"test:vitest\": \"vitest\"",
+      "what": "Runs the tests in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/eslint-plugin",
+      "root": "packages/eslint-plugin",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/eslint-plugin/package.json:11",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the ESLint rule tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/stylelint-plugin",
+      "root": "packages/stylelint-plugin",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/stylelint-plugin/package.json:11",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the Stylelint rule tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/node-build-scripts",
+      "root": "packages/node-build-scripts",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/node-build-scripts/package.json:10",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the CSS variables generator test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/tslint-config",
+      "root": "packages/tslint-config",
+      "argv": [
+        "tslint",
+        "--rules-dir",
+        "./lib/rules",
+        "--test",
+        "test/rules/**/tslint.json"
+      ],
+      "runner": "tslint",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tslint-config/package.json:9",
+      "has": "tslint --rules-dir ./lib/rules --test test/rules/**/tslint.json",
+      "needs": {
+        "commands": [
+          {
+            "name": "tsc -p ./src (the rules are read from lib)",
+            "at": "packages/tslint-config/package.json:8"
+          }
+        ]
+      },
+      "what": "Runs the TSLint rule fixtures against the compiled rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "dev",
+        "--exclude",
+        "@blueprintjs/landing-app",
+        "@blueprintjs/table-dev-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"dev\": \"nx run-many -t dev --exclude @blueprintjs/landing-app @blueprintjs/table-dev-app\"",
+      "ports": [
+        {
+          "service": "@blueprintjs/docs-app",
+          "port": 9001,
+          "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37"
+        },
+        {
+          "service": "@blueprintjs/demo-app",
+          "port": 9002,
+          "port_in": "packages/demo-app/package.json:10"
+        }
+      ],
+      "surface": "web",
+      "what": "Compiles the libraries, then runs every library's watcher with the docs and demo dev servers.",
+      "note": "Nx runs ^compile and ^dist:variables first (nx.json:19); the docs app also needs the docs data",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "dev",
+        "-p",
+        "@blueprintjs/core",
+        "@blueprintjs/icons",
+        "@blueprintjs/docs-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"dev:core\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "what": "Watches core and icons and serves the docs app.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@blueprintjs/core",
+        "@blueprintjs/icons",
+        "@blueprintjs/docs-app"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "dev",
+        "-p",
+        "@blueprintjs/docs-app",
+        "@blueprintjs/docs-theme"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"dev:docs\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "what": "Watches the docs theme and serves the docs app.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@blueprintjs/docs-app",
+        "@blueprintjs/docs-theme"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "dev",
+        "-p",
+        "@blueprintjs/datetime",
+        "@blueprintjs/datetime2",
+        "@blueprintjs/docs-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"dev:datetime\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "what": "Watches datetime and datetime2 and serves the docs app.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@blueprintjs/datetime",
+        "@blueprintjs/datetime2",
+        "@blueprintjs/docs-app"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "dev",
+        "-p",
+        "@blueprintjs/select",
+        "@blueprintjs/docs-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "\"dev:select\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "what": "Watches select and serves the docs app.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@blueprintjs/select",
+        "@blueprintjs/docs-app"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Table dev app",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "dev",
+        "-p",
+        "@blueprintjs/table",
+        "@blueprintjs/table-dev-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "\"dev:table\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "what": "Watches table and serves the table dev app.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@blueprintjs/table",
+        "@blueprintjs/table-dev-app"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Demo app",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run",
+        "@blueprintjs/demo-app:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "\"dev:demo\": \"nx run @blueprintjs/demo-app:dev\"",
+      "port": 9002,
+      "port_in": "packages/demo-app/package.json:10",
+      "surface": "web",
+      "what": "Compiles the libraries and serves the demo app.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@blueprintjs/demo-app"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/docs-app",
+      "interface": "Documentation site",
+      "root": "packages/docs-app",
+      "argv": [
+        "webpack-dev-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:10",
+      "has": "\"dev\": \"webpack-dev-server\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm compile (the libraries' lib folders)",
+            "at": "nx.json:19"
+          },
+          {
+            "name": "pnpm docs-data (src/generated of docs-data)",
+            "at": "packages/docs-data/src/index.js:10"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "packages/webpack-build-scripts/webpack.config.base.mjs:37"
+          }
+        ]
+      },
+      "what": "Serves the documentation site with hot reload on 0.0.0.0.",
+      "note": "packages/docs-app/README.md:12 says 9001; CONTRIBUTING.md:40 says 9000",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/demo-app",
+      "interface": "Demo app",
+      "root": "packages/demo-app",
+      "argv": [
+        "webpack-dev-server"
+      ],
+      "env": {
+        "PORT": "9002"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:10",
+      "has": "\"dev\": \"PORT=9002 webpack-dev-server\"",
+      "port": 9002,
+      "port_in": "packages/demo-app/package.json:10",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm compile (the libraries' lib folders)",
+            "at": "nx.json:19"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "packages/webpack-build-scripts/webpack.config.base.mjs:37"
+          }
+        ]
+      },
+      "what": "Serves the demo app with hot reload.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/landing-app",
+      "interface": "Landing page",
+      "root": "packages/landing-app",
+      "argv": [
+        "webpack-dev-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:9",
+      "has": "\"dev\": \"webpack-dev-server\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm compile (the libraries' lib folders)",
+            "at": "nx.json:19"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "packages/webpack-build-scripts/webpack.config.base.mjs:37"
+          }
+        ]
+      },
+      "what": "Serves the landing page with hot reload.",
+      "note": "packages/landing-app/README.md:9 says http://localhost:8080 after npm start, a script the package no longer has; the shared webpack configuration gives PORT or 9001",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/table-dev-app",
+      "interface": "Table dev app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "webpack-dev-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:9",
+      "has": "\"dev\": \"webpack-dev-server\"",
+      "port": 9001,
+      "port_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm compile (the libraries' lib folders)",
+            "at": "nx.json:19"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "packages/webpack-build-scripts/webpack.config.base.mjs:37"
+          }
+        ]
+      },
+      "what": "Serves the two table dev pages with hot reload.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "storybook",
+        "dev",
+        "-p",
+        "6006"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "\"storybook\": \"storybook dev -p 6006\"",
+      "port": 6006,
+      "port_in": "package.json:37",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm compile (preview.tsx imports packages' lib CSS)",
+            "at": ".storybook/preview.tsx:23"
+          }
+        ]
+      },
+      "what": "Starts Storybook on the library sources through Vite aliases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Landing page",
+      "root": ".",
+      "argv": [
+        "npm-run-all",
+        "site:clean",
+        "-p",
+        "copy:*",
+        "-s",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "\"site\": \"npm-run-all site:clean -p 'copy:*' -s serve\"",
+      "port": 8080,
+      "port_in": "README.md:140",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm bundle and pnpm build-storybook",
+            "at": "README.md:135"
+          }
+        ]
+      },
+      "what": "Cleans site/, copies the landing, docs and Storybook builds into it and serves it with http-server.",
+      "note": "8080 is http-server's default, named only by the README",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/root",
+      "interface": "Landing page",
+      "root": ".",
+      "argv": [
+        "http-server",
+        "site"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "\"serve\": \"http-server site\"",
+      "inside": "package.json:33",
+      "port": 8080,
+      "port_in": "README.md:140",
+      "surface": "web",
+      "what": "Serves the staged site folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/core",
+      "root": ".",
+      "argv": [
+        "upgrade-blueprint-3.0.0-rename"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:23",
+      "has": "\"upgrade-blueprint-3.0.0-rename\": \"scripts/upgrade-blueprint-3.0.0-rename.sh\"",
+      "what": "Renames the props, classes and constants of Blueprint 3.0.0 in the files under --path (default .) of an application.",
+      "note": "a bin of the installed package, run in the application's folder; it rewrites files in place",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@blueprintjs/core",
+      "root": ".",
+      "argv": [
+        "upgrade-blueprint-2.0.0-rename"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:22",
+      "has": "\"upgrade-blueprint-2.0.0-rename\": \"scripts/upgrade-blueprint-2.0.0-rename.sh\"",
+      "what": "Renames the identifiers of Blueprint 2.0.0 in an application's files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "@blueprintjs/docs-data",
+      "root": "packages/docs-data",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:10",
+      "has": "\"name\": \"compile-docs-data\"",
+      "launcher": {
+        "tool": "vscode",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder}/packages/docs-data/compile-docs-data.mts",
+        "runtimeArgs": [
+          "--import",
+          "tsx"
+        ],
+        "cwd": "${workspaceFolder}/packages/docs-data"
+      },
+      "what": "Runs the docs data compiler under the VS Code Node debugger.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "@blueprintjs/webpack-build-scripts",
+        "@blueprintjs/demo-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "required": false,
+      "default_in": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/demo-app/package.json:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the webpack dev servers of the four apps; 9001 by default."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "@blueprintjs/webpack-build-scripts",
+        "@blueprintjs/icons"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "packages/webpack-build-scripts/webpack.config.base.mjs:36",
+        "packages/icons/src/next/iconLoaderNext.ts:136"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/docs-app/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/landing-app/package.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/demo-app/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/table-dev-app/package.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:127",
+          "how": "literal"
+        }
+      ],
+      "what": "production switches the webpack builds to minified bundles with extracted CSS."
+    },
+    {
+      "name": "JUNIT_REPORT_PATH",
+      "secret": false,
+      "units": [
+        "@blueprintjs/node-build-scripts"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "packages/node-build-scripts/src/utils.mjs:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:109",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:178",
+          "how": "literal"
+        }
+      ],
+      "feature": "JUnit reports of lint",
+      "what": "Folder where es-lint and sass-lint write JUnit XML reports."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "units": [
+        "@blueprintjs/icons"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/icons/scripts/cliLogger.mjs:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Turns off colors in the icon scripts' output."
+    },
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [
+        "@blueprintjs/icons"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/icons/scripts/cliLogger.mjs:31",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "0 turns off colors in the icon scripts' output."
+    },
+    {
+      "name": "CIRCLE_NODE_INDEX",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".circleci/config.yml:153",
+        ".circleci/config.yml:192"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:179",
+          "how": "variable"
+        }
+      ],
+      "what": "Index of the parallel CircleCI container, which picks the test shard."
+    },
+    {
+      "name": "CHROMATIC_PROJECT_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".circleci/config.yml:232",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:232",
+          "how": "secret"
+        }
+      ],
+      "feature": "Chromatic upload",
+      "what": "Project token with which the chromatic CLI uploads the Storybook."
+    },
+    {
+      "name": "CIRCLECI",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/circle-publish-npm:6",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:269",
+          "how": "variable"
+        }
+      ],
+      "what": "Set by CircleCI; the publish script refuses to run without it."
+    },
+    {
+      "name": "CIRCLE_BRANCH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/circle-publish-npm:13",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:269",
+          "how": "variable"
+        }
+      ],
+      "what": "Branch being built: develop, next or release/* publish, next with the next tag."
+    },
+    {
+      "name": "CIRCLE_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/circle-publish-npm:14",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:269",
+          "how": "variable"
+        }
+      ],
+      "what": "Tag being built; a tag publishes as from develop."
+    },
+    {
+      "name": "NPM_ID_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".circleci/config.yml:268",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".circleci/config.yml:268",
+          "how": "secret"
+        }
+      ],
+      "what": "OIDC identity token for npm trusted publishing, obtained in the deploy-npm job."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/preview-comment.yml:90",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/preview-comment.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "The workflow token with which gh reads pull requests and writes the preview comment."
+    },
+    {
+      "name": "SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/preview-comment.yml:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/preview-comment.yml:23",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit of the CircleCI status the preview comment is about."
+    },
+    {
+      "name": "TARGET_URL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/preview-comment.yml:34",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/preview-comment.yml:24",
+          "how": "reference"
+        }
+      ],
+      "what": "CircleCI job URL of the status, from which the workflow and job ids are taken."
+    },
+    {
+      "name": "RUN_URL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/preview-comment.yml:136",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/preview-comment.yml:120",
+          "how": "reference"
+        }
+      ],
+      "what": "Link to the failed workflow run in the failure comment."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "no interface asks for a login",
+      "why": "the documentation site, landing page, dev apps and Storybook are static bundles without accounts; only CI holds credentials (Chromatic token, npm OIDC token, GitHub token)"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "@blueprintjs/root",
+      "what": "the Chromatic tests",
+      "why": "they need CHROMATIC_PROJECT_TOKEN of the Blueprint Chromatic project, an account of a third party"
+    },
+    {
+      "class": "no_tests",
+      "unit": "@blueprintjs/colors",
+      "what": "no test file and no test script",
+      "why": "packages/colors has no *.test.* file"
+    },
+    {
+      "class": "no_tests",
+      "unit": "@blueprintjs/datetime2",
+      "what": "\"test\": \"exit 0\"",
+      "why": "no test file under packages/datetime2"
+    },
+    {
+      "class": "no_debug",
+      "unit": "@blueprintjs/core",
+      "what": "the upgrade scripts",
+      "why": "bash scripts; no debugger is the convention"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/root",
+      "what": "lint, lint-fix, format, format-check, clean, verify (compile, dist, test, lint, format-check), copy:ci-config, copy:docs-app, copy:landing-app, copy:storybook, site:clean, deploy:site; CI: pnpm dedupe --check, pnpm store prune, pnpm format-check, pnpm lint, the test:typeCheck shard, the policy file validation, scripts/pack-npm, scripts/publish-npm-semver-tagged; lint-staged from .husky/pre-commit; scripts/revert-lerna-publish",
+      "why": "lint, format, type check, aggregate verification, packaging and release commands, none of the five kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/core",
+      "what": "lint, lint:scss, lint:es, lint-fix, clean, verify, test:typeCheck, dist:verify, prepack",
+      "why": "lint, type check, aggregate verification and packaging"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/icons",
+      "what": "icons:verify, icons:add, icons:format, lint, lint-fix, clean, verify, test:typeCheck, dist:verify; CI: pnpm --filter @blueprintjs/icons icons:verify and test:typeCheck",
+      "why": "checks and maintenance of the icon sources, lint and type check"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/colors",
+      "what": "lint, lint:scss, lint:es, lint-fix, clean, verify",
+      "why": "lint and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/datetime",
+      "what": "lint, lint-fix, clean, verify, test:typeCheck, dist:verify",
+      "why": "lint, type check and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/datetime2",
+      "what": "lint, lint-fix, clean, verify, dist:verify",
+      "why": "lint and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/select",
+      "what": "lint, lint-fix, clean, verify, test:typeCheck, dist:verify",
+      "why": "lint, type check and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/table",
+      "what": "lint, lint-fix, clean, verify, test:typeCheck, dist:verify",
+      "why": "lint, type check and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/labs",
+      "what": "lint, lint-fix, clean, verify",
+      "why": "lint and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/docs-theme",
+      "what": "lint, lint-fix, clean, verify, dist:verify",
+      "why": "lint and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/docs-data",
+      "what": "clean",
+      "why": "removes src/generated"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/eslint-plugin",
+      "what": "lint, lint-fix, clean",
+      "why": "lint"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/stylelint-plugin",
+      "what": "lint, lint-fix, clean",
+      "why": "lint"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/tslint-config",
+      "what": "clean",
+      "why": "removes lib"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/test-commons",
+      "what": "lint, lint:es, lint-fix, clean",
+      "why": "lint"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/docs-app",
+      "what": "bundle:analyze, clean, lint, lint-fix, verify",
+      "why": "bundle analysis, lint and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/demo-app",
+      "what": "bundle:analyze, clean, lint, lint-fix, verify",
+      "why": "bundle analysis, lint and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/landing-app",
+      "what": "clean, lint, lint-fix, verify",
+      "why": "lint and aggregate verification"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@blueprintjs/table-dev-app",
+      "what": "clean, lint, lint-fix, verify",
+      "why": "lint and aggregate verification"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "@blueprintjs/root",
+      "what": "the version bumps and tags that deploy-npm publishes",
+      "why": "the Autorelease bot creates them from .palantir/autorelease.yml and changelog entries; its behaviour lives outside the repository"
+    }
+  ]
+}

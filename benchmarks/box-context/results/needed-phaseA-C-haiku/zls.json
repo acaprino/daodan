@@ -1,0 +1,120 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "test"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": "zig build test",
+     "rests_on": [
+      "build.zig:38",
+      "build.zig:64",
+      "build.zig:68"
+     ],
+     "why": "build.zig defines a test-filter option (38) and test options (64-72), which points to a test step. The step's name is not in the lines read, so this is unconfirmed.",
+     "port": null,
+     "runner": "zig build",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "ZLS is a Language Server Protocol server that editors launch over stdio. No node or README line starts it for development, and the README only shows a build command (zig build -Doptimize=ReleaseSafe, README line 21).",
+     "unit": "zls"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: build.zig: /work/build.zig.zon:26:20: error: bad HTTP response code: '403 Forbidden'\n            .url = \"https://github.com/zigtools/lsp-kit/archive/3e1058db66079911fdde82f833fdce6856e0a706.tar.gz\",\n                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   },
+   {
+    "kind": "box_read_dropped",
+    "detail": "zls: '.github/workflows/main.yml' is no file this module's text offers to read"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "zls",
+     "unit": "zls",
+     "runnable": true,
+     "type": "service",
+     "description": "A Zig package built from build.zig.zon, with GitHub workflows that produce artifacts, report coverage, and run the main checks."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "zls"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 32121,
+  "repeated": 3642,
+  "received": 1839,
+  "selection_calls": 1,
+  "selection_sent": 2480,
+  "selection_received": 206
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"zls\",\"runnable\":true,\"type\":\"service\",\"description\":\"A Zig package built from build.zig.zon, with GitHub workflows that produce artifacts, report coverage, and run the main checks.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"build.zig.zon:2\"],\"why\":\"No test node or README line appears in the given text. The module is a zig package with build.zig (MANIFESTS), so `zig build test` is the usual zig test step. Not confirmed until build.zig and the CI workflow are read.\",\"surface\":null,\"port\":null,\"runner\":\"zig\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"ZLS is a stdio language server that editors start, and no development start line appears in the given text. The README build line (README.md:21, `zig build -Doptimize=ReleaseSafe`) only builds the binary. No NODES or FOUND entries show a run step in build.zig.\"}],\"read\":[{\"path\":\"build.zig\",\"from\":1,\"to\":200},{\"path\":\".github/workflows/main.yml\",\"from\":1,\"to\":200}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "build.zig"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":\"zig build test\",\"rests_on\":[\"build.zig:38\",\"build.zig:64\",\"build.zig:68\"],\"why\":\"build.zig defines a test-filter option (38) and test options (64-72), which points to a test step. The step's name is not in the lines read, so this is unconfirmed.\",\"surface\":null,\"port\":null,\"runner\":\"zig build\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"ZLS is a Language Server Protocol server that editors launch over stdio. No node or README line starts it for development, and the README only shows a build command (zig build -Doptimize=ReleaseSafe, README line 21).\"}],\"read\":[]}\n"
+  }
+ ]
+}

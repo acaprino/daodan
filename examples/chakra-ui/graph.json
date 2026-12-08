@@ -1,0 +1,2282 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "chakra-ui",
+  "modules": [
+    {
+      "name": "chakra-ui",
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript",
+        "yaml",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "12.21.0",
+          "declared_in": "package.json:116"
+        },
+        {
+          "tool": "node",
+          "version": ">=22.x",
+          "declared_in": "package.json:118"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".nvmrc:1"
+        }
+      ],
+      "technologies": [
+        "pnpm workspace",
+        "vitest",
+        "jsdom",
+        "testing-library",
+        "storybook",
+        "changesets",
+        "husky",
+        "lint-staged",
+        "commitlint",
+        "eslint",
+        "prettier",
+        "rollup",
+        "esbuild",
+        "tsx",
+        "typescript-native-preview",
+        "github-actions",
+        "renovate"
+      ],
+      "note": "the private root of the workspace: it forwards build, dev and filter scripts to the members, runs the single Vitest configuration over every *test.ts(x) and hosts Storybook and the release scripts",
+      "runnable": false,
+      "type": "workspace",
+      "description": "Private root of the pnpm workspace: scripts that forward build and dev to the packages, the single Vitest configuration, the Storybook of the component library and the release scripts."
+    },
+    {
+      "name": "@chakra-ui/react",
+      "root": "packages/react",
+      "tool": "pnpm",
+      "manifest": "packages/react/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "tsx"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "react",
+        "emotion",
+        "ark-ui",
+        "zag-js",
+        "pandacss is-valid-prop",
+        "rollup"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Responsive and accessible React UI components built with React and Emotion, with the styled system and the default theme."
+    },
+    {
+      "name": "@chakra-ui/charts",
+      "root": "packages/charts",
+      "tool": "pnpm",
+      "manifest": "packages/charts/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "tsx"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "react",
+        "recharts",
+        "chakra-ui"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Data visualization components for Chakra UI, built on Recharts."
+    },
+    {
+      "name": "@chakra-ui/cli",
+      "root": "packages/cli",
+      "tool": "pnpm",
+      "manifest": "packages/cli/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "node",
+        "commander",
+        "clack prompts",
+        "esbuild",
+        "babel",
+        "recast",
+        "chokidar",
+        "prettier",
+        "undici",
+        "zod",
+        "dotenv",
+        "vitest"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "The chakra command line: generates theme typings, ejects the theme and adds component snippets from the docs registry."
+    },
+    {
+      "name": "@chakra-ui/codemod",
+      "root": "packages/codemod",
+      "tool": "pnpm",
+      "manifest": "packages/codemod/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=22",
+          "declared_in": "packages/codemod/package.json:81"
+        }
+      ],
+      "technologies": [
+        "node",
+        "commander",
+        "clack prompts",
+        "ts-morph",
+        "prettier",
+        "semver",
+        "package-manager-detector",
+        "vitest"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Command line of codemods that migrate and transform Chakra UI codebases across versions."
+    },
+    {
+      "name": "@chakra-ui/panda-preset",
+      "root": "packages/panda-preset",
+      "tool": "pnpm",
+      "manifest": "packages/panda-preset/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "panda css",
+        "chakra cli"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Panda CSS preset with the Chakra UI theme, ejected from @chakra-ui/react."
+    },
+    {
+      "name": "@chakra-ui/www",
+      "root": "apps/www",
+      "tool": "pnpm",
+      "manifest": "apps/www/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "tsx",
+        "mdx",
+        "javascript",
+        "css"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "next.js",
+        "react",
+        "next-themes",
+        "velite",
+        "mdx",
+        "shiki",
+        "fuse.js",
+        "stackblitz sdk",
+        "octokit",
+        "ts-morph",
+        "plausible",
+        "vercel"
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "The Chakra UI documentation site, a Next.js app whose JSON API feeds the CLI and the MCP server."
+    },
+    {
+      "name": "@chakra-ui/compositions",
+      "root": "apps/compositions",
+      "tool": "pnpm",
+      "manifest": "apps/compositions/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "react",
+        "tiptap",
+        "react-hook-form",
+        "tanstack table",
+        "recharts",
+        "shiki",
+        "next-themes"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Registry of component compositions and examples, source files imported by the docs site and the Storybook."
+    },
+    {
+      "name": "@chakra-ui/react-mcp",
+      "root": "apps/mcp",
+      "tool": "pnpm",
+      "manifest": "apps/mcp/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "shell"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "model context protocol sdk",
+        "express",
+        "zod",
+        "tsup",
+        "release-it",
+        "vercel"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "The official MCP server for Chakra UI, over stdio and over HTTP with Express."
+    },
+    {
+      "name": "sandbox-iframe",
+      "root": "sandbox/iframe",
+      "tool": "pnpm",
+      "manifest": "sandbox/iframe/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript",
+        "html"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "vite",
+        "react",
+        "emotion cache",
+        "react-frame-component"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite sandbox that renders Chakra UI inside an iframe with its own Emotion cache."
+    },
+    {
+      "name": "next-app-streaming",
+      "root": "sandbox/next-app-streaming",
+      "tool": "pnpm",
+      "manifest": "sandbox/next-app-streaming/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "next.js",
+        "react",
+        "emotion cache"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Next.js App Router sandbox of Chakra UI with streamed Emotion styles."
+    },
+    {
+      "name": "next-app",
+      "root": "sandbox/next-app",
+      "tool": "pnpm",
+      "manifest": "sandbox/next-app/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "next.js",
+        "react"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Next.js App Router sandbox of Chakra UI."
+    },
+    {
+      "name": "next-pages",
+      "root": "sandbox/next-pages",
+      "tool": "pnpm",
+      "manifest": "sandbox/next-pages/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "next.js",
+        "react"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Next.js Pages Router sandbox of Chakra UI."
+    },
+    {
+      "name": "panda-preset",
+      "root": "sandbox/panda-preset",
+      "tool": "pnpm",
+      "manifest": "sandbox/panda-preset/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript",
+        "css",
+        "html"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "vite",
+        "react",
+        "panda css",
+        "postcss"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite sandbox that uses the Chakra UI Panda preset with Panda CSS."
+    },
+    {
+      "name": "react-router-ts",
+      "root": "sandbox/react-router",
+      "tool": "pnpm",
+      "manifest": "sandbox/react-router/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript",
+        "dockerfile"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24-alpine",
+          "declared_in": "sandbox/react-router/Dockerfile:1"
+        }
+      ],
+      "technologies": [
+        "react router",
+        "vite",
+        "react",
+        "emotion server",
+        "docker"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "React Router sandbox of Chakra UI with server rendering."
+    },
+    {
+      "name": "remix-ts",
+      "root": "sandbox/remix-ts",
+      "tool": "pnpm",
+      "manifest": "sandbox/remix-ts/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "remix",
+        "vite",
+        "react",
+        "emotion server"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Remix sandbox of Chakra UI with server rendering."
+    },
+    {
+      "name": "shadow-dom",
+      "root": "sandbox/shadow-dom",
+      "tool": "pnpm",
+      "manifest": "sandbox/shadow-dom/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript",
+        "html"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "vite",
+        "react",
+        "react-shadow",
+        "emotion cache"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite sandbox that renders Chakra UI inside a shadow DOM."
+    },
+    {
+      "name": "storybook-ts",
+      "root": "sandbox/storybook-ts",
+      "tool": "pnpm",
+      "manifest": "sandbox/storybook-ts/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "storybook",
+        "react"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Storybook sandbox of Chakra UI components."
+    },
+    {
+      "name": "tanstack-router-ts",
+      "root": "sandbox/tanstack-router",
+      "tool": "pnpm",
+      "manifest": "sandbox/tanstack-router/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript",
+        "html"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "tanstack router",
+        "vite",
+        "react"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "TanStack Router sandbox of Chakra UI on Vite."
+    },
+    {
+      "name": "vite-jsx",
+      "root": "sandbox/vite-jsx",
+      "tool": "pnpm",
+      "manifest": "sandbox/vite-jsx/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "html"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "vite",
+        "react"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React sandbox of Chakra UI in JavaScript."
+    },
+    {
+      "name": "vite-ts",
+      "root": "sandbox/vite-ts",
+      "tool": "pnpm",
+      "manifest": "sandbox/vite-ts/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "tsx",
+        "typescript",
+        "html"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "vite",
+        "react"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React sandbox of Chakra UI in TypeScript."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/cli",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "package.json:48"
+      ],
+      "at": "package.json:15"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/react",
+      "kind": "source alias",
+      "declared_in": [
+        "vite.config.ts:9"
+      ],
+      "at": ".storybook/preview.tsx:9"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/charts",
+      "kind": "source alias",
+      "declared_in": [
+        "vite.config.ts:10"
+      ]
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/compositions",
+      "kind": "source alias",
+      "declared_in": [
+        "vite.config.ts:11",
+        "tsconfig.json:6"
+      ],
+      "at": ".storybook/preview.tsx:4"
+    },
+    {
+      "from": "@chakra-ui/charts",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "packages/charts/package.json:56"
+      ],
+      "at": "packages/charts/src/use-chart.ts:4"
+    },
+    {
+      "from": "@chakra-ui/cli",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "packages/cli/package.json:78"
+      ],
+      "at": "packages/cli/src/commands/eject.ts:1"
+    },
+    {
+      "from": "@chakra-ui/cli",
+      "to": "@chakra-ui/www",
+      "kind": "http",
+      "declared_in": [
+        "packages/cli/src/utils/schema.ts:36"
+      ],
+      "at": "packages/cli/src/utils/fetch.ts:102"
+    },
+    {
+      "from": "@chakra-ui/codemod",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "packages/codemod/package.json:64"
+      ]
+    },
+    {
+      "from": "@chakra-ui/codemod",
+      "to": "@chakra-ui/cli",
+      "kind": "process",
+      "declared_in": [
+        "packages/codemod/src/upgrade.ts:164"
+      ],
+      "at": "packages/codemod/src/upgrade.ts:164"
+    },
+    {
+      "from": "@chakra-ui/panda-preset",
+      "to": "@chakra-ui/cli",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "packages/panda-preset/package.json:65"
+      ],
+      "at": "packages/panda-preset/package.json:35"
+    },
+    {
+      "from": "@chakra-ui/react",
+      "to": "@chakra-ui/compositions",
+      "kind": "tsconfig path",
+      "declared_in": [
+        "packages/react/tsconfig.json:12"
+      ],
+      "at": ".storybook/preview.tsx:4"
+    },
+    {
+      "from": "@chakra-ui/www",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "apps/www/package.json:23",
+        "apps/www/tsconfig.json:26"
+      ],
+      "at": "apps/www/utils/get-component-list.ts:10"
+    },
+    {
+      "from": "@chakra-ui/www",
+      "to": "@chakra-ui/charts",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "apps/www/package.json:24",
+        "apps/www/tsconfig.json:27"
+      ]
+    },
+    {
+      "from": "@chakra-ui/www",
+      "to": "@chakra-ui/compositions",
+      "kind": "path dependency",
+      "declared_in": [
+        "apps/www/package.json:28",
+        "apps/www/tsconfig.json:28"
+      ],
+      "at": "apps/www/components/example.tsx:27"
+    },
+    {
+      "from": "@chakra-ui/compositions",
+      "to": "@chakra-ui/charts",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "apps/compositions/package.json:20"
+      ]
+    },
+    {
+      "from": "@chakra-ui/compositions",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "apps/compositions/package.json:21"
+      ]
+    },
+    {
+      "from": "@chakra-ui/react-mcp",
+      "to": "@chakra-ui/www",
+      "kind": "http",
+      "declared_in": [
+        "apps/mcp/src/lib/fetch.ts:29"
+      ],
+      "at": "apps/mcp/src/lib/fetch.ts:82"
+    },
+    {
+      "from": "sandbox-iframe",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/iframe/package.json:15"
+      ]
+    },
+    {
+      "from": "next-app-streaming",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/next-app-streaming/package.json:13"
+      ]
+    },
+    {
+      "from": "next-app",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/next-app/package.json:12"
+      ]
+    },
+    {
+      "from": "next-pages",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/next-pages/package.json:12"
+      ]
+    },
+    {
+      "from": "panda-preset",
+      "to": "@chakra-ui/panda-preset",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/panda-preset/package.json:17"
+      ],
+      "at": "sandbox/panda-preset/panda.config.ts:4"
+    },
+    {
+      "from": "react-router-ts",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/react-router/package.json:13"
+      ]
+    },
+    {
+      "from": "react-router-ts",
+      "to": "@chakra-ui/cli",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/react-router/package.json:27"
+      ]
+    },
+    {
+      "from": "remix-ts",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/remix-ts/package.json:15"
+      ]
+    },
+    {
+      "from": "shadow-dom",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/shadow-dom/package.json:15"
+      ]
+    },
+    {
+      "from": "storybook-ts",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/storybook-ts/package.json:22"
+      ]
+    },
+    {
+      "from": "tanstack-router-ts",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/tanstack-router/package.json:12"
+      ]
+    },
+    {
+      "from": "tanstack-router-ts",
+      "to": "@chakra-ui/cli",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/tanstack-router/package.json:21"
+      ]
+    },
+    {
+      "from": "vite-jsx",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/vite-jsx/package.json:13"
+      ]
+    },
+    {
+      "from": "vite-ts",
+      "to": "@chakra-ui/react",
+      "kind": "workspace dependency",
+      "declared_in": [
+        "sandbox/vite-ts/package.json:11"
+      ]
+    }
+  ],
+  "externals": [
+    {
+      "name": "Chakra UI Pro API",
+      "type": "servizio o API",
+      "declared_in": [
+        "packages/cli/src/utils/fetch.ts:90",
+        "apps/mcp/src/lib/fetch.ts:30"
+      ],
+      "used_by": [
+        "packages/cli/src/utils/fetch.ts::fetchProBlocks",
+        "packages/cli/src/utils/fetch.ts::fetchProBlock",
+        "apps/mcp/src/lib/fetch.ts::fetchProBlocks",
+        "apps/mcp/src/lib/fetch.ts::fetchProBlock"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/www/lib/get-github-stars.ts:11",
+        ".changeset/config.json:4"
+      ],
+      "used_by": [
+        "apps/www/lib/get-github-stars.ts::getGithubStars",
+        ".github/workflows/release.yml:46"
+      ]
+    },
+    {
+      "name": "npm",
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/www/lib/get-npm-downloads.ts:8",
+        ".github/composite-actions/install/action.yml:14",
+        "apps/mcp/scripts/release.sh:20"
+      ],
+      "used_by": [
+        "apps/www/lib/get-npm-downloads.ts::getNpmDownloads",
+        ".github/workflows/release.yml:48",
+        "apps/mcp/scripts/release.sh:32",
+        "packages/codemod/src/upgrade.ts:313"
+      ]
+    },
+    {
+      "name": "Discord",
+      "registry": "discord",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/www/lib/get-discord-members.ts:8"
+      ],
+      "used_by": [
+        "apps/www/lib/get-discord-members.ts::getDiscordMembers"
+      ]
+    },
+    {
+      "name": "Open Collective",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/www/lib/get-sponsors.ts:38",
+        "apps/www/lib/get-sponsors.ts:197"
+      ],
+      "used_by": [
+        "apps/www/lib/get-sponsors.ts::getSponsors"
+      ]
+    },
+    {
+      "name": "Ark UI types API",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/www/scripts/generate-types.ts:24"
+      ],
+      "used_by": [
+        "apps/www/scripts/generate-types.ts::fetchArkComponents"
+      ]
+    },
+    {
+      "name": "Plausible",
+      "registry": "plausible",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/www/app/layout.tsx:88"
+      ],
+      "used_by": [
+        "apps/www/app/layout.tsx:88"
+      ]
+    },
+    {
+      "name": "Slack",
+      "registry": "slack",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/slack.ts:13",
+        "apps/www/app/actions.ts:4"
+      ],
+      "used_by": [
+        "scripts/slack.ts::main",
+        "apps/www/app/actions.ts::submitEnterpriseForm"
+      ]
+    },
+    {
+      "name": "StackBlitz",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/www/package.json:43"
+      ],
+      "used_by": [
+        "apps/www/lib/stackblitz.ts::openInStackblitzReact"
+      ]
+    },
+    {
+      "name": "Vercel",
+      "registry": "vercel",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/mcp/vercel.json:5",
+        "apps/www/lib/constants.ts:2"
+      ],
+      "used_by": [
+        "apps/mcp/src/http.ts:155"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/quality.yml:3",
+        ".github/workflows/release.yml:3",
+        ".github/workflows/issue-stale.yml:2"
+      ],
+      "used_by": [
+        ".github/workflows/quality.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/issue-stale.yml"
+      ]
+    },
+    {
+      "name": "Renovate",
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": [
+        "renovate.json:2"
+      ],
+      "used_by": [
+        "renovate.json"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/",
+        "kind": "page",
+        "handler": "apps/www/app/page.tsx::Page",
+        "at": "apps/www/app/page.tsx:47",
+        "literal": "export default function Page()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/docs/[...slug]",
+        "kind": "page",
+        "handler": "apps/www/app/docs/[...slug]/page.tsx::Page",
+        "at": "apps/www/app/docs/[...slug]/page.tsx:20",
+        "literal": "export default async function Page"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/blog",
+        "kind": "page",
+        "handler": "apps/www/app/blog/page.tsx::BlogPage",
+        "at": "apps/www/app/blog/page.tsx:15",
+        "literal": "export default function BlogPage()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/blog/[slug]",
+        "kind": "page",
+        "handler": "apps/www/app/blog/[slug]/page.tsx::BlogPostPage",
+        "at": "apps/www/app/blog/[slug]/page.tsx:38",
+        "literal": "export default async function BlogPostPage"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/guides",
+        "kind": "page",
+        "handler": "apps/www/app/guides/page.tsx::GuidePage",
+        "at": "apps/www/app/guides/page.tsx:33",
+        "literal": "export default function GuidePage()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/guides/[slug]",
+        "kind": "page",
+        "handler": "apps/www/app/guides/[slug]/page.tsx::BlogPostPage",
+        "at": "apps/www/app/guides/[slug]/page.tsx:37",
+        "literal": "export default async function BlogPostPage"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/showcase",
+        "kind": "page",
+        "handler": "apps/www/app/showcase/page.tsx::ShowcasePage",
+        "at": "apps/www/app/showcase/page.tsx:86",
+        "literal": "export default function ShowcasePage()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/shipped",
+        "kind": "page",
+        "handler": "apps/www/app/shipped/page.tsx::ShippedPage",
+        "at": "apps/www/app/shipped/page.tsx:188",
+        "literal": "export default function ShippedPage()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/shipped/[slug]",
+        "kind": "page",
+        "handler": "apps/www/app/shipped/[slug]/page.tsx::ShippedStoryPage",
+        "at": "apps/www/app/shipped/[slug]/page.tsx:44",
+        "literal": "export default async function ShippedStoryPage"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/playground",
+        "kind": "page",
+        "handler": "apps/www/app/playground/page.tsx::Page",
+        "at": "apps/www/app/playground/page.tsx:50",
+        "literal": "export default async function Page()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/props",
+        "kind": "page",
+        "handler": "apps/www/app/props/page.tsx::Page",
+        "at": "apps/www/app/props/page.tsx:4",
+        "literal": "export default function Page()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/launch-week",
+        "kind": "page",
+        "handler": "apps/www/app/launch-week/page.tsx::LaunchWeekPage",
+        "at": "apps/www/app/launch-week/page.tsx:283",
+        "literal": "export default function LaunchWeekPage()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/api/types",
+        "kind": "route handler",
+        "handler": "apps/www/app/api/types/route.ts::GET",
+        "at": "apps/www/app/api/types/route.ts:5",
+        "literal": "export async function GET()",
+        "middleware": "apps/www/middleware.ts::middleware"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/api/types/[component]",
+        "kind": "route handler",
+        "handler": "apps/www/app/api/types/[component]/route.ts::GET",
+        "at": "apps/www/app/api/types/[component]/route.ts:14",
+        "literal": "export async function GET",
+        "middleware": "apps/www/middleware.ts::middleware"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/api/theme",
+        "kind": "route handler",
+        "handler": "apps/www/app/api/theme/route.ts::GET",
+        "at": "apps/www/app/api/theme/route.ts:15",
+        "literal": "export async function GET()",
+        "middleware": "apps/www/middleware.ts::middleware"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/api/theme/[...slug]",
+        "kind": "route handler",
+        "handler": "apps/www/app/api/theme/[...slug]/route.ts::GET",
+        "at": "apps/www/app/api/theme/[...slug]/route.ts:9",
+        "literal": "export async function GET",
+        "middleware": "apps/www/middleware.ts::middleware",
+        "note": "tokens, semantic-tokens, layer-styles, text-styles, animation-styles and per-category files of public/r/theme, with ?search="
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/api/example/[id]",
+        "kind": "route handler",
+        "handler": "apps/www/app/api/example/[id]/route.ts::GET",
+        "at": "apps/www/app/api/example/[id]/route.ts:19",
+        "literal": "export async function GET",
+        "middleware": "apps/www/middleware.ts::middleware"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/api/search",
+        "kind": "route handler",
+        "handler": "apps/www/app/api/search/route.ts::GET",
+        "at": "apps/www/app/api/search/route.ts:56",
+        "literal": "export async function GET",
+        "middleware": "apps/www/middleware.ts::middleware"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms.txt",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms.txt/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms.txt/route.ts:5",
+        "literal": "export const GET"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms.txt/[...slug]",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms.txt/[...slug]/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms.txt/[...slug]/route.ts:9",
+        "literal": "export async function GET",
+        "note": "also reached by the rewrite of /docs/:path*.mdx at apps/www/next.config.mjs:13"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-full.txt",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-full.txt/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-full.txt/route.ts:6",
+        "literal": "export async function GET()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-components.txt",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-components.txt/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-components.txt/route.ts:6",
+        "literal": "export async function GET()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-charts.txt",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-charts.txt/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-charts.txt/route.ts:6",
+        "literal": "export async function GET()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-styling.txt",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-styling.txt/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-styling.txt/route.ts:5",
+        "literal": "export async function GET()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-theming.txt",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-theming.txt/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-theming.txt/route.ts:5",
+        "literal": "export async function GET()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-v3-migration.txt",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-v3-migration.txt/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-v3-migration.txt/route.ts:5",
+        "literal": "export async function GET()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-component",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-component/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-component/route.ts:6",
+        "literal": "export async function GET()"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/llms-component/[component]",
+        "kind": "route handler",
+        "handler": "apps/www/app/(llms)/llms-component/[component]/route.ts::GET",
+        "at": "apps/www/app/(llms)/llms-component/[component]/route.ts:14",
+        "literal": "export async function GET"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/og",
+        "kind": "route handler",
+        "handler": "apps/www/app/og/route.tsx::GET",
+        "at": "apps/www/app/og/route.tsx:11",
+        "literal": "export async function GET",
+        "note": "edge runtime"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/r/examples/[component].json",
+        "kind": "static file",
+        "handler": "apps/www/public/r/examples",
+        "at": "apps/www/public/r/examples/blockquote.json:1",
+        "literal": "{"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "method": "GET",
+        "path": "/compositions/[id].json",
+        "kind": "static file",
+        "handler": "apps/www/public/compositions",
+        "at": "apps/www/public/compositions/blockquote.json:1",
+        "literal": "{"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "method": "POST",
+        "path": "/mcp",
+        "handler": "apps/mcp/src/http.ts:19",
+        "at": "apps/mcp/src/http.ts:19",
+        "note": "Streamable HTTP: an initialize request without mcp-session-id opens a session"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "method": "GET",
+        "path": "/mcp",
+        "handler": "apps/mcp/src/http.ts::handleSessionRequest",
+        "at": "apps/mcp/src/http.ts:91"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "method": "DELETE",
+        "path": "/mcp",
+        "handler": "apps/mcp/src/http.ts::handleSessionRequest",
+        "at": "apps/mcp/src/http.ts:92"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "method": "GET",
+        "path": "/sse",
+        "handler": "apps/mcp/src/http.ts:95",
+        "at": "apps/mcp/src/http.ts:95",
+        "note": "legacy SSE transport"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "method": "POST",
+        "path": "/messages",
+        "handler": "apps/mcp/src/http.ts:110",
+        "at": "apps/mcp/src/http.ts:110",
+        "note": "legacy SSE messages, ?sessionId="
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "method": "GET",
+        "path": "/",
+        "handler": "apps/mcp/src/http.ts:122",
+        "at": "apps/mcp/src/http.ts:122"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "method": "GET",
+        "path": "/health",
+        "handler": "apps/mcp/src/http.ts:137",
+        "at": "apps/mcp/src/http.ts:137"
+      }
+    ],
+    "page": [
+      {
+        "module": "@chakra-ui/www",
+        "template": "apps/www/app/page.tsx",
+        "route": "/",
+        "title": "Chakra UI",
+        "layout": "apps/www/app/layout.tsx",
+        "rendered_by": "apps/www/app/page.tsx::Page"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "template": "apps/www/app/docs/[...slug]/page.tsx",
+        "route": "/docs/[...slug]",
+        "title": "the document's title",
+        "layout": "apps/www/app/docs/layout.tsx",
+        "rendered_by": "apps/www/app/docs/[...slug]/page.tsx::Page"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "template": "apps/www/app/blog/page.tsx",
+        "route": "/blog",
+        "title": "Blog",
+        "layout": "apps/www/app/blog/layout.tsx",
+        "rendered_by": "apps/www/app/blog/page.tsx::BlogPage"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "template": "apps/www/app/guides/page.tsx",
+        "route": "/guides",
+        "title": "Guides",
+        "layout": "apps/www/app/guides/layout.tsx",
+        "rendered_by": "apps/www/app/guides/page.tsx::GuidePage"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "template": "apps/www/app/showcase/page.tsx",
+        "route": "/showcase",
+        "title": "Showcase",
+        "layout": "apps/www/app/showcase/layout.tsx",
+        "rendered_by": "apps/www/app/showcase/page.tsx::ShowcasePage"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "template": "apps/www/app/shipped/page.tsx",
+        "route": "/shipped",
+        "title": "Shipped",
+        "layout": "apps/www/app/shipped/layout.tsx",
+        "rendered_by": "apps/www/app/shipped/page.tsx::ShippedPage"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "template": "apps/www/app/playground/page.tsx",
+        "route": "/playground",
+        "title": "Playground",
+        "layout": "apps/www/app/playground/layout.tsx",
+        "rendered_by": "apps/www/app/playground/page.tsx::Page"
+      },
+      {
+        "module": "sandbox-iframe",
+        "template": "sandbox/iframe/index.html",
+        "route": "/",
+        "rendered_by": "sandbox/iframe/src/App.tsx"
+      },
+      {
+        "module": "shadow-dom",
+        "template": "sandbox/shadow-dom/index.html",
+        "route": "/",
+        "rendered_by": "sandbox/shadow-dom/src/App.tsx"
+      },
+      {
+        "module": "vite-ts",
+        "template": "sandbox/vite-ts/index.html",
+        "route": "/",
+        "rendered_by": "sandbox/vite-ts/src/App.tsx"
+      },
+      {
+        "module": "vite-jsx",
+        "template": "sandbox/vite-jsx/index.html",
+        "route": "/",
+        "rendered_by": "sandbox/vite-jsx/src/App.jsx"
+      },
+      {
+        "module": "panda-preset",
+        "template": "sandbox/panda-preset/index.html",
+        "route": "/",
+        "rendered_by": "sandbox/panda-preset/src/App.tsx"
+      },
+      {
+        "module": "next-app",
+        "template": "sandbox/next-app/app/page.tsx",
+        "route": "/"
+      },
+      {
+        "module": "next-app",
+        "template": "sandbox/next-app/app/dialog-repro/page.tsx",
+        "route": "/dialog-repro"
+      },
+      {
+        "module": "next-app-streaming",
+        "template": "sandbox/next-app-streaming/app/page.tsx",
+        "route": "/"
+      },
+      {
+        "module": "next-app-streaming",
+        "template": "sandbox/next-app-streaming/app/stream/page.tsx",
+        "route": "/stream"
+      },
+      {
+        "module": "next-pages",
+        "template": "sandbox/next-pages/pages/index.tsx",
+        "route": "/"
+      },
+      {
+        "module": "remix-ts",
+        "template": "sandbox/remix-ts/app/routes/_index.tsx",
+        "route": "/"
+      },
+      {
+        "module": "react-router-ts",
+        "template": "sandbox/react-router/app/routes/home.tsx",
+        "route": "/",
+        "declared_in": "sandbox/react-router/app/routes.ts"
+      },
+      {
+        "module": "tanstack-router-ts",
+        "template": "sandbox/tanstack-router/src/routes/index.tsx",
+        "route": "/"
+      },
+      {
+        "module": "tanstack-router-ts",
+        "template": "sandbox/tanstack-router/src/routes/about.tsx",
+        "route": "/about"
+      },
+      {
+        "module": "chakra-ui",
+        "template": "packages/react/__stories__",
+        "route": "Storybook stories",
+        "rendered_by": ".storybook/main.ts:4"
+      },
+      {
+        "module": "storybook-ts",
+        "template": "sandbox/storybook-ts/stories/button.stories.tsx",
+        "route": "Storybook stories"
+      }
+    ],
+    "action": [
+      {
+        "module": "@chakra-ui/cli",
+        "kind": "cli command",
+        "name": "typegen <source>",
+        "symbol": "packages/cli/src/commands/typegen.ts::TypegenCommand",
+        "at": "packages/cli/src/commands/typegen.ts:41"
+      },
+      {
+        "module": "@chakra-ui/cli",
+        "kind": "cli command",
+        "name": "snippet add / snippet list",
+        "symbol": "packages/cli/src/commands/snippet.ts::SnippetCommand",
+        "at": "packages/cli/src/commands/snippet.ts:27"
+      },
+      {
+        "module": "@chakra-ui/cli",
+        "kind": "cli command",
+        "name": "blocks add / blocks list",
+        "symbol": "packages/cli/src/commands/blocks.ts::BlocksCommand",
+        "at": "packages/cli/src/commands/blocks.ts:52"
+      },
+      {
+        "module": "@chakra-ui/cli",
+        "kind": "cli command",
+        "name": "eject",
+        "symbol": "packages/cli/src/commands/eject.ts::EjectCommand",
+        "at": "packages/cli/src/commands/eject.ts:23"
+      },
+      {
+        "module": "@chakra-ui/cli",
+        "kind": "cli command",
+        "name": "component list / props / example",
+        "symbol": "packages/cli/src/commands/component.ts::ComponentCommand",
+        "at": "packages/cli/src/commands/component.ts:13"
+      },
+      {
+        "module": "@chakra-ui/cli",
+        "kind": "cli command",
+        "name": "theme",
+        "symbol": "packages/cli/src/commands/theme.ts::ThemeCommand",
+        "at": "packages/cli/src/commands/theme.ts:17"
+      },
+      {
+        "module": "@chakra-ui/cli",
+        "kind": "cli command",
+        "name": "docs <query>",
+        "symbol": "packages/cli/src/commands/docs.ts::DocsCommand",
+        "at": "packages/cli/src/commands/docs.ts:9"
+      },
+      {
+        "module": "@chakra-ui/codemod",
+        "kind": "cli command",
+        "name": "upgrade [revision]",
+        "symbol": "packages/codemod/src/upgrade.ts::upgrade",
+        "at": "packages/codemod/src/index.ts:22"
+      },
+      {
+        "module": "@chakra-ui/codemod",
+        "kind": "cli command",
+        "name": "list",
+        "symbol": "packages/codemod/src/index.ts::run",
+        "at": "packages/codemod/src/index.ts:41"
+      },
+      {
+        "module": "@chakra-ui/codemod",
+        "kind": "cli command",
+        "name": "transform <transform> <path>",
+        "symbol": "packages/codemod/src/run-transform.ts::runTransform",
+        "at": "packages/codemod/src/index.ts:53"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "list_components",
+        "symbol": "apps/mcp/src/tools/list-components.ts::listComponentsTool",
+        "at": "apps/mcp/src/tools/list-components.ts:5"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "get_component_props",
+        "symbol": "apps/mcp/src/tools/get-component-props.ts::getComponentPropsTool",
+        "at": "apps/mcp/src/tools/get-component-props.ts:6"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "get_component_example",
+        "symbol": "apps/mcp/src/tools/get-component-example.ts::getComponentExampleTool",
+        "at": "apps/mcp/src/tools/get-component-example.ts:6"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "get_theme",
+        "symbol": "apps/mcp/src/tools/get-theme.ts::getThemeTool",
+        "at": "apps/mcp/src/tools/get-theme.ts:5"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "customize_theme",
+        "symbol": "apps/mcp/src/tools/customize-theme.ts::customizeThemeTool",
+        "at": "apps/mcp/src/tools/customize-theme.ts:184"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "search_docs",
+        "symbol": "apps/mcp/src/tools/search-docs.ts::searchDocsTool",
+        "at": "apps/mcp/src/tools/search-docs.ts:6"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "installation",
+        "symbol": "apps/mcp/src/tools/installation.ts::installationTool",
+        "at": "apps/mcp/src/tools/installation.ts:204"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "v2_to_v3_code_review",
+        "symbol": "apps/mcp/src/tools/v2-to-v3-migration.ts::v2ToV3MigrationTool",
+        "at": "apps/mcp/src/tools/v2-to-v3-migration.ts:1040"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "list_component_templates",
+        "symbol": "apps/mcp/src/tools/list-component-templates.ts::listComponentTemplatesTool",
+        "at": "apps/mcp/src/tools/list-component-templates.ts:5",
+        "note": "disabled without an API key"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "kind": "mcp tool",
+        "name": "get_component_templates",
+        "symbol": "apps/mcp/src/tools/get-component-templates.ts::getComponentTemplatesTool",
+        "at": "apps/mcp/src/tools/get-component-templates.ts:9",
+        "note": "disabled without an API key"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "kind": "server action",
+        "name": "submitEnterpriseForm",
+        "symbol": "apps/www/app/actions.ts::submitEnterpriseForm",
+        "at": "apps/www/app/actions.ts:11",
+        "note": "not imported by any file at this commit"
+      },
+      {
+        "module": "@chakra-ui/www",
+        "kind": "ui control",
+        "name": "Open in StackBlitz",
+        "symbol": "apps/www/components/stackblitz-button.tsx::StackblitzButton",
+        "at": "apps/www/components/stackblitz-button.tsx:10"
+      }
+    ],
+    "main": [
+      {
+        "module": "@chakra-ui/cli",
+        "symbol": "packages/cli/bin/index.js",
+        "at": "packages/cli/bin/index.js:2",
+        "how": "bin chakra: imports dist/esm/index.js and calls run(); needs a build first"
+      },
+      {
+        "module": "@chakra-ui/codemod",
+        "symbol": "packages/codemod/bin/index.js",
+        "at": "packages/codemod/bin/index.js:2",
+        "how": "bin chakra-codemod: imports dist/esm/index.js; needs a build first"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "symbol": "apps/mcp/src/stdio.ts::main",
+        "at": "apps/mcp/src/stdio.ts:6",
+        "how": "bin chakra-ui-mcp = dist/stdio.js built by tsup"
+      },
+      {
+        "module": "@chakra-ui/react-mcp",
+        "symbol": "apps/mcp/src/http.ts",
+        "at": "apps/mcp/src/http.ts:149",
+        "how": "tsx --watch src/http.ts (serve) listens on PORT or 3000 outside production; tsup builds it to api/index.js for Vercel"
+      },
+      {
+        "module": "chakra-ui",
+        "symbol": "scripts/build/main.ts::main",
+        "at": "scripts/build/main.ts:4",
+        "how": "tsx ../../scripts/build/main.ts from each published package (build, build:fast, dev)"
+      },
+      {
+        "module": "chakra-ui",
+        "symbol": "scripts/slack.ts::main",
+        "at": "scripts/slack.ts:12",
+        "how": "pnpm slack after a publish"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "chakra-ui",
+        "what": "close stale issues and pull requests",
+        "cron": "0 1 * * *",
+        "at": ".github/workflows/issue-stale.yml:5"
+      }
+    ],
+    "event": [
+      {
+        "module": "chakra-ui",
+        "what": "push or pull request to main runs the quality workflow",
+        "at": ".github/workflows/quality.yml:4"
+      },
+      {
+        "module": "chakra-ui",
+        "what": "push to main under packages/ or .changeset/ runs the release workflow",
+        "at": ".github/workflows/release.yml:4"
+      },
+      {
+        "module": "chakra-ui",
+        "what": "git pre-commit and commit-msg hooks",
+        "at": ".husky/pre-commit:1"
+      }
+    ],
+    "test": [
+      {
+        "module": "chakra-ui",
+        "runner": "vitest",
+        "at": "vite.config.ts:18",
+        "files": 91,
+        "pattern": "**/*test.{ts,tsx}",
+        "configured_in": "vite.config.ts",
+        "note": "runs packages/react/__tests__ (37), packages/cli/__tests__ (3) and packages/codemod/__tests__ (51) in jsdom"
+      },
+      {
+        "module": "@chakra-ui/react",
+        "runner": "vitest",
+        "at": "packages/react/__tests__/system.test.ts:3",
+        "files": 37,
+        "pattern": "packages/react/__tests__/*test.{ts,tsx}",
+        "configured_in": "vite.config.ts"
+      },
+      {
+        "module": "@chakra-ui/react",
+        "runner": "vitest bench",
+        "at": "packages/react/__tests__/token-cloning.bench.ts",
+        "files": 4,
+        "pattern": "**/*.bench.{ts,tsx}",
+        "configured_in": "vite.config.ts"
+      },
+      {
+        "module": "@chakra-ui/cli",
+        "runner": "vitest",
+        "at": "packages/cli/__tests__/io.test.ts",
+        "files": 3,
+        "pattern": "**/__tests__/**/*.test.{ts,tsx}",
+        "configured_in": "packages/cli/vitest.config.ts"
+      },
+      {
+        "module": "@chakra-ui/codemod",
+        "runner": "vitest",
+        "at": "packages/codemod/__tests__/accordion.test.ts",
+        "files": 51,
+        "pattern": "**/__tests__/**/*.test.{ts,tsx}",
+        "configured_in": "packages/codemod/vitest.config.ts"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:102",
+      "from": "@chakra-ui/cli",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/types",
+      "handler": "apps/www/app/api/types/route.ts::GET",
+      "address": "CHAKRA_DOCS_URL"
+    },
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:113",
+      "from": "@chakra-ui/cli",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/types/[component]",
+      "handler": "apps/www/app/api/types/[component]/route.ts::GET",
+      "address": "CHAKRA_DOCS_URL"
+    },
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:126",
+      "from": "@chakra-ui/cli",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/r/examples/[component].json",
+      "handler": "apps/www/public/r/examples",
+      "address": "CHAKRA_DOCS_URL",
+      "note": "a static file of public/, not a route handler"
+    },
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:137",
+      "from": "@chakra-ui/cli",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/theme",
+      "handler": "apps/www/app/api/theme/route.ts::GET",
+      "address": "CHAKRA_DOCS_URL"
+    },
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:147",
+      "from": "@chakra-ui/cli",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/search",
+      "handler": "apps/www/app/api/search/route.ts::GET",
+      "address": "CHAKRA_DOCS_URL"
+    },
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:72",
+      "from": "@chakra-ui/cli",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/compositions/index.json",
+      "handler": "apps/www/public/compositions/index.json",
+      "address": "REGISTRY_URL",
+      "note": "static file; the default REGISTRY_URL is https://chakra-v3-docs.vercel.app"
+    },
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:79",
+      "from": "@chakra-ui/cli",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/compositions/[id].json",
+      "handler": "apps/www/public/compositions",
+      "address": "REGISTRY_URL"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:82",
+      "from": "@chakra-ui/react-mcp",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/types",
+      "handler": "apps/www/app/api/types/route.ts::GET",
+      "address": "https://chakra-ui.com",
+      "note": "the base URL is hard-coded at apps/mcp/src/lib/fetch.ts:29"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:93",
+      "from": "@chakra-ui/react-mcp",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/types/[component]",
+      "handler": "apps/www/app/api/types/[component]/route.ts::GET",
+      "address": "https://chakra-ui.com"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:104",
+      "from": "@chakra-ui/react-mcp",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/r/examples/[component].json",
+      "handler": "apps/www/public/r/examples",
+      "address": "https://chakra-ui.com"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:174",
+      "from": "@chakra-ui/react-mcp",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/theme",
+      "handler": "apps/www/app/api/theme/route.ts::GET",
+      "address": "https://chakra-ui.com"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:182",
+      "from": "@chakra-ui/react-mcp",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/theme/[...slug]",
+      "handler": "apps/www/app/api/theme/[...slug]/route.ts::GET",
+      "address": "https://chakra-ui.com",
+      "note": "/api/theme/tokens"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:201",
+      "from": "@chakra-ui/react-mcp",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/search",
+      "handler": "apps/www/app/api/search/route.ts::GET",
+      "address": "https://chakra-ui.com"
+    },
+    {
+      "caller": "apps/www/lib/stackblitz.ts:154",
+      "from": "@chakra-ui/www",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/api/example/[id]",
+      "handler": "apps/www/app/api/example/[id]/route.ts::GET",
+      "address": "BASE_URL"
+    },
+    {
+      "caller": "apps/www/lib/stackblitz.ts:147",
+      "from": "@chakra-ui/www",
+      "module": "@chakra-ui/www",
+      "method": "GET",
+      "path": "/compositions/[id].json",
+      "handler": "apps/www/public/compositions",
+      "address": "BASE_URL"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:90",
+      "to": "Chakra UI Pro API",
+      "what": "GET /api/blocks: the block catalogue"
+    },
+    {
+      "caller": "packages/cli/src/utils/fetch.ts:162",
+      "to": "Chakra UI Pro API",
+      "what": "GET /api/blocks/{category}/{id} with the x-api-key header"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:115",
+      "to": "Chakra UI Pro API",
+      "what": "GET /api/blocks"
+    },
+    {
+      "caller": "apps/mcp/src/lib/fetch.ts:134",
+      "to": "Chakra UI Pro API",
+      "what": "GET /api/blocks/{category}/{id} with the key given to the server"
+    },
+    {
+      "caller": "apps/www/lib/get-github-stars.ts:11",
+      "to": "github",
+      "what": "repos.get of chakra-ui/chakra-ui through Octokit, authenticated by GITHUB_TOKEN when set"
+    },
+    {
+      "caller": "apps/www/lib/get-npm-downloads.ts:7",
+      "to": "npm",
+      "what": "last-month downloads of @chakra-ui/react"
+    },
+    {
+      "caller": "apps/www/lib/get-discord-members.ts:7",
+      "to": "discord",
+      "what": "invite chakra-ui with counts"
+    },
+    {
+      "caller": "apps/www/lib/get-sponsors.ts:38",
+      "to": "Open Collective",
+      "what": "GraphQL query of the collective's backers"
+    },
+    {
+      "caller": "apps/www/lib/get-sponsors.ts:196",
+      "to": "Open Collective",
+      "what": "members/all.json of the collective"
+    },
+    {
+      "caller": "apps/www/app/layout.tsx:88",
+      "to": "plausible",
+      "what": "tracking script loaded by the browser in production"
+    },
+    {
+      "caller": "apps/www/lib/stackblitz.ts:237",
+      "to": "StackBlitz",
+      "what": "sdk.openProject with a generated Vite project"
+    },
+    {
+      "caller": "apps/www/app/actions.ts:26",
+      "to": "slack",
+      "what": "POST of the enterprise form to SLACK_ENTERPRISE_WEBHOOK_URL (unused server action)"
+    },
+    {
+      "caller": "scripts/slack.ts:21",
+      "to": "slack",
+      "what": "POST of the released version to SLACK_WEBHOOK_URL"
+    },
+    {
+      "caller": "packages/codemod/src/upgrade.ts:313",
+      "to": "npm",
+      "what": "spawns the project's package manager to add, remove and execute packages"
+    },
+    {
+      "caller": ".github/workflows/release.yml:48",
+      "to": "npm",
+      "what": "changeset publish of the @chakra-ui packages"
+    },
+    {
+      "caller": "apps/mcp/scripts/release.sh:32",
+      "to": "npm",
+      "what": "release-it publishes @chakra-ui/react-mcp and creates a GitHub release",
+      "note": "cannot run at this commit: the script passes --config ../release-it.json from apps/mcp, and apps/release-it.json does not exist (the file is apps/mcp/release-it.json)"
+    },
+    {
+      "caller": "apps/www/scripts/generate-types.ts:24",
+      "to": "Ark UI types API",
+      "what": "GET /api/types/react and /api/types/react/{component}: the Ark UI prop types merged into public/r/types"
+    }
+  ],
+  "stores": {
+    "fs/apps/www/public/r/types": {
+      "node_type": "filesystem",
+      "kind": "committed JSON files, one per component and an index",
+      "declared_in": [
+        "apps/www/scripts/generate-types.ts:294"
+      ],
+      "writes": [
+        "apps/www/scripts/generate-types.ts:381",
+        "apps/www/scripts/generate-types.ts:221"
+      ],
+      "reads": [
+        "apps/www/lib/read-public-file.ts::readTypesFile"
+      ]
+    },
+    "fs/apps/www/public/r/examples": {
+      "node_type": "filesystem",
+      "kind": "committed JSON files of examples per component",
+      "declared_in": [
+        "apps/www/scripts/generate-examples.ts:21"
+      ],
+      "writes": [
+        "apps/www/scripts/generate-examples.ts:22"
+      ],
+      "reads": [
+        "apps/www/lib/read-public-file.ts::readExampleFile"
+      ]
+    },
+    "fs/apps/www/public/r/theme": {
+      "node_type": "filesystem",
+      "kind": "committed JSON files of the theme specification",
+      "declared_in": [
+        "apps/www/scripts/generate-theme.ts:16"
+      ],
+      "writes": [
+        "apps/www/scripts/generate-theme.ts:65"
+      ],
+      "reads": [
+        "apps/www/app/api/theme/route.ts::readThemeFile",
+        "apps/www/app/api/theme/[...slug]/route.ts:93"
+      ]
+    },
+    "fs/apps/www/public/compositions": {
+      "node_type": "filesystem",
+      "kind": "committed JSON files of the snippets, served statically",
+      "declared_in": [
+        "apps/www/scripts/composition.ts:128"
+      ],
+      "writes": [
+        "apps/www/scripts/composition.ts:132"
+      ],
+      "reads": [
+        "packages/cli/src/utils/fetch.ts::fetchCompositions",
+        "packages/cli/src/utils/fetch.ts::fetchComposition",
+        "apps/www/lib/stackblitz.ts:147"
+      ]
+    },
+    "fs/packages/react/src/styled-system/generated": {
+      "node_type": "filesystem",
+      "kind": "committed generated TypeScript typings",
+      "declared_in": [
+        "packages/cli/src/commands/typegen.ts:29",
+        "package.json:16"
+      ],
+      "writes": [
+        "packages/cli/src/commands/typegen.ts:103"
+      ],
+      "reads": [
+        "packages/react/src/styled-system/css.types.ts:2",
+        "packages/react/src/styled-system/index.ts:49"
+      ]
+    },
+    "fs/apps/www/.velite": {
+      "node_type": "filesystem",
+      "kind": "generated, git-ignored module of compiled content collections",
+      "declared_in": [
+        "apps/www/velite.config.ts:191",
+        ".gitignore:105"
+      ],
+      "writes": [
+        "apps/www/next.config.mjs:49"
+      ],
+      "reads": [
+        "apps/www/app/docs/[...slug]/page.tsx:14",
+        "apps/www/app/blog/page.tsx:1",
+        "apps/www/app/(llms)/llms-full.txt/route.ts:1",
+        "apps/www/app/showcase/page.tsx:17"
+      ]
+    },
+    "memory/mcp/transports": {
+      "node_type": "altro",
+      "kind": "in-process map of open MCP sessions by session id",
+      "declared_in": [
+        "apps/mcp/src/http.ts:13"
+      ],
+      "writes": [
+        "apps/mcp/src/http.ts:34",
+        "apps/mcp/src/http.ts:99"
+      ],
+      "reads": [
+        "apps/mcp/src/http.ts:25",
+        "apps/mcp/src/http.ts:112"
+      ]
+    },
+    "fs/project/chakra-codemod-report.md": {
+      "node_type": "filesystem",
+      "kind": "report written in the migrated project",
+      "declared_in": [
+        "packages/codemod/src/upgrade.ts:463"
+      ],
+      "writes": [
+        "packages/codemod/src/upgrade.ts:464"
+      ],
+      "reads": []
+    },
+    "emotion/cache": {
+      "node_type": "altro",
+      "kind": "Emotion style cache and the document's style sheet",
+      "declared_in": [
+        "packages/react/src/styled-system/factory.tsx:16"
+      ],
+      "writes": [
+        "packages/react/src/styled-system/factory.tsx:57"
+      ],
+      "reads": [
+        "packages/react/src/styled-system/factory.tsx:180"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "REGISTRY_URL",
+      "declared_in": [
+        "packages/cli/src/utils/schema.ts:34"
+      ],
+      "reads": [
+        "packages/cli/src/utils/fetch.ts:72"
+      ],
+      "default": "https://chakra-v3-docs.vercel.app"
+    },
+    {
+      "key": "CHAKRA_DOCS_URL",
+      "declared_in": [
+        "packages/cli/src/utils/schema.ts:36"
+      ],
+      "reads": [
+        "packages/cli/src/utils/fetch.ts:48"
+      ],
+      "default": "https://chakra-ui.com"
+    },
+    {
+      "key": "HTTPS_PROXY",
+      "declared_in": [
+        "packages/cli/src/utils/schema.ts:37"
+      ],
+      "reads": [
+        "packages/cli/src/utils/fetch.ts:36"
+      ]
+    },
+    {
+      "key": "CHAKRA_UI_PRO_API_KEY",
+      "declared_in": [
+        "packages/cli/src/commands/blocks.ts:43"
+      ],
+      "reads": [
+        "packages/cli/src/commands/blocks.ts:43"
+      ],
+      "secret": true
+    },
+    {
+      "key": "LOCAL",
+      "declared_in": [
+        "package.json:16"
+      ],
+      "reads": [
+        "packages/cli/src/commands/typegen.ts:23",
+        "packages/cli/src/utils/io.ts:162"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "declared_in": [
+        "packages/cli/src/commands/typegen.ts:67"
+      ],
+      "reads": [
+        "packages/cli/src/commands/typegen.ts:67"
+      ]
+    },
+    {
+      "key": "CHAKRA_PRO_API_KEY",
+      "declared_in": [
+        "apps/mcp/src/stdio.ts:8"
+      ],
+      "reads": [
+        "apps/mcp/src/stdio.ts:8"
+      ],
+      "secret": true
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "apps/mcp/src/http.ts:145"
+      ],
+      "reads": [
+        "apps/mcp/src/http.ts:145"
+      ],
+      "default": 3000
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        "apps/mcp/src/http.ts:148"
+      ],
+      "reads": [
+        "apps/mcp/src/http.ts:148",
+        "apps/www/app/layout.tsx:86",
+        "packages/react/src/styled-system/factory.tsx:95"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        "apps/www/lib/get-github-stars.ts:4"
+      ],
+      "reads": [
+        "apps/www/lib/get-github-stars.ts:4"
+      ],
+      "secret": true
+    },
+    {
+      "key": "SLACK_ENTERPRISE_WEBHOOK_URL",
+      "declared_in": [
+        "apps/www/app/actions.ts:4"
+      ],
+      "reads": [
+        "apps/www/app/actions.ts:4"
+      ],
+      "secret": true
+    },
+    {
+      "key": "NEXT_PUBLIC_URL",
+      "declared_in": [
+        "apps/www/lib/constants.ts:9"
+      ],
+      "reads": [
+        "apps/www/lib/constants.ts:9"
+      ],
+      "default": "http://localhost:3000"
+    },
+    {
+      "key": "NEXT_PUBLIC_VERCEL_ENV",
+      "declared_in": [
+        "apps/www/lib/constants.ts:2"
+      ],
+      "reads": [
+        "apps/www/lib/constants.ts:2"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL",
+      "declared_in": [
+        "apps/www/lib/constants.ts:3"
+      ],
+      "reads": [
+        "apps/www/lib/constants.ts:3"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_VERCEL_URL",
+      "declared_in": [
+        "apps/www/lib/constants.ts:4"
+      ],
+      "reads": [
+        "apps/www/lib/constants.ts:4"
+      ]
+    },
+    {
+      "key": "VELITE_STARTED",
+      "declared_in": [
+        "apps/www/next.config.mjs:47"
+      ],
+      "reads": [
+        "apps/www/next.config.mjs:46"
+      ]
+    },
+    {
+      "key": "SLACK_WEBHOOK_URL",
+      "declared_in": [
+        ".github/workflows/release.yml:60"
+      ],
+      "reads": [
+        "scripts/slack.ts:13"
+      ],
+      "secret": true
+    },
+    {
+      "key": "NPM_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:53"
+      ],
+      "reads": [
+        "apps/mcp/scripts/release.sh:13"
+      ],
+      "secret": true
+    },
+    {
+      "key": "NODE_AUTH_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:52"
+      ],
+      "reads": [
+        ".github/composite-actions/install/action.yml:14"
+      ],
+      "secret": true
+    },
+    {
+      "key": "USE_EMOTION_REGISTRY",
+      "declared_in": [
+        "sandbox/next-app-streaming/package.json:7"
+      ],
+      "reads": [
+        "sandbox/next-app-streaming/app/layout.tsx:7"
+      ]
+    },
+    {
+      "key": "x-api-key",
+      "kind": "HTTP header of the MCP HTTP endpoints, forwarded to the Pro tools",
+      "declared_in": [
+        "apps/mcp/src/http.ts:21"
+      ],
+      "reads": [
+        "apps/mcp/src/http.ts:21",
+        "apps/mcp/src/http.ts:97"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "the routes of apps/www are files: no line writes the path of a page or route handler, it comes from the place of the file under app/; each route's at is its default export or GET with a literal",
+      "class": "file_based_routing"
+    },
+    {
+      "what": "the CLI and the MCP server call a deployed docs site (CHAKRA_DOCS_URL, REGISTRY_URL, hard-coded https://chakra-ui.com): the routes are joined to the apps/www code by path; which commit is deployed is not in the repository",
+      "class": "deployed_counterpart"
+    },
+    {
+      "what": "/r/examples/*.json and /compositions/*.json are static files of apps/www/public, not route handlers; their handler is the folder",
+      "class": "static_file_route"
+    },
+    {
+      "what": "apps/www/app/actions.ts::submitEnterpriseForm is a server action that no file imports at this commit",
+      "class": "dead_code"
+    },
+    {
+      "what": "the about 1,400 example components of apps/compositions/src/examples and the 120 component folders of packages/react/src/components are not enumerated as entry points: they are imported by the docs pages, Storybook and the registry scripts, not started",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the .velite module that the docs pages and llms routes import is generated at next dev or next build by velite.config.ts and is git-ignored",
+      "class": "generated_not_in_checkout"
+    },
+    {
+      "what": "sandbox/react-router/Dockerfile copies package-lock.json, which is not in the sandbox, and runs npm ci on a package with workspace:* dependencies",
+      "class": "broken_at_commit"
+    },
+    {
+      "what": "apps/mcp/scripts/release.sh runs pnpm release-it --config ../release-it.json from apps/mcp, where apps/release-it.json does not exist; the configuration is apps/mcp/release-it.json",
+      "class": "broken_at_commit"
+    }
+  ]
+}

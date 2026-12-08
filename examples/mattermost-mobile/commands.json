@@ -188,11 +188,10 @@
       "unit": "mattermost-mobile",
       "root": ".",
       "argv": [
-        "patch-package",
-        "&&",
-        "./scripts/postinstall.sh"
+        "npm",
+        "run",
+        "postinstall"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:205",
@@ -245,14 +244,10 @@
       ],
       "root": ".",
       "argv": [
-        "cd",
-        "ios",
-        "&&",
-        "RCT_NEW_ARCH_ENABLED=1",
-        "pod",
-        "install"
+        "npm",
+        "run",
+        "pod-install"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:204",
@@ -361,17 +356,10 @@
       "unit": "mattermost-mobile",
       "root": ".",
       "argv": [
-        "INTUNE_ENABLED=1",
         "npm",
         "run",
-        "intune:link",
-        "&&",
-        "INTUNE_ENABLED=1",
-        "npm",
-        "run",
-        "pod-install"
+        "intune:enable"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:198",
@@ -679,17 +667,8 @@
       "argv": [
         "npm",
         "run",
-        "lint",
-        "&&",
-        "npm",
-        "run",
-        "tsc",
-        "&&",
-        "npm",
-        "run",
-        "test"
+        "check-test"
       ],
-      "shell": true,
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -705,21 +684,10 @@
       "interface": "Mobile app",
       "root": ".",
       "argv": [
-        "cd",
-        "detox",
-        "&&",
         "npm",
         "run",
-        "e2e:android-build",
-        "&&",
-        "npm",
-        "run",
-        "e2e:android-test",
-        "&&",
-        "cd",
-        ".."
+        "e2e:android"
       ],
-      "shell": true,
       "runner": "detox",
       "scope": "ui",
       "surface": "android",
@@ -750,17 +718,10 @@
       "interface": "Mobile app",
       "root": ".",
       "argv": [
-        "cd",
-        "detox",
-        "&&",
         "npm",
         "run",
-        "e2e:ios-test",
-        "&&",
-        "cd",
-        ".."
+        "e2e:ios"
       ],
-      "shell": true,
       "runner": "detox",
       "scope": "ui",
       "source": "project",
@@ -768,7 +729,8 @@
       "declared_in": "package.json:191",
       "has": "e2e:ios-test",
       "what": "Runs the Detox tests on iOS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -868,58 +830,8 @@
         ]
       },
       "what": "Builds, installs and opens the iOS debug app in the simulator.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Mobile app",
-      "root": ".",
-      "argv": [
-        "npm",
-        "run",
-        "android"
-      ],
-      "surface": "android",
-      "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "npm",
-            "install"
-          ],
-          "declared_in": "package.json:2"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "npm",
-            "run",
-            "start"
-          ],
-          "declared_in": "package.json:208"
-        }
-      ],
-      "rests_on": [
-        "package.json:181",
-        "package.json:208",
-        "detox/e2e/support/test_config.ts:18"
-      ],
-      "why": "No file starts everything: the bundler and the Android app are the parts of the repository, and the Mattermost Server they need is started elsewhere.",
-      "needs": {
-        "services": [
-          {
-            "name": "a Mattermost Server on port 8065",
-            "at": "detox/e2e/support/test_config.ts:18"
-          }
-        ]
-      },
-      "what": "Starts the bundler and the Android app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "builds",
@@ -965,7 +877,12 @@
       "declared_in": "package.json:184",
       "has": "build.sh ipa",
       "what": "Builds the iOS package with fastlane.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NotificationService",
+        "MattermostShare",
+        "Gekidou"
+      ]
     },
     {
       "kind": "builds",
@@ -981,7 +898,12 @@
       "declared_in": "package.json:185",
       "has": "ipa simulator",
       "what": "Builds the iOS app for the simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NotificationService",
+        "MattermostShare",
+        "Gekidou"
+      ]
     },
     {
       "kind": "builds",
@@ -997,7 +919,12 @@
       "declared_in": "package.json:186",
       "has": "ipa unsigned",
       "what": "Builds the unsigned iOS package.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NotificationService",
+        "MattermostShare",
+        "Gekidou"
+      ]
     },
     {
       "kind": "builds",
@@ -1246,7 +1173,15 @@
         }
       ],
       "what": "Release package with the JavaScript inside, for Maestro.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "android",
+        "@mattermost/calls-native",
+        "mattermost-hardware-keyboard",
+        "@mattermost/rnshare",
+        "@mattermost/rnutils",
+        "@mattermost/secure-pdf-viewer"
+      ]
     },
     {
       "kind": "builds",
@@ -1349,7 +1284,10 @@
       "has": "tasks.test",
       "evidence": "test-runner/src/test/kotlin/com/mattermost/helpers/push_notification/GeneralErrorHandlingTest.kt",
       "what": "Runs the Kotlin test of the notification error handling on the JVM.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        ":app"
+      ]
     },
     {
       "kind": "prepares",
@@ -1541,13 +1479,10 @@
       "unit": "mattermost-mobile-e2e",
       "root": "detox",
       "argv": [
-        "cd",
-        "utils",
-        "&&",
-        "node",
-        "disable_ios_autofill.js"
+        "npm",
+        "run",
+        "e2e:ios-disable-autofill"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "detox/package.json:58",
@@ -1560,13 +1495,10 @@
       "unit": "mattermost-mobile-e2e",
       "root": "detox",
       "argv": [
-        "cd",
-        "utils",
-        "&&",
-        "node",
-        "generate_detox_config_ci.js"
+        "npm",
+        "run",
+        "detox:config-gen"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "detox/package.json:59",
@@ -1614,75 +1546,6 @@
           "declared_in": ".github/workflows/ci.yml:53"
         }
       ],
-      "what": "Unit tests of the helpers of the suites.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "mattermost-mobile-e2e",
-      "root": "detox",
-      "argv": [
-        "node",
-        "--test",
-        "utils/*.test.js",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/utils/transport_retry.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/utils/synchronization.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/classification_test_helper.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/server_api/client.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/server_api/common.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/server_api/system.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "shared/server-baseline.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/server_baseline.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "e2e/support/server_api/pool_guard.test.ts",
-        "&&",
-        "npx",
-        "tsx",
-        "--test",
-        "provision/plugins.test.ts"
-      ],
-      "shell": true,
-      "runner": "node --test",
-      "scope": "unit",
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "detox/package.json:62",
-      "has": "node --test utils/*.test.js",
       "what": "Unit tests of the helpers of the suites.",
       "in_daodan": "not measured"
     },
@@ -1798,18 +1661,8 @@
       "argv": [
         "npm",
         "run",
-        "detox:config-gen",
-        "&&",
-        "./scripts/run_detox.sh",
-        "test",
-        "-c",
-        "android.emu.debug",
-        "--record-logs",
-        "failing",
-        "--take-screenshots",
-        "failing"
+        "e2e:android-test"
       ],
-      "shell": true,
       "runner": "detox",
       "scope": "ui",
       "surface": "android",
@@ -1832,7 +1685,11 @@
         ]
       },
       "what": "Detox tests on the Android emulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        ":app",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -1842,18 +1699,8 @@
       "argv": [
         "npm",
         "run",
-        "detox:config-gen",
-        "&&",
-        "./scripts/run_detox.sh",
-        "test",
-        "-c",
-        "android.emu.release",
-        "--record-logs",
-        "failing",
-        "--take-screenshots",
-        "failing"
+        "e2e:android-test-release"
       ],
-      "shell": true,
       "runner": "detox",
       "scope": "ui",
       "surface": "android",
@@ -1862,7 +1709,11 @@
       "declared_in": "detox/package.json:52",
       "has": "test -c android.emu.release",
       "what": "Detox tests on the Android release app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        ":app",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -1892,7 +1743,11 @@
         ]
       },
       "what": "One shard of the Detox tests on Android.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        ":app",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -1918,7 +1773,12 @@
       "declared_in": "detox/package.json:54",
       "has": "test -c ios.sim.debug",
       "what": "Detox tests on the iPhone simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "Mattermost",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -1944,7 +1804,12 @@
       "declared_in": "detox/package.json:55",
       "has": "test -c ios.ipad.debug",
       "what": "Detox tests on the iPad simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "Mattermost",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -1970,7 +1835,12 @@
       "declared_in": "detox/package.json:57",
       "has": "test -c ios.sim.release",
       "what": "Detox tests on the iOS release app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "Mattermost",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -2015,7 +1885,12 @@
         }
       ],
       "what": "One shard of the Detox tests on iPhone.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "Mattermost",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -2040,7 +1915,12 @@
       "declared_in": ".github/workflows/e2e-ios-template.yml:777",
       "has": "npm run e2e:ios-ipad-test",
       "what": "One shard of the Detox tests on iPad.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "Mattermost",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -2115,25 +1995,6 @@
       "has": "node webhook_server.js",
       "inside": "detox/scripts/start_webhook_sidecar.sh",
       "what": "Starts the server that plays the integrations.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "mattermost-mobile-e2e",
-      "root": "detox",
-      "argv": [
-        "node",
-        "--inspect",
-        "webhook_server.js"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "detox/package.json:67",
-        "detox/webhook_server.js:82"
-      ],
-      "why": "The webhook server is a Node program, and --inspect is the documented way to attach to it.",
-      "what": "Starts the webhook server with the inspector.",
       "in_daodan": "not measured"
     },
     {
@@ -2254,7 +2115,11 @@
         ]
       },
       "what": "Maestro flows on the Android emulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        ":app",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -2275,7 +2140,12 @@
       "declared_in": "detox/maestro/package.json:7",
       "has": "--platform ios",
       "what": "Maestro flows on the iOS simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "Mattermost",
+        "mattermost-mobile"
+      ]
     },
     {
       "kind": "tests",
@@ -2330,7 +2200,12 @@
         }
       ],
       "what": "Batches of Maestro flows on iOS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "targets": [
+        "Mattermost",
+        "mattermost-mobile"
+      ]
     }
   ],
   "environment": [
@@ -7738,12 +7613,6 @@
   ],
   "gaps": [
     {
-      "class": "not_established",
-      "unit": "Mattermost",
-      "what": "the iOS target has no surface",
-      "why": "the closed list of surfaces (web, webview, desktop, android, windows) has none for iOS, so its starts and its tests are written without surface"
-    },
-    {
       "class": "port_not_declared",
       "unit": ":app",
       "what": "the port of the app on the device",
@@ -7754,12 +7623,6 @@
       "unit": "Mattermost",
       "what": "the port of the app on the simulator",
       "why": "a native app listens on no port; a debug app takes its bundle from Metro on 8081"
-    },
-    {
-      "class": "no_unit_tests",
-      "unit": "mattermost-mobile-maestro",
-      "what": "only interface tests",
-      "why": "the package holds YAML flows and helpers without tests"
     },
     {
       "class": "no_unit_tests",
@@ -7787,12 +7650,6 @@
     },
     {
       "class": "no_tests",
-      "unit": "android",
-      "what": "no test file",
-      "why": "the Gradle root has no sources"
-    },
-    {
-      "class": "no_tests",
       "unit": "Mattermost",
       "what": "no test target",
       "why": "the Xcode project has three targets and none of tests; ios/MattermostTests holds only an Info.plist"
@@ -7808,12 +7665,6 @@
       "unit": "MattermostShare",
       "what": "no test target",
       "why": "the Xcode project has none"
-    },
-    {
-      "class": "no_tests",
-      "unit": "fastlane",
-      "what": "no test file",
-      "why": "the lanes have none"
     },
     {
       "class": "not_established",
@@ -7841,60 +7692,6 @@
     },
     {
       "class": "not_started",
-      "unit": "@mattermost/calls-native",
-      "what": "library",
-      "why": "linked into the app"
-    },
-    {
-      "class": "not_started",
-      "unit": "mattermost-hardware-keyboard",
-      "what": "library",
-      "why": "linked into the app"
-    },
-    {
-      "class": "not_started",
-      "unit": "@mattermost/rnshare",
-      "what": "library",
-      "why": "linked into the app"
-    },
-    {
-      "class": "not_started",
-      "unit": "@mattermost/rnutils",
-      "what": "library",
-      "why": "linked into the app"
-    },
-    {
-      "class": "not_started",
-      "unit": "@mattermost/secure-pdf-viewer",
-      "what": "library",
-      "why": "linked into the app"
-    },
-    {
-      "class": "not_started",
-      "unit": "Gekidou",
-      "what": "library",
-      "why": "a Pod of the iOS targets"
-    },
-    {
-      "class": "not_started",
-      "unit": "android",
-      "what": "virtual root",
-      "why": "the Gradle root of :app"
-    },
-    {
-      "class": "not_started",
-      "unit": "mattermost-mobile-test-runner",
-      "what": "test runner",
-      "why": "it only holds a test"
-    },
-    {
-      "class": "not_started",
-      "unit": "mattermost-mobile-maestro",
-      "what": "test suite",
-      "why": "it only holds flows"
-    },
-    {
-      "class": "not_started",
       "unit": "NotificationService",
       "what": "extension",
       "why": "the system starts it at a push"
@@ -7904,12 +7701,6 @@
       "unit": "MattermostShare",
       "what": "extension",
       "why": "the system starts it from the share sheet"
-    },
-    {
-      "class": "not_started",
-      "unit": "fastlane",
-      "what": "release lanes",
-      "why": "they are run, not started"
     },
     {
       "class": "no_debug",

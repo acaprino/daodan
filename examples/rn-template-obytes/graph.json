@@ -1,0 +1,841 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "rn-template-obytes",
+  "modules": [
+    {
+      "name": "obytesapp",
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript",
+        "css",
+        "json",
+        "yaml",
+        "shell",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "10.12.3",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "node",
+          "version": "20",
+          "declared_in": ".github/actions/setup-node-pnpm-install/action.yml"
+        },
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "javascript",
+        "pnpm",
+        "expo",
+        "expo-router",
+        "expo-dev-client",
+        "expo-image",
+        "expo-localization",
+        "expo-font",
+        "expo-splash-screen",
+        "react",
+        "react-native",
+        "react-native-web",
+        "metro",
+        "tailwindcss",
+        "uniwind",
+        "tailwind-variants",
+        "zustand",
+        "react-native-mmkv",
+        "react-native-nitro-modules",
+        "tanstack-query",
+        "tanstack-form",
+        "react-query-kit",
+        "axios",
+        "zod",
+        "i18next",
+        "react-i18next",
+        "flash-list",
+        "react-native-reanimated",
+        "react-native-gesture-handler",
+        "react-native-keyboard-controller",
+        "moti",
+        "bottom-sheet",
+        "jest",
+        "jest-expo",
+        "testing-library",
+        "maestro",
+        "eslint",
+        "husky",
+        "commitlint",
+        "lint-staged",
+        "eas"
+      ],
+      "start": {
+        "command": "expo start",
+        "declared_in": "package.json:12"
+      },
+      "test": {
+        "command": "pnpm run test:ci",
+        "declared_in": ".github/workflows/test.yml:36",
+        "runner": "jest",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "android",
+      "description": "The Obytes Expo React Native starter app for Android, iOS and web: Expo Router screens, authentication, TanStack Query and Form, Zustand with MMKV storage and Uniwind styling."
+    },
+    {
+      "name": "create-obytes-app",
+      "root": "cli",
+      "tool": "pnpm",
+      "manifest": "cli/package.json",
+      "lockfile": "cli/pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "json",
+        "markdown"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "nodejs",
+        "javascript",
+        "pnpm",
+        "consola",
+        "fs-extra"
+      ],
+      "start": {
+        "command": "node .",
+        "declared_in": "cli/package.json:12"
+      },
+      "runnable": true,
+      "type": "cli",
+      "description": "The create-obytes-app command line, published to npm: clones the template and sets up a new project from it."
+    },
+    {
+      "name": "ossified-orbit",
+      "root": "docs",
+      "tool": "pnpm",
+      "manifest": "docs/package.json",
+      "lockfile": "docs/pnpm-lock.yaml",
+      "languages": [
+        "astro",
+        "typescript",
+        "javascript",
+        "css",
+        "mdx",
+        "markdown",
+        "json"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "astro",
+        "starlight",
+        "starlight-llms-txt",
+        "vite",
+        "typescript",
+        "pnpm",
+        "giscus",
+        "google-analytics"
+      ],
+      "start": {
+        "command": "astro dev",
+        "declared_in": "docs/package.json:6"
+      },
+      "runnable": false,
+      "type": "docs",
+      "description": "The template's documentation site, built with Astro Starlight."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "ossified-orbit",
+      "to": "obytesapp",
+      "kind": "build-file-read",
+      "declared_in": "docs/src/components/code.astro:15"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Posts REST API",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/lib/api/client.tsx:4",
+        "env.ts:13"
+      ],
+      "used_by": [
+        "src/features/feed/api.ts::usePosts",
+        "src/features/feed/api.ts::usePost",
+        "src/features/feed/api.ts::useAddPost"
+      ]
+    },
+    {
+      "registry": "unsplash",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/features/feed/components/post-card.tsx:9"
+      ],
+      "used_by": [
+        "src/features/feed/components/post-card.tsx::PostCard"
+      ]
+    },
+    {
+      "registry": "expodev",
+      "type": "servizio o API",
+      "declared_in": [
+        "app.config.ts:12",
+        "eas.json:5",
+        ".github/actions/eas-build/action.yml:65"
+      ],
+      "used_by": [
+        "app.config.ts",
+        ".github/actions/eas-build/action.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "cli/clone-repo.js:7",
+        "cli/clone-repo.js:25",
+        "docs/src/components/GithubStar.astro:93",
+        ".github/workflows/new-github-release.yml:31"
+      ],
+      "used_by": [
+        "cli/clone-repo.js::getLatestRelease",
+        "cli/clone-repo.js::cloneLastTemplateRelease",
+        "docs/src/components/GithubStar.astro",
+        ".github/workflows/new-github-release.yml",
+        ".github/workflows/stale.yml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:24",
+        ".github/workflows/e2e-android.yml:51",
+        ".github/workflows/stale.yml:5"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml",
+        ".github/workflows/e2e-android.yml",
+        ".github/workflows/stale.yml"
+      ]
+    },
+    {
+      "name": "Maestro Cloud",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/e2e-android-maestro.yml:47"
+      ],
+      "used_by": [
+        ".github/workflows/e2e-android-maestro.yml"
+      ]
+    },
+    {
+      "registry": "google.analytics",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/astro.config.mjs:60",
+        "docs/astro.config.mjs:67"
+      ],
+      "used_by": [
+        "docs/astro.config.mjs"
+      ]
+    },
+    {
+      "name": "Giscus",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/src/components/Comments.astro:14"
+      ],
+      "used_by": [
+        "docs/src/components/Comments.astro",
+        "docs/src/components/LastUpdated.astro"
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/astro.config.mjs:40",
+        "docs/astro.config.mjs:54"
+      ],
+      "used_by": [
+        "docs/astro.config.mjs"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "page": [
+      {
+        "module": "obytesapp",
+        "route": "/",
+        "template": "src/app/(app)/index.tsx",
+        "rendered_by": "src/features/feed/feed-screen.tsx::FeedScreen",
+        "at": "src/app/(app)/index.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/style",
+        "template": "src/app/(app)/style.tsx",
+        "rendered_by": "src/features/style-demo/style-screen.tsx::StyleScreen",
+        "at": "src/app/(app)/style.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/settings",
+        "template": "src/app/(app)/settings.tsx",
+        "rendered_by": "src/features/settings/settings-screen.tsx::SettingsScreen",
+        "at": "src/app/(app)/settings.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/onboarding",
+        "template": "src/app/onboarding.tsx",
+        "rendered_by": "src/features/onboarding/onboarding-screen.tsx::OnboardingScreen",
+        "at": "src/app/onboarding.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/login",
+        "template": "src/app/login.tsx",
+        "rendered_by": "src/features/auth/login-screen.tsx::LoginScreen",
+        "at": "src/app/login.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/feed/[id]",
+        "template": "src/app/feed/[id].tsx",
+        "rendered_by": "src/features/feed/post-detail-screen.tsx::PostDetailScreen",
+        "at": "src/app/feed/[id].tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/feed/add-post",
+        "template": "src/app/feed/add-post.tsx",
+        "rendered_by": "src/features/feed/add-post-screen.tsx::AddPostScreen",
+        "at": "src/app/feed/add-post.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/[...messing]",
+        "template": "src/app/[...messing].tsx",
+        "rendered_by": "src/app/[...messing].tsx::NotFoundScreen",
+        "at": "src/app/[...messing].tsx:5"
+      },
+      {
+        "module": "obytesapp",
+        "route": "/+html",
+        "template": "src/app/+html.tsx",
+        "rendered_by": "src/app/+html.tsx::Root",
+        "at": "src/app/+html.tsx:7"
+      },
+      {
+        "module": "ossified-orbit",
+        "route": "/",
+        "template": "docs/src/content/docs/index.mdx",
+        "at": "docs/src/content/docs/index.mdx:1"
+      }
+    ],
+    "layout": [
+      {
+        "module": "obytesapp",
+        "template": "src/app/_layout.tsx",
+        "symbol": "src/app/_layout.tsx::RootLayout",
+        "at": "src/app/_layout.tsx:37"
+      },
+      {
+        "module": "obytesapp",
+        "template": "src/app/(app)/_layout.tsx",
+        "symbol": "src/app/(app)/_layout.tsx::TabLayout",
+        "at": "src/app/(app)/_layout.tsx:13"
+      }
+    ],
+    "main": [
+      {
+        "module": "obytesapp",
+        "at": "package.json:10",
+        "what": "Expo Router entry point (expo-router/entry)"
+      },
+      {
+        "module": "create-obytes-app",
+        "symbol": "cli/index.js::createObytesApp",
+        "at": "cli/index.js:8",
+        "what": "CLI scaffolder bin entry point (create-obytes-app)"
+      },
+      {
+        "module": "obytesapp",
+        "at": "scripts/genrate-apk-and-install:1",
+        "what": "Shell script to build and install release Android APK via Gradle and adb"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "obytesapp",
+        "cron": "0 0 * * *",
+        "at": ".github/workflows/stale.yml:5",
+        "what": "Daily stale issue and PR triage workflow"
+      }
+    ],
+    "event": [
+      {
+        "module": "obytesapp",
+        "trigger": "push, pull_request",
+        "at": ".github/workflows/test.yml:15",
+        "what": "Jest CI test workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "push, pull_request",
+        "at": ".github/workflows/lint-ts.yml:15",
+        "what": "ESLint CI workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "push, pull_request",
+        "at": ".github/workflows/type-check.yml:15",
+        "what": "TypeScript type-check CI workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "push, pull_request (package.json, pnpm-lock.yaml)",
+        "at": ".github/workflows/expo-doctor.yml:13",
+        "what": "Expo Doctor dependency health workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "push (images), workflow_dispatch",
+        "at": ".github/workflows/compress-images.yml:12",
+        "what": "Automated image compression workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "pull_request (label android-test-github), workflow_dispatch",
+        "at": ".github/workflows/e2e-android.yml:17",
+        "what": "Gradle APK build and Android emulator Maestro E2E workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "pull_request (label android-test-maestro-cloud), workflow_dispatch",
+        "at": ".github/workflows/e2e-android-maestro.yml:15",
+        "what": "Gradle APK build and Maestro Cloud E2E workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "workflow_dispatch",
+        "at": ".github/workflows/e2e-android-eas-build.yml:15",
+        "what": "EAS APK download and Android emulator Maestro E2E workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "release published, workflow_dispatch",
+        "at": ".github/workflows/eas-build-preview.yml:16",
+        "what": "Preview EAS build workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "workflow_dispatch",
+        "at": ".github/workflows/eas-build-prod.yml:16",
+        "what": "Production EAS build workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "workflow_dispatch",
+        "at": ".github/workflows/new-app-version.yml:24",
+        "what": "Manual semantic version bump and git tag workflow"
+      },
+      {
+        "module": "obytesapp",
+        "trigger": "push tags",
+        "at": ".github/workflows/new-github-release.yml:13",
+        "what": "Tag-triggered GitHub Release creation workflow"
+      }
+    ],
+    "test": [
+      {
+        "module": "obytesapp",
+        "runner": "jest",
+        "at": "src/components/ui/button.test.tsx:10"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "jest",
+        "at": "src/components/ui/checkbox.test.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "jest",
+        "at": "src/components/ui/input.test.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "jest",
+        "at": "src/components/ui/select.test.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "jest",
+        "at": "src/features/auth/components/login-form.test.tsx:1"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "maestro",
+        "at": ".maestro/auth/onboarding.yaml:1"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "maestro",
+        "at": ".maestro/auth/login-with-validation.yaml:1"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "maestro",
+        "at": ".maestro/app/tabs.yaml:1"
+      },
+      {
+        "module": "obytesapp",
+        "runner": "maestro",
+        "at": ".maestro/app/create-post.yaml:1"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/features/feed/api.ts:20",
+      "to": "Posts REST API",
+      "what": "GET /posts to load the posts feed via Axios client"
+    },
+    {
+      "caller": "src/features/feed/api.ts:31",
+      "to": "Posts REST API",
+      "what": "GET /posts/:id to load a single post detail via Axios client"
+    },
+    {
+      "caller": "src/features/feed/api.ts:42",
+      "to": "Posts REST API",
+      "what": "POST /posts/add to create a new post via Axios client"
+    },
+    {
+      "caller": "src/features/feed/components/post-card.tsx:28",
+      "to": "unsplash",
+      "what": "Fetches random hardcoded Unsplash cover images for PostCard items"
+    },
+    {
+      "caller": "cli/clone-repo.js:6",
+      "to": "github",
+      "what": "Fetches latest release tag from GitHub Releases API"
+    },
+    {
+      "caller": "cli/clone-repo.js:25",
+      "to": "github",
+      "what": "Shallow-clones obytes/react-native-template-obytes at the latest release tag"
+    },
+    {
+      "caller": "docs/src/components/GithubStar.astro:93",
+      "to": "github",
+      "what": "Fetches repository stargazers_count from GitHub REST API"
+    },
+    {
+      "caller": "docs/src/components/Comments.astro:14",
+      "to": "Giscus",
+      "what": "Loads Giscus client script bound to GitHub Discussions Docs Comments category"
+    },
+    {
+      "caller": "docs/astro.config.mjs:60",
+      "to": "google.analytics",
+      "what": "Loads @minimal-analytics/ga4 from jsDelivr for GA4 property G-GQ45JJD1JC"
+    },
+    {
+      "caller": "docs/astro.config.mjs:54",
+      "to": "Google Fonts",
+      "what": "Loads IBM Plex Mono web font stylesheet for documentation site"
+    },
+    {
+      "caller": ".github/actions/eas-build/action.yml:72",
+      "to": "expodev",
+      "what": "Submits non-interactive Android EAS cloud build"
+    },
+    {
+      "caller": ".github/actions/eas-build/action.yml:77",
+      "to": "expodev",
+      "what": "Submits non-interactive iOS EAS cloud build"
+    },
+    {
+      "caller": ".github/workflows/e2e-android-maestro.yml:47",
+      "to": "Maestro Cloud",
+      "what": "Uploads Android release APK and Maestro flows to Maestro Cloud"
+    },
+    {
+      "caller": ".github/workflows/new-github-release.yml:31",
+      "to": "github",
+      "what": "Creates published GitHub Release with generated release notes on tag push"
+    },
+    {
+      "caller": ".github/workflows/stale.yml:16",
+      "to": "github",
+      "what": "Marks and closes inactive GitHub issues and pull requests on daily schedule"
+    }
+  ],
+  "stores": {
+    "mmkv/token": {
+      "node_type": "entità",
+      "kind": "MMKV key-value entry",
+      "declared_in": [
+        "src/lib/auth/utils.tsx:3",
+        "src/lib/storage.tsx:3"
+      ],
+      "writes": [
+        "src/lib/auth/utils.tsx::setToken",
+        "src/lib/auth/utils.tsx::removeToken",
+        "src/features/auth/use-auth-store.tsx::signIn",
+        "src/features/auth/use-auth-store.tsx::signOut"
+      ],
+      "reads": [
+        "src/lib/auth/utils.tsx::getToken",
+        "src/features/auth/use-auth-store.tsx::hydrateAuth"
+      ]
+    },
+    "mmkv/IS_FIRST_TIME": {
+      "node_type": "entità",
+      "kind": "MMKV boolean entry",
+      "declared_in": [
+        "src/lib/hooks/use-is-first-time.tsx:5",
+        "src/lib/storage.tsx:3"
+      ],
+      "writes": [
+        "src/features/onboarding/onboarding-screen.tsx::OnboardingScreen"
+      ],
+      "reads": [
+        "src/app/(app)/_layout.tsx::TabLayout",
+        "src/lib/hooks/use-is-first-time.tsx::useIsFirstTime"
+      ]
+    },
+    "mmkv/SELECTED_THEME": {
+      "node_type": "entità",
+      "kind": "MMKV string entry",
+      "declared_in": [
+        "src/lib/hooks/use-selected-theme.tsx:7",
+        "src/lib/storage.tsx:3"
+      ],
+      "writes": [
+        "src/lib/hooks/use-selected-theme.tsx::useSelectedTheme",
+        "src/features/settings/components/theme-item.tsx::ThemeItem"
+      ],
+      "reads": [
+        "src/lib/hooks/use-selected-theme.tsx::loadSelectedTheme",
+        "src/lib/hooks/use-selected-theme.tsx::useSelectedTheme"
+      ]
+    },
+    "mmkv/local": {
+      "node_type": "entità",
+      "kind": "MMKV string entry",
+      "declared_in": [
+        "src/lib/i18n/utils.tsx:16",
+        "src/lib/storage.tsx:3"
+      ],
+      "writes": [
+        "src/lib/i18n/utils.tsx::useSelectedLanguage",
+        "src/features/settings/components/language-item.tsx::LanguageItem"
+      ],
+      "reads": [
+        "src/lib/i18n/utils.tsx::getLanguage",
+        "src/lib/i18n/index.tsx:14",
+        "src/lib/i18n/utils.tsx::useSelectedLanguage"
+      ]
+    },
+    "filesystem/expo-doctor-report": {
+      "node_type": "filesystem",
+      "kind": "Markdown diagnostic file (.expo/expo-doctor.md)",
+      "declared_in": [
+        ".github/scripts/expo-doctor.sh:8"
+      ],
+      "writes": [
+        ".github/scripts/expo-doctor.sh:12"
+      ],
+      "reads": [
+        ".github/workflows/expo-doctor.yml:61"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "EXPO_PUBLIC_APP_ENV",
+      "declared_in": [
+        "env.ts:7",
+        "eas.json:19",
+        "package.json:20"
+      ],
+      "reads": [
+        "env.ts:23",
+        "app.config.ts:15"
+      ]
+    },
+    {
+      "key": "EXPO_PUBLIC_API_URL",
+      "declared_in": [
+        "env.ts:13"
+      ],
+      "reads": [
+        "env.ts:57",
+        "src/lib/api/client.tsx:5"
+      ]
+    },
+    {
+      "key": "EXPO_PUBLIC_ASSOCIATED_DOMAIN",
+      "declared_in": [
+        "env.ts:14"
+      ],
+      "reads": [
+        "env.ts:58"
+      ]
+    },
+    {
+      "key": "EXPO_PUBLIC_VAR_NUMBER",
+      "declared_in": [
+        "env.ts:15"
+      ],
+      "reads": [
+        "env.ts:59"
+      ]
+    },
+    {
+      "key": "EXPO_PUBLIC_VAR_BOOL",
+      "declared_in": [
+        "env.ts:16"
+      ],
+      "reads": [
+        "env.ts:60"
+      ]
+    },
+    {
+      "key": "APP_BUILD_ONLY_VAR",
+      "declared_in": [
+        "env.ts:19"
+      ],
+      "reads": [
+        "env.ts:61"
+      ]
+    },
+    {
+      "key": "STRICT_ENV_VALIDATION",
+      "declared_in": [
+        "env.ts:47",
+        "package.json:21"
+      ],
+      "reads": [
+        "env.ts:47"
+      ]
+    },
+    {
+      "key": "SKIP_BRANCH_PROTECTION",
+      "declared_in": [
+        "package.json:36"
+      ],
+      "reads": [
+        ".husky/pre-commit:8"
+      ]
+    },
+    {
+      "key": "APP_ID",
+      "declared_in": [
+        "package.json:46",
+        ".github/workflows/e2e-android.yml:105"
+      ],
+      "reads": [
+        ".maestro/app/create-post.yaml:1",
+        ".maestro/auth/onboarding.yaml:1"
+      ]
+    },
+    {
+      "key": "APP_ENV",
+      "declared_in": [
+        ".github/actions/setup-jdk-generate-apk/action.yml:21",
+        ".github/actions/eas-build/action.yml:28"
+      ],
+      "reads": [
+        ".github/actions/setup-jdk-generate-apk/action.yml:47",
+        ".github/actions/eas-build/action.yml:72"
+      ]
+    },
+    {
+      "key": "EXPO_NO_DOTENV",
+      "declared_in": [
+        ".github/actions/setup-jdk-generate-apk/action.yml:46"
+      ],
+      "reads": [
+        ".github/actions/setup-jdk-generate-apk/action.yml:46"
+      ]
+    },
+    {
+      "key": "EXPO_TOKEN",
+      "declared_in": [
+        ".github/workflows/eas-build-preview.yml:44",
+        ".github/workflows/eas-build-prod.yml:43"
+      ],
+      "reads": [
+        ".github/actions/eas-build/action.yml:58",
+        ".github/actions/eas-build/action.yml:68"
+      ]
+    },
+    {
+      "key": "MAESTRO_CLOUD_API_KEY",
+      "declared_in": [
+        ".github/workflows/e2e-android-maestro.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/e2e-android-maestro.yml:49"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [
+        ".github/workflows/new-app-version.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/new-app-version.yml:53"
+      ]
+    },
+    {
+      "key": "REVIEWDOG_GITHUB_API_TOKEN",
+      "declared_in": [
+        ".github/workflows/type-check.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/type-check.yml:48"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No internal HTTP server routes exist in the repository (entry_points.route and routes are empty)",
+      "class": "client_only_app"
+    },
+    {
+      "what": "29 Markdown and MDX guide pages under docs/src/content/docs/ beyond index.mdx were not individually enumerated in entry_points.page",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "babel.config.js:14 maps @env to ./src/lib/env.js which does not exist, whereas tsconfig.json:7 maps @env to env.ts and source files import env via baseUrl '.'",
+      "class": "stale_alias_config"
+    },
+    {
+      "what": "Native ios/ and android/ projects are generated only at prebuild time and are absent from the repository",
+      "class": "generated_on_prebuild"
+    },
+    {
+      "what": "Committed .env file defines SECRET_KEY (name read without opening values), which is not referenced by env.ts or runtime code",
+      "class": "unreferenced_env_var"
+    }
+  ]
+}

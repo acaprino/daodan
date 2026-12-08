@@ -12,12 +12,14 @@ its input; the six others are its steps (`STEPS`):
 
 3. `recognize_stack`: the frameworks, libraries, tools and services the project's files show, recognized by the pinned
    stack-analyser release on the files `list_files` keeps, executing nothing of the project
-   (`stack_recognition.ensure`). It reads only the inventory (`file_inventory.write`), so it runs before the files are
-   read, and takes no fact of the pre-map.
+   (`stack_recognition.ensure`). It reads only the inventory (`file_inventory.write`): it does not need the files
+   read (today `snapshot.read_project` reads them before the pipeline starts), and takes no fact of the pre-map.
 4. `find_modules`: the module graph and the pre-map, the project's modules; a source of the pre-map that
    `build-tools.json` names runs only for a build tool the stack found (`premap.BUILD_TOOLS`), and the model commands
    run in Daodan's container (`container_runner`). Then each module gets the technologies its files declare
-   (`technologies.ensure`). It too reads only the inventory and the stack's record.
+   (`technologies.ensure`), and the interfaces `daodan.ui` sees in those records are cached (`ui_context.ensure`,
+   `ui.json`: a stub with the gap `ui_model_unavailable` until a model is configured). It too reads only the inventory
+   and the stack's record.
 5. `find_entry_points`: where the project's flows start (`entry_points.ensure`): Noir and the frameworks' own tools, in
    the container, on the pre-map; once the snapshot is read, the routes bound to its functions (`entry_points.bound`).
    The analysis goes on without them: `link_calls` does not read them.
@@ -25,7 +27,9 @@ its input; the six others are its steps (`STEPS`):
    It is the first step that needs the files read: a store that holds only its inventory stops it. The plan
    (`pipeline.plan`, spec 8.4) is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
-7. `run_and_observe`: one observer per technology with a static graph (`dynamic.run`): the project's tests run in
+7. `run_and_observe`: first the black box `commands` reads the static graph (its modules, edges and entry points) and
+   proposes how to start, test and build what declares no way (`boxes.commands`, a stub with no engine set); then one
+   observer per technology with a static graph (`dynamic.run`): the project's tests run in
    Daodan's container under a recorder, and the calls they execute enter the store as observed edges. With no
    container engine, no observer for a language or no test command the project declares, it says the gap and
    the pipeline goes on. The same step starts the app the project declares and explores it in a browser: the controls
@@ -46,7 +50,7 @@ says `skipped` (`run_and_observe` with nothing to run) ends with `step.skipped` 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
 (`events.LEGACY`).
 
-See docs/specs/2026-11-15-pipeline-di-analisi.md.
+See docs/specs/architettura.md, «La pipeline a otto step».
 """
 from __future__ import annotations
 
@@ -120,14 +124,15 @@ class FindModules:
             ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
             bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
-                     cause=f"{type(error).__name__}: {error}")
+                     cause=f"{type(error).__name__}: {error}",
+                     remedy="the analysis goes on without the detected interfaces; analyze again")
         return FindModules.summary(manifest, graph, synced, record, found)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
-        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies, and
-        `ui.json` are fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else None."""
-        import json
+        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies and
+        `ui.json` are fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else
+        None."""
         from daodan.core import modules
         from daodan.core import premap
         from daodan.core import technologies
@@ -136,7 +141,7 @@ class FindModules:
         graph = modules.graph_state(manifest)
         if graph["state"] != "fresh" or premap.state(manifest, runner=context.runner)["state"] != "fresh":
             return None
-        record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+        record = premap.load_record(manifest)
         synced = modules.load_graph(Path(graph["graph"]))
         if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record) \
                 or technologies.state(manifest, facts=record) != "fresh":
@@ -144,6 +149,8 @@ class FindModules:
         tech = technologies.recorded(manifest)
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None
+        if context.runner is not None:
+            premap.ask_again(record)
         return FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech)
 
     @staticmethod
@@ -180,12 +187,13 @@ class FindEntryPoints:
     @staticmethod
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh, with `run`'s runner (`entry_points.state`); else None."""
-        import json
-        from daodan.core import entry_points
+        from daodan.core import entry_points, premap
         if entry_points.state(context.manifest, runner=context.runner)["state"] != "fresh":
             return None
-        return FindEntryPoints.summary(context.manifest,
-                                       json.loads(entry_points.path(context.manifest).read_text(encoding="utf-8")))
+        record = entry_points.read_record(context.manifest)
+        if context.runner is not None:
+            premap.ask_again(record)
+        return FindEntryPoints.summary(context.manifest, record)
 
     @staticmethod
     def summary(manifest: Path, found: dict) -> dict:
@@ -226,13 +234,16 @@ class RecognizeStack:
     def run(context: Context) -> dict:
         from daodan.core import stack_recognition
         _inventory_only(context.manifest)  # the first step: a store that cannot be read stops the run here
-        return RecognizeStack.summary(context.manifest, stack_recognition.ensure(context.manifest))
+        record = stack_recognition.ensure(context.manifest, retry_failed=True)
+        for gap in record.get("gaps", []):  # a tool that failed (`checker_failed`) is in the record, and said here
+            context.bus.emit("gap", gap.get("detail") or gap["kind"], step=RecognizeStack.NAME, gap=gap)
+        return RecognizeStack.summary(context.manifest, record)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh (`stack_recognition.state`); else None."""
         from daodan.core import stack_recognition
-        if stack_recognition.state(context.manifest) != "fresh":
+        if stack_recognition.state(context.manifest, retry_failed=True) != "fresh":
             return None
         return RecognizeStack.summary(context.manifest, stack_recognition.recorded(context.manifest))
 
@@ -260,14 +271,32 @@ class LinkCalls:
 
 
 class RunAndObserve:
-    NAME, INPUTS, OUTPUTS = "run_and_observe", ("snapshot", "premap", "edges"), ("observed",)
-    EXECUTES = "container"  # the project's tests and its app
+    NAME, EXECUTES = "run_and_observe", "container"  # the project's tests and its app
+    INPUTS = ("snapshot", "premap", "technologies", "modules", "entry_points", "edges")
+    OUTPUTS = ("commands_box", "observed")
     WITHOUT = "the graph is the static one; run the analysis again"  # what a run observes is added to that graph
 
     @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import dynamic
+        RunAndObserve.commands_box(context)
         return dynamic.run(context.manifest, context.bus, context.run_commands)
+
+    @staticmethod
+    def commands_box(context: Context) -> None:
+        """The black box `commands` (`commands-box.json`) on the static graph, before anything of the project runs: the
+        modules with their edges (`modules.ensure_graph`, as `assemble_graph` reads them) and their entry points. A stub
+        until an engine is set for it, and silent as one; a box that fails stops nothing."""
+        from daodan.core import modules
+        from daodan.core.boxes import commands as box_commands
+        try:
+            modules.ensure_graph(context.manifest)  # `imports`, `calls` and `uses` among the modules: `find_modules` writes none
+            box = box_commands.ensure(context.manifest)
+            for gap in box["gaps"] if box["state"] != "stub" else ():
+                context.bus.emit("gap", gap["detail"], step=RunAndObserve.NAME, gap=gap)
+        except Exception as error:  # noqa: BLE001 - its proposals are offered, never needed
+            context.bus.emit("log", f"the commands box: {error}", step=RunAndObserve.NAME, level="warning",
+                             cause=f"{type(error).__name__}: {error}")
 
 
 class AssembleGraph:
@@ -285,24 +314,37 @@ class AssembleGraph:
         from daodan.core import modules
         from daodan.core import resolve_edges
         graph = modules.ensure_graph(context.manifest)  # `imports` and `calls`, which `find_modules` leaves out
-        if graph["state"] != "fresh":
-            context.bus.emit("log", f"the module graph is {graph['state']}: {graph.get('reason', '')}", step=AssembleGraph.NAME,
-                             level="error", cause=graph.get("reason", graph["state"]),
-                             remedy="scan again: the step that writes the module graph writes it again")
         state = resolve_edges.edge_state(context.manifest)
         languages = state.get("languages") or {}
+        gaps = []
 
         def say(message: str, gap: dict, language: str | None = None) -> None:
+            gaps.append({**gap, **({"language": language} if language else {})})
             context.bus.emit("gap", message, step=AssembleGraph.NAME, gap=gap, **({"language": language} if language else {}))
 
+        if graph["state"] != "fresh":
+            detail = f"the module graph is {graph['state']}: {graph.get('reason', '')}"
+            say(detail, {"kind": "module-graph-unavailable", "detail": detail,
+                         "remedy": "scan again to build the module graph"})
+        linked = (context.results.get(LinkCalls.NAME) or {}).get("languages") or {}
         dynamic = context.results.get(RunAndObserve.NAME)
         outcomes = (dynamic or {}).get("languages") or {}
+        for step, result in context.results.items():
+            if isinstance(result, dict) and result.get("failed"):
+                detail = f"{step} failed: {result['failed']}"
+                say(detail, {"kind": "stage-failed", "step": step, "detail": detail})
         # Why no language has a reason of its own: the step that gives it did not run here, failed, or ran nothing.
         absent = ("the dynamic step did not run in this analysis" if dynamic is None else
                   f"the dynamic step failed: {dynamic['failed']}" if dynamic.get("failed") else
                   dynamic.get("skipped"))
         for language, entry in sorted(languages.items()):
-            if entry.get("state") != "fresh":
+            if entry.get("state") != "fresh":  # an analyzer lists the language and its graph is not in the store
+                # how this run's `link_calls` left it: inside the pass the store's state only says `running`
+                left = linked.get(language) if (linked.get(language) or {}).get("state") not in (None, "fresh") else entry
+                why = left.get("reason") or "no analyzer's stage wrote it"
+                detail = f"{language}: no graph, its analysis is {left.get('state')}: {why}"
+                say(detail, {"kind": "no-graph", "language": language, "state": left.get("state"), "detail": detail,
+                             **({"install": left["install"]} if left.get("install") else {})}, language)
                 continue
             try:
                 AssembleGraph.observed(language, entry.get("coverage") or {},
@@ -316,9 +358,9 @@ class AssembleGraph:
                                                   "of": files["snapshot"], "reasons": reasons, "detail": detail},
                         language)
             except Exception as error:  # noqa: BLE001 - one language's report stops no other, nor the graph
-                context.bus.emit("log", f"{language}: its report could not be read: {error!r}", step=AssembleGraph.NAME,
-                                 level="error", language=language, cause=f"{type(error).__name__}: {error}",
-                                 remedy="analyze again: the step that wrote it writes it again")
+                detail = f"{language}: its report could not be read: {error!r}"
+                say(detail, {"kind": "unreadable-language-report", "detail": detail,
+                             "remedy": "analyze again to refresh the report"}, language)
         unserved = state.get("no_analyzer") or {}
         for language, files in unserved.items():
             detail = f"{files} {language} files are in the snapshot and no analyzer lists the language: no graph"
@@ -331,12 +373,22 @@ class AssembleGraph:
         routes = AssembleGraph.routes(context, say)
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
-        context.bus.emit("graph.ready", "the complete graph is ready", step=AssembleGraph.NAME,
+        optional = {"not-observed"} if dynamic is None or (dynamic or {}).get("skipped") else set()
+        missing = [gap for gap in gaps if gap["kind"] not in optional]
+        verdict = ("failed" if graph["state"] != "fresh" else "partial" if missing or ui_gaps else "ready")
+        assembly = {"state": verdict, "gaps": gaps}
+        if missing or ui_gaps:
+            assembly["reason"] = (missing or ui_gaps)[0].get("detail") or "the assembly has gaps"
+        event = "graph.failed" if verdict == "failed" else "graph.ready"
+        message = {"failed": "the graph could not be assembled", "partial": "the graph is ready with gaps",
+                   "ready": "the graph is ready"}[verdict]
+        context.bus.emit(event, message, step=AssembleGraph.NAME, assembly=assembly,
                          **({"ui_controls": ui_controls} if ui_controls else {}),
                          **({"ui_gaps": ui_gaps} if ui_gaps else {}),
                          languages={language: {"state": entry.get("state"), "engine": entry.get("engine")}
                                     for language, entry in languages.items()})
-        return {"languages": languages, **({"routes": routes} if routes else {}),
+        return {"languages": languages, "module_graph": graph["state"], "assembly": assembly,
+                **({"routes": routes} if routes else {}),
                 **({"no_analyzer": unserved} if unserved else {}), **({"not_joined": apart} if apart else {})}
 
     @staticmethod
@@ -349,12 +401,16 @@ class AssembleGraph:
         recorded = Path(context.manifest).with_name("flow-rules.json")
         try:
             rules = flows.load_rules(recorded) if recorded.is_file() else []
-            routes = dict(flows.cached_links(Path(context.manifest), rules)["routes"])
+            links = flows.cached_links(Path(context.manifest), rules)
+            routes = dict(links["routes"])
         except Exception as error:  # noqa: BLE001 - the links are one report of the union, not its graph
-            context.bus.emit("log", f"the static links could not be computed: {error!r}", step=AssembleGraph.NAME,
-                             level="error", cause=f"{type(error).__name__}: {error}",
-                             remedy="analyze again: the links are computed again from the snapshot")
+            detail = f"the static links could not be computed: {error!r}"
+            say(detail, {"kind": "routes-unavailable", "detail": detail,
+                         "remedy": "analyze again to compute links from the snapshot"})
             return None
+        for gap in links.get("source_gaps") or ():
+            detail = gap.get("detail") or f"entry source {gap.get('source') or 'unknown'}: {gap['kind']}"
+            say(detail, {**gap, "detail": detail})
         routes.setdefault("observed", 0)
         if unjoined := max(0, routes["called"] - routes["linked"]):
             detail = (f"{unjoined} of {routes['called']} HTTP calls are linked to no route: none or several of the "
@@ -489,9 +545,14 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
             continue
         bus.emit("step.finished", step.NAME, step=step.NAME, outputs=list(step.OUTPUTS),
                  **({"failed": failed} if failed else {}))
-    report = results.get(LinkCalls.NAME, {})
-    if report.get("pass") and AssembleGraph.NAME in results and "failed" not in results[AssembleGraph.NAME]:
+    report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
+    if report.get("pass") and assembled is not None and "failed" not in assembled:
         from daodan.core import engine_pass
+        # `pipeline_complete`: the run reached the union, so `engine_pass.pass_state` does not start it again (a step
+        # that fails the same way would fail on every start). The verdict also accounts for recorded gaps.
+        failed = {name: said["failed"] for name, said in results.items() if isinstance(said, dict) and "failed" in said}
+        report.update(failed_steps=failed, module_graph=assembled["module_graph"], assembly=assembled["assembly"],
+                      complete=assembled["assembly"]["state"] == "ready")
         report["pipeline_complete"] = True
         engine_pass._write_report(report_path or manifest.with_name(engine_pass.REPORT_NAME), report)
     return results
@@ -532,7 +593,7 @@ def runtime(manifest: Path) -> dict:
     if state.get("state") == "running":
         return {"state": "running", "languages": {}, "gaps": []}
     recorded, _ = events.read(manifest.with_name(events.JOURNAL))
-    ready = [n for n, event in enumerate(recorded) if event["kind"] == "graph.ready"]  # each union's last event
+    ready = [n for n, event in enumerate(recorded) if event.get("kind") in {"graph.ready", "graph.failed"}]
     if not ready:
         return {"state": "not-run", "languages": {}, "gaps": []}
     last = recorded[ready[-2] + 1 if len(ready) > 1 else 0:ready[-1]]

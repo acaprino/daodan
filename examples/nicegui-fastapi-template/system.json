@@ -1,0 +1,365 @@
+{
+  "case": "nicegui-fastapi-template",
+  "root": "nicegui-fastapi-template",
+  "scope": "sistema",
+  "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "NiceGUI and FastAPI application",
+      "type": "applicazione",
+      "what": "Hosts browser UI and HTTP API in a single Python process.",
+      "proof": [
+        {
+          "at": "app.py:48",
+          "has": "ui.run("
+        }
+      ],
+      "members": [
+        "app.py",
+        "src"
+      ]
+    },
+    {
+      "name": "NiceGUI pages",
+      "type": "schermata",
+      "what": "Renders the browser interface and handles events in Python.",
+      "proof": [
+        {
+          "at": "src/frontend/pages/items.py:11",
+          "has": "ui.page(\"/items\")"
+        }
+      ],
+      "inside": "NiceGUI and FastAPI application",
+      "members": [
+        "src/frontend"
+      ]
+    },
+    {
+      "name": "FastAPI endpoints",
+      "type": "funzionalità",
+      "what": "Registers the separate FastAPI route handlers.",
+      "proof": [
+        {
+          "at": "app.py:45",
+          "has": "app.include_router(items.router"
+        }
+      ],
+      "inside": "NiceGUI and FastAPI application",
+      "members": [
+        "src/backend"
+      ]
+    },
+    {
+      "name": "Shared repositories",
+      "type": "funzionalità",
+      "what": "Uses SQLModel sessions for user and item data.",
+      "proof": [
+        {
+          "at": "src/repositories/item.py:103",
+          "has": "db.add("
+        }
+      ],
+      "inside": "NiceGUI and FastAPI application",
+      "members": [
+        "src/repositories",
+        "src/db",
+        "src/models"
+      ]
+    },
+    {
+      "name": "Postgres database",
+      "type": "database",
+      "what": "PostgreSQL Compose database for the app's local data.",
+      "proof": [
+        {
+          "at": "docker-compose.yml:3",
+          "has": "image: postgres:17"
+        }
+      ],
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "persistent SQL database",
+      "mode": "PostgreSQL connection"
+    },
+    {
+      "name": "Browser or API user",
+      "type": "attore",
+      "what": "Opens a public page, signs in, or calls the documented HTTP API.",
+      "proof": [
+        {
+          "at": "README.md:145",
+          "has": "http://localhost:8000"
+        }
+      ],
+      "position": "external"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Start the shared web process",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "NiceGUI and FastAPI application",
+        "FastAPI endpoints",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "Browser or API user",
+          "kind": "avvio di un processo",
+          "what": "Runs the documented Python entry point."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NiceGUI and FastAPI application",
+          "what": "Serves browser UI and API on port 8000."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "NiceGUI and FastAPI application",
+          "kind": "attiva",
+          "data": "Python startup command",
+          "cite": "README.md:136",
+          "has": "python app.py"
+        },
+        {
+          "from": "NiceGUI and FastAPI application",
+          "to": "FastAPI endpoints",
+          "kind": "attiva",
+          "data": "Registers the item API router",
+          "cite": "app.py:45",
+          "has": "app.include_router(items.router"
+        },
+        {
+          "from": "NiceGUI and FastAPI application",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Initial database setup",
+          "cite": "app.py:20",
+          "has": "init_db.init()"
+        },
+        {
+          "from": "Shared repositories",
+          "to": "Postgres database",
+          "kind": "scrive",
+          "data": "Create declared schema objects as needed",
+          "cite": "src/db/init_db.py:11",
+          "has": "SQLModel.metadata.create_all"
+        }
+      ]
+    },
+    {
+      "name": "Read the items page",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "NiceGUI pages",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "Browser or API user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the authenticated items page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NiceGUI pages",
+          "what": "Displays that user's stored items."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "NiceGUI pages",
+          "kind": "attiva",
+          "data": "Browser page selection",
+          "cite": "src/frontend/pages/items.py:11",
+          "has": "ui.page(\"/items\")"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Queries items through the local repository",
+          "cite": "src/frontend/pages/items.py:41",
+          "has": "item_repo.get_for_user"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Reads item records",
+          "cite": "src/repositories/item.py:84",
+          "has": "db.exec("
+        }
+      ]
+    },
+    {
+      "name": "Create an item through the HTTP API",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "FastAPI endpoints",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "Browser or API user",
+          "kind": "rotta",
+          "what": "Posts an item through the application API with authorized identity."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Postgres database",
+          "what": "Stores the item."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "FastAPI endpoints",
+          "kind": "chiama",
+          "data": "Item create route",
+          "cite": "src/backend/endpoints/items.py:20",
+          "has": "router.post(\"/item/\","
+        },
+        {
+          "from": "FastAPI endpoints",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Calls create for the authenticated user",
+          "cite": "src/backend/endpoints/items.py:28",
+          "has": "item_repo.create_for_user"
+        },
+        {
+          "from": "Shared repositories",
+          "to": "Postgres database",
+          "kind": "scrive",
+          "data": "Persists the created item",
+          "cite": "src/repositories/item.py:104",
+          "has": "db.commit()"
+        }
+      ]
+    },
+    {
+      "name": "Sign in from the browser",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "NiceGUI pages",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "Browser or API user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Submits the sign-in form."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NiceGUI pages",
+          "what": "Establishes an application user session when authentication succeeds."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "NiceGUI pages",
+          "kind": "attiva",
+          "data": "Browser sign-in page",
+          "cite": "src/frontend/pages/login.py:11",
+          "has": "ui.page(\"/login\")"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Checks the submitted credentials in the local repository",
+          "cite": "src/frontend/pages/login.py:54",
+          "has": "user_repo.authenticate"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Looks up the account",
+          "cite": "src/repositories/user.py:21",
+          "has": "db.exec("
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "nicegui-fastapi-template",
+      "path": ".",
+      "manifest": "requirements.txt"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Provisioned credentials and database state depend on deployment.",
+      "why": "Only the names and configuration locations are part of the static reference."
+    }
+  ]
+}

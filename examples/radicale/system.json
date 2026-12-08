@@ -1,0 +1,2807 @@
+{
+  "case": "radicale",
+  "root": "radicale",
+  "scope": "sistema",
+  "commit": "72332c3028691934ac87d23e5db6222349854dea",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Radicale",
+      "type": "altro",
+      "members": [
+        "radicale",
+        "radicale.wsgi",
+        "pyproject.toml",
+        "config",
+        "rights",
+        "Dockerfile",
+        "Dockerfile.dev",
+        "compose.yaml",
+        "contrib",
+        "integ_tests",
+        "caldav_compat_tests",
+        ".github",
+        ".flake8",
+        ".mdl.style",
+        ".mdlrc",
+        "MANIFEST.in"
+      ],
+      "what": "Open-source Python CalDAV and CardDAV server with a built-in vanilla-JS Web UI, filesystem storage, collection sharing, pluggable authentication and rights backends, and outbound email/RabbitMQ hooks.",
+      "proof": [
+        {"at": "pyproject.toml:2", "has": "name = \"Radicale\""},
+        {"at": "radicale/__main__.py:41", "has": "def run() -> None:"}
+      ]
+    },
+    {
+      "name": "CalDAV and CardDAV server",
+      "type": "applicazione",
+      "inside": "Radicale",
+      "on": ["Server host"],
+      "members": [
+        "radicale/__init__.py",
+        "radicale/__main__.py",
+        "radicale/server.py",
+        "radicale/server_cheroot.py",
+        "radicale/config.py",
+        "radicale/httputils.py",
+        "radicale/pathutils.py",
+        "radicale/xmlutils.py",
+        "radicale/utils.py",
+        "radicale/types.py",
+        "radicale/log.py",
+        "radicale/app",
+        "radicale/auth",
+        "radicale/group",
+        "radicale/rights",
+        "radicale/item",
+        "radicale/hook",
+        "radicale/sharing/__init__.py",
+        "radicale/sharing/common.py",
+        "radicale/sharing/none.py",
+        "radicale.wsgi",
+        "Dockerfile",
+        "Dockerfile.dev",
+        "compose.yaml",
+        "contrib"
+      ],
+      "what": "Core Python WSGI application and standalone HTTP/HTTPS/HTTP2 server implementing CalDAV, CardDAV, WebDAV, sharing APIs, authentication, authorization, and notification hooks.",
+      "proof": [
+        {"at": "radicale/app/__init__.py:73", "has": "class Application("},
+        {"at": "radicale/server.py:410", "has": "def serve(configuration: config.Configuration"}
+      ]
+    },
+    {
+      "name": "HTTP and WSGI server",
+      "type": "servizio o API",
+      "inside": "CalDAV and CardDAV server",
+      "on": ["Server host"],
+      "members": [
+        "radicale/__main__.py",
+        "radicale/__init__.py",
+        "radicale/server.py",
+        "radicale/server_cheroot.py",
+        "radicale.wsgi",
+        "radicale/httputils.py",
+        "radicale/config.py",
+        "radicale/log.py",
+        "radicale/utils.py",
+        "radicale/types.py",
+        "radicale/pathutils.py"
+      ],
+      "what": "Standalone server runner (built-in wsgiref, Hypercorn HTTP/2, or Cheroot) and WSGI entry point loading configuration, TLS sockets, and logging.",
+      "proof": [
+        {"at": "radicale/server.py:431", "has": "if configuration.get(\"server\", \"type\") == \"hypercorn\":"},
+        {"at": "radicale/config.py:275", "has": "\"value\": \"localhost:5232\""}
+      ]
+    },
+    {
+      "name": "CLI verification commands",
+      "type": "funzionalità",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/__main__.py::run",
+        "radicale/storage/multifilesystem/verify.py",
+        "radicale/item/__init__.py::verify",
+        "radicale/sharing/__init__.py::BaseSharing.verify"
+      ],
+      "what": "Offline CLI commands (--verify-storage, --verify-item, --verify-sharing) checking storage integrity, iCalendar/vCard validity, and sharing database consistency.",
+      "proof": [
+        {"at": "radicale/__main__.py:67", "has": "parser.add_argument(\"--verify-storage\""},
+        {"at": "radicale/__main__.py:71", "has": "parser.add_argument(\"--verify-sharing\""}
+      ]
+    },
+    {
+      "name": "WSGI request dispatcher",
+      "type": "gateway",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/app/__init__.py",
+        "radicale/app/base.py",
+        "radicale/xmlutils.py"
+      ],
+      "routes": [
+        "GET /.well-known/caldav",
+        "GET /.well-known/carddav"
+      ],
+      "what": "WSGI front controller handling path sanitization, reverse-proxy prefix stripping, .well-known redirects, authentication, principal auto-creation, compression, and method dispatch.",
+      "proof": [
+        {"at": "radicale/app/__init__.py:541", "has": "function = getattr(self, \"do_%s\" % request_method, None)"},
+        {"at": "radicale/app/__init__.py:548", "has": "if (path.rstrip(\"/\").endswith(\"/.well-known/caldav\") or"}
+      ]
+    },
+    {
+      "name": "WebDAV discovery and options endpoints",
+      "type": "servizio o API",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/app/options.py",
+        "radicale/app/propfind.py",
+        "radicale/app/head.py"
+      ],
+      "routes": [
+        "OPTIONS /*",
+        "PROPFIND /*",
+        "HEAD /*"
+      ],
+      "what": "WebDAV/CalDAV/CardDAV capability advertisement (OPTIONS), property/collection discovery with shared overlays (PROPFIND), and metadata headers (HEAD).",
+      "proof": [
+        {"at": "radicale/app/options.py:30", "has": "def do_OPTIONS("},
+        {"at": "radicale/app/propfind.py:678", "has": "def do_PROPFIND("}
+      ]
+    },
+    {
+      "name": "Collection and item read endpoints",
+      "type": "servizio o API",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/app/get.py",
+        "radicale/app/report.py"
+      ],
+      "routes": [
+        "GET /",
+        "GET /.mobileconfig",
+        "GET /*",
+        "REPORT /*"
+      ],
+      "what": "Handles collection and item downloads, free/busy calendar view, birthday calendar conversion, Apple .mobileconfig profile generation, and CalDAV/CardDAV/sync-collection REPORT queries.",
+      "proof": [
+        {"at": "radicale/app/get.py:206", "has": "def do_GET("},
+        {"at": "radicale/app/report.py:1054", "has": "def do_REPORT("}
+      ]
+    },
+    {
+      "name": "Collection and item write endpoints",
+      "type": "servizio o API",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/app/put.py",
+        "radicale/app/delete.py",
+        "radicale/app/mkcol.py",
+        "radicale/app/mkcalendar.py",
+        "radicale/app/proppatch.py",
+        "radicale/app/move.py"
+      ],
+      "routes": [
+        "PUT /*",
+        "DELETE /*",
+        "MKCOL /*",
+        "MKCALENDAR /*",
+        "PROPPATCH /*",
+        "MOVE /*"
+      ],
+      "what": "Handles collection creation (MKCOL/MKCALENDAR), metadata updates (PROPPATCH), item and collection uploads (PUT), item moves (MOVE), and deletions (DELETE), triggering hooks on writes.",
+      "proof": [
+        {"at": "radicale/app/put.py:191", "has": "def do_PUT("},
+        {"at": "radicale/app/mkcol.py:34", "has": "def do_MKCOL("}
+      ]
+    },
+    {
+      "name": "Sharing API endpoints",
+      "type": "servizio o API",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/app/post.py",
+        "radicale/sharing/__init__.py",
+        "radicale/sharing/common.py",
+        "radicale/sharing/none.py"
+      ],
+      "routes": [
+        "POST /.sharing/v1/all/info",
+        "POST /.sharing/v1/all/list",
+        "POST /.sharing/v1/token/create",
+        "POST /.sharing/v1/token/update",
+        "POST /.sharing/v1/token/delete",
+        "POST /.sharing/v1/map/create",
+        "POST /.sharing/v1/map/update",
+        "POST /.sharing/v1/map/delete"
+      ],
+      "what": "JSON/CSV/text POST API under /.sharing/v1/ managing token and mapped collection shares, plus runtime path resolution for /.token/ and virtual mapped paths.",
+      "proof": [
+        {"at": "radicale/app/post.py:33", "has": "elif path == \"/.sharing\" or path.startswith(\"/.sharing/\"):"},
+        {"at": "radicale/sharing/__init__.py:774", "has": "def post(self, environ:"}
+      ]
+    },
+    {
+      "name": "Authentication engine",
+      "type": "autenticazione",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/auth"
+      ],
+      "what": "Pluggable authentication dispatcher with credential caching, failed-login rate limiting, and backends for htpasswd, LDAP, IMAP, OAuth2, Dovecot, PAM, remote_user headers, none, and denyall.",
+      "proof": [
+        {"at": "radicale/auth/__init__.py:44", "has": "INTERNAL_TYPES: Sequence[str] = (\"none\", \"remote_user\", \"http_x_remote_user\","},
+        {"at": "radicale/auth/__init__.py:125", "has": "class AuthCache:"}
+      ]
+    },
+    {
+      "name": "Local htpasswd authenticator",
+      "type": "autenticazione",
+      "inside": "Authentication engine",
+      "members": [
+        "radicale/auth/htpasswd.py"
+      ],
+      "what": "Verifies HTTP Basic credentials against a local htpasswd file supporting bcrypt, argon2, sha256, sha512, md5apr1, plain, and autodetect hashes with live reload.",
+      "proof": [
+        {"at": "radicale/auth/htpasswd.py:246", "has": "with open(self._filename, encoding=self._encoding) as f:"},
+        {"at": "radicale/auth/htpasswd.py:314", "has": "def _login(self, login: str, password: str) -> str:"}
+      ]
+    },
+    {
+      "name": "External directory and mail authenticators",
+      "type": "autenticazione",
+      "inside": "Authentication engine",
+      "members": [
+        "radicale/auth/ldap.py",
+        "radicale/auth/imap.py",
+        "radicale/auth/oauth2.py",
+        "radicale/auth/dovecot.py",
+        "radicale/auth/pam.py"
+      ],
+      "what": "External credential verification plugins connecting to LDAP/OpenLDAP, IMAP, OAuth2 token endpoints, Dovecot auth sockets, or host PAM.",
+      "proof": [
+        {"at": "radicale/auth/ldap.py:420", "has": "def _login_ext_with_groups("},
+        {"at": "radicale/auth/oauth2.py:73", "has": "response = requests.post("}
+      ]
+    },
+    {
+      "name": "Reverse-proxy header authenticator",
+      "type": "autenticazione",
+      "inside": "Authentication engine",
+      "members": [
+        "radicale/auth/remote_user.py",
+        "radicale/auth/http_remote_user.py",
+        "radicale/auth/http_x_remote_user.py",
+        "radicale/auth/none.py",
+        "radicale/auth/denyall.py"
+      ],
+      "what": "Trusts pre-authenticated identity headers (REMOTE_USER, HTTP_REMOTE_USER, HTTP_X_REMOTE_USER) from a reverse proxy or WSGI server, plus none and denyall modes.",
+      "proof": [
+        {"at": "radicale/auth/remote_user.py:36", "has": "def get_external_login(self, environ: types.WSGIEnviron"}
+      ]
+    },
+    {
+      "name": "Group and rights authorization engine",
+      "type": "autenticazione",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/group",
+        "radicale/rights"
+      ],
+      "what": "Resolves user group memberships (htgroup or auth-provided LDAP/PAM groups) and evaluates collection/item access rights (owner_only, owner_write, authenticated, or regex from_file).",
+      "proof": [
+        {"at": "radicale/rights/__init__.py:120", "has": "def authorization(self, user: str, user_groups: set, path: str) -> str:"},
+        {"at": "radicale/group/htgroup.py:140", "has": "def _groups(self, login: str) -> Set[str]:"}
+      ]
+    },
+    {
+      "name": "Calendar and contact item processor",
+      "type": "funzionalità",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/item"
+      ],
+      "what": "Parses, validates, filters, and serializes iCalendar (VEVENT/VTODO/VJOURNAL) and vCard (VCARD) items via vobject, including recurrence expansion and VCF-to-ICS birthday conversion.",
+      "proof": [
+        {"at": "radicale/item/__init__.py:612", "has": "class Item:"},
+        {"at": "radicale/item/filter.py:662", "has": "def simplify_prefilters("}
+      ]
+    },
+    {
+      "name": "Notification hooks dispatcher",
+      "type": "funzionalità",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "radicale/hook"
+      ],
+      "what": "Pluggable post-mutation notification framework emitting upsert and delete events after PUT, DELETE, and PROPPATCH operations.",
+      "proof": [
+        {"at": "radicale/app/put.py:389", "has": "self._hook.notify(hook_notification_item)"},
+        {"at": "radicale/app/delete.py:151", "has": "self._hook.notify(notification_item)"}
+      ]
+    },
+    {
+      "name": "Email and iTIP scheduling hook",
+      "type": "funzionalità",
+      "inside": "Notification hooks dispatcher",
+      "members": [
+        "radicale/hook/email"
+      ],
+      "what": "Generates calendar event attendee notifications and RFC 5546 iTIP scheduling emails (REQUEST/CANCEL/REPLY) and delivers them over SMTP.",
+      "proof": [
+        {"at": "radicale/hook/email/__init__.py:1086", "has": "def notify(self, notification_item) -> None:"},
+        {"at": "radicale/hook/email/__init__.py:989", "has": "server = smtplib.SMTP(host=self.host, port=self.port)"}
+      ]
+    },
+    {
+      "name": "RabbitMQ event hook",
+      "type": "funzionalità",
+      "inside": "Notification hooks dispatcher",
+      "members": [
+        "radicale/hook/rabbitmq"
+      ],
+      "what": "Publishes JSON HookNotificationItem messages for collection and item mutations to a durable RabbitMQ queue via pika.",
+      "proof": [
+        {"at": "radicale/hook/rabbitmq/__init__.py:52", "has": "connection = pika.BlockingConnection(parameters)"},
+        {"at": "radicale/hook/rabbitmq/__init__.py:76", "has": "self._channel.basic_publish("}
+      ]
+    },
+    {
+      "name": "Deployment and reverse proxy configurations",
+      "type": "altro",
+      "inside": "CalDAV and CardDAV server",
+      "members": [
+        "Dockerfile",
+        "Dockerfile.dev",
+        "compose.yaml",
+        "contrib"
+      ],
+      "what": "Container build files, Docker Compose stack, systemd unit, logwatch Perl script, and reference reverse-proxy configs for Nginx, Apache, Caddy, Lighttpd, and Ferron.",
+      "proof": [
+        {"at": "compose.yaml:3", "has": "radicale:"},
+        {"at": "contrib/systemd/radicale.service:9", "has": "ExecStart=/usr/libexec/radicale/radicale"}
+      ]
+    },
+    {
+      "name": "Web interface",
+      "type": "applicazione",
+      "inside": "Radicale",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web"
+      ],
+      "what": "Built-in single-page vanilla JavaScript web application served under /.web for signing in, browsing/creating/editing/uploading/deleting/downloading collections, downloading mobileconfig profiles, and managing shares.",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:14", "has": "<title>Radicale Web Interface</title>"},
+        {"at": "radicale/web/internal.py:59", "has": "return httputils.serve_resource("}
+      ]
+    },
+    {
+      "name": "Web asset server",
+      "type": "servizio o API",
+      "inside": "Web interface",
+      "members": [
+        "radicale/web/__init__.py",
+        "radicale/web/internal.py",
+        "radicale/web/none.py"
+      ],
+      "routes": [
+        "GET /.web",
+        "GET /.web/*",
+        "GET /.web/js/config.js",
+        "POST /.web/*"
+      ],
+      "what": "Serves the built-in HTML/CSS/JS/SVG assets from radicale/web/internal_data/ and dynamically generates /.web/js/config.js from [web] prefer_browser_login.",
+      "proof": [
+        {"at": "radicale/web/internal.py:46", "has": "if path == \"/.web/js/config.js\":"},
+        {"at": "radicale/app/get.py:223", "has": "return self._web.get(environ, base_prefix, path, user, user_groups, request_info)"}
+      ]
+    },
+    {
+      "name": "Sign in screen",
+      "type": "schermata",
+      "inside": "Web interface",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web/internal_data/index.html",
+        "radicale/web/internal_data/js/main.js",
+        "radicale/web/internal_data/js/scenes/LoginScene.js",
+        "radicale/web/internal_data/js/scenes/LoadingScene.js",
+        "radicale/web/internal_data/js/scenes/scene_manager.js",
+        "radicale/web/internal_data/js/config.js",
+        "radicale/web/internal_data/js/constants.js",
+        "radicale/web/internal_data/js/api/common.js",
+        "radicale/web/internal_data/js/api/api.js"
+      ],
+      "what": "Login screen probing existing proxy authentication or collecting username and password to discover the user's DAV principal via PROPFIND /.",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:47", "has": "<h1>Sign in</h1>"},
+        {"at": "radicale/web/internal_data/js/scenes/LoginScene.js:86", "has": "this._principal_req = get_principal("}
+      ]
+    },
+    {
+      "name": "Collections overview screen",
+      "type": "schermata",
+      "inside": "Web interface",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web/internal_data/js/scenes/CollectionsScene.js",
+        "radicale/web/internal_data/js/models/collection.js",
+        "radicale/web/internal_data/js/utils"
+      ],
+      "what": "Main dashboard listing own and incoming shared calendars, address books, and webcals with copyable DAV/free-busy URLs, ICS/VCF download, Apple mobileconfig download, and incoming share toggles.",
+      "proof": [
+        {"at": "radicale/web/internal_data/js/scenes/CollectionsScene.js:247", "has": "export class CollectionsScene {"},
+        {"at": "radicale/web/internal_data/js/utils/collections_cache.js:90", "has": "this.collections_req = get_collections("}
+      ]
+    },
+    {
+      "name": "Create and edit collection screen",
+      "type": "schermata",
+      "inside": "Web interface",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web/internal_data/js/scenes/CreateEditCollectionScene.js"
+      ],
+      "what": "Form screen for creating a new calendar, address book, or webcal (MKCOL) or updating display name, description, color, type, and source metadata (PROPPATCH).",
+      "proof": [
+        {"at": "radicale/web/internal_data/js/scenes/CreateEditCollectionScene.js:160", "has": "this._create_edit_req = edit_collection("},
+        {"at": "radicale/web/internal_data/js/scenes/CreateEditCollectionScene.js:162", "has": "this._create_edit_req = create_collection("}
+      ]
+    },
+    {
+      "name": "Upload collection screen",
+      "type": "schermata",
+      "inside": "Web interface",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web/internal_data/js/scenes/UploadCollectionScene.js"
+      ],
+      "what": "File picker screen uploading one or more .ics or .vcf files into new collections via PUT with If-None-Match: *.",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:355", "has": "<h1>Upload Collection</h1>"},
+        {"at": "radicale/web/internal_data/js/scenes/UploadCollectionScene.js:130", "has": "this._upload_req = upload_collection("}
+      ]
+    },
+    {
+      "name": "Delete confirmation screen",
+      "type": "schermata",
+      "inside": "Web interface",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web/internal_data/js/scenes/DeleteConfirmationScene.js"
+      ],
+      "what": "Confirmation dialog requiring phrase verification before deleting a collection (DELETE) or a share entry (POST /.sharing/v1/*/delete).",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:380", "has": "<h1 data-name=\"headertitle\">Delete Collection</h1>"},
+        {"at": "radicale/web/internal_data/js/scenes/DeleteConfirmationScene.js:92", "has": "this._delete_req = this._delete_action("}
+      ]
+    },
+    {
+      "name": "Collection sharing screen",
+      "type": "schermata",
+      "inside": "Web interface",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web/internal_data/js/scenes/ShareCollectionScene.js",
+        "radicale/web/internal_data/js/api/sharing.js"
+      ],
+      "what": "Screen listing token and mapped shares for a collection with copyable share links and actions to add, edit, or delete shares.",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:168", "has": "<h1>Sharing</h1>"},
+        {"at": "radicale/web/internal_data/js/scenes/ShareCollectionScene.js:42", "has": "export class ShareCollectionScene {"}
+      ]
+    },
+    {
+      "name": "Create and edit share screen",
+      "type": "schermata",
+      "inside": "Web interface",
+      "on": ["Browser"],
+      "members": [
+        "radicale/web/internal_data/js/scenes/CreateEditShareScene.js"
+      ],
+      "what": "Form screen configuring target user/path, permissions, enabled/hidden flags, birthday conversion templates, and property overlays for token or map shares.",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:250", "has": "<h1>New Share</h1>"},
+        {"at": "radicale/web/internal_data/js/scenes/CreateEditShareScene.js:389", "has": "update_share_by_map("}
+      ]
+    },
+    {
+      "name": "Filesystem storage",
+      "type": "filesystem",
+      "inside": "Radicale",
+      "on": ["Server host"],
+      "members": [
+        "radicale/storage",
+        "radicale/sharing/csv.py",
+        "radicale/sharing/files.py",
+        "config",
+        "rights"
+      ],
+      "what": "On-disk persistence layer storing user collections, .ics/.vcf items, .Radicale.props metadata, pickle caches, file locks, sharing databases, and configuration/credential files.",
+      "proof": [
+        {"at": "radicale/storage/multifilesystem/base.py:114", "has": "return os.path.join(self._filesystem_folder, \"collection-root\")"},
+        {"at": "radicale/sharing/csv.py:43", "has": "sharing_db_file = os.path.join(folder_db, \"sharing.csv\")"}
+      ]
+    },
+    {
+      "name": "Collection filesystem store",
+      "type": "filesystem",
+      "inside": "Filesystem storage",
+      "on": ["Server host"],
+      "members": [
+        "radicale/storage/__init__.py",
+        "radicale/storage/multifilesystem/__init__.py",
+        "radicale/storage/multifilesystem/base.py",
+        "radicale/storage/multifilesystem/create_collection.py",
+        "radicale/storage/multifilesystem/discover.py",
+        "radicale/storage/multifilesystem/get.py",
+        "radicale/storage/multifilesystem/upload.py",
+        "radicale/storage/multifilesystem/delete.py",
+        "radicale/storage/multifilesystem/move.py",
+        "radicale/storage/multifilesystem/meta.py",
+        "radicale/storage/multifilesystem_nolock.py"
+      ],
+      "what": "Folder tree under collection-root/ holding one directory per principal/collection, .Radicale.props JSON metadata, and one .ics or .vcf file per item with atomic writes.",
+      "proof": [
+        {"at": "radicale/storage/multifilesystem/meta.py:39", "has": "self._filesystem_path, \".Radicale.props\")"},
+        {"at": "radicale/storage/multifilesystem/upload.py:38", "has": "def upload(self, href: str, item: radicale_item.Item"}
+      ]
+    },
+    {
+      "name": "Collection cache and sync history store",
+      "type": "filesystem",
+      "inside": "Filesystem storage",
+      "on": ["Server host"],
+      "members": [
+        "radicale/storage/multifilesystem/cache.py",
+        "radicale/storage/multifilesystem/history.py",
+        "radicale/storage/multifilesystem/sync.py"
+      ],
+      "what": "Pickle cache subfolders (.Radicale.cache/item, history, sync-token or collection-cache/) accelerating item parsing, ETag history tracking, and RFC 6578 sync-collection tokens.",
+      "proof": [
+        {"at": "radicale/storage/multifilesystem/cache.py:92", "has": "self._storage._get_collection_cache_subfolder(self._filesystem_path, \".Radicale.cache\", \"item\")"},
+        {"at": "radicale/storage/multifilesystem/sync.py:73", "has": "self._storage._get_collection_cache_subfolder(self._filesystem_path, \".Radicale.cache\", \"sync-token\")"}
+      ]
+    },
+    {
+      "name": "Storage lock and post-write hook",
+      "type": "filesystem",
+      "inside": "Filesystem storage",
+      "on": ["Server host"],
+      "members": [
+        "radicale/storage/multifilesystem/lock.py"
+      ],
+      "what": "Reader/writer lock file (.Radicale.lock) serializing storage mutations and executing the configured [storage] hook shell command after write locks finish.",
+      "proof": [
+        {"at": "radicale/storage/multifilesystem/lock.py:64", "has": "lock_path = os.path.join(self._filesystem_folder, \".Radicale.lock\")"},
+        {"at": "radicale/storage/multifilesystem/lock.py:114", "has": "p = subprocess.Popen("}
+      ]
+    },
+    {
+      "name": "Sharing database store",
+      "type": "filesystem",
+      "inside": "Filesystem storage",
+      "on": ["Server host"],
+      "members": [
+        "radicale/sharing/csv.py",
+        "radicale/sharing/files.py"
+      ],
+      "what": "On-disk sharing registry persisting token and mapped collection share definitions either in collection-db/sharing.csv or per-share pickle files under collection-db/files/.",
+      "proof": [
+        {"at": "radicale/sharing/csv.py:390", "has": "writer = csv.DictWriter(csvfile, fieldnames=sharing.DB_FIELDS_V1, delimiter=';')"},
+        {"at": "radicale/sharing/files.py:294", "has": "pickle.dump((version, row), fb)"}
+      ]
+    },
+    {
+      "name": "Configuration and credential files",
+      "type": "filesystem",
+      "inside": "Filesystem storage",
+      "on": ["Server host"],
+      "members": [
+        "config",
+        "rights",
+        "radicale/config.py",
+        "radicale/auth/htpasswd.py",
+        "radicale/group/htgroup.py",
+        "radicale/rights/from_file.py"
+      ],
+      "what": "Local INI configuration files (/etc/radicale/config, ~/.config/radicale/config, RADICALE_CONFIG), htpasswd user credential files, htgroup group files, and custom regex rights files.",
+      "proof": [
+        {"at": "radicale/config.py:48", "has": "\"?/etc/radicale/config\","},
+        {"at": "radicale/rights/from_file.py:58", "has": "with open(self._filename, \"r\") as f:"}
+      ]
+    },
+    {
+      "name": "Principal",
+      "type": "entità",
+      "inside": "Filesystem storage",
+      "on": ["Collection filesystem store"],
+      "members": [
+        "store:collection_root/principal",
+        "radicale/app/__init__.py"
+      ],
+      "what": "Per-user root collection directory (/{user}/) automatically provisioned on first authenticated request along with optional predefined collections.",
+      "proof": [
+        {"at": "radicale/app/__init__.py:633", "has": "principal_path = \"/%s/\" % user"},
+        {"at": "radicale/app/__init__.py:641", "has": "new_coll, _, _ = self._storage.create_collection(principal_path)"}
+      ]
+    },
+    {
+      "name": "Collection",
+      "type": "entità",
+      "inside": "Filesystem storage",
+      "on": ["Collection filesystem store"],
+      "members": [
+        "store:collection_root/collection",
+        "store:collection_root/props",
+        "radicale/storage/multifilesystem/meta.py"
+      ],
+      "what": "Calendar (VCALENDAR), address book (VADDRESSBOOK), or subscribed webcal folder with JSON metadata stored in .Radicale.props.",
+      "proof": [
+        {"at": "radicale/storage/multifilesystem/create_collection.py:61", "has": "def create_collection(self, href: str,"},
+        {"at": "radicale/storage/multifilesystem/meta.py:64", "has": "def set_meta(self, props: Mapping[str, str]) -> None:"}
+      ]
+    },
+    {
+      "name": "Calendar or contact item",
+      "type": "entità",
+      "inside": "Filesystem storage",
+      "on": ["Collection filesystem store"],
+      "members": [
+        "store:collection_root/item",
+        "radicale/item/__init__.py"
+      ],
+      "what": "Individual iCalendar component (VEVENT, VTODO, VJOURNAL) or vCard contact (VCARD) stored as a single .ics or .vcf file inside its collection directory.",
+      "proof": [
+        {"at": "radicale/item/__init__.py:612", "has": "class Item:"},
+        {"at": "radicale/storage/multifilesystem/get.py:57", "has": "def _get(self, href: str, verify_href: bool = True"}
+      ]
+    },
+    {
+      "name": "Sync token and item cache",
+      "type": "entità",
+      "inside": "Filesystem storage",
+      "on": ["Collection cache and sync history store"],
+      "members": [
+        "store:collection_cache/item",
+        "store:collection_cache/history",
+        "store:collection_cache/sync_token",
+        "radicale/storage/multifilesystem/sync.py"
+      ],
+      "what": "Cached parsed item metadata, per-href history ETags, and SHA-based sync tokens used for incremental CalDAV/CardDAV synchronization.",
+      "proof": [
+        {"at": "radicale/storage/multifilesystem/cache.py:84", "has": "def _store_item_cache("},
+        {"at": "radicale/storage/multifilesystem/history.py:42", "has": "def _update_history_etag(self, href, item):"}
+      ]
+    },
+    {
+      "name": "Share record",
+      "type": "entità",
+      "inside": "Filesystem storage",
+      "on": ["Sharing database store"],
+      "members": [
+        "store:sharing_db/shares",
+        "radicale/sharing/common.py"
+      ],
+      "what": "Token or mapped collection share entry holding owner, target user/group/realm, permissions, enabled/hidden flags, overlay properties, and optional birthday/free-busy actions.",
+      "proof": [
+        {"at": "radicale/sharing/__init__.py:37", "has": "DB_FIELDS_V1: Sequence[str] = ('ShareType', 'PathOrToken', 'PathMapped'"},
+        {"at": "radicale/sharing/common.py:24", "has": "def database_common_check_row_match("}
+      ]
+    },
+    {
+      "name": "CI and test suites",
+      "type": "altro",
+      "inside": "Radicale",
+      "members": [
+        ".github",
+        "radicale/tests",
+        "integ_tests",
+        "caldav_compat_tests",
+        ".flake8",
+        ".mdl.style",
+        ".mdlrc",
+        "MANIFEST.in",
+        "radicale/web/jsconfig.json"
+      ],
+      "what": "Automated testing, linting, JavaScript type checking, HTML validation, and multi-platform PyPI/Docker release infrastructure.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:56", "has": "run: tox -c pyproject.toml -e py"},
+        {"at": ".github/workflows/pypi-publish.yml:19", "has": "run: python -m build --sdist --wheel"}
+      ]
+    },
+    {
+      "name": "Unit and storage test suite",
+      "type": "altro",
+      "inside": "CI and test suites",
+      "members": [
+        "radicale/tests"
+      ],
+      "what": "Pytest unit and integration test suite covering DAV protocol handlers, auth/rights/group plugins, filesystem storage (including VFAT/NTFS/HFS+), hooks, sharing, and WSGI servers.",
+      "proof": [
+        {"at": "radicale/tests/test_base.py:71", "has": "class TestBaseRequests(BaseTest):"},
+        {"at": "pyproject.toml:106", "has": "commands = [[\"pytest\", \"-r\", \"s\", \".\"]]"}
+      ]
+    },
+    {
+      "name": "Playwright Web UI integration tests",
+      "type": "altro",
+      "inside": "CI and test suites",
+      "members": [
+        "integ_tests"
+      ],
+      "what": "End-to-end Playwright Chromium tests launching live Radicale subprocesses to verify Web UI login, collection CRUD, upload/download, mobileconfig, and sharing scenes.",
+      "proof": [
+        {"at": "integ_tests/common.py:181", "has": "[sys.executable, \"-m\", \"radicale\", \"--config\", str(config_path)],"},
+        {"at": "integ_tests/test_basic_operation.py:43", "has": "def test_index_html_loads("}
+      ]
+    },
+    {
+      "name": "CalDAV compatibility test suite",
+      "type": "altro",
+      "inside": "CI and test suites",
+      "members": [
+        "caldav_compat_tests"
+      ],
+      "what": "Interoperability test suite running caldav-server-tester against a live Radicale server subprocess and asserting against a pinned compatibility baseline.",
+      "proof": [
+        {"at": "caldav_compat_tests/common.py:86", "has": "[sys.executable, \"-m\", \"radicale\", \"--config\", str(config_path)],"},
+        {"at": "caldav_compat_tests/test_compatibility.py:99", "has": "def test_compatibility(radicale_server: str) -> None:"}
+      ]
+    },
+    {
+      "name": "GitHub Actions workflows",
+      "type": "altro",
+      "inside": "CI and test suites",
+      "members": [
+        ".github/workflows"
+      ],
+      "what": "CI/CD workflows running lint, Python/PyPy test matrices, JS tsc check, HTML5 validation, Playwright UI tests, CalDAV compatibility tests, CodeQL, Coveralls, PyPI publish, and Docker multi-arch image builds.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:320", "has": "npx -y -p typescript@7.0.2 tsc -p radicale/web/jsconfig.json"},
+        {"at": ".github/workflows/docker-publish.yml:69", "has": "uses: docker/build-push-action@v6"}
+      ]
+    },
+    {
+      "name": "Calendar and contacts user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["radicale/web/internal_data/index.html:47", "radicale/app/__init__.py:575"],
+      "what": "Authenticated user managing personal calendars, tasks, journals, and address books via the Web UI or CalDAV/CardDAV clients.",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:47", "has": "<h1>Sign in</h1>"}
+      ]
+    },
+    {
+      "name": "Share recipient",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["radicale/sharing/__init__.py:79", "radicale/app/get.py:284"],
+      "what": "User accessing another owner's shared collection via a mapped path or an unauthenticated client fetching a secret /.token/ link.",
+      "proof": [
+        {"at": "radicale/sharing/__init__.py:80", "has": "# token: share by secret token (does not require authentication)"}
+      ]
+    },
+    {
+      "name": "Server administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["radicale/__main__.py:67", "contrib/systemd/radicale.service:9"],
+      "what": "Operator configuring Radicale, managing htpasswd/htgroup/rights files, running offline verification CLI checks, and operating deployments.",
+      "proof": [
+        {"at": "radicale/__main__.py:67", "has": "parser.add_argument(\"--verify-storage\""}
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [".github/workflows/test.yml:4", ".github/workflows/pypi-publish.yml:19"],
+      "what": "Developer pushing changes, running tox/pytest/Playwright test suites, and releasing Python packages and Docker images.",
+      "proof": [
+        {"at": ".github/workflows/pypi-publish.yml:19", "has": "run: python -m build --sdist --wheel"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["radicale/web/internal_data/index.html:14", "radicale/web/internal_data/js/main.js:31"],
+      "what": "Web browser executing the built-in vanilla-JS SPA served at /.web.",
+      "proof": [
+        {"at": "radicale/web/internal_data/index.html:17", "has": "<script type=\"module\" src=\"js/main.js\"></script>"}
+      ]
+    },
+    {
+      "name": "CalDAV and CardDAV client",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["radicale/app/__init__.py:548", "radicale/app/get.py:226"],
+      "what": "External desktop or mobile calendar/contacts client (such as Apple Calendar/Contacts, Thunderbird, or DAVx5) speaking WebDAV/CalDAV/CardDAV.",
+      "proof": [
+        {"at": "radicale/app/get.py:246", "has": "PayloadDisplayName=\"Radicale Calendar+Contacts\","}
+      ]
+    },
+    {
+      "name": "Server host",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["Dockerfile:16", "contrib/systemd/radicale.service:9"],
+      "what": "Linux, macOS, Windows, or Alpine container host running the Radicale Python process and hosting its local filesystem storage.",
+      "proof": [
+        {"at": "Dockerfile:29", "has": "ENTRYPOINT [ \"/app/bin/python\", \"/app/bin/radicale\"]"}
+      ]
+    },
+    {
+      "name": "RabbitMQ",
+      "type": "coda",
+      "position": "external",
+      "registry": "rabbitmq",
+      "family": "provider",
+      "role": "outbound change notification broker",
+      "mode": "AMQP basic_publish via pika",
+      "evidence": ["radicale/hook/rabbitmq/__init__.py:52", "radicale/hook/rabbitmq/__init__.py:76"],
+      "what": "Optional RabbitMQ message broker receiving durable JSON change notifications on item or collection writes and deletes.",
+      "proof": [
+        {"at": "radicale/hook/rabbitmq/__init__.py:52", "has": "connection = pika.BlockingConnection(parameters)"}
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing calendar notification and iTIP scheduling email",
+      "mode": "SMTP, STARTTLS, or SMTPS via smtplib",
+      "evidence": ["radicale/hook/email/__init__.py:989", "radicale/hook/email/__init__.py:998"],
+      "what": "Optional external SMTP relay delivering attendee notification and iTIP scheduling emails generated by the email hook.",
+      "proof": [
+        {"at": "radicale/hook/email/__init__.py:989", "has": "server = smtplib.SMTP(host=self.host, port=self.port)"}
+      ]
+    },
+    {
+      "name": "OpenLDAP directory",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "openldap",
+      "family": "provider",
+      "role": "directory authentication and group lookup",
+      "mode": "LDAP/LDAPS/StartTLS bind and search via ldap3 or python-ldap",
+      "evidence": ["radicale/auth/ldap.py:78", "radicale/auth/ldap.py:420"],
+      "what": "Optional LDAP directory server authenticating users and providing group memberships.",
+      "proof": [
+        {"at": "radicale/auth/ldap.py:78", "has": "import ldap3"}
+      ]
+    },
+    {
+      "name": "IMAP mail server",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "mail account credential verification",
+      "mode": "IMAP/IMAPS PLAIN or LOGIN via imaplib",
+      "evidence": ["radicale/auth/imap.py:71", "radicale/auth/imap.py:85"],
+      "what": "Optional IMAP server verifying user credentials over TLS, StartTLS, or cleartext IMAP.",
+      "proof": [
+        {"at": "radicale/auth/imap.py:71", "has": "connection = imaplib.IMAP4_SSL("}
+      ]
+    },
+    {
+      "name": "OAuth2 identity provider",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "resource owner password credential validation",
+      "mode": "HTTPS POST to OAuth2 token endpoint via requests",
+      "evidence": ["radicale/auth/oauth2.py:73"],
+      "what": "Optional OAuth2 server validating username and password via grant_type=password against its token endpoint.",
+      "proof": [
+        {"at": "radicale/auth/oauth2.py:73", "has": "response = requests.post("}
+      ]
+    },
+    {
+      "name": "Dovecot auth service",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "Dovecot user credential verification",
+      "mode": "Dovecot authentication protocol v1.1 over Unix or TCP socket",
+      "evidence": ["radicale/auth/dovecot.py:79", "radicale/auth/dovecot.py:175"],
+      "what": "Optional Dovecot authentication socket verifying PLAIN credentials over AF_UNIX or TCP.",
+      "proof": [
+        {"at": "radicale/auth/dovecot.py:79", "has": "sock.connect(self.address)"}
+      ]
+    },
+    {
+      "name": "Host PAM subsystem",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "local operating system account authentication and POSIX group resolution",
+      "mode": "PAM authenticate and POSIX pwd/grp lookup",
+      "evidence": ["radicale/auth/pam.py:58", "radicale/auth/pam.py:123"],
+      "what": "Optional host Linux/Unix PAM service authenticating local system accounts and returning primary and supplementary groups.",
+      "proof": [
+        {"at": "radicale/auth/pam.py:123", "has": "if self.pam_authenticate(login, password, service=self._service):"}
+      ]
+    },
+    {
+      "name": "Reverse proxy or external WSGI server",
+      "type": "gateway",
+      "position": "external",
+      "family": "provider",
+      "role": "TLS termination, path prefixing, and optional REMOTE_USER authentication",
+      "mode": "HTTP reverse proxy (Nginx, Apache, Caddy, Lighttpd, Ferron) or WSGI (uWSGI, Gunicorn, mod_wsgi)",
+      "evidence": ["radicale.wsgi:7", "radicale/app/__init__.py:506", "contrib/nginx/radicale.conf"],
+      "what": "Optional front-end reverse proxy or WSGI server forwarding client requests with X-Script-Name, X-Forwarded-For, and REMOTE_USER headers.",
+      "proof": [
+        {"at": "radicale.wsgi:7", "has": "from radicale import application"}
+      ]
+    },
+    {
+      "name": "External storage hook command",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "post-write external command such as git commit or backup script",
+      "mode": "shell subprocess execution on storage write lock release",
+      "evidence": ["radicale/storage/multifilesystem/lock.py:114"],
+      "what": "User-configured shell command executed inside the storage folder after every write lock release (commonly git add/commit).",
+      "proof": [
+        {"at": "radicale/storage/multifilesystem/lock.py:114", "has": "p = subprocess.Popen("}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration, testing, and release automation",
+      "mode": "GitHub Actions workflows",
+      "evidence": [".github/workflows/test.yml:44", ".github/workflows/docker-publish.yml:15"],
+      "what": "CI/CD platform running linting, multi-OS Python/PyPy test matrices, Playwright UI tests, CalDAV compatibility checks, and releases.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:44", "has": "test-ubuntu-python-newest:"}
+      ]
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "coveralls",
+      "family": "provider",
+      "role": "test coverage reporting",
+      "mode": "HTTPS coverage upload from CI",
+      "evidence": [".github/workflows/test.yml:291", ".github/workflows/test.yml:307"],
+      "what": "External coverage service receiving pytest-cov results uploaded from the test workflow.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:291", "has": "run: coveralls --service=github"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source hosting, GHCR container registry, and documentation pages",
+      "mode": "Docker Buildx push to ghcr.io and gh-pages generation",
+      "evidence": [".github/workflows/docker-publish.yml:11", ".github/workflows/generate-documentation.yml:17"],
+      "what": "Hosts Kozea/Radicale source, publishes multi-arch container images on ghcr.io, and deploys documentation to gh-pages.",
+      "proof": [
+        {"at": ".github/workflows/docker-publish.yml:11", "has": "GHCR_REGISTRY: ghcr.io"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "public container image registry",
+      "mode": "Docker Buildx push from CI",
+      "evidence": [".github/workflows/docker-publish.yml:50", ".github/workflows/docker-publish.yml:69"],
+      "what": "Public Docker registry receiving multi-architecture Radicale release and nightly images.",
+      "proof": [
+        {"at": ".github/workflows/docker-publish.yml:50", "has": "name=${{ env.IMAGE_NAME }}"}
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Python package distribution registry",
+      "mode": "OIDC trusted publishing via pypa/gh-action-pypi-publish",
+      "evidence": [".github/workflows/pypi-publish.yml:21"],
+      "what": "Python Package Index receiving source distributions and wheels published on GitHub release.",
+      "proof": [
+        {"at": ".github/workflows/pypi-publish.yml:21", "has": "uses: pypa/gh-action-pypi-publish@release/v1"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Web interface sign-in and principal bootstrap",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Sign in screen",
+        "Web asset server",
+        "WSGI request dispatcher",
+        "Local htpasswd authenticator",
+        "Configuration and credential files",
+        "Collection filesystem store",
+        "Principal",
+        "WebDAV discovery and options endpoints",
+        "Collections overview screen"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Web asset server",
+          "data": "GET /.web request for the built-in SPA",
+          "kind": "attiva",
+          "cite": "radicale/app/get.py:223",
+          "has": "return self._web.get(environ, base_prefix, path, user, user_groups, request_info)"
+        },
+        {
+          "from": "Web asset server",
+          "to": "Sign in screen",
+          "data": "index.html, JS modules, and dynamic config.js",
+          "kind": "trasferisce",
+          "cite": "radicale/web/internal.py:59",
+          "has": "return httputils.serve_resource("
+        },
+        {
+          "from": "Calendar and contacts user",
+          "to": "Sign in screen",
+          "data": "username and password form submission",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/LoginScene.js:126",
+          "has": "this._perform_login(this._user, password);"
+        },
+        {
+          "from": "Sign in screen",
+          "to": "WSGI request dispatcher",
+          "data": "PROPFIND / with HTTP Basic Authorization header",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/api.js:35",
+          "has": "let request = create_request(\"PROPFIND\", SERVER + ROOT_PATH, user, password);"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Local htpasswd authenticator",
+          "data": "decoded login and password for verification",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:575",
+          "has": "(user, user_groups, info) = self._auth.login(login, password, context)"
+        },
+        {
+          "from": "Configuration and credential files",
+          "to": "Local htpasswd authenticator",
+          "data": "htpasswd user hashes",
+          "kind": "legge",
+          "cite": "radicale/auth/htpasswd.py:246",
+          "has": "with open(self._filename, encoding=self._encoding) as f:"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection filesystem store",
+          "data": "auto-create principal directory /{user}/ if absent",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:641",
+          "has": "new_coll, _, _ = self._storage.create_collection(principal_path)"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Principal",
+          "data": "principal folder and optional predefined collections",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/create_collection.py:61",
+          "has": "def create_collection(self, href: str,"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "WebDAV discovery and options endpoints",
+          "data": "dispatched PROPFIND / for current-user-principal",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:693",
+          "has": "status, headers, answer, xml_request = function("
+        },
+        {
+          "from": "WebDAV discovery and options endpoints",
+          "to": "Sign in screen",
+          "data": "207 Multi-Status with current-user-principal href and server version",
+          "kind": "trasferisce",
+          "cite": "radicale/web/internal_data/js/api/api.js:47",
+          "has": "callback(new Collection("
+        },
+        {
+          "from": "Sign in screen",
+          "to": "Collections overview screen",
+          "data": "authenticated user, credentials, and principal collection",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/LoginScene.js:113",
+          "has": "replace_scene(collections_scene);"
+        }
+      ],
+      "entries": [
+        {"node": "Web asset server", "kind": "rotta", "what": "GET /.web loading the SPA"},
+        {"node": "Sign in screen", "kind": "controllo dell'interfaccia", "what": "Sign in form submit on #loginscene"}
+      ],
+      "effects": [
+        {"node": "Principal", "kind": "state change", "what": "User principal folder provisioned on disk if missing"},
+        {"node": "Collections overview screen", "kind": "shown value", "what": "Authenticated collections dashboard rendered"}
+      ]
+    },
+    {
+      "name": "External directory and mail credential authentication",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "External directory and mail authenticators",
+        "OpenLDAP directory",
+        "IMAP mail server",
+        "OAuth2 identity provider",
+        "Dovecot auth service",
+        "Host PAM subsystem"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "CalDAV and CardDAV client",
+          "data": "account username and password",
+          "kind": "attiva",
+          "cite": "radicale/app/__init__.py:563",
+          "has": "elif authorization.startswith(\"Basic\"):"
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "DAV request carrying HTTP Basic credentials",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:565",
+          "has": "login, password = httputils.decode_request("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "External directory and mail authenticators",
+          "data": "login, password, and AuthContext",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:575",
+          "has": "(user, user_groups, info) = self._auth.login(login, password, context)"
+        },
+        {
+          "from": "External directory and mail authenticators",
+          "to": "OpenLDAP directory",
+          "data": "LDAP bind and user/group search when [auth] type=ldap",
+          "kind": "chiama",
+          "cite": "radicale/auth/ldap.py:420",
+          "has": "def _login_ext_with_groups("
+        },
+        {
+          "from": "External directory and mail authenticators",
+          "to": "IMAP mail server",
+          "data": "IMAP PLAIN or LOGIN authentication when [auth] type=imap",
+          "kind": "chiama",
+          "cite": "radicale/auth/imap.py:85",
+          "has": "connection.authenticate("
+        },
+        {
+          "from": "External directory and mail authenticators",
+          "to": "OAuth2 identity provider",
+          "data": "POST grant_type=password token request when [auth] type=oauth2",
+          "kind": "chiama",
+          "cite": "radicale/auth/oauth2.py:73",
+          "has": "response = requests.post("
+        },
+        {
+          "from": "External directory and mail authenticators",
+          "to": "Dovecot auth service",
+          "data": "Dovecot v1.1 AUTH PLAIN command when [auth] type=dovecot",
+          "kind": "chiama",
+          "cite": "radicale/auth/dovecot.py:175",
+          "has": "b'AUTH\\t%u\\tPLAIN\\tservice=radicale%s\\tresp=%b\\n' %"
+        },
+        {
+          "from": "External directory and mail authenticators",
+          "to": "Host PAM subsystem",
+          "data": "PAM authenticate and POSIX group lookup when [auth] type=pam",
+          "kind": "chiama",
+          "cite": "radicale/auth/pam.py:123",
+          "has": "if self.pam_authenticate(login, password, service=self._service):"
+        }
+      ],
+      "entries": [
+        {"node": "WSGI request dispatcher", "kind": "rotta", "what": "Authenticated HTTP/DAV request with Basic header"}
+      ],
+      "effects": [
+        {"node": "External directory and mail authenticators", "kind": "state change", "what": "Verified username and optional groups cached in AuthCache"}
+      ]
+    },
+    {
+      "name": "Reverse-proxy pre-authenticated access",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": [
+        "Reverse proxy or external WSGI server",
+        "WSGI request dispatcher",
+        "Reverse-proxy header authenticator"
+      ],
+      "arrows": [
+        {
+          "from": "Reverse proxy or external WSGI server",
+          "to": "WSGI request dispatcher",
+          "data": "forwarded HTTP/WSGI request with REMOTE_USER or X-Remote-User and X-Script-Name",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:506",
+          "has": "base_prefix_src = (\"HTTP_X_SCRIPT_NAME\" if \"HTTP_X_SCRIPT_NAME\" in"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Reverse-proxy header authenticator",
+          "data": "WSGI environ to extract pre-authenticated identity",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:558",
+          "has": "external_login = self._auth.get_external_login(environ)"
+        }
+      ],
+      "entries": [
+        {"node": "Reverse proxy or external WSGI server", "kind": "rotta", "what": "Proxied HTTP/WSGI request carrying identity header"}
+      ],
+      "effects": [
+        {"node": "WSGI request dispatcher", "kind": "state change", "what": "Request authorized under forwarded user identity without Basic challenge"}
+      ]
+    },
+    {
+      "name": "Access rights and group membership evaluation",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": [
+        "WSGI request dispatcher",
+        "Group and rights authorization engine",
+        "Configuration and credential files"
+      ],
+      "arrows": [
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Group and rights authorization engine",
+          "data": "authenticated login for group resolution and path permission checks",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:621",
+          "has": "user_groups = self._group.groups(login)"
+        },
+        {
+          "from": "Configuration and credential files",
+          "to": "Group and rights authorization engine",
+          "data": "htgroup group definitions and regex rights rules",
+          "kind": "legge",
+          "cite": "radicale/group/htgroup.py:83",
+          "has": "with open(self._filename, encoding=self._encoding) as f:"
+        },
+        {
+          "from": "Configuration and credential files",
+          "to": "Group and rights authorization engine",
+          "data": "from_file regex access rules",
+          "kind": "legge",
+          "cite": "radicale/rights/from_file.py:58",
+          "has": "with open(self._filename, \"r\") as f:"
+        },
+        {
+          "from": "Group and rights authorization engine",
+          "to": "WSGI request dispatcher",
+          "data": "resolved permission flags (R/r/W/w/i/f/P/T/M)",
+          "kind": "trasferisce",
+          "cite": "radicale/app/base.py:307",
+          "has": "self.permissions = self._rights.authorization(self.user, self.user_groups, self.path)"
+        }
+      ],
+      "entries": [
+        {"node": "WSGI request dispatcher", "kind": "rotta", "what": "Authenticated request requiring collection or item authorization"}
+      ],
+      "effects": [
+        {"node": "WSGI request dispatcher", "kind": "state change", "what": "Access permitted or rejected with 403/401"}
+      ]
+    },
+    {
+      "name": "WebDAV discovery and principal collection listing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Collections overview screen",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "WebDAV discovery and options endpoints",
+        "Sharing API endpoints",
+        "Collection filesystem store",
+        "Collection",
+        "Sharing database store",
+        "Share record"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Collections overview screen",
+          "data": "open collections overview or click Refresh",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/utils/collections_cache.js:90",
+          "has": "this.collections_req = get_collections("
+        },
+        {
+          "from": "Calendar and contacts user",
+          "to": "CalDAV and CardDAV client",
+          "data": "calendar/addressbook discovery or sync",
+          "kind": "attiva",
+          "cite": "radicale/app/__init__.py:548",
+          "has": "if (path.rstrip(\"/\").endswith(\"/.well-known/caldav\") or"
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "OPTIONS and PROPFIND requests (or .well-known redirect)",
+          "kind": "chiama",
+          "cite": "radicale/app/options.py:30",
+          "has": "def do_OPTIONS("
+        },
+        {
+          "from": "Collections overview screen",
+          "to": "WSGI request dispatcher",
+          "data": "PROPFIND /{user}/ (Depth: 1) and POST /.sharing/v1/all/list",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/api.js:88",
+          "has": "let request = create_request(\"PROPFIND\", SERVER + collection.href, user, password);"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "WebDAV discovery and options endpoints",
+          "data": "dispatched PROPFIND request",
+          "kind": "chiama",
+          "cite": "radicale/app/propfind.py:678",
+          "has": "def do_PROPFIND("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Sharing API endpoints",
+          "data": "dispatched POST /.sharing/v1/all/info and all/list",
+          "kind": "chiama",
+          "cite": "radicale/app/post.py:33",
+          "has": "elif path == \"/.sharing\" or path.startswith(\"/.sharing/\"):"
+        },
+        {
+          "from": "Collection",
+          "to": "Collection filesystem store",
+          "data": "collection directories and .Radicale.props metadata",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/discover.py:41",
+          "has": "def discover("
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "WebDAV discovery and options endpoints",
+          "data": "discovered collections and item counts",
+          "kind": "legge",
+          "cite": "radicale/app/propfind.py:729",
+          "has": "items_iter = iter(self._storage.discover("
+        },
+        {
+          "from": "Share record",
+          "to": "Sharing database store",
+          "data": "incoming and outgoing share rows",
+          "kind": "legge",
+          "cite": "radicale/sharing/csv.py:94",
+          "has": "def database_get_sharing("
+        },
+        {
+          "from": "Sharing database store",
+          "to": "Sharing API endpoints",
+          "data": "filtered share definitions and overlay properties",
+          "kind": "legge",
+          "cite": "radicale/sharing/__init__.py:482",
+          "has": "def sharing_collection_list("
+        },
+        {
+          "from": "Sharing API endpoints",
+          "to": "WebDAV discovery and options endpoints",
+          "data": "virtual mapped collections merged into PROPFIND",
+          "kind": "trasferisce",
+          "cite": "radicale/app/propfind.py:818",
+          "has": "with self._storage.acquire_lock(\"r\", c_user):"
+        },
+        {
+          "from": "WebDAV discovery and options endpoints",
+          "to": "Collections overview screen",
+          "data": "207 Multi-Status XML listing collections and privileges",
+          "kind": "trasferisce",
+          "cite": "radicale/web/internal_data/js/api/api.js:106",
+          "has": "callback(collections, null);"
+        }
+      ],
+      "entries": [
+        {"node": "Collections overview screen", "kind": "controllo dell'interfaccia", "what": "Dashboard loading principal collections and shares"},
+        {"node": "WebDAV discovery and options endpoints", "kind": "rotta", "what": "OPTIONS /* and PROPFIND /*"}
+      ],
+      "effects": [
+        {"node": "Collections overview screen", "kind": "shown value", "what": "Sorted own and shared collection cards rendered"}
+      ]
+    },
+    {
+      "name": "Calendar and address book creation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Create and edit collection screen",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "Collection and item write endpoints",
+        "Storage lock and post-write hook",
+        "Collection filesystem store",
+        "Collection"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Create and edit collection screen",
+          "data": "new collection type, href, title, description, color, or webcal source",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/CreateEditCollectionScene.js:162",
+          "has": "this._create_edit_req = create_collection("
+        },
+        {
+          "from": "Calendar and contacts user",
+          "to": "CalDAV and CardDAV client",
+          "data": "create calendar or address book command",
+          "kind": "attiva",
+          "cite": "radicale/app/mkcalendar.py:34",
+          "has": "def do_MKCALENDAR("
+        },
+        {
+          "from": "Create and edit collection screen",
+          "to": "WSGI request dispatcher",
+          "data": "MKCOL /{user}/{href}/ XML request",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/api.js:322",
+          "has": "let request = create_request(create ? \"MKCOL\" : \"PROPPATCH\", SERVER + collection.href, user, password);"
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "MKCOL or MKCALENDAR XML request",
+          "kind": "chiama",
+          "cite": "radicale/app/mkcol.py:34",
+          "has": "def do_MKCOL("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item write endpoints",
+          "data": "dispatched MKCOL or MKCALENDAR request",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:693",
+          "has": "status, headers, answer, xml_request = function("
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Storage lock and post-write hook",
+          "data": "acquire exclusive storage write lock",
+          "kind": "usa",
+          "cite": "radicale/app/mkcol.py:72",
+          "has": "with self._storage.acquire_lock(\"w\", user, path=path, request=\"MKCOL\", actor=actor):"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Collection filesystem store",
+          "data": "new collection path and initial WebDAV properties",
+          "kind": "chiama",
+          "cite": "radicale/app/mkcol.py:84",
+          "has": "self._storage.create_collection(path, props=props)"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection",
+          "data": "collection directory and .Radicale.props file",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/create_collection.py:61",
+          "has": "def create_collection(self, href: str,"
+        }
+      ],
+      "entries": [
+        {"node": "Create and edit collection screen", "kind": "controllo dell'interfaccia", "what": "Create button on #createcollectionscene"},
+        {"node": "Collection and item write endpoints", "kind": "rotta", "what": "MKCOL /* and MKCALENDAR /*"}
+      ],
+      "effects": [
+        {"node": "Collection", "kind": "state change", "what": "New collection directory and metadata persisted on disk"}
+      ]
+    },
+    {
+      "name": "Calendar and address book metadata editing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Create and edit collection screen",
+        "WSGI request dispatcher",
+        "Collection and item write endpoints",
+        "Collection filesystem store",
+        "Collection",
+        "Notification hooks dispatcher"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Create and edit collection screen",
+          "data": "edited collection title, description, color, or component set",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/CreateEditCollectionScene.js:160",
+          "has": "this._create_edit_req = edit_collection("
+        },
+        {
+          "from": "Create and edit collection screen",
+          "to": "WSGI request dispatcher",
+          "data": "PROPPATCH /{user}/{href}/ propertyupdate XML",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/api.js:322",
+          "has": "let request = create_request(create ? \"MKCOL\" : \"PROPPATCH\", SERVER + collection.href, user, password);"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item write endpoints",
+          "data": "dispatched PROPPATCH request",
+          "kind": "chiama",
+          "cite": "radicale/app/proppatch.py:109",
+          "has": "def do_PROPPATCH("
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Collection filesystem store",
+          "data": "updated collection metadata mapping",
+          "kind": "chiama",
+          "cite": "radicale/app/proppatch.py:97",
+          "has": "collection.set_meta(all_props)"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection",
+          "data": "atomically written .Radicale.props JSON",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/meta.py:64",
+          "has": "def set_meta(self, props: Mapping[str, str]) -> None:"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Notification hooks dispatcher",
+          "data": "collection metadata update notification",
+          "kind": "chiama",
+          "cite": "radicale/app/proppatch.py:275",
+          "has": "self._hook.notify(hook_notification_item)"
+        }
+      ],
+      "entries": [
+        {"node": "Create and edit collection screen", "kind": "controllo dell'interfaccia", "what": "Save button on #editcollectionscene"},
+        {"node": "Collection and item write endpoints", "kind": "rotta", "what": "PROPPATCH /*"}
+      ],
+      "effects": [
+        {"node": "Collection", "kind": "state change", "what": "Collection .Radicale.props updated on disk"}
+      ]
+    },
+    {
+      "name": "Calendar event and contact item upload and update",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "Collection and item write endpoints",
+        "Calendar and contact item processor",
+        "Storage lock and post-write hook",
+        "Collection filesystem store",
+        "Calendar or contact item",
+        "Notification hooks dispatcher"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "CalDAV and CardDAV client",
+          "data": "create or edit calendar event, task, journal, or contact",
+          "kind": "attiva",
+          "cite": "radicale/app/put.py:191",
+          "has": "def do_PUT("
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "PUT /{user}/{collection}/{item}.ics or .vcf",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:693",
+          "has": "status, headers, answer, xml_request = function("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item write endpoints",
+          "data": "dispatched PUT request with iCalendar/vCard body",
+          "kind": "chiama",
+          "cite": "radicale/app/put.py:191",
+          "has": "def do_PUT("
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Calendar and contact item processor",
+          "data": "raw ICS/VCF payload for parsing, UID validation, and normalization",
+          "kind": "chiama",
+          "cite": "radicale/item/__init__.py:612",
+          "has": "class Item:"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Storage lock and post-write hook",
+          "data": "acquire exclusive storage write lock",
+          "kind": "usa",
+          "cite": "radicale/app/put.py:246",
+          "has": "with self._storage.acquire_lock(\"w\", user, path=path, request=\"PUT\", actor=actor):"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Collection filesystem store",
+          "data": "validated item to write into parent collection",
+          "kind": "chiama",
+          "cite": "radicale/app/put.py:376",
+          "has": "uploaded_item, replaced_item = parent_item.upload(href, prepared_item)"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Calendar or contact item",
+          "data": "atomically written .ics or .vcf file",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/upload.py:38",
+          "has": "def upload(self, href: str, item: radicale_item.Item"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Notification hooks dispatcher",
+          "data": "UPSERT HookNotificationItem with new and replaced content",
+          "kind": "chiama",
+          "cite": "radicale/app/put.py:389",
+          "has": "self._hook.notify(hook_notification_item)"
+        }
+      ],
+      "entries": [
+        {"node": "Collection and item write endpoints", "kind": "rotta", "what": "PUT /{user}/{collection}/{item}"}
+      ],
+      "effects": [
+        {"node": "Calendar or contact item", "kind": "state change", "what": "Item file created or updated with new ETag"},
+        {"node": "Notification hooks dispatcher", "kind": "state change", "what": "Upsert event dispatched to configured hook"}
+      ]
+    },
+    {
+      "name": "Collection bulk file upload via Web UI",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Upload collection screen",
+        "WSGI request dispatcher",
+        "Collection and item write endpoints",
+        "Collection filesystem store",
+        "Collection",
+        "Calendar or contact item"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Upload collection screen",
+          "data": "selected .ics or .vcf files and optional target href",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/UploadCollectionScene.js:130",
+          "has": "this._upload_req = upload_collection("
+        },
+        {
+          "from": "Upload collection screen",
+          "to": "WSGI request dispatcher",
+          "data": "PUT /{user}/{collection}/ with If-None-Match: * and file contents",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/api.js:274",
+          "has": "let request = create_request(\"PUT\", SERVER + collection_href, user, password);"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item write endpoints",
+          "data": "dispatched collection-level PUT request",
+          "kind": "chiama",
+          "cite": "radicale/app/put.py:191",
+          "has": "def do_PUT("
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Collection filesystem store",
+          "data": "bulk collection creation with split items",
+          "kind": "chiama",
+          "cite": "radicale/app/put.py:328",
+          "has": "col, replaced_items, new_item_hrefs = self._storage.create_collection("
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection",
+          "data": "new collection folder and metadata",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/create_collection.py:61",
+          "has": "def create_collection(self, href: str,"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Calendar or contact item",
+          "data": "individual split .ics or .vcf item files",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/upload.py:38",
+          "has": "def upload(self, href: str, item: radicale_item.Item"
+        }
+      ],
+      "entries": [
+        {"node": "Upload collection screen", "kind": "controllo dell'interfaccia", "what": "Upload form submit on #uploadcollectionscene"}
+      ],
+      "effects": [
+        {"node": "Collection", "kind": "state change", "what": "Collection created from uploaded file"},
+        {"node": "Calendar or contact item", "kind": "state change", "what": "Parsed events or contacts stored as individual files"}
+      ]
+    },
+    {
+      "name": "Item and collection deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Delete confirmation screen",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "Collection and item write endpoints",
+        "Storage lock and post-write hook",
+        "Collection filesystem store",
+        "Collection",
+        "Calendar or contact item",
+        "Notification hooks dispatcher"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Delete confirmation screen",
+          "data": "confirmation phrase and Delete click",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/DeleteConfirmationScene.js:92",
+          "has": "this._delete_req = this._delete_action("
+        },
+        {
+          "from": "Calendar and contacts user",
+          "to": "CalDAV and CardDAV client",
+          "data": "delete event, contact, or collection command",
+          "kind": "attiva",
+          "cite": "radicale/app/delete.py:71",
+          "has": "def do_DELETE("
+        },
+        {
+          "from": "Delete confirmation screen",
+          "to": "WSGI request dispatcher",
+          "data": "DELETE /{user}/{collection}/ request",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/api.js:298",
+          "has": "let request = create_request(\"DELETE\", SERVER + collection.href, user, password);"
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "DELETE item or collection request",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:693",
+          "has": "status, headers, answer, xml_request = function("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item write endpoints",
+          "data": "dispatched DELETE request",
+          "kind": "chiama",
+          "cite": "radicale/app/delete.py:71",
+          "has": "def do_DELETE("
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Storage lock and post-write hook",
+          "data": "acquire exclusive storage write lock",
+          "kind": "usa",
+          "cite": "radicale/app/delete.py:97",
+          "has": "with self._storage.acquire_lock(\"w\", user, path=path, request=\"DELETE\", actor=actor):"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Collection filesystem store",
+          "data": "delete target collection or item href",
+          "kind": "chiama",
+          "cite": "radicale/app/delete.py:40",
+          "has": "collection.delete(item_href)"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection",
+          "data": "removal of collection directory and metadata",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/delete.py:31",
+          "has": "def delete(self, href: Optional[str] = None) -> None:"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Calendar or contact item",
+          "data": "removal of .ics or .vcf item file",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/delete.py:31",
+          "has": "def delete(self, href: Optional[str] = None) -> None:"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Notification hooks dispatcher",
+          "data": "DELETE HookNotificationItem",
+          "kind": "chiama",
+          "cite": "radicale/app/delete.py:151",
+          "has": "self._hook.notify(notification_item)"
+        }
+      ],
+      "entries": [
+        {"node": "Delete confirmation screen", "kind": "controllo dell'interfaccia", "what": "Delete confirmation button on #deleteconfirmationscene"},
+        {"node": "Collection and item write endpoints", "kind": "rotta", "what": "DELETE /*"}
+      ],
+      "effects": [
+        {"node": "Collection", "kind": "state change", "what": "Collection removed from disk when targeting a collection"},
+        {"node": "Calendar or contact item", "kind": "state change", "what": "Item removed from disk when targeting an item"},
+        {"node": "Notification hooks dispatcher", "kind": "state change", "what": "Delete notification dispatched to hook"}
+      ]
+    },
+    {
+      "name": "Item move between collections",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "Collection and item write endpoints",
+        "Storage lock and post-write hook",
+        "Collection filesystem store",
+        "Calendar or contact item"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "CalDAV and CardDAV client",
+          "data": "move calendar event or contact to another collection",
+          "kind": "attiva",
+          "cite": "radicale/app/move.py:36",
+          "has": "def do_MOVE("
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "MOVE request with Destination header",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:693",
+          "has": "status, headers, answer, xml_request = function("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item write endpoints",
+          "data": "dispatched MOVE request",
+          "kind": "chiama",
+          "cite": "radicale/app/move.py:36",
+          "has": "def do_MOVE("
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Storage lock and post-write hook",
+          "data": "acquire exclusive write lock with path and to_path",
+          "kind": "usa",
+          "cite": "radicale/app/move.py:100",
+          "has": "with self._storage.acquire_lock(\"w\", user, path=path, request=\"MOVE\", to_path=to_path, actor=actor):"
+        },
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Collection filesystem store",
+          "data": "source item, destination collection, and destination href",
+          "kind": "chiama",
+          "cite": "radicale/app/move.py:135",
+          "has": "self._storage.move(item, to_collection, to_href)"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Calendar or contact item",
+          "data": "relocated .ics or .vcf file and moved cache entry",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/move.py:31",
+          "has": "def move(self, item: radicale_item.Item,"
+        }
+      ],
+      "entries": [
+        {"node": "Collection and item write endpoints", "kind": "rotta", "what": "MOVE /* with Destination header"}
+      ],
+      "effects": [
+        {"node": "Calendar or contact item", "kind": "state change", "what": "Item moved to destination collection on disk"}
+      ]
+    },
+    {
+      "name": "CalDAV and CardDAV filtered query and sync report",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "Collection and item read endpoints",
+        "Calendar and contact item processor",
+        "Collection filesystem store",
+        "Calendar or contact item",
+        "Collection cache and sync history store",
+        "Sync token and item cache"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "CalDAV and CardDAV client",
+          "data": "calendar date-range query, addressbook search, or incremental sync",
+          "kind": "attiva",
+          "cite": "radicale/app/report.py:1054",
+          "has": "def do_REPORT("
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "REPORT XML request (calendar-query, addressbook-query, multiget, free-busy, sync-collection)",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:693",
+          "has": "status, headers, answer, xml_request = function("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item read endpoints",
+          "data": "dispatched REPORT request",
+          "kind": "chiama",
+          "cite": "radicale/app/report.py:1054",
+          "has": "def do_REPORT("
+        },
+        {
+          "from": "Sync token and item cache",
+          "to": "Collection cache and sync history store",
+          "data": "prior sync token snapshot and history ETags",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/sync.py:37",
+          "has": "def sync(self, old_token: str = \"\") -> Tuple[str, Iterable[str]]:"
+        },
+        {
+          "from": "Collection cache and sync history store",
+          "to": "Collection and item read endpoints",
+          "data": "new sync token and changed item hrefs",
+          "kind": "legge",
+          "cite": "radicale/app/report.py:384",
+          "has": "sync_token, names = collection.sync(old_sync_token)"
+        },
+        {
+          "from": "Calendar or contact item",
+          "to": "Collection filesystem store",
+          "data": "stored .ics or .vcf item content",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/get.py:57",
+          "has": "def _get(self, href: str, verify_href: bool = True"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection and item read endpoints",
+          "data": "candidate items from collection",
+          "kind": "legge",
+          "cite": "radicale/app/report.py:1086",
+          "has": "item = next(iter(self._storage.discover(path)), None)"
+        },
+        {
+          "from": "Collection and item read endpoints",
+          "to": "Calendar and contact item processor",
+          "data": "XML filter expressions and candidate items",
+          "kind": "chiama",
+          "cite": "radicale/item/filter.py:662",
+          "has": "def simplify_prefilters(filters: Iterable[ET.Element], collection_tag: str"
+        },
+        {
+          "from": "Collection and item read endpoints",
+          "to": "CalDAV and CardDAV client",
+          "data": "207 Multi-Status XML with matching items and updated sync-token",
+          "kind": "trasferisce",
+          "cite": "radicale/app/report.py:315",
+          "has": "def xml_report(base_prefix: str, path: str, xml_request: Optional[ET.Element],"
+        }
+      ],
+      "entries": [
+        {"node": "Collection and item read endpoints", "kind": "rotta", "what": "REPORT /*"}
+      ],
+      "effects": [
+        {"node": "CalDAV and CardDAV client", "kind": "shown value", "what": "Filtered items and new sync-token returned"}
+      ]
+    },
+    {
+      "name": "Collection sharing by map or token",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Collection sharing screen",
+        "Create and edit share screen",
+        "Delete confirmation screen",
+        "WSGI request dispatcher",
+        "Sharing API endpoints",
+        "Sharing database store",
+        "Share record"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Collection sharing screen",
+          "data": "open sharing panel for a collection",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/ShareCollectionScene.js:120",
+          "has": "update_share_list(this._user, this._password, this._collection, this._errorHandler);"
+        },
+        {
+          "from": "Calendar and contacts user",
+          "to": "Create and edit share screen",
+          "data": "share target user/path, permissions, conversion, and property overrides",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/CreateEditShareScene.js:395",
+          "has": "add_share_by_map(this._user, this._password, new_share, callback);"
+        },
+        {
+          "from": "Calendar and contacts user",
+          "to": "Delete confirmation screen",
+          "data": "confirm deletion of an existing share",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/ShareCollectionScene.js:197",
+          "has": "let delete_collection_scene = new DeleteConfirmationScene("
+        },
+        {
+          "from": "Collection sharing screen",
+          "to": "WSGI request dispatcher",
+          "data": "POST /.sharing/v1/all/list request",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/sharing.js:58",
+          "has": "let request = create_request("
+        },
+        {
+          "from": "Create and edit share screen",
+          "to": "WSGI request dispatcher",
+          "data": "POST /.sharing/v1/(token|map)/(create|update) JSON payload",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/sharing.js:423",
+          "has": "call_sharing_api("
+        },
+        {
+          "from": "Delete confirmation screen",
+          "to": "WSGI request dispatcher",
+          "data": "POST /.sharing/v1/(token|map)/delete JSON payload",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/sharing.js:505",
+          "has": "call_sharing_api("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Sharing API endpoints",
+          "data": "dispatched POST /.sharing/v1/* request",
+          "kind": "chiama",
+          "cite": "radicale/app/post.py:34",
+          "has": "return self._sharing.post(environ, base_prefix, path, user, user_groups, request_info)"
+        },
+        {
+          "from": "Sharing API endpoints",
+          "to": "Sharing database store",
+          "data": "validated share row to create, update, or delete",
+          "kind": "chiama",
+          "cite": "radicale/sharing/csv.py:194",
+          "has": "def database_create_sharing("
+        },
+        {
+          "from": "Sharing database store",
+          "to": "Share record",
+          "data": "persisted CSV row or per-share pickle file",
+          "kind": "scrive",
+          "cite": "radicale/sharing/csv.py:390",
+          "has": "writer = csv.DictWriter(csvfile, fieldnames=sharing.DB_FIELDS_V1, delimiter=';')"
+        }
+      ],
+      "entries": [
+        {"node": "Collection sharing screen", "kind": "controllo dell'interfaccia", "what": "Sharing scene listing token and map shares"},
+        {"node": "Create and edit share screen", "kind": "controllo dell'interfaccia", "what": "Create/Save button on #createeditsharescene"},
+        {"node": "Sharing API endpoints", "kind": "rotta", "what": "POST /.sharing/v1/(token|map|all)/*"}
+      ],
+      "effects": [
+        {"node": "Share record", "kind": "state change", "what": "Share entry created, updated, or deleted in sharing database"}
+      ]
+    },
+    {
+      "name": "Shared collection access via token or mapped path",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Share recipient",
+        "Collections overview screen",
+        "CalDAV and CardDAV client",
+        "WSGI request dispatcher",
+        "Collection and item read endpoints",
+        "Sharing API endpoints",
+        "Sharing database store",
+        "Share record",
+        "Collection filesystem store",
+        "Collection"
+      ],
+      "arrows": [
+        {
+          "from": "Share recipient",
+          "to": "CalDAV and CardDAV client",
+          "data": "open /.token/<token> link or mapped /{recipient}/{alias}/ URL",
+          "kind": "attiva",
+          "cite": "radicale/app/get.py:284",
+          "has": "share = self._sharing.sharing_collection_resolver(path, user, user_groups)"
+        },
+        {
+          "from": "Share recipient",
+          "to": "Collections overview screen",
+          "data": "toggle enabled or shown state on an incoming map share",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/CollectionsScene.js:362",
+          "has": "update_incoming_share(this._user, this._password, share, (error) => {"
+        },
+        {
+          "from": "Collections overview screen",
+          "to": "WSGI request dispatcher",
+          "data": "POST /.sharing/v1/map/update for recipient Enabled/Hidden flags",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/api/sharing.js:652",
+          "has": "call_sharing_api("
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "WSGI request dispatcher",
+          "data": "GET/PROPFIND/REPORT request targeting /.token/* or mapped collection",
+          "kind": "chiama",
+          "cite": "radicale/app/__init__.py:693",
+          "has": "status, headers, answer, xml_request = function("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item read endpoints",
+          "data": "dispatched GET request on shared URL",
+          "kind": "chiama",
+          "cite": "radicale/app/get.py:206",
+          "has": "def do_GET("
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Sharing API endpoints",
+          "data": "dispatched recipient share update",
+          "kind": "chiama",
+          "cite": "radicale/app/post.py:34",
+          "has": "return self._sharing.post(environ, base_prefix, path, user, user_groups, request_info)"
+        },
+        {
+          "from": "Collection and item read endpoints",
+          "to": "Sharing API endpoints",
+          "data": "resolve token or virtual mapped path to owner PathMapped and permissions filter",
+          "kind": "chiama",
+          "cite": "radicale/app/get.py:284",
+          "has": "share = self._sharing.sharing_collection_resolver(path, user, user_groups)"
+        },
+        {
+          "from": "Share record",
+          "to": "Sharing database store",
+          "data": "matching enabled token or map share row",
+          "kind": "legge",
+          "cite": "radicale/sharing/files.py:92",
+          "has": "def database_get_sharing("
+        },
+        {
+          "from": "Sharing database store",
+          "to": "Sharing API endpoints",
+          "data": "resolved PathMapped, Owner, Permissions, Conversion, and Actions",
+          "kind": "legge",
+          "cite": "radicale/sharing/__init__.py:515",
+          "has": "def sharing_collection_resolver(self, path: str, user: str, user_groups: set) -> Union[dict, None]:"
+        },
+        {
+          "from": "Collection",
+          "to": "Collection filesystem store",
+          "data": "owner collection items for resolved PathMapped",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/discover.py:41",
+          "has": "def discover("
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection and item read endpoints",
+          "data": "serialized collection under intersected share permissions",
+          "kind": "legge",
+          "cite": "radicale/app/get.py:314",
+          "has": "item = next(iter(self._storage.discover(path)), None)"
+        }
+      ],
+      "entries": [
+        {"node": "Collection and item read endpoints", "kind": "rotta", "what": "GET /.token/* or mapped collection URL"},
+        {"node": "Collections overview screen", "kind": "controllo dell'interfaccia", "what": "Incoming share enabled/shown toggle buttons"}
+      ],
+      "effects": [
+        {"node": "CalDAV and CardDAV client", "kind": "shown value", "what": "Owner collection served under restricted share permissions"},
+        {"node": "Share record", "kind": "state change", "what": "Recipient EnabledByUser or HiddenByUser flag updated"}
+      ]
+    },
+    {
+      "name": "Free-busy calendar view and birthday calendar conversion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Share recipient",
+        "CalDAV and CardDAV client",
+        "Collection and item read endpoints",
+        "Calendar and contact item processor",
+        "Collection filesystem store",
+        "Calendar or contact item"
+      ],
+      "arrows": [
+        {
+          "from": "Share recipient",
+          "to": "CalDAV and CardDAV client",
+          "data": "request ?view=freebusy or subscribe to bday-converted address book share",
+          "kind": "attiva",
+          "cite": "radicale/app/get.py:309",
+          "has": "if requests_freebusy_view(environ):"
+        },
+        {
+          "from": "CalDAV and CardDAV client",
+          "to": "Collection and item read endpoints",
+          "data": "GET request with ?view=freebusy or bday share conversion",
+          "kind": "chiama",
+          "cite": "radicale/app/get.py:148",
+          "has": "def _freebusy_view(self, environ: types.WSGIEnviron, path: str, user: str,"
+        },
+        {
+          "from": "Calendar or contact item",
+          "to": "Collection filesystem store",
+          "data": "calendar VEVENTs or contact VCARD BDAY entries",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/get.py:57",
+          "has": "def _get(self, href: str, verify_href: bool = True"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection and item read endpoints",
+          "data": "collection items for view transformation",
+          "kind": "legge",
+          "cite": "radicale/app/get.py:156",
+          "has": "item = next(iter(self._storage.discover(path)), None)"
+        },
+        {
+          "from": "Collection and item read endpoints",
+          "to": "Calendar and contact item processor",
+          "data": "expand busy intervals or convert VCARD BDAY fields into recurring VEVENTs",
+          "kind": "chiama",
+          "cite": "radicale/app/get.py:362",
+          "has": "item_converted = item.convert_vcf_to_ics(ShareActions=share['Actions'])"
+        },
+        {
+          "from": "Calendar and contact item processor",
+          "to": "Collection and item read endpoints",
+          "data": "synthesized VFREEBUSY/busy VEVENT or birthday VCALENDAR text",
+          "kind": "trasferisce",
+          "cite": "radicale/item/__init__.py:754",
+          "has": "def convert_vcf_to_ics(self, ShareActions: dict = {}) -> Union[\"Item\", None]:"
+        },
+        {
+          "from": "Collection and item read endpoints",
+          "to": "CalDAV and CardDAV client",
+          "data": "text/calendar ICS response with Content-Disposition",
+          "kind": "trasferisce",
+          "cite": "radicale/app/get.py:193",
+          "has": "answer = freebusy_collection_text("
+        }
+      ],
+      "entries": [
+        {"node": "Collection and item read endpoints", "kind": "rotta", "what": "GET /*?view=freebusy or GET on bday-converted share"}
+      ],
+      "effects": [
+        {"node": "CalDAV and CardDAV client", "kind": "shown value", "what": "Derived free-busy or birthday iCalendar feed delivered"}
+      ]
+    },
+    {
+      "name": "Collection ICS or VCF export download",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Collections overview screen",
+        "WSGI request dispatcher",
+        "Collection and item read endpoints",
+        "Collection filesystem store",
+        "Collection",
+        "Calendar or contact item"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Collections overview screen",
+          "data": "click Download on a collection card",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/index.html:110",
+          "has": "<a href=\"\" title=\"Download\" class=\"green\" data-name=\"download\">"
+        },
+        {
+          "from": "Collections overview screen",
+          "to": "WSGI request dispatcher",
+          "data": "authenticated fetch GET /{user}/{collection}/",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/scenes/CollectionsScene.js:491",
+          "has": "fetch(url, { headers: headers }).then((response) => {"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item read endpoints",
+          "data": "dispatched collection GET request",
+          "kind": "chiama",
+          "cite": "radicale/app/get.py:206",
+          "has": "def do_GET("
+        },
+        {
+          "from": "Collection",
+          "to": "Collection filesystem store",
+          "data": "collection metadata and displayname",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/meta.py:47",
+          "has": "def get_meta(self, key: Optional[str] = None)"
+        },
+        {
+          "from": "Calendar or contact item",
+          "to": "Collection filesystem store",
+          "data": "all .ics or .vcf items in the collection",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/get.py:57",
+          "has": "def _get(self, href: str, verify_href: bool = True"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection and item read endpoints",
+          "data": "combined serialized VCALENDAR or VADDRESSBOOK",
+          "kind": "legge",
+          "cite": "radicale/app/get.py:370",
+          "has": "answer = item.serialize()"
+        },
+        {
+          "from": "Collection and item read endpoints",
+          "to": "Collections overview screen",
+          "data": "ICS or VCF attachment download",
+          "kind": "trasferisce",
+          "cite": "radicale/app/get.py:331",
+          "has": "content_disposition = self._content_disposition_attachment("
+        }
+      ],
+      "entries": [
+        {"node": "Collections overview screen", "kind": "controllo dell'interfaccia", "what": "Download link on collection card"}
+      ],
+      "effects": [
+        {"node": "Collections overview screen", "kind": "shown value", "what": "Browser downloads .ics or .vcf export file"}
+      ]
+    },
+    {
+      "name": "Apple mobileconfig profile download",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calendar and contacts user",
+        "Collections overview screen",
+        "WSGI request dispatcher",
+        "Collection and item read endpoints",
+        "CalDAV and CardDAV client"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar and contacts user",
+          "to": "Collections overview screen",
+          "data": "click Mobileconfig download button",
+          "kind": "attiva",
+          "cite": "radicale/web/internal_data/js/scenes/CollectionsScene.js:753",
+          "has": "this._download_file(mobileconfig_url, (this._user ? `${this._user}.mobileconfig` : \"radicale.mobileconfig\"));"
+        },
+        {
+          "from": "Collections overview screen",
+          "to": "WSGI request dispatcher",
+          "data": "authenticated GET /.mobileconfig request",
+          "kind": "chiama",
+          "cite": "radicale/web/internal_data/js/scenes/CollectionsScene.js:749",
+          "has": "const mobileconfig_url = SERVER + ROOT_PATH + \".mobileconfig\";"
+        },
+        {
+          "from": "WSGI request dispatcher",
+          "to": "Collection and item read endpoints",
+          "data": "dispatched GET /.mobileconfig with user and server netloc",
+          "kind": "chiama",
+          "cite": "radicale/app/get.py:226",
+          "has": "if path == \"/.mobileconfig\":"
+        },
+        {
+          "from": "Collection and item read endpoints",
+          "to": "Collections overview screen",
+          "data": "generated application/x-apple-aspen-config XML plist for CalDAV and CardDAV accounts",
+          "kind": "trasferisce",
+          "cite": "radicale/app/get.py:278",
+          "has": "answer = plistlib.dumps(pl).decode()"
+        },
+        {
+          "from": "Collections overview screen",
+          "to": "CalDAV and CardDAV client",
+          "data": ".mobileconfig profile imported on Apple iOS/macOS device",
+          "kind": "trasferisce",
+          "cite": "radicale/app/get.py:249",
+          "has": "PayloadType=\"com.apple.caldav.account\","
+        }
+      ],
+      "entries": [
+        {"node": "Collections overview screen", "kind": "controllo dell'interfaccia", "what": "Mobileconfig button on #collectionsscene"},
+        {"node": "Collection and item read endpoints", "kind": "rotta", "what": "GET /.mobileconfig"}
+      ],
+      "effects": [
+        {"node": "CalDAV and CardDAV client", "kind": "shown value", "what": "Downloadable Apple CalDAV/CardDAV configuration profile produced"}
+      ]
+    },
+    {
+      "name": "RabbitMQ change notification publishing",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Collection and item write endpoints",
+        "Notification hooks dispatcher",
+        "RabbitMQ event hook",
+        "RabbitMQ"
+      ],
+      "arrows": [
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Notification hooks dispatcher",
+          "data": "HookNotificationItem on PUT, DELETE, or PROPPATCH",
+          "kind": "chiama",
+          "cite": "radicale/app/put.py:389",
+          "has": "self._hook.notify(hook_notification_item)"
+        },
+        {
+          "from": "Notification hooks dispatcher",
+          "to": "RabbitMQ event hook",
+          "data": "dispatched notification item when [hook] type=rabbitmq",
+          "kind": "chiama",
+          "cite": "radicale/hook/rabbitmq/__init__.py:67",
+          "has": "def notify(self, notification_item):"
+        },
+        {
+          "from": "RabbitMQ event hook",
+          "to": "RabbitMQ",
+          "data": "JSON-encoded change event published to durable queue via pika",
+          "kind": "scrive",
+          "cite": "radicale/hook/rabbitmq/__init__.py:76",
+          "has": "self._channel.basic_publish("
+        }
+      ],
+      "entries": [
+        {"node": "Collection and item write endpoints", "kind": "rotta", "what": "PUT, DELETE, or PROPPATCH mutation"}
+      ],
+      "effects": [
+        {"node": "RabbitMQ", "kind": "external message", "what": "JSON change event published to configured RabbitMQ queue"}
+      ]
+    },
+    {
+      "name": "Post-write external storage hook execution",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Collection and item write endpoints",
+        "Storage lock and post-write hook",
+        "External storage hook command"
+      ],
+      "arrows": [
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Storage lock and post-write hook",
+          "data": "release exclusive storage write lock with path, to_path, request, user, actor",
+          "kind": "chiama",
+          "cite": "radicale/storage/multifilesystem/lock.py:70",
+          "has": "def acquire_lock(self, mode: str, user: str = \"\", *args, **kwargs) -> Iterator[None]:"
+        },
+        {
+          "from": "Storage lock and post-write hook",
+          "to": "External storage hook command",
+          "data": "shell command with escaped placeholders executed in storage cwd",
+          "kind": "attiva",
+          "cite": "radicale/storage/multifilesystem/lock.py:114",
+          "has": "p = subprocess.Popen("
+        }
+      ],
+      "entries": [
+        {"node": "Storage lock and post-write hook", "kind": "cambio di un dato", "what": "Storage write lock context exit when [storage] hook is set"}
+      ],
+      "effects": [
+        {"node": "External storage hook command", "kind": "external message", "what": "External command executed after storage write"}
+      ]
+    },
+    {
+      "name": "Calendar event email and iTIP scheduling notification",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": [
+        "Collection and item write endpoints",
+        "Notification hooks dispatcher",
+        "Email and iTIP scheduling hook",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {
+          "from": "Collection and item write endpoints",
+          "to": "Notification hooks dispatcher",
+          "data": "HookNotificationItem with new and previous VEVENT ICS content",
+          "kind": "chiama",
+          "cite": "radicale/app/put.py:389",
+          "has": "self._hook.notify(hook_notification_item)"
+        },
+        {
+          "from": "Notification hooks dispatcher",
+          "to": "Email and iTIP scheduling hook",
+          "data": "dispatched notification item when [hook] type=email",
+          "kind": "chiama",
+          "cite": "radicale/hook/email/__init__.py:1086",
+          "has": "def notify(self, notification_item) -> None:"
+        },
+        {
+          "from": "Email and iTIP scheduling hook",
+          "to": "SMTP mail server",
+          "data": "MIME attendee notification or iTIP REQUEST/CANCEL/REPLY email via smtplib",
+          "kind": "chiama",
+          "cite": "radicale/hook/email/__init__.py:989",
+          "has": "server = smtplib.SMTP(host=self.host, port=self.port)"
+        }
+      ],
+      "entries": [
+        {"node": "Collection and item write endpoints", "kind": "rotta", "what": "PUT or DELETE on a VCALENDAR event with attendees"}
+      ],
+      "effects": [
+        {"node": "SMTP mail server", "kind": "external message", "what": "Attendee notification or iTIP invite/cancel/reply email sent"}
+      ]
+    },
+    {
+      "name": "Offline storage, item, and sharing verification",
+      "area": "amministrazione",
+      "types": ["operativo"],
+      "nodes": [
+        "Server administrator",
+        "CLI verification commands",
+        "Collection filesystem store",
+        "Calendar and contact item processor",
+        "Sharing database store"
+      ],
+      "arrows": [
+        {
+          "from": "Server administrator",
+          "to": "CLI verification commands",
+          "data": "radicale --verify-storage, --verify-item <file>, or --verify-sharing",
+          "kind": "attiva",
+          "cite": "radicale/__main__.py:187",
+          "has": "if args_ns.verify_storage:"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "CLI verification commands",
+          "data": "collections, items, UID uniqueness, and sync state under read lock",
+          "kind": "legge",
+          "cite": "radicale/__main__.py:192",
+          "has": "if not storage_.verify():"
+        },
+        {
+          "from": "CLI verification commands",
+          "to": "Calendar and contact item processor",
+          "data": "single .ics or .vcf file path for standalone parse validation",
+          "kind": "chiama",
+          "cite": "radicale/__main__.py:206",
+          "has": "if not item.verify(args_ns.verify_item[0], encoding, max_vevent_rrule_occurrence):"
+        },
+        {
+          "from": "Sharing database store",
+          "to": "CLI verification commands",
+          "data": "sharing CSV or file database consistency check",
+          "kind": "legge",
+          "cite": "radicale/__main__.py:219",
+          "has": "if not sharing_.verify():"
+        }
+      ],
+      "entries": [
+        {"node": "CLI verification commands", "kind": "comando", "what": "radicale --verify-storage | --verify-item | --verify-sharing"}
+      ],
+      "effects": [
+        {"node": "CLI verification commands", "kind": "shown value", "what": "Process exits 0 on valid data or 1 with logged errors"}
+      ]
+    },
+    {
+      "name": "Item cache, history ETag, and sync-token maintenance",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "Collection filesystem store",
+        "Collection cache and sync history store",
+        "Sync token and item cache",
+        "Calendar or contact item"
+      ],
+      "arrows": [
+        {
+          "from": "Calendar or contact item",
+          "to": "Collection filesystem store",
+          "data": "item file bytes, mtime, and size hash",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/get.py:57",
+          "has": "def _get(self, href: str, verify_href: bool = True"
+        },
+        {
+          "from": "Collection filesystem store",
+          "to": "Collection cache and sync history store",
+          "data": "parsed item cache payload and history ETag updates",
+          "kind": "chiama",
+          "cite": "radicale/storage/multifilesystem/cache.py:84",
+          "has": "def _store_item_cache("
+        },
+        {
+          "from": "Collection cache and sync history store",
+          "to": "Sync token and item cache",
+          "data": "pickled item metadata, history ETag, and sync-token snapshot",
+          "kind": "scrive",
+          "cite": "radicale/storage/multifilesystem/history.py:42",
+          "has": "def _update_history_etag(self, href, item):"
+        },
+        {
+          "from": "Sync token and item cache",
+          "to": "Collection cache and sync history store",
+          "data": "cached item metadata avoiding full vobject re-parsing",
+          "kind": "legge",
+          "cite": "radicale/storage/multifilesystem/cache.py:103",
+          "has": "def _load_item_cache(self, href: str, cache_hash: str"
+        }
+      ],
+      "entries": [
+        {"node": "Collection filesystem store", "kind": "cambio di un dato", "what": "Item read, upload, move, delete, or sync operation"}
+      ],
+      "effects": [
+        {"node": "Sync token and item cache", "kind": "state change", "what": "Item cache, history ETags, and sync tokens kept consistent on disk"}
+      ]
+    },
+    {
+      "name": "CI testing, JS type checking, and multi-platform release",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "GitHub Actions workflows",
+        "Unit and storage test suite",
+        "Playwright Web UI integration tests",
+        "CalDAV compatibility test suite",
+        "Coveralls",
+        "PyPI",
+        "GitHub",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "data": "git push, pull request, or tagged release",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:4",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Actions workflows",
+          "data": "trigger test, pypi-publish, docker-publish, and generate-documentation workflows",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:44",
+          "has": "test-ubuntu-python-newest:"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "Unit and storage test suite",
+          "data": "tox py, loglevel, VFAT/NTFS, and py_coverage runs across Python 3.9-3.15 and PyPy",
+          "kind": "chiama",
+          "cite": ".github/workflows/test.yml:56",
+          "has": "run: tox -c pyproject.toml -e py"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "Playwright Web UI integration tests",
+          "data": "uv run --extra dev pytest integ_tests/ -v and TypeScript jsconfig check",
+          "kind": "chiama",
+          "cite": ".github/workflows/test.yml:364",
+          "has": "run: uv run --extra dev pytest integ_tests/ -v"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "CalDAV compatibility test suite",
+          "data": "uv run --extra caldav_test pytest caldav_compat_tests/ -v",
+          "kind": "chiama",
+          "cite": ".github/workflows/test.yml:382",
+          "has": "run: uv run --extra caldav_test pytest caldav_compat_tests/ -v"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "Coveralls",
+          "data": "pytest-cov coverage report upload",
+          "kind": "scrive",
+          "cite": ".github/workflows/test.yml:291",
+          "has": "run: coveralls --service=github"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "PyPI",
+          "data": "built sdist and wheel published via OIDC trusted publisher",
+          "kind": "scrive",
+          "cite": ".github/workflows/pypi-publish.yml:19",
+          "has": "run: python -m build --sdist --wheel"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "GitHub",
+          "data": "multi-arch Docker image push to ghcr.io and documentation build",
+          "kind": "scrive",
+          "cite": ".github/workflows/docker-publish.yml:11",
+          "has": "GHCR_REGISTRY: ghcr.io"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "Docker Hub",
+          "data": "multi-arch Docker image push (linux/amd64, arm64, arm/v7)",
+          "kind": "scrive",
+          "cite": ".github/workflows/docker-publish.yml:69",
+          "has": "uses: docker/build-push-action@v6"
+        }
+      ],
+      "entries": [
+        {"node": "GitHub Actions workflows", "kind": "evento del repository", "what": "Push, pull request, schedule, or release workflow trigger"}
+      ],
+      "effects": [
+        {"node": "Coveralls", "kind": "external message", "what": "Coverage metrics recorded"},
+        {"node": "PyPI", "kind": "external message", "what": "Radicale wheel and sdist released"},
+        {"node": "GitHub", "kind": "external message", "what": "Container image published to GHCR"},
+        {"node": "Docker Hub", "kind": "external message", "what": "Container image published to Docker Hub"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation and legacy packaging files (README.md, DOCUMENTATION.md, CHANGELOG.md, CONTRIBUTING.md, COPYING.md, SECURITY.md, SHARING.md, AGENTS.md, docs/, setup.py.legacy, setup.cfg.legacy) are not runtime node members",
+      "why": "Project documentation, license/governance files, and deprecated legacy setuptools wrappers retained only for compatibility."
+    },
+    {
+      "what": "Optional third-party plugin classes loaded dynamically via module path in [auth], [group], [rights], [storage], [web], [sharing], or [hook] type settings cannot be enumerated statically",
+      "why": "utils.load_plugin dynamically imports user-installed external Python packages outside this repository."
+    }
+  ]
+}

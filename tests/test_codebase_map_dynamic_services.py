@@ -30,11 +30,13 @@ import pytest
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
 
+from daodan import secrets  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
+from daodan.core.dynamic import app, runner  # noqa: E402
 from daodan.core.premap import compose, renovate  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
@@ -805,24 +807,55 @@ def test_the_copy_carries_the_env_files_git_tracks_and_names_each_file_it_withho
     assert "*.pem" in withheld["certs/server.pem"] and "Git does not track it" in withheld[".env.local"]
 
 
+def test_untracked_star_env_is_withheld_and_tracked_star_env_is_carried(tmp_path):
+    """Under `daodan.secrets`, a tracked `*.env` (`api/service.env`) reaches the copy as a `dotenv` file while an
+    untracked `*.env` (`local.env`) and path-based credential files (`.aws/credentials`, `.kube/config`) are
+    withheld as `file_withheld`."""
+    project = git_project(
+        tmp_path / "p",
+        {
+            "api/service.env": "KEY=one\n",
+            "local.env": "KEY=untracked\n",
+            ".aws/credentials": "[default]\naws_secret_access_key=x\n",
+            ".kube/config": "apiVersion: v1\n",
+            "app.py": "print(1)\n",
+        },
+        ["api/service.env", ".aws/credentials", ".kube/config", "app.py"],
+    )
+    digest = container.copy_perimeter(project, tmp_path / "copy.tar")
+    with tarfile.open(tmp_path / "copy.tar") as bundle:
+        assert {member.name for member in bundle.getmembers() if member.isfile()} == {
+            "work/api/service.env", "work/app.py"}
+    assert digest["dotenv"] == ["api/service.env"]
+    withheld = {gap["path"]: gap["detail"] for gap in digest["gaps"] if gap["kind"] == "file_withheld"}
+    assert sorted(withheld) == [".aws/credentials", ".kube/config", "local.env"]
+    assert "*.env" in withheld["local.env"] and "Git does not track it" in withheld["local.env"]
+    assert ".aws/credentials" in withheld[".aws/credentials"]
+    assert ".kube/config" in withheld[".kube/config"]
+
+
 def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name(tmp_path):
     """The pre-map keeps no value of a tracked `.env` file: before its commands, its container writes in each such
     file of the copy, in place of each value, a placeholder naming the file and the variable (`container.named`),
-    which Compose interpolates as it would the value; comments stay, the further lines of a value over several go."""
+    which Compose interpolates as it would the value; comments stay, the further lines of a value over several go.
+    A value the masks never hide (`container.UNMASKED`: a port, a boolean word; an empty one) stays, without its
+    quotes or comment, so that Compose reads a port where one must be and `${NAME:?}` fails on an empty value; a
+    longer number does not."""
     work = tmp_path / "work"
     (work / "deploy").mkdir(parents=True)
-    (work / ".env").write_text("# the stack\nexport SECRET_KEY='s3cr3t value'\nMULTI=\"a\nb=c\nd\"\n\nPORT = 8000\n",
-                               encoding="utf-8", newline="\n")
+    (work / ".env").write_text("# the stack\nexport SECRET_KEY='s3cr3t value'\nMULTI=\"a\nb=c\nd\"\n\nPORT = 8000\n"
+                               "GRPC='4317'\nDEBUG=true # on\nPIN=123456\nEMPTY=\n", encoding="utf-8", newline="\n")
     (work / "deploy" / ".env.ci").write_text("TOKEN=abc\n", encoding="utf-8", newline="\n")
     kept = tmp_path / "state" / "dotenv-values.json"
     subprocess.run(["sh", "-c", container.named(str(work), str(kept))], check=True)
     assert json.loads(kept.read_text(encoding="utf-8")) == {  # in the container only, before the names
-        ".env": {"SECRET_KEY": "s3cr3t value", "MULTI": "a\nb=c\nd", "PORT": "8000"}, "deploy/.env.ci": {"TOKEN": "abc"}}
+        ".env": {"SECRET_KEY": "s3cr3t value", "MULTI": "a\nb=c\nd", "PORT": "8000", "GRPC": "4317", "DEBUG": "true",
+                 "PIN": "123456", "EMPTY": ""}, "deploy/.env.ci": {"TOKEN": "abc"}}
     subprocess.run(["sh", "-c", container.named(str(work), str(kept))], check=True)  # again: the values stay
     assert json.loads(kept.read_text(encoding="utf-8"))[".env"]["SECRET_KEY"] == "s3cr3t value"
     assert (work / ".env").read_text(encoding="utf-8") == (
         f"# the stack\nexport SECRET_KEY={placed('.env', 'SECRET_KEY')}\nMULTI={placed('.env', 'MULTI')}\n"
-        f"b={placed('.env', 'b')}\n\nPORT ={placed('.env', 'PORT')}\n")
+        f"b={placed('.env', 'b')}\n\nPORT =8000\nGRPC=4317\nDEBUG=true\nPIN={placed('.env', 'PIN')}\nEMPTY=\n")
     assert (work / "deploy" / ".env.ci").read_text(encoding="utf-8") == f"TOKEN={placed('deploy/.env.ci', 'TOKEN')}\n"
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
         container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "phase": "prepare"},
@@ -858,6 +891,53 @@ def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_a
     assert container.filled(SPEC, {".env": {"POSTGRES_PASSWORD": "x"}}) == SPEC
 
 
+def test_a_service_compose_builds_starts_after_what_it_depends_on_with_no_wiring_of_daodan():
+    """Compose's model of a service it builds (`build:`, `depends_on`), with the images, the Dockerfile and the values
+    a tracked .env names (otel-demo's cart): the start keeps each condition `up` waits for, the plan builds the
+    Dockerfile BuildKit resolves for the same build, the siblings start from the images the .env names, which the
+    run pulls with the value (`container.filled`) while the record keeps the name, and their bind mounts inside the
+    project only."""
+    model = {"services": {
+        "cart": {"build": {"context": "/work", "dockerfile": placed(".env", "CART_DOCKERFILE")},
+                 "image": "demo:cart", "ports": [{"target": 7070, "published": "7070", "protocol": "tcp"}],
+                 "environment": {"CART_PORT": "7070", "FLAGD_HOST": placed(".env", "FLAGD_HOST")},
+                 "depends_on": {"valkey": {"condition": "service_healthy", "required": True},
+                                "flagd": {"condition": "service_started", "required": True}}},
+        "flagd": {"image": placed(".env", "FLAGD_IMAGE"), "command": ["start", "--uri", "file:./etc/flagd/x.json"],
+                  "ports": [{"target": 8013, "published": "8013", "protocol": "tcp"}],
+                  "volumes": [{"type": "bind", "source": "/work/src/flagd", "target": "/etc/flagd"},
+                              {"type": "bind", "source": placed(".env", "HOST_FILESYSTEM"), "target": "/hostfs"}]},
+        "valkey": {"image": placed(".env", "VALKEY_IMAGE"),
+                   "healthcheck": {"test": ["CMD-SHELL", "valkey-cli ping"], "interval": "5s"}},
+        "lone": {"image": "${UNSET_IMAGE}"}}}
+    command = {"tool": compose.NAME, "argv": ["docker-compose", "-f", "compose.yaml", "config", "--format", "json"],
+               "cwd": ".", "env": {}, "phase": "execute"}
+    out = compose.read(SimpleNamespace(stated={}), [command],
+                       [{"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}])
+    [start] = out["facts"]["starts"]
+    assert (start["root"], start["port"], start["image"]["dockerfile"]) == (".", 7070, "${CART_DOCKERFILE}")
+    assert start["image"]["after"] == {"valkey": "service_healthy", "flagd": "service_started"}
+    built = {"dockerfile": "src/cart/Dockerfile", "context": ".", "args": {}, "stages": [],
+             "declared_in": "compose.yaml#services.cart.build"}
+    [cart] = app.plan({"starts": [start], "docker_builds": [built]})["apps"]
+    assert (cart["image"]["dockerfile"], cart["image"]["context"]) == ("src/cart/Dockerfile", ".")
+    assert cart["image"]["env"] == {"CART_PORT": "7070", "FLAGD_HOST": "${FLAGD_HOST}"}
+    siblings = dynamic.services({"services": cart["image"]["services"]})
+    assert not [gap for gap in siblings["gaps"] if gap["kind"] == "service_unavailable"], siblings["gaps"]
+    flagd, valkey = siblings["services"]
+    assert (flagd["image"], valkey["image"]) == ("${FLAGD_IMAGE}", "${VALKEY_IMAGE}")
+    assert flagd["files"] == [["src/flagd", "/etc/flagd"], ["${HOST_FILESYSTEM}", "/hostfs"]]
+    service = runner.image_service(0, cart, "daodan-app-0", 7070, {}, ["flagd", "valkey"])
+    assert service["after"] == {"valkey": "service_healthy", "flagd": "service_started"}
+    values = {".env": {"FLAGD_IMAGE": "ghcr.io/open-feature/flagd:v1", "HOST_FILESYSTEM": "/"}}
+    ready = container.filled(flagd, values)
+    assert (ready["image"], ready["pull"]) == ("${FLAGD_IMAGE}", "ghcr.io/open-feature/flagd:v1")
+    assert ready["files"] == flagd["files"]  # `/` is no file of the project: it stays a name, an empty folder
+    lone = dynamic.services({"services": [compose._service("compose.yaml", "lone", model["services"]["lone"],
+                                                           "/work", None)]})
+    assert [gap["kind"] for gap in lone["gaps"]] == ["service_unavailable"] and not lone["services"]
+
+
 def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_path):
     """`container.RESOLVE`, which runs in a container of Daodan's over the copy's tracked `.env` files: each
     variable's value as Compose's own reader gives it, quotes, comments and references to those before it read."""
@@ -876,15 +956,32 @@ def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_pat
 
 def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_values_are_secret():
     """`.env.example`, `.env.sample`, `.env.template`, `.env.dist`, with a name between (`.env.local.example`),
-    in any case, are examples the project publishes; `.env`, `.env.local`, `.env.example.local` are not."""
+    in any case, and a `*.env` name with one of those words before the suffix are examples the project publishes;
+    `.env`, `.env.local`, `.env.example.local`, `service.env` are not."""
     for name, public in ((".env.example", True), (".env.sample", True), (".env.template", True),
                          (".env.dist", True), (".env.local.example", True), (".ENV.Example", True),
                          (".env", False), (".env.local", False), (".env.example.local", False),
-                         (".env.production", False), ("env.example", False)):
-        assert container.example(name) is public, name
+                         (".env.production", False), ("env.example", False), ("template.env", True),
+                         ("service.env", False)):
+        assert secrets.is_env_example(name) is public, name
     values = {".env.example": {"URL": "http://localhost:3000"}, "web/.env.local.example": {"A": "abcdef"},
-              ".env": {"KEY": "changethis"}}
-    assert container.secret(values) == {".env": {"KEY": "changethis"}}
+              ".env": {"KEY": "changethis"}, "web/template.env": {"B": "ghijkl"}, "web/service.env": {"C": "mnopqr"}}
+    assert container.secret(values) == {".env": {"KEY": "changethis"}, "web/service.env": {"C": "mnopqr"}}
+
+
+def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_container_s_shell(tmp_path):
+    """`secrets.ENV_PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
+    are read in the container alone, and the shell that writes their placeholders finds it too."""
+    import subprocess
+    assert secrets.ENV_PATTERNS == (".env", ".env.*", "*.env")
+    write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", "app/.env": "C=d\n", "env.txt": "E=f\n"}
+    for rel, text in write_files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    found = subprocess.run(["sh", "-c", secrets.find_env_shell(".")], cwd=tmp_path, capture_output=True, text=True,
+                           check=True).stdout.split()
+    assert sorted(found) == ["./.env.docker", "./app/.env", "./service.env"]
+    assert container.RESOLVE.count(repr(list(secrets.ENV_PATTERNS)).replace("'", '"')) == 1
 
 
 def test_each_value_of_a_tracked_env_file_is_masked_wherever_it_stands_and_a_short_one_as_a_whole_word():
@@ -1302,9 +1399,6 @@ if _args[:1] == ["logs"] and _mine:
     _log()
     print(_read("logs.json", {}).get((_state / "containers" / _box / "image").read_text(), ""))
     _sys.exit(0)
-if _args[:2] == ["healthcheck", "run"] and _mine:
-    _log()
-    _sys.exit(0)
 '''
 PINNED = "postgres@sha256:" + "a" * 64
 
@@ -1406,25 +1500,12 @@ class PodTest(unittest.TestCase):
             self.assertNotIn("PATH=/nowhere", call)
         self.assertIsNone(container.BESIDE.get())  # outside the step's context, nothing beside a run
 
-    def test_on_podman_each_health_check_runs_from_here_at_its_interval_with_the_engine_s_timer_off(self):
-        """Podman runs health checks on systemd's timers, and without systemd it runs none (its build without
-        systemd: libpod/healthcheck_nosystemd_linux.go, `createTimer` returns nil): Daodan runs each one
-        (`healthcheck run`) at the interval the CI declares, Podman's timer off, its retries counted by Podman."""
-        self.engine = self.engine._replace(name="podman")
+    def test_each_health_check_runs_in_the_engine_at_the_interval_the_ci_declares(self):
         self.states(PINNED, "running starting", "running healthy")
         self.run_operation([SPEC])
         [service] = self.created("daodan-svc-")
-        self.assertEqual(service[service.index("--health-interval") + 1], "disable")
-        box = service[service.index("--name") + 1]
-        said = [c[0] for c in self.calls() if c[-1] == box and c[0] in ("healthcheck", "inspect")]
-        self.assertEqual(said, ["healthcheck", "inspect", "inspect"])  # the next one 5 s later, as declared
-        self.engine = self.engine._replace(name="docker")  # an engine that runs them itself: none from here
-        shutil.rmtree(self.out)
-        (self.state / "calls.jsonl").unlink()
-        self.run_operation([SPEC])
-        [service] = self.created("daodan-svc-")
         self.assertEqual(service[service.index("--health-interval") + 1], "5s")
-        self.assertEqual([c for c in self.calls() if c[0] == "healthcheck"], [])
+        self.assertEqual([c for c in self.calls() if c[0] == "healthcheck"], [])  # none from here
 
     def test_a_service_reached_by_name_has_its_name_in_the_pod_s_hosts(self):
         self.run_operation([{**SPEC, "host": "postgres", "args": []}, {**SPEC, "name": "cache", "host": "db",
@@ -2308,6 +2389,8 @@ print(json.dumps(said))
 '''
 
 
+@pytest.mark.skip(reason="`run_in_container` admits only Daodan's Kiri 0.3.0 or later (`internal_network`), and "
+                         "Daodan's Kiri does not run on Modal yet: the proof moves to it with phase B1")
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real proof on Modal (tests/modal_pytest.py)")
 def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_by_name_and_nothing_outside():
     """`container.run_in_container` itself on a real engine: Docker (`modal_pipeline.DOCKER`) in a Modal VM
@@ -2338,6 +2421,7 @@ def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_b
     image = (modal.Image.debian_slim(python_version="3.13").apt_install("git")
              .pip_install("jsonpointer==3.0.0")  # `project_file`, which `egress.load` reads the project's lists from
              .add_local_file(SCRIPTS.parent / "__init__.py", "/repo/daodan/__init__.py")
+             .add_local_dir(SCRIPTS.parent / "secrets", "/repo/daodan/secrets", ignore=["**/__pycache__"])
              .add_local_dir(SCRIPTS, "/repo/daodan/core", ignore=["**/__pycache__"])
              .add_local_dir(SCRIPTS.parent / "formats", "/repo/daodan/formats", ignore=["**/__pycache__"])
              # `container` and its imports read data registers at import, from `data` beside its folder's parent

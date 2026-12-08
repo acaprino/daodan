@@ -1,0 +1,294 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "lazygit",
+  "commit": "509975043a0ac3965d1e72235a569063033e5703",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/jesseduffield/lazygit@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:500",
+      "has": "go install github.com/jesseduffield/lazygit@latest",
+      "what": "Installs the latest published CLI.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:532",
+      "has": "go install",
+      "what": "Installs the CLI from the pinned source checkout.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "main.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:535",
+      "has": "go run main.go",
+      "what": "Compiles and starts the pinned application.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "from_docs": true,
+      "note": "Requires Git on PATH, a terminal and a local Git repository for normal use."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-gcflags=all=-N -l"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:6",
+      "has": "go build -gcflags='all=-N -l'",
+      "what": "Builds the TUI binary with compiler optimizations disabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "just",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:11",
+      "has": "run: build",
+      "what": "Builds the binary and starts it in the current terminal.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "note": "Requires just, Go and Git."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "main.go",
+        "-debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "go run main.go -debug",
+      "what": "Starts the application with debug logging.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "note": "Requires Git on PATH and a terminal."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "main.go",
+        "--logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:23",
+      "has": "go run main.go --logs",
+      "what": "Tails application logs in a separate terminal.",
+      "in_daodan": "not measured",
+      "note": "Run alongside the debug process to watch its log output."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./...",
+        "-short"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:38",
+      "has": "go test ./... -short",
+      "what": "Runs the short Go test suite.",
+      "in_daodan": "not measured",
+      "scope": "unit",
+      "runner": "go test"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "just",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:26",
+      "has": "test: unit-test e2e",
+      "what": "Runs unit and integration tests on Unix. On Windows the recipe runs unit tests.",
+      "in_daodan": "not measured",
+      "scope": "integration",
+      "note": "Requires just, Go and Git. Integration tests are supported on Unix.",
+      "runner": "go test"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "just",
+        "e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/integration/README.md:8",
+      "has": "just e2e",
+      "what": "Runs the headless Git integration suite.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "scope": "integration",
+      "note": "Requires just, Go, Git and a Unix environment.",
+      "runner": "go test"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "just",
+        "e2e-tui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/integration/README.md:14",
+      "has": "just e2e-tui",
+      "what": "Opens the integration test browser.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "scope": "ui",
+      "surface": "tui",
+      "interactive": true,
+      "note": "Requires just, Go, Git, a Unix environment and a terminal.",
+      "runner": "LazyGit integration test browser"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:127",
+      "has": "GOOS=linux go build",
+      "what": "Cross-compiles the LazyGit TUI for linux.",
+      "in_daodan": "not measured",
+      "note": "The CI shell sets GOOS=linux for this invocation."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:130",
+      "has": "GOOS=windows go build",
+      "what": "Cross-compiles the LazyGit TUI for windows.",
+      "in_daodan": "not measured",
+      "note": "The CI shell sets GOOS=windows for this invocation."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:133",
+      "has": "GOOS=darwin go build",
+      "what": "Cross-compiles the LazyGit TUI for darwin.",
+      "in_daodan": "not measured",
+      "note": "The CI shell sets GOOS=darwin for this invocation."
+    }
+  ],
+  "environment": [
+    {
+      "name": "CONFIG_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:791"
+      ],
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "what": "Overrides the user configuration directory.",
+      "default_in": null
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "Opening a local repository has no application login.",
+      "why": "A terminal session operates on a local Git checkout."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "The repository also declares Go debugger launch and attach profiles for VS Code.",
+      "why": "VS Code invokes the Go extension from .vscode/launch.json. The launch profiles are editor configurations."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/jesseduffield/lazygit",
+      "what": "GitHub Actions also compiles integration runner and injector helpers.",
+      "why": "They are test harness executables rather than application surfaces. See .github/workflows/ci.yml:136 and .github/workflows/ci.yml:139."
+    }
+  ]
+}

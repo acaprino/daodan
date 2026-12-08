@@ -8,7 +8,10 @@
       "kind": "prepares",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["npm", "ci"],
+      "argv": [
+        "npm",
+        "ci"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/CI.yml:27",
@@ -20,10 +23,21 @@
       ],
       "needs": {
         "files": [
-          {"name": "package.json", "at": ".github/workflows/CI.yml:27"},
-          {"name": "package-lock.json", "at": ".github/workflows/CI.yml:27"}
+          {
+            "name": "package.json",
+            "at": ".github/workflows/CI.yml:27"
+          },
+          {
+            "name": "package-lock.json",
+            "at": ".github/workflows/CI.yml:27"
+          }
         ],
-        "tools": [{"name": "node", "at": ".github/workflows/CI.yml:25"}]
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/CI.yml:25"
+          }
+        ]
       },
       "what": "Installs exact locked npm dependencies from package-lock.json in CI.",
       "in_daodan": "not measured"
@@ -32,15 +46,28 @@
       "kind": "prepares",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["npm", "install"],
+      "argv": [
+        "npm",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:57",
       "has": "npm install",
       "needs": {
-        "files": [{"name": "package.json", "at": "README.md:57"}],
-        "tools": [{"name": "node", "at": "README.md:35"}]
+        "files": [
+          {
+            "name": "package.json",
+            "at": "README.md:57"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "README.md:35"
+          }
+        ]
       },
       "what": "Installs npm dependencies locally as documented in README.md.",
       "in_daodan": "not measured"
@@ -49,16 +76,34 @@
       "kind": "prepares",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["npx", "playwright", "install", "--with-deps", "chromium"],
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/CI.yml:64",
       "has": "npx playwright install --with-deps chromium",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/CI.yml:62"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:62"
+        }
       ],
       "needs": {
-        "commands": [{"name": "npm ci", "at": ".github/workflows/CI.yml:62"}]
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/CI.yml:62"
+          }
+        ]
       },
       "what": "Installs Playwright's Chromium browser binary and Linux system dependencies in CI.",
       "in_daodan": "not measured"
@@ -67,14 +112,24 @@
       "kind": "prepares",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["npx", "playwright", "install", "chromium"],
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "chromium"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": ".github/CONTRIBUTING.md:69",
       "has": "npx playwright install chromium",
       "needs": {
-        "commands": [{"name": "npm install", "at": "README.md:57"}]
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          }
+        ]
       },
       "what": "Installs Playwright's Chromium browser binary for local E2E runs.",
       "in_daodan": "not measured"
@@ -82,22 +137,56 @@
     {
       "kind": "prepares",
       "unit": "ionic-angular-conference-app",
-      "targets": [":app", "App", "CapApp-SPM"],
+      "targets": [
+        ":app",
+        "App",
+        "CapApp-SPM"
+      ],
       "root": ".",
-      "argv": ["npx", "cap", "sync"],
+      "argv": [
+        "npx",
+        "cap",
+        "sync"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/capacitor-sync.yml:38",
       "has": "run: npx cap sync",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        }
       ],
       "needs": {
-        "files": [{"name": "capacitor.config.ts", "at": "capacitor.config.ts:3"}],
+        "files": [
+          {
+            "name": "capacitor.config.ts",
+            "at": "capacitor.config.ts:3"
+          }
+        ],
         "commands": [
-          {"name": "npm ci", "at": ".github/workflows/capacitor-sync.yml:34"},
-          {"name": "npm run build", "at": ".github/workflows/capacitor-sync.yml:36"}
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/capacitor-sync.yml:34"
+          },
+          {
+            "name": "npm run build",
+            "at": ".github/workflows/capacitor-sync.yml:36"
+          }
         ]
       },
       "what": "Copies the built www bundle into android/ and ios/ and regenerates Capacitor native plugin manifests.",
@@ -106,21 +195,62 @@
     {
       "kind": "prepares",
       "unit": "App",
-      "targets": ["App", "CapApp-SPM"],
+      "targets": [
+        "App",
+        "CapApp-SPM"
+      ],
       "root": ".",
-      "argv": ["xcodebuild", "-resolvePackageDependencies", "-project", "ios/App/App.xcodeproj"],
+      "argv": [
+        "xcodebuild",
+        "-resolvePackageDependencies",
+        "-project",
+        "ios/App/App.xcodeproj"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/capacitor-sync.yml:40",
       "has": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"},
-        {"root": ".", "argv": ["npx", "cap", "sync"], "declared_in": ".github/workflows/capacitor-sync.yml:38"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
       ],
       "needs": {
-        "tools": [{"name": "xcodebuild", "at": ".github/workflows/capacitor-sync.yml:40"}],
-        "commands": [{"name": "npx cap sync", "at": ".github/workflows/capacitor-sync.yml:38"}]
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": ".github/workflows/capacitor-sync.yml:40"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
       },
       "what": "Resolves Swift Package Manager dependencies for the iOS Xcode project and updates Package.resolved on macOS.",
       "in_daodan": "not measured"
@@ -129,17 +259,35 @@
       "kind": "builds",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["npm", "run", "build", "--", "--configuration=production"],
+      "argv": [
+        "npm",
+        "run",
+        "build",
+        "--",
+        "--configuration=production"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/CI.yml:47",
       "has": "npm run build -- --configuration=production",
       "configured_in": "angular.json:26",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/CI.yml:45"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:45"
+        }
       ],
       "needs": {
-        "commands": [{"name": "npm ci", "at": ".github/workflows/CI.yml:45"}]
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/CI.yml:45"
+          }
+        ]
       },
       "what": "Builds the optimized production Angular PWA bundle into www/ with service worker enabled.",
       "in_daodan": "not measured"
@@ -148,17 +296,33 @@
       "kind": "builds",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/capacitor-sync.yml:36",
       "has": "run: npm run build",
       "configured_in": "angular.json:14",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        }
       ],
       "needs": {
-        "commands": [{"name": "npm ci", "at": ".github/workflows/capacitor-sync.yml:34"}]
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/capacitor-sync.yml:34"
+          }
+        ]
       },
       "what": "Builds the default Angular web bundle into www/ before Capacitor sync.",
       "in_daodan": "not measured"
@@ -167,14 +331,22 @@
       "kind": "builds",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["ng", "build"],
+      "argv": [
+        "ng",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:10",
       "has": "\"build\": \"ng build\"",
       "configured_in": "angular.json:14",
       "needs": {
-        "commands": [{"name": "npm install", "at": "README.md:57"}]
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          }
+        ]
       },
       "what": "Compiles the Angular application into www/.",
       "in_daodan": "not measured"
@@ -183,22 +355,59 @@
       "kind": "builds",
       "unit": ":app",
       "root": "android",
-      "argv": ["./gradlew", "assembleDebug"],
+      "argv": [
+        "./gradlew",
+        "assembleDebug"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "android/app/build.gradle:1",
       "has": "apply plugin: 'com.android.application'",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"},
-        {"root": ".", "argv": ["npx", "cap", "sync"], "declared_in": ".github/workflows/capacitor-sync.yml:38"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "java", "at": "android/app/capacitor.build.gradle:5"},
-          {"name": "android-sdk", "at": "android/variables.gradle:3"}
+          {
+            "name": "java",
+            "at": "android/app/capacitor.build.gradle:5"
+          },
+          {
+            "name": "android-sdk",
+            "at": "android/variables.gradle:3"
+          }
         ],
-        "commands": [{"name": "npx cap sync", "at": ".github/workflows/capacitor-sync.yml:38"}]
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
       },
       "what": "Assembles the debug Android APK with the Gradle wrapper after Capacitor sync.",
       "in_daodan": "not measured"
@@ -207,18 +416,71 @@
       "kind": "builds",
       "unit": "App",
       "root": "ios/App",
-      "argv": ["xcodebuild", "-project", "App.xcodeproj", "-scheme", "App", "-configuration", "Debug", "-sdk", "iphonesimulator", "build"],
+      "argv": [
+        "xcodebuild",
+        "-project",
+        "App.xcodeproj",
+        "-scheme",
+        "App",
+        "-configuration",
+        "Debug",
+        "-sdk",
+        "iphonesimulator",
+        "build"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"},
-        {"root": ".", "argv": ["npx", "cap", "sync"], "declared_in": ".github/workflows/capacitor-sync.yml:38"},
-        {"root": ".", "argv": ["xcodebuild", "-resolvePackageDependencies", "-project", "ios/App/App.xcodeproj"], "declared_in": ".github/workflows/capacitor-sync.yml:40"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcodebuild",
+            "-resolvePackageDependencies",
+            "-project",
+            "ios/App/App.xcodeproj"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:40"
+        }
       ],
       "needs": {
-        "tools": [{"name": "xcodebuild", "at": ".github/workflows/capacitor-sync.yml:40"}],
-        "commands": [{"name": "npx cap sync", "at": ".github/workflows/capacitor-sync.yml:38"}]
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": ".github/workflows/capacitor-sync.yml:40"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
       },
       "rests_on": [
         "ios/App/App.xcodeproj/project.pbxproj:95",
@@ -234,7 +496,10 @@
       "unit": "ionic-angular-conference-app",
       "interface": "Web app",
       "root": ".",
-      "argv": ["ng", "serve"],
+      "argv": [
+        "ng",
+        "serve"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:9",
@@ -243,7 +508,12 @@
       "port": null,
       "surface": "web",
       "needs": {
-        "commands": [{"name": "npm install", "at": "README.md:57"}]
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          }
+        ]
       },
       "what": "Starts the Angular development server for the Web app.",
       "note": "No project file declares ng serve's default port (4200).",
@@ -254,7 +524,13 @@
       "unit": "ionic-angular-conference-app",
       "interface": "Web app",
       "root": ".",
-      "argv": ["npm", "start", "--", "--port", "4312"],
+      "argv": [
+        "npm",
+        "start",
+        "--",
+        "--port",
+        "4312"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "playwright.config.ts:29",
@@ -264,7 +540,12 @@
       "port_in": "playwright.config.ts:3",
       "surface": "web",
       "needs": {
-        "commands": [{"name": "npm install", "at": "README.md:57"}]
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          }
+        ]
       },
       "what": "Starts the local Angular development server on port 4312 for Playwright E2E tests.",
       "in_daodan": "not measured"
@@ -274,7 +555,14 @@
       "unit": "ionic-angular-conference-app",
       "interface": "Web app",
       "root": ".",
-      "argv": ["npm", "start", "--", "--port", "4312", "--configuration=production"],
+      "argv": [
+        "npm",
+        "start",
+        "--",
+        "--port",
+        "4312",
+        "--configuration=production"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "playwright.config.ts:29",
@@ -284,8 +572,18 @@
       "port_in": "playwright.config.ts:3",
       "surface": "web",
       "needs": {
-        "env": [{"name": "CI", "at": "playwright.config.ts:29"}],
-        "commands": [{"name": "npm ci", "at": ".github/workflows/CI.yml:62"}]
+        "env": [
+          {
+            "name": "CI",
+            "at": "playwright.config.ts:29"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/CI.yml:62"
+          }
+        ]
       },
       "what": "Starts the Angular dev server with the production build configuration on port 4312 when CI is set.",
       "in_daodan": "not measured"
@@ -295,7 +593,10 @@
       "unit": "ionic-angular-conference-app",
       "interface": "Web app",
       "root": ".",
-      "argv": ["ionic", "serve"],
+      "argv": [
+        "ionic",
+        "serve"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -306,8 +607,18 @@
       "port_in": "README.md:65",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "@ionic/cli", "at": "README.md:39"}],
-        "commands": [{"name": "npm install", "at": "README.md:57"}]
+        "tools": [
+          {
+            "name": "@ionic/cli",
+            "at": "README.md:39"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          }
+        ]
       },
       "what": "Starts the Ionic CLI development server on http://localhost:8100 as documented in README.md.",
       "in_daodan": "not measured"
@@ -317,22 +628,61 @@
       "unit": ":app",
       "interface": "Android shell",
       "root": ".",
-      "argv": ["npx", "cap", "run", "android"],
+      "argv": [
+        "npx",
+        "cap",
+        "run",
+        "android"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "surface": "android",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"},
-        {"root": ".", "argv": ["npx", "cap", "sync"], "declared_in": ".github/workflows/capacitor-sync.yml:38"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "java", "at": "android/app/capacitor.build.gradle:5"},
-          {"name": "android-sdk", "at": "android/variables.gradle:3"}
+          {
+            "name": "java",
+            "at": "android/app/capacitor.build.gradle:5"
+          },
+          {
+            "name": "android-sdk",
+            "at": "android/variables.gradle:3"
+          }
         ],
-        "commands": [{"name": "npx cap sync", "at": ".github/workflows/capacitor-sync.yml:38"}]
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
       },
       "rests_on": [
         "package.json:37",
@@ -349,19 +699,57 @@
       "unit": "App",
       "interface": "iOS shell",
       "root": ".",
-      "argv": ["npx", "cap", "run", "ios"],
+      "argv": [
+        "npx",
+        "cap",
+        "run",
+        "ios"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "surface": "ios",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"},
-        {"root": ".", "argv": ["npx", "cap", "sync"], "declared_in": ".github/workflows/capacitor-sync.yml:38"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
       ],
       "needs": {
-        "tools": [{"name": "xcodebuild", "at": ".github/workflows/capacitor-sync.yml:40"}],
-        "commands": [{"name": "npx cap sync", "at": ".github/workflows/capacitor-sync.yml:38"}]
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": ".github/workflows/capacitor-sync.yml:40"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
       },
       "rests_on": [
         "package.json:41",
@@ -374,37 +762,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Web app",
-      "root": ".",
-      "argv": ["npm", "start"],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": null,
-      "surface": "web",
-      "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/CI.yml:27"}
-      ],
-      "needs": {
-        "commands": [{"name": "npm ci", "at": ".github/workflows/CI.yml:27"}]
-      },
-      "rests_on": [
-        "package.json:9",
-        "src/main.ts:24",
-        "src/assets/data/data.json"
-      ],
-      "why": "The app is a self-contained client-side SPA with no backend server; installing npm dependencies and running npm start launches the entire local web application.",
-      "what": "Starts the whole Conference Web app locally via the Angular development server.",
-      "note": "Map tiles (OpenStreetMap), marker icons (unpkg), and default Account avatar (Gravatar) require outbound HTTPS access.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["npm", "run", "test:unit"],
+      "argv": [
+        "npm",
+        "run",
+        "test:unit"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "ci",
@@ -413,11 +778,33 @@
       "has": "run: npm run test:unit",
       "configured_in": "vitest.config.mts:3",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/CI.yml:45"},
-        {"root": ".", "argv": ["npm", "run", "build", "--", "--configuration=production"], "declared_in": ".github/workflows/CI.yml:47"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:45"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "--",
+            "--configuration=production"
+          ],
+          "declared_in": ".github/workflows/CI.yml:47"
+        }
       ],
       "needs": {
-        "commands": [{"name": "npm ci", "at": ".github/workflows/CI.yml:45"}]
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/CI.yml:45"
+          }
+        ]
       },
       "what": "Runs the Vitest unit test suite in CI on Windows and macOS.",
       "in_daodan": "not measured"
@@ -426,7 +813,11 @@
       "kind": "tests",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["ng", "test", "--no-watch"],
+      "argv": [
+        "ng",
+        "test",
+        "--no-watch"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -435,7 +826,12 @@
       "has": "\"test:unit\": \"ng test --no-watch\"",
       "configured_in": "angular.json:124",
       "needs": {
-        "commands": [{"name": "npm install", "at": "README.md:57"}]
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          }
+        ]
       },
       "what": "Runs the 18 Angular/Vitest unit test suites once under jsdom.",
       "in_daodan": "not measured"
@@ -444,7 +840,11 @@
       "kind": "tests",
       "unit": "ionic-angular-conference-app",
       "root": ".",
-      "argv": ["ng", "test", "--watch"],
+      "argv": [
+        "ng",
+        "test",
+        "--watch"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "interactive": true,
@@ -454,7 +854,12 @@
       "has": "\"test:unit:watch\": \"ng test --watch\"",
       "configured_in": "angular.json:124",
       "needs": {
-        "commands": [{"name": "npm install", "at": "README.md:57"}]
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          }
+        ]
       },
       "what": "Runs the Angular/Vitest unit test suites in watch mode.",
       "in_daodan": "not measured"
@@ -464,7 +869,11 @@
       "unit": "ionic-angular-conference-app",
       "interface": "Web app",
       "root": ".",
-      "argv": ["npm", "run", "test:e2e"],
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "surface": "web",
@@ -476,14 +885,42 @@
       "has": "run: npm run test:e2e",
       "configured_in": "playwright.config.ts:5",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/CI.yml:62"},
-        {"root": ".", "argv": ["npx", "playwright", "install", "--with-deps", "chromium"], "declared_in": ".github/workflows/CI.yml:64"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:62"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/CI.yml:64"
+        }
       ],
       "needs": {
-        "env": [{"name": "CI", "at": "playwright.config.ts:29"}],
+        "env": [
+          {
+            "name": "CI",
+            "at": "playwright.config.ts:29"
+          }
+        ],
         "commands": [
-          {"name": "npm ci", "at": ".github/workflows/CI.yml:62"},
-          {"name": "npx playwright install --with-deps chromium", "at": ".github/workflows/CI.yml:64"}
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/CI.yml:62"
+          },
+          {
+            "name": "npx playwright install --with-deps chromium",
+            "at": ".github/workflows/CI.yml:64"
+          }
         ]
       },
       "what": "Runs the Playwright E2E test suite in CI against the production Angular dev server on port 4312.",
@@ -494,7 +931,10 @@
       "unit": "ionic-angular-conference-app",
       "interface": "Web app",
       "root": ".",
-      "argv": ["playwright", "test"],
+      "argv": [
+        "playwright",
+        "test"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "surface": "web",
@@ -507,8 +947,14 @@
       "configured_in": "playwright.config.ts:5",
       "needs": {
         "commands": [
-          {"name": "npm install", "at": "README.md:57"},
-          {"name": "npx playwright install chromium", "at": ".github/CONTRIBUTING.md:69"}
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          },
+          {
+            "name": "npx playwright install chromium",
+            "at": ".github/CONTRIBUTING.md:69"
+          }
         ]
       },
       "what": "Starts the Angular dev server on port 4312 and runs the 6 Playwright E2E specs in Mobile Chrome and Mobile Chrome (iOS mode).",
@@ -519,8 +965,10 @@
       "unit": "ionic-angular-conference-app",
       "interface": "Web app",
       "root": ".",
-      "argv": ["npm", "run", "test:unit", "&&", "npm", "run", "test:e2e"],
-      "shell": true,
+      "argv": [
+        "npm",
+        "test"
+      ],
       "runner": "vitest+playwright",
       "scope": "ui",
       "surface": "web",
@@ -532,8 +980,14 @@
       "has": "\"test\": \"npm run test:unit && npm run test:e2e\"",
       "needs": {
         "commands": [
-          {"name": "npm install", "at": "README.md:57"},
-          {"name": "npx playwright install chromium", "at": ".github/CONTRIBUTING.md:69"}
+          {
+            "name": "npm install",
+            "at": "README.md:57"
+          },
+          {
+            "name": "npx playwright install chromium",
+            "at": ".github/CONTRIBUTING.md:69"
+          }
         ]
       },
       "what": "Runs all Vitest unit tests followed by all Playwright E2E tests.",
@@ -543,25 +997,64 @@
       "kind": "tests",
       "unit": ":app",
       "root": "android",
-      "argv": ["./gradlew", "testDebugUnitTest"],
+      "argv": [
+        "./gradlew",
+        "testDebugUnitTest"
+      ],
       "runner": "junit",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "android/app/build.gradle:39",
       "has": "testImplementation \"junit:junit:$junitVersion\"",
-      "evidence": ["android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java:14"],
+      "evidence": [
+        "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java:14"
+      ],
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"},
-        {"root": ".", "argv": ["npx", "cap", "sync"], "declared_in": ".github/workflows/capacitor-sync.yml:38"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "java", "at": "android/app/capacitor.build.gradle:5"},
-          {"name": "android-sdk", "at": "android/variables.gradle:3"}
+          {
+            "name": "java",
+            "at": "android/app/capacitor.build.gradle:5"
+          },
+          {
+            "name": "android-sdk",
+            "at": "android/variables.gradle:3"
+          }
         ],
-        "commands": [{"name": "npx cap sync", "at": ".github/workflows/capacitor-sync.yml:38"}]
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
       },
       "what": "Runs the template Android JVM unit test via Gradle.",
       "in_daodan": "not measured"
@@ -571,7 +1064,10 @@
       "unit": ":app",
       "interface": "Android shell",
       "root": "android",
-      "argv": ["./gradlew", "connectedDebugAndroidTest"],
+      "argv": [
+        "./gradlew",
+        "connectedDebugAndroidTest"
+      ],
       "runner": "espresso",
       "scope": "ui",
       "surface": "android",
@@ -579,21 +1075,95 @@
       "grade": "dichiarato",
       "declared_in": "android/app/build.gradle:12",
       "has": "androidx.test.runner.AndroidJUnitRunner",
-      "evidence": ["android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java:19"],
+      "evidence": [
+        "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java:19"
+      ],
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/capacitor-sync.yml:34"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/capacitor-sync.yml:36"},
-        {"root": ".", "argv": ["npx", "cap", "sync"], "declared_in": ".github/workflows/capacitor-sync.yml:38"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "java", "at": "android/app/capacitor.build.gradle:5"},
-          {"name": "android-sdk", "at": "android/variables.gradle:3"}
+          {
+            "name": "java",
+            "at": "android/app/capacitor.build.gradle:5"
+          },
+          {
+            "name": "android-sdk",
+            "at": "android/variables.gradle:3"
+          }
         ],
-        "commands": [{"name": "npx cap sync", "at": ".github/workflows/capacitor-sync.yml:38"}]
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
       },
       "what": "Runs the template Android instrumented test on an Android device or emulator.",
       "note": "ExampleInstrumentedTest.java:24 still asserts the Capacitor default package name com.getcapacitor.app instead of io.ionic.conference.angular.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "start"
+      ],
+      "source": "project",
+      "port": null,
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:27"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": ".github/workflows/CI.yml:27"
+          }
+        ]
+      },
+      "what": "Starts the whole Conference Web app locally via the Angular development server.",
+      "note": "Map tiles (OpenStreetMap), marker icons (unpkg), and default Account avatar (Gravatar) require outbound HTTPS access.",
+      "declared_in": "package.json:9",
+      "has": "\"start\": \"ng serve\"",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -601,8 +1171,13 @@
     {
       "name": "CI",
       "secret": false,
-      "units": ["ionic-angular-conference-app"],
-      "used_for": ["tests", "starts"],
+      "units": [
+        "ionic-angular-conference-app"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
       "read_in": [
         "playwright.config.ts:8",
         "playwright.config.ts:9",
@@ -620,12 +1195,20 @@
       "name": "IONITRON_GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/capacitor-sync.yml:28"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/capacitor-sync.yml:28"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/capacitor-sync.yml:28", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/capacitor-sync.yml:28",
+          "how": "secret"
+        }
       ],
       "what": "GitHub personal/bot token allowing the Capacitor Sync workflow to push regenerated native files to Renovate branches."
     }
@@ -670,30 +1253,6 @@
       "why": "Neither package.json:9 nor angular.json:110 sets a port (Angular CLI defaults to 4200; playwright.config.ts passes --port 4312 explicitly, and README.md documents ionic serve on 8100)."
     },
     {
-      "class": "not_started",
-      "unit": ":",
-      "what": "Gradle root project android/ is not started directly",
-      "why": "Only its :app subproject builds and runs the Android application."
-    },
-    {
-      "class": "no_tests",
-      "unit": ":",
-      "what": "Gradle root project android/ has no tests of its own",
-      "why": "Android unit and instrumented tests live inside subproject :app."
-    },
-    {
-      "class": "not_started",
-      "unit": "CapApp-SPM",
-      "what": "local SwiftPM library CapApp-SPM is not started directly",
-      "why": "It is a Capacitor plugin wrapper library linked into Xcode target App."
-    },
-    {
-      "class": "no_tests",
-      "unit": "CapApp-SPM",
-      "what": "CapApp-SPM has no SwiftPM test target",
-      "why": "ios/App/CapApp-SPM/Package.swift defines only one library target."
-    },
-    {
       "class": "no_tests",
       "unit": "App",
       "what": "iOS Xcode project has no unit test target",
@@ -713,12 +1272,6 @@
     },
     {
       "class": "no_debug",
-      "unit": ":",
-      "what": "Gradle root project has no debug command",
-      "why": "Virtual Gradle root project is not executed as a runtime process."
-    },
-    {
-      "class": "no_debug",
       "unit": ":app",
       "what": "no debug command is declared for Android shell",
       "why": "Native Android and WebView debugging relies on Android Studio or Chrome DevTools via adb."
@@ -728,12 +1281,6 @@
       "unit": "App",
       "what": "no debug command is declared for iOS shell",
       "why": "Native iOS and WKWebView debugging relies on Xcode and Safari Web Inspector on macOS (enabled by CAPACITOR_DEBUG in ios/debug.xcconfig:1)."
-    },
-    {
-      "class": "no_debug",
-      "unit": "CapApp-SPM",
-      "what": "SwiftPM library CapApp-SPM has no debug command",
-      "why": "Library target linked into the iOS App."
     },
     {
       "class": "secret_in_source",

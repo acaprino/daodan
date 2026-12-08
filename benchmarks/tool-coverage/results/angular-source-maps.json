@@ -1,0 +1,82 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k angular_unit_test_source_maps -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "angular",
+      "repository": "ionic-team/ionic-conference-app",
+      "commit": "bfc859271135290d6f448e16ab3a7c40069a6374",
+      "phase": "source-maps-default",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "test",
+        "--watch=false"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"external\": 42}, \"chunks\": {\"external\": 20}, \"example_chunk\": {\"file\": \"chunk-RSTWSNOR.js\", \"map\": \"external\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}, \"sites\": 0, \"source_files_with_sites\": 0}",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "ionic-team/ionic-conference-app",
+      "commit": "bfc859271135290d6f448e16ab3a7c40069a6374",
+      "phase": "source-maps-inspector",
+      "cwd": ".",
+      "argv": [
+        "env",
+        "NODE_OPTIONS=--require /daodan/state/in/javascript_record.js --inspect=127.0.0.1:0",
+        "npx",
+        "--no",
+        "ng",
+        "test",
+        "--watch=false"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"inline\": 42}, \"chunks\": {\"inline\": 20}, \"example_chunk\": {\"file\": \"chunk-RSTWSNOR.js\", \"map\": \"inline\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}, \"sites\": 1817, \"source_files_with_sites\": 36}",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "jhipster/jhipster-sample-app",
+      "commit": "6b000b5d23a36c45e01472471b84a44fa2464044",
+      "phase": "source-maps-default",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "test",
+        "--watch=false"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"inline\": 161}, \"chunks\": {\"inline\": 77}, \"example_chunk\": {\"file\": \"chunk-RSTWSNOR.js\", \"map\": \"inline\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/chunks/traces.DT5aQ62U.js\"]}, \"sites\": 5812, \"source_files_with_sites\": 179}",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "jhipster/jhipster-sample-app",
+      "commit": "6b000b5d23a36c45e01472471b84a44fa2464044",
+      "phase": "source-maps-inspector",
+      "cwd": ".",
+      "argv": [
+        "env",
+        "NODE_OPTIONS=--require /daodan/state/in/javascript_record.js --inspect=127.0.0.1:0",
+        "npx",
+        "--no",
+        "ng",
+        "test",
+        "--watch=false"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"inline\": 161}, \"chunks\": {\"inline\": 77}, \"example_chunk\": {\"file\": \"chunk-RSTWSNOR.js\", \"map\": \"inline\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/chunks/traces.DT5aQ62U.js\"]}, \"sites\": 5812, \"source_files_with_sites\": 179}",
+      "gap": ""
+    }
+  ]
+}

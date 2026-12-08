@@ -33,7 +33,7 @@ from daodan.core import ui_context
 from daodan.core import visual
 from daodan.core.dynamic import app, runner
 from daodan.core.pipeline import plan as pipeline_plan
-from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
+from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot
 from test_codebase_map_dynamic_javascript import Played, write
 
 
@@ -87,6 +87,7 @@ def test_ui_context_build_packet_excludes_secrets_and_never_executes_project_cod
         "Dockerfile": "FROM node:20\nWORKDIR /app\nEXPOSE 5173\nCMD [\"npm\", \"run\", \"dev\"]\n",
         "setup.py": f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n",
         ".env": "API_SECRET=ultra-sensitive-token-999\n",
+        "service.env": "DB_PASSWORD=top-secret-service-999\n",
         "src/App.tsx": "export function App() { return <button>Buy</button>; }\n",
     })
     _git_commit(project)
@@ -103,7 +104,9 @@ def test_ui_context_build_packet_excludes_secrets_and_never_executes_project_cod
     assert packet.to_dict()["schema"] == ui.CONTEXT_SCHEMA
     assert not marker.exists(), "project code must never execute on host"
     assert "ultra-sensitive-token-999" not in serialized
+    assert "top-secret-service-999" not in serialized
     assert ".env" not in packet.paths
+    assert "service.env" not in packet.paths
     snippet_paths = {s.path for s in packet.files}
     assert {"package.json", "README.md", "Dockerfile"} <= snippet_paths
     pkg_snippet = next(s.content for s in packet.files if s.path == "package.json")
@@ -199,6 +202,37 @@ def test_find_modules_writes_ui_json_and_tracks_freshness(tmp_path: Path) -> Non
     fm_events2 = [e for e in seen2 if e.get("step") == "find_modules" and e["kind"].startswith("step.")]
     assert [e["kind"] for e in fm_events2] == ["step.started", "step.finished"]
     assert ui_context.path(manifest).is_file()
+
+
+def test_find_modules_goes_on_when_the_ui_cache_fails(tmp_path: Path, monkeypatch) -> None:
+    """A failure of `ui_context.ensure` is a warning with its cause and its remedy, and the step finishes: the bus refuses
+    a warning without both, so one emitted without `remedy` left the step as an unforeseen error and ended the run."""
+    project = tmp_path / "pipe"
+    write(project, {
+        "pyproject.toml": '[project]\nname = "pipe"\nversion = "0.1.0"\n',
+        "src/main.py": "def run():\n    return 1\n",
+    })
+    _git_commit(project)
+    mcp_service.MapService(project).create_run(".", "r1", engine=False)
+    manifest = resolve_run_snapshot(
+        project / ".daodan/map/runs/r1",
+        json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")),
+    )
+    ui_context.path(manifest).unlink(missing_ok=True)  # stale, so the step runs again
+
+    def broken(*args, **kwargs):
+        raise OSError("no room for ui.json")
+
+    monkeypatch.setattr(ui_context, "ensure", broken)
+    seen: list[dict] = []
+    results = pipeline.run(manifest, listeners=[seen.append], stop="find_modules", fast_scan=True)
+
+    assert "failed" not in results["find_modules"]
+    steps = [e["kind"] for e in seen if e.get("step") == "find_modules" and e["kind"].startswith("step.")]
+    assert steps == ["step.started", "step.finished"]
+    warnings = [e for e in seen if e["level"] == "warning" and e["message"].startswith("ui detection cache")]
+    assert len(warnings) == 1
+    assert "no room for ui.json" in warnings[0]["data"]["cause"] and warnings[0]["data"]["remedy"]
 
 
 # ---------------------------------------------------------------------------
@@ -918,7 +952,10 @@ def test_app_view_exposes_persone_applications_screens_flows_and_devices(tmp_pat
         relations_list.append({"ref": f"{kind}:{src}->{dst}", "kind": kind, "source": src, "target": dst,
                                "status": status, "evidence": []})
 
-    visual._ui_nodes(manifest, entities_map, env["memberships"], {"modules": []}, {}, env["flows"], add_ent, add_rel)
+    with open_snapshot(manifest) as store:
+        digest = logical_digest(store)
+    visual._ui_nodes(manifest, entities_map, env["memberships"], {"modules": []}, {}, env["flows"], add_ent, add_rel,
+                     digest)
     env["relations"] = relations_list
 
     # Code-only app_view.graph still excludes UI nodes.

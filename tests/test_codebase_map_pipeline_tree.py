@@ -12,8 +12,8 @@ def test_the_tree_and_the_code_agree_and_the_page_has_the_data_the_script_writes
 
 def test_a_source_the_tree_has_no_row_for_and_a_row_whose_source_is_gone_are_named():
     decl = pipeline_tree.declared()
-    added = {**decl, "sources": [*decl["sources"], "zig"]}
-    assert "zig: a source of the pre-map with no row here" in pipeline_tree.check(added)
+    added = {**decl, "sources": [*decl["sources"], "unlisted-build-tool"]}
+    assert "unlisted-build-tool: a source of the pre-map with no row here" in pipeline_tree.check(added)
     gone = {**decl, "sources": [name for name in decl["sources"] if name != "noir"]}
     assert "noir: a row for a source the pre-map no longer has" in pipeline_tree.check(gone)
 

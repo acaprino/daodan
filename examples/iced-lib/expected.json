@@ -1,0 +1,2476 @@
+{
+ "languages": [
+  {
+   "path": "src/application.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "winit/src/lib.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "examples/todos/src/main.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "Cargo.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".github/workflows/test.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "examples/README.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "core/src/layout/DRUID_LICENSE",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "iced",
+   "kind": "cargo-crate",
+   "root": ".",
+   "manifest": "Cargo.toml",
+   "source_roots": [
+    "src"
+   ],
+   "depends_on": [
+    "iced_debug",
+    "iced_core",
+    "iced_futures",
+    "iced_renderer",
+    "iced_runtime",
+    "iced_widget",
+    "iced_winit",
+    "iced_devtools",
+    "iced_tester",
+    "iced_highlighter",
+    "iced",
+    "iced_test",
+    "iced_wgpu"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_beacon",
+   "kind": "cargo-crate",
+   "root": "beacon",
+   "manifest": "beacon/Cargo.toml",
+   "source_roots": [
+    "beacon/src"
+   ],
+   "depends_on": [
+    "iced_core"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_core",
+   "kind": "cargo-crate",
+   "root": "core",
+   "manifest": "core/Cargo.toml",
+   "source_roots": [
+    "core/src"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "iced_debug",
+   "kind": "cargo-crate",
+   "root": "debug",
+   "manifest": "debug/Cargo.toml",
+   "source_roots": [
+    "debug/src"
+   ],
+   "depends_on": [
+    "iced_core",
+    "iced_futures",
+    "iced_beacon"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_devtools",
+   "kind": "cargo-crate",
+   "root": "devtools",
+   "manifest": "devtools/Cargo.toml",
+   "source_roots": [
+    "devtools/src"
+   ],
+   "depends_on": [
+    "iced_debug",
+    "iced_widget",
+    "iced_program"
+   ],
+   "config": {}
+  },
+  {
+   "name": "arc",
+   "kind": "cargo-crate",
+   "root": "examples/arc",
+   "manifest": "examples/arc/Cargo.toml",
+   "source_roots": [
+    "examples/arc/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "bezier_tool",
+   "kind": "cargo-crate",
+   "root": "examples/bezier_tool",
+   "manifest": "examples/bezier_tool/Cargo.toml",
+   "source_roots": [
+    "examples/bezier_tool/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "changelog",
+   "kind": "cargo-crate",
+   "root": "examples/changelog",
+   "manifest": "examples/changelog/Cargo.toml",
+   "source_roots": [
+    "examples/changelog/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "checkbox",
+   "kind": "cargo-crate",
+   "root": "examples/checkbox",
+   "manifest": "examples/checkbox/Cargo.toml",
+   "source_roots": [
+    "examples/checkbox/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "clock",
+   "kind": "cargo-crate",
+   "root": "examples/clock",
+   "manifest": "examples/clock/Cargo.toml",
+   "source_roots": [
+    "examples/clock/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "color_palette",
+   "kind": "cargo-crate",
+   "root": "examples/color_palette",
+   "manifest": "examples/color_palette/Cargo.toml",
+   "source_roots": [
+    "examples/color_palette/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "combo_box",
+   "kind": "cargo-crate",
+   "root": "examples/combo_box",
+   "manifest": "examples/combo_box/Cargo.toml",
+   "source_roots": [
+    "examples/combo_box/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "component",
+   "kind": "cargo-crate",
+   "root": "examples/component",
+   "manifest": "examples/component/Cargo.toml",
+   "source_roots": [
+    "examples/component/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "counter",
+   "kind": "cargo-crate",
+   "root": "examples/counter",
+   "manifest": "examples/counter/Cargo.toml",
+   "source_roots": [
+    "examples/counter/src"
+   ],
+   "depends_on": [
+    "iced",
+    "iced_test"
+   ],
+   "config": {}
+  },
+  {
+   "name": "custom_quad",
+   "kind": "cargo-crate",
+   "root": "examples/custom_quad",
+   "manifest": "examples/custom_quad/Cargo.toml",
+   "source_roots": [
+    "examples/custom_quad/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "custom_shader",
+   "kind": "cargo-crate",
+   "root": "examples/custom_shader",
+   "manifest": "examples/custom_shader/Cargo.toml",
+   "source_roots": [
+    "examples/custom_shader/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "custom_widget",
+   "kind": "cargo-crate",
+   "root": "examples/custom_widget",
+   "manifest": "examples/custom_widget/Cargo.toml",
+   "source_roots": [
+    "examples/custom_widget/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "delineate",
+   "kind": "cargo-crate",
+   "root": "examples/delineate",
+   "manifest": "examples/delineate/Cargo.toml",
+   "source_roots": [
+    "examples/delineate/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "download_progress",
+   "kind": "cargo-crate",
+   "root": "examples/download_progress",
+   "manifest": "examples/download_progress/Cargo.toml",
+   "source_roots": [
+    "examples/download_progress/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "editor",
+   "kind": "cargo-crate",
+   "root": "examples/editor",
+   "manifest": "examples/editor/Cargo.toml",
+   "source_roots": [
+    "examples/editor/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "events",
+   "kind": "cargo-crate",
+   "root": "examples/events",
+   "manifest": "examples/events/Cargo.toml",
+   "source_roots": [
+    "examples/events/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "exit",
+   "kind": "cargo-crate",
+   "root": "examples/exit",
+   "manifest": "examples/exit/Cargo.toml",
+   "source_roots": [
+    "examples/exit/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "ferris",
+   "kind": "cargo-crate",
+   "root": "examples/ferris",
+   "manifest": "examples/ferris/Cargo.toml",
+   "source_roots": [
+    "examples/ferris/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "gallery",
+   "kind": "cargo-crate",
+   "root": "examples/gallery",
+   "manifest": "examples/gallery/Cargo.toml",
+   "source_roots": [
+    "examples/gallery/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "game_of_life",
+   "kind": "cargo-crate",
+   "root": "examples/game_of_life",
+   "manifest": "examples/game_of_life/Cargo.toml",
+   "source_roots": [
+    "examples/game_of_life/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "geometry",
+   "kind": "cargo-crate",
+   "root": "examples/geometry",
+   "manifest": "examples/geometry/Cargo.toml",
+   "source_roots": [
+    "examples/geometry/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "gradient",
+   "kind": "cargo-crate",
+   "root": "examples/gradient",
+   "manifest": "examples/gradient/Cargo.toml",
+   "source_roots": [
+    "examples/gradient/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "integration",
+   "kind": "cargo-crate",
+   "root": "examples/integration",
+   "manifest": "examples/integration/Cargo.toml",
+   "source_roots": [
+    "examples/integration/src"
+   ],
+   "depends_on": [
+    "iced_winit",
+    "iced_wgpu",
+    "iced_widget"
+   ],
+   "config": {}
+  },
+  {
+   "name": "layout",
+   "kind": "cargo-crate",
+   "root": "examples/layout",
+   "manifest": "examples/layout/Cargo.toml",
+   "source_roots": [
+    "examples/layout/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "lazy",
+   "kind": "cargo-crate",
+   "root": "examples/lazy",
+   "manifest": "examples/lazy/Cargo.toml",
+   "source_roots": [
+    "examples/lazy/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "loading_spinners",
+   "kind": "cargo-crate",
+   "root": "examples/loading_spinners",
+   "manifest": "examples/loading_spinners/Cargo.toml",
+   "source_roots": [
+    "examples/loading_spinners/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "loupe",
+   "kind": "cargo-crate",
+   "root": "examples/loupe",
+   "manifest": "examples/loupe/Cargo.toml",
+   "source_roots": [
+    "examples/loupe/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "markdown",
+   "kind": "cargo-crate",
+   "root": "examples/markdown",
+   "manifest": "examples/markdown/Cargo.toml",
+   "source_roots": [
+    "examples/markdown/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "modal",
+   "kind": "cargo-crate",
+   "root": "examples/modal",
+   "manifest": "examples/modal/Cargo.toml",
+   "source_roots": [
+    "examples/modal/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "multi_window",
+   "kind": "cargo-crate",
+   "root": "examples/multi_window",
+   "manifest": "examples/multi_window/Cargo.toml",
+   "source_roots": [
+    "examples/multi_window/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "multitouch",
+   "kind": "cargo-crate",
+   "root": "examples/multitouch",
+   "manifest": "examples/multitouch/Cargo.toml",
+   "source_roots": [
+    "examples/multitouch/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "pane_grid",
+   "kind": "cargo-crate",
+   "root": "examples/pane_grid",
+   "manifest": "examples/pane_grid/Cargo.toml",
+   "source_roots": [
+    "examples/pane_grid/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "pick_list",
+   "kind": "cargo-crate",
+   "root": "examples/pick_list",
+   "manifest": "examples/pick_list/Cargo.toml",
+   "source_roots": [
+    "examples/pick_list/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "pokedex",
+   "kind": "cargo-crate",
+   "root": "examples/pokedex",
+   "manifest": "examples/pokedex/Cargo.toml",
+   "source_roots": [
+    "examples/pokedex/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "progress_bar",
+   "kind": "cargo-crate",
+   "root": "examples/progress_bar",
+   "manifest": "examples/progress_bar/Cargo.toml",
+   "source_roots": [
+    "examples/progress_bar/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "qr_code",
+   "kind": "cargo-crate",
+   "root": "examples/qr_code",
+   "manifest": "examples/qr_code/Cargo.toml",
+   "source_roots": [
+    "examples/qr_code/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "sandpiles",
+   "kind": "cargo-crate",
+   "root": "examples/sandpiles",
+   "manifest": "examples/sandpiles/Cargo.toml",
+   "source_roots": [
+    "examples/sandpiles/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "screenshot",
+   "kind": "cargo-crate",
+   "root": "examples/screenshot",
+   "manifest": "examples/screenshot/Cargo.toml",
+   "source_roots": [
+    "examples/screenshot/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "scrollable",
+   "kind": "cargo-crate",
+   "root": "examples/scrollable",
+   "manifest": "examples/scrollable/Cargo.toml",
+   "source_roots": [
+    "examples/scrollable/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "sierpinski_triangle",
+   "kind": "cargo-crate",
+   "root": "examples/sierpinski_triangle",
+   "manifest": "examples/sierpinski_triangle/Cargo.toml",
+   "source_roots": [
+    "examples/sierpinski_triangle/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "slider",
+   "kind": "cargo-crate",
+   "root": "examples/slider",
+   "manifest": "examples/slider/Cargo.toml",
+   "source_roots": [
+    "examples/slider/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "solar_system",
+   "kind": "cargo-crate",
+   "root": "examples/solar_system",
+   "manifest": "examples/solar_system/Cargo.toml",
+   "source_roots": [
+    "examples/solar_system/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "stopwatch",
+   "kind": "cargo-crate",
+   "root": "examples/stopwatch",
+   "manifest": "examples/stopwatch/Cargo.toml",
+   "source_roots": [
+    "examples/stopwatch/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "styling",
+   "kind": "cargo-crate",
+   "root": "examples/styling",
+   "manifest": "examples/styling/Cargo.toml",
+   "source_roots": [
+    "examples/styling/src"
+   ],
+   "depends_on": [
+    "iced",
+    "iced_test"
+   ],
+   "config": {}
+  },
+  {
+   "name": "svg",
+   "kind": "cargo-crate",
+   "root": "examples/svg",
+   "manifest": "examples/svg/Cargo.toml",
+   "source_roots": [
+    "examples/svg/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "system_information",
+   "kind": "cargo-crate",
+   "root": "examples/system_information",
+   "manifest": "examples/system_information/Cargo.toml",
+   "source_roots": [
+    "examples/system_information/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "table",
+   "kind": "cargo-crate",
+   "root": "examples/table",
+   "manifest": "examples/table/Cargo.toml",
+   "source_roots": [
+    "examples/table/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "text",
+   "kind": "cargo-crate",
+   "root": "examples/text",
+   "manifest": "examples/text/Cargo.toml",
+   "source_roots": [
+    "examples/text/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "the_matrix",
+   "kind": "cargo-crate",
+   "root": "examples/the_matrix",
+   "manifest": "examples/the_matrix/Cargo.toml",
+   "source_roots": [
+    "examples/the_matrix/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "toast",
+   "kind": "cargo-crate",
+   "root": "examples/toast",
+   "manifest": "examples/toast/Cargo.toml",
+   "source_roots": [
+    "examples/toast/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "todos",
+   "kind": "cargo-crate",
+   "root": "examples/todos",
+   "manifest": "examples/todos/Cargo.toml",
+   "source_roots": [
+    "examples/todos/src"
+   ],
+   "depends_on": [
+    "iced",
+    "iced_test"
+   ],
+   "config": {}
+  },
+  {
+   "name": "tour",
+   "kind": "cargo-crate",
+   "root": "examples/tour",
+   "manifest": "examples/tour/Cargo.toml",
+   "source_roots": [
+    "examples/tour/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "url_handler",
+   "kind": "cargo-crate",
+   "root": "examples/url_handler",
+   "manifest": "examples/url_handler/Cargo.toml",
+   "source_roots": [
+    "examples/url_handler/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "vectorial_text",
+   "kind": "cargo-crate",
+   "root": "examples/vectorial_text",
+   "manifest": "examples/vectorial_text/Cargo.toml",
+   "source_roots": [
+    "examples/vectorial_text/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "websocket",
+   "kind": "cargo-crate",
+   "root": "examples/websocket",
+   "manifest": "examples/websocket/Cargo.toml",
+   "source_roots": [
+    "examples/websocket/src"
+   ],
+   "depends_on": [
+    "iced"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_futures",
+   "kind": "cargo-crate",
+   "root": "futures",
+   "manifest": "futures/Cargo.toml",
+   "source_roots": [
+    "futures/src"
+   ],
+   "depends_on": [
+    "iced_core"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_graphics",
+   "kind": "cargo-crate",
+   "root": "graphics",
+   "manifest": "graphics/Cargo.toml",
+   "source_roots": [
+    "graphics/src"
+   ],
+   "depends_on": [
+    "iced_core",
+    "iced_futures"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_highlighter",
+   "kind": "cargo-crate",
+   "root": "highlighter",
+   "manifest": "highlighter/Cargo.toml",
+   "source_roots": [
+    "highlighter/src"
+   ],
+   "depends_on": [
+    "iced_core"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_program",
+   "kind": "cargo-crate",
+   "root": "program",
+   "manifest": "program/Cargo.toml",
+   "source_roots": [
+    "program/src"
+   ],
+   "depends_on": [
+    "iced_graphics",
+    "iced_runtime"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_renderer",
+   "kind": "cargo-crate",
+   "root": "renderer",
+   "manifest": "renderer/Cargo.toml",
+   "source_roots": [
+    "renderer/src"
+   ],
+   "depends_on": [
+    "iced_graphics",
+    "iced_vello_cpu",
+    "iced_wgpu"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_runtime",
+   "kind": "cargo-crate",
+   "root": "runtime",
+   "manifest": "runtime/Cargo.toml",
+   "source_roots": [
+    "runtime/src"
+   ],
+   "depends_on": [
+    "iced_core",
+    "iced_futures",
+    "iced_selector"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_selector",
+   "kind": "cargo-crate",
+   "root": "selector",
+   "manifest": "selector/Cargo.toml",
+   "source_roots": [
+    "selector/src"
+   ],
+   "depends_on": [
+    "iced_core"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_test",
+   "kind": "cargo-crate",
+   "root": "test",
+   "manifest": "test/Cargo.toml",
+   "source_roots": [
+    "test/src"
+   ],
+   "depends_on": [
+    "iced_runtime",
+    "iced_program",
+    "iced_selector",
+    "iced_futures",
+    "iced_renderer"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_tester",
+   "kind": "cargo-crate",
+   "root": "tester",
+   "manifest": "tester/Cargo.toml",
+   "source_roots": [
+    "tester/src"
+   ],
+   "depends_on": [
+    "iced_test",
+    "iced_widget"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_vello_cpu",
+   "kind": "cargo-crate",
+   "root": "vello_cpu",
+   "manifest": "vello_cpu/Cargo.toml",
+   "source_roots": [
+    "vello_cpu/src"
+   ],
+   "depends_on": [
+    "iced_debug",
+    "iced_graphics"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_wgpu",
+   "kind": "cargo-crate",
+   "root": "wgpu",
+   "manifest": "wgpu/Cargo.toml",
+   "source_roots": [
+    "wgpu/src"
+   ],
+   "depends_on": [
+    "iced_debug",
+    "iced_graphics"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_widget",
+   "kind": "cargo-crate",
+   "root": "widget",
+   "manifest": "widget/Cargo.toml",
+   "source_roots": [
+    "widget/src"
+   ],
+   "depends_on": [
+    "iced_renderer",
+    "iced_runtime",
+    "iced_highlighter",
+    "iced_test",
+    "iced_widget"
+   ],
+   "config": {}
+  },
+  {
+   "name": "iced_winit",
+   "kind": "cargo-crate",
+   "root": "winit",
+   "manifest": "winit/Cargo.toml",
+   "source_roots": [
+    "winit/src"
+   ],
+   "depends_on": [
+    "iced_debug",
+    "iced_program",
+    "iced_runtime"
+   ],
+   "config": {}
+  }
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "members": [
+   ".",
+   "beacon",
+   "core",
+   "debug",
+   "devtools",
+   "examples/arc",
+   "examples/bezier_tool",
+   "examples/changelog",
+   "examples/checkbox",
+   "examples/clock",
+   "examples/color_palette",
+   "examples/combo_box",
+   "examples/component",
+   "examples/counter",
+   "examples/custom_quad",
+   "examples/custom_shader",
+   "examples/custom_widget",
+   "examples/delineate",
+   "examples/download_progress",
+   "examples/editor",
+   "examples/events",
+   "examples/exit",
+   "examples/ferris",
+   "examples/gallery",
+   "examples/game_of_life",
+   "examples/geometry",
+   "examples/gradient",
+   "examples/integration",
+   "examples/layout",
+   "examples/lazy",
+   "examples/loading_spinners",
+   "examples/loupe",
+   "examples/markdown",
+   "examples/modal",
+   "examples/multi_window",
+   "examples/multitouch",
+   "examples/pane_grid",
+   "examples/pick_list",
+   "examples/pokedex",
+   "examples/progress_bar",
+   "examples/qr_code",
+   "examples/sandpiles",
+   "examples/screenshot",
+   "examples/scrollable",
+   "examples/sierpinski_triangle",
+   "examples/slider",
+   "examples/solar_system",
+   "examples/stopwatch",
+   "examples/styling",
+   "examples/svg",
+   "examples/system_information",
+   "examples/table",
+   "examples/text",
+   "examples/the_matrix",
+   "examples/toast",
+   "examples/todos",
+   "examples/tour",
+   "examples/url_handler",
+   "examples/vectorial_text",
+   "examples/websocket",
+   "futures",
+   "graphics",
+   "highlighter",
+   "program",
+   "renderer",
+   "runtime",
+   "selector",
+   "test",
+   "tester",
+   "vello_cpu",
+   "wgpu",
+   "widget",
+   "winit"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "rust",
+   "version": "1.93",
+   "declared_in": "Cargo.toml#workspace.package.rust-version"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/test.yml#L12"
+  },
+  {
+   "tool": "rust",
+   "version": "beta",
+   "declared_in": ".github/workflows/test.yml#L12"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "iced",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "iced",
+   "name": "image",
+   "declared": "0.25",
+   "resolved": "0.25.10",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "iced",
+   "name": "criterion",
+   "declared": "0.5",
+   "resolved": "0.5.1",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "iced_beacon",
+   "name": "bincode",
+   "declared": "1.3",
+   "resolved": "1.3.3",
+   "scope": "runtime",
+   "declared_in": "beacon/Cargo.toml"
+  },
+  {
+   "unit": "iced_beacon",
+   "name": "futures",
+   "declared": "0.3",
+   "resolved": "0.3.34",
+   "scope": "runtime",
+   "declared_in": "beacon/Cargo.toml"
+  },
+  {
+   "unit": "iced_beacon",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "beacon/Cargo.toml"
+  },
+  {
+   "unit": "iced_beacon",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "beacon/Cargo.toml"
+  },
+  {
+   "unit": "iced_beacon",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "beacon/Cargo.toml"
+  },
+  {
+   "unit": "iced_beacon",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "beacon/Cargo.toml"
+  },
+  {
+   "unit": "iced_beacon",
+   "name": "semver",
+   "declared": "1.0",
+   "resolved": "1.0.28",
+   "scope": "runtime",
+   "declared_in": "beacon/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "bitflags",
+   "declared": "2.0",
+   "resolved": "2.13.2",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "bytes",
+   "declared": "1.6",
+   "resolved": "1.12.1",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "glam",
+   "declared": "0.33.2",
+   "resolved": "0.33.12",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "lilt",
+   "declared": "0.8",
+   "resolved": "0.8.2",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "num-traits",
+   "declared": "0.2",
+   "resolved": "0.2.19",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "raw-window-handle",
+   "declared": "0.6",
+   "resolved": "0.6.2",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "smol_str",
+   "declared": "0.3",
+   "resolved": "0.3.7",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "unicode-segmentation",
+   "declared": "1.0",
+   "resolved": "1.13.3",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "web-time",
+   "declared": "1.1",
+   "resolved": "1.1.0",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_core",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "core/Cargo.toml"
+  },
+  {
+   "unit": "iced_debug",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "debug/Cargo.toml"
+  },
+  {
+   "unit": "iced_debug",
+   "name": "cargo-hot-protocol",
+   "declared": "0.1",
+   "resolved": "0.1.1",
+   "scope": "runtime",
+   "declared_in": "debug/Cargo.toml"
+  },
+  {
+   "unit": "iced_devtools",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "devtools/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "jiff",
+   "declared": "0.2",
+   "resolved": "0.2.43",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "webbrowser",
+   "declared": "1",
+   "resolved": "1.2.7",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "changelog",
+   "name": "reqwest",
+   "declared": "0.12",
+   "resolved": "0.12.28",
+   "scope": "runtime",
+   "declared_in": "examples/changelog/Cargo.toml"
+  },
+  {
+   "unit": "clock",
+   "name": "chrono",
+   "declared": "0.4",
+   "resolved": "0.4.45",
+   "scope": "runtime",
+   "declared_in": "examples/clock/Cargo.toml"
+  },
+  {
+   "unit": "clock",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/clock/Cargo.toml"
+  },
+  {
+   "unit": "color_palette",
+   "name": "palette",
+   "declared": "0.7",
+   "resolved": "0.7.7",
+   "scope": "runtime",
+   "declared_in": "examples/color_palette/Cargo.toml"
+  },
+  {
+   "unit": "custom_shader",
+   "name": "image",
+   "declared": "0.25",
+   "resolved": "0.25.10",
+   "scope": "runtime",
+   "declared_in": "examples/custom_shader/Cargo.toml"
+  },
+  {
+   "unit": "custom_shader",
+   "name": "bytemuck",
+   "declared": "1.0",
+   "resolved": "1.25.2",
+   "scope": "runtime",
+   "declared_in": "examples/custom_shader/Cargo.toml"
+  },
+  {
+   "unit": "custom_shader",
+   "name": "glam",
+   "declared": "0.33.2",
+   "resolved": "0.33.12",
+   "scope": "runtime",
+   "declared_in": "examples/custom_shader/Cargo.toml"
+  },
+  {
+   "unit": "custom_shader",
+   "name": "rand",
+   "declared": "0.10",
+   "resolved": "0.10.3",
+   "scope": "runtime",
+   "declared_in": "examples/custom_shader/Cargo.toml"
+  },
+  {
+   "unit": "download_progress",
+   "name": "reqwest",
+   "declared": "0.12",
+   "resolved": "0.12.28",
+   "scope": "runtime",
+   "declared_in": "examples/download_progress/Cargo.toml"
+  },
+  {
+   "unit": "editor",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/editor/Cargo.toml"
+  },
+  {
+   "unit": "editor",
+   "name": "rfd",
+   "declared": "0.16",
+   "resolved": "0.16.1",
+   "scope": "runtime",
+   "declared_in": "examples/editor/Cargo.toml"
+  },
+  {
+   "unit": "gallery",
+   "name": "reqwest",
+   "declared": "0.12",
+   "resolved": "0.12.28",
+   "scope": "runtime",
+   "declared_in": "examples/gallery/Cargo.toml"
+  },
+  {
+   "unit": "gallery",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "examples/gallery/Cargo.toml"
+  },
+  {
+   "unit": "gallery",
+   "name": "bytes",
+   "declared": "1.6",
+   "resolved": "1.12.1",
+   "scope": "runtime",
+   "declared_in": "examples/gallery/Cargo.toml"
+  },
+  {
+   "unit": "gallery",
+   "name": "image",
+   "declared": "0.25",
+   "resolved": "0.25.10",
+   "scope": "runtime",
+   "declared_in": "examples/gallery/Cargo.toml"
+  },
+  {
+   "unit": "gallery",
+   "name": "sipper",
+   "declared": "0.2",
+   "resolved": "0.2.1",
+   "scope": "runtime",
+   "declared_in": "examples/gallery/Cargo.toml"
+  },
+  {
+   "unit": "gallery",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/gallery/Cargo.toml"
+  },
+  {
+   "unit": "gallery",
+   "name": "blurhash",
+   "declared": "0.2.3",
+   "resolved": "0.2.3",
+   "scope": "runtime",
+   "declared_in": "examples/gallery/Cargo.toml"
+  },
+  {
+   "unit": "game_of_life",
+   "name": "itertools",
+   "declared": "0.14",
+   "resolved": "0.14.0",
+   "scope": "runtime",
+   "declared_in": "examples/game_of_life/Cargo.toml"
+  },
+  {
+   "unit": "game_of_life",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "examples/game_of_life/Cargo.toml"
+  },
+  {
+   "unit": "game_of_life",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/game_of_life/Cargo.toml"
+  },
+  {
+   "unit": "game_of_life",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/game_of_life/Cargo.toml"
+  },
+  {
+   "unit": "gradient",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/gradient/Cargo.toml"
+  },
+  {
+   "unit": "integration",
+   "name": "futures",
+   "declared": "0.3",
+   "resolved": "0.3.34",
+   "scope": "runtime",
+   "declared_in": "examples/integration/Cargo.toml"
+  },
+  {
+   "unit": "integration",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/integration/Cargo.toml"
+  },
+  {
+   "unit": "integration",
+   "name": "console_error_panic_hook",
+   "declared": "0.1",
+   "resolved": "0.1.7",
+   "scope": "runtime",
+   "declared_in": "examples/integration/Cargo.toml"
+  },
+  {
+   "unit": "integration",
+   "name": "console_log",
+   "declared": "1.0",
+   "resolved": "1.1.0",
+   "scope": "runtime",
+   "declared_in": "examples/integration/Cargo.toml"
+  },
+  {
+   "unit": "integration",
+   "name": "wasm-bindgen",
+   "declared": "0.2",
+   "resolved": "0.2.130",
+   "scope": "runtime",
+   "declared_in": "examples/integration/Cargo.toml"
+  },
+  {
+   "unit": "integration",
+   "name": "web-sys",
+   "declared": "0.3",
+   "resolved": "0.3.107",
+   "scope": "runtime",
+   "declared_in": "examples/integration/Cargo.toml"
+  },
+  {
+   "unit": "loading_spinners",
+   "name": "lyon_algorithms",
+   "declared": "1.0",
+   "resolved": "1.0.22",
+   "scope": "runtime",
+   "declared_in": "examples/loading_spinners/Cargo.toml"
+  },
+  {
+   "unit": "markdown",
+   "name": "reqwest",
+   "declared": "0.12",
+   "resolved": "0.12.28",
+   "scope": "runtime",
+   "declared_in": "examples/markdown/Cargo.toml"
+  },
+  {
+   "unit": "markdown",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/markdown/Cargo.toml"
+  },
+  {
+   "unit": "markdown",
+   "name": "image",
+   "declared": "0.25",
+   "resolved": "0.25.10",
+   "scope": "runtime",
+   "declared_in": "examples/markdown/Cargo.toml"
+  },
+  {
+   "unit": "markdown",
+   "name": "url",
+   "declared": "2.5",
+   "resolved": "2.5.8",
+   "scope": "runtime",
+   "declared_in": "examples/markdown/Cargo.toml"
+  },
+  {
+   "unit": "markdown",
+   "name": "webbrowser",
+   "declared": "1",
+   "resolved": "1.2.7",
+   "scope": "runtime",
+   "declared_in": "examples/markdown/Cargo.toml"
+  },
+  {
+   "unit": "multitouch",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/multitouch/Cargo.toml"
+  },
+  {
+   "unit": "multitouch",
+   "name": "voronator",
+   "declared": "0.2",
+   "resolved": "0.2.1",
+   "scope": "runtime",
+   "declared_in": "examples/multitouch/Cargo.toml"
+  },
+  {
+   "unit": "pokedex",
+   "name": "serde_json",
+   "declared": "1.0",
+   "resolved": "1.0.154",
+   "scope": "runtime",
+   "declared_in": "examples/pokedex/Cargo.toml"
+  },
+  {
+   "unit": "pokedex",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "examples/pokedex/Cargo.toml"
+  },
+  {
+   "unit": "pokedex",
+   "name": "reqwest",
+   "declared": "0.12",
+   "resolved": "0.12.28",
+   "scope": "runtime",
+   "declared_in": "examples/pokedex/Cargo.toml"
+  },
+  {
+   "unit": "pokedex",
+   "name": "rand",
+   "declared": "0.10",
+   "resolved": "0.10.3",
+   "scope": "runtime",
+   "declared_in": "examples/pokedex/Cargo.toml"
+  },
+  {
+   "unit": "pokedex",
+   "name": "getrandom",
+   "declared": "0.4",
+   "resolved": "0.4.3",
+   "scope": "runtime",
+   "declared_in": "examples/pokedex/Cargo.toml"
+  },
+  {
+   "unit": "screenshot",
+   "name": "image",
+   "declared": "0.25",
+   "resolved": "0.25.10",
+   "scope": "runtime",
+   "declared_in": "examples/screenshot/Cargo.toml"
+  },
+  {
+   "unit": "screenshot",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/screenshot/Cargo.toml"
+  },
+  {
+   "unit": "screenshot",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/screenshot/Cargo.toml"
+  },
+  {
+   "unit": "sierpinski_triangle",
+   "name": "rand",
+   "declared": "0.10",
+   "resolved": "0.10.3",
+   "scope": "runtime",
+   "declared_in": "examples/sierpinski_triangle/Cargo.toml"
+  },
+  {
+   "unit": "solar_system",
+   "name": "rand",
+   "declared": "0.10",
+   "resolved": "0.10.3",
+   "scope": "runtime",
+   "declared_in": "examples/solar_system/Cargo.toml"
+  },
+  {
+   "unit": "solar_system",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/solar_system/Cargo.toml"
+  },
+  {
+   "unit": "styling",
+   "name": "rayon",
+   "declared": "1",
+   "resolved": "1.12.0",
+   "scope": "dev",
+   "declared_in": "examples/styling/Cargo.toml"
+  },
+  {
+   "unit": "system_information",
+   "name": "bytesize",
+   "declared": "1.1",
+   "resolved": "1.3.3",
+   "scope": "runtime",
+   "declared_in": "examples/system_information/Cargo.toml"
+  },
+  {
+   "unit": "the_matrix",
+   "name": "rand",
+   "declared": "0.10",
+   "resolved": "0.10.3",
+   "scope": "runtime",
+   "declared_in": "examples/the_matrix/Cargo.toml"
+  },
+  {
+   "unit": "the_matrix",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/the_matrix/Cargo.toml"
+  },
+  {
+   "unit": "toast",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/toast/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "serde_json",
+   "declared": "1.0",
+   "resolved": "1.0.154",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "uuid",
+   "declared": "1.0",
+   "resolved": "1.29.2",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "directories",
+   "declared": "6.0",
+   "resolved": "6.0.0",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "web-sys",
+   "declared": "0.3.104",
+   "resolved": "0.3.107",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "todos",
+   "name": "wasmtimer",
+   "declared": "0.4.2",
+   "resolved": "0.4.5",
+   "scope": "runtime",
+   "declared_in": "examples/todos/Cargo.toml"
+  },
+  {
+   "unit": "tour",
+   "name": "tracing-subscriber",
+   "declared": "0.3",
+   "resolved": "0.3.23",
+   "scope": "runtime",
+   "declared_in": "examples/tour/Cargo.toml"
+  },
+  {
+   "unit": "tour",
+   "name": "open",
+   "declared": "5",
+   "resolved": "5.4.5",
+   "scope": "runtime",
+   "declared_in": "examples/tour/Cargo.toml"
+  },
+  {
+   "unit": "tour",
+   "name": "console_error_panic_hook",
+   "declared": "0.1",
+   "resolved": "0.1.7",
+   "scope": "runtime",
+   "declared_in": "examples/tour/Cargo.toml"
+  },
+  {
+   "unit": "tour",
+   "name": "console_log",
+   "declared": "1.0",
+   "resolved": "1.1.0",
+   "scope": "runtime",
+   "declared_in": "examples/tour/Cargo.toml"
+  },
+  {
+   "unit": "websocket",
+   "name": "warp",
+   "declared": "0.4",
+   "resolved": "0.4.3",
+   "scope": "runtime",
+   "declared_in": "examples/websocket/Cargo.toml"
+  },
+  {
+   "unit": "websocket",
+   "name": "async-tungstenite",
+   "declared": "0.34",
+   "resolved": "0.34.1",
+   "scope": "runtime",
+   "declared_in": "examples/websocket/Cargo.toml"
+  },
+  {
+   "unit": "websocket",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "examples/websocket/Cargo.toml"
+  },
+  {
+   "unit": "iced_futures",
+   "name": "futures",
+   "declared": "0.3",
+   "resolved": "0.3.34",
+   "scope": "runtime",
+   "declared_in": "futures/Cargo.toml"
+  },
+  {
+   "unit": "iced_futures",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "futures/Cargo.toml"
+  },
+  {
+   "unit": "iced_futures",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "futures/Cargo.toml"
+  },
+  {
+   "unit": "iced_futures",
+   "name": "smol",
+   "declared": "2",
+   "resolved": "2.0.2",
+   "scope": "runtime",
+   "declared_in": "futures/Cargo.toml"
+  },
+  {
+   "unit": "iced_futures",
+   "name": "tokio",
+   "declared": "1.0",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "futures/Cargo.toml"
+  },
+  {
+   "unit": "iced_futures",
+   "name": "wasm-bindgen-futures",
+   "declared": "0.4",
+   "resolved": "0.4.80",
+   "scope": "runtime",
+   "declared_in": "futures/Cargo.toml"
+  },
+  {
+   "unit": "iced_futures",
+   "name": "wasmtimer",
+   "declared": "0.4.2",
+   "resolved": "0.4.5",
+   "scope": "runtime",
+   "declared_in": "futures/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "bitflags",
+   "declared": "2.0",
+   "resolved": "2.13.2",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "bytemuck",
+   "declared": "1.0",
+   "resolved": "1.25.2",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "cosmic-text",
+   "declared": "https://github.com/hecrj/cosmic-text.git",
+   "resolved": "0.19.0",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "half",
+   "declared": "2.2",
+   "resolved": "2.7.1",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "raw-window-handle",
+   "declared": "0.6",
+   "resolved": "0.6.2",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "image",
+   "declared": "0.25",
+   "resolved": "0.25.10",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "kamadak-exif",
+   "declared": "0.6",
+   "resolved": "0.6.2",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_graphics",
+   "name": "lyon_path",
+   "declared": "1.0",
+   "resolved": "1.0.19",
+   "scope": "runtime",
+   "declared_in": "graphics/Cargo.toml"
+  },
+  {
+   "unit": "iced_highlighter",
+   "name": "two-face",
+   "declared": "0.5",
+   "resolved": "0.5.2+bat-0.26.1",
+   "scope": "runtime",
+   "declared_in": "highlighter/Cargo.toml"
+  },
+  {
+   "unit": "iced_renderer",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "renderer/Cargo.toml"
+  },
+  {
+   "unit": "iced_renderer",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "renderer/Cargo.toml"
+  },
+  {
+   "unit": "iced_runtime",
+   "name": "bytes",
+   "declared": "1.6",
+   "resolved": "1.12.1",
+   "scope": "runtime",
+   "declared_in": "runtime/Cargo.toml"
+  },
+  {
+   "unit": "iced_runtime",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "runtime/Cargo.toml"
+  },
+  {
+   "unit": "iced_runtime",
+   "name": "sipper",
+   "declared": "0.2",
+   "resolved": "0.2.1",
+   "scope": "runtime",
+   "declared_in": "runtime/Cargo.toml"
+  },
+  {
+   "unit": "iced_test",
+   "name": "nom",
+   "declared": "8",
+   "resolved": "8.0.0",
+   "scope": "runtime",
+   "declared_in": "test/Cargo.toml"
+  },
+  {
+   "unit": "iced_test",
+   "name": "png",
+   "declared": "0.18",
+   "resolved": "0.18.1",
+   "scope": "runtime",
+   "declared_in": "test/Cargo.toml"
+  },
+  {
+   "unit": "iced_test",
+   "name": "sha2",
+   "declared": "0.10",
+   "resolved": "0.10.9",
+   "scope": "runtime",
+   "declared_in": "test/Cargo.toml"
+  },
+  {
+   "unit": "iced_test",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "test/Cargo.toml"
+  },
+  {
+   "unit": "iced_tester",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "tester/Cargo.toml"
+  },
+  {
+   "unit": "iced_tester",
+   "name": "rfd",
+   "declared": "0.16",
+   "resolved": "0.16.1",
+   "scope": "runtime",
+   "declared_in": "tester/Cargo.toml"
+  },
+  {
+   "unit": "iced_vello_cpu",
+   "name": "bytemuck",
+   "declared": "1.0",
+   "resolved": "1.25.2",
+   "scope": "runtime",
+   "declared_in": "vello_cpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_vello_cpu",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "vello_cpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_vello_cpu",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "vello_cpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_vello_cpu",
+   "name": "softbuffer",
+   "declared": "0.4",
+   "resolved": "0.4.8",
+   "scope": "runtime",
+   "declared_in": "vello_cpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_vello_cpu",
+   "name": "vello_cpu",
+   "declared": "0.4",
+   "resolved": "0.4.0",
+   "scope": "runtime",
+   "declared_in": "vello_cpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_vello_cpu",
+   "name": "resvg",
+   "declared": "0.48",
+   "resolved": "0.48.1",
+   "scope": "runtime",
+   "declared_in": "vello_cpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "bitflags",
+   "declared": "2.0",
+   "resolved": "2.13.2",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "bytemuck",
+   "declared": "1.0",
+   "resolved": "1.25.2",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "futures",
+   "declared": "0.3",
+   "resolved": "0.3.34",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "cryoglyph",
+   "declared": "https://github.com/iced-rs/cryoglyph.git",
+   "resolved": "0.1.0",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "wgpu",
+   "declared": "30",
+   "resolved": "30.0.1",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "lyon",
+   "declared": "1.0",
+   "resolved": "1.0.19",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "guillotiere",
+   "declared": "0.6",
+   "resolved": "0.6.2",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_wgpu",
+   "name": "resvg",
+   "declared": "0.48",
+   "resolved": "0.48.1",
+   "scope": "runtime",
+   "declared_in": "wgpu/Cargo.toml"
+  },
+  {
+   "unit": "iced_widget",
+   "name": "num-traits",
+   "declared": "0.2",
+   "resolved": "0.2.19",
+   "scope": "runtime",
+   "declared_in": "widget/Cargo.toml"
+  },
+  {
+   "unit": "iced_widget",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "widget/Cargo.toml"
+  },
+  {
+   "unit": "iced_widget",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "widget/Cargo.toml"
+  },
+  {
+   "unit": "iced_widget",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "widget/Cargo.toml"
+  },
+  {
+   "unit": "iced_widget",
+   "name": "unicode-segmentation",
+   "declared": "1.0",
+   "resolved": "1.13.3",
+   "scope": "runtime",
+   "declared_in": "widget/Cargo.toml"
+  },
+  {
+   "unit": "iced_widget",
+   "name": "qrcode",
+   "declared": "0.13",
+   "resolved": "0.13.0",
+   "scope": "runtime",
+   "declared_in": "widget/Cargo.toml"
+  },
+  {
+   "unit": "iced_widget",
+   "name": "pulldown-cmark",
+   "declared": "0.12",
+   "resolved": "0.12.2",
+   "scope": "runtime",
+   "declared_in": "widget/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "rustc-hash",
+   "declared": "2.0",
+   "resolved": "2.1.3",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "thiserror",
+   "declared": "2",
+   "resolved": "2.0.21",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "tracing",
+   "declared": "0.1",
+   "resolved": "0.1.44",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "winit",
+   "declared": "https://github.com/iced-rs/winit.git",
+   "resolved": "0.30.13",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "sysinfo",
+   "declared": "0.33",
+   "resolved": "0.33.1",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "arboard",
+   "declared": "3.6",
+   "resolved": "3.7.0",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "web-sys",
+   "declared": "0.3.104",
+   "resolved": "0.3.107",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "wasm-bindgen-futures",
+   "declared": "0.4",
+   "resolved": "0.4.80",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  },
+  {
+   "unit": "iced_winit",
+   "name": "mundy",
+   "declared": "0.2",
+   "resolved": "0.2.3",
+   "scope": "runtime",
+   "declared_in": "winit/Cargo.toml"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "winit",
+   "unit": "iced_winit",
+   "evidence": "winit/src/lib.rs#L176"
+  },
+  {
+   "name": "Iced",
+   "unit": "todos",
+   "evidence": "examples/todos/Cargo.toml#L12"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": "The examples are normally desktop processes or browser WASM builds. CI uses a Rust workspace and platform libraries."
+ },
+ "traps": [
+  "The root is a library rather than a standalone executable. Each demonstration is a separate Cargo package.",
+  "Workspace dependency versions are shared and inherited by many members. A single Cargo.lock governs the whole workspace.",
+  "Todos uses a native JSON file but browser localStorage under WASM.",
+  "CI explicitly separates ordinary, ignored, and all-feature workspace tests and sets the vello_cpu software backend."
+ ]
+}

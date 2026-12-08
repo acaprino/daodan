@@ -1,0 +1,1336 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "workbench-gtk",
+  "modules": [
+    {
+      "name": "Workbench",
+      "root": ".",
+      "tool": "meson",
+      "manifest": "meson.build",
+      "lockfile": null,
+      "languages": [
+        "javascript",
+        "vala",
+        "c",
+        "python",
+        "rust",
+        "blueprint",
+        "css",
+        "xml",
+        "meson",
+        "shell",
+        "makefile",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "meson",
+          "version": ">= 1.0.0",
+          "declared_in": "meson.build:5"
+        },
+        {
+          "tool": "org.gnome.Sdk",
+          "version": "51",
+          "declared_in": "build-aux/re.sonny.Workbench.Devel.json:5"
+        },
+        {
+          "tool": "org.gnome.Sdk",
+          "version": "51",
+          "declared_in": "build-aux/re.sonny.Workbench.json:5"
+        },
+        {
+          "tool": "org.gnome.Sdk",
+          "version": "51",
+          "declared_in": "Makefile:9"
+        },
+        {
+          "tool": "node",
+          "version": "26",
+          "declared_in": "build-aux/re.sonny.Workbench.Devel.json:11"
+        },
+        {
+          "tool": "llvm",
+          "version": "22",
+          "declared_in": "build-aux/re.sonny.Workbench.Devel.json:10"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": "build-aux/re.sonny.Workbench.Devel.json:9"
+        }
+      ],
+      "technologies": [
+        "gjs",
+        "gtk4",
+        "libadwaita",
+        "gtksourceview-5",
+        "vte",
+        "libportal",
+        "webkitgtk-6.0",
+        "libshumate",
+        "libspelling",
+        "gom",
+        "glycin",
+        "blueprint",
+        "gsettings",
+        "d-bus",
+        "vala",
+        "pygobject",
+        "lsp",
+        "biome",
+        "gjspack",
+        "meson",
+        "flatpak",
+        "foundry",
+        "flatpak-builder",
+        "github-actions",
+        "flat-manager"
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "GJS GTK4/libadwaita playground for prototyping GNOME user interfaces and code in several languages, with a library of demos and a command line for checking them."
+    },
+    {
+      "name": null,
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": "package-lock.json",
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "26",
+          "declared_in": ".github/workflows/CI.yaml:54"
+        }
+      ],
+      "technologies": [
+        "eslint",
+        "prettier",
+        "babel",
+        "rollup",
+        "husky",
+        "lint-staged",
+        "postcss",
+        "ltx"
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Root npm manifest of the repository's development tools: ESLint, Prettier, Husky hooks and the Rollup bundling of the vendored libraries in src/lib."
+    },
+    {
+      "name": "workbench-previewer-module",
+      "root": "src/Previewer",
+      "tool": "meson",
+      "manifest": "src/Previewer/meson.build",
+      "lockfile": null,
+      "languages": [
+        "vala",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "vala",
+        "gtk4",
+        "libadwaita",
+        "gtksourceview-5",
+        "gmodule",
+        "glycin",
+        "libshumate",
+        "webkitgtk-6.0",
+        "d-bus"
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "Vala previewer process that Workbench drives over D-Bus to show the preview window of Vala and Rust sessions."
+    },
+    {
+      "name": "workbench-crasher",
+      "root": "src/Previewer",
+      "tool": "meson",
+      "manifest": "src/Previewer/meson.build",
+      "lockfile": null,
+      "languages": [
+        "vala"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "vala",
+        "gtk4",
+        "libadwaita"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Vala helper that builds a UI definition in a throwaway process so the previewer can detect whether it crashes."
+    },
+    {
+      "name": "workbench-0",
+      "root": "src/libworkbench",
+      "tool": "meson",
+      "manifest": "src/libworkbench/meson.build",
+      "lockfile": null,
+      "languages": [
+        "c",
+        "blueprint",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "gtk4",
+        "libadwaita",
+        "gtksourceview-5",
+        "gobject-introspection",
+        "vapigen",
+        "blueprint",
+        "gresource"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "C shared library libworkbench, with GObject introspection and VAPI, of widgets and helpers used by the app and the previewer."
+    },
+    {
+      "name": "demo",
+      "root": "src/langs/rust/template",
+      "tool": "cargo",
+      "manifest": "src/langs/rust/template/Cargo.toml",
+      "lockfile": "src/langs/rust/template/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "2021 edition",
+          "declared_in": "src/langs/rust/template/Cargo.toml"
+        }
+      ],
+      "technologies": [
+        "gtk4-rs",
+        "libadwaita-rs",
+        "ashpd",
+        "soup3",
+        "webkit6",
+        "libshumate",
+        "cdylib"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Rust cdylib template of a Rust session, built with cargo and loaded at run time by the Vala previewer."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "workbench-previewer-module",
+      "to": "workbench-0",
+      "kind": "link",
+      "at": "src/Previewer/meson.build:6",
+      "note": "The Vala previewer links libworkbench and uses its VAPI."
+    },
+    {
+      "from": "Workbench",
+      "to": "workbench-0",
+      "kind": "gi_import",
+      "at": "src/widgets/CodeView.js:13",
+      "note": "The GJS app imports libworkbench through GObject introspection (gi://Workbench)."
+    },
+    {
+      "from": "Workbench",
+      "to": "workbench-previewer-module",
+      "kind": "process_spawn",
+      "at": "src/Previewer/DBusPreviewer.js:32",
+      "note": "Started with the address of a private D-Bus server, then driven through re.sonny.Workbench.previewer_module."
+    },
+    {
+      "from": "Workbench",
+      "to": "workbench-crasher",
+      "kind": "process_spawn",
+      "at": "src/Previewer/utils.js:158",
+      "note": "Run in safe mode to check that a UI definition does not crash."
+    },
+    {
+      "from": "Workbench",
+      "to": "demo",
+      "kind": "template_copy",
+      "at": "src/langs/rust/rust.js:43",
+      "note": "Cargo.toml and Cargo.lock of the template are copied into a Rust session, then built with cargo."
+    }
+  ],
+  "externals": [
+    {
+      "name": "Blueprint compiler",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/common.js:24",
+        "src/libworkbench/meson.build:123",
+        "build-aux/re.sonny.Workbench.Devel.json:4"
+      ],
+      "used_by": [
+        "src/lsp/LSPClient.js",
+        "src/langs/blueprint/BlueprintDocument.js"
+      ]
+    },
+    {
+      "registry": "biomejs",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/common.js:50",
+        "src/application.js:83",
+        "build-aux/re.sonny.Workbench.Devel.json:41"
+      ],
+      "used_by": [
+        "src/lsp/LSPClient.js",
+        "src/application.js"
+      ]
+    },
+    {
+      "name": "GTK CSS language server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/common.js:68",
+        "build-aux/re.sonny.Workbench.Devel.json:46"
+      ],
+      "used_by": [
+        "src/lsp/LSPClient.js"
+      ]
+    },
+    {
+      "name": "Vala language server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/common.js:83",
+        "build-aux/re.sonny.Workbench.Devel.json:8"
+      ],
+      "used_by": [
+        "src/lsp/LSPClient.js"
+      ]
+    },
+    {
+      "name": "rust-analyzer",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/common.js:98",
+        "build-aux/re.sonny.Workbench.Devel.json:9"
+      ],
+      "used_by": [
+        "src/lsp/LSPClient.js"
+      ]
+    },
+    {
+      "name": "Python LSP server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/common.js:113",
+        "build-aux/re.sonny.Workbench.Devel.json:47"
+      ],
+      "used_by": [
+        "src/lsp/LSPClient.js",
+        "src/langs/python/python.js"
+      ]
+    },
+    {
+      "name": "TypeScript language server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/common.js:128",
+        "build-aux/re.sonny.Workbench.Devel.json:12"
+      ],
+      "used_by": [
+        "src/lsp/LSPClient.js"
+      ]
+    },
+    {
+      "name": "Vala compiler",
+      "type": "altro",
+      "declared_in": [
+        "src/langs/vala/Compiler.js:26",
+        "build-aux/re.sonny.Workbench.Devel.json:8"
+      ],
+      "used_by": [
+        "src/langs/vala/Compiler.js"
+      ]
+    },
+    {
+      "name": "Cargo",
+      "type": "altro",
+      "declared_in": [
+        "src/langs/rust/Compiler.js:33",
+        "build-aux/re.sonny.Workbench.Devel.json:9"
+      ],
+      "used_by": [
+        "src/langs/rust/Compiler.js"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/langs/rust/template/Cargo.lock:8"
+      ],
+      "used_by": [
+        "src/langs/rust/Compiler.js"
+      ]
+    },
+    {
+      "name": "TypeScript compiler",
+      "type": "altro",
+      "declared_in": [
+        "src/langs/typescript/Compiler.js:13",
+        "build-aux/re.sonny.Workbench.Devel.json:12"
+      ],
+      "used_by": [
+        "src/langs/typescript/Compiler.js"
+      ]
+    },
+    {
+      "name": "GLib resource compiler",
+      "type": "altro",
+      "declared_in": [
+        "src/sessions.js:231"
+      ],
+      "used_by": [
+        "src/sessions.js"
+      ]
+    },
+    {
+      "name": "GTK demo programs",
+      "type": "altro",
+      "declared_in": [
+        "src/actions.js:53"
+      ],
+      "used_by": [
+        "src/actions.js"
+      ]
+    },
+    {
+      "name": "XDG Desktop Portal",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/util.js:8"
+      ],
+      "used_by": [
+        "src/actions.js",
+        "src/bin.js"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/CI.yaml",
+        ".github/workflows/deploy.yaml"
+      ],
+      "used_by": [
+        ".github/workflows/CI.yaml",
+        ".github/workflows/deploy.yaml"
+      ]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "url": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+      "declared_in": [
+        "Makefile:8"
+      ],
+      "used_by": [
+        "Makefile"
+      ]
+    },
+    {
+      "name": "GNOME nightly Flatpak repository",
+      "type": "servizio o API",
+      "url": "https://flat-manager.gnome.org/",
+      "declared_in": [
+        ".github/workflows/deploy.yaml:31"
+      ],
+      "used_by": [
+        ".github/workflows/deploy.yaml"
+      ]
+    },
+    {
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json",
+        "package-lock.json"
+      ],
+      "used_by": [
+        "Makefile"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "Workbench",
+        "symbol": "src/main.js::main",
+        "at": "src/main.js:11"
+      },
+      {
+        "module": "Workbench",
+        "symbol": "src/cli/main.js::main",
+        "at": "src/cli/main.js:30"
+      },
+      {
+        "module": "Workbench",
+        "symbol": "src/langs/python/python-previewer.py",
+        "at": "src/langs/python/python-previewer.py:317"
+      },
+      {
+        "module": "Workbench",
+        "symbol": "src/langs/css/prettier.js",
+        "at": "src/langs/css/prettier.js:1"
+      },
+      {
+        "module": "Workbench",
+        "symbol": "build-aux/library.js",
+        "at": "build-aux/library.js:1"
+      },
+      {
+        "module": "workbench-previewer-module",
+        "symbol": "src/Previewer/previewer.vala::main",
+        "at": "src/Previewer/previewer.vala:231"
+      },
+      {
+        "module": "workbench-crasher",
+        "symbol": "src/Previewer/crasher.vala::main",
+        "at": "src/Previewer/crasher.vala:1"
+      }
+    ],
+    "cli": [
+      {
+        "module": "Workbench",
+        "command": "workbench",
+        "role": "desktop launch of the app (desktop entry and D-Bus activation)",
+        "handler": "src/main.js::main",
+        "at": "data/app.desktop:5"
+      },
+      {
+        "module": "Workbench",
+        "command": "workbench --gapplication-service",
+        "role": "D-Bus activated service start",
+        "handler": "src/main.js::main",
+        "at": "data/app.service:3"
+      },
+      {
+        "module": "Workbench",
+        "command": "workbench-cli ci <demo folders>",
+        "role": "check and run every file of each demo",
+        "handler": "src/cli/main.js::ci",
+        "at": "src/cli/main.js:33"
+      },
+      {
+        "module": "Workbench",
+        "command": "workbench-cli lint <language> <files>",
+        "role": "print language server diagnostics",
+        "handler": "src/cli/lint.js::lint",
+        "at": "src/cli/main.js:80"
+      },
+      {
+        "module": "Workbench",
+        "command": "workbench-cli check <language> <files>",
+        "role": "fail on language server diagnostics",
+        "handler": "src/cli/lint.js::lint",
+        "at": "src/cli/main.js:83"
+      },
+      {
+        "module": "Workbench",
+        "command": "workbench-cli format <language> <files>",
+        "role": "format files with the language server",
+        "handler": "src/cli/format.js::format",
+        "at": "src/cli/main.js:86"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "workbench-previewer-module",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module)",
+        "method": "UpdateUi",
+        "handler": "src/Previewer/previewer.vala::update_ui",
+        "at": "src/Previewer/previewer.vala:69",
+        "declared_in": "src/Previewer/previewer.xml:3"
+      },
+      {
+        "module": "workbench-previewer-module",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module)",
+        "method": "UpdateCss",
+        "handler": "src/Previewer/previewer.vala::update_css",
+        "at": "src/Previewer/previewer.vala:119",
+        "declared_in": "src/Previewer/previewer.xml:8"
+      },
+      {
+        "module": "workbench-previewer-module",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module)",
+        "method": "Run",
+        "handler": "src/Previewer/previewer.vala::run",
+        "at": "src/Previewer/previewer.vala:135",
+        "declared_in": "src/Previewer/previewer.xml:11"
+      },
+      {
+        "module": "workbench-previewer-module",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module)",
+        "method": "CloseWindow",
+        "handler": "src/Previewer/previewer.vala::close_window",
+        "at": "src/Previewer/previewer.vala:186",
+        "declared_in": "src/Previewer/previewer.xml:15"
+      },
+      {
+        "module": "workbench-previewer-module",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module)",
+        "method": "OpenWindow",
+        "handler": "src/Previewer/previewer.vala::open_window",
+        "at": "src/Previewer/previewer.vala:193",
+        "declared_in": "src/Previewer/previewer.xml:17"
+      },
+      {
+        "module": "workbench-previewer-module",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module)",
+        "method": "Screenshot",
+        "handler": "src/Previewer/previewer.vala::screenshot",
+        "at": "src/Previewer/previewer.vala:38",
+        "declared_in": "src/Previewer/previewer.xml:21"
+      },
+      {
+        "module": "workbench-previewer-module",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module)",
+        "method": "EnableInspector",
+        "handler": "src/Previewer/previewer.vala::enable_inspector",
+        "at": "src/Previewer/previewer.vala:200",
+        "declared_in": "src/Previewer/previewer.xml:25"
+      },
+      {
+        "module": "Workbench",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module), Python implementation",
+        "method": "Run",
+        "handler": "src/langs/python/python-previewer.py::run",
+        "at": "src/langs/python/python-previewer.py:159",
+        "declared_in": "src/Previewer/previewer.xml:11"
+      },
+      {
+        "module": "Workbench",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module), Python implementation",
+        "method": "UpdateUi",
+        "handler": "src/langs/python/python-previewer.py::update_ui",
+        "at": "src/langs/python/python-previewer.py:101",
+        "declared_in": "src/Previewer/previewer.xml:3"
+      },
+      {
+        "module": "Workbench",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module), Python implementation",
+        "method": "UpdateCss",
+        "handler": "src/langs/python/python-previewer.py::update_css",
+        "at": "src/langs/python/python-previewer.py:146",
+        "declared_in": "src/Previewer/previewer.xml:8"
+      },
+      {
+        "module": "Workbench",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module), Python implementation",
+        "method": "CloseWindow",
+        "handler": "src/langs/python/python-previewer.py::close_window",
+        "at": "src/langs/python/python-previewer.py:193",
+        "declared_in": "src/Previewer/previewer.xml:15"
+      },
+      {
+        "module": "Workbench",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module), Python implementation",
+        "method": "OpenWindow",
+        "handler": "src/langs/python/python-previewer.py::open_window",
+        "at": "src/langs/python/python-previewer.py:198",
+        "declared_in": "src/Previewer/previewer.xml:17"
+      },
+      {
+        "module": "Workbench",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module), Python implementation",
+        "method": "Screenshot",
+        "handler": "src/langs/python/python-previewer.py::screenshot",
+        "at": "src/langs/python/python-previewer.py:204",
+        "declared_in": "src/Previewer/previewer.xml:21"
+      },
+      {
+        "module": "Workbench",
+        "transport": "peer-to-peer D-Bus (re.sonny.Workbench.previewer_module), Python implementation",
+        "method": "EnableInspector",
+        "handler": "src/langs/python/python-previewer.py::enable_inspector",
+        "at": "src/langs/python/python-previewer.py:227",
+        "declared_in": "src/Previewer/previewer.xml:25"
+      }
+    ],
+    "screen": [
+      {
+        "module": "Workbench",
+        "name": "Library window",
+        "title": "Workbench — Library",
+        "at": "src/Library/Library.blp:7"
+      },
+      {
+        "module": "Workbench",
+        "name": "Project window",
+        "title": "session or project name",
+        "at": "src/window.blp:5"
+      },
+      {
+        "module": "Workbench",
+        "name": "Extensions dialog",
+        "title": "Extensions",
+        "at": "src/Extensions/Extensions.blp:7"
+      },
+      {
+        "module": "Workbench",
+        "name": "Permissions dialog",
+        "title": "Permissions",
+        "at": "src/Permissions/Permissions.js:23"
+      },
+      {
+        "module": "Workbench",
+        "name": "Save project dialog",
+        "title": "Save Project?",
+        "at": "src/window.blp:747"
+      }
+    ],
+    "event": [
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "app.library (Ctrl+Shift+O)",
+        "handler": "src/Library/Library.js::Library",
+        "at": "src/Library/Library.js:169"
+      },
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "app.new (Ctrl+N)",
+        "handler": "src/actions.js::newProject",
+        "at": "src/actions.js:77"
+      },
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "app.open('project') (Ctrl+O)",
+        "handler": "src/actions.js::open",
+        "at": "src/actions.js:88"
+      },
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "app.platform_tools",
+        "handler": "src/actions.js::Actions",
+        "at": "src/actions.js:46"
+      },
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "app.show-screenshot",
+        "handler": "src/actions.js::showScreenshot",
+        "at": "src/actions.js:91"
+      },
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "app.color-scheme",
+        "handler": "src/actions.js::Actions",
+        "at": "src/actions.js:66"
+      },
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "win.run (Ctrl+Return)",
+        "handler": "src/window.js::runCode",
+        "at": "src/window.js:380"
+      },
+      {
+        "module": "Workbench",
+        "kind": "action",
+        "name": "win.format (Ctrl+Shift+Return)",
+        "handler": "src/window.js::formatCode",
+        "at": "src/window.js:389"
+      },
+      {
+        "module": "Workbench",
+        "kind": "gapplication_open",
+        "name": "open with the project hint",
+        "handler": "src/application.js",
+        "at": "src/application.js:58"
+      }
+    ],
+    "test": [
+      {
+        "module": "Workbench",
+        "name": "GJS unit tests run with troll tst",
+        "at": "Makefile:49"
+      },
+      {
+        "module": "Workbench",
+        "name": "Validate desktop file (meson test)",
+        "at": "data/meson.build:9"
+      },
+      {
+        "module": "Workbench",
+        "name": "Validate appstream file (meson test)",
+        "at": "data/meson.build:28"
+      },
+      {
+        "module": "Workbench",
+        "name": "Validate schema file (meson test)",
+        "at": "data/meson.build:42"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "src/Previewer/External.js:59",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.UpdateUi",
+      "handler": "src/Previewer/previewer.vala::update_ui",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:59",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.UpdateUi",
+      "handler": "src/langs/python/python-previewer.py::update_ui",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:101",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.UpdateCss",
+      "handler": "src/Previewer/previewer.vala::update_css",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:101",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.UpdateCss",
+      "handler": "src/langs/python/python-previewer.py::update_css",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/langs/vala/Compiler.js:52",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.Run",
+      "handler": "src/Previewer/previewer.vala::run",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/langs/rust/Compiler.js:50",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.Run",
+      "handler": "src/Previewer/previewer.vala::run",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/langs/python/Builder.js:7",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.Run",
+      "handler": "src/langs/python/python-previewer.py::run",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:33",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.OpenWindow",
+      "handler": "src/Previewer/previewer.vala::open_window",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:33",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.OpenWindow",
+      "handler": "src/langs/python/python-previewer.py::open_window",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:41",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.CloseWindow",
+      "handler": "src/Previewer/previewer.vala::close_window",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:41",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.CloseWindow",
+      "handler": "src/langs/python/python-previewer.py::close_window",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:107",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.Screenshot",
+      "handler": "src/Previewer/previewer.vala::screenshot",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:107",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.Screenshot",
+      "handler": "src/langs/python/python-previewer.py::screenshot",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:67",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.EnableInspector",
+      "handler": "src/Previewer/previewer.vala::enable_inspector",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:67",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.EnableInspector",
+      "handler": "src/langs/python/python-previewer.py::enable_inspector",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:75",
+      "module": "workbench-previewer-module",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.EnableInspector",
+      "handler": "src/Previewer/previewer.vala::enable_inspector",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    },
+    {
+      "caller": "src/Previewer/External.js:75",
+      "module": "Workbench",
+      "method": "RPC",
+      "path": "re.sonny.Workbench.previewer_module.EnableInspector",
+      "handler": "src/langs/python/python-previewer.py::enable_inspector",
+      "through": "src/Previewer/DBusPreviewer.js:82"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/lsp/LSPClient.js:152",
+      "to": "Blueprint compiler",
+      "method": "SPAWN",
+      "path": "blueprint-compiler lsp",
+      "what": "language server for Blueprint; also answers textDocument/x-blueprint-compile and x-blueprint/decompile",
+      "used_by": [
+        "src/langs/blueprint/BlueprintDocument.js:22",
+        "src/langs/blueprint/BlueprintDocument.js:34"
+      ]
+    },
+    {
+      "caller": "src/application.js:82",
+      "to": "biomejs",
+      "method": "SPAWN",
+      "path": "biome __run_server --config-path <pkgdatadir>",
+      "what": "Biome daemon started at application startup and force-exited at shutdown",
+      "used_by": [
+        "src/application.js:99"
+      ]
+    },
+    {
+      "caller": "src/lsp/LSPClient.js:152",
+      "to": "biomejs",
+      "method": "SPAWN",
+      "path": "biome lsp-proxy",
+      "what": "JavaScript language server proxy to the Biome daemon",
+      "used_by": [
+        "src/common.js:50"
+      ]
+    },
+    {
+      "caller": "src/lsp/LSPClient.js:152",
+      "to": "GTK CSS language server",
+      "method": "SPAWN",
+      "path": "gtkcsslanguageserver",
+      "what": "CSS language server",
+      "used_by": [
+        "src/common.js:68"
+      ]
+    },
+    {
+      "caller": "src/lsp/LSPClient.js:152",
+      "to": "Vala language server",
+      "method": "SPAWN",
+      "path": "vala-language-server",
+      "what": "Vala language server",
+      "used_by": [
+        "src/common.js:83"
+      ]
+    },
+    {
+      "caller": "src/lsp/LSPClient.js:152",
+      "to": "rust-analyzer",
+      "method": "SPAWN",
+      "path": "rust-analyzer",
+      "what": "Rust language server",
+      "used_by": [
+        "src/common.js:98"
+      ]
+    },
+    {
+      "caller": "src/lsp/LSPClient.js:152",
+      "to": "Python LSP server",
+      "method": "SPAWN",
+      "path": "pylsp -v",
+      "what": "Python language server configured with the bundled ruff",
+      "used_by": [
+        "src/common.js:113",
+        "src/langs/python/python.js:13"
+      ]
+    },
+    {
+      "caller": "src/lsp/LSPClient.js:152",
+      "to": "TypeScript language server",
+      "method": "SPAWN",
+      "path": "typescript-language-server --stdio",
+      "what": "TypeScript language server",
+      "used_by": [
+        "src/common.js:128"
+      ]
+    },
+    {
+      "caller": "src/langs/vala/Compiler.js:25",
+      "to": "Vala compiler",
+      "method": "SPAWN",
+      "path": "valac",
+      "what": "compiles the session's Vala code into libworkbenchcode.so",
+      "used_by": [
+        "src/window.js:324"
+      ]
+    },
+    {
+      "caller": "src/langs/rust/Compiler.js:32",
+      "to": "Cargo",
+      "method": "SPAWN",
+      "path": "cargo build",
+      "what": "builds the session crate into the Rust build cache",
+      "used_by": [
+        "src/window.js:339"
+      ]
+    },
+    {
+      "caller": "src/langs/typescript/Compiler.js:13",
+      "to": "TypeScript compiler",
+      "method": "SPAWN",
+      "path": "tsc --project",
+      "what": "compiles the session's TypeScript",
+      "used_by": [
+        "src/window.js:361"
+      ]
+    },
+    {
+      "caller": "src/sessions.js:230",
+      "to": "GLib resource compiler",
+      "method": "SPAWN",
+      "path": "glib-compile-resources",
+      "what": "packs the session icons into a resource",
+      "used_by": [
+        "src/sessions.js:131"
+      ]
+    },
+    {
+      "caller": "src/actions.js:59",
+      "to": "GTK demo programs",
+      "method": "SPAWN",
+      "path": "sh -c /bin/<adwaita-1-demo|gtk4-demo|gtk4-widget-factory>",
+      "what": "launches a GNOME SDK demo program",
+      "used_by": [
+        "src/actions.js:49"
+      ]
+    },
+    {
+      "caller": "src/actions.js:103",
+      "to": "XDG Desktop Portal",
+      "method": "D-Bus",
+      "path": "OpenURI.OpenDirectory",
+      "what": "shows a screenshot in the file manager",
+      "used_by": [
+        "src/actions.js:96"
+      ]
+    },
+    {
+      "caller": "Makefile:8",
+      "to": "Flathub",
+      "method": "GET",
+      "path": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+      "what": "adds the Flathub remote, then installs the SDK, builder and extensions",
+      "used_by": [
+        "Makefile:9"
+      ]
+    },
+    {
+      "caller": ".github/workflows/deploy.yaml:27",
+      "to": "GNOME nightly Flatpak repository",
+      "method": "UPLOAD",
+      "path": "https://flat-manager.gnome.org/",
+      "what": "publishes the Devel bundle to the nightly repository with a token secret",
+      "used_by": [
+        ".github/workflows/deploy.yaml:20"
+      ]
+    }
+  ],
+  "stores": {
+    "filesystem/demos/index.json": {
+      "node_type": "filesystem",
+      "kind": "installed demo folders and JSON index under pkgdatadir/demos",
+      "declared_in": [
+        "src/util.js:91",
+        "build-aux/library.js:107"
+      ],
+      "writes": [
+        "build-aux/library.js:88",
+        "build-aux/library.js:108"
+      ],
+      "reads": [
+        "src/Library/Library.js:177",
+        "src/sessions.js:70"
+      ]
+    },
+    "filesystem/sessions": {
+      "node_type": "filesystem",
+      "kind": "session folders under the user data dir",
+      "declared_in": [
+        "src/sessions.js:19"
+      ],
+      "writes": [
+        "src/sessions.js:61",
+        "src/sessions.js:73",
+        "src/sessions.js:93",
+        "src/sessions.js:222",
+        "src/Document.js:64",
+        "src/langs/rust/Compiler.js:19"
+      ],
+      "reads": [
+        "src/sessions.js:28",
+        "src/Document.js:81",
+        "src/sessions.js:183",
+        "src/Previewer/previewer.vala:140",
+        "src/langs/python/python-previewer.py:177"
+      ]
+    },
+    "filesystem/session-settings": {
+      "node_type": "filesystem",
+      "kind": "GSettings keyfile backend per session (schema re.sonny.Workbench.Session)",
+      "declared_in": [
+        "src/sessions.js:113",
+        "data/app.gschema.xml"
+      ],
+      "writes": [
+        "src/sessions.js:76",
+        "src/Document.js:29",
+        "src/Library/Library.js:194"
+      ],
+      "reads": [
+        "src/window.js:493",
+        "src/Previewer/Previewer.js:190",
+        "src/sessions.js:161"
+      ]
+    },
+    "filesystem/projects": {
+      "node_type": "filesystem",
+      "kind": "user-chosen project folders",
+      "declared_in": [
+        "src/sessions.js:96"
+      ],
+      "writes": [
+        "src/sessions.js:99"
+      ],
+      "reads": [
+        "src/actions.js:122",
+        "src/sessions.js:44"
+      ]
+    },
+    "gsettings/re.sonny.Workbench": {
+      "node_type": "altro",
+      "kind": "GSettings schema of the application",
+      "declared_in": [
+        "src/util.js:10",
+        "data/app.gschema.xml"
+      ],
+      "writes": [
+        "src/sessions.js:169",
+        "src/sessions.js:175",
+        "src/application.js:155",
+        "src/Library/Library.js:195",
+        "src/actions.js:66"
+      ],
+      "reads": [
+        "src/sessions.js:42",
+        "src/application.js:118",
+        "src/application.js:141",
+        "src/Extensions/Extensions.js:89",
+        "src/sessions.js:83"
+      ]
+    },
+    "filesystem/runtime": {
+      "node_type": "filesystem",
+      "kind": "$XDG_RUNTIME_DIR/$FLATPAK_ID",
+      "declared_in": [
+        "src/util.js:145"
+      ],
+      "writes": [
+        "src/langs/javascript/Builder.js:14",
+        "src/langs/typescript/Compiler.js:31",
+        "src/meson.build:10",
+        "src/Previewer/DBusPreviewer.js:13"
+      ],
+      "reads": [
+        "src/langs/javascript/Builder.js:24",
+        "src/langs/typescript/Compiler.js:41",
+        "src/TermConsole.js:29"
+      ]
+    },
+    "filesystem/screenshots": {
+      "node_type": "filesystem",
+      "kind": "PNG files under the user data dir",
+      "declared_in": [
+        "src/Previewer/Previewer.js:457"
+      ],
+      "writes": [
+        "src/Previewer/previewer.vala:59",
+        "src/langs/python/python-previewer.py:223",
+        "src/Previewer/Internal.js:295"
+      ],
+      "reads": [
+        "src/Previewer/Previewer.js:466",
+        "src/actions.js:103"
+      ]
+    },
+    "filesystem/rust_build_cache": {
+      "node_type": "filesystem",
+      "kind": "cargo target directory under the user cache dir",
+      "declared_in": [
+        "src/langs/rust/Compiler.js:10"
+      ],
+      "writes": [
+        "src/langs/rust/Compiler.js:32",
+        "src/langs/rust/Compiler.js:77",
+        "src/langs/rust/Compiler.js:101"
+      ],
+      "reads": [
+        "src/langs/rust/Compiler.js:50"
+      ]
+    },
+    "filesystem/gtk-4.0/settings.ini": {
+      "node_type": "filesystem",
+      "kind": "GTK keyfile in the user config dir",
+      "declared_in": [
+        "src/window.js:466"
+      ],
+      "writes": [
+        "src/window.js:478"
+      ],
+      "reads": [
+        "src/window.js:471"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Meson options",
+      "at": "meson_options.txt",
+      "keys": [
+        "profile"
+      ]
+    },
+    {
+      "name": "GSettings schemas",
+      "at": "data/app.gschema.xml",
+      "keys": [
+        "color-scheme",
+        "recent-code-language",
+        "recent-projects",
+        "first-run",
+        "typescript",
+        "Session: show-code, show-style, name, show-ui, show-preview, show-console, code-language, user-interface-language, preview-align, auto-preview, safe-mode, edited, window-width, window-height, window-maximized, window-fullscreened"
+      ]
+    },
+    {
+      "name": "Flatpak manifests",
+      "at": "build-aux/re.sonny.Workbench.Devel.json",
+      "keys": [
+        "id",
+        "runtime",
+        "runtime-version",
+        "sdk-extensions",
+        "build-options",
+        "command",
+        "finish-args",
+        "modules"
+      ]
+    },
+    {
+      "name": "JavaScript Biome configuration",
+      "at": "src/langs/javascript/biome.json",
+      "keys": [
+        "javascript",
+        "formatter",
+        "linter"
+      ]
+    },
+    {
+      "name": "Python lint configuration",
+      "at": "src/langs/python/ruff.toml",
+      "keys": [
+        "lint.ignore",
+        "lint.select"
+      ]
+    },
+    {
+      "name": "TypeScript session template",
+      "at": "src/langs/typescript/template/tsconfig.json",
+      "keys": [
+        "compilerOptions",
+        "include"
+      ]
+    },
+    {
+      "name": "JavaScript session template",
+      "at": "src/langs/javascript/template/jsconfig.json",
+      "keys": [
+        "compilerOptions",
+        "include"
+      ]
+    },
+    {
+      "name": "ESLint configuration",
+      "at": ".eslintrc.yaml",
+      "keys": [
+        "root",
+        "env",
+        "parser",
+        "parserOptions",
+        "extends",
+        "globals",
+        "rules"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "no HTTP routes",
+      "why": "Workbench is a desktop application; its inter-process interface is the peer-to-peer D-Bus interface re.sonny.Workbench.previewer_module listed in routes and entry_points.ipc, and LSP over stdio with spawned language servers listed in external_calls"
+    },
+    {
+      "what": "troll submodule (GJS helpers, gjspack, tst) and gi-types submodule",
+      "why": "gitlinks absent from the checkout; the app, the CLI build and the unit tests import troll, so those parts are known only from the importing lines"
+    },
+    {
+      "what": "external binaries of SDK-supplied language servers (blueprint-compiler, vala-language-server, rust-analyzer, typescript-language-server)",
+      "why": "the manifests bundle Biome, GTKCssLanguageServer and pylsp/ruff via build-aux/modules/*.json; vala-language-server, rust-analyzer and typescript-language-server are gated on and enabled from the declared Flatpak SDK extensions (vala, rust-stable, typescript/node26 in build-aux/re.sonny.Workbench*.json, src/workbench:8-14, src/Extensions/Extensions.js:60-80 and src/langs/{vala,rust,typescript}/*.js:8), while blueprint-compiler is expected from org.gnome.Sdk//51; those upstream SDK/extension packages live outside the repository"
+    },
+    {
+      "what": "gjspack custom targets (workbench, workbench-cli, prettier)",
+      "why": "src/meson.build, src/cli/meson.build and src/langs/css/meson.build bundle JavaScript with troll's gjspack into GResources; they are custom_target, not executable() or library(), so they are part of the Workbench module, not modules of their own"
+    }
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gorm",
+  "modules": [
+    {
+      "name": "gorm.io/gorm",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": "go.sum",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.18",
+          "declared_in": "go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "GORM",
+        "database/sql"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Go ORM library with dialect plugins, chainable queries, callbacks, associations, transactions and auto-migration."
+    },
+    {
+      "name": "gorm.io/gorm/tests",
+      "root": "tests",
+      "manifest": "tests/go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go",
+        "shell",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.24.0",
+          "declared_in": "tests/go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "stable or oldstable",
+          "declared_in": ".github/workflows/tests.yml:19"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "GORM",
+        "Testify",
+        "Docker Compose",
+        "SQLite",
+        "Mysql",
+        "Postgres",
+        "Microsoft SQL Server",
+        "TiDB",
+        "openGauss"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Separate Go module with GORM's integration tests against SQLite, MySQL, PostgreSQL, SQL Server, TiDB and openGauss."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "gorm.io/gorm/tests",
+      "to": "gorm.io/gorm",
+      "kind": "replace",
+      "at": "tests/go.mod:40",
+      "what": "Integration tests use the local GORM module instead of the published version."
+    }
+  ],
+  "externals": [
+    {
+      "name": "Configured SQL database",
+      "type": "database",
+      "declared_in": "gorm.go:211",
+      "used_by": [
+        "."
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/tests.yml:39",
+      "used_by": [
+        "tests"
+      ]
+    },
+    {
+      "name": "SQLite test database",
+      "type": "database",
+      "registry": "sqlite",
+      "declared_in": "tests/tests_test.go:101",
+      "used_by": [
+        "tests"
+      ]
+    },
+    {
+      "name": "Mysql test service",
+      "type": "database",
+      "registry": "mysql",
+      "declared_in": ".github/workflows/tests.yml:51",
+      "used_by": [
+        "tests"
+      ]
+    },
+    {
+      "name": "MariaDB test service",
+      "type": "database",
+      "registry": "mariadb",
+      "declared_in": ".github/workflows/tests.yml:94",
+      "used_by": [
+        "tests"
+      ]
+    },
+    {
+      "name": "Postgres test service",
+      "type": "database",
+      "registry": "postgresql",
+      "declared_in": ".github/workflows/tests.yml:137",
+      "used_by": [
+        "tests"
+      ]
+    },
+    {
+      "name": "Microsoft SQL Server test service",
+      "type": "database",
+      "registry": "microsoft-sql-server",
+      "declared_in": ".github/workflows/tests.yml:179",
+      "used_by": [
+        "tests"
+      ]
+    },
+    {
+      "name": "TiDB test service",
+      "type": "database",
+      "registry": "tidb",
+      "declared_in": ".github/workflows/tests.yml:221",
+      "used_by": [
+        "tests"
+      ]
+    },
+    {
+      "name": "openGauss test service",
+      "type": "database",
+      "registry": "opengauss",
+      "declared_in": ".github/workflows/tests.yml:254",
+      "used_by": [
+        "tests"
+      ]
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::Open",
+        "at": "gorm.go:138",
+        "what": "Opens a database session using a caller-supplied dialect."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Find",
+        "at": "finisher_api.go:174",
+        "what": "Executes a query and scans rows into the destination."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Create",
+        "at": "finisher_api.go:19",
+        "what": "Triggers the insert callback chain."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Transaction",
+        "at": "finisher_api.go:637",
+        "what": "Runs a callback within a transaction."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "migrator.go::AutoMigrate",
+        "at": "migrator.go:23",
+        "what": "Delegates schema migration to the dialect migrator."
+      }
+    ],
+    "test": [
+      {
+        "module": "gorm.io/gorm",
+        "at": "statement_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Root statement tests."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "symbol": "tests/tests_test.go::OpenTestConnection",
+        "at": "tests/tests_test.go:52",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "Integration harness selects a database and migrates fixture models."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": ".github/workflows/tests.yml:39",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "sqlite database matrix job."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": ".github/workflows/tests.yml:82",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "mysql database matrix job."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": ".github/workflows/tests.yml:125",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "mariadb database matrix job."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": ".github/workflows/tests.yml:168",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "postgres database matrix job."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": ".github/workflows/tests.yml:209",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "sqlserver database matrix job."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": ".github/workflows/tests.yml:242",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "tidb database matrix job."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": ".github/workflows/tests.yml:310",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "gaussdb database matrix job."
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "callbacks/query.go:19",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryContext"
+    },
+    {
+      "caller": "callbacks/create.go:108",
+      "to": "Configured SQL database",
+      "kind": "SQL execution",
+      "operation": "ExecContext"
+    },
+    {
+      "caller": "finisher_api.go:701",
+      "to": "Configured SQL database",
+      "kind": "SQL transaction",
+      "operation": "BeginTx"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:39",
+      "to": "SQLite test database",
+      "at": "tests/tests_test.go:101",
+      "kind": "test fixture connection",
+      "operation": "sqlite integration test"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:82",
+      "to": "Mysql test service",
+      "at": "tests/tests_test.go:60",
+      "kind": "test fixture connection",
+      "operation": "mysql integration test"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:125",
+      "to": "MariaDB test service",
+      "at": "tests/tests_test.go:60",
+      "kind": "test fixture connection",
+      "operation": "mariadb integration test"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:168",
+      "to": "Postgres test service",
+      "at": "tests/tests_test.go:66",
+      "kind": "test fixture connection",
+      "operation": "postgres integration test"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:209",
+      "to": "Microsoft SQL Server test service",
+      "at": "tests/tests_test.go:92",
+      "kind": "test fixture connection",
+      "operation": "sqlserver integration test"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:242",
+      "to": "TiDB test service",
+      "at": "tests/tests_test.go:98",
+      "kind": "test fixture connection",
+      "operation": "tidb integration test"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:310",
+      "to": "openGauss test service",
+      "at": "tests/tests_test.go:75",
+      "kind": "test fixture connection",
+      "operation": "gaussdb integration test"
+    }
+  ],
+  "stores": {
+    "Caller-managed SQL rows": {
+      "kind": "SQL",
+      "declared_in": "interfaces.go:34",
+      "reads": [
+        "callbacks/query.go:19"
+      ],
+      "writes": [
+        "callbacks/create.go:108",
+        "callbacks/update.go:106"
+      ]
+    },
+    "Test SQLite file": {
+      "kind": "sqlite",
+      "declared_in": "tests/tests_test.go:101",
+      "reads": [
+        "tests/tests_test.go:101"
+      ],
+      "writes": [
+        "tests/tests_test.go:133"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "go.mod:3",
+      "what": "Library Go version directive."
+    },
+    {
+      "at": "tests/go.mod:3",
+      "what": "Separate Go version directive for integration tests."
+    },
+    {
+      "at": "tests/go.mod:40",
+      "what": "Local replacement of the published GORM module for integration tests."
+    },
+    {
+      "at": "tests/tests_test.go:54",
+      "what": "Integration database chosen by the GORM_DIALECT variable."
+    },
+    {
+      "at": "tests/tests_all.sh:3",
+      "what": "Local driver loop; MariaDB appears as a separate CI job using the mysql dialect."
+    },
+    {
+      "at": "tests/compose.yml:3",
+      "what": "Local database fixture services are defined by Docker Compose."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No application HTTP routes or server startup for the ORM library.",
+      "why": "Calling Go applications use the public API and supply the dialect and connection."
+    },
+    {
+      "what": "Production schema and database addresses are not known.",
+      "why": "The library delegates database selection and schema to its callers."
+    },
+    {
+      "what": "Integration credential values are out of scope.",
+      "why": "The configured jobs identify database and test harness; data source values are test-environment inputs."
+    }
+  ]
+}

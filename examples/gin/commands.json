@@ -1,0 +1,444 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "gin",
+ "commit": "eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "tests",
+   "unit": "github.com/gin-gonic/gin",
+   "root": ".",
+   "argv": [
+    "make",
+    "test"
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/gin.yml:81",
+   "has": "make test",
+   "needs": {
+    "env": [
+     {
+      "name": "TESTTAGS",
+      "at": ".github/workflows/gin.yml:57"
+     },
+     {
+      "name": "GO111MODULE",
+      "at": ".github/workflows/gin.yml:56"
+     },
+     {
+      "name": "GOPROXY",
+      "at": ".github/workflows/gin.yml:58"
+     }
+    ],
+    "tools": [
+     {
+      "name": "go",
+      "at": ".github/workflows/gin.yml:61"
+     },
+     {
+      "name": "make",
+      "at": ".github/workflows/gin.yml:81"
+     }
+    ]
+   },
+   "what": "Runs go test with coverage on the gin, binding, ginS and render packages in each of the 20 matrix jobs (Ubuntu and macOS, Go 1.26 and 1.27, five TESTTAGS values), after the golangci-lint job passes.",
+   "note": "TESTTAGS is one of \"\", \"-tags nomsgpack\", '--ldflags=\"-checklinkname=0\" -tags sonic', \"-tags go_json\" and \"-race\" (.github/workflows/gin.yml:40-47); the test job needs the lint job (.github/workflows/gin.yml:32). gin_integration_test.go starts real servers on localhost ports 8080, 8443, 3123, 5150 and others.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/gin-gonic/gin",
+   "root": ".",
+   "argv": [
+    "make",
+    "test"
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:12",
+   "has": "test:",
+   "needs": {
+    "tools": [
+     {
+      "name": "make",
+      "at": "Makefile:12"
+     },
+     {
+      "name": "go",
+      "at": "Makefile:16"
+     }
+    ]
+   },
+   "what": "Loops over the packages ending in gin, ginS, binding or render, runs go test -v with count coverage on each, stops on a failure and merges the profiles into coverage.out.",
+   "note": "Makefile:7 filters go list ./..., so internal/bytesconv and internal/fs are never tested here.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/gin-gonic/gin",
+   "root": ".",
+   "argv": [
+    "$(GO)",
+    "test",
+    "$(TESTTAGS)",
+    "-v",
+    "-covermode=count",
+    "-coverprofile=profile.out",
+    "$$d"
+   ],
+   "shell": true,
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:16",
+   "has": "$(GO) test $(TESTTAGS) -v -covermode=count -coverprofile=profile.out $$d",
+   "inside": "Makefile",
+   "needs": {
+    "env": [
+     {
+      "name": "TESTTAGS",
+      "at": "Makefile:15"
+     },
+     {
+      "name": "GO",
+      "at": "Makefile:1"
+     }
+    ],
+    "tools": [
+     {
+      "name": "go",
+      "at": "Makefile:16"
+     }
+    ]
+   },
+   "what": "Tests one package with the extra flags of TESTTAGS and writes its coverage profile.",
+   "note": "Runs when TESTTAGS is not empty; its output goes to tmp.out, which the loop prints and greps for failures.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/gin-gonic/gin",
+   "root": ".",
+   "argv": [
+    "$(GO)",
+    "test",
+    "-v",
+    "-covermode=count",
+    "-coverprofile=profile.out",
+    "$$d"
+   ],
+   "shell": true,
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:18",
+   "has": "$(GO) test -v -covermode=count -coverprofile=profile.out $$d",
+   "inside": "Makefile",
+   "needs": {
+    "env": [
+     {
+      "name": "GO",
+      "at": "Makefile:1"
+     }
+    ],
+    "tools": [
+     {
+      "name": "go",
+      "at": "Makefile:18"
+     }
+    ]
+   },
+   "what": "Tests one package without extra flags and writes its coverage profile.",
+   "note": "Runs when TESTTAGS is empty (its default, Makefile:8).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/gin-gonic/gin",
+   "root": ".",
+   "argv": [
+    "go",
+    "test",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "go.mod:1",
+   "has": "module github.com/gin-gonic/gin",
+   "evidence": "internal/fs/fs_test.go:21",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "go.mod:3"
+     }
+    ]
+   },
+   "what": "Go's own command for every package of the module, including internal/bytesconv and internal/fs that make test skips.",
+   "note": "No file of the project runs it; it is the only command that reaches the internal packages' tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/gin-gonic/gin",
+   "root": ".",
+   "argv": [
+    "go",
+    "build",
+    "./..."
+   ],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "go.mod:1",
+   "has": "module github.com/gin-gonic/gin",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "go.mod:3"
+     }
+    ]
+   },
+   "what": "Compiles every package of the library with the default encoding/json codec and MsgPack support.",
+   "note": "The library has no binary: .goreleaser.yaml:7 skips the build, and no workflow runs go build.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "TESTTAGS",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": [
+    "Makefile:15",
+    "Makefile:16"
+   ],
+   "required": false,
+   "default_in": "Makefile:8",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/gin.yml:57",
+     "how": "variable"
+    }
+   ],
+   "what": "Extra go test flags of make test: a build tag, -race or ldflags with the sonic tag."
+  },
+  {
+   "name": "GO",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": [
+    "Makefile:16",
+    "Makefile:18"
+   ],
+   "required": false,
+   "default_in": "Makefile:1",
+   "set_in": [],
+   "what": "The go command make test calls; go unless overridden."
+  },
+  {
+   "name": "GO111MODULE",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/gin.yml:56",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/gin.yml:56",
+     "how": "literal"
+    }
+   ],
+   "what": "Forces module mode for the go command in the CI test jobs."
+  },
+  {
+   "name": "GOPROXY",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/gin.yml:58",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/gin.yml:58",
+     "how": "literal"
+    }
+   ],
+   "what": "Module proxy the CI test jobs download dependencies from."
+  },
+  {
+   "name": "GIN_MODE",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "mode.go:53",
+   "required": false,
+   "default_in": "mode.go:59",
+   "set_in": [],
+   "what": "Run mode of the framework (debug, release, test); empty means test under go test and debug otherwise."
+  },
+  {
+   "name": "PORT",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "utils.go:151",
+   "required": false,
+   "default_in": "utils.go:156",
+   "set_in": [],
+   "what": "Port of Engine.Run when no address is given; :8080 otherwise. The integration tests set and clear it."
+  },
+  {
+   "name": "TERM",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "logger.go:260",
+   "required": false,
+   "feature": "colored log output",
+   "default_in": null,
+   "set_in": [],
+   "what": "The value dumb turns off colors in the Logger middleware output."
+  },
+  {
+   "name": "GITHUB_TOKEN",
+   "secret": true,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/goreleaser.yml:31",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/goreleaser.yml:31",
+     "how": "secret"
+    }
+   ],
+   "what": "Token GoReleaser uses to create the GitHub release."
+  },
+  {
+   "name": "GITHUB_REPOSITORY",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/goreleaser.yml:36",
+   "required": true,
+   "default_in": null,
+   "set_in": [],
+   "what": "Repository owner/name of the tag push, lowercased into the proxy.golang.org reindex URL. GitHub Actions sets it; no file of the repository does."
+  },
+  {
+   "name": "GITHUB_REF_NAME",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/goreleaser.yml:36",
+   "required": true,
+   "default_in": null,
+   "set_in": [],
+   "what": "Name of the pushed tag, the version the proxy.golang.org reindex URL asks for. GitHub Actions sets it; no file of the repository does."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "not_started",
+   "unit": null,
+   "what": "no whole-system start exists",
+   "why": "the repository holds no program; examples/README.md:3 says the examples moved to the gin-gonic/examples repository"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "github.com/gin-gonic/gin",
+   "what": "the runnable examples and the README quick start program",
+   "why": "examples live in github.com/gin-gonic/examples (examples/README.md:3); README.md:98 runs go run main.go on a file the reader writes, not in the checkout"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "github.com/gin-gonic/gin",
+   "what": "the build-tag commands of docs/doc.md:89, 95, 101 and 109 (go build -tags=jsoniter|go_json|sonic|nomsgpack .)",
+   "why": "the documentation addresses the reader's own program that imports Gin (docs/doc.md:84, 112); that program is not in the checkout, and no file of the repository builds the module with these tags (CI only tests with them, .github/workflows/gin.yml:40-47)"
+  },
+  {
+   "class": "no_debug",
+   "unit": "github.com/gin-gonic/gin",
+   "what": "no debug command is declared",
+   "why": "no launch configuration or dlv command exists, and the module is a library that is not started"
+  },
+  {
+   "class": "other_kind",
+   "unit": "github.com/gin-gonic/gin",
+   "what": "golangci-lint v2.11 in CI (.github/workflows/gin.yml:27, configured by .golangci.yml); Makefile targets fmt (Makefile:39), fmt-check (Makefile:44), vet (Makefile:54), lint (Makefile:59), misspell (Makefile:67), misspell-check (Makefile:75), tools (Makefile:83, installs golint and misspell) and help (Makefile:94); GoReleaser release --clean (.github/workflows/goreleaser.yml:29); CodeQL (.github/workflows/codeql.yml:49) and Trivy scans (.github/workflows/trivy-scan.yml:30)",
+   "why": "lint, format, spelling, release and security scanning are none of the five kinds"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/gin-gonic/gin",
+   "what": "hardcoded Basic Auth test credentials in auth_test.go (from line 18) and the committed test TLS key testdata/certificate/key.pem read at gin_integration_test.go:163",
+   "why": "test fixtures in the repository; the values and the key were not opened or copied"
+  },
+  {
+   "class": "no_login",
+   "unit": null,
+   "what": "the system has no login",
+   "why": "gin.BasicAuth (auth.go:72) is a middleware a host program may mount; nothing in the repository mounts it outside the tests"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/files-community/Files",
+ "commit": "0876258a61b1fbb96bf29543b4327e50195352e6",
+ "licence": "MIT AND MPL-2.0 (per-file notices; see LICENSE-MIT and LICENSE-MPL)",
+ "why": "Native WinUI file manager with .NET 10 and MSBuild, a separate WinRT/COM server, native C++ launcher and shell dialogs, centrally versioned NuGet dependencies, and Appium/WinAppDriver interaction tests against a packaged Windows app."
+}

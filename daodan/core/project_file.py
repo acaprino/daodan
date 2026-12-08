@@ -976,9 +976,13 @@ def source_of(db: sqlite3.Connection) -> dict:
     return dict(zip(SOURCE, found))
 
 
-def copy(source: Path | str, target: Path | str) -> None:
+def copy(source: Path | str, target: Path | str, *, received_by: str | None = None) -> None:
     """A consistent copy of the project file at `source` at `target`, which it replaces: `Connection.backup` into a
-    file beside `target`, recognised by `open_project` before it takes `target`'s place."""
+    file beside `target`, recognised by `open_project` before it takes `target`'s place.
+
+    On import, portable authorship cannot establish a local approval. Keep network answers and commands as
+    proposals, even where an imported author matches the local one, and start with no command selection.
+    """
     target = Path(target)
     _plain(target)
     staging = target.with_name(f".{target.name}.{uuid.uuid4().hex}.new")
@@ -986,9 +990,17 @@ def copy(source: Path | str, target: Path | str) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         with closing(open_project(source)) as db, closing(sqlite3.connect(staging)) as out:
             db.backup(out)
-        with closing(open_project(staging)):
-            pass
+        with closing(open_project(staging, write=received_by is not None)) as db:
+            if received_by is not None:
+                db.execute("BEGIN IMMEDIATE")
+                imported_author = f"{received_by} (imported)"
+                db.execute("UPDATE network_answers SET author = ? WHERE author = ?", (imported_author, received_by))
+                db.execute("UPDATE commands SET author = ? WHERE author = ?", (imported_author, received_by))
+                db.execute("DELETE FROM command_choice")
+                db.execute("COMMIT")
         os.replace(staging, target)
+    except sqlite3.Error as error:
+        raise ProjectError(f"cannot copy the project file: {error}") from error
     finally:
         staging.unlink(missing_ok=True)
 

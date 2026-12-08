@@ -1,0 +1,216 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "winui-gallery",
+  "modules": [
+    {
+      "name": "WinUIGallery",
+      "root": "WinUIGallery",
+      "manifest": "WinUIGallery/WinUIGallery.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xaml"
+      ],
+      "technologies": [
+        "Windows App SDK",
+        "WinUI 3",
+        "MSBuild",
+        "Roslyn",
+        "MSIX"
+      ],
+      "runnable": true,
+      "type": "windows",
+      "description": "WinUI 3 gallery app that shows the WinUI controls, styles and samples with their XAML and C# code."
+    },
+    {
+      "name": "WinUIGallery.SourceGenerator",
+      "root": "WinUIGallery.SourceGenerator",
+      "manifest": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "technologies": [
+        "Roslyn"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Roslyn source generator that turns the gallery's control metadata into navigation code at build time."
+    },
+    {
+      "name": "CatalogExporter",
+      "root": "tools/CatalogExporter",
+      "manifest": "tools/CatalogExporter/CatalogExporter.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "technologies": [
+        ".NET 10",
+        "Roslyn"
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Console tool that generates and checks the committed machine-readable sample index catalog/windows-samples.json."
+    },
+    {
+      "name": "WinUIGallery.CatalogExporter.Tests",
+      "root": "tests/WinUIGallery.CatalogExporter.Tests",
+      "manifest": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "technologies": [
+        "MSTest"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "MSTest suite that checks the catalog exporter and that the committed sample index is current and conforms to its contract."
+    },
+    {
+      "name": "WinUIGallery.UnitTests",
+      "root": "tests/WinUIGallery.UnitTests",
+      "manifest": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "technologies": [
+        "MSTest",
+        "WinUI"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "MSTest unit tests of the WinUI Gallery app."
+    },
+    {
+      "name": "WinUIGallery.UITests",
+      "root": "tests/WinUIGallery.UITests",
+      "manifest": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "technologies": [
+        "MSTest",
+        "Appium",
+        "Windows Application Driver"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "MSTest UI tests that drive the packaged gallery app through Appium and WinAppDriver."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "WinUIGallery",
+      "to": "WinUIGallery.SourceGenerator",
+      "kind": "compile-time analyzer",
+      "at": "WinUIGallery/WinUIGallery.csproj"
+    },
+    {
+      "from": "WinUIGallery.UnitTests",
+      "to": "WinUIGallery",
+      "kind": "project reference",
+      "at": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj"
+    },
+    {
+      "from": "WinUIGallery.CatalogExporter.Tests",
+      "to": "CatalogExporter",
+      "kind": "project reference",
+      "at": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Azure Pipelines",
+      "registry": "azure-pipelines",
+      "type": "servizio o API",
+      "used_by": [
+        ".pipelines/azure-pipelines.yml:45",
+        ".pipelines/azure-pipelines.yml:97"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "WinUIGallery",
+        "at": "WinUIGallery/App.xaml.cs:43",
+        "name": "WinUI launch lifecycle",
+        "symbol": "WinUIGallery/App.xaml.cs::OnLaunched"
+      },
+      {
+        "module": "CatalogExporter",
+        "at": "tools/CatalogExporter/Program.cs:23",
+        "name": "CatalogExporter generate and check commands"
+      }
+    ],
+    "test": [
+      {
+        "module": "WinUIGallery.UITests",
+        "at": ".pipelines/azure-pipelines.yml:102",
+        "name": "CI UI test assemblies"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": ".pipelines/azure-pipelines.yml:36",
+        "name": "Catalog conformance and drift tests"
+      },
+      {
+        "module": "WinUIGallery.UnitTests",
+        "at": "tests/WinUIGallery.UnitTests/UnitTests.cs:28",
+        "name": "Local WinUI unit tests"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {
+    "Control catalog metadata": {
+      "kind": "bundled JSON",
+      "declared_in": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
+      "reads": [
+        "WinUIGallery/Helpers/ControlInfoDataSource.cs:93"
+      ],
+      "writes": []
+    },
+    "Generated sample catalog": {
+      "kind": "generated JSON",
+      "declared_in": "catalog/windows-samples.json",
+      "reads": [
+        "tools/CatalogExporter/Program.cs:63"
+      ],
+      "writes": [
+        "tools/CatalogExporter/Program.cs:57"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Pinned Windows App SDK experimental runtime",
+      "at": "standalone.props:5"
+    },
+    {
+      "name": "Windows target framework",
+      "at": "Directory.Build.props:10"
+    },
+    {
+      "name": "CI x64 Debug publish profile",
+      "at": ".pipelines/azure-pipelines.yml:50"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Live gallery and UI automation depend on Windows.",
+      "why": "The catalog tool and its tests target .NET 10 without the Gallery's WinUI project reference."
+    }
+  ]
+}

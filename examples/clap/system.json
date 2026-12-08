@@ -1,0 +1,966 @@
+{
+ "case": "clap",
+ "root": "clap",
+ "scope": "sistema",
+ "commit": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "clap",
+   "type": "altro",
+   "members": ["."],
+   "what": "Rust command-line argument parser: a facade crate over a builder library, derive macros and a lexer, with shell-completion and man-page generators, example CLIs, test suites, benchmarks and CI automation.",
+   "proof": [
+    {"at": "Cargo.toml:130", "has": "name = \"clap\""},
+    {"at": "Cargo.toml:132", "has": "Command Line Argument Parser"}
+   ]
+  },
+
+  {
+   "name": "Facade crate",
+   "type": "funzionalità",
+   "inside": "clap",
+   "members": ["src/lib.rs", "Cargo.toml"],
+   "what": "The published clap package: re-exports the builder library and, with the derive feature, the derive macros, and declares the features and the 58 example targets.",
+   "proof": [
+    {"at": "src/lib.rs:90", "has": "pub use clap_builder::*;"},
+    {"at": "src/lib.rs:93", "has": "pub use clap_derive::{self, Args, Parser, Subcommand, ValueEnum};"}
+   ]
+  },
+  {
+   "name": "Builder library",
+   "type": "altro",
+   "inside": "clap",
+   "members": ["clap_builder"],
+   "what": "The clap_builder crate: command definition, argument parsing, validation, help and error output.",
+   "proof": [
+    {"at": "clap_builder/Cargo.toml:2", "has": "name = \"clap_builder\""}
+   ]
+  },
+  {
+   "name": "Derive macros",
+   "type": "funzionalità",
+   "inside": "clap",
+   "members": ["clap_derive"],
+   "what": "The clap_derive proc-macro crate: derives Parser, Args, Subcommand and ValueEnum, generating builder calls and the code that reads the matches back into the user's types.",
+   "proof": [
+    {"at": "clap_derive/src/lib.rs:54", "has": "#[proc_macro_derive(Parser"},
+    {"at": "clap_derive/Cargo.toml:29", "has": "proc-macro = true"}
+   ]
+  },
+  {
+   "name": "Argument lexer",
+   "type": "funzionalità",
+   "inside": "clap",
+   "members": ["clap_lex"],
+   "what": "The clap_lex crate: splits raw OS-string arguments into long flags, short flag clusters, values and the -- escape, with a cursor the parser moves.",
+   "proof": [
+    {"at": "clap_lex/src/lib.rs:129", "has": "pub struct RawArgs"}
+   ]
+  },
+  {
+   "name": "Shell completion",
+   "type": "altro",
+   "inside": "clap",
+   "members": ["clap_complete"],
+   "what": "The clap_complete crate: generates completion scripts for bash, zsh, fish, elvish and PowerShell, and (unstable-dynamic) answers completion requests at run time.",
+   "proof": [
+    {"at": "clap_complete/Cargo.toml:2", "has": "name = \"clap_complete\""}
+   ]
+  },
+  {
+   "name": "Nushell completion",
+   "type": "altro",
+   "inside": "clap",
+   "members": ["clap_complete_nushell"],
+   "what": "The clap_complete_nushell crate: a clap_complete generator that writes Nushell extern definitions.",
+   "proof": [
+    {"at": "clap_complete_nushell/Cargo.toml:2", "has": "name = \"clap_complete_nushell\""}
+   ]
+  },
+  {
+   "name": "Man page generator",
+   "type": "altro",
+   "inside": "clap",
+   "members": ["clap_mangen"],
+   "what": "The clap_mangen crate: renders a command as ROFF manual pages.",
+   "proof": [
+    {"at": "clap_mangen/Cargo.toml:2", "has": "name = \"clap_mangen\""}
+   ]
+  },
+  {
+   "name": "Benchmarks",
+   "type": "altro",
+   "inside": "clap",
+   "members": ["clap_bench"],
+   "what": "The unpublished clap_bench crate: divan benchmarks that build and parse empty, simple, complex, rustup-like and ripgrep-like commands.",
+   "proof": [
+    {"at": "clap_bench/Cargo.toml:5", "has": "publish = false"},
+    {"at": "clap_bench/benches/simple.rs:27", "has": "get_matches_from(vec![\"myprog\", \"-f\"])"}
+   ]
+  },
+  {
+   "name": "Example programs",
+   "type": "altro",
+   "inside": "clap",
+   "members": ["examples"],
+   "what": "Runnable example CLIs of the clap package (cookbook, builder and derive tutorials, derive reference), each with a .md transcript that trycmd verifies.",
+   "proof": [
+    {"at": "examples/README.md:15", "has": "verified using [trycmd]"}
+   ]
+  },
+  {
+   "name": "API documentation",
+   "type": "altro",
+   "inside": "clap",
+   "on": ["docs.rs"],
+   "members": ["src/lib.rs", "src/_concepts.rs", "src/_cookbook", "src/_derive", "src/_faq.rs", "src/_features.rs", "src/_tutorial.rs"],
+   "what": "Crate documentation, tutorials, cookbook, FAQ and feature list, compiled only with the unstable-doc feature that docs.rs enables.",
+   "proof": [
+    {"at": "src/lib.rs:95", "has": "#[cfg(feature = \"unstable-doc\")]"},
+    {"at": "Cargo.toml:148", "has": "features = [\"unstable-doc\"]"}
+   ]
+  },
+  {
+   "name": "Test suites",
+   "type": "altro",
+   "inside": "clap",
+   "members": ["tests", "src/bin/stdio-fixture.rs"],
+   "what": "Integration tests of the clap package: builder and derive behaviour, compile-fail derive diagnostics, and trycmd runs of the examples and of a stdio fixture binary.",
+   "proof": [
+    {"at": "tests/builder/main.rs:5", "has": "automod::dir!(\"tests/builder\")"}
+   ]
+  },
+  {
+   "name": "Build and CI automation",
+   "type": "altro",
+   "inside": "clap",
+   "members": [".github", "Makefile", "release.toml", "deny.toml", ".pre-commit-config.yaml", "typos.toml", "committed.toml", ".clippy.toml", ".cargo/config.toml"],
+   "what": "Makefile of feature-set targets, GitHub Actions workflows, release, audit, lint and dependency-update configuration.",
+   "proof": [
+    {"at": "Makefile:1", "has": "# CI Steps"},
+    {"at": ".github/workflows/ci.yml:1", "has": "name: CI"}
+   ]
+  },
+
+  {
+   "name": "Command builder API",
+   "type": "funzionalità",
+   "inside": "Builder library",
+   "members": ["clap_builder/src/builder", "clap_builder/src/macros.rs", "clap_builder/src/mkeymap.rs"],
+   "what": "Command, Arg, ArgGroup, value parsers and styles: the model a program builds, with get_matches entry points that start parsing.",
+   "proof": [
+    {"at": "clap_builder/src/builder/command.rs:133", "has": "pub fn new(name: impl Into<Str>) -> Self"},
+    {"at": "clap_builder/src/builder/command.rs:663", "has": "pub fn get_matches(self) -> ArgMatches"}
+   ]
+  },
+  {
+   "name": "Argument parser",
+   "type": "funzionalità",
+   "inside": "Builder library",
+   "members": ["clap_builder/src/parser"],
+   "what": "Walks the lexed arguments against the command, fills ArgMatches, validates conflicts and requirements, and suggests near names.",
+   "proof": [
+    {"at": "clap_builder/src/parser/parser.rs:49", "has": "pub(crate) fn get_matches_with("},
+    {"at": "clap_builder/src/parser/validator.rs:24", "has": "pub(crate) fn validate(&mut self, matcher: &mut ArgMatcher)"}
+   ]
+  },
+  {
+   "name": "Help and usage output",
+   "type": "funzionalità",
+   "inside": "Builder library",
+   "members": ["clap_builder/src/output"],
+   "what": "Renders help, usage lines and wrapped text, and writes styled output to stdout or stderr.",
+   "proof": [
+    {"at": "clap_builder/src/output/help.rs:9", "has": "pub(crate) fn write_help("},
+    {"at": "clap_builder/src/output/fmt.rs:36", "has": "pub(crate) fn print(&self)"}
+   ]
+  },
+  {
+   "name": "Errors",
+   "type": "funzionalità",
+   "inside": "Builder library",
+   "members": ["clap_builder/src/error"],
+   "what": "Error kinds with context, their formatting, and the exit with status 0 (help, version) or 2 (usage error).",
+   "proof": [
+    {"at": "clap_builder/src/error/mod.rs:245", "has": "pub fn exit(&self) -> !"}
+   ]
+  },
+  {
+   "name": "Derive traits",
+   "type": "funzionalità",
+   "inside": "Builder library",
+   "members": ["clap_builder/src/derive.rs"],
+   "what": "Parser, CommandFactory, FromArgMatches, Args, Subcommand and ValueEnum traits that derived types implement.",
+   "proof": [
+    {"at": "clap_builder/src/derive.rs:29", "has": "pub trait Parser: FromArgMatches + CommandFactory + Sized"}
+   ]
+  },
+
+  {
+   "name": "Lexer tests",
+   "type": "altro",
+   "inside": "Argument lexer",
+   "members": ["clap_lex/tests"],
+   "what": "Test suite of clap_lex for long, short and parsed arguments.",
+   "proof": [
+    {"at": "clap_lex/tests/testsuite/main.rs:1", "has": "automod::dir!(\"tests/testsuite\")"}
+   ]
+  },
+
+  {
+   "name": "Static completion generators",
+   "type": "funzionalità",
+   "inside": "Shell completion",
+   "members": ["clap_complete/src/aot"],
+   "what": "The Generator trait, generate and generate_to, and the bash, zsh, fish, elvish and PowerShell script writers.",
+   "proof": [
+    {"at": "clap_complete/src/aot/generator/mod.rs:14", "has": "pub trait Generator"},
+    {"at": "clap_complete/src/aot/shells/shell.rs:15", "has": "pub enum Shell"}
+   ]
+  },
+  {
+   "name": "Dynamic completion engine",
+   "type": "funzionalità",
+   "inside": "Shell completion",
+   "members": ["clap_complete/src/engine"],
+   "what": "Computes completion candidates for the word under the cursor from the command, including custom completers.",
+   "proof": [
+    {"at": "clap_complete/src/engine/complete.rs:15", "has": "pub fn complete("}
+   ]
+  },
+  {
+   "name": "Completion environment registration",
+   "type": "funzionalità",
+   "inside": "Shell completion",
+   "members": ["clap_complete/src/env"],
+   "what": "CompleteEnv: when the COMPLETE variable names a shell, prints that shell's registration script or the candidates and exits, otherwise lets the program run.",
+   "proof": [
+    {"at": "clap_complete/src/env/mod.rs:98", "has": "pub struct CompleteEnv"},
+    {"at": "clap_complete/src/env/mod.rs:215", "has": "std::env::var_os(self.var)"}
+   ]
+  },
+  {
+   "name": "Completion examples",
+   "type": "applicazione",
+   "inside": "Shell completion",
+   "on": ["Terminal"],
+   "members": ["clap_complete/examples"],
+   "what": "Example CLIs completion, completion-derive, dynamic and exhaustive that print completion scripts or answer dynamic completion.",
+   "proof": [
+    {"at": "clap_complete/examples/completion.rs:5", "has": "cargo run --example completion -- --generate=zsh"},
+    {"at": "clap_complete/examples/dynamic.rs:19", "has": "CompleteEnv::with_factory(command).complete()"}
+   ]
+  },
+  {
+   "name": "Completion tests",
+   "type": "altro",
+   "inside": "Shell completion",
+   "members": ["clap_complete/tests"],
+   "what": "Snapshot tests of the generated scripts and, with unstable-shell-tests, completion run in real shells through completest.",
+   "proof": [
+    {"at": "clap_complete/tests/testsuite/common.rs:401", "has": "pub(crate) fn load_runtime"}
+   ]
+  },
+
+  {
+   "name": "Nushell generator",
+   "type": "funzionalità",
+   "inside": "Nushell completion",
+   "members": ["clap_complete_nushell/src"],
+   "what": "Implements Generator for Nushell, writing extern declarations for the command tree.",
+   "proof": [
+    {"at": "clap_complete_nushell/src/lib.rs:33", "has": "impl Generator for Nushell"}
+   ]
+  },
+  {
+   "name": "Nushell completion examples",
+   "type": "applicazione",
+   "inside": "Nushell completion",
+   "on": ["Terminal"],
+   "members": ["clap_complete_nushell/examples"],
+   "what": "Example CLIs that print Nushell completions for small command trees.",
+   "proof": [
+    {"at": "clap_complete_nushell/examples/nushell_completion.rs:11", "has": "generate(Nushell, &mut cmd, \"myapp\", &mut io::stdout())"}
+   ]
+  },
+  {
+   "name": "Nushell completion tests",
+   "type": "altro",
+   "inside": "Nushell completion",
+   "members": ["clap_complete_nushell/tests"],
+   "what": "Snapshot tests of the Nushell output and, with unstable-shell-tests, completion run in Nushell.",
+   "proof": [
+    {"at": "clap_complete_nushell/tests/completion.rs:10", "has": "fn register_completion()"}
+   ]
+  },
+
+  {
+   "name": "Man page renderer",
+   "type": "funzionalità",
+   "inside": "Man page generator",
+   "members": ["clap_mangen/src"],
+   "what": "Man: builds the command, renders title, name, synopsis, options, subcommands and other sections as ROFF, and writes one page per subcommand with generate_to.",
+   "proof": [
+    {"at": "clap_mangen/src/lib.rs:151", "has": "pub fn render(&self, w: &mut dyn Write)"}
+   ]
+  },
+  {
+   "name": "Man page example",
+   "type": "applicazione",
+   "inside": "Man page generator",
+   "on": ["Terminal"],
+   "members": ["clap_mangen/examples"],
+   "what": "Example program that prints the man page of a sample myapp command.",
+   "proof": [
+    {"at": "clap_mangen/examples/man.rs:5", "has": "cargo run --example man | man -l -"}
+   ]
+  },
+  {
+   "name": "Man page tests",
+   "type": "altro",
+   "inside": "Man page generator",
+   "members": ["clap_mangen/tests"],
+   "what": "Snapshot tests of the ROFF output.",
+   "proof": [
+    {"at": "clap_mangen/tests/testsuite/main.rs:1", "has": "automod::dir!(\"tests/testsuite\")"}
+   ]
+  },
+
+  {
+   "name": "Cookbook examples",
+   "type": "applicazione",
+   "inside": "Example programs",
+   "on": ["Terminal"],
+   "members": ["examples/cargo-example.rs", "examples/cargo-example-derive.rs", "examples/demo.rs", "examples/escaped-positional.rs", "examples/escaped-positional-derive.rs", "examples/find.rs", "examples/git.rs", "examples/git-derive.rs", "examples/multicall-busybox.rs", "examples/multicall-hostname.rs", "examples/pacman.rs", "examples/repl.rs", "examples/repl-derive.rs", "examples/typed-derive", "examples/snapshots"],
+   "what": "How-to CLIs (demo, git, pacman, busybox and hostname multicall, find, repl, typed values), in builder and derive style.",
+   "proof": [
+    {"at": "examples/pacman.rs:4", "has": "Command::new(\"pacman\")"},
+    {"at": "examples/demo.rs:4", "has": "#[derive(Parser, Debug)]"}
+   ]
+  },
+  {
+   "name": "Builder tutorial",
+   "type": "applicazione",
+   "inside": "Example programs",
+   "on": ["Terminal"],
+   "members": ["examples/tutorial_builder"],
+   "what": "Step-by-step tutorial CLIs written with the builder API.",
+   "proof": [
+    {"at": "examples/tutorial_builder/01_quick.rs:6", "has": "command!()"}
+   ]
+  },
+  {
+   "name": "Derive tutorial",
+   "type": "applicazione",
+   "inside": "Example programs",
+   "on": ["Terminal"],
+   "members": ["examples/tutorial_derive"],
+   "what": "Step-by-step tutorial CLIs written with the derive API.",
+   "proof": [
+    {"at": "examples/tutorial_derive/01_quick.rs:5", "has": "#[derive(Parser)]"}
+   ]
+  },
+  {
+   "name": "Derive reference examples",
+   "type": "applicazione",
+   "inside": "Example programs",
+   "on": ["Terminal"],
+   "members": ["examples/derive_ref"],
+   "what": "Interop examples mixing derived and hand-built arguments and subcommands.",
+   "proof": [
+    {"at": "examples/derive_ref/augment_args.rs:12", "has": "DerivedArgs::augment_args(cli)"}
+   ]
+  },
+
+  {
+   "name": "Builder API tests",
+   "type": "altro",
+   "inside": "Test suites",
+   "members": ["tests/builder", "tests/macros.rs"],
+   "what": "Integration tests of commands, arguments, groups, help, errors and environment values built with the builder API.",
+   "proof": [
+    {"at": "tests/builder/main.rs:5", "has": "automod::dir!(\"tests/builder\")"}
+   ]
+  },
+  {
+   "name": "Derive tests",
+   "type": "altro",
+   "inside": "Test suites",
+   "members": ["tests/derive"],
+   "what": "Integration tests of the derive API, with terminal SVG snapshots of markdown help.",
+   "proof": [
+    {"at": "tests/derive/main.rs:5", "has": "automod::dir!(\"tests/derive\")"}
+   ]
+  },
+  {
+   "name": "Derive compile-fail tests",
+   "type": "altro",
+   "inside": "Test suites",
+   "members": ["tests/derive_ui", "tests/derive_ui.rs"],
+   "what": "trybuild cases whose expected compiler diagnostics are pinned to stable 1.100.",
+   "proof": [
+    {"at": "tests/derive_ui.rs:15", "has": "t.compile_fail(\"tests/derive_ui/*.rs\")"}
+   ]
+  },
+  {
+   "name": "Example and UI snapshot tests",
+   "type": "altro",
+   "inside": "Test suites",
+   "members": ["tests/examples.rs", "tests/ui.rs", "tests/ui", "src/bin/stdio-fixture.rs"],
+   "what": "trycmd runs that compile every example and the stdio-fixture binary and compare their output with the .md and .toml transcripts.",
+   "proof": [
+    {"at": "tests/examples.rs:40", "has": "t.case(\"examples/**/*.md\")"},
+    {"at": "tests/ui.rs:41", "has": "t.case(\"tests/ui/*.toml\")"}
+   ]
+  },
+
+  {
+   "name": "Makefile targets",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": ["Makefile"],
+   "what": "Pattern targets check-%, build-%, test-%, clippy-%, test-ui-% and doc over named feature sets (minimal, default, wasm, full, next, debug, release).",
+   "proof": [
+    {"at": "Makefile:33", "has": "test-%:"},
+    {"at": "Makefile:15", "has": "_FEATURES = minimal default wasm full debug release"}
+   ]
+  },
+  {
+   "name": "CI workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/ci.yml"],
+   "what": "Pull-request and main-branch CI: test matrix over operating systems and feature sets, shell integration, check (MSRV, wasm, debug, release), UI tests, minimal versions, lockfile, docs, rustfmt, clippy, coverage and CITATION validation.",
+   "proof": [
+    {"at": ".github/workflows/ci.yml:82", "has": "make test-${{matrix.features}}"}
+   ]
+  },
+  {
+   "name": "Monthly Rust toolchain check",
+   "type": "lavoro a orario",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/rust-next.yml"],
+   "what": "Monthly run of the test matrix on stable, beta and nightly, and of the full tests after cargo update to the latest dependencies.",
+   "proof": [
+    {"at": ".github/workflows/rust-next.yml:8", "has": "cron: '3 3 3 * *'"}
+   ]
+  },
+  {
+   "name": "Audit workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/audit.yml", "deny.toml"],
+   "what": "cargo-deny checks of advisories, bans, licences and sources, and a zizmor scan of the workflows.",
+   "proof": [
+    {"at": ".github/workflows/audit.yml:50", "has": "EmbarkStudios/cargo-deny-action"}
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/post-release.yml", ".github/workflows/release-notes.py"],
+   "what": "On a v* tag, extracts the release notes from CHANGELOG.md and creates, then publishes, the GitHub release.",
+   "proof": [
+    {"at": ".github/workflows/post-release.yml:33", "has": "release-notes.py --tag ${TAG}"},
+    {"at": ".github/workflows/release-notes.py:14", "has": "default=\"CHANGELOG.md\""}
+   ]
+  },
+  {
+   "name": "Template update job",
+   "type": "lavoro a orario",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/template.yml"],
+   "what": "Monthly merge of the upstream Rust project template into a template-update branch with an auto-merged pull request.",
+   "proof": [
+    {"at": ".github/workflows/template.yml:8", "has": "cron: '1 1 1 * *'"}
+   ]
+  },
+  {
+   "name": "Pull request checks",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/pre-commit.yml", ".github/workflows/committed.yml", ".github/workflows/spelling.yml", ".pre-commit-config.yaml", "typos.toml", "committed.toml"],
+   "what": "pre-commit hooks through prek, conventional-commit linting with committed and spell checking with typos.",
+   "proof": [
+    {"at": ".github/workflows/pre-commit.yml:30", "has": "j178/prek-action"},
+    {"at": ".github/workflows/spelling.yml:27", "has": "crate-ci/typos"}
+   ]
+  },
+  {
+   "name": "Release configuration",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": ["release.toml", "Cargo.toml"],
+   "what": "cargo-release settings: crates.io owners, allowed branches, shared versions, the v{{version}} tag and the CHANGELOG and CITATION replacements.",
+   "proof": [
+    {"at": "release.toml:1", "has": "owners = ["},
+    {"at": "Cargo.toml:154", "has": "[package.metadata.release]"}
+   ]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [".github/renovate.json5"],
+   "what": "Renovate configuration: monthly schedule, pinned action digests, pre-commit updates.",
+   "proof": [
+    {"at": ".github/renovate.json5:2", "has": "helpers:pinGitHubActionDigests"}
+   ]
+  },
+  {
+   "name": "Repository settings",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [".github/settings.yml"],
+   "what": "Repository description, topics and merge options synced to GitHub by the Probot settings app.",
+   "proof": [
+    {"at": ".github/settings.yml:1", "has": "probot.github.io/apps/settings"}
+   ]
+  },
+
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["CONTRIBUTING.md:81", "release.toml:3"],
+   "what": "A contributor or maintainer who verifies changes, runs benchmarks and cuts releases.",
+   "proof": [
+    {"at": "CONTRIBUTING.md:81", "has": "$ make test-full"}
+   ]
+  },
+  {
+   "name": "CLI user",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["examples/demo.md:2", "clap_mangen/examples/man.rs:5"],
+   "what": "A person who runs a clap-based program in a terminal, asks for help or completes words in a shell.",
+   "proof": [
+    {"at": "examples/demo.md:2", "has": "$ demo --help"}
+   ]
+  },
+  {
+   "name": "Caller application",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "Rust program that depends on clap to parse its command line and to ship completions and man pages",
+   "mode": "in-process Rust API calls, derive macros at compile time, build scripts calling generate_to",
+   "evidence": ["README.md:18", "clap_complete/src/aot/generator/mod.rs:229", "clap_mangen/src/lib.rs:128"],
+   "what": "Any program outside the repository that adds clap and its companion crates as dependencies.",
+   "proof": [
+    {"at": "README.md:18", "has": "$ cargo add clap"}
+   ]
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["clap_builder/Cargo.toml:66", "clap_builder/src/output/fmt.rs:51"],
+   "what": "The terminal where a clap program reads its arguments and prints help, errors and generated scripts; its width drives help wrapping.",
+   "proof": [
+    {"at": "clap_builder/Cargo.toml:66", "has": "terminal_size"},
+    {"at": "clap_builder/src/output/fmt.rs:51", "has": "std::io::stdout().lock()"}
+   ]
+  },
+  {
+   "name": "User shell",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "the user's interactive shell (bash, zsh, fish, elvish, PowerShell or Nushell) that offers completions",
+   "mode": "sources a generated completion script, or calls the program back with COMPLETE set for dynamic candidates",
+   "evidence": ["clap_complete/src/aot/shells/shell.rs:15", "clap_complete/src/env/mod.rs:38"],
+   "what": "The shell of the person using a clap program.",
+   "proof": [
+    {"at": "clap_complete/src/env/mod.rs:38", "has": "source <(COMPLETE=bash your_program)"}
+   ]
+  },
+  {
+   "name": "Generated completion scripts",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": ["clap_complete/src/aot/generator/mod.rs:246"],
+   "what": "Completion script files written into a caller-chosen directory (often OUT_DIR of a build script).",
+   "proof": [
+    {"at": "clap_complete/src/aot/generator/mod.rs:246", "has": "File::create(&path)"}
+   ]
+  },
+  {
+   "name": "Generated man pages",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": ["clap_mangen/src/lib.rs:120"],
+   "what": "ROFF man page files, one per visible subcommand, written into a caller-chosen directory.",
+   "proof": [
+    {"at": "clap_mangen/src/lib.rs:120", "has": "std::fs::File::create(&filepath)"}
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository, pull requests, tags and releases",
+   "mode": "git pushes and pull requests; gh CLI calls from workflows",
+   "evidence": ["Cargo.toml:14", ".github/workflows/post-release.yml:38"],
+   "what": "Hosts clap-rs/clap, its tags, releases and pull requests, and triggers the workflows.",
+   "proof": [
+    {"at": "Cargo.toml:14", "has": "repository = \"https://github.com/clap-rs/clap\""}
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI runner for tests, checks, audits, releases and scheduled jobs",
+   "mode": "workflow YAML run on pull requests, pushes, tags and schedules",
+   "evidence": [".github/workflows/ci.yml:29"],
+   "what": "Runs the nine workflows of .github/workflows on Linux, Windows and macOS runners.",
+   "proof": [
+    {"at": ".github/workflows/ci.yml:66", "has": "runs-on: ${{ matrix.os }}"}
+   ]
+  },
+  {
+   "name": "crates.io",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "crates-io",
+   "family": "provider",
+   "role": "Rust package registry: source of dependencies and destination of published crates",
+   "mode": "cargo dependency resolution and cargo-release publication",
+   "evidence": ["Cargo.lock:444", "release.toml:1", "README.md:5"],
+   "what": "Serves the dependencies pinned in Cargo.lock and receives the published clap crates.",
+   "proof": [
+    {"at": "Cargo.lock:444", "has": "registry+https://github.com/rust-lang/crates.io-index"}
+   ]
+  },
+  {
+   "name": "docs.rs",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "hosted API documentation of each published version",
+   "mode": "builds rustdoc of the published crate with the features in package.metadata.docs.rs",
+   "evidence": ["Cargo.toml:147", "README.md:26"],
+   "what": "Builds and serves the clap documentation, tutorial and cookbook.",
+   "proof": [
+    {"at": "Cargo.toml:147", "has": "[package.metadata.docs.rs]"}
+   ]
+  },
+  {
+   "name": "Renovate",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "renovate",
+   "family": "provider",
+   "role": "automated dependency and action update bot",
+   "mode": "repository configuration file read by the bot, which opens pull requests",
+   "evidence": [".github/renovate.json5"],
+   "what": "Opens dependency update pull requests on the monthly schedule.",
+   "proof": [
+    {"at": ".github/renovate.json5:3", "has": "schedule: ["}
+   ]
+  },
+  {
+   "name": "Rust project template",
+   "type": "altro",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "upstream project template whose CI and lint setup is merged in monthly",
+   "mode": "git fetch and merge of its main branch from the template workflow",
+   "evidence": [".github/workflows/template.yml:15"],
+   "what": "The epage/_rust template repository.",
+   "proof": [
+    {"at": ".github/workflows/template.yml:15", "has": "TEMPLATE_URL: \"https://github.com/epage/_rust.git\""}
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Argument parsing with the builder API",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "Cookbook examples", "Command builder API", "Argument lexer", "Argument parser"],
+   "arrows": [
+    {"from": "CLI user", "to": "Cookbook examples", "data": "command line typed by the user", "kind": "attiva", "cite": "examples/pacman.rs:72", "has": "cli().get_matches()"},
+    {"from": "Cookbook examples", "to": "Command builder API", "data": "command definition with arguments and subcommands", "kind": "chiama", "cite": "examples/pacman.rs:4", "has": "Command::new(\"pacman\")"},
+    {"from": "Command builder API", "to": "Argument lexer", "data": "raw OS-string arguments", "kind": "chiama", "cite": "clap_builder/src/builder/command.rs:866", "has": "clap_lex::RawArgs::new(itr)"},
+    {"from": "Command builder API", "to": "Argument parser", "data": "built command and argument cursor", "kind": "chiama", "cite": "clap_builder/src/builder/command.rs:4360", "has": "Parser::new(self)"},
+    {"from": "Argument parser", "to": "Argument lexer", "data": "next lexed argument (long, short cluster, value or escape)", "kind": "chiama", "cite": "clap_builder/src/parser/parser.rs:106", "has": "raw_args.next(&mut args_cursor)"},
+    {"from": "Argument parser", "to": "Cookbook examples", "data": "validated argument matches (ArgMatches)", "kind": "legge", "cite": "examples/pacman.rs:78", "has": ".get_many::<String>(\"search\")"}
+   ],
+   "entries": [{"node": "CLI user", "kind": "comando", "what": "runs pacman with its arguments"}],
+   "effects": [{"node": "Cookbook examples", "kind": "returned value", "what": "typed argument values the program acts on"}]
+  },
+  {
+   "name": "Help, usage and error display",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "Argument parser", "Help and usage output", "Errors", "Terminal"],
+   "arrows": [
+    {"from": "CLI user", "to": "Argument parser", "data": "--help, --version or an invalid argument", "kind": "attiva", "cite": "clap_builder/src/parser/parser.rs:1621", "has": "fn help_err(&self, use_long: bool)"},
+    {"from": "Argument parser", "to": "Help and usage output", "data": "command and the arguments already used, for the usage line", "kind": "chiama", "cite": "clap_builder/src/parser/parser.rs:182", "has": "Usage::new(self.cmd).create_usage_with_title(&[])"},
+    {"from": "Argument parser", "to": "Errors", "data": "rendered help, or the error kind with its context and suggestions", "kind": "chiama", "cite": "clap_builder/src/parser/parser.rs:1623", "has": "ClapError::display_help(self.cmd, styled)"},
+    {"from": "Errors", "to": "Help and usage output", "data": "styled message, stream and color choice", "kind": "chiama", "cite": "clap_builder/src/error/mod.rs:278", "has": "Colorizer::new(self.stream(), color_when)"},
+    {"from": "Help and usage output", "to": "Terminal", "data": "colored help, usage or error text on stdout or stderr", "kind": "scrive", "cite": "clap_builder/src/output/fmt.rs:47", "has": "std::io::stderr().lock()"}
+   ],
+   "entries": [{"node": "CLI user", "kind": "comando", "what": "asks for help or version, or types a wrong argument"}],
+   "effects": [
+    {"node": "Terminal", "kind": "value shown", "what": "help, version or error message"},
+    {"node": "Errors", "kind": "state change", "what": "process exits with status 0 for help and version, 2 for a usage error"}
+   ]
+  },
+  {
+   "name": "Argument parsing with the derive API",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Cookbook examples", "Facade crate", "Derive macros", "Derive traits", "Command builder API", "Argument parser"],
+   "arrows": [
+    {"from": "Cookbook examples", "to": "Facade crate", "data": "derive(Parser) attribute imported from clap", "kind": "usa", "cite": "examples/demo.rs:1", "has": "use clap::Parser;"},
+    {"from": "Facade crate", "to": "Derive macros", "data": "re-exported derive macros", "kind": "usa", "cite": "src/lib.rs:93", "has": "pub use clap_derive::{self, Args, Parser, Subcommand, ValueEnum};"},
+    {"from": "Derive macros", "to": "Derive traits", "data": "generated CommandFactory and FromArgMatches implementations", "kind": "usa", "cite": "clap_derive/src/derives/into_app.rs:53", "has": "clap::CommandFactory for #item_name"},
+    {"from": "Cookbook examples", "to": "Derive traits", "data": "parse request", "kind": "chiama", "cite": "examples/demo.rs:17", "has": "Args::parse()"},
+    {"from": "Derive traits", "to": "Command builder API", "data": "generated command, then get_matches", "kind": "chiama", "cite": "clap_builder/src/derive.rs:32", "has": "<Self as CommandFactory>::command().get_matches()"},
+    {"from": "Command builder API", "to": "Argument parser", "data": "built command and arguments", "kind": "chiama", "cite": "clap_builder/src/builder/command.rs:4360", "has": "Parser::new(self)"},
+    {"from": "Argument parser", "to": "Derive macros", "data": "matched values taken out by the generated code", "kind": "legge", "cite": "clap_derive/src/derives/args.rs:674", "has": "remove_one::<#convert_type>"},
+    {"from": "Derive traits", "to": "Cookbook examples", "data": "typed arguments struct", "kind": "legge", "cite": "examples/demo.rs:19", "has": "for _ in 0..args.count"}
+   ],
+   "entries": [{"node": "Cookbook examples", "kind": "avvio di un processo", "what": "demo starts and calls Args::parse()"}],
+   "effects": [{"node": "Cookbook examples", "kind": "returned value", "what": "Args struct filled from the command line"}]
+  },
+  {
+   "name": "Completion script generation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Caller application", "Completion examples", "Nushell completion examples", "Static completion generators", "Command builder API", "Nushell generator", "Generated completion scripts"],
+   "arrows": [
+    {"from": "Caller application", "to": "Static completion generators", "data": "shell, command, binary name and output directory", "kind": "chiama", "cite": "clap_complete/src/aot/generator/mod.rs:229", "has": "pub fn generate_to<G, S, T>("},
+    {"from": "Completion examples", "to": "Static completion generators", "data": "chosen shell and command", "kind": "chiama", "cite": "clap_complete/examples/completion.rs:98", "has": "generate(generator, cmd, cmd.get_name().to_owned(), &mut io::stdout())"},
+    {"from": "Nushell completion examples", "to": "Static completion generators", "data": "Nushell generator and command", "kind": "chiama", "cite": "clap_complete_nushell/examples/nushell_completion.rs:11", "has": "generate(Nushell, &mut cmd"},
+    {"from": "Static completion generators", "to": "Command builder API", "data": "build of the command tree", "kind": "chiama", "cite": "clap_complete/src/aot/generator/mod.rs:294", "has": "cmd.build();"},
+    {"from": "Static completion generators", "to": "Nushell generator", "data": "built command and output buffer", "kind": "chiama", "cite": "clap_complete/src/aot/generator/mod.rs:295", "has": "generator.generate(cmd, buf);"},
+    {"from": "Static completion generators", "to": "Generated completion scripts", "data": "bash, zsh, fish, elvish or PowerShell completion script", "kind": "scrive", "cite": "clap_complete/src/aot/generator/mod.rs:246", "has": "File::create(&path)"},
+    {"from": "Nushell generator", "to": "Generated completion scripts", "data": "Nushell extern declarations", "kind": "scrive", "cite": "clap_complete_nushell/src/lib.rs:38", "has": "fn generate(&self, cmd: &Command, buf: &mut dyn std::io::Write)"}
+   ],
+   "entries": [
+    {"node": "Caller application", "kind": "comando", "what": "a build script or a subcommand calls generate_to or generate"},
+    {"node": "Completion examples", "kind": "comando", "what": "cargo run --example completion -- --generate=<shell>"}
+   ],
+   "effects": [{"node": "Generated completion scripts", "kind": "state change", "what": "completion script written to a file or to stdout for redirection"}]
+  },
+  {
+   "name": "Dynamic shell completion",
+   "area": "integrazioni esterne",
+   "types": ["funzionale"],
+   "nodes": ["User shell", "Completion examples", "Completion environment registration", "Dynamic completion engine", "Argument lexer", "Command builder API"],
+   "arrows": [
+    {"from": "User shell", "to": "Completion examples", "data": "program call with COMPLETE=<shell> and the words being completed", "kind": "chiama", "cite": "clap_complete/examples/dynamic.rs:19", "has": "CompleteEnv::with_factory(command).complete()"},
+    {"from": "Completion examples", "to": "Completion environment registration", "data": "command factory and process arguments", "kind": "chiama", "cite": "clap_complete/src/env/mod.rs:185", "has": "pub fn complete(self)"},
+    {"from": "Completion environment registration", "to": "Dynamic completion engine", "data": "command, words and cursor index", "kind": "chiama", "cite": "clap_complete/src/env/shells.rs:91", "has": "crate::engine::complete(cmd, args, index, current_dir)"},
+    {"from": "Dynamic completion engine", "to": "Command builder API", "data": "build of the command tree", "kind": "chiama", "cite": "clap_complete/src/engine/complete.rs:22", "has": "cmd.build();"},
+    {"from": "Dynamic completion engine", "to": "Argument lexer", "data": "words already typed", "kind": "chiama", "cite": "clap_complete/src/engine/complete.rs:24", "has": "clap_lex::RawArgs::new(args)"},
+    {"from": "Completion environment registration", "to": "User shell", "data": "registration script, or completion candidates", "kind": "trasferisce", "cite": "clap_complete/src/env/mod.rs:251", "has": "std::io::stdout().write_all(&buf)"}
+   ],
+   "entries": [{"node": "User shell", "kind": "controllo dell'interfaccia", "what": "TAB pressed, or the shell startup sourcing the registration"}],
+   "effects": [{"node": "User shell", "kind": "value shown", "what": "completion candidates offered, or completion registered"}]
+  },
+  {
+   "name": "Man page generation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "Man page example", "Caller application", "Man page renderer", "Command builder API", "Terminal", "Generated man pages"],
+   "arrows": [
+    {"from": "CLI user", "to": "Man page example", "data": "run of the example piped into man", "kind": "attiva", "cite": "clap_mangen/examples/man.rs:5", "has": "cargo run --example man | man -l -"},
+    {"from": "Man page example", "to": "Man page renderer", "data": "command definition", "kind": "chiama", "cite": "clap_mangen/examples/man.rs:37", "has": "Man::new(cmd).render(&mut io::stdout())"},
+    {"from": "Caller application", "to": "Man page renderer", "data": "command and output directory", "kind": "chiama", "cite": "clap_mangen/src/lib.rs:128", "has": "pub fn generate_to("},
+    {"from": "Man page renderer", "to": "Command builder API", "data": "command build and metadata reads", "kind": "chiama", "cite": "clap_mangen/src/lib.rs:31", "has": "cmd.build();"},
+    {"from": "Man page renderer", "to": "Terminal", "data": "ROFF manual page on stdout", "kind": "scrive", "cite": "clap_mangen/src/lib.rs:151", "has": "pub fn render(&self, w: &mut dyn Write)"},
+    {"from": "Man page renderer", "to": "Generated man pages", "data": "one ROFF page per visible subcommand", "kind": "scrive", "cite": "clap_mangen/src/lib.rs:120", "has": "std::fs::File::create(&filepath)"}
+   ],
+   "entries": [
+    {"node": "CLI user", "kind": "comando", "what": "cargo run --example man | man -l -"},
+    {"node": "Caller application", "kind": "comando", "what": "clap_mangen::generate_to from a build script or xtask"}
+   ],
+   "effects": [
+    {"node": "Terminal", "kind": "value shown", "what": "manual page displayed by man"},
+    {"node": "Generated man pages", "kind": "state change", "what": "man page files written"}
+   ]
+  },
+  {
+   "name": "Pull request test matrix",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["GitHub", "CI workflow", "Makefile targets", "Builder API tests", "Derive tests", "Derive compile-fail tests", "Example and UI snapshot tests", "Cookbook examples", "Lexer tests", "Man page tests", "Completion tests", "Nushell completion tests", "User shell"],
+   "arrows": [
+    {"from": "GitHub", "to": "CI workflow", "data": "pull request or push to a main branch", "kind": "attiva", "cite": ".github/workflows/ci.yml:7", "has": "pull_request:"},
+    {"from": "CI workflow", "to": "Makefile targets", "data": "make build-<features>, test-<features> and test-ui-<features>", "kind": "chiama", "cite": ".github/workflows/ci.yml:82", "has": "make test-${{matrix.features}}"},
+    {"from": "Makefile targets", "to": "Builder API tests", "data": "cargo test with the feature set over the workspace", "kind": "chiama", "cite": "Makefile:34", "has": "cargo test ${_FEATURES_${@:test-%=%}} ${ARGS}"},
+    {"from": "Makefile targets", "to": "Derive tests", "data": "cargo test with the feature set over the workspace", "kind": "chiama", "cite": "Makefile:34", "has": "cargo test ${_FEATURES_${@:test-%=%}} ${ARGS}"},
+    {"from": "Makefile targets", "to": "Example and UI snapshot tests", "data": "cargo test with the feature set over the workspace", "kind": "chiama", "cite": "Makefile:34", "has": "cargo test ${_FEATURES_${@:test-%=%}} ${ARGS}"},
+    {"from": "Makefile targets", "to": "Lexer tests", "data": "cargo test --workspace", "kind": "chiama", "cite": "Makefile:7", "has": "ARGS?=--workspace"},
+    {"from": "Makefile targets", "to": "Man page tests", "data": "cargo test --workspace", "kind": "chiama", "cite": "Makefile:7", "has": "ARGS?=--workspace"},
+    {"from": "Makefile targets", "to": "Derive compile-fail tests", "data": "cargo +1.100 test --test derive_ui", "kind": "chiama", "cite": "Makefile:40", "has": "--test derive_ui --features derive,unstable-derive-ui-tests"},
+    {"from": "Example and UI snapshot tests", "to": "Cookbook examples", "data": "compiled example binaries run against their .md transcripts", "kind": "chiama", "cite": "tests/examples.rs:39", "has": "trycmd::cargo::compile_examples"},
+    {"from": "CI workflow", "to": "Completion tests", "data": "cargo test -p clap_complete with unstable-dynamic and unstable-shell-tests", "kind": "chiama", "cite": ".github/workflows/ci.yml:106", "has": "cargo test -p clap_complete -F unstable-dynamic -F unstable-shell-tests"},
+    {"from": "Completion tests", "to": "User shell", "data": "completion requests typed into bash, zsh, fish or elvish in a pseudo-terminal", "kind": "chiama", "cite": "clap_complete/tests/testsuite/common.rs:401", "has": "pub(crate) fn load_runtime"},
+    {"from": "CI workflow", "to": "Nushell completion tests", "data": "cargo test -p clap_complete_nushell with unstable-shell-tests", "kind": "chiama", "cite": ".github/workflows/ci.yml:120", "has": "cargo test -p clap_complete_nushell -F unstable-shell-tests"},
+    {"from": "CI workflow", "to": "GitHub", "data": "Cobertura coverage report from cargo tarpaulin", "kind": "scrive", "cite": ".github/workflows/ci.yml:288", "has": "actions/upload-code-coverage"}
+   ],
+   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "pull request, or push to a *main branch"}],
+   "effects": [
+    {"node": "CI workflow", "kind": "state change", "what": "CI job passes or fails"},
+    {"node": "GitHub", "kind": "state change", "what": "coverage report uploaded"}
+   ]
+  },
+  {
+   "name": "Monthly toolchain and latest-dependency check",
+   "area": "esercizio",
+   "types": ["devops", "operativo"],
+   "nodes": ["Monthly Rust toolchain check", "Makefile targets", "Builder API tests", "crates.io"],
+   "arrows": [
+    {"from": "crates.io", "to": "Monthly Rust toolchain check", "data": "latest compatible dependency versions", "kind": "legge", "cite": ".github/workflows/rust-next.yml:117", "has": "run: cargo update"},
+    {"from": "Monthly Rust toolchain check", "to": "Makefile targets", "data": "make build-<features> and test-<features> on stable, beta and nightly", "kind": "chiama", "cite": ".github/workflows/rust-next.yml:79", "has": "make test-${{matrix.features}}"},
+    {"from": "Makefile targets", "to": "Builder API tests", "data": "cargo test with the feature set", "kind": "chiama", "cite": "Makefile:34", "has": "cargo test ${_FEATURES_${@:test-%=%}} ${ARGS}"}
+   ],
+   "entries": [{"node": "Monthly Rust toolchain check", "kind": "orario", "what": "cron 3 3 3 * * (03:03 on the 3rd of each month)"}],
+   "effects": [{"node": "Monthly Rust toolchain check", "kind": "state change", "what": "job passes or fails"}]
+  },
+  {
+   "name": "Crate release",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Developer", "Release configuration", "crates.io", "GitHub"],
+   "arrows": [
+    {"from": "Developer", "to": "Release configuration", "data": "release run on an allowed branch", "kind": "attiva", "cite": "release.toml:3", "has": "allow-branch = [\"main\", \"v*-main\"]"},
+    {"from": "Release configuration", "to": "crates.io", "data": "published crate versions with their owners", "kind": "trasferisce", "cite": "release.toml:1", "has": "owners = [\"github:clap-rs:Admins\""},
+    {"from": "Release configuration", "to": "GitHub", "data": "version tag v{{version}}", "kind": "trasferisce", "cite": "Cargo.toml:156", "has": "tag-name = \"v{{version}}\""}
+   ],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "runs cargo-release (the command itself is not written in the repository)"}],
+   "effects": [
+    {"node": "crates.io", "kind": "state change", "what": "new crate versions published"},
+    {"node": "GitHub", "kind": "state change", "what": "release tag pushed"}
+   ]
+  },
+  {
+   "name": "GitHub release creation",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["GitHub", "Release workflow"],
+   "arrows": [
+    {"from": "GitHub", "to": "Release workflow", "data": "pushed v* tag", "kind": "attiva", "cite": ".github/workflows/post-release.yml:9", "has": "- \"v*\""},
+    {"from": "Release workflow", "to": "GitHub", "data": "draft release with notes from CHANGELOG.md, then published", "kind": "chiama", "cite": ".github/workflows/post-release.yml:38", "has": "gh release create $TAG --verify-tag --draft"}
+   ],
+   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "push of a v* tag"}],
+   "effects": [{"node": "GitHub", "kind": "state change", "what": "GitHub release published"}]
+  },
+  {
+   "name": "Dependency and workflow audit",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["GitHub", "Audit workflow"],
+   "arrows": [
+    {"from": "GitHub", "to": "Audit workflow", "data": "pull request or push to main", "kind": "attiva", "cite": ".github/workflows/audit.yml:7", "has": "pull_request:"},
+    {"from": "Audit workflow", "to": "GitHub", "data": "advisory issues and check results", "kind": "scrive", "cite": ".github/workflows/audit.yml:35", "has": "issues: write"}
+   ],
+   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "pull request, or push to main"}],
+   "effects": [{"node": "GitHub", "kind": "state change", "what": "advisory issue or failed check"}]
+  },
+  {
+   "name": "Template synchronisation",
+   "area": "esercizio",
+   "types": ["devops", "operativo"],
+   "nodes": ["Template update job", "Rust project template", "GitHub"],
+   "arrows": [
+    {"from": "Rust project template", "to": "Template update job", "data": "template branch commits", "kind": "legge", "cite": ".github/workflows/template.yml:40", "has": "git fetch template"},
+    {"from": "Template update job", "to": "GitHub", "data": "template-update branch and auto-merged pull request", "kind": "chiama", "cite": ".github/workflows/template.yml:53", "has": "gh pr create --head template-update"}
+   ],
+   "entries": [{"node": "Template update job", "kind": "orario", "what": "cron 1 1 1 * * or manual dispatch"}],
+   "effects": [{"node": "GitHub", "kind": "state change", "what": "template merge pull request opened and set to auto-merge"}]
+  },
+  {
+   "name": "Dependency update pull requests",
+   "area": "esercizio",
+   "types": ["devops", "operativo"],
+   "nodes": ["Dependency update settings", "Renovate"],
+   "arrows": [
+    {"from": "Dependency update settings", "to": "Renovate", "data": "schedule, pinning and pre-commit update rules", "kind": "legge", "cite": ".github/renovate.json5:3", "has": "schedule: ["}
+   ],
+   "entries": [{"node": "Renovate", "kind": "orario", "what": "before 5am on the first day of the month"}],
+   "effects": [{"node": "Renovate", "kind": "state change", "what": "dependency update pull requests opened"}]
+  },
+  {
+   "name": "API documentation build",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["API documentation", "docs.rs"],
+   "arrows": [
+    {"from": "API documentation", "to": "docs.rs", "data": "crate docs, tutorials and cookbook built with unstable-doc", "kind": "legge", "cite": "src/lib.rs:84", "has": "#![cfg_attr(docsrs, feature(doc_cfg))]"}
+   ],
+   "entries": [{"node": "docs.rs", "kind": "evento del repository", "what": "a new version published on crates.io"}],
+   "effects": [{"node": "docs.rs", "kind": "value shown", "what": "documentation pages for the version"}]
+  },
+  {
+   "name": "Parser benchmarks",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Developer", "Benchmarks", "Command builder API"],
+   "arrows": [
+    {"from": "Developer", "to": "Benchmarks", "data": "benchmark run", "kind": "attiva", "cite": "clap_bench/Cargo.toml:20", "has": "[[bench]]"},
+    {"from": "Benchmarks", "to": "Command builder API", "data": "command builds and parses of sample argument lists", "kind": "chiama", "cite": "clap_bench/benches/simple.rs:27", "has": "create_app!().get_matches_from(vec![\"myprog\", \"-f\"])"}
+   ],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "runs the divan benchmarks of clap_bench"}],
+   "effects": [{"node": "Benchmarks", "kind": "value shown", "what": "timings per benchmark"}]
+  },
+  {
+   "name": "Pull request lint checks",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["GitHub", "Pull request checks"],
+   "arrows": [
+    {"from": "GitHub", "to": "Pull request checks", "data": "pull request or push to main", "kind": "attiva", "cite": ".github/workflows/pre-commit.yml:6", "has": "pull_request:"}
+   ],
+   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "pull request"}],
+   "effects": [{"node": "Pull request checks", "kind": "state change", "what": "hooks, commit messages and spelling pass or fail"}]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": false},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "Cargo.toml", "kind": "cargo-crate"},
+  {"path": "clap_builder", "manifest": "clap_builder/Cargo.toml", "kind": "cargo-crate"},
+  {"path": "clap_derive", "manifest": "clap_derive/Cargo.toml", "kind": "cargo-crate"},
+  {"path": "clap_lex", "manifest": "clap_lex/Cargo.toml", "kind": "cargo-crate"},
+  {"path": "clap_complete", "manifest": "clap_complete/Cargo.toml", "kind": "cargo-crate"},
+  {"path": "clap_complete_nushell", "manifest": "clap_complete_nushell/Cargo.toml", "kind": "cargo-crate"},
+  {"path": "clap_mangen", "manifest": "clap_mangen/Cargo.toml", "kind": "cargo-crate"},
+  {"path": "clap_bench", "manifest": "clap_bench/Cargo.toml", "kind": "cargo-crate"}
+ ],
+ "gaps": [
+  {"what": "README.md, CHANGELOG.md, CONTRIBUTING.md, AI_POLICY.md, CITATION.cff, LICENSE-APACHE, LICENSE-MIT, assets/clap.png, .gitignore, Cargo.lock and the README, CHANGELOG, CONTRIBUTING and LICENSE files of each crate have no node of their own.", "why": "Documentation, licences, the logo, git settings and the lockfile; CITATION.cff and CHANGELOG.md are only rewritten by the release configuration."},
+  {"what": ".github/ISSUE_TEMPLATE, .github/PULL_REQUEST_TEMPLATE.md and .github/FUNDING.yml are owned only by the Build and CI automation folder node.", "why": "GitHub issue and pull request templates and funding links: repository metadata, not part of any flow."},
+  {"what": "The cargo release command that reads release.toml and [package.metadata.release], and the publication to crates.io, are not written in the repository.", "why": "Only the cargo-release configuration is committed; the Crate release flow rests on that configuration, and no workflow publishes to crates.io."},
+  {"what": "How docs.rs is triggered and the Probot settings app that reads .github/settings.yml are not modelled as flows from the repository.", "why": "Both run outside the repository; only the configuration they read is committed."},
+  {"what": "The process environment read by Arg::env (builder/arg.rs) and by CompleteEnv (COMPLETE, _CLAP_COMPLETE_INDEX, _CLAP_IFS) is not a node.", "why": "These are variables of the calling program's process, chosen by the program that uses clap; they are part of the parser and completion flows, not a store of the project."},
+  {"what": "The RustSec advisory database read by cargo-deny, the zizmor scanner, prek, typos and committed are not external nodes.", "why": "They are tools and data fetched by GitHub Actions marketplace actions, not systems the clap code calls."},
+  {"what": "The derive flow shows code generation (Derive macros -> Derive traits) and runtime reads (Argument parser -> Derive macros) on the same node.", "why": "The proc macro runs at compile time in the caller's crate; the code it emits runs at parse time, and both are members of clap_derive."}
+ ]
+}

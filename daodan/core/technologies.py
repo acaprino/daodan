@@ -2,10 +2,10 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""Step 2 (`stack`): per-module frameworks, libraries, services and tools from Step 1's map and facts.
+"""The second half of `find_modules`: per-module frameworks, libraries, services and tools from its map and facts.
 
 Reads the stack step's record (`stack_recognition.ensure`: what the project's files show, recognized only by the pinned
-stack-analyser release, which reads files and executes nothing of the project, before `find_modules`), then Step 1's module
+stack-analyser release, which reads files and executes nothing of the project, before `find_modules`), then the module
 graph and pre-map facts (`packages`, `configured_services`, `services`, `docker_builds`, `excluded`, `toolchains`) without
 parsing a manifest again, and gives each module the technologies its files declare; the registry gives each entry's name,
 category, type, site and mark. Every concrete, logical and virtual module receives its
@@ -34,6 +34,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core.build_units import _family  # noqa: E402
 from daodan.core import confinement  # noqa: E402
+from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import premap  # noqa: E402
@@ -144,20 +145,14 @@ def _resolved_libraries(graph: dict, member: int) -> list[dict]:
     """The external packages reachable from a workspace member, including that member's own dev dependencies."""
     nodes = graph["nodes"]
     direct = {edge["to"] for edge in nodes[member]["dependencies"]}
-    pending = list(direct)
-    seen = {member}
-    result = []
-    while pending:
-        index = pending.pop()
-        if index in seen:
-            continue
-        seen.add(index)
-        node = nodes[index]
-        if "manifest" not in node and not node.get("local"):
-            result.append({"ecosystem": graph["ecosystem"], "name": node["name"], "version": node["version"],
-                           "direct": index in direct, "path": graph["path"]})
-        # Cargo builds a dependency without that dependency's own development requirements.
-        pending.extend(edge["to"] for edge in node["dependencies"] if edge.get("kind") != "dev")
+
+    def needs(index: int) -> list[int]:  # Cargo builds a dependency without that dependency's own development requirements
+        return [edge["to"] for edge in nodes[index]["dependencies"] if edge.get("kind") != "dev"]
+
+    result = [{"ecosystem": graph["ecosystem"], "name": nodes[index]["name"], "version": nodes[index]["version"],
+               "direct": index in direct, "path": graph["path"]}
+              for index in graph_algorithms.reachable(direct, needs) - {member}
+              if "manifest" not in nodes[index] and not nodes[index].get("local")]
     return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"]))
 
 
@@ -205,7 +200,7 @@ def _placed(sign: dict, declared: dict) -> dict:
 
 def derive(manifest: Path, registry: dict, facts: dict) -> dict:
 
-    """The stack record of `manifest` from the registry, the stack step's record and Step 1's `facts`; the signs of the
+    """The stack record of `manifest` from the registry, the stack step's record and the pre-map's `facts`; the signs of the
     sources the recogniser did not run come from the record beside `manifest`, as it is before this one replaces it
     (`merge`)."""
     recognized = stack_recognition.ensure(manifest, registry)

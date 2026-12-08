@@ -847,9 +847,11 @@ class CommentRewriter:
         if output_path is not None:
             output_path = _validate_output_path(Path(output_path), file_path)
 
-        content, newline, ends_with_newline = _read_preserving_newlines(file_path)
+        content, newline, _ = _read_preserving_newlines(file_path)
 
-        lines = content.splitlines()
+        # The comments carry the rows of the syntax tree, which end at "\n" only: `splitlines` also splits at a
+        # form feed and at the Unicode line separators, and would index another line.
+        lines = content.split("\n")
         analysis = self._analyze_impl(content, str(file_path), language, include_suggestions=True)
         if analysis.gap:
             return content, [
@@ -897,9 +899,15 @@ class CommentRewriter:
                     )
 
             elif comment.classification == CommentClassification.REWRITE and comment.suggestion:
+                marker = _line_marker_for(language)
+                if marker is None:
+                    changes.append(
+                        f"Line {comment.line_number}: [skipped] Rewrite not inserted - the line comment marker "
+                        f"of {language} is not known"
+                    )
+                    continue
                 indent = len(old_line) - len(old_line.lstrip())
                 indent_str = " " * indent
-                marker = _line_marker_for(language)
                 suggestion_lines = comment.suggestion.split("\n")
                 suggestion_text = "\n".join(
                     f"{indent_str}{marker} {line}" for line in suggestion_lines
@@ -917,10 +925,9 @@ class CommentRewriter:
             if 0 <= idx < len(lines):
                 lines.pop(idx)
         rewritten = "\n".join(lines)
-        if ends_with_newline:
-            rewritten += "\n"
 
-        if not dry_run:
+        # A file no comment of which changed is not written back onto itself.
+        if not dry_run and (line_modifications or lines_to_delete or output_path is not None):
             target = output_path or file_path
             if target.exists():
                 backup_path = target.with_suffix(target.suffix + ".tmp")
@@ -938,6 +945,7 @@ class CommentRewriter:
             else:
                 _write_preserving_newlines(target, rewritten, newline)
             changes.append(f"Wrote changes to: {target}")
+        if not dry_run:
             changes.append(FORMAT_UNDONE)
 
         return rewritten, changes
@@ -1001,7 +1009,9 @@ class CommentRewriter:
         return "\n".join(lines)
 
 
-def _line_marker_for(language: str) -> str:
+def _line_marker_for(language: str) -> str | None:
+    """The line comment marker of `language`, None for a language the table does not hold: a guessed marker
+    would insert a line that is code or visible text there."""
     return {
         "python": "#",
         "java": "//",
@@ -1011,7 +1021,7 @@ def _line_marker_for(language: str) -> str:
         "plsql": "--",
         "rust": "//",
         "go": "//",
-    }.get(language, "#")
+    }.get(language)
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,305 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "normcap",
+  "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync"
+      ],
+      "declared_in": "README.md:170",
+      "has": "uv sync",
+      "what": "Creates and synchronizes the Python project environment.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "-m",
+        "normcap"
+      ],
+      "declared_in": "README.md:176",
+      "has": "uv run python -m normcap",
+      "what": "Starts the Qt capture application from the checkout.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "from_docs": true,
+      "note": "The documented development setup requires Tesseract 5 and language data."
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "normcap"
+      ],
+      "declared_in": "README.md:89",
+      "has": "pip install normcap",
+      "what": "Installs the published Python package into the selected Python environment.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "normcap"
+      ],
+      "declared_in": "README.md:152",
+      "has": "normcap",
+      "what": "Starts the desktop app from the installed console script documented for Windows.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "normcap"
+          ],
+          "declared_in": "README.md:149"
+        }
+      ]
+    },
+    {
+      "unit": "normcap",
+      "kind": "tests",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "cicd-check"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:111",
+      "has": "uv run poe cicd-check",
+      "what": "Runs the CI formatting, checks, security tasks and pytest suite.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/actions/setup-python-uv/action.yaml:19"
+        }
+      ],
+      "note": "CI installs Tesseract and language data before executing the suite.",
+      "scope": "integration"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "bundle"
+      ],
+      "what": "Compiles translations and builds a native package.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:318",
+      "has": "uv run poe bundle",
+      "note": "The tagged release job builds native bundles on macOS, Windows and Ubuntu."
+    },
+    {
+      "unit": "normcap",
+      "kind": "debug",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "-m",
+        "normcap",
+        "--verbosity",
+        "debug"
+      ],
+      "what": "Starts the capture UI with more detailed application logging.",
+      "source": "proposal",
+      "root": ".",
+      "grade": "proposto",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "rests_on": [
+        "README.md:176",
+        "normcap/argparser.py:78",
+        "normcap/argparser.py:81"
+      ],
+      "why": "The documented source launcher uses the CLI parser, which defines the verbosity option."
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "build"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:141",
+      "has": "uv build",
+      "what": "Builds the Python package distributions with the Hatchling backend.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "bundle-dev"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:210",
+      "has": "uv run poe bundle-dev",
+      "what": "Compiles translations and builds the development Briefcase package.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "tests",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "quick-test"
+      ],
+      "what": "Runs the declared quick-test task with GUI-marked tests excluded.",
+      "source": "project",
+      "root": ".",
+      "declared_in": "pyproject.toml:113",
+      "has": "quick-test = [ { cmd = \"pytest -m 'not gui'\" }",
+      "runner": "pytest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "TESSDATA_PREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:203"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Overrides the local Tesseract language data directory if it is available.",
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:131"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/cicd.yaml:101"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "unit": "normcap",
+      "what": "Native desktop session and screen recording permissions",
+      "why": "Backend selection depends on the platform and permissions."
+    },
+    {
+      "class": "no_login",
+      "unit": "normcap",
+      "what": "Account setup",
+      "why": "Capture and recognition occur locally without an account workflow."
+    }
+  ]
+}

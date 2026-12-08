@@ -149,3 +149,77 @@ def bind_project(value: str | Path) -> Path:
     if not candidate.is_dir():
         raise ConfinementError(f"project must be an existing directory: {candidate}")
     return candidate.resolve(strict=True)
+
+
+@contextmanager
+def _source_stream(path: Path):
+    """Open a source file without following a swapped path on POSIX."""
+    if os.name == "nt":
+        with path.open("rb") as stream:
+            yield stream
+        return
+    directory = os.open(path.anchor, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for component in path.parts[1:-1]:
+            child = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        descriptor = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        with os.fdopen(descriptor, "rb") as stream:
+            yield stream
+    finally:
+        os.close(directory)
+
+
+def _check_windows_path(stream, path: Path) -> None:
+    """Verify the opened Windows handle still names the checked path before reading."""
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    final = ctypes.WinDLL("kernel32", use_last_error=True).GetFinalPathNameByHandleW
+    final.argtypes = [wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD]
+    final.restype = wintypes.DWORD
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = final(msvcrt.get_osfhandle(stream.fileno()), buffer, len(buffer), 0)
+    if not 0 < length < len(buffer):
+        raise OSError("the opened source path could not be verified")
+    actual = buffer.value
+    if actual.startswith("\\\\?\\UNC\\"):
+        actual = "\\\\" + actual[8:]
+    else:
+        actual = actual.removeprefix("\\\\?\\")
+    if os.path.normcase(actual) != os.path.normcase(str(path)):
+        raise OSError("the source path changed before it was opened")
+
+
+def read_source(root: Path, path: Path, limit: int, *, data: bytes | None = None) -> tuple[os.stat_result, bytes] | None:
+    """Return confined regular source bytes and their stat, or None when over the limit."""
+    path = path.absolute()
+    relative = path.relative_to(root)
+    if not relative.parts or ".." in relative.parts:
+        raise ConfinementError(f"source is outside {root}: {path}")
+    if os.name == "nt" or data is not None:
+        reject_link_chain(path)
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise OSError("not a regular file")
+    if data is not None:
+        return (before, data) if len(data) <= limit else None
+    if before.st_size > limit:
+        return None
+    with _source_stream(path) as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or (os.name != "nt" and not os.path.samestat(before, opened)):
+            raise OSError("source changed before it was opened")
+        if os.name == "nt":
+            _check_windows_path(stream, path)
+        if opened.st_size > limit:
+            return None
+        content = stream.read(opened.st_size + 1)
+        after = os.fstat(stream.fileno())
+        if len(content) != opened.st_size or (opened.st_size, opened.st_mtime_ns, opened.st_ctime_ns) != (
+            after.st_size, after.st_mtime_ns, after.st_ctime_ns
+        ):
+            raise OSError("source changed during the read")
+    return after, content

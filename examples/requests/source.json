@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/psf/requests",
+  "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "licence": "Apache-2.0",
+  "why": "Python HTTP library with public convenience functions, reusable sessions, a urllib3 transport adapter and pytest-based workflow coverage."
+}

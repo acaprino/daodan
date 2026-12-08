@@ -1,0 +1,271 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gui-for-singbox",
+  "modules": [
+    {
+      "name": "guiforcores",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": null,
+      "languages": [
+        "go",
+        "json",
+        "yaml"
+      ],
+      "technologies": [
+        "go",
+        "wails",
+        "systray"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.27.3",
+          "declared_in": "go.mod:3"
+        }
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Wails desktop app in Go that manages a sing-box core, with a system tray, and hosts the Vue interface in a webview."
+    },
+    {
+      "name": "frontend",
+      "root": "frontend",
+      "tool": "pnpm",
+      "manifest": "frontend/package.json",
+      "lockfile": "frontend/pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "vue",
+        "less",
+        "html"
+      ],
+      "technologies": [
+        "vue",
+        "vite",
+        "pinia",
+        "vue-router",
+        "vue-i18n",
+        "wails"
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "guiforcores",
+      "to": "frontend",
+      "kind": "embedded-assets",
+      "at": "main.go:21"
+    },
+    {
+      "from": "frontend",
+      "to": "guiforcores",
+      "kind": "wails-binding",
+      "at": "frontend/src/bridge/io.ts:1"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Wails desktop runtime",
+      "type": "servizio o API",
+      "declared_in": [
+        "main.go:40",
+        "main.go:96"
+      ],
+      "registry": "wails"
+    },
+    {
+      "name": "Operating system tray",
+      "type": "servizio o API",
+      "declared_in": [
+        "bridge/tray.go:13",
+        "bridge/tray.go:26"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:33",
+        ".github/workflows/release.yml:50"
+      ],
+      "registry": "github.actions"
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "guiforcores",
+        "symbol": "main.go::main",
+        "at": "main.go:30",
+        "what": "Wails native app entry point"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/main.ts:24",
+        "what": "Vue app mount"
+      }
+    ],
+    "screen": [
+      {
+        "module": "frontend",
+        "at": "frontend/src/router/routes.ts:13",
+        "what": "Overview"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/router/routes.ts:22",
+        "what": "Profiles"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/router/routes.ts:31",
+        "what": "Subscriptions"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/router/routes.ts:40",
+        "what": "Rulesets"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/router/routes.ts:49",
+        "what": "Plugins"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/router/routes.ts:58",
+        "what": "Scheduled tasks"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/router/routes.ts:67",
+        "what": "Settings"
+      }
+    ],
+    "event": [
+      {
+        "module": "frontend",
+        "at": "frontend/src/hooks/useAppLifecycle.ts:43",
+        "what": "Handles another app invocation"
+      },
+      {
+        "module": "frontend",
+        "at": "frontend/src/hooks/useAppLifecycle.ts:45",
+        "what": "Handles the native before-exit event"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "INVOKE",
+      "path": "ReadFile",
+      "caller": "frontend/src/bridge/io.ts:21",
+      "handler": "bridge/io.go:89",
+      "what": "Wails file bridge for loading local UI settings."
+    },
+    {
+      "method": "INVOKE",
+      "path": "WriteFile",
+      "caller": "frontend/src/bridge/io.ts:9",
+      "handler": "bridge/io.go:24",
+      "what": "Wails file bridge for persisting local UI settings."
+    }
+  ],
+  "external_calls": [
+    {
+      "to": "Wails desktop runtime",
+      "caller": "main.go:40",
+      "at": "main.go:40",
+      "kind": "native lifecycle",
+      "operation": "Run"
+    },
+    {
+      "to": "Wails desktop runtime",
+      "caller": "main.go:96",
+      "at": "main.go:96",
+      "kind": "native lifecycle",
+      "operation": "InitializeNotifications"
+    },
+    {
+      "to": "Wails desktop runtime",
+      "caller": "main.go:105",
+      "at": "main.go:105",
+      "kind": "native event",
+      "operation": "Emit the before-exit event"
+    },
+    {
+      "to": "Operating system tray",
+      "caller": "bridge/tray.go:12",
+      "at": "bridge/tray.go:12",
+      "kind": "platform tray",
+      "operation": "Initialize the system tray"
+    }
+  ],
+  "stores": {
+    "local UI settings YAML": {
+      "kind": "filesystem",
+      "declared_in": "frontend/src/constant/app.ts:18",
+      "reads": [
+        "frontend/src/stores/appSettings.ts:135",
+        "bridge/io.go:94"
+      ],
+      "writes": [
+        "frontend/src/stores/appSettings.ts:131",
+        "bridge/io.go:81"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "wails.json:5",
+      "what": "Wails frontend install, build and watcher configuration"
+    },
+    {
+      "at": "wails.json:9",
+      "what": "Wails generated binding output directory"
+    },
+    {
+      "at": "main.go:21",
+      "what": "Go embeds generated frontend assets"
+    },
+    {
+      "at": "go.mod:54",
+      "what": "Systray replacement module source"
+    },
+    {
+      "at": "go.sum",
+      "what": "Go dependency checksums"
+    },
+    {
+      "at": "frontend/vite.config.ts:18",
+      "what": "Alias for generated Wails bindings"
+    },
+    {
+      "at": "frontend/package.json:8",
+      "what": "Frontend type check and production build scripts"
+    },
+    {
+      "at": ".github/workflows/release.yml:39",
+      "what": "Shared frontend artifact dependency between native jobs"
+    },
+    {
+      "at": ".github/workflows/rolling-release.yml:37",
+      "what": "Standalone rolling frontend asset build"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No public HTTP routing recorded for the desktop shell.",
+      "why": "Vue Router handles local hash routes and the bridges described here are Wails IPC."
+    },
+    {
+      "what": "External core configuration and networking behavior.",
+      "why": "The case is scoped to the app shell, locally stored UI settings and development/build commands."
+    }
+  ]
+}

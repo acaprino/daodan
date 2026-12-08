@@ -1,0 +1,43 @@
+{
+  "case": "python-semver",
+  "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+  "needs": [
+    {
+      "units": ["semver"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["pysemver", "--version"],
+      "port": null,
+      "declared_in": "pyproject.toml:62"
+    },
+    {
+      "units": ["semver"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["python3", "-m", "semver", "--version"],
+      "port": null,
+      "declared_in": "src/semver/__main__.py:5"
+    },
+    {
+      "units": ["semver"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["tox"],
+      "port": null,
+      "declared_in": "docs/contribute/run-test-suite.rst:17"
+    },
+    {
+      "units": ["semver"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["pytest"],
+      "port": null,
+      "declared_in": "tox.ini:21"
+    }
+  ],
+  "gaps": []
+}

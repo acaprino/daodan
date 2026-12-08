@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/ratatui/ratatui",
+  "commit": "9ecdde77b658b899a447c076c264f9011df2d8a6",
+  "licence": "MIT",
+  "why": "Rust terminal UI workspace with a public library, independent backend and widget crates, and runnable examples that exercise rendering and terminal lifecycle."
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/chakra-ui/chakra-ui",
+ "commit": "d8d067df7c3796f7570f201e2056dfa813dafd0a",
+ "licence": "MIT",
+ "why": "pnpm monorepo of the Chakra UI React component library (styled system on Emotion, default theme, charts, Panda preset), its CLI and codemod, a Next.js documentation site whose JSON API feeds the CLI and an Express/stdio MCP server, a Storybook and twelve framework sandboxes: the case proves a library-first system with many runnable interfaces, cross-module HTTP calls to a deployed docs site, committed generated registries and changesets releases."
+}

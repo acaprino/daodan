@@ -1,401 +1,2205 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "next-subscriptions",
- "modules": [
-  {
-   "name": null,
-   "root": ".",
-   "tool": "pnpm",
-   "manifest": "package.json",
-   "lockfile": "pnpm-lock.yaml",
-   "languages": ["typescript", "javascript", "css", "sql"],
-   "toolchains": [
-    {"tool": "typescript", "version": "^5.4.5", "declared_in": "package.json"},
-    {"tool": "pnpm", "version": "lockfile 6.0", "declared_in": "pnpm-lock.yaml"},
-    {"tool": "supabase", "version": "^1.172.2", "declared_in": "package.json"},
-    {"tool": "postgres", "version": "15", "declared_in": "supabase/config.toml"}
-   ],
-   "technologies": ["nextjs", "react", "typescript", "tailwind", "postcss", "autoprefixer", "tailwindcss-animate", "css-modules", "radixui", "shadcn", "lucideicons", "class-variance-authority", "classnames", "clsx", "tailwind-merge", "react-merge-refs", "supabase", "postgresql", "stripe", "vercel", "eslint", "prettier", "pnpm"],
-   "start": {"command": "next dev --turbo", "declared_in": "package.json", "port": 3000},
-   "build": {"command": "next build", "declared_in": "package.json"},
-   "lint": {"command": "next lint", "declared_in": "package.json"},
-   "test": null
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "name": "Supabase", "registry": "supabase", "type": "servizio o API",
-   "declared_in": ["package.json:28", "package.json:27", "package.json:55", "supabase/config.toml"],
-   "used_by": ["utils/supabase/server.ts::createClient", "utils/supabase/client.ts::createClient", "utils/supabase/middleware.ts::createClient", "utils/supabase/admin.ts::supabaseAdmin"],
-   "note": "the platform: its SDK packages, its CLI and its local services; what the code uses of it are supabase.auth and supabase.postgres"
-  },
-  {
-   "name": "Supabase Postgres", "registry": "supabase.postgres", "type": "database",
-   "declared_in": ["utils/supabase/server.ts:12", "utils/supabase/admin.ts:16", "supabase/config.toml:25", "schema.sql", "supabase/migrations/20230530034630_init.sql"],
-   "used_by": ["utils/supabase/queries.ts::getSubscription", "utils/supabase/queries.ts::getProducts", "utils/supabase/queries.ts::getUserDetails", "utils/supabase/admin.ts::upsertProductRecord", "utils/supabase/admin.ts::upsertPriceRecord", "utils/supabase/admin.ts::deleteProductRecord", "utils/supabase/admin.ts::deletePriceRecord", "utils/supabase/admin.ts::upsertCustomerToSupabase", "utils/supabase/admin.ts::createOrRetrieveCustomer", "utils/supabase/admin.ts::copyBillingDetailsToCustomer", "utils/supabase/admin.ts::manageSubscriptionStatusChange"]
-  },
-  {
-   "name": "Supabase Auth", "registry": "supabase.auth", "type": "autenticazione",
-   "declared_in": ["supabase/config.toml:68", "utils/supabase/server.ts:10", "utils/supabase/client.ts:6"],
-   "used_by": ["utils/auth-helpers/server.ts::SignOut", "utils/auth-helpers/server.ts::signInWithEmail", "utils/auth-helpers/server.ts::requestPasswordUpdate", "utils/auth-helpers/server.ts::signInWithPassword", "utils/auth-helpers/server.ts::signUp", "utils/auth-helpers/server.ts::updatePassword", "utils/auth-helpers/server.ts::updateEmail", "utils/auth-helpers/server.ts::updateName", "utils/auth-helpers/client.ts::signInWithOAuth", "app/auth/callback/route.ts::GET", "app/auth/reset_password/route.ts::GET", "utils/supabase/middleware.ts::updateSession", "utils/supabase/queries.ts::getUser", "utils/stripe/server.ts::checkoutWithStripe", "utils/stripe/server.ts::createStripePortal", "components/ui/Navbar/Navbar.tsx::Navbar", "app/signin/[id]/page.tsx::SignIn"]
-  },
-  {
-   "name": "Stripe", "registry": "stripe", "type": "gateway",
-   "declared_in": ["package.json:37", "package.json:26", "utils/stripe/config.ts:3", "utils/stripe/client.ts:7"],
-   "used_by": ["utils/stripe/server.ts::checkoutWithStripe", "utils/stripe/server.ts::createStripePortal", "utils/supabase/admin.ts::createCustomerInStripe", "utils/supabase/admin.ts::createOrRetrieveCustomer", "utils/supabase/admin.ts::copyBillingDetailsToCustomer", "utils/supabase/admin.ts::manageSubscriptionStatusChange", "utils/stripe/client.ts::getStripe", "components/ui/Pricing/Pricing.tsx::handleStripeCheckout", "app/api/webhooks/route.ts::POST"]
-  },
-  {
-   "name": "GitHub OAuth", "registry": "github.oauth", "type": "autenticazione",
-   "declared_in": ["components/ui/AuthForms/OauthSignIn.tsx:18", "supabase/config.toml:130", ".env.example:2"],
-   "used_by": [],
-   "note": "reached by Supabase Auth, never by the code of the project, which only names the provider"
-  },
-  {
-   "name": "Vercel", "registry": "vercel", "type": "servizio o API",
-   "declared_in": ["utils/helpers.ts:11", "README.md:34"],
-   "used_by": ["utils/helpers.ts::getURL"]
-  },
-  {
-   "name": "Inbucket", "registry": "inbucket", "type": "servizio o API",
-   "declared_in": ["supabase/config.toml:55"],
-   "used_by": [],
-   "note": "only among the local Supabase services: it catches the e-mails of Supabase Auth"
-  }
- ],
- "entry_points": {
-  "route": [
-   {"module": ".", "method": "GET", "path": "/", "kind": "page", "handler": "app/page.tsx::PricingPage", "at": "app/page.tsx:9", "literal": "PricingPage", "middleware": "middleware.ts::middleware"},
-   {"module": ".", "method": "GET", "path": "/account", "kind": "page", "handler": "app/account/page.tsx::Account", "at": "app/account/page.tsx:12", "literal": "Account", "middleware": "middleware.ts::middleware"},
-   {"module": ".", "method": "GET", "path": "/signin", "kind": "page", "handler": "app/signin/page.tsx::SignIn", "at": "app/signin/page.tsx:5", "literal": "SignIn", "middleware": "middleware.ts::middleware"},
-   {"module": ".", "method": "GET", "path": "/signin/[id]", "kind": "page", "handler": "app/signin/[id]/page.tsx::SignIn", "at": "app/signin/[id]/page.tsx:20", "literal": "SignIn", "middleware": "middleware.ts::middleware"},
-   {"module": ".", "method": "POST", "path": "/api/webhooks", "kind": "route handler", "handler": "app/api/webhooks/route.ts::POST", "at": "app/api/webhooks/route.ts:24", "literal": "POST", "middleware": "middleware.ts::middleware"},
-   {"module": ".", "method": "GET", "path": "/auth/callback", "kind": "route handler", "handler": "app/auth/callback/route.ts::GET", "at": "app/auth/callback/route.ts:6", "literal": "GET", "middleware": "middleware.ts::middleware"},
-   {"module": ".", "method": "GET", "path": "/auth/reset_password", "kind": "route handler", "handler": "app/auth/reset_password/route.ts::GET", "at": "app/auth/reset_password/route.ts:6", "literal": "GET", "middleware": "middleware.ts::middleware"},
-   {"module": ".", "method": "GET", "path": "/opengraph-image.png", "kind": "metadata file", "handler": null, "static": "app/opengraph-image.png", "at": "app/opengraph-image.png"},
-   {"module": ".", "method": "GET", "path": "/*", "kind": "static files", "handler": null, "static": "public", "at": "public"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "next-subscriptions",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript",
+        "css",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "typescript",
+          "version": "^5.4.5",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "pnpm",
+          "version": "lockfile 6.0",
+          "declared_in": "pnpm-lock.yaml"
+        },
+        {
+          "tool": "supabase",
+          "version": "^1.172.2",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "postgres",
+          "version": "15",
+          "declared_in": "supabase/config.toml"
+        }
+      ],
+      "technologies": [
+        "nextjs",
+        "react",
+        "typescript",
+        "tailwind",
+        "postcss",
+        "autoprefixer",
+        "tailwindcss-animate",
+        "css-modules",
+        "radixui",
+        "shadcn",
+        "lucideicons",
+        "class-variance-authority",
+        "classnames",
+        "clsx",
+        "tailwind-merge",
+        "react-merge-refs",
+        "supabase",
+        "postgresql",
+        "stripe",
+        "vercel",
+        "eslint",
+        "prettier",
+        "pnpm"
+      ],
+      "start": {
+        "command": "next dev --turbo",
+        "declared_in": "package.json",
+        "port": 3000
+      },
+      "build": {
+        "command": "next build",
+        "declared_in": "package.json"
+      },
+      "lint": {
+        "command": "next lint",
+        "declared_in": "package.json"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "Next.js subscription payments app that signs users in with Supabase, sells plans through Stripe Checkout and syncs products, prices and subscriptions from a Stripe webhook."
+    }
   ],
-  "page": [
-   {"module": ".", "template": "app/page.tsx", "route": "/", "title": "Pricing Plans", "layout": "RootLayout", "components": ["Pricing", "LogoCloud"], "rendered_by": "app/page.tsx::PricingPage"},
-   {"module": ".", "template": "app/account/page.tsx", "route": "/account", "title": "Account", "layout": "RootLayout", "components": ["CustomerPortalForm", "NameForm", "EmailForm"], "rendered_by": "app/account/page.tsx::Account"},
-   {"module": ".", "template": "app/signin/page.tsx", "route": "/signin", "title": null, "layout": "RootLayout", "note": "draws nothing: it redirects to /signin/{view}", "rendered_by": "app/signin/page.tsx::SignIn"},
-   {"module": ".", "template": "app/signin/[id]/page.tsx", "route": "/signin/[id]", "title": "Sign In, Sign Up, Reset Password or Update Password, after the id", "layout": "RootLayout", "values": ["email_signin", "password_signin", "forgot_password", "update_password", "signup"], "components": ["PasswordSignIn", "EmailSignIn", "ForgotPassword", "UpdatePassword", "SignUp", "Separator", "OauthSignIn"], "rendered_by": "app/signin/[id]/page.tsx::SignIn"}
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Supabase",
+      "registry": "supabase",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:28",
+        "package.json:27",
+        "package.json:55",
+        "supabase/config.toml"
+      ],
+      "used_by": [
+        "utils/supabase/server.ts::createClient",
+        "utils/supabase/client.ts::createClient",
+        "utils/supabase/middleware.ts::createClient",
+        "utils/supabase/admin.ts::supabaseAdmin"
+      ],
+      "note": "the platform: its SDK packages, its CLI and its local services; what the code uses of it are supabase.auth and supabase.postgres"
+    },
+    {
+      "name": "Supabase Postgres",
+      "registry": "supabase.postgres",
+      "type": "database",
+      "declared_in": [
+        "utils/supabase/server.ts:12",
+        "utils/supabase/admin.ts:16",
+        "supabase/config.toml:25",
+        "schema.sql",
+        "supabase/migrations/20230530034630_init.sql"
+      ],
+      "used_by": [
+        "utils/supabase/queries.ts::getSubscription",
+        "utils/supabase/queries.ts::getProducts",
+        "utils/supabase/queries.ts::getUserDetails",
+        "utils/supabase/admin.ts::upsertProductRecord",
+        "utils/supabase/admin.ts::upsertPriceRecord",
+        "utils/supabase/admin.ts::deleteProductRecord",
+        "utils/supabase/admin.ts::deletePriceRecord",
+        "utils/supabase/admin.ts::upsertCustomerToSupabase",
+        "utils/supabase/admin.ts::createOrRetrieveCustomer",
+        "utils/supabase/admin.ts::copyBillingDetailsToCustomer",
+        "utils/supabase/admin.ts::manageSubscriptionStatusChange"
+      ]
+    },
+    {
+      "name": "Supabase Auth",
+      "registry": "supabase.auth",
+      "type": "autenticazione",
+      "declared_in": [
+        "supabase/config.toml:68",
+        "utils/supabase/server.ts:10",
+        "utils/supabase/client.ts:6"
+      ],
+      "used_by": [
+        "utils/auth-helpers/server.ts::SignOut",
+        "utils/auth-helpers/server.ts::signInWithEmail",
+        "utils/auth-helpers/server.ts::requestPasswordUpdate",
+        "utils/auth-helpers/server.ts::signInWithPassword",
+        "utils/auth-helpers/server.ts::signUp",
+        "utils/auth-helpers/server.ts::updatePassword",
+        "utils/auth-helpers/server.ts::updateEmail",
+        "utils/auth-helpers/server.ts::updateName",
+        "utils/auth-helpers/client.ts::signInWithOAuth",
+        "app/auth/callback/route.ts::GET",
+        "app/auth/reset_password/route.ts::GET",
+        "utils/supabase/middleware.ts::updateSession",
+        "utils/supabase/queries.ts::getUser",
+        "utils/stripe/server.ts::checkoutWithStripe",
+        "utils/stripe/server.ts::createStripePortal",
+        "components/ui/Navbar/Navbar.tsx::Navbar",
+        "app/signin/[id]/page.tsx::SignIn"
+      ]
+    },
+    {
+      "name": "Stripe",
+      "registry": "stripe",
+      "type": "gateway",
+      "declared_in": [
+        "package.json:37",
+        "package.json:26",
+        "utils/stripe/config.ts:3",
+        "utils/stripe/client.ts:7"
+      ],
+      "used_by": [
+        "utils/stripe/server.ts::checkoutWithStripe",
+        "utils/stripe/server.ts::createStripePortal",
+        "utils/supabase/admin.ts::createCustomerInStripe",
+        "utils/supabase/admin.ts::createOrRetrieveCustomer",
+        "utils/supabase/admin.ts::copyBillingDetailsToCustomer",
+        "utils/supabase/admin.ts::manageSubscriptionStatusChange",
+        "utils/stripe/client.ts::getStripe",
+        "components/ui/Pricing/Pricing.tsx::handleStripeCheckout",
+        "app/api/webhooks/route.ts::POST"
+      ]
+    },
+    {
+      "name": "GitHub OAuth",
+      "registry": "github.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "components/ui/AuthForms/OauthSignIn.tsx:18",
+        "supabase/config.toml:130",
+        ".env.example:2"
+      ],
+      "used_by": [],
+      "note": "reached by Supabase Auth, never by the code of the project, which only names the provider"
+    },
+    {
+      "name": "Vercel",
+      "registry": "vercel",
+      "type": "servizio o API",
+      "declared_in": [
+        "utils/helpers.ts:11",
+        "README.md:34"
+      ],
+      "used_by": [
+        "utils/helpers.ts::getURL"
+      ]
+    },
+    {
+      "name": "Inbucket",
+      "registry": "inbucket",
+      "type": "servizio o API",
+      "declared_in": [
+        "supabase/config.toml:55"
+      ],
+      "used_by": [],
+      "note": "only among the local Supabase services: it catches the e-mails of Supabase Auth"
+    }
   ],
-  "layout": [
-   {"module": ".", "template": "app/layout.tsx", "symbol": "app/layout.tsx::RootLayout", "at": "app/layout.tsx:22", "components": ["Navbar", "Footer", "Toaster"], "title": "Next.js Subscription Starter"}
+  "entry_points": {
+    "route": [
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/",
+        "kind": "page",
+        "handler": "app/page.tsx::PricingPage",
+        "at": "app/page.tsx:9",
+        "literal": "PricingPage",
+        "middleware": "middleware.ts::middleware"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/account",
+        "kind": "page",
+        "handler": "app/account/page.tsx::Account",
+        "at": "app/account/page.tsx:12",
+        "literal": "Account",
+        "middleware": "middleware.ts::middleware"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/signin",
+        "kind": "page",
+        "handler": "app/signin/page.tsx::SignIn",
+        "at": "app/signin/page.tsx:5",
+        "literal": "SignIn",
+        "middleware": "middleware.ts::middleware"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/signin/[id]",
+        "kind": "page",
+        "handler": "app/signin/[id]/page.tsx::SignIn",
+        "at": "app/signin/[id]/page.tsx:20",
+        "literal": "SignIn",
+        "middleware": "middleware.ts::middleware"
+      },
+      {
+        "module": ".",
+        "method": "POST",
+        "path": "/api/webhooks",
+        "kind": "route handler",
+        "handler": "app/api/webhooks/route.ts::POST",
+        "at": "app/api/webhooks/route.ts:24",
+        "literal": "POST",
+        "middleware": "middleware.ts::middleware"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/auth/callback",
+        "kind": "route handler",
+        "handler": "app/auth/callback/route.ts::GET",
+        "at": "app/auth/callback/route.ts:6",
+        "literal": "GET",
+        "middleware": "middleware.ts::middleware"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/auth/reset_password",
+        "kind": "route handler",
+        "handler": "app/auth/reset_password/route.ts::GET",
+        "at": "app/auth/reset_password/route.ts:6",
+        "literal": "GET",
+        "middleware": "middleware.ts::middleware"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/opengraph-image.png",
+        "kind": "metadata file",
+        "handler": null,
+        "static": "app/opengraph-image.png",
+        "at": "app/opengraph-image.png"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/*",
+        "kind": "static files",
+        "handler": null,
+        "static": "public",
+        "at": "public"
+      }
+    ],
+    "page": [
+      {
+        "module": ".",
+        "template": "app/page.tsx",
+        "route": "/",
+        "title": "Pricing Plans",
+        "layout": "RootLayout",
+        "components": [
+          "Pricing",
+          "LogoCloud"
+        ],
+        "rendered_by": "app/page.tsx::PricingPage"
+      },
+      {
+        "module": ".",
+        "template": "app/account/page.tsx",
+        "route": "/account",
+        "title": "Account",
+        "layout": "RootLayout",
+        "components": [
+          "CustomerPortalForm",
+          "NameForm",
+          "EmailForm"
+        ],
+        "rendered_by": "app/account/page.tsx::Account"
+      },
+      {
+        "module": ".",
+        "template": "app/signin/page.tsx",
+        "route": "/signin",
+        "title": null,
+        "layout": "RootLayout",
+        "note": "draws nothing: it redirects to /signin/{view}",
+        "rendered_by": "app/signin/page.tsx::SignIn"
+      },
+      {
+        "module": ".",
+        "template": "app/signin/[id]/page.tsx",
+        "route": "/signin/[id]",
+        "title": "Sign In, Sign Up, Reset Password or Update Password, after the id",
+        "layout": "RootLayout",
+        "values": [
+          "email_signin",
+          "password_signin",
+          "forgot_password",
+          "update_password",
+          "signup"
+        ],
+        "components": [
+          "PasswordSignIn",
+          "EmailSignIn",
+          "ForgotPassword",
+          "UpdatePassword",
+          "SignUp",
+          "Separator",
+          "OauthSignIn"
+        ],
+        "rendered_by": "app/signin/[id]/page.tsx::SignIn"
+      }
+    ],
+    "layout": [
+      {
+        "module": ".",
+        "template": "app/layout.tsx",
+        "symbol": "app/layout.tsx::RootLayout",
+        "at": "app/layout.tsx:22",
+        "components": [
+          "Navbar",
+          "Footer",
+          "Toaster"
+        ],
+        "title": "Next.js Subscription Starter"
+      }
+    ],
+    "server_action": [
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::redirectToPath",
+        "at": "utils/auth-helpers/server.ts:14",
+        "used_by": [
+          "utils/auth-helpers/client.ts:25"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::SignOut",
+        "at": "utils/auth-helpers/server.ts:18",
+        "used_by": [
+          "components/ui/Navbar/Navlinks.tsx:37"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::signInWithEmail",
+        "at": "utils/auth-helpers/server.ts:35",
+        "used_by": [
+          "components/ui/AuthForms/EmailSignIn.tsx:27"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::requestPasswordUpdate",
+        "at": "utils/auth-helpers/server.ts:89",
+        "used_by": [
+          "components/ui/AuthForms/ForgotPassword.tsx:27"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::signInWithPassword",
+        "at": "utils/auth-helpers/server.ts:134",
+        "used_by": [
+          "components/ui/AuthForms/PasswordSignIn.tsx:25"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::signUp",
+        "at": "utils/auth-helpers/server.ts:166",
+        "used_by": [
+          "components/ui/AuthForms/Signup.tsx:23"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::updatePassword",
+        "at": "utils/auth-helpers/server.ts:225",
+        "used_by": [
+          "components/ui/AuthForms/UpdatePassword.tsx:21"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::updateEmail",
+        "at": "utils/auth-helpers/server.ts:267",
+        "used_by": [
+          "components/ui/AccountForms/EmailForm.tsx:26"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/auth-helpers/server.ts::updateName",
+        "at": "utils/auth-helpers/server.ts:308",
+        "used_by": [
+          "components/ui/AccountForms/NameForm.tsx:22"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/stripe/server.ts::checkoutWithStripe",
+        "at": "utils/stripe/server.ts:21",
+        "used_by": [
+          "components/ui/Pricing/Pricing.tsx:57"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "utils/stripe/server.ts::createStripePortal",
+        "at": "utils/stripe/server.ts:122",
+        "used_by": [
+          "components/ui/AccountForms/CustomerPortalForm.tsx:42"
+        ]
+      }
+    ],
+    "action": [
+      {
+        "label": "Logo",
+        "in": "components/ui/Navbar/Navlinks.tsx",
+        "at": "components/ui/Navbar/Navlinks.tsx:21",
+        "does": "GET /"
+      },
+      {
+        "label": "Pricing",
+        "in": "components/ui/Navbar/Navlinks.tsx",
+        "at": "components/ui/Navbar/Navlinks.tsx:25",
+        "does": "GET /"
+      },
+      {
+        "label": "Account",
+        "in": "components/ui/Navbar/Navlinks.tsx",
+        "at": "components/ui/Navbar/Navlinks.tsx:29",
+        "does": "GET /account"
+      },
+      {
+        "label": "Sign out",
+        "in": "components/ui/Navbar/Navlinks.tsx",
+        "at": "components/ui/Navbar/Navlinks.tsx:37",
+        "does": "server action SignOut",
+        "handler": "utils/auth-helpers/server.ts::SignOut"
+      },
+      {
+        "label": "Sign In",
+        "in": "components/ui/Navbar/Navlinks.tsx",
+        "at": "components/ui/Navbar/Navlinks.tsx:44",
+        "does": "GET /signin"
+      },
+      {
+        "label": "Skip to content",
+        "in": "components/ui/Navbar/Navbar.tsx",
+        "at": "components/ui/Navbar/Navbar.tsx:14",
+        "does": "moves to the content of the page (#skip)"
+      },
+      {
+        "label": "ACME",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:12",
+        "does": "GET /"
+      },
+      {
+        "label": "Home",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:25",
+        "does": "GET /"
+      },
+      {
+        "label": "About",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:33",
+        "does": "GET /"
+      },
+      {
+        "label": "Careers",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:41",
+        "does": "GET /"
+      },
+      {
+        "label": "Blog",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:49",
+        "does": "GET /"
+      },
+      {
+        "label": "Privacy Policy",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:66",
+        "does": "GET /"
+      },
+      {
+        "label": "Terms of Use",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:74",
+        "does": "GET /"
+      },
+      {
+        "label": "Github Repository",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:86",
+        "does": "opens https://github.com/vercel/nextjs-subscription-payments"
+      },
+      {
+        "label": "Vercel.com Link",
+        "in": "components/ui/Footer/Footer.tsx",
+        "at": "components/ui/Footer/Footer.tsx:101",
+        "does": "opens https://vercel.com"
+      },
+      {
+        "label": "Stripe Dashboard",
+        "in": "components/ui/Pricing/Pricing.tsx",
+        "at": "components/ui/Pricing/Pricing.tsx:93",
+        "does": "opens https://dashboard.stripe.com/products, when there is no plan"
+      },
+      {
+        "label": "Monthly billing",
+        "in": "components/ui/Pricing/Pricing.tsx",
+        "at": "components/ui/Pricing/Pricing.tsx:120",
+        "does": "shows the monthly prices"
+      },
+      {
+        "label": "Yearly billing",
+        "in": "components/ui/Pricing/Pricing.tsx",
+        "at": "components/ui/Pricing/Pricing.tsx:133",
+        "does": "shows the yearly prices"
+      },
+      {
+        "label": "Subscribe, or Manage when subscribed",
+        "in": "components/ui/Pricing/Pricing.tsx",
+        "at": "components/ui/Pricing/Pricing.tsx:189",
+        "does": "server action checkoutWithStripe, then redirect to Stripe Checkout; GET /signin/signup without a session",
+        "handler": "components/ui/Pricing/Pricing.tsx::handleStripeCheckout"
+      },
+      {
+        "label": "Next.js Link",
+        "in": "components/ui/LogoCloud/LogoCloud.tsx",
+        "at": "components/ui/LogoCloud/LogoCloud.tsx:9",
+        "does": "opens https://nextjs.org"
+      },
+      {
+        "label": "Vercel.com Link",
+        "in": "components/ui/LogoCloud/LogoCloud.tsx",
+        "at": "components/ui/LogoCloud/LogoCloud.tsx:18",
+        "does": "opens https://vercel.com"
+      },
+      {
+        "label": "stripe.com Link",
+        "in": "components/ui/LogoCloud/LogoCloud.tsx",
+        "at": "components/ui/LogoCloud/LogoCloud.tsx:27",
+        "does": "opens https://stripe.com"
+      },
+      {
+        "label": "supabase.io Link",
+        "in": "components/ui/LogoCloud/LogoCloud.tsx",
+        "at": "components/ui/LogoCloud/LogoCloud.tsx:36",
+        "does": "opens https://supabase.io"
+      },
+      {
+        "label": "github.com Link",
+        "in": "components/ui/LogoCloud/LogoCloud.tsx",
+        "at": "components/ui/LogoCloud/LogoCloud.tsx:45",
+        "does": "opens https://github.com"
+      },
+      {
+        "label": "Open customer portal",
+        "in": "components/ui/AccountForms/CustomerPortalForm.tsx",
+        "at": "components/ui/AccountForms/CustomerPortalForm.tsx:60",
+        "does": "server action createStripePortal, then the address of the portal",
+        "handler": "components/ui/AccountForms/CustomerPortalForm.tsx::handleStripePortalRequest"
+      },
+      {
+        "label": "Choose your plan",
+        "in": "components/ui/AccountForms/CustomerPortalForm.tsx",
+        "at": "components/ui/AccountForms/CustomerPortalForm.tsx:72",
+        "does": "GET /"
+      },
+      {
+        "label": "Update Name",
+        "in": "components/ui/AccountForms/NameForm.tsx",
+        "at": "components/ui/AccountForms/NameForm.tsx:45",
+        "does": "server action updateName; nothing when the name is the same",
+        "handler": "components/ui/AccountForms/NameForm.tsx::handleSubmit"
+      },
+      {
+        "label": "Update Email",
+        "in": "components/ui/AccountForms/EmailForm.tsx",
+        "at": "components/ui/AccountForms/EmailForm.tsx:51",
+        "does": "server action updateEmail; nothing when the e-mail is the same",
+        "handler": "components/ui/AccountForms/EmailForm.tsx::handleSubmit"
+      },
+      {
+        "label": "Sign in (e-mail and password)",
+        "in": "components/ui/AuthForms/PasswordSignIn.tsx",
+        "at": "components/ui/AuthForms/PasswordSignIn.tsx:34",
+        "does": "server action signInWithPassword",
+        "handler": "components/ui/AuthForms/PasswordSignIn.tsx::handleSubmit"
+      },
+      {
+        "label": "Forgot your password?",
+        "in": "components/ui/AuthForms/PasswordSignIn.tsx",
+        "at": "components/ui/AuthForms/PasswordSignIn.tsx:70",
+        "does": "GET /signin/forgot_password"
+      },
+      {
+        "label": "Sign in via magic link",
+        "in": "components/ui/AuthForms/PasswordSignIn.tsx",
+        "at": "components/ui/AuthForms/PasswordSignIn.tsx:76",
+        "does": "GET /signin/email_signin"
+      },
+      {
+        "label": "Don't have an account? Sign up",
+        "in": "components/ui/AuthForms/PasswordSignIn.tsx",
+        "at": "components/ui/AuthForms/PasswordSignIn.tsx:82",
+        "does": "GET /signin/signup"
+      },
+      {
+        "label": "Sign in (magic link)",
+        "in": "components/ui/AuthForms/EmailSignIn.tsx",
+        "at": "components/ui/AuthForms/EmailSignIn.tsx:36",
+        "does": "server action signInWithEmail",
+        "handler": "components/ui/AuthForms/EmailSignIn.tsx::handleSubmit"
+      },
+      {
+        "label": "Sign in with email and password",
+        "in": "components/ui/AuthForms/EmailSignIn.tsx",
+        "at": "components/ui/AuthForms/EmailSignIn.tsx:66",
+        "does": "GET /signin/password_signin"
+      },
+      {
+        "label": "Don't have an account? Sign up",
+        "in": "components/ui/AuthForms/EmailSignIn.tsx",
+        "at": "components/ui/AuthForms/EmailSignIn.tsx:71",
+        "does": "GET /signin/signup"
+      },
+      {
+        "label": "Send Email",
+        "in": "components/ui/AuthForms/ForgotPassword.tsx",
+        "at": "components/ui/AuthForms/ForgotPassword.tsx:36",
+        "does": "server action requestPasswordUpdate",
+        "handler": "components/ui/AuthForms/ForgotPassword.tsx::handleSubmit"
+      },
+      {
+        "label": "Sign in with email and password",
+        "in": "components/ui/AuthForms/ForgotPassword.tsx",
+        "at": "components/ui/AuthForms/ForgotPassword.tsx:64",
+        "does": "GET /signin/password_signin"
+      },
+      {
+        "label": "Sign in via magic link",
+        "in": "components/ui/AuthForms/ForgotPassword.tsx",
+        "at": "components/ui/AuthForms/ForgotPassword.tsx:70",
+        "does": "GET /signin/email_signin"
+      },
+      {
+        "label": "Don't have an account? Sign up",
+        "in": "components/ui/AuthForms/ForgotPassword.tsx",
+        "at": "components/ui/AuthForms/ForgotPassword.tsx:76",
+        "does": "GET /signin/signup"
+      },
+      {
+        "label": "Sign up",
+        "in": "components/ui/AuthForms/Signup.tsx",
+        "at": "components/ui/AuthForms/Signup.tsx:32",
+        "does": "server action signUp",
+        "handler": "components/ui/AuthForms/Signup.tsx::handleSubmit"
+      },
+      {
+        "label": "Sign in with email and password",
+        "in": "components/ui/AuthForms/Signup.tsx",
+        "at": "components/ui/AuthForms/Signup.tsx:69",
+        "does": "GET /signin/password_signin"
+      },
+      {
+        "label": "Sign in via magic link",
+        "in": "components/ui/AuthForms/Signup.tsx",
+        "at": "components/ui/AuthForms/Signup.tsx:75",
+        "does": "GET /signin/email_signin"
+      },
+      {
+        "label": "Update Password",
+        "in": "components/ui/AuthForms/UpdatePassword.tsx",
+        "at": "components/ui/AuthForms/UpdatePassword.tsx:30",
+        "does": "server action updatePassword",
+        "handler": "components/ui/AuthForms/UpdatePassword.tsx::handleSubmit"
+      },
+      {
+        "label": "GitHub",
+        "in": "components/ui/AuthForms/OauthSignIn.tsx",
+        "at": "components/ui/AuthForms/OauthSignIn.tsx:38",
+        "does": "browser call signInWithOAuth, then the sign-in of GitHub through Supabase Auth",
+        "handler": "utils/auth-helpers/client.ts::signInWithOAuth"
+      },
+      {
+        "label": "close of a toast",
+        "in": "components/ui/Toasts/toaster.tsx",
+        "at": "components/ui/Toasts/toaster.tsx:62",
+        "does": "closes the notification"
+      }
+    ],
+    "hook": [
+      {
+        "module": ".",
+        "symbol": "middleware.ts::middleware",
+        "at": "middleware.ts:4",
+        "runs": "before every request whose path is not _next/static, _next/image, favicon.ico or an image file"
+      },
+      {
+        "module": ".",
+        "symbol": "components/ui/Toasts/toaster.tsx::Toaster",
+        "at": "components/ui/Toasts/toaster.tsx:21",
+        "runs": "in the browser, every time the parameters of the address change"
+      }
+    ],
+    "trigger": [
+      {
+        "module": ".",
+        "symbol": "schema.sql::on_auth_user_created",
+        "at": "schema.sql:30",
+        "handler": "schema.sql::handle_new_user",
+        "runs": "in the database, after a row is inserted in auth.users"
+      }
+    ],
+    "event": [
+      {
+        "module": ".",
+        "what": "product.created",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:43",
+        "handler": "utils/supabase/admin.ts::upsertProductRecord"
+      },
+      {
+        "module": ".",
+        "what": "product.updated",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:44",
+        "handler": "utils/supabase/admin.ts::upsertProductRecord"
+      },
+      {
+        "module": ".",
+        "what": "price.created",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:47",
+        "handler": "utils/supabase/admin.ts::upsertPriceRecord"
+      },
+      {
+        "module": ".",
+        "what": "price.updated",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:48",
+        "handler": "utils/supabase/admin.ts::upsertPriceRecord"
+      },
+      {
+        "module": ".",
+        "what": "price.deleted",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:51",
+        "handler": "utils/supabase/admin.ts::deletePriceRecord"
+      },
+      {
+        "module": ".",
+        "what": "product.deleted",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:54",
+        "handler": "utils/supabase/admin.ts::deleteProductRecord"
+      },
+      {
+        "module": ".",
+        "what": "customer.subscription.created",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:57",
+        "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"
+      },
+      {
+        "module": ".",
+        "what": "customer.subscription.updated",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:58",
+        "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"
+      },
+      {
+        "module": ".",
+        "what": "customer.subscription.deleted",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:59",
+        "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"
+      },
+      {
+        "module": ".",
+        "what": "checkout.session.completed (mode subscription)",
+        "from": "Stripe",
+        "at": "app/api/webhooks/route.ts:67",
+        "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"
+      }
+    ],
+    "main": [],
+    "scheduled": [],
+    "test": []
+  },
+  "routes": [
+    {
+      "caller": "components/ui/Navbar/Navlinks.tsx:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Navbar/Navlinks.tsx:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Navbar/Navlinks.tsx:29",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account"
+    },
+    {
+      "caller": "components/ui/Navbar/Navlinks.tsx:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "app/signin/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/Footer/Footer.tsx:12",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Footer/Footer.tsx:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Footer/Footer.tsx:33",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Footer/Footer.tsx:41",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Footer/Footer.tsx:49",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Footer/Footer.tsx:66",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Footer/Footer.tsx:74",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/AccountForms/CustomerPortalForm.tsx:72",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage"
+    },
+    {
+      "caller": "components/ui/Pricing/Pricing.tsx:54",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/signup",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "router.push"
+    },
+    {
+      "caller": "components/ui/Pricing/Pricing.tsx:69",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "router.push of the current path with an error"
+    },
+    {
+      "caller": "components/ui/AuthForms/EmailSignIn.tsx:66",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/password_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/EmailSignIn.tsx:71",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/signup",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/ForgotPassword.tsx:64",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/password_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/ForgotPassword.tsx:70",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/email_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/ForgotPassword.tsx:76",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/signup",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/PasswordSignIn.tsx:70",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/forgot_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/PasswordSignIn.tsx:76",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/email_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/PasswordSignIn.tsx:82",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/signup",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/Signup.tsx:69",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/password_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "components/ui/AuthForms/Signup.tsx:75",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/email_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn"
+    },
+    {
+      "caller": "app/account/page.tsx:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "app/signin/page.tsx::SignIn",
+      "how": "redirect"
+    },
+    {
+      "caller": "app/signin/page.tsx:10",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/{defaultView}",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "redirect"
+    },
+    {
+      "caller": "app/signin/[id]/page.tsx:41",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/{viewProp}",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "redirect"
+    },
+    {
+      "caller": "app/signin/[id]/page.tsx:52",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "redirect"
+    },
+    {
+      "caller": "app/signin/[id]/page.tsx:54",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "app/signin/page.tsx::SignIn",
+      "how": "redirect"
+    },
+    {
+      "caller": "app/auth/callback/route.ts:20",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "app/signin/page.tsx::SignIn",
+      "how": "redirect with an error"
+    },
+    {
+      "caller": "app/auth/callback/route.ts:31",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "redirect with a status"
+    },
+    {
+      "caller": "app/auth/reset_password/route.ts:20",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/forgot_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "redirect with an error"
+    },
+    {
+      "caller": "app/auth/reset_password/route.ts:31",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/update_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "redirect with a status"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:32",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "app/signin/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:66",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/email_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:73",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/email_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:80",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/email_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:112",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/forgot_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:118",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/forgot_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:125",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/forgot_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:148",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/password_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:154",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:157",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/password_signin",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:192",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/signup",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:197",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:204",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/signup",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:210",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:216",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/signup",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:246",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/update_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:252",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:258",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin/[id]",
+      "address": "/signin/update_password",
+      "handler": "app/signin/[id]/page.tsx::SignIn",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:274",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:295",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:301",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:319",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:325",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:331",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "address answered by a server action, pushed by the router",
+      "sent_at": "utils/auth-helpers/client.ts:22"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:37",
+      "module": ".",
+      "method": "GET",
+      "path": "/auth/callback",
+      "handler": "app/auth/callback/route.ts::GET",
+      "from": "Supabase Auth",
+      "how": "return address of the magic link"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:167",
+      "module": ".",
+      "method": "GET",
+      "path": "/auth/callback",
+      "handler": "app/auth/callback/route.ts::GET",
+      "from": "Supabase Auth",
+      "how": "return address of the confirmation link"
+    },
+    {
+      "caller": "utils/auth-helpers/client.ts:37",
+      "module": ".",
+      "method": "GET",
+      "path": "/auth/callback",
+      "handler": "app/auth/callback/route.ts::GET",
+      "from": "Supabase Auth",
+      "how": "return address of the third-party sign-in"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:90",
+      "module": ".",
+      "method": "GET",
+      "path": "/auth/reset_password",
+      "handler": "app/auth/reset_password/route.ts::GET",
+      "from": "Supabase Auth",
+      "how": "return address of the reset link"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:283",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "from": "Supabase Auth",
+      "how": "return address of the e-mail change links"
+    },
+    {
+      "caller": "utils/stripe/server.ts:63",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "from": "Stripe",
+      "how": "cancel address of the checkout"
+    },
+    {
+      "caller": "utils/stripe/server.ts:64",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "from": "Stripe",
+      "how": "success address of the checkout: the path the Pricing Plans page passes"
+    },
+    {
+      "caller": "utils/stripe/server.ts:104",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "error address answered by a server action (the current path), pushed by the router",
+      "sent_at": "components/ui/Pricing/Pricing.tsx:64"
+    },
+    {
+      "caller": "utils/stripe/server.ts:112",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::PricingPage",
+      "how": "error address answered by a server action (the current path), pushed by the router",
+      "sent_at": "components/ui/Pricing/Pricing.tsx:64"
+    },
+    {
+      "caller": "utils/stripe/server.ts:155",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "from": "Stripe",
+      "how": "return address of the customer portal"
+    },
+    {
+      "caller": "utils/stripe/server.ts:168",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "error address answered by a server action (the current path), pushed by the router",
+      "sent_at": "components/ui/AccountForms/CustomerPortalForm.tsx:44"
+    },
+    {
+      "caller": "utils/stripe/server.ts:174",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "app/account/page.tsx::Account",
+      "how": "error address answered by a server action (the current path), pushed by the router",
+      "sent_at": "components/ui/AccountForms/CustomerPortalForm.tsx:44"
+    },
+    {
+      "caller": "package.json:10",
+      "module": ".",
+      "method": "POST",
+      "path": "/api/webhooks",
+      "handler": "app/api/webhooks/route.ts::POST",
+      "from": "Stripe",
+      "how": "events forwarded to the local server by the Stripe CLI"
+    }
   ],
-  "server_action": [
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::redirectToPath", "at": "utils/auth-helpers/server.ts:14", "used_by": ["utils/auth-helpers/client.ts:25"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::SignOut", "at": "utils/auth-helpers/server.ts:18", "used_by": ["components/ui/Navbar/Navlinks.tsx:37"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::signInWithEmail", "at": "utils/auth-helpers/server.ts:35", "used_by": ["components/ui/AuthForms/EmailSignIn.tsx:27"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::requestPasswordUpdate", "at": "utils/auth-helpers/server.ts:89", "used_by": ["components/ui/AuthForms/ForgotPassword.tsx:27"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::signInWithPassword", "at": "utils/auth-helpers/server.ts:134", "used_by": ["components/ui/AuthForms/PasswordSignIn.tsx:25"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::signUp", "at": "utils/auth-helpers/server.ts:166", "used_by": ["components/ui/AuthForms/Signup.tsx:23"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::updatePassword", "at": "utils/auth-helpers/server.ts:225", "used_by": ["components/ui/AuthForms/UpdatePassword.tsx:21"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::updateEmail", "at": "utils/auth-helpers/server.ts:267", "used_by": ["components/ui/AccountForms/EmailForm.tsx:26"]},
-   {"module": ".", "symbol": "utils/auth-helpers/server.ts::updateName", "at": "utils/auth-helpers/server.ts:308", "used_by": ["components/ui/AccountForms/NameForm.tsx:22"]},
-   {"module": ".", "symbol": "utils/stripe/server.ts::checkoutWithStripe", "at": "utils/stripe/server.ts:21", "used_by": ["components/ui/Pricing/Pricing.tsx:57"]},
-   {"module": ".", "symbol": "utils/stripe/server.ts::createStripePortal", "at": "utils/stripe/server.ts:122", "used_by": ["components/ui/AccountForms/CustomerPortalForm.tsx:42"]}
+  "external_calls": [
+    {
+      "caller": "utils/auth-helpers/server.ts:22",
+      "to": "supabase.auth",
+      "what": "auth.signOut"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:59",
+      "to": "supabase.auth",
+      "what": "auth.signInWithOtp: magic link by e-mail, no new account"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:106",
+      "to": "supabase.auth",
+      "what": "auth.resetPasswordForEmail"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:141",
+      "to": "supabase.auth",
+      "what": "auth.signInWithPassword"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:182",
+      "to": "supabase.auth",
+      "what": "auth.signUp"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:240",
+      "to": "supabase.auth",
+      "what": "auth.updateUser: password"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:286",
+      "to": "supabase.auth",
+      "what": "auth.updateUser: e-mail"
+    },
+    {
+      "caller": "utils/auth-helpers/server.ts:313",
+      "to": "supabase.auth",
+      "what": "auth.updateUser: full name in the metadata"
+    },
+    {
+      "caller": "utils/auth-helpers/client.ts:38",
+      "to": "supabase.auth",
+      "what": "auth.signInWithOAuth, from the browser"
+    },
+    {
+      "caller": "app/auth/callback/route.ts:15",
+      "to": "supabase.auth",
+      "what": "auth.exchangeCodeForSession"
+    },
+    {
+      "caller": "app/auth/reset_password/route.ts:15",
+      "to": "supabase.auth",
+      "what": "auth.exchangeCodeForSession"
+    },
+    {
+      "caller": "utils/supabase/middleware.ts:71",
+      "to": "supabase.auth",
+      "what": "auth.getUser, which refreshes the session"
+    },
+    {
+      "caller": "utils/supabase/queries.ts:7",
+      "to": "supabase.auth",
+      "what": "auth.getUser"
+    },
+    {
+      "caller": "components/ui/Navbar/Navbar.tsx:10",
+      "to": "supabase.auth",
+      "what": "auth.getUser"
+    },
+    {
+      "caller": "app/signin/[id]/page.tsx:49",
+      "to": "supabase.auth",
+      "what": "auth.getUser"
+    },
+    {
+      "caller": "utils/stripe/server.ts:31",
+      "to": "supabase.auth",
+      "what": "auth.getUser"
+    },
+    {
+      "caller": "utils/stripe/server.ts:128",
+      "to": "supabase.auth",
+      "what": "auth.getUser"
+    },
+    {
+      "caller": "utils/supabase/queries.ts:13",
+      "to": "supabase.postgres",
+      "what": "select of subscriptions with prices and products, trialing or active"
+    },
+    {
+      "caller": "utils/supabase/queries.ts:23",
+      "to": "supabase.postgres",
+      "what": "select of active products with their active prices"
+    },
+    {
+      "caller": "utils/supabase/queries.ts:35",
+      "to": "supabase.postgres",
+      "what": "select of the row of users"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:31",
+      "to": "supabase.postgres",
+      "what": "upsert of products"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:56",
+      "to": "supabase.postgres",
+      "what": "upsert of prices, tried again up to three times while the product is missing"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:78",
+      "to": "supabase.postgres",
+      "what": "delete of products"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:88",
+      "to": "supabase.postgres",
+      "what": "delete of prices"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:97",
+      "to": "supabase.postgres",
+      "what": "upsert of customers"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:124",
+      "to": "supabase.postgres",
+      "what": "select of customers by user"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:157",
+      "to": "supabase.postgres",
+      "what": "update of customers"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:202",
+      "to": "supabase.postgres",
+      "what": "update of users: billing address and payment method"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:218",
+      "to": "supabase.postgres",
+      "what": "select of customers by Stripe customer"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:267",
+      "to": "supabase.postgres",
+      "what": "upsert of subscriptions"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:108",
+      "to": "stripe",
+      "what": "customers.create"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:136",
+      "to": "stripe",
+      "what": "customers.retrieve"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:142",
+      "to": "stripe",
+      "what": "customers.list by e-mail"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:200",
+      "to": "stripe",
+      "what": "customers.update: name, phone and address"
+    },
+    {
+      "caller": "utils/supabase/admin.ts:228",
+      "to": "stripe",
+      "what": "subscriptions.retrieve with the default payment method"
+    },
+    {
+      "caller": "utils/stripe/server.ts:89",
+      "to": "stripe",
+      "what": "checkout.sessions.create"
+    },
+    {
+      "caller": "utils/stripe/server.ts:153",
+      "to": "stripe",
+      "what": "billingPortal.sessions.create"
+    },
+    {
+      "caller": "utils/stripe/client.ts:7",
+      "to": "stripe",
+      "what": "loadStripe, from the browser"
+    },
+    {
+      "caller": "components/ui/Pricing/Pricing.tsx:79",
+      "to": "stripe",
+      "what": "redirectToCheckout, from the browser"
+    },
+    {
+      "caller": "fixtures/stripe-fixtures.json:8",
+      "to": "stripe",
+      "what": "POST /v1/products, two products, sent by the Stripe CLI (line 50 is the second)"
+    },
+    {
+      "caller": "fixtures/stripe-fixtures.json:20",
+      "to": "stripe",
+      "what": "POST /v1/prices, four prices, sent by the Stripe CLI (the others are at lines 35, 62 and 77)"
+    }
   ],
-  "action": [
-   {"label": "Logo", "in": "components/ui/Navbar/Navlinks.tsx", "at": "components/ui/Navbar/Navlinks.tsx:21", "does": "GET /"},
-   {"label": "Pricing", "in": "components/ui/Navbar/Navlinks.tsx", "at": "components/ui/Navbar/Navlinks.tsx:25", "does": "GET /"},
-   {"label": "Account", "in": "components/ui/Navbar/Navlinks.tsx", "at": "components/ui/Navbar/Navlinks.tsx:29", "does": "GET /account"},
-   {"label": "Sign out", "in": "components/ui/Navbar/Navlinks.tsx", "at": "components/ui/Navbar/Navlinks.tsx:37", "does": "server action SignOut", "handler": "utils/auth-helpers/server.ts::SignOut"},
-   {"label": "Sign In", "in": "components/ui/Navbar/Navlinks.tsx", "at": "components/ui/Navbar/Navlinks.tsx:44", "does": "GET /signin"},
-   {"label": "Skip to content", "in": "components/ui/Navbar/Navbar.tsx", "at": "components/ui/Navbar/Navbar.tsx:14", "does": "moves to the content of the page (#skip)"},
-   {"label": "ACME", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:12", "does": "GET /"},
-   {"label": "Home", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:25", "does": "GET /"},
-   {"label": "About", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:33", "does": "GET /"},
-   {"label": "Careers", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:41", "does": "GET /"},
-   {"label": "Blog", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:49", "does": "GET /"},
-   {"label": "Privacy Policy", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:66", "does": "GET /"},
-   {"label": "Terms of Use", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:74", "does": "GET /"},
-   {"label": "Github Repository", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:86", "does": "opens https://github.com/vercel/nextjs-subscription-payments"},
-   {"label": "Vercel.com Link", "in": "components/ui/Footer/Footer.tsx", "at": "components/ui/Footer/Footer.tsx:101", "does": "opens https://vercel.com"},
-   {"label": "Stripe Dashboard", "in": "components/ui/Pricing/Pricing.tsx", "at": "components/ui/Pricing/Pricing.tsx:93", "does": "opens https://dashboard.stripe.com/products, when there is no plan"},
-   {"label": "Monthly billing", "in": "components/ui/Pricing/Pricing.tsx", "at": "components/ui/Pricing/Pricing.tsx:120", "does": "shows the monthly prices"},
-   {"label": "Yearly billing", "in": "components/ui/Pricing/Pricing.tsx", "at": "components/ui/Pricing/Pricing.tsx:133", "does": "shows the yearly prices"},
-   {"label": "Subscribe, or Manage when subscribed", "in": "components/ui/Pricing/Pricing.tsx", "at": "components/ui/Pricing/Pricing.tsx:189", "does": "server action checkoutWithStripe, then redirect to Stripe Checkout; GET /signin/signup without a session", "handler": "components/ui/Pricing/Pricing.tsx::handleStripeCheckout"},
-   {"label": "Next.js Link", "in": "components/ui/LogoCloud/LogoCloud.tsx", "at": "components/ui/LogoCloud/LogoCloud.tsx:9", "does": "opens https://nextjs.org"},
-   {"label": "Vercel.com Link", "in": "components/ui/LogoCloud/LogoCloud.tsx", "at": "components/ui/LogoCloud/LogoCloud.tsx:18", "does": "opens https://vercel.com"},
-   {"label": "stripe.com Link", "in": "components/ui/LogoCloud/LogoCloud.tsx", "at": "components/ui/LogoCloud/LogoCloud.tsx:27", "does": "opens https://stripe.com"},
-   {"label": "supabase.io Link", "in": "components/ui/LogoCloud/LogoCloud.tsx", "at": "components/ui/LogoCloud/LogoCloud.tsx:36", "does": "opens https://supabase.io"},
-   {"label": "github.com Link", "in": "components/ui/LogoCloud/LogoCloud.tsx", "at": "components/ui/LogoCloud/LogoCloud.tsx:45", "does": "opens https://github.com"},
-   {"label": "Open customer portal", "in": "components/ui/AccountForms/CustomerPortalForm.tsx", "at": "components/ui/AccountForms/CustomerPortalForm.tsx:60", "does": "server action createStripePortal, then the address of the portal", "handler": "components/ui/AccountForms/CustomerPortalForm.tsx::handleStripePortalRequest"},
-   {"label": "Choose your plan", "in": "components/ui/AccountForms/CustomerPortalForm.tsx", "at": "components/ui/AccountForms/CustomerPortalForm.tsx:72", "does": "GET /"},
-   {"label": "Update Name", "in": "components/ui/AccountForms/NameForm.tsx", "at": "components/ui/AccountForms/NameForm.tsx:45", "does": "server action updateName; nothing when the name is the same", "handler": "components/ui/AccountForms/NameForm.tsx::handleSubmit"},
-   {"label": "Update Email", "in": "components/ui/AccountForms/EmailForm.tsx", "at": "components/ui/AccountForms/EmailForm.tsx:51", "does": "server action updateEmail; nothing when the e-mail is the same", "handler": "components/ui/AccountForms/EmailForm.tsx::handleSubmit"},
-   {"label": "Sign in (e-mail and password)", "in": "components/ui/AuthForms/PasswordSignIn.tsx", "at": "components/ui/AuthForms/PasswordSignIn.tsx:34", "does": "server action signInWithPassword", "handler": "components/ui/AuthForms/PasswordSignIn.tsx::handleSubmit"},
-   {"label": "Forgot your password?", "in": "components/ui/AuthForms/PasswordSignIn.tsx", "at": "components/ui/AuthForms/PasswordSignIn.tsx:70", "does": "GET /signin/forgot_password"},
-   {"label": "Sign in via magic link", "in": "components/ui/AuthForms/PasswordSignIn.tsx", "at": "components/ui/AuthForms/PasswordSignIn.tsx:76", "does": "GET /signin/email_signin"},
-   {"label": "Don't have an account? Sign up", "in": "components/ui/AuthForms/PasswordSignIn.tsx", "at": "components/ui/AuthForms/PasswordSignIn.tsx:82", "does": "GET /signin/signup"},
-   {"label": "Sign in (magic link)", "in": "components/ui/AuthForms/EmailSignIn.tsx", "at": "components/ui/AuthForms/EmailSignIn.tsx:36", "does": "server action signInWithEmail", "handler": "components/ui/AuthForms/EmailSignIn.tsx::handleSubmit"},
-   {"label": "Sign in with email and password", "in": "components/ui/AuthForms/EmailSignIn.tsx", "at": "components/ui/AuthForms/EmailSignIn.tsx:66", "does": "GET /signin/password_signin"},
-   {"label": "Don't have an account? Sign up", "in": "components/ui/AuthForms/EmailSignIn.tsx", "at": "components/ui/AuthForms/EmailSignIn.tsx:71", "does": "GET /signin/signup"},
-   {"label": "Send Email", "in": "components/ui/AuthForms/ForgotPassword.tsx", "at": "components/ui/AuthForms/ForgotPassword.tsx:36", "does": "server action requestPasswordUpdate", "handler": "components/ui/AuthForms/ForgotPassword.tsx::handleSubmit"},
-   {"label": "Sign in with email and password", "in": "components/ui/AuthForms/ForgotPassword.tsx", "at": "components/ui/AuthForms/ForgotPassword.tsx:64", "does": "GET /signin/password_signin"},
-   {"label": "Sign in via magic link", "in": "components/ui/AuthForms/ForgotPassword.tsx", "at": "components/ui/AuthForms/ForgotPassword.tsx:70", "does": "GET /signin/email_signin"},
-   {"label": "Don't have an account? Sign up", "in": "components/ui/AuthForms/ForgotPassword.tsx", "at": "components/ui/AuthForms/ForgotPassword.tsx:76", "does": "GET /signin/signup"},
-   {"label": "Sign up", "in": "components/ui/AuthForms/Signup.tsx", "at": "components/ui/AuthForms/Signup.tsx:32", "does": "server action signUp", "handler": "components/ui/AuthForms/Signup.tsx::handleSubmit"},
-   {"label": "Sign in with email and password", "in": "components/ui/AuthForms/Signup.tsx", "at": "components/ui/AuthForms/Signup.tsx:69", "does": "GET /signin/password_signin"},
-   {"label": "Sign in via magic link", "in": "components/ui/AuthForms/Signup.tsx", "at": "components/ui/AuthForms/Signup.tsx:75", "does": "GET /signin/email_signin"},
-   {"label": "Update Password", "in": "components/ui/AuthForms/UpdatePassword.tsx", "at": "components/ui/AuthForms/UpdatePassword.tsx:30", "does": "server action updatePassword", "handler": "components/ui/AuthForms/UpdatePassword.tsx::handleSubmit"},
-   {"label": "GitHub", "in": "components/ui/AuthForms/OauthSignIn.tsx", "at": "components/ui/AuthForms/OauthSignIn.tsx:38", "does": "browser call signInWithOAuth, then the sign-in of GitHub through Supabase Auth", "handler": "utils/auth-helpers/client.ts::signInWithOAuth"},
-   {"label": "close of a toast", "in": "components/ui/Toasts/toaster.tsx", "at": "components/ui/Toasts/toaster.tsx:62", "does": "closes the notification"}
+  "stores": {
+    "supabase/auth.users": {
+      "node_type": "entità",
+      "kind": "table of Supabase Auth",
+      "declared_in": [
+        "schema.sql:7"
+      ],
+      "holds": "account of a person: e-mail, password, metadata",
+      "writes": [
+        "utils/auth-helpers/server.ts::signUp",
+        "utils/auth-helpers/server.ts::updatePassword",
+        "utils/auth-helpers/server.ts::updateEmail",
+        "utils/auth-helpers/server.ts::updateName",
+        "utils/auth-helpers/client.ts::signInWithOAuth"
+      ],
+      "reads": [
+        "utils/supabase/queries.ts::getUser",
+        "components/ui/Navbar/Navbar.tsx::Navbar",
+        "app/signin/[id]/page.tsx::SignIn",
+        "utils/stripe/server.ts::checkoutWithStripe",
+        "utils/stripe/server.ts::createStripePortal",
+        "utils/supabase/middleware.ts::updateSession",
+        "utils/auth-helpers/server.ts::signInWithPassword",
+        "utils/auth-helpers/server.ts::signInWithEmail",
+        "utils/auth-helpers/server.ts::requestPasswordUpdate",
+        "schema.sql::handle_new_user"
+      ]
+    },
+    "supabase/users": {
+      "node_type": "entità",
+      "kind": "postgres table; a user reads and updates only its own row",
+      "declared_in": [
+        "schema.sql:5",
+        "supabase/migrations/20230530034630_init.sql:5",
+        "types_db.ts"
+      ],
+      "writes": [
+        "schema.sql::handle_new_user",
+        "utils/supabase/admin.ts::copyBillingDetailsToCustomer"
+      ],
+      "reads": [
+        "utils/supabase/queries.ts::getUserDetails"
+      ]
+    },
+    "supabase/customers": {
+      "node_type": "entità",
+      "kind": "postgres table without policies: only the service role reaches it",
+      "declared_in": [
+        "schema.sql:38",
+        "supabase/migrations/20230530034630_init.sql:38",
+        "types_db.ts"
+      ],
+      "writes": [
+        "utils/supabase/admin.ts::upsertCustomerToSupabase",
+        "utils/supabase/admin.ts::createOrRetrieveCustomer"
+      ],
+      "reads": [
+        "utils/supabase/admin.ts::createOrRetrieveCustomer",
+        "utils/supabase/admin.ts::manageSubscriptionStatusChange"
+      ]
+    },
+    "supabase/products": {
+      "node_type": "entità",
+      "kind": "postgres table, readable by everyone",
+      "declared_in": [
+        "schema.sql:51",
+        "supabase/migrations/20230530034630_init.sql:51",
+        "types_db.ts"
+      ],
+      "writes": [
+        "utils/supabase/admin.ts::upsertProductRecord",
+        "utils/supabase/admin.ts::deleteProductRecord"
+      ],
+      "reads": [
+        "utils/supabase/queries.ts::getProducts",
+        "utils/supabase/queries.ts::getSubscription"
+      ]
+    },
+    "supabase/prices": {
+      "node_type": "entità",
+      "kind": "postgres table, readable by everyone",
+      "declared_in": [
+        "schema.sql:74",
+        "supabase/migrations/20230530034630_init.sql:74",
+        "types_db.ts"
+      ],
+      "writes": [
+        "utils/supabase/admin.ts::upsertPriceRecord",
+        "utils/supabase/admin.ts::deletePriceRecord"
+      ],
+      "reads": [
+        "utils/supabase/queries.ts::getProducts",
+        "utils/supabase/queries.ts::getSubscription"
+      ]
+    },
+    "supabase/subscriptions": {
+      "node_type": "entità",
+      "kind": "postgres table; a user reads only its own rows",
+      "declared_in": [
+        "schema.sql:106",
+        "supabase/migrations/20230530034630_init.sql:106",
+        "types_db.ts"
+      ],
+      "writes": [
+        "utils/supabase/admin.ts::manageSubscriptionStatusChange"
+      ],
+      "reads": [
+        "utils/supabase/queries.ts::getSubscription"
+      ]
+    },
+    "cookies/session": {
+      "node_type": "entità",
+      "kind": "browser cookies named by @supabase/ssr",
+      "declared_in": [
+        "utils/supabase/server.ts:17",
+        "utils/supabase/middleware.ts:16"
+      ],
+      "holds": "the Supabase session",
+      "writes": [
+        "utils/supabase/server.ts::createClient",
+        "utils/supabase/middleware.ts::createClient",
+        "utils/supabase/client.ts::createClient"
+      ],
+      "reads": [
+        "utils/supabase/server.ts::createClient",
+        "utils/supabase/middleware.ts::createClient",
+        "utils/supabase/client.ts::createClient"
+      ]
+    },
+    "cookies/preferredSignInView": {
+      "node_type": "entità",
+      "kind": "browser cookie",
+      "declared_in": [
+        "utils/auth-helpers/server.ts:71",
+        "utils/auth-helpers/server.ts:153"
+      ],
+      "holds": "email_signin or password_signin",
+      "writes": [
+        "utils/auth-helpers/server.ts::signInWithEmail",
+        "utils/auth-helpers/server.ts::signInWithPassword"
+      ],
+      "reads": [
+        "app/signin/page.tsx::SignIn",
+        "app/signin/[id]/page.tsx::SignIn"
+      ]
+    },
+    "url/outcome": {
+      "node_type": "entità",
+      "kind": "parameters of the address: status, status_description, error, error_description",
+      "declared_in": [
+        "utils/helpers.ts:71"
+      ],
+      "holds": "the outcome of an action, for the toast of the page it goes to",
+      "writes": [
+        "utils/helpers.ts::getToastRedirect",
+        "components/ui/Toasts/toaster.tsx::Toaster"
+      ],
+      "reads": [
+        "components/ui/Toasts/toaster.tsx::Toaster"
+      ]
+    },
+    "url/disable_button": {
+      "node_type": "entità",
+      "kind": "parameter of the address",
+      "declared_in": [
+        "utils/helpers.ts:93"
+      ],
+      "holds": "that the button of the form is off after an e-mail was sent",
+      "writes": [
+        "utils/helpers.ts::getToastRedirect"
+      ],
+      "reads": [
+        "app/signin/[id]/page.tsx::SignIn"
+      ]
+    },
+    "memory/toasts": {
+      "node_type": "entità",
+      "kind": "state of the browser page, outside React",
+      "declared_in": [
+        "components/ui/Toasts/use-toast.ts:132"
+      ],
+      "holds": "the toast on screen, one at most",
+      "writes": [
+        "components/ui/Toasts/use-toast.ts::dispatch"
+      ],
+      "reads": [
+        "components/ui/Toasts/use-toast.ts::useToast"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "NEXT_PUBLIC_SITE_URL",
+      "declared_in": [
+        ".env.local.example:1"
+      ],
+      "reads": [
+        "utils/helpers.ts:8",
+        "utils/helpers.ts:10"
+      ],
+      "default": "http://localhost:3000/"
+    },
+    {
+      "key": "NEXT_PUBLIC_VERCEL_URL",
+      "declared_in": [],
+      "reads": [
+        "utils/helpers.ts:12",
+        "utils/helpers.ts:14"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_URL",
+      "declared_in": [
+        ".env.local.example:5"
+      ],
+      "reads": [
+        "utils/supabase/server.ts:12",
+        "utils/supabase/client.ts:8",
+        "utils/supabase/middleware.ts:13",
+        "utils/supabase/admin.ts:16"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+      "declared_in": [
+        ".env.local.example:4"
+      ],
+      "reads": [
+        "utils/supabase/server.ts:13",
+        "utils/supabase/client.ts:9",
+        "utils/supabase/middleware.ts:14"
+      ]
+    },
+    {
+      "key": "SUPABASE_SERVICE_ROLE_KEY",
+      "declared_in": [
+        ".env.local.example:6"
+      ],
+      "reads": [
+        "utils/supabase/admin.ts:17"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY_LIVE",
+      "declared_in": [],
+      "reads": [
+        "utils/stripe/client.ts:8"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+      "declared_in": [
+        ".env.local.example:9"
+      ],
+      "reads": [
+        "utils/stripe/client.ts:9"
+      ]
+    },
+    {
+      "key": "STRIPE_SECRET_KEY_LIVE",
+      "declared_in": [],
+      "reads": [
+        "utils/stripe/config.ts:4"
+      ]
+    },
+    {
+      "key": "STRIPE_SECRET_KEY",
+      "declared_in": [
+        ".env.local.example:10"
+      ],
+      "reads": [
+        "utils/stripe/config.ts:4"
+      ]
+    },
+    {
+      "key": "STRIPE_WEBHOOK_SECRET",
+      "declared_in": [
+        ".env.local.example:11"
+      ],
+      "reads": [
+        "app/api/webhooks/route.ts:27"
+      ]
+    },
+    {
+      "key": "SUPABASE_AUTH_EXTERNAL_GITHUB_REDIRECT_URI",
+      "declared_in": [
+        ".env.example:1"
+      ],
+      "reads": [
+        "supabase/config.toml:136"
+      ]
+    },
+    {
+      "key": "SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID",
+      "declared_in": [
+        ".env.example:2"
+      ],
+      "reads": [
+        "supabase/config.toml:132"
+      ]
+    },
+    {
+      "key": "SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET",
+      "declared_in": [
+        ".env.example:3"
+      ],
+      "reads": [
+        "supabase/config.toml:134"
+      ]
+    },
+    {
+      "key": "SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "supabase/config.toml:125"
+      ]
+    },
+    {
+      "key": "S3_HOST",
+      "declared_in": [],
+      "reads": [
+        "supabase/config.toml:153"
+      ]
+    },
+    {
+      "key": "S3_REGION",
+      "declared_in": [],
+      "reads": [
+        "supabase/config.toml:155"
+      ]
+    },
+    {
+      "key": "S3_ACCESS_KEY",
+      "declared_in": [],
+      "reads": [
+        "supabase/config.toml:157"
+      ]
+    },
+    {
+      "key": "S3_SECRET_KEY",
+      "declared_in": [],
+      "reads": [
+        "supabase/config.toml:159"
+      ]
+    },
+    {
+      "key": "allowOauth",
+      "kind": "literal constant",
+      "value": true,
+      "declared_in": [
+        "utils/auth-helpers/settings.ts:2"
+      ],
+      "reads": [
+        "utils/auth-helpers/settings.ts:15"
+      ]
+    },
+    {
+      "key": "allowEmail",
+      "kind": "literal constant",
+      "value": true,
+      "declared_in": [
+        "utils/auth-helpers/settings.ts:3"
+      ],
+      "reads": [
+        "utils/auth-helpers/settings.ts:11",
+        "utils/auth-helpers/settings.ts:15",
+        "utils/auth-helpers/settings.ts:21"
+      ]
+    },
+    {
+      "key": "allowPassword",
+      "kind": "literal constant",
+      "value": true,
+      "declared_in": [
+        "utils/auth-helpers/settings.ts:4"
+      ],
+      "reads": [
+        "utils/auth-helpers/settings.ts:11",
+        "utils/auth-helpers/settings.ts:15",
+        "utils/auth-helpers/settings.ts:24",
+        "utils/auth-helpers/settings.ts:39"
+      ]
+    },
+    {
+      "key": "allowServerRedirect",
+      "kind": "literal constant",
+      "value": false,
+      "declared_in": [
+        "utils/auth-helpers/settings.ts:8"
+      ],
+      "reads": [
+        "utils/auth-helpers/settings.ts:48"
+      ]
+    },
+    {
+      "key": "TRIAL_PERIOD_DAYS",
+      "kind": "literal constant",
+      "value": 0,
+      "declared_in": [
+        "utils/supabase/admin.ts:11"
+      ],
+      "reads": [
+        "utils/supabase/admin.ts:52"
+      ]
+    },
+    {
+      "key": "relevantEvents",
+      "kind": "literal constant, the ten events of Stripe the webhook accepts",
+      "declared_in": [
+        "app/api/webhooks/route.ts:11"
+      ],
+      "reads": [
+        "app/api/webhooks/route.ts:40"
+      ]
+    },
+    {
+      "key": "matcher",
+      "kind": "framework configuration, the paths the middleware runs on",
+      "declared_in": [
+        "middleware.ts:9"
+      ],
+      "reads": []
+    },
+    {
+      "key": "auth.site_url",
+      "kind": "configuration of the local Supabase",
+      "value": "http://localhost:3000",
+      "declared_in": [
+        "supabase/config.toml:72"
+      ],
+      "reads": []
+    },
+    {
+      "key": "auth.email.enable_confirmations",
+      "kind": "configuration of the local Supabase",
+      "value": false,
+      "declared_in": [
+        "supabase/config.toml:94"
+      ],
+      "reads": []
+    },
+    {
+      "key": "auth.email.double_confirm_changes",
+      "kind": "configuration of the local Supabase",
+      "value": true,
+      "declared_in": [
+        "supabase/config.toml:92"
+      ],
+      "reads": []
+    },
+    {
+      "key": "auth.external.github.enabled",
+      "kind": "configuration of the local Supabase",
+      "value": true,
+      "declared_in": [
+        "supabase/config.toml:131"
+      ],
+      "reads": []
+    }
   ],
-  "hook": [
-   {"module": ".", "symbol": "middleware.ts::middleware", "at": "middleware.ts:4", "runs": "before every request whose path is not _next/static, _next/image, favicon.ico or an image file"},
-   {"module": ".", "symbol": "components/ui/Toasts/toaster.tsx::Toaster", "at": "components/ui/Toasts/toaster.tsx:21", "runs": "in the browser, every time the parameters of the address change"}
-  ],
-  "trigger": [
-   {"module": ".", "symbol": "schema.sql::on_auth_user_created", "at": "schema.sql:30", "handler": "schema.sql::handle_new_user", "runs": "in the database, after a row is inserted in auth.users"}
-  ],
-  "event": [
-   {"module": ".", "what": "product.created", "from": "Stripe", "at": "app/api/webhooks/route.ts:43", "handler": "utils/supabase/admin.ts::upsertProductRecord"},
-   {"module": ".", "what": "product.updated", "from": "Stripe", "at": "app/api/webhooks/route.ts:44", "handler": "utils/supabase/admin.ts::upsertProductRecord"},
-   {"module": ".", "what": "price.created", "from": "Stripe", "at": "app/api/webhooks/route.ts:47", "handler": "utils/supabase/admin.ts::upsertPriceRecord"},
-   {"module": ".", "what": "price.updated", "from": "Stripe", "at": "app/api/webhooks/route.ts:48", "handler": "utils/supabase/admin.ts::upsertPriceRecord"},
-   {"module": ".", "what": "price.deleted", "from": "Stripe", "at": "app/api/webhooks/route.ts:51", "handler": "utils/supabase/admin.ts::deletePriceRecord"},
-   {"module": ".", "what": "product.deleted", "from": "Stripe", "at": "app/api/webhooks/route.ts:54", "handler": "utils/supabase/admin.ts::deleteProductRecord"},
-   {"module": ".", "what": "customer.subscription.created", "from": "Stripe", "at": "app/api/webhooks/route.ts:57", "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"},
-   {"module": ".", "what": "customer.subscription.updated", "from": "Stripe", "at": "app/api/webhooks/route.ts:58", "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"},
-   {"module": ".", "what": "customer.subscription.deleted", "from": "Stripe", "at": "app/api/webhooks/route.ts:59", "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"},
-   {"module": ".", "what": "checkout.session.completed (mode subscription)", "from": "Stripe", "at": "app/api/webhooks/route.ts:67", "handler": "utils/supabase/admin.ts::manageSubscriptionStatusChange"}
-  ],
-  "main": [],
-  "scheduled": [],
-  "test": []
- },
- "routes": [
-  {"caller": "components/ui/Navbar/Navlinks.tsx:21", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Navbar/Navlinks.tsx:25", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Navbar/Navlinks.tsx:29", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account"},
-  {"caller": "components/ui/Navbar/Navlinks.tsx:44", "module": ".", "method": "GET", "path": "/signin", "handler": "app/signin/page.tsx::SignIn"},
-  {"caller": "components/ui/Footer/Footer.tsx:12", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Footer/Footer.tsx:25", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Footer/Footer.tsx:33", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Footer/Footer.tsx:41", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Footer/Footer.tsx:49", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Footer/Footer.tsx:66", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Footer/Footer.tsx:74", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/AccountForms/CustomerPortalForm.tsx:72", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage"},
-  {"caller": "components/ui/Pricing/Pricing.tsx:54", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/signup", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "router.push"},
-  {"caller": "components/ui/Pricing/Pricing.tsx:69", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "router.push of the current path with an error"},
-  {"caller": "components/ui/AuthForms/EmailSignIn.tsx:66", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/password_signin", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/EmailSignIn.tsx:71", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/signup", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/ForgotPassword.tsx:64", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/password_signin", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/ForgotPassword.tsx:70", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/email_signin", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/ForgotPassword.tsx:76", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/signup", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/PasswordSignIn.tsx:70", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/forgot_password", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/PasswordSignIn.tsx:76", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/email_signin", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/PasswordSignIn.tsx:82", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/signup", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/Signup.tsx:69", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/password_signin", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "components/ui/AuthForms/Signup.tsx:75", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/email_signin", "handler": "app/signin/[id]/page.tsx::SignIn"},
-  {"caller": "app/account/page.tsx:21", "module": ".", "method": "GET", "path": "/signin", "handler": "app/signin/page.tsx::SignIn", "how": "redirect"},
-  {"caller": "app/signin/page.tsx:10", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/{defaultView}", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "redirect"},
-  {"caller": "app/signin/[id]/page.tsx:41", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/{viewProp}", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "redirect"},
-  {"caller": "app/signin/[id]/page.tsx:52", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "redirect"},
-  {"caller": "app/signin/[id]/page.tsx:54", "module": ".", "method": "GET", "path": "/signin", "handler": "app/signin/page.tsx::SignIn", "how": "redirect"},
-  {"caller": "app/auth/callback/route.ts:20", "module": ".", "method": "GET", "path": "/signin", "handler": "app/signin/page.tsx::SignIn", "how": "redirect with an error"},
-  {"caller": "app/auth/callback/route.ts:31", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "redirect with a status"},
-  {"caller": "app/auth/reset_password/route.ts:20", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/forgot_password", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "redirect with an error"},
-  {"caller": "app/auth/reset_password/route.ts:31", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/update_password", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "redirect with a status"},
-  {"caller": "utils/auth-helpers/server.ts:32", "module": ".", "method": "GET", "path": "/signin", "handler": "app/signin/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:66", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/email_signin", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:73", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/email_signin", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:80", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/email_signin", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:112", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/forgot_password", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:118", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/forgot_password", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:125", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/forgot_password", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:148", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/password_signin", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:154", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:157", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/password_signin", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:192", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/signup", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:197", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:204", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/signup", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:210", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:216", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/signup", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:246", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/update_password", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:252", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:258", "module": ".", "method": "GET", "path": "/signin/[id]", "address": "/signin/update_password", "handler": "app/signin/[id]/page.tsx::SignIn", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:274", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:295", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:301", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:319", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:325", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:331", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "address answered by a server action, pushed by the router", "sent_at": "utils/auth-helpers/client.ts:22"},
-  {"caller": "utils/auth-helpers/server.ts:37", "module": ".", "method": "GET", "path": "/auth/callback", "handler": "app/auth/callback/route.ts::GET", "from": "Supabase Auth", "how": "return address of the magic link"},
-  {"caller": "utils/auth-helpers/server.ts:167", "module": ".", "method": "GET", "path": "/auth/callback", "handler": "app/auth/callback/route.ts::GET", "from": "Supabase Auth", "how": "return address of the confirmation link"},
-  {"caller": "utils/auth-helpers/client.ts:37", "module": ".", "method": "GET", "path": "/auth/callback", "handler": "app/auth/callback/route.ts::GET", "from": "Supabase Auth", "how": "return address of the third-party sign-in"},
-  {"caller": "utils/auth-helpers/server.ts:90", "module": ".", "method": "GET", "path": "/auth/reset_password", "handler": "app/auth/reset_password/route.ts::GET", "from": "Supabase Auth", "how": "return address of the reset link"},
-  {"caller": "utils/auth-helpers/server.ts:283", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "from": "Supabase Auth", "how": "return address of the e-mail change links"},
-  {"caller": "utils/stripe/server.ts:63", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "from": "Stripe", "how": "cancel address of the checkout"},
-  {"caller": "utils/stripe/server.ts:64", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "from": "Stripe", "how": "success address of the checkout: the path the Pricing Plans page passes"},
-  {"caller": "utils/stripe/server.ts:104", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "error address answered by a server action (the current path), pushed by the router", "sent_at": "components/ui/Pricing/Pricing.tsx:64"},
-  {"caller": "utils/stripe/server.ts:112", "module": ".", "method": "GET", "path": "/", "handler": "app/page.tsx::PricingPage", "how": "error address answered by a server action (the current path), pushed by the router", "sent_at": "components/ui/Pricing/Pricing.tsx:64"},
-  {"caller": "utils/stripe/server.ts:155", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "from": "Stripe", "how": "return address of the customer portal"},
-  {"caller": "utils/stripe/server.ts:168", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "error address answered by a server action (the current path), pushed by the router", "sent_at": "components/ui/AccountForms/CustomerPortalForm.tsx:44"},
-  {"caller": "utils/stripe/server.ts:174", "module": ".", "method": "GET", "path": "/account", "handler": "app/account/page.tsx::Account", "how": "error address answered by a server action (the current path), pushed by the router", "sent_at": "components/ui/AccountForms/CustomerPortalForm.tsx:44"},
-  {"caller": "package.json:10", "module": ".", "method": "POST", "path": "/api/webhooks", "handler": "app/api/webhooks/route.ts::POST", "from": "Stripe", "how": "events forwarded to the local server by the Stripe CLI"}
- ],
- "external_calls": [
-  {"caller": "utils/auth-helpers/server.ts:22", "to": "supabase.auth", "what": "auth.signOut"},
-  {"caller": "utils/auth-helpers/server.ts:59", "to": "supabase.auth", "what": "auth.signInWithOtp: magic link by e-mail, no new account"},
-  {"caller": "utils/auth-helpers/server.ts:106", "to": "supabase.auth", "what": "auth.resetPasswordForEmail"},
-  {"caller": "utils/auth-helpers/server.ts:141", "to": "supabase.auth", "what": "auth.signInWithPassword"},
-  {"caller": "utils/auth-helpers/server.ts:182", "to": "supabase.auth", "what": "auth.signUp"},
-  {"caller": "utils/auth-helpers/server.ts:240", "to": "supabase.auth", "what": "auth.updateUser: password"},
-  {"caller": "utils/auth-helpers/server.ts:286", "to": "supabase.auth", "what": "auth.updateUser: e-mail"},
-  {"caller": "utils/auth-helpers/server.ts:313", "to": "supabase.auth", "what": "auth.updateUser: full name in the metadata"},
-  {"caller": "utils/auth-helpers/client.ts:38", "to": "supabase.auth", "what": "auth.signInWithOAuth, from the browser"},
-  {"caller": "app/auth/callback/route.ts:15", "to": "supabase.auth", "what": "auth.exchangeCodeForSession"},
-  {"caller": "app/auth/reset_password/route.ts:15", "to": "supabase.auth", "what": "auth.exchangeCodeForSession"},
-  {"caller": "utils/supabase/middleware.ts:71", "to": "supabase.auth", "what": "auth.getUser, which refreshes the session"},
-  {"caller": "utils/supabase/queries.ts:7", "to": "supabase.auth", "what": "auth.getUser"},
-  {"caller": "components/ui/Navbar/Navbar.tsx:10", "to": "supabase.auth", "what": "auth.getUser"},
-  {"caller": "app/signin/[id]/page.tsx:49", "to": "supabase.auth", "what": "auth.getUser"},
-  {"caller": "utils/stripe/server.ts:31", "to": "supabase.auth", "what": "auth.getUser"},
-  {"caller": "utils/stripe/server.ts:128", "to": "supabase.auth", "what": "auth.getUser"},
-  {"caller": "utils/supabase/queries.ts:13", "to": "supabase.postgres", "what": "select of subscriptions with prices and products, trialing or active"},
-  {"caller": "utils/supabase/queries.ts:23", "to": "supabase.postgres", "what": "select of active products with their active prices"},
-  {"caller": "utils/supabase/queries.ts:35", "to": "supabase.postgres", "what": "select of the row of users"},
-  {"caller": "utils/supabase/admin.ts:31", "to": "supabase.postgres", "what": "upsert of products"},
-  {"caller": "utils/supabase/admin.ts:56", "to": "supabase.postgres", "what": "upsert of prices, tried again up to three times while the product is missing"},
-  {"caller": "utils/supabase/admin.ts:78", "to": "supabase.postgres", "what": "delete of products"},
-  {"caller": "utils/supabase/admin.ts:88", "to": "supabase.postgres", "what": "delete of prices"},
-  {"caller": "utils/supabase/admin.ts:97", "to": "supabase.postgres", "what": "upsert of customers"},
-  {"caller": "utils/supabase/admin.ts:124", "to": "supabase.postgres", "what": "select of customers by user"},
-  {"caller": "utils/supabase/admin.ts:157", "to": "supabase.postgres", "what": "update of customers"},
-  {"caller": "utils/supabase/admin.ts:202", "to": "supabase.postgres", "what": "update of users: billing address and payment method"},
-  {"caller": "utils/supabase/admin.ts:218", "to": "supabase.postgres", "what": "select of customers by Stripe customer"},
-  {"caller": "utils/supabase/admin.ts:267", "to": "supabase.postgres", "what": "upsert of subscriptions"},
-  {"caller": "utils/supabase/admin.ts:108", "to": "stripe", "what": "customers.create"},
-  {"caller": "utils/supabase/admin.ts:136", "to": "stripe", "what": "customers.retrieve"},
-  {"caller": "utils/supabase/admin.ts:142", "to": "stripe", "what": "customers.list by e-mail"},
-  {"caller": "utils/supabase/admin.ts:200", "to": "stripe", "what": "customers.update: name, phone and address"},
-  {"caller": "utils/supabase/admin.ts:228", "to": "stripe", "what": "subscriptions.retrieve with the default payment method"},
-  {"caller": "utils/stripe/server.ts:89", "to": "stripe", "what": "checkout.sessions.create"},
-  {"caller": "utils/stripe/server.ts:153", "to": "stripe", "what": "billingPortal.sessions.create"},
-  {"caller": "utils/stripe/client.ts:7", "to": "stripe", "what": "loadStripe, from the browser"},
-  {"caller": "components/ui/Pricing/Pricing.tsx:79", "to": "stripe", "what": "redirectToCheckout, from the browser"},
-  {"caller": "fixtures/stripe-fixtures.json:8", "to": "stripe", "what": "POST /v1/products, two products, sent by the Stripe CLI (line 50 is the second)"},
-  {"caller": "fixtures/stripe-fixtures.json:20", "to": "stripe", "what": "POST /v1/prices, four prices, sent by the Stripe CLI (the others are at lines 35, 62 and 77)"}
- ],
- "stores": {
-  "supabase/auth.users": {
-   "node_type": "entità", "kind": "table of Supabase Auth", "declared_in": ["schema.sql:7"],
-   "holds": "account of a person: e-mail, password, metadata",
-   "writes": ["utils/auth-helpers/server.ts::signUp", "utils/auth-helpers/server.ts::updatePassword", "utils/auth-helpers/server.ts::updateEmail", "utils/auth-helpers/server.ts::updateName", "utils/auth-helpers/client.ts::signInWithOAuth"],
-   "reads": ["utils/supabase/queries.ts::getUser", "components/ui/Navbar/Navbar.tsx::Navbar", "app/signin/[id]/page.tsx::SignIn", "utils/stripe/server.ts::checkoutWithStripe", "utils/stripe/server.ts::createStripePortal", "utils/supabase/middleware.ts::updateSession", "utils/auth-helpers/server.ts::signInWithPassword", "utils/auth-helpers/server.ts::signInWithEmail", "utils/auth-helpers/server.ts::requestPasswordUpdate", "schema.sql::handle_new_user"]
-  },
-  "supabase/users": {
-   "node_type": "entità", "kind": "postgres table; a user reads and updates only its own row", "declared_in": ["schema.sql:5", "supabase/migrations/20230530034630_init.sql:5", "types_db.ts"],
-   "writes": ["schema.sql::handle_new_user", "utils/supabase/admin.ts::copyBillingDetailsToCustomer"],
-   "reads": ["utils/supabase/queries.ts::getUserDetails"]
-  },
-  "supabase/customers": {
-   "node_type": "entità", "kind": "postgres table without policies: only the service role reaches it", "declared_in": ["schema.sql:38", "supabase/migrations/20230530034630_init.sql:38", "types_db.ts"],
-   "writes": ["utils/supabase/admin.ts::upsertCustomerToSupabase", "utils/supabase/admin.ts::createOrRetrieveCustomer"],
-   "reads": ["utils/supabase/admin.ts::createOrRetrieveCustomer", "utils/supabase/admin.ts::manageSubscriptionStatusChange"]
-  },
-  "supabase/products": {
-   "node_type": "entità", "kind": "postgres table, readable by everyone", "declared_in": ["schema.sql:51", "supabase/migrations/20230530034630_init.sql:51", "types_db.ts"],
-   "writes": ["utils/supabase/admin.ts::upsertProductRecord", "utils/supabase/admin.ts::deleteProductRecord"],
-   "reads": ["utils/supabase/queries.ts::getProducts", "utils/supabase/queries.ts::getSubscription"]
-  },
-  "supabase/prices": {
-   "node_type": "entità", "kind": "postgres table, readable by everyone", "declared_in": ["schema.sql:74", "supabase/migrations/20230530034630_init.sql:74", "types_db.ts"],
-   "writes": ["utils/supabase/admin.ts::upsertPriceRecord", "utils/supabase/admin.ts::deletePriceRecord"],
-   "reads": ["utils/supabase/queries.ts::getProducts", "utils/supabase/queries.ts::getSubscription"]
-  },
-  "supabase/subscriptions": {
-   "node_type": "entità", "kind": "postgres table; a user reads only its own rows", "declared_in": ["schema.sql:106", "supabase/migrations/20230530034630_init.sql:106", "types_db.ts"],
-   "writes": ["utils/supabase/admin.ts::manageSubscriptionStatusChange"],
-   "reads": ["utils/supabase/queries.ts::getSubscription"]
-  },
-  "cookies/session": {
-   "node_type": "entità", "kind": "browser cookies named by @supabase/ssr", "declared_in": ["utils/supabase/server.ts:17", "utils/supabase/middleware.ts:16"],
-   "holds": "the Supabase session",
-   "writes": ["utils/supabase/server.ts::createClient", "utils/supabase/middleware.ts::createClient", "utils/supabase/client.ts::createClient"],
-   "reads": ["utils/supabase/server.ts::createClient", "utils/supabase/middleware.ts::createClient", "utils/supabase/client.ts::createClient"]
-  },
-  "cookies/preferredSignInView": {
-   "node_type": "entità", "kind": "browser cookie", "declared_in": ["utils/auth-helpers/server.ts:71", "utils/auth-helpers/server.ts:153"],
-   "holds": "email_signin or password_signin",
-   "writes": ["utils/auth-helpers/server.ts::signInWithEmail", "utils/auth-helpers/server.ts::signInWithPassword"],
-   "reads": ["app/signin/page.tsx::SignIn", "app/signin/[id]/page.tsx::SignIn"]
-  },
-  "url/outcome": {
-   "node_type": "entità", "kind": "parameters of the address: status, status_description, error, error_description", "declared_in": ["utils/helpers.ts:71"],
-   "holds": "the outcome of an action, for the toast of the page it goes to",
-   "writes": ["utils/helpers.ts::getToastRedirect", "components/ui/Toasts/toaster.tsx::Toaster"],
-   "reads": ["components/ui/Toasts/toaster.tsx::Toaster"]
-  },
-  "url/disable_button": {
-   "node_type": "entità", "kind": "parameter of the address", "declared_in": ["utils/helpers.ts:93"],
-   "holds": "that the button of the form is off after an e-mail was sent",
-   "writes": ["utils/helpers.ts::getToastRedirect"],
-   "reads": ["app/signin/[id]/page.tsx::SignIn"]
-  },
-  "memory/toasts": {
-   "node_type": "entità", "kind": "state of the browser page, outside React", "declared_in": ["components/ui/Toasts/use-toast.ts:132"],
-   "holds": "the toast on screen, one at most",
-   "writes": ["components/ui/Toasts/use-toast.ts::dispatch"],
-   "reads": ["components/ui/Toasts/use-toast.ts::useToast"]
-  }
- },
- "config": [
-  {"key": "NEXT_PUBLIC_SITE_URL", "declared_in": [".env.local.example:1"], "reads": ["utils/helpers.ts:8", "utils/helpers.ts:10"], "default": "http://localhost:3000/"},
-  {"key": "NEXT_PUBLIC_VERCEL_URL", "declared_in": [], "reads": ["utils/helpers.ts:12", "utils/helpers.ts:14"]},
-  {"key": "NEXT_PUBLIC_SUPABASE_URL", "declared_in": [".env.local.example:5"], "reads": ["utils/supabase/server.ts:12", "utils/supabase/client.ts:8", "utils/supabase/middleware.ts:13", "utils/supabase/admin.ts:16"]},
-  {"key": "NEXT_PUBLIC_SUPABASE_ANON_KEY", "declared_in": [".env.local.example:4"], "reads": ["utils/supabase/server.ts:13", "utils/supabase/client.ts:9", "utils/supabase/middleware.ts:14"]},
-  {"key": "SUPABASE_SERVICE_ROLE_KEY", "declared_in": [".env.local.example:6"], "reads": ["utils/supabase/admin.ts:17"]},
-  {"key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY_LIVE", "declared_in": [], "reads": ["utils/stripe/client.ts:8"]},
-  {"key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "declared_in": [".env.local.example:9"], "reads": ["utils/stripe/client.ts:9"]},
-  {"key": "STRIPE_SECRET_KEY_LIVE", "declared_in": [], "reads": ["utils/stripe/config.ts:4"]},
-  {"key": "STRIPE_SECRET_KEY", "declared_in": [".env.local.example:10"], "reads": ["utils/stripe/config.ts:4"]},
-  {"key": "STRIPE_WEBHOOK_SECRET", "declared_in": [".env.local.example:11"], "reads": ["app/api/webhooks/route.ts:27"]},
-  {"key": "SUPABASE_AUTH_EXTERNAL_GITHUB_REDIRECT_URI", "declared_in": [".env.example:1"], "reads": ["supabase/config.toml:136"]},
-  {"key": "SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID", "declared_in": [".env.example:2"], "reads": ["supabase/config.toml:132"]},
-  {"key": "SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET", "declared_in": [".env.example:3"], "reads": ["supabase/config.toml:134"]},
-  {"key": "SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN", "declared_in": [], "reads": ["supabase/config.toml:125"]},
-  {"key": "S3_HOST", "declared_in": [], "reads": ["supabase/config.toml:153"]},
-  {"key": "S3_REGION", "declared_in": [], "reads": ["supabase/config.toml:155"]},
-  {"key": "S3_ACCESS_KEY", "declared_in": [], "reads": ["supabase/config.toml:157"]},
-  {"key": "S3_SECRET_KEY", "declared_in": [], "reads": ["supabase/config.toml:159"]},
-  {"key": "allowOauth", "kind": "literal constant", "value": true, "declared_in": ["utils/auth-helpers/settings.ts:2"], "reads": ["utils/auth-helpers/settings.ts:15"]},
-  {"key": "allowEmail", "kind": "literal constant", "value": true, "declared_in": ["utils/auth-helpers/settings.ts:3"], "reads": ["utils/auth-helpers/settings.ts:11", "utils/auth-helpers/settings.ts:15", "utils/auth-helpers/settings.ts:21"]},
-  {"key": "allowPassword", "kind": "literal constant", "value": true, "declared_in": ["utils/auth-helpers/settings.ts:4"], "reads": ["utils/auth-helpers/settings.ts:11", "utils/auth-helpers/settings.ts:15", "utils/auth-helpers/settings.ts:24", "utils/auth-helpers/settings.ts:39"]},
-  {"key": "allowServerRedirect", "kind": "literal constant", "value": false, "declared_in": ["utils/auth-helpers/settings.ts:8"], "reads": ["utils/auth-helpers/settings.ts:48"]},
-  {"key": "TRIAL_PERIOD_DAYS", "kind": "literal constant", "value": 0, "declared_in": ["utils/supabase/admin.ts:11"], "reads": ["utils/supabase/admin.ts:52"]},
-  {"key": "relevantEvents", "kind": "literal constant, the ten events of Stripe the webhook accepts", "declared_in": ["app/api/webhooks/route.ts:11"], "reads": ["app/api/webhooks/route.ts:40"]},
-  {"key": "matcher", "kind": "framework configuration, the paths the middleware runs on", "declared_in": ["middleware.ts:9"], "reads": []},
-  {"key": "auth.site_url", "kind": "configuration of the local Supabase", "value": "http://localhost:3000", "declared_in": ["supabase/config.toml:72"], "reads": []},
-  {"key": "auth.email.enable_confirmations", "kind": "configuration of the local Supabase", "value": false, "declared_in": ["supabase/config.toml:94"], "reads": []},
-  {"key": "auth.email.double_confirm_changes", "kind": "configuration of the local Supabase", "value": true, "declared_in": ["supabase/config.toml:92"], "reads": []},
-  {"key": "auth.external.github.enabled", "kind": "configuration of the local Supabase", "value": true, "declared_in": ["supabase/config.toml:131"], "reads": []}
- ],
- "gaps": [
-  {"what": "the routes are files: no line of the project writes the path of a page or of a route handler, it comes from the place of the file under app/; [id] accepts five values of utils/auth-helpers/settings.ts and any other value is redirected", "class": "file_based_routing"},
-  {"what": "a server action has no address of its own: the browser posts to the address of the page it is called from, so its callers are joined by the imported symbol and not by method and path", "class": "server_action"},
-  {"what": "most forms pass the server action as a parameter to handleRequest (utils/auth-helpers/client.ts:18), which calls it as requestFunc: the caller given is the line that names the action", "class": "indirect_call"},
-  {"what": "the address a server action answers is pushed by another file (router.push), and the sign-out error uses the path the form sent (utils/auth-helpers/server.ts:26), which no literal gives; redirectToPath would send the same addresses from the server and is not reached while allowServerRedirect is false", "class": "address_from_value"},
-  {"what": "the addresses of the invalid e-mail in signInWithEmail (utils/auth-helpers/server.ts:43), requestPasswordUpdate (97), signUp (174) and of the different passwords in updatePassword (232) are written to redirectPath and always overwritten below: the action goes on and they are never answered, so they are not among the joined callers", "class": "dead_value"},
-  {"what": "createOrRetrieveCustomer never reaches the update of utils/supabase/admin.ts:157 with a different id unless Stripe answers another id than the one asked for, or the row exists with an empty Stripe id", "class": "rare_branch"},
-  {"what": "the webhook address of the hosted Stripe is set in the Stripe dashboard (README.md:75): only the local forwarding writes the path /api/webhooks in a file", "class": "outside_repository"},
-  {"what": "an event that is not among the ten is answered 400, so a Stripe webhook that sends all events, as the README asks, shows failures", "class": "behaviour"},
-  {"what": "the realtime publication of products and prices (schema.sql:145) has no listener in the code", "class": "unused"},
-  {"what": "components/ui/Input and postData of utils/helpers.ts:29 have no caller", "class": "unused"},
-  {"what": "schema.sql and the migration are the same text; types_db.ts lacks the description and metadata columns of prices that both declare", "class": "schema_drift"},
-  {"what": "types_db.ts is UTF-16 with a byte order mark: it is cited only as a file", "class": "encoding"},
-  {"what": "eslint is a dependency and next lint a script, with no ESLint configuration in the repository; tailwind.config.js also looks in a pages folder that does not exist", "class": "configuration_missing"},
-  {"what": "Twilio and S3 are named in supabase/config.toml for features that are off, so they are not among the externals; the local Docker that runs the services is named only by the README", "class": "declared_and_off"},
-  {"what": "four functions are named createClient: those of utils/supabase/server.ts, client.ts and middleware.ts, and the one of supabase-js imported by utils/supabase/admin.ts; a join by name alone takes the wrong one", "class": "forbidden_link"},
-  {"what": "updateName writes the metadata of the account, not the users table the account page reads: a link from it to supabase/users is false", "class": "forbidden_link"},
-  {"what": "stripe.webhooks.constructEvent (app/api/webhooks/route.ts:33) checks the signature without calling Stripe, so it is not an external call", "class": "forbidden_link"},
-  {"what": "the tables are string literals of supabase-js calls and of their select strings ('*, prices(*, products(*))'), so a read of a joined table has no symbol of its own", "class": "store_by_string"},
-  {"what": "the version of Node is declared nowhere", "class": "toolchain_missing"},
-  {"what": "the writes to auth.users are made by Supabase Auth: the symbols given are those that ask for them", "class": "behind_a_service"}
- ]
+  "gaps": [
+    {
+      "what": "the routes are files: no line of the project writes the path of a page or of a route handler, it comes from the place of the file under app/; [id] accepts five values of utils/auth-helpers/settings.ts and any other value is redirected",
+      "class": "file_based_routing"
+    },
+    {
+      "what": "a server action has no address of its own: the browser posts to the address of the page it is called from, so its callers are joined by the imported symbol and not by method and path",
+      "class": "server_action"
+    },
+    {
+      "what": "most forms pass the server action as a parameter to handleRequest (utils/auth-helpers/client.ts:18), which calls it as requestFunc: the caller given is the line that names the action",
+      "class": "indirect_call"
+    },
+    {
+      "what": "the address a server action answers is pushed by another file (router.push), and the sign-out error uses the path the form sent (utils/auth-helpers/server.ts:26), which no literal gives; redirectToPath would send the same addresses from the server and is not reached while allowServerRedirect is false",
+      "class": "address_from_value"
+    },
+    {
+      "what": "the addresses of the invalid e-mail in signInWithEmail (utils/auth-helpers/server.ts:43), requestPasswordUpdate (97), signUp (174) and of the different passwords in updatePassword (232) are written to redirectPath and always overwritten below: the action goes on and they are never answered, so they are not among the joined callers",
+      "class": "dead_value"
+    },
+    {
+      "what": "createOrRetrieveCustomer never reaches the update of utils/supabase/admin.ts:157 with a different id unless Stripe answers another id than the one asked for, or the row exists with an empty Stripe id",
+      "class": "rare_branch"
+    },
+    {
+      "what": "the webhook address of the hosted Stripe is set in the Stripe dashboard (README.md:75): only the local forwarding writes the path /api/webhooks in a file",
+      "class": "outside_repository"
+    },
+    {
+      "what": "an event that is not among the ten is answered 400, so a Stripe webhook that sends all events, as the README asks, shows failures",
+      "class": "behaviour"
+    },
+    {
+      "what": "the realtime publication of products and prices (schema.sql:145) has no listener in the code",
+      "class": "unused"
+    },
+    {
+      "what": "components/ui/Input and postData of utils/helpers.ts:29 have no caller",
+      "class": "unused"
+    },
+    {
+      "what": "schema.sql and the migration are the same text; types_db.ts lacks the description and metadata columns of prices that both declare",
+      "class": "schema_drift"
+    },
+    {
+      "what": "types_db.ts is UTF-16 with a byte order mark: it is cited only as a file",
+      "class": "encoding"
+    },
+    {
+      "what": "eslint is a dependency and next lint a script, with no ESLint configuration in the repository; tailwind.config.js also looks in a pages folder that does not exist",
+      "class": "configuration_missing"
+    },
+    {
+      "what": "Twilio and S3 are named in supabase/config.toml for features that are off, so they are not among the externals; the local Docker that runs the services is named only by the README",
+      "class": "declared_and_off"
+    },
+    {
+      "what": "four functions are named createClient: those of utils/supabase/server.ts, client.ts and middleware.ts, and the one of supabase-js imported by utils/supabase/admin.ts; a join by name alone takes the wrong one",
+      "class": "forbidden_link"
+    },
+    {
+      "what": "updateName writes the metadata of the account, not the users table the account page reads: a link from it to supabase/users is false",
+      "class": "forbidden_link"
+    },
+    {
+      "what": "stripe.webhooks.constructEvent (app/api/webhooks/route.ts:33) checks the signature without calling Stripe, so it is not an external call",
+      "class": "forbidden_link"
+    },
+    {
+      "what": "the tables are string literals of supabase-js calls and of their select strings ('*, prices(*, products(*))'), so a read of a joined table has no symbol of its own",
+      "class": "store_by_string"
+    },
+    {
+      "what": "the version of Node is declared nowhere",
+      "class": "toolchain_missing"
+    },
+    {
+      "what": "the writes to auth.users are made by Supabase Auth: the symbols given are those that ask for them",
+      "class": "behind_a_service"
+    }
+  ]
 }

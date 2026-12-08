@@ -1,0 +1,1193 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "pywebview-lib",
+  "modules": [
+    {
+      "name": "pywebview",
+      "root": ".",
+      "tool": "uv",
+      "manifest": "pyproject.toml",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "javascript",
+        "html",
+        "css",
+        "shell",
+        "powershell",
+        "xml",
+        "ini"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.10",
+          "declared_in": "pyproject.toml:11"
+        },
+        {
+          "tool": "python",
+          "version": "3.10",
+          "declared_in": "pyproject.toml:107"
+        },
+        {
+          "tool": "python",
+          "version": "py310",
+          "declared_in": "pyproject.toml:126"
+        },
+        {
+          "tool": "python",
+          "version": "3.10, 3.11, 3.12, 3.13",
+          "declared_in": ".github/workflows/ci.yml:128"
+        },
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": ".github/workflows/ci.yml:53"
+        }
+      ],
+      "technologies": [
+        "python",
+        "bottle",
+        "wsgiref",
+        "typing-extensions",
+        "cryptography",
+        "pythonnet",
+        "winforms",
+        "webview2",
+        "winui3",
+        "pywinrt",
+        "pyobjc",
+        "cocoa",
+        "wkwebview",
+        "pygobject",
+        "gtk",
+        "webkit2gtk",
+        "qtpy",
+        "pyqt5",
+        "pyqt6",
+        "pyside2",
+        "pyside6",
+        "qtwebengine",
+        "qtwebkit",
+        "pyjnius",
+        "python-for-android",
+        "android-webview",
+        "buildozer",
+        "pyinstaller",
+        "setuptools",
+        "setuptools-scm",
+        "cython",
+        "uv",
+        "pytest",
+        "pytest-timeout",
+        "ruff",
+        "mypy",
+        "pre-commit",
+        "pip-audit",
+        "twine",
+        "mocha",
+        "chai",
+        "github-actions",
+        "dependabot"
+      ],
+      "test": {
+        "command": "python run.py",
+        "declared_in": ".github/workflows/ci.yml:264",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Python library that shows HTML content in a native webview window on Windows, macOS, Linux and Android, with a JavaScript to Python bridge and a built-in HTTP server."
+    },
+    {
+      "name": null,
+      "root": "docs",
+      "tool": "npm",
+      "manifest": "docs/package.json",
+      "lockfile": "docs/package-lock.json",
+      "languages": [
+        "javascript",
+        "vue",
+        "markdown",
+        "html",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "22.12.0",
+          "declared_in": "docs/.nvmrc:1"
+        }
+      ],
+      "technologies": [
+        "node",
+        "npm",
+        "vuepress",
+        "vuepress-theme-hope",
+        "vite",
+        "vue",
+        "sass",
+        "directory-tree"
+      ],
+      "start": {
+        "command": "npm run docs:dev",
+        "declared_in": "docs/package.json:3",
+        "port": 8082
+      },
+      "runnable": false,
+      "type": "docs",
+      "description": "VuePress documentation site of pywebview."
+    },
+    {
+      "name": ":",
+      "root": "interop/android",
+      "tool": "gradle",
+      "manifest": "interop/android/build.gradle",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "groovy"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "11",
+          "declared_in": "interop/android/build.gradle:25"
+        },
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": ".github/workflows/ci.yml:53"
+        }
+      ],
+      "technologies": [
+        "java",
+        "gradle",
+        "android-sdk",
+        "android-webview"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Java Android library, packed as pywebview-android.jar, that pywebview loads on Android to host its WebView."
+    },
+    {
+      "name": null,
+      "root": "examples/flask_app",
+      "tool": "pip",
+      "manifest": "examples/flask_app/requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "html",
+        "javascript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "python",
+        "flask",
+        "jinja",
+        "pywebview"
+      ],
+      "start": {
+        "command": "python src/backend/main.py",
+        "declared_in": "examples/flask_app/src/backend/main.py:12",
+        "port": null
+      },
+      "runnable": false,
+      "type": "example",
+      "description": "Example application that serves a Flask backend inside a pywebview window."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "pywebview",
+      "to": ":",
+      "kind": "jni-jar-artifact",
+      "at": "interop/android/build.gradle:35",
+      "what": "interop/android compiles com.pywebview Java wrappers into webview/lib/pywebview-android.jar bundled by pywebview and Android Buildozer apps"
+    },
+    {
+      "from": "docs",
+      "to": "pywebview",
+      "kind": "doc-generation",
+      "at": "docs/.vuepress/config.js:10",
+      "what": "VuePress config imports generate-examples.js to convert examples/*.py into docs/examples/*.md"
+    },
+    {
+      "from": "examples/flask_app",
+      "to": "pywebview",
+      "kind": "dependency",
+      "at": "examples/flask_app/requirements.txt:2",
+      "what": "Flask example app hosts its Flask WSGI server inside a pywebview native window"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/docs.yaml:1",
+        ".github/workflows/update-webview2.yml:1",
+        ".github/workflows/stale.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/docs.yaml",
+        ".github/workflows/update-webview2.yml",
+        ".github/workflows/stale.yml"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:1"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "registry": "nuget",
+      "type": "servizio o API",
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json",
+      "declared_in": [
+        ".github/workflows/update-webview2.yml:28",
+        ".github/workflows/update-webview2.yml:45"
+      ],
+      "used_by": [
+        ".github/workflows/update-webview2.yml"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "url": "https://pypi.org/p/pywebview",
+      "declared_in": [
+        ".github/workflows/release.yml:59"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "url": "https://fonts.googleapis.com/css2",
+      "declared_in": [
+        "docs/.vuepress/config.js:22"
+      ],
+      "used_by": [
+        "docs/.vuepress/config.js"
+      ]
+    },
+    {
+      "name": "unpkg CDN",
+      "type": "servizio o API",
+      "url": "https://unpkg.com",
+      "declared_in": [
+        "tests/smoke_test/index.html:7",
+        "tests/smoke_test/index.html:826",
+        "tests/smoke_test/index.html:827"
+      ],
+      "used_by": [
+        "tests/smoke_test/index.html"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "pywebview",
+        "method": "GET",
+        "path": "/",
+        "handler": "webview/http.py::BottleServer.start_server",
+        "at": "webview/http.py:128"
+      },
+      {
+        "module": "pywebview",
+        "method": "GET",
+        "path": "/<file:path>",
+        "handler": "webview/http.py::BottleServer.start_server",
+        "at": "webview/http.py:129"
+      },
+      {
+        "module": "pywebview",
+        "method": "GET",
+        "path": "/",
+        "handler": "tests/smoke_test/main.py::index",
+        "at": "tests/smoke_test/main.py:28"
+      },
+      {
+        "module": "pywebview",
+        "method": "GET",
+        "path": "/smoke/<name>",
+        "handler": "tests/smoke_test/main.py::smoke",
+        "at": "tests/smoke_test/main.py:38"
+      },
+      {
+        "module": "pywebview",
+        "method": "GET",
+        "path": "/<filename:path>",
+        "handler": "tests/smoke_test/main.py::static_files",
+        "at": "tests/smoke_test/main.py:44"
+      },
+      {
+        "module": "examples/flask_app",
+        "method": "GET",
+        "path": "/",
+        "handler": "examples/flask_app/src/backend/server.py::landing",
+        "at": "examples/flask_app/src/backend/server.py:39"
+      },
+      {
+        "module": "examples/flask_app",
+        "method": "POST",
+        "path": "/init",
+        "handler": "examples/flask_app/src/backend/server.py::initialize",
+        "at": "examples/flask_app/src/backend/server.py:47",
+        "auth": "webview.token"
+      },
+      {
+        "module": "examples/flask_app",
+        "method": "POST",
+        "path": "/choose/path",
+        "handler": "examples/flask_app/src/backend/server.py::choose_path",
+        "at": "examples/flask_app/src/backend/server.py:66",
+        "auth": "webview.token"
+      },
+      {
+        "module": "examples/flask_app",
+        "method": "POST",
+        "path": "/fullscreen",
+        "handler": "examples/flask_app/src/backend/server.py::fullscreen",
+        "at": "examples/flask_app/src/backend/server.py:86",
+        "auth": "webview.token"
+      },
+      {
+        "module": "examples/flask_app",
+        "method": "POST",
+        "path": "/open-url",
+        "handler": "examples/flask_app/src/backend/server.py::open_url",
+        "at": "examples/flask_app/src/backend/server.py:93",
+        "auth": "webview.token"
+      },
+      {
+        "module": "examples/flask_app",
+        "method": "POST",
+        "path": "/do/stuff",
+        "handler": "examples/flask_app/src/backend/server.py::do_stuff",
+        "at": "examples/flask_app/src/backend/server.py:102",
+        "auth": "webview.token"
+      }
+    ],
+    "page": [
+      {
+        "module": "docs",
+        "template": "docs/README.md",
+        "route": "/",
+        "at": "docs/.vuepress/config.js:13"
+      },
+      {
+        "module": "docs",
+        "template": "docs/guide/README.md",
+        "route": "/guide/",
+        "at": "docs/.vuepress/config.js:40"
+      },
+      {
+        "module": "docs",
+        "template": "docs/api/README.md",
+        "route": "/api/",
+        "at": "docs/.vuepress/config.js:41"
+      },
+      {
+        "module": "docs",
+        "template": "docs/examples/README.md",
+        "route": "/examples/",
+        "at": "docs/.vuepress/config.js:42"
+      },
+      {
+        "module": "docs",
+        "template": "docs/contributing/README.md",
+        "route": "/contributing/",
+        "at": "docs/.vuepress/config.js:43"
+      },
+      {
+        "module": "docs",
+        "template": "docs/blog/README.md",
+        "route": "/blog/",
+        "at": "docs/.vuepress/config.js:44"
+      },
+      {
+        "module": "docs",
+        "template": "docs/CHANGELOG.md",
+        "route": "/CHANGELOG.html",
+        "at": "docs/.vuepress/config.js:45"
+      },
+      {
+        "module": "pywebview",
+        "template": "tests/smoke_test/index.html",
+        "title": "pywebview smoke test",
+        "rendered_by": "tests/smoke_test/main.py::index",
+        "at": "tests/smoke_test/main.py:31",
+        "route": "/"
+      },
+      {
+        "module": "examples/flask_app",
+        "template": "examples/flask_app/gui/index.html",
+        "title": "My first pywebview application",
+        "rendered_by": "examples/flask_app/src/backend/server.py::landing",
+        "at": "examples/flask_app/src/backend/server.py:44",
+        "route": "/"
+      }
+    ],
+    "action": [
+      {
+        "module": "pywebview",
+        "label": "Console",
+        "in": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:676",
+        "does": "opens Python eval console drawer calling window.pywebview.api.eval"
+      },
+      {
+        "module": "pywebview",
+        "label": "Fullscreen",
+        "in": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:683",
+        "does": "calls window.pywebview.api.win.toggle_fullscreen_once()"
+      },
+      {
+        "module": "pywebview",
+        "label": "Confirmation",
+        "in": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:752",
+        "does": "calls window.pywebview.api.win.confirmation_dialog()"
+      },
+      {
+        "module": "pywebview",
+        "label": "Open file",
+        "in": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:753",
+        "does": "calls window.pywebview.api.win.file_dialog('open')"
+      },
+      {
+        "module": "pywebview",
+        "label": "Open folder",
+        "in": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:754",
+        "does": "calls window.pywebview.api.win.file_dialog('folder')"
+      },
+      {
+        "module": "pywebview",
+        "label": "Save file",
+        "in": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:755",
+        "does": "calls window.pywebview.api.win.file_dialog('save')"
+      },
+      {
+        "module": "pywebview",
+        "label": "Open window",
+        "in": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:774",
+        "does": "opens a child window with selected create_window options"
+      },
+      {
+        "module": "examples/flask_app",
+        "label": "Open folder",
+        "in": "examples/flask_app/gui/index.html",
+        "at": "examples/flask_app/gui/index.html:21",
+        "does": "POST /choose/path"
+      },
+      {
+        "module": "examples/flask_app",
+        "label": "Toggle fullscreen",
+        "in": "examples/flask_app/gui/index.html",
+        "at": "examples/flask_app/gui/index.html:22",
+        "does": "POST /fullscreen"
+      },
+      {
+        "module": "examples/flask_app",
+        "label": "Do stuff",
+        "in": "examples/flask_app/gui/index.html",
+        "at": "examples/flask_app/gui/index.html:23",
+        "does": "POST /do/stuff"
+      },
+      {
+        "module": "docs",
+        "label": "View changelog",
+        "in": "docs/.vuepress/components/CurrentVersion.vue",
+        "at": "docs/.vuepress/components/CurrentVersion.vue:4",
+        "does": "navigates Vue Router to /CHANGELOG.html"
+      }
+    ],
+    "main": [
+      {
+        "module": "pywebview",
+        "symbol": "webview/__init__.py::start",
+        "at": "webview/__init__.py:174",
+        "how": "primary library entry point starting the native GUI event loop"
+      },
+      {
+        "module": "pywebview",
+        "symbol": "webview/__init__.py::create_window",
+        "at": "webview/__init__.py:391",
+        "how": "library entry point registering a Window before or after start()"
+      },
+      {
+        "module": "pywebview",
+        "symbol": "webview/__pyinstaller/__init__.py::get_hook_dirs",
+        "at": "webview/__pyinstaller/__init__.py:4",
+        "how": "PyInstaller pyinstaller40 hook-dirs entry point declared in pyproject.toml:177"
+      },
+      {
+        "module": "pywebview",
+        "symbol": "tests/run.py",
+        "at": "tests/run.py:6",
+        "how": "desktop pytest runner script invoking pytest.main(['-s']) and os._exit()"
+      },
+      {
+        "module": "pywebview",
+        "symbol": "tests/smoke_test/main.py",
+        "at": "tests/smoke_test/main.py:692",
+        "how": "interactive smoke test app entry point"
+      },
+      {
+        "module": "pywebview",
+        "symbol": "tests/android/main.py",
+        "at": "tests/android/main.py:120",
+        "how": "Android Buildozer APK pytest entrypoint streaming PYWEBVIEW_TEST_RESULT markers to logcat"
+      },
+      {
+        "module": "pywebview",
+        "symbol": "examples/todos/main.py",
+        "at": "examples/todos/main.py:25",
+        "how": "serverless Todos example app entry point"
+      },
+      {
+        "module": "docs",
+        "symbol": "docs/.vuepress/config.js",
+        "at": "docs/.vuepress/config.js:13",
+        "how": "VuePress site configuration and build-time example generator trigger"
+      },
+      {
+        "module": "docs",
+        "symbol": "docs/.vuepress/client.js",
+        "at": "docs/.vuepress/client.js:5",
+        "how": "VuePress client app enhancer registering Vue components"
+      },
+      {
+        "module": ":",
+        "symbol": "interop/android/lib/src/main/java/com/pywebview/PyJavascriptInterface.java::call",
+        "at": "interop/android/lib/src/main/java/com/pywebview/PyJavascriptInterface.java:16",
+        "how": "Android WebView @JavascriptInterface callback entry point bridged to Python via PyJNIus"
+      },
+      {
+        "module": ":",
+        "symbol": "interop/android/lib/src/main/java/com/pywebview/PyWebViewClient.java",
+        "at": "interop/android/lib/src/main/java/com/pywebview/PyWebViewClient.java:22",
+        "how": "Android WebViewClient wrapper forwarding lifecycle, SSL, and request interception callbacks"
+      },
+      {
+        "module": "examples/flask_app",
+        "symbol": "examples/flask_app/src/backend/main.py",
+        "at": "examples/flask_app/src/backend/main.py:12",
+        "how": "Flask desktop example entry point starting pywebview with the Flask WSGI app"
+      }
+    ],
+    "hook": [
+      {
+        "module": "pywebview",
+        "symbol": "webview/__pyinstaller/hook-webview.py",
+        "at": "webview/__pyinstaller/hook-webview.py:1",
+        "runs": "during PyInstaller bundling to collect webview/js and Windows webview/lib binaries"
+      },
+      {
+        "module": "examples/flask_app",
+        "symbol": "examples/flask_app/src/backend/server.py::add_header",
+        "at": "examples/flask_app/src/backend/server.py:34",
+        "runs": "Flask after_request hook adding Cache-Control: no-store"
+      },
+      {
+        "module": "examples/flask_app",
+        "symbol": "examples/flask_app/src/backend/server.py::verify_token",
+        "at": "examples/flask_app/src/backend/server.py:20",
+        "runs": "decorator checking request JSON token against webview.token on all POST routes"
+      }
+    ],
+    "event": [
+      {
+        "module": "pywebview",
+        "what": "JS-to-Python bridge message dispatch (API calls, DOM events, async callbacks, state updates, window moves)",
+        "symbol": "webview/util.py::js_bridge_call",
+        "at": "webview/util.py:806"
+      },
+      {
+        "module": "pywebview",
+        "what": "single-instance Unix socket or Windows named pipe accept loop",
+        "symbol": "webview/instance.py::_serve",
+        "at": "webview/instance.py:515"
+      },
+      {
+        "module": "pywebview",
+        "what": "smoke test dashboard waits for pywebviewready before populating cards and starting Mocha",
+        "symbol": "tests/smoke_test/index.html",
+        "at": "tests/smoke_test/index.html:1129"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "pywebview",
+        "what": "weekly NuGet check and PR creation for Microsoft.Web.WebView2 binaries (Monday 03:00 UTC)",
+        "symbol": ".github/workflows/update-webview2.yml",
+        "at": ".github/workflows/update-webview2.yml:6"
+      },
+      {
+        "module": "pywebview",
+        "what": "daily stale issue and pull request triage via actions/stale (01:30 UTC)",
+        "symbol": ".github/workflows/stale.yml",
+        "at": ".github/workflows/stale.yml:5"
+      }
+    ],
+    "test": [
+      {
+        "module": "pywebview",
+        "at": "tests/test_http_server.py:17",
+        "symbol": "tests/test_http_server.py::test_start",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_http_server.py:38",
+        "symbol": "tests/test_http_server.py::test_ssl",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_http_server.py:67",
+        "symbol": "tests/test_http_server.py::test_host_header",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_js_api.py:12",
+        "symbol": "tests/test_js_api.py::test_js_bridge",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_state.py:18",
+        "symbol": "tests/test_state.py::test_state",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_dom.py:33",
+        "symbol": "tests/test_dom.py::test_element",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_single_instance.py:73",
+        "symbol": "tests/test_single_instance.py::test_second_launch",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_util.py:65",
+        "symbol": "tests/test_util.py::test_injection_resource_failure_does_not_escape_native_callback",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_clr_runtime.py:52",
+        "symbol": "tests/test_clr_runtime.py::TestSelectRuntime.test_prefers_coreclr",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/test_webview2core_header_diff.py:35",
+        "symbol": "tests/test_webview2core_header_diff.py::TestComputeRequestHeaderDiff.test_no_change_returns_none",
+        "runner": "pytest"
+      },
+      {
+        "module": "pywebview",
+        "at": "tests/android/main.py:144",
+        "symbol": "tests/android/main.py",
+        "runner": "pytest"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "tests/smoke_test/main.py:694",
+      "module": "pywebview",
+      "method": "GET",
+      "path": "/",
+      "handler": "tests/smoke_test/main.py::index"
+    },
+    {
+      "caller": "tests/smoke_test/tests/test-events.js:101",
+      "module": "pywebview",
+      "method": "GET",
+      "path": "/smoke/<name>",
+      "handler": "tests/smoke_test/main.py::smoke"
+    },
+    {
+      "caller": "tests/smoke_test/tests/test-events.js:117",
+      "module": "pywebview",
+      "method": "GET",
+      "path": "/smoke/<name>",
+      "handler": "tests/smoke_test/main.py::smoke"
+    },
+    {
+      "caller": "tests/smoke_test/tests/test-events.js:125",
+      "module": "pywebview",
+      "method": "GET",
+      "path": "/smoke/<name>",
+      "handler": "tests/smoke_test/main.py::smoke"
+    },
+    {
+      "caller": "tests/smoke_test/main.py:570",
+      "module": "pywebview",
+      "method": "GET",
+      "path": "/smoke/<name>",
+      "handler": "tests/smoke_test/main.py::smoke"
+    },
+    {
+      "caller": "examples/flask_app/src/backend/main.py:15",
+      "module": "examples/flask_app",
+      "method": "GET",
+      "path": "/",
+      "handler": "examples/flask_app/src/backend/server.py::landing"
+    },
+    {
+      "caller": "examples/flask_app/gui/index.html:37",
+      "module": "examples/flask_app",
+      "method": "POST",
+      "path": "/init",
+      "handler": "examples/flask_app/src/backend/server.py::initialize"
+    },
+    {
+      "caller": "examples/flask_app/gui/index.html:69",
+      "module": "examples/flask_app",
+      "method": "POST",
+      "path": "/choose/path",
+      "handler": "examples/flask_app/src/backend/server.py::choose_path"
+    },
+    {
+      "caller": "examples/flask_app/gui/index.html:73",
+      "module": "examples/flask_app",
+      "method": "POST",
+      "path": "/do/stuff",
+      "handler": "examples/flask_app/src/backend/server.py::do_stuff"
+    },
+    {
+      "caller": "examples/flask_app/gui/index.html:77",
+      "module": "examples/flask_app",
+      "method": "POST",
+      "path": "/fullscreen",
+      "handler": "examples/flask_app/src/backend/server.py::fullscreen"
+    },
+    {
+      "caller": "examples/flask_app/gui/index.html:83",
+      "module": "examples/flask_app",
+      "method": "POST",
+      "path": "/open-url",
+      "handler": "examples/flask_app/src/backend/server.py::open_url"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/update-webview2.yml:28",
+      "to": "nuget",
+      "method": "GET",
+      "path": "/v3-flatcontainer/microsoft.web.webview2/index.json",
+      "what": "fetches list of Microsoft.Web.WebView2 package versions"
+    },
+    {
+      "caller": ".github/workflows/update-webview2.yml:45",
+      "to": "nuget",
+      "method": "GET",
+      "path": "/api/v2/package/Microsoft.Web.WebView2/{version}",
+      "what": "downloads Microsoft.Web.WebView2 nupkg to refresh bundled DLLs under webview/lib"
+    },
+    {
+      "caller": ".github/workflows/release.yml:59",
+      "to": "PyPI",
+      "what": "publishes sdist and wheel artifacts via PyPI trusted publisher on GitHub release"
+    },
+    {
+      "caller": "docs/.vuepress/config.js:22",
+      "to": "Google Fonts",
+      "method": "GET",
+      "path": "/css2",
+      "what": "loads Material Symbols Outlined font stylesheet for documentation pages"
+    },
+    {
+      "caller": "tests/smoke_test/index.html:7",
+      "to": "unpkg CDN",
+      "method": "GET",
+      "path": "/mocha/mocha.css",
+      "what": "loads Mocha stylesheet in the smoke test dashboard"
+    },
+    {
+      "caller": "tests/smoke_test/index.html:826",
+      "to": "unpkg CDN",
+      "method": "GET",
+      "path": "/mocha/mocha.js",
+      "what": "loads Mocha test runner script in the smoke test dashboard"
+    },
+    {
+      "caller": "tests/smoke_test/index.html:827",
+      "to": "unpkg CDN",
+      "method": "GET",
+      "path": "/chai@4.5.0/chai.js",
+      "what": "loads Chai assertion library in the smoke test dashboard"
+    }
+  ],
+  "stores": {
+    "memory/window_state": {
+      "node_type": "entità",
+      "kind": "in-memory dict synced bidirectionally with window.pywebview.state JS Proxy",
+      "declared_in": [
+        "webview/state.py:30",
+        "webview/js/state.js:1"
+      ],
+      "writes": [
+        "webview/state.py::State._set_state_value",
+        "webview/state.py::State._delete_state_value",
+        "webview/util.py::js_bridge_call",
+        "webview/js/state.js:39"
+      ],
+      "reads": [
+        "webview/state.py::State.__getattr__",
+        "webview/js/state.js:19"
+      ]
+    },
+    "files/local_web_assets": {
+      "node_type": "filesystem",
+      "kind": "local HTML, CSS, JS, and media files served by BottleServer from server.root_path",
+      "declared_in": [
+        "webview/http.py:134"
+      ],
+      "writes": [],
+      "reads": [
+        "webview/http.py::BottleServer.start_server"
+      ]
+    },
+    "files/browser_storage": {
+      "node_type": "filesystem",
+      "kind": "persistent webview profile directory for cookies and web storage when storage_path or private_mode=False is used",
+      "declared_in": [
+        "webview/__init__.py:273",
+        "webview/platforms/winui3.py:1556"
+      ],
+      "writes": [
+        "webview/__init__.py::start",
+        "webview/__init__.py::__set_storage_path"
+      ],
+      "reads": [
+        "webview/platforms/winui3.py:1556"
+      ]
+    },
+    "files/tls_certificates": {
+      "node_type": "filesystem",
+      "kind": "temporary self-signed PEM key and certificate files generated for ssl=True and unlinked on exit",
+      "declared_in": [
+        "webview/__init__.py:539",
+        "webview/__init__.py:551"
+      ],
+      "writes": [
+        "webview/__init__.py::__generate_ssl_cert",
+        "webview/__init__.py::start"
+      ],
+      "reads": [
+        "webview/http.py::BottleServer.start_server"
+      ]
+    },
+    "files/single_instance_ipc": {
+      "node_type": "filesystem",
+      "kind": "per-user Unix socket and lock file under XDG_RUNTIME_DIR/tempdir, or Windows named pipe \\\\.\\pipe\\pywebview-<key>",
+      "declared_in": [
+        "webview/instance.py:218",
+        "webview/instance.py:253",
+        "webview/instance.py:272"
+      ],
+      "writes": [
+        "webview/instance.py::_listen_or_connect",
+        "webview/instance.py::_hand_over",
+        "webview/instance.py::release"
+      ],
+      "reads": [
+        "webview/instance.py::_receive",
+        "webview/instance.py::is_running"
+      ]
+    },
+    "files/generated_doc_examples": {
+      "node_type": "filesystem",
+      "kind": "Markdown documentation files generated at VuePress load time from examples/*.py into docs/examples/",
+      "declared_in": [
+        "docs/.vuepress/config.js:10",
+        "docs/.vuepress/generate-examples.js:33"
+      ],
+      "writes": [
+        "docs/.vuepress/generate-examples.js::generateExamples"
+      ],
+      "reads": [
+        "docs/.vuepress/config.js:11"
+      ]
+    },
+    "cookies/smoke_test": {
+      "node_type": "entità",
+      "kind": "HTTP-only serverCookie set by Bottle and JS cookies set in tests/smoke_test/index.html",
+      "declared_in": [
+        "tests/smoke_test/main.py:34",
+        "tests/smoke_test/index.html:9"
+      ],
+      "writes": [
+        "tests/smoke_test/main.py::index",
+        "tests/smoke_test/main.py::static_files",
+        "tests/smoke_test/index.html:9"
+      ],
+      "reads": [
+        "tests/smoke_test/main.py::Api.get_cookies"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "PYWEBVIEW_GUI",
+      "declared_in": [
+        "webview/guilib.py:79"
+      ],
+      "reads": [
+        "webview/guilib.py:79",
+        ".github/workflows/ci.yml:156",
+        ".github/workflows/ci.yml:350"
+      ],
+      "note": "forces a GUI backend (qt, gtk, edgechromium, android, cocoa, winui3)"
+    },
+    {
+      "key": "PYWEBVIEW_LOG",
+      "declared_in": [
+        "webview/__init__.py:90"
+      ],
+      "reads": [
+        "webview/__init__.py:90",
+        "webview/__init__.py:265",
+        ".github/workflows/ci.yml:157"
+      ],
+      "value": "INFO"
+    },
+    {
+      "key": "PYWEBVIEW_TEST",
+      "declared_in": [
+        "tests/conftest.py:21"
+      ],
+      "reads": [
+        "webview/util.py:319",
+        "webview/util.py:327"
+      ],
+      "note": "prevents test windows from stealing focus and adjusts app root resolution under pytest"
+    },
+    {
+      "key": "KDE_FULL_SESSION",
+      "declared_in": [
+        "webview/guilib.py:82"
+      ],
+      "reads": [
+        "webview/guilib.py:82"
+      ],
+      "note": "selects Qt backend by default on KDE desktops when no backend is forced"
+    },
+    {
+      "key": "PYTHONNET_RUNTIME",
+      "declared_in": [
+        "webview/util.py:234"
+      ],
+      "reads": [
+        "webview/util.py:234",
+        "webview/util.py:1093",
+        "webview/platforms/winforms.py:46",
+        "webview/platforms/winforms.py:107"
+      ],
+      "note": "selects coreclr or netfx .NET runtime for pythonnet on Windows"
+    },
+    {
+      "key": "PYTHONNET_CORECLR_RUNTIME_CONFIG",
+      "declared_in": [
+        "webview/util.py:197"
+      ],
+      "reads": [
+        "webview/util.py:197"
+      ],
+      "note": "points pythonnet CoreCLR to webview/lib/pywebview-runtimeconfig.json unless overridden"
+    },
+    {
+      "key": "DOTNET_ROOT",
+      "declared_in": [
+        "webview/util.py:205"
+      ],
+      "reads": [
+        "webview/util.py:205"
+      ],
+      "note": "x64 .NET runtime directory used by pythonnet CoreCLR on Windows"
+    },
+    {
+      "key": "DOTNET_ROOT_X64",
+      "declared_in": [
+        "webview/util.py:206"
+      ],
+      "reads": [
+        "webview/util.py:206"
+      ],
+      "note": "x64 .NET runtime directory used by pythonnet CoreCLR under Windows ARM64 emulation"
+    },
+    {
+      "key": "ANDROID_HOME",
+      "declared_in": [
+        ".github/workflows/ci.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:59"
+      ],
+      "note": "path to the Android SDK providing platforms/android-31/android.jar for compiling interop/android"
+    },
+    {
+      "key": "XDG_RUNTIME_DIR",
+      "declared_in": [
+        "webview/instance.py:181"
+      ],
+      "reads": [
+        "webview/instance.py:181"
+      ],
+      "note": "base directory for single-instance Unix socket and lock file on Linux/macOS"
+    },
+    {
+      "key": "DISPLAY",
+      "declared_in": [
+        ".github/workflows/ci.yml:158"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:158"
+      ],
+      "note": "X11 display used by Xvfb for Linux GTK/Qt GUI tests"
+    },
+    {
+      "key": "QT_QPA_PLATFORM",
+      "declared_in": [
+        ".github/workflows/ci.yml:159"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:159"
+      ],
+      "note": "set to offscreen in Ubuntu Qt CI tests"
+    },
+    {
+      "key": "ANDROID_APP_PATH",
+      "declared_in": [
+        "webview/util.py:317"
+      ],
+      "reads": [
+        "webview/util.py:317"
+      ],
+      "note": "base path for resolving local web assets on Android"
+    },
+    {
+      "key": "RESOURCEPATH",
+      "declared_in": [
+        "webview/util.py:306"
+      ],
+      "reads": [
+        "webview/util.py:306"
+      ],
+      "note": "macOS py2app bundle resource directory"
+    },
+    {
+      "key": "APP_ANDROID_ARCHS",
+      "declared_in": [
+        ".github/workflows/ci.yml:448"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:448"
+      ],
+      "note": "Buildozer environment override selecting x86_64 ABI in Android CI"
+    },
+    {
+      "key": "PYWEBVIEW_ANDROID_TEST_TIMEOUT",
+      "declared_in": [
+        "tests/android/ci_check.sh:11"
+      ],
+      "reads": [
+        "tests/android/ci_check.sh:11"
+      ],
+      "value": 600
+    },
+    {
+      "key": "PYWEBVIEW_ANDROID_LOGCAT",
+      "declared_in": [
+        "tests/android/ci_check.sh:13"
+      ],
+      "reads": [
+        "tests/android/ci_check.sh:13"
+      ],
+      "value": "logcat.txt"
+    },
+    {
+      "key": "PYWEBVIEW_ANDROID_SUMMARY",
+      "declared_in": [
+        "tests/android/ci_check.sh:14"
+      ],
+      "reads": [
+        "tests/android/ci_check.sh:14"
+      ],
+      "value": "summary.md"
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        "docs/package.json:4"
+      ],
+      "reads": [
+        "docs/package.json:4"
+      ],
+      "value": "production"
+    },
+    {
+      "key": "DEFAULT_HTTP_PORT",
+      "kind": "library setting in webview.settings",
+      "declared_in": [
+        "webview/__init__.py:115"
+      ],
+      "reads": [
+        "webview/__init__.py:340"
+      ],
+      "value": 42001
+    }
+  ],
+  "gaps": [
+    {
+      "what": "only 11 representative test entry points are listed in entry_points.test out of 266 pytest functions (174 top-level functions and 92 test-class methods) across 45 tests/test_*.py files (plus 6 JavaScript Mocha test suites under tests/smoke_test/tests/)",
+      "class": "not_enumerated_bulk"
+    },
+    {
+      "what": "61 standalone single-file Python feature examples under examples/*.py are not enumerated individually in entry_points.main; they are compiled in CI (python -m compileall -q examples tests) and converted into docs/examples/*.md by VuePress",
+      "class": "not_enumerated_bulk"
+    },
+    {
+      "what": "JS-to-Python API calls (window.pywebview.api.*) are dynamically generated from exposed Python objects at runtime via new Function in webview/js/api.js and dispatched dynamically by name in webview/util.py::js_bridge_call",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "built-in BottleServer routes GET / and GET /<file:path> in webview/http.py bind to a random free loopback port (or DEFAULT_HTTP_PORT 42001 in non-private mode) and serve caller-supplied local web apps rather than fixed static callers",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "platform backends dynamically bind to host OS native libraries via PyObjC, PyGObject, QtPy, pythonnet/WebView2, PyWinRT/WinUI 3, and PyJNIus/Android, so cross-language native UI calls cannot be statically linked without host OS SDKs",
+      "class": "native_ffi_binding"
+    }
+  ]
+}

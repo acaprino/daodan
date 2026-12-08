@@ -1,0 +1,146 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "lipgloss-lib",
+  "modules": [
+    {
+      "name": "charm.land/lipgloss/v2",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0",
+          "declared_in": "go.mod:5"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "Lip Gloss",
+        "ANSI",
+        "terminal color profiles"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Lip Gloss: a Go library of style definitions for terminal layouts, with color adaptation and table, list and tree packages."
+    },
+    {
+      "name": "examples",
+      "root": "examples",
+      "manifest": "examples/go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0",
+          "declared_in": "examples/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "Bubble Tea",
+        "Lip Gloss"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example programs of Lip Gloss in a separate Go module: standalone programs that print styled output, interactive Bubble Tea examples and an SSH server demo."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "examples",
+      "to": "charm.land/lipgloss/v2",
+      "kind": "replace",
+      "at": "examples/go.mod:5",
+      "what": "Examples import the local checkout through the module replacement."
+    }
+  ],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/coverage.yml:1"
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/coverage.yml:32"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "style.go::Render",
+        "at": "style.go:268"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "join.go::JoinHorizontal",
+        "at": "join.go:28"
+      },
+      {
+        "module": "charm.land/lipgloss/v2",
+        "symbol": "table/table.go::Render",
+        "at": "table/table.go:402"
+      }
+    ],
+    "example": [
+      {
+        "module": "examples",
+        "symbol": "examples/layout/main.go::main",
+        "at": "examples/layout/main.go:36"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/table/languages/main.go::main",
+        "at": "examples/table/languages/main.go:14"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/color/bubbletea/main.go::main",
+        "at": "examples/color/bubbletea/main.go:152"
+      },
+      {
+        "module": "examples",
+        "symbol": "examples/ssh/main.go::main",
+        "at": "examples/ssh/main.go:132"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/coverage.yml:32",
+      "to": "Coveralls",
+      "kind": "coverage upload",
+      "what": "Submit CI coverage from profile.cov."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "examples/go.mod:5",
+      "what": "Examples use the pinned local Lip Gloss implementation."
+    },
+    {
+      "at": "writer.go:14",
+      "what": "Writer derives output capabilities from stdout and the caller's environment."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No root service or application lifecycle.",
+      "why": "The SSH server is isolated in an example package; the main module exports rendering functions."
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+{
+  "languages": [
+    {
+      "path": "gorm.go",
+      "language": "Go"
+    },
+    {
+      "path": "callbacks/query.go",
+      "language": "Go"
+    },
+    {
+      "path": "tests/tests_test.go",
+      "language": "Go"
+    },
+    {
+      "path": "tests/compose.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "tests/tests_all.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "tests/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "gorm.io/gorm",
+      "root": ".",
+      "manifest": "go.mod",
+      "kind": "go-module",
+      "source_roots": [
+        ".",
+        "callbacks",
+        "clause",
+        "schema",
+        "migrator",
+        "logger"
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "gorm.io/gorm",
+          "gorm.io/gorm/callbacks",
+          "gorm.io/gorm/schema",
+          "gorm.io/gorm/clause",
+          "gorm.io/gorm/migrator"
+        ]
+      }
+    },
+    {
+      "name": "gorm.io/gorm/tests",
+      "root": "tests",
+      "manifest": "tests/go.mod",
+      "kind": "go-module",
+      "source_roots": [
+        "tests"
+      ],
+      "depends_on": [
+        "gorm.io/gorm"
+      ],
+      "config": {
+        "packages": [
+          "gorm.io/gorm/tests"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.18",
+      "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "1.24.0",
+      "declared_in": "tests/go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "stable",
+      "declared_in": ".github/workflows/tests.yml#jobs.sqlite.strategy.matrix.go"
+    },
+    {
+      "tool": "go",
+      "version": "oldstable",
+      "declared_in": ".github/workflows/tests.yml#jobs.sqlite.strategy.matrix.go"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "gorm.io/gorm",
+      "name": "github.com/jinzhu/inflection",
+      "scope": "runtime",
+      "declared": "v1.0.0",
+      "resolved": null,
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm",
+      "name": "github.com/jinzhu/now",
+      "scope": "runtime",
+      "declared": "v1.1.5",
+      "resolved": null,
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm",
+      "name": "golang.org/x/text",
+      "scope": "runtime",
+      "declared": "v0.20.0",
+      "resolved": null,
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm",
+      "name": "github.com/mattn/go-sqlite3",
+      "scope": "test",
+      "declared": "v1.14.22",
+      "resolved": null,
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm",
+      "name": "gorm.io/driver/sqlite",
+      "scope": "test",
+      "declared": "v1.6.0",
+      "resolved": null,
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "github.com/google/uuid",
+      "scope": "test",
+      "declared": "v1.6.0",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "github.com/jinzhu/now",
+      "scope": "test",
+      "declared": "v1.1.5",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "github.com/lib/pq",
+      "scope": "test",
+      "declared": "v1.10.9",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "github.com/stretchr/testify",
+      "scope": "test",
+      "declared": "v1.11.1",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "gorm.io/driver/gaussdb",
+      "scope": "test",
+      "declared": "v0.1.0",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "gorm.io/driver/mysql",
+      "scope": "test",
+      "declared": "v1.6.0",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "gorm.io/driver/postgres",
+      "scope": "test",
+      "declared": "v1.6.0",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "gorm.io/driver/sqlite",
+      "scope": "test",
+      "declared": "v1.6.0",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    },
+    {
+      "unit": "gorm.io/gorm/tests",
+      "name": "gorm.io/driver/sqlserver",
+      "scope": "test",
+      "declared": "v1.6.1",
+      "resolved": null,
+      "declared_in": "tests/go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "GORM",
+      "unit": "gorm.io/gorm/tests",
+      "evidence": "tests/go.mod"
+    },
+    {
+      "name": "Testify",
+      "unit": "gorm.io/gorm/tests",
+      "evidence": "tests/go.mod"
+    }
+  ],
+  "services": [
+    {
+      "name": "SQLite test database",
+      "kind": "database",
+      "evidence": "tests/tests_test.go#L101"
+    },
+    {
+      "name": "Mysql test service",
+      "kind": "database",
+      "evidence": ".github/workflows/tests.yml#L51"
+    },
+    {
+      "name": "MariaDB test service",
+      "kind": "database",
+      "evidence": ".github/workflows/tests.yml#L94"
+    },
+    {
+      "name": "Postgres test service",
+      "kind": "database",
+      "evidence": ".github/workflows/tests.yml#L137"
+    },
+    {
+      "name": "Microsoft SQL Server test service",
+      "kind": "database",
+      "evidence": ".github/workflows/tests.yml#L179"
+    },
+    {
+      "name": "TiDB test service",
+      "kind": "database",
+      "evidence": ".github/workflows/tests.yml#L221"
+    },
+    {
+      "name": "openGauss test service",
+      "kind": "database",
+      "evidence": ".github/workflows/tests.yml#L254"
+    }
+  ],
+  "connections": [
+    {
+      "kind": "go-replace",
+      "key": "gorm.io/gorm",
+      "provided_by": [
+        "gorm.io/gorm"
+      ],
+      "used_by": [
+        "gorm.io/gorm/tests"
+      ],
+      "evidence": [
+        "tests/go.mod",
+        "go.mod"
+      ]
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "The SQLite test path uses a local file, but the full declared integration matrix requires database services, provisioned by Compose or CI."
+  },
+  "traps": [
+    "The root library module and tests module have independent Go directives. A root go test ./... does not descend into the nested Go module.",
+    "The tests module names GORM v1.31.0 in require but replaces it with the local parent checkout; tests exercise the pinned local source.",
+    "The test script runs go get -u -t and go mod tidy in the tests module before executing tests. It can change dependency selections.",
+    "SQLite is embedded. The remaining jobs need service provisioning; MariaDB uses the mysql dialect and TiDB also uses the mysql driver.",
+    "Driver packages, connection strings and SQL database implementations are outside the root ORM library module. CI data source credentials are not part of this reference."
+  ]
+}

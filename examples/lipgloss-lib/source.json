@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/charmbracelet/lipgloss",
+  "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
+  "licence": "MIT",
+  "why": "Go library for terminal styling, color adaptation and text layout. Its table, list and tree packages build formatted terminal blocks. A separate examples module uses a local replacement for the root library, and contains both standalone output and interactive Bubble Tea examples."
+}

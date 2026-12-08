@@ -1,0 +1,791 @@
+{
+ "languages": [
+  {
+   "path": "src/main.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "asyncgit/src/status.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "build.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "Cargo.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "language": "YAML"
+  },
+  {
+   "path": ".vscode/launch.json",
+   "language": "JSON"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "gitui",
+   "kind": "cargo-crate",
+   "root": ".",
+   "manifest": "Cargo.toml",
+   "source_roots": [
+    "src"
+   ],
+   "depends_on": [
+    "asyncgit",
+    "filetreelist",
+    "scopetime",
+    "git2-testing"
+   ],
+   "config": {
+    "entry_files": [
+     "src/main.rs",
+     "build.rs"
+    ]
+   }
+  },
+  {
+   "name": "asyncgit",
+   "kind": "cargo-crate",
+   "root": "asyncgit",
+   "manifest": "asyncgit/Cargo.toml",
+   "source_roots": [
+    "asyncgit/src"
+   ],
+   "depends_on": [
+    "git2-hooks",
+    "scopetime",
+    "invalidstring"
+   ],
+   "config": {}
+  },
+  {
+   "name": "filetreelist",
+   "kind": "cargo-crate",
+   "root": "filetreelist",
+   "manifest": "filetreelist/Cargo.toml",
+   "source_roots": [
+    "filetreelist/src"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "git2-hooks",
+   "kind": "cargo-crate",
+   "root": "git2-hooks",
+   "manifest": "git2-hooks/Cargo.toml",
+   "source_roots": [
+    "git2-hooks/src"
+   ],
+   "depends_on": [
+    "git2-testing"
+   ],
+   "config": {}
+  },
+  {
+   "name": "git2-testing",
+   "kind": "cargo-crate",
+   "root": "git2-testing",
+   "manifest": "git2-testing/Cargo.toml",
+   "source_roots": [
+    "git2-testing/src"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "scopetime",
+   "kind": "cargo-crate",
+   "root": "scopetime",
+   "manifest": "scopetime/Cargo.toml",
+   "source_roots": [
+    "scopetime/src"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "invalidstring",
+   "kind": "cargo-crate",
+   "root": "invalidstring",
+   "manifest": "invalidstring/Cargo.toml",
+   "source_roots": [
+    "invalidstring/src"
+   ],
+   "depends_on": [],
+   "config": {}
+  }
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "members": [
+   ".",
+   "asyncgit",
+   "filetreelist",
+   "git2-hooks",
+   "git2-testing",
+   "scopetime",
+   "invalidstring"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "rust",
+   "version": "1.88",
+   "declared_in": "Cargo.toml#package.rust-version"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": "rust-toolchain.toml#toolchain.channel"
+  },
+  {
+   "tool": "rust",
+   "version": "nightly",
+   "declared_in": ".github/workflows/ci.yml#L20"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "gitui",
+   "name": "anyhow",
+   "declared": "1.0",
+   "resolved": "1.0.103",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "backtrace",
+   "declared": "0.3",
+   "resolved": "0.3.76",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "base64",
+   "declared": "0.22",
+   "resolved": "0.22.1",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "bitflags",
+   "declared": "2.10",
+   "resolved": "2.10.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "bugreport",
+   "declared": "0.5.1",
+   "resolved": "0.5.1",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "bwrap",
+   "declared": "1.3",
+   "resolved": "1.3.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "bytesize",
+   "declared": "2.3",
+   "resolved": "2.3.1",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "chrono",
+   "declared": "0.4",
+   "resolved": "0.4.44",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "clap",
+   "declared": "4.5",
+   "resolved": "4.5.57",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "crossbeam-channel",
+   "declared": "0.5",
+   "resolved": "0.5.15",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "crossterm",
+   "declared": "0.29",
+   "resolved": "0.29.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "dirs",
+   "declared": "6.0",
+   "resolved": "6.0.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "easy-cast",
+   "declared": "0.5",
+   "resolved": "0.5.4",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "fuzzy-matcher",
+   "declared": "0.3",
+   "resolved": "0.3.7",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "gh-emoji",
+   "declared": "1.0",
+   "resolved": "1.0.8",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "indexmap",
+   "declared": "2",
+   "resolved": "2.13.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "itertools",
+   "declared": "0.14",
+   "resolved": "0.14.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.29",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "notify",
+   "declared": "8",
+   "resolved": "8.2.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "notify-debouncer-mini",
+   "declared": "0.7",
+   "resolved": "0.7.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "once_cell",
+   "declared": "1",
+   "resolved": "1.21.3",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "parking_lot_core",
+   "declared": "0.9",
+   "resolved": "0.9.12",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "ratatui",
+   "declared": "0.30",
+   "resolved": "0.30.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "ratatui-textarea",
+   "declared": "0.8",
+   "resolved": "0.8.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "rayon-core",
+   "declared": "1.13",
+   "resolved": "1.13.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "ron",
+   "declared": "0.12",
+   "resolved": "0.12.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "scopeguard",
+   "declared": "1.2",
+   "resolved": "1.2.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.228",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "shellexpand",
+   "declared": "3.1",
+   "resolved": "3.1.1",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "simplelog",
+   "declared": "0.12",
+   "resolved": "0.12.2",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "struct-patch",
+   "declared": "0.10",
+   "resolved": "0.10.4",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "syntect",
+   "declared": "5.3",
+   "resolved": "5.3.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "two-face",
+   "declared": "0.4.4",
+   "resolved": "0.4.5",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "unicode-segmentation",
+   "declared": "1.12",
+   "resolved": "1.12.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "unicode-truncate",
+   "declared": "2.0",
+   "resolved": "2.0.1",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "unicode-width",
+   "declared": "0.2",
+   "resolved": "0.2.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "which",
+   "declared": "8.0",
+   "resolved": "8.0.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "env_logger",
+   "declared": "0.11",
+   "resolved": "0.11.9",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "insta",
+   "declared": "1.41.0",
+   "resolved": "1.44.3",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "pretty_assertions",
+   "declared": "1.4",
+   "resolved": "1.4.1",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "tempfile",
+   "declared": "3",
+   "resolved": "3.27.0",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gitui",
+   "name": "chrono",
+   "declared": "0.4",
+   "resolved": "0.4.44",
+   "scope": "build",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "bitflags",
+   "declared": "2",
+   "resolved": "2.10.0",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "crossbeam-channel",
+   "declared": "0.5",
+   "resolved": "0.5.15",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "dirs",
+   "declared": "6.0",
+   "resolved": "6.0.0",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "easy-cast",
+   "declared": "0.5",
+   "resolved": "0.5.4",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "fuzzy-matcher",
+   "declared": "0.3",
+   "resolved": "0.3.7",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "git2",
+   "declared": "0.21",
+   "resolved": "0.21.0",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "gix",
+   "declared": "0.84.0",
+   "resolved": "0.84.0",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.29",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "openssl-sys",
+   "declared": "0.9",
+   "resolved": "0.9.111",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "rayon",
+   "declared": "1.11",
+   "resolved": "1.11.0",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "rayon-core",
+   "declared": "1.13",
+   "resolved": "1.13.0",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "serde",
+   "declared": "1.0",
+   "resolved": "1.0.228",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "tempfile",
+   "declared": "3",
+   "resolved": "3.27.0",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "thiserror",
+   "declared": "2.0",
+   "resolved": "2.0.18",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "unicode-truncate",
+   "declared": "2.0",
+   "resolved": "2.0.1",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "url",
+   "declared": "2.5",
+   "resolved": "2.5.4",
+   "scope": "runtime",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "env_logger",
+   "declared": "0.11",
+   "resolved": "0.11.9",
+   "scope": "dev",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "pretty_assertions",
+   "declared": "1.4",
+   "resolved": "1.4.1",
+   "scope": "dev",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "asyncgit",
+   "name": "serial_test",
+   "declared": "3.3",
+   "resolved": "3.3.1",
+   "scope": "dev",
+   "declared_in": "asyncgit/Cargo.toml"
+  },
+  {
+   "unit": "filetreelist",
+   "name": "thiserror",
+   "declared": "2.0",
+   "resolved": "2.0.18",
+   "scope": "runtime",
+   "declared_in": "filetreelist/Cargo.toml"
+  },
+  {
+   "unit": "filetreelist",
+   "name": "pretty_assertions",
+   "declared": "1.4",
+   "resolved": "1.4.1",
+   "scope": "dev",
+   "declared_in": "filetreelist/Cargo.toml"
+  },
+  {
+   "unit": "git2-hooks",
+   "name": "git2",
+   "declared": "0.21",
+   "resolved": "0.21.0",
+   "scope": "runtime",
+   "declared_in": "git2-hooks/Cargo.toml"
+  },
+  {
+   "unit": "git2-hooks",
+   "name": "gix-path",
+   "declared": "0.12",
+   "resolved": "0.12.2",
+   "scope": "runtime",
+   "declared_in": "git2-hooks/Cargo.toml"
+  },
+  {
+   "unit": "git2-hooks",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.29",
+   "scope": "runtime",
+   "declared_in": "git2-hooks/Cargo.toml"
+  },
+  {
+   "unit": "git2-hooks",
+   "name": "shellexpand",
+   "declared": "3.1",
+   "resolved": "3.1.1",
+   "scope": "runtime",
+   "declared_in": "git2-hooks/Cargo.toml"
+  },
+  {
+   "unit": "git2-hooks",
+   "name": "thiserror",
+   "declared": "2.0",
+   "resolved": "2.0.18",
+   "scope": "runtime",
+   "declared_in": "git2-hooks/Cargo.toml"
+  },
+  {
+   "unit": "git2-hooks",
+   "name": "pretty_assertions",
+   "declared": "1.4",
+   "resolved": "1.4.1",
+   "scope": "dev",
+   "declared_in": "git2-hooks/Cargo.toml"
+  },
+  {
+   "unit": "git2-hooks",
+   "name": "tempfile",
+   "declared": "3",
+   "resolved": "3.27.0",
+   "scope": "dev",
+   "declared_in": "git2-hooks/Cargo.toml"
+  },
+  {
+   "unit": "git2-testing",
+   "name": "env_logger",
+   "declared": "0.11",
+   "resolved": "0.11.9",
+   "scope": "runtime",
+   "declared_in": "git2-testing/Cargo.toml"
+  },
+  {
+   "unit": "git2-testing",
+   "name": "git2",
+   "declared": "0.21",
+   "resolved": "0.21.0",
+   "scope": "runtime",
+   "declared_in": "git2-testing/Cargo.toml"
+  },
+  {
+   "unit": "git2-testing",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.29",
+   "scope": "runtime",
+   "declared_in": "git2-testing/Cargo.toml"
+  },
+  {
+   "unit": "git2-testing",
+   "name": "tempfile",
+   "declared": "3",
+   "resolved": "3.27.0",
+   "scope": "runtime",
+   "declared_in": "git2-testing/Cargo.toml"
+  },
+  {
+   "unit": "scopetime",
+   "name": "log",
+   "declared": "0.4",
+   "resolved": "0.4.29",
+   "scope": "runtime",
+   "declared_in": "scopetime/Cargo.toml"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Ratatui",
+   "unit": "gitui",
+   "evidence": "Cargo.toml#L50"
+  },
+  {
+   "name": "Nextest",
+   "unit": "gitui",
+   "evidence": "Makefile#L94"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": "The normal GitUI binary uses a terminal and a local repository. ARM CI emulates target test executables via QEMU."
+ },
+ "traps": [
+  "The root is a Cargo workspace and a binary crate. An implicitly included test fixture crate is referenced by path from asyncgit.",
+  "The regex-fancy and regex-onig features are mutually exclusive. Development uses stable Rust by default and CI also covers nightly and 1.88.",
+  "Cargo nextest runs the workspace. Native release builds, cross-target builds and QEMU tests have distinct prerequisites."
+ ]
+}

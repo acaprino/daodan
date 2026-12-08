@@ -1,0 +1,212 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py -k native_cmake_package_restore -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "vcpkg",
+      "repository": "MicrosoftDocs/vcpkg-docs",
+      "commit": "973c334dbb35771c50d87a294ee177303cbf3c1c",
+      "phase": "restore",
+      "cwd": "vcpkg/examples/snippets/manifest-mode-cmake",
+      "argv": [
+        "sh",
+        "-c",
+        "mkdir -p \"/daodan/state/prep/$1\" && vcpkg install --x-manifest-root=. --x-install-root=\"/daodan/state/prep/$1/vcpkg_installed\" --triplet=x64-linux >&2 && printf '%s\\n' \"set(CMAKE_TOOLCHAIN_FILE \\\"$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake\\\" CACHE FILEPATH \\\"\\\")\" \"set(VCPKG_MANIFEST_INSTALL OFF CACHE BOOL \\\"\\\")\" \"set(VCPKG_TARGET_TRIPLET x64-linux CACHE STRING \\\"\\\")\" \"set(VCPKG_INSTALLED_DIR \\\"/daodan/state/prep/$1/vcpkg_installed\\\" CACHE PATH \\\"\\\")\" > \"/daodan/state/prep/$1/init.cmake\"",
+        "prepare",
+        "root"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "linux: 1.4 s\nInstalled contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.\nPackages installed in this vcpkg installation declare the following licenses:\n(NCSA OR MIT)\nBSL-1.0\nMIT\ncxxopts provides CMake targets:\n\n  # this is heuristically generated, and may not be correct\n  find_package(cxxopts CONFIG REQUIRED)\n  target_link_libraries(main PRIVATE cxxopts::cxxopts)\n\nThe package fmt provides CMake targets:\n\n    find_package(fmt CONFIG REQUIRED)\n    target_link_libraries(main PRIVATE fmt::fmt)\n\n    # Or use the header-only version\n    find_package(fmt CONFIG REQUIRED)\n    target_link_libraries(main PRIVATE fmt::fmt-header-only)\n\nrange-v3 provides CMake targets:\n\n  # this is heuristically generated, and may not be correct\n  find_package(range-v3 CONFIG REQUIRED)\n  target_link_libraries(main PRIVATE range-v3::meta range-v3::concepts range-v3::range-v3)\n\nAll requested installations completed successfully in: 6.3 s",
+      "gap": ""
+    },
+    {
+      "tool": "vcpkg",
+      "repository": "MicrosoftDocs/vcpkg-docs",
+      "commit": "973c334dbb35771c50d87a294ee177303cbf3c1c",
+      "phase": "model",
+      "cwd": "vcpkg/examples/snippets/manifest-mode-cmake",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && q=\"$b/.cmake/api/v1\" && mkdir -p \"$q/query\" && : > \"$q/query/codemodel-v2\" && i=\"/daodan/state/prep/$2/init.cmake\" && if [ -f \"$i\" ]; then set -- \"$1\" -C \"$i\"; else set -- \"$1\"; fi && p=\"$1\" && shift && cmake \"$@\" -S . -B \"$b\" ${p:+--preset \"$p\"} >&2 && cd \"$q/reply\" && for f in *.json; do printf \"\\036%s\\n\" \"$f\"; cat \"$f\"; done",
+        "cmake",
+        "",
+        "root"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "CMake codemodel returned",
+      "gap": ""
+    },
+    {
+      "tool": "vcpkg",
+      "repository": "MicrosoftDocs/vcpkg-docs",
+      "commit": "973c334dbb35771c50d87a294ee177303cbf3c1c",
+      "phase": "configure",
+      "cwd": "vcpkg/examples/snippets/manifest-mode-cmake",
+      "argv": [
+        "cmake",
+        "-C",
+        "/daodan/state/prep/root/init.cmake",
+        "-S",
+        ".",
+        "-B",
+        "/daodan/state/coverage-build",
+        "-G",
+        "Ninja"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "loading initial cache file /daodan/state/prep/root/init.cmake\n-- The CXX compiler identification is GNU 13.3.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Configuring done (0.1s)\n-- Generating done (0.0s)\n-- Build files have been written to: /daodan/state/coverage-build",
+      "gap": ""
+    },
+    {
+      "tool": "vcpkg",
+      "repository": "MicrosoftDocs/vcpkg-docs",
+      "commit": "973c334dbb35771c50d87a294ee177303cbf3c1c",
+      "phase": "build",
+      "cwd": "vcpkg/examples/snippets/manifest-mode-cmake",
+      "argv": [
+        "cmake",
+        "--build",
+        "/daodan/state/coverage-build",
+        "--parallel",
+        "2"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[1/2] Building CXX object CMakeFiles/fibo.dir/main.cxx.o\n[2/2] Linking CXX executable fibo",
+      "gap": ""
+    },
+    {
+      "tool": "vcpkg",
+      "repository": "MicrosoftDocs/vcpkg-docs",
+      "commit": "973c334dbb35771c50d87a294ee177303cbf3c1c",
+      "phase": "binary",
+      "cwd": "vcpkg/examples/snippets/manifest-mode-cmake",
+      "argv": [
+        "/daodan/state/coverage-build/fibo"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "fib(1) = 1\nfib(2) = 1\nfib(3) = 2\nfib(4) = 3\nfib(5) = 5\nfib(6) = 8\nfib(7) = 13\nfib(8) = 21\nfib(9) = 34\nfib(10) = 55",
+      "gap": ""
+    },
+    {
+      "tool": "vcpkg",
+      "repository": "MicrosoftDocs/vcpkg-docs",
+      "commit": "973c334dbb35771c50d87a294ee177303cbf3c1c",
+      "phase": "discovery",
+      "cwd": "vcpkg/examples/snippets/manifest-mode-cmake",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "fibo: CMakeLists.txt",
+      "gap": ""
+    },
+    {
+      "tool": "conan",
+      "repository": "conan-io/examples2",
+      "commit": "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+      "phase": "restore",
+      "cwd": "tutorial/consuming_packages/simple_cmake_project",
+      "argv": [
+        "sh",
+        "-c",
+        "mkdir -p \"/daodan/state/prep/$1\" && conan profile detect --force >&2 && conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) --output-folder=\"/daodan/state/prep/$1/conan\" --build=missing -s build_type=Release -c tools.cmake.cmaketoolchain:user_presets=\"\" >&2 && t=$(find \"/daodan/state/prep/$1/conan\" -name conan_toolchain.cmake | head -n 1) && [ -n \"$t\" ] && printf '%s\n' \"set(CMAKE_TOOLCHAIN_FILE \\\"$t\\\" CACHE FILEPATH \\\"\\\")\" \"set(CMAKE_BUILD_TYPE Release CACHE STRING \\\"\\\")\" > \"/daodan/state/prep/$1/init.cmake\"",
+        "prepare",
+        "root"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "e25c74b78bafbb0b63cb5dcf\n\n======== Finalizing install (deploy, generators) ========\n>>> Generate step for conanfile.txt\nGenerators folder: /daodan/state/prep/root/conan\nGenerator 'CMakeDeps' calling 'generate()'\nCMakeDeps necessary find_package() and targets for your CMakeLists.txt\n    find_package(ZLIB)\n    target_link_libraries(... ZLIB::ZLIB)\nGenerator 'CMakeToolchain' calling 'generate()'\nCMakeToolchain generated: conan_toolchain.cmake\nCMakeToolchain: Preset 'conan-release' added to CMakePresets.json.\n    (cmake>=3.23) cmake --preset conan-release\n    (cmake<3.23) cmake <path> -G \"Unix Makefiles\"\n                 -DCMAKE_TOOLCHAIN_FILE=<output_folder>/conan_toolchain.cmake \n                 -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_BUILD_TYPE=Release\nCMakeToolchain generated: /daodan/state/prep/root/conan/CMakePresets.json\nGenerating aggregated env files\nGenerated aggregated env files: ['conanbuild.sh', 'conanbuild.ps1', 'conanrun.sh', 'conanrun.ps1']\nInstall finished successfully",
+      "gap": ""
+    },
+    {
+      "tool": "conan",
+      "repository": "conan-io/examples2",
+      "commit": "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+      "phase": "model",
+      "cwd": "tutorial/consuming_packages/simple_cmake_project",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && q=\"$b/.cmake/api/v1\" && mkdir -p \"$q/query\" && : > \"$q/query/codemodel-v2\" && i=\"/daodan/state/prep/$2/init.cmake\" && if [ -f \"$i\" ]; then set -- \"$1\" -C \"$i\"; else set -- \"$1\"; fi && p=\"$1\" && shift && cmake \"$@\" -S . -B \"$b\" ${p:+--preset \"$p\"} >&2 && cd \"$q/reply\" && for f in *.json; do printf \"\\036%s\\n\" \"$f\"; cat \"$f\"; done",
+        "cmake",
+        "",
+        "root"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "CMake codemodel returned",
+      "gap": ""
+    },
+    {
+      "tool": "conan",
+      "repository": "conan-io/examples2",
+      "commit": "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+      "phase": "configure",
+      "cwd": "tutorial/consuming_packages/simple_cmake_project",
+      "argv": [
+        "cmake",
+        "-C",
+        "/daodan/state/prep/root/init.cmake",
+        "-S",
+        ".",
+        "-B",
+        "/daodan/state/coverage-build",
+        "-G",
+        "Ninja"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "loading initial cache file /daodan/state/prep/root/init.cmake\n-- Using Conan toolchain: /daodan/state/prep/root/conan/conan_toolchain.cmake\n-- Conan toolchain: Defining architecture flag: -m64\n-- Conan toolchain: C++ Standard 17 with extensions ON\n-- The C compiler identification is GNU 13.3.0\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - done\n-- Check for working C compiler: /usr/bin/cc - skipped\n-- Detecting C compile features\n-- Detecting C compile features - done\n-- Conan: Target declared 'ZLIB::ZLIB'\n-- Configuring done (0.1s)\n-- Generating done (0.0s)\n-- Build files have been written to: /daodan/state/coverage-build",
+      "gap": ""
+    },
+    {
+      "tool": "conan",
+      "repository": "conan-io/examples2",
+      "commit": "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+      "phase": "build",
+      "cwd": "tutorial/consuming_packages/simple_cmake_project",
+      "argv": [
+        "cmake",
+        "--build",
+        "/daodan/state/coverage-build",
+        "--parallel",
+        "2"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[1/2] Building C object CMakeFiles/compressor.dir/src/main.c.o\n[2/2] Linking C executable compressor",
+      "gap": ""
+    },
+    {
+      "tool": "conan",
+      "repository": "conan-io/examples2",
+      "commit": "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+      "phase": "binary",
+      "cwd": "tutorial/consuming_packages/simple_cmake_project",
+      "argv": [
+        "/daodan/state/coverage-build/compressor"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Uncompressed size is: 207\nCompressed size is: 149\nZLIB VERSION: 1.3.1",
+      "gap": ""
+    },
+    {
+      "tool": "conan",
+      "repository": "conan-io/examples2",
+      "commit": "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+      "phase": "discovery",
+      "cwd": "tutorial/consuming_packages/simple_cmake_project",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "compressor: CMakeLists.txt",
+      "gap": ""
+    }
+  ]
+}

@@ -1,0 +1,430 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "reflex-chat",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pip",
+      "manifest": "requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.10",
+          "declared_in": ".github/workflows/ci.yml:18"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "openai",
+        "sitemap",
+        "uv",
+        "pyright",
+        "ruff",
+        "github-actions"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "README.md:42",
+        "port": null
+      },
+      "build": {
+        "command": "reflex export",
+        "declared_in": ".github/workflows/ci.yml:58"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "A Reflex chat web app in pure Python that streams OpenAI chat completions into conversations kept in server-side state."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "OpenAI",
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:2",
+        "chat/state.py:4",
+        "chat/state.py:148"
+      ],
+      "used_by": [
+        "chat/state.py::State.openai_process_question"
+      ]
+    },
+    {
+      "name": "GitHub Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:22",
+        "requirements.txt:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "kind": "page",
+        "handler": "chat/chat.py::index",
+        "at": "chat/chat.py:29"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/favicon.ico",
+        "literal": "assets/favicon.ico",
+        "kind": "static file served by Reflex from assets/",
+        "handler": null,
+        "static": "assets/favicon.ico",
+        "at": "assets/favicon.ico"
+      }
+    ],
+    "page": [
+      {
+        "module": ".",
+        "template": "chat/chat.py",
+        "route": "/",
+        "rendered_by": "chat/chat.py::index",
+        "at": "chat/chat.py:8",
+        "components": [
+          "chat/components/navbar.py::navbar",
+          "chat/components/chat.py::chat",
+          "chat/components/chat.py::action_bar"
+        ]
+      }
+    ],
+    "event": [
+      {
+        "module": ".",
+        "symbol": "chat/state.py::State.create_chat",
+        "at": "chat/state.py:37",
+        "triggered_by": "chat/components/navbar.py:80"
+      },
+      {
+        "module": ".",
+        "symbol": "chat/state.py::State.set_is_modal_open",
+        "at": "chat/state.py:46",
+        "triggered_by": "chat/components/navbar.py:85"
+      },
+      {
+        "module": ".",
+        "symbol": "chat/state.py::State.delete_chat",
+        "at": "chat/state.py:66",
+        "triggered_by": "chat/components/navbar.py:22"
+      },
+      {
+        "module": ".",
+        "symbol": "chat/state.py::State.set_chat",
+        "at": "chat/state.py:79",
+        "triggered_by": "chat/components/navbar.py:15"
+      },
+      {
+        "module": ".",
+        "symbol": "chat/state.py::State.set_new_chat_name",
+        "at": "chat/state.py:88",
+        "triggered_by": null,
+        "note": "unused event handler assigning undeclared self.new_chat_name"
+      },
+      {
+        "module": ".",
+        "symbol": "chat/state.py::State.process_question",
+        "at": "chat/state.py:106",
+        "triggered_by": "chat/components/chat.py:89"
+      },
+      {
+        "module": ".",
+        "symbol": "chat/state.py::State.openai_process_question",
+        "at": "chat/state.py:118",
+        "triggered_by": "chat/state.py:114"
+      }
+    ],
+    "action": [
+      {
+        "module": ".",
+        "label": "Send",
+        "in": "chat/components/chat.py",
+        "at": "chat/components/chat.py:89",
+        "does": "submits question form to State.process_question",
+        "handler": "chat/state.py::State.process_question"
+      },
+      {
+        "module": ".",
+        "label": "New chat modal trigger (message-square-plus)",
+        "in": "chat/components/navbar.py",
+        "at": "chat/components/navbar.py:102",
+        "does": "opens new chat dialog controlled by State.set_is_modal_open",
+        "handler": "chat/state.py::State.set_is_modal_open"
+      },
+      {
+        "module": ".",
+        "label": "Create chat",
+        "in": "chat/components/navbar.py",
+        "at": "chat/components/navbar.py:80",
+        "does": "submits new_chat_name form to State.create_chat",
+        "handler": "chat/state.py::State.create_chat"
+      },
+      {
+        "module": ".",
+        "label": "Open chats sidebar (messages-square)",
+        "in": "chat/components/navbar.py",
+        "at": "chat/components/navbar.py:105",
+        "does": "opens the left Chats drawer listing State.chat_titles"
+      },
+      {
+        "module": ".",
+        "label": "Select chat title",
+        "in": "chat/components/navbar.py",
+        "at": "chat/components/navbar.py:15",
+        "does": "switches active chat via State.set_chat",
+        "handler": "chat/state.py::State.set_chat"
+      },
+      {
+        "module": ".",
+        "label": "Delete chat (trash)",
+        "in": "chat/components/navbar.py",
+        "at": "chat/components/navbar.py:22",
+        "does": "deletes chat via State.delete_chat",
+        "handler": "chat/state.py::State.delete_chat"
+      }
+    ],
+    "workflow": [
+      {
+        "module": ".",
+        "name": "check-pyright",
+        "at": ".github/workflows/ci.yml:11",
+        "triggers": [
+          "push (main)",
+          "pull_request (main)"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "check-ruff",
+        "at": ".github/workflows/ci.yml:26",
+        "triggers": [
+          "push (main)",
+          "pull_request (main)"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "check-export",
+        "at": ".github/workflows/ci.yml:41",
+        "triggers": [
+          "push (main)",
+          "pull_request (main)"
+        ]
+      }
+    ]
+  },
+  "routes": [
+    {
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "chat/chat.py::index",
+      "at": "chat/chat.py:29",
+      "callers": []
+    },
+    {
+      "module": ".",
+      "method": "GET",
+      "path": "/favicon.ico",
+      "handler": null,
+      "static": "assets/favicon.ico",
+      "at": "assets/favicon.ico",
+      "callers": []
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "chat/state.py:148",
+      "to": "openai",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "what": "streams chat completion deltas for the system prompt and conversation history using OPENAI_MODEL (default gpt-3.5-turbo)",
+      "used_by": [
+        "chat/state.py::State.openai_process_question",
+        "chat/state.py::State.process_question"
+      ]
+    },
+    {
+      "caller": ".github/workflows/ci.yml:22",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages and pyright during check-pyright CI job"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:37",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages during check-ruff CI job"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:52",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages during check-export CI job"
+    }
+  ],
+  "stores": {
+    "reflex-state/_chats": {
+      "node_type": "entità",
+      "kind": "in-memory per-session Reflex state dict mapping chat titles to list[QA]",
+      "declared_in": [
+        "chat/state.py:23"
+      ],
+      "writes": [
+        "chat/state.py::State.create_chat",
+        "chat/state.py::State.delete_chat",
+        "chat/state.py::State.openai_process_question"
+      ],
+      "reads": [
+        "chat/state.py::State.selected_chat",
+        "chat/state.py::State.chat_titles",
+        "chat/state.py::State.delete_chat",
+        "chat/state.py::State.openai_process_question"
+      ]
+    },
+    "reflex-state/current_chat": {
+      "node_type": "entità",
+      "kind": "in-memory per-session Reflex state string naming the active chat",
+      "declared_in": [
+        "chat/state.py:28"
+      ],
+      "writes": [
+        "chat/state.py::State.create_chat",
+        "chat/state.py::State.delete_chat",
+        "chat/state.py::State.set_chat"
+      ],
+      "reads": [
+        "chat/state.py::State.selected_chat",
+        "chat/state.py::State.delete_chat",
+        "chat/state.py::State.openai_process_question",
+        "chat/components/navbar.py:92"
+      ]
+    },
+    "reflex-state/processing": {
+      "node_type": "entità",
+      "kind": "in-memory per-session Reflex state boolean disabling Send while streaming",
+      "declared_in": [
+        "chat/state.py:31"
+      ],
+      "writes": [
+        "chat/state.py::State.openai_process_question"
+      ],
+      "reads": [
+        "chat/components/chat.py:80",
+        "chat/components/chat.py:81"
+      ]
+    },
+    "reflex-state/is_modal_open": {
+      "node_type": "entità",
+      "kind": "in-memory per-session Reflex state boolean controlling the new-chat modal",
+      "declared_in": [
+        "chat/state.py:34"
+      ],
+      "writes": [
+        "chat/state.py::State.create_chat",
+        "chat/state.py::State.set_is_modal_open"
+      ],
+      "reads": [
+        "chat/components/navbar.py:84"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "OPENAI_API_KEY",
+      "declared_in": [
+        "chat/state.py:8",
+        ".github/workflows/ci.yml:3",
+        "README.md:14"
+      ],
+      "reads": [
+        "chat/state.py:8",
+        "chat/state.py:148"
+      ],
+      "note": "checked at import time in chat/state.py:8 (raises Exception if unset) and read implicitly by OpenAI() in chat/state.py:148"
+    },
+    {
+      "key": "OPENAI_MODEL",
+      "declared_in": [
+        "chat/state.py:149"
+      ],
+      "reads": [
+        "chat/state.py:149"
+      ],
+      "value": "gpt-3.5-turbo",
+      "note": "optional model override with default gpt-3.5-turbo"
+    },
+    {
+      "key": "app_name",
+      "kind": "Reflex config option",
+      "value": "chat",
+      "declared_in": [
+        "rxconfig.py:4"
+      ],
+      "reads": []
+    },
+    {
+      "key": "plugins",
+      "kind": "Reflex config option",
+      "value": [
+        "rx.plugins.SitemapPlugin()"
+      ],
+      "declared_in": [
+        "rxconfig.py:5"
+      ],
+      "reads": []
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Reflex compiles Python UI components into a Next.js/React app under .web/ and dispatches @rx.event handlers over WebSockets rather than explicit HTTP routes, so there are no explicit HTTP callers in routes",
+      "class": "framework_callback"
+    },
+    {
+      "what": "the OpenAI endpoint URL (https://api.openai.com/v1/chat/completions) and OPENAI_API_KEY lookup are encapsulated inside the openai Python SDK (OpenAI().chat.completions.create at chat/state.py:148)",
+      "class": "address_in_library"
+    },
+    {
+      "what": "State.set_new_chat_name (chat/state.py:88) has no caller in the repository and assigns an undeclared attribute self.new_chat_name",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "chat/components/navbar.py:22 attaches on_click=State.delete_chat(chat) on the rx.icon inside an rx.button rather than on the outer button",
+      "class": "note"
+    },
+    {
+      "what": "observing the main question-answering flow requires a valid OpenAI API key and live access to the OpenAI API",
+      "class": "needs_live_service"
+    },
+    {
+      "what": "pyright is installed in .github/workflows/ci.yml:22 outside requirements.txt and without a version pin",
+      "class": "dependency_outside_manifest"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Kozea/Radicale",
+  "commit": "72332c3028691934ac87d23e5db6222349854dea",
+  "licence": "GPL-3.0-or-later; bundled Feather and SVGrepo icons under radicale/web/internal_data/css/icons/ are MIT",
+  "why": "Open-source Python CalDAV and CardDAV server with a built-in vanilla-JS Web UI, filesystem storage and sharing backends, pluggable auth/rights/group/hook plugins (LDAP, IMAP, OAuth2, Dovecot, PAM, SMTP/iTIP, RabbitMQ), WSGI/HTTP2/Cheroot servers, and Playwright plus CalDAV compatibility test suites."
+}

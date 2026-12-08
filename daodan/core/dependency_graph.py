@@ -7,12 +7,13 @@ This module reads no source files and changes no incremental-update decision.
 
 from __future__ import annotations
 
-from collections import deque
 from collections.abc import Iterable, Mapping
 import math
 
+from daodan.core import graph_algorithms
 
-__all__ = ["dependency_graph_metrics", "transitive_importers"]
+
+__all__ = ["pagerank_and_cycles", "bfs_importers"]
 
 
 def _normalise_graph(graph: dict[str, list[str]]) -> dict[str, list[str]]:
@@ -36,47 +37,12 @@ def _normalise_graph(graph: dict[str, list[str]]) -> dict[str, list[str]]:
 
 
 def _import_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
-    """Find strongly connected components with two iterative depth-first walks."""
-    reverse: dict[str, list[str]] = {node: [] for node in graph}
-    for node, targets in graph.items():
-        for target in targets:
-            reverse[target].append(node)
-
-    finished: list[str] = []
-    visited: set[str] = set()
-    for root in graph:
-        if root in visited:
-            continue
-        stack = [(root, False)]
-        while stack:
-            node, exiting = stack.pop()
-            if exiting:
-                finished.append(node)
-            elif node not in visited:
-                visited.add(node)
-                stack.append((node, True))
-                stack.extend((target, False) for target in reversed(graph[node]) if target not in visited)
-
-    cycles: list[list[str]] = []
-    visited.clear()
-    for root in reversed(finished):
-        if root in visited:
-            continue
-        component: list[str] = []
-        pending = [root]
-        while pending:
-            node = pending.pop()
-            if node in visited:
-                continue
-            visited.add(node)
-            component.append(node)
-            pending.extend(reverse[node])
-        if len(component) > 1 or root in graph[root]:
-            cycles.append(sorted(component))
-    return sorted(cycles)
+    """Import cycles: the strongly connected components with more than one file, or a self-import."""
+    return sorted(component for component in graph_algorithms.strongly_connected_components(graph, graph.__getitem__)
+                  if len(component) > 1 or component[0] in graph[component[0]])
 
 
-def dependency_graph_metrics(
+def pagerank_and_cycles(
     graph: dict[str, list[str]],
     *,
     damping: float = 0.85,
@@ -84,7 +50,9 @@ def dependency_graph_metrics(
     max_iterations: int = 100,
     personalization: Mapping[str, float] | Iterable[str] | None = None,
 ) -> dict:
-    """Return cycles and PageRank on importer-to-dependency edges.
+    """Return cycles and PageRank (Brin & Page 1998) on importer-to-dependency edges.
+
+    Both are computed by `graph_algorithms`.
 
     Rank uses uniform teleportation by default, or seed-weighted teleportation
     (Personalized PageRank) when ``personalization`` is supplied, and
@@ -125,28 +93,8 @@ def dependency_graph_metrics(
             total_w = math.fsum(v for v in raw.values() if v > 0)
             if total_w > 0:
                 weights = {n: (raw[n] / total_w if raw[n] > 0 else 0.0) for n in nodes}
-    ranks = dict(weights) if weights is not None else {node: 1 / len(nodes) for node in nodes}
-    converged = not nodes
-    iterations = 0
-    if nodes:
-        for iterations in range(1, max_iterations + 1):
-            dangling = math.fsum(ranks[node] for node in nodes if not adjacency[node])
-            if weights is None:
-                base = (1 - damping + damping * dangling) / len(nodes)
-                updated = {node: base for node in nodes}
-            else:
-                scale = 1 - damping + damping * dangling
-                updated = {node: scale * weights[node] for node in nodes}
-            for node, targets in adjacency.items():
-                if targets:
-                    contribution = damping * ranks[node] / len(targets)
-                    for target in targets:
-                        updated[target] += contribution
-            difference = math.fsum(abs(updated[node] - ranks[node]) for node in nodes)
-            ranks = updated
-            if difference <= tolerance:
-                converged = True
-                break
+    ranks, converged, iterations = graph_algorithms.pagerank(
+        adjacency, damping=damping, tolerance=tolerance, max_iterations=max_iterations, weights=weights)
     return {
         "nodes": nodes,
         "edges": [[node, target] for node, targets in adjacency.items() for target in targets],
@@ -160,8 +108,10 @@ def dependency_graph_metrics(
     }
 
 
-def transitive_importers(index: dict[str, list[str]], seeds: Iterable[str]) -> list[dict]:
+def bfs_importers(index: dict[str, list[str]], seeds: Iterable[str]) -> list[dict]:
     """Return reachable importers by shortest depth, then file name.
+
+    Multi-source breadth-first search (`graph_algorithms.breadth_first_search`).
 
     ``index`` points from a dependency to its direct importers. Every result
     gives the selected ``seed`` and immediate predecessor ``via``, so a witness
@@ -181,18 +131,12 @@ def transitive_importers(index: dict[str, list[str]], seeds: Iterable[str]) -> l
     if any(not isinstance(node, str) for node in roots):
         raise ValueError("seeds must contain string nodes")
     roots = sorted(set(roots))
-    parent: dict[str, str | None] = {node: None for node in roots}
-    origin = {node: node for node in roots}
-    depth = {node: 0 for node in roots}
-    pending = deque(roots)
-    while pending:
-        node = pending.popleft()
-        for importer in adjacency.get(node, []):
-            if importer not in parent:
-                parent[importer] = node
-                origin[importer] = origin[node]
-                depth[importer] = depth[node] + 1
-                pending.append(importer)
+    found = graph_algorithms.breadth_first_search(roots, lambda node: adjacency.get(node, ()))
+    origin: dict[str, str] = {}
+    for node, (_depth, parent) in found.items():
+        origin[node] = node if parent is None else origin[parent]
+    depth = {node: found[node][0] for node in found}
+    parent = {node: found[node][1] for node in found}
 
     return [
         {"file": node, "depth": depth[node], "via": parent[node], "seed": origin[node]}

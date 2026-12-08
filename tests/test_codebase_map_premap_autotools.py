@@ -58,3 +58,31 @@ def test_a_makefile_am_beside_a_configure_ac_is_no_gap_and_another_dialect_still
     """Make does not read `Makefile.am`; the Autotools build does, so it is no `not_executed` gap of make's."""
     gaps = [g["path"] for g in record(tmp_path, (make,))["gaps"] if g["kind"] == "not_executed"]
     assert gaps == ["win32/Makefile.msc"]
+
+
+def test_autotools_model_parses_autoconf_trace_and_make_goals(tmp_path):
+    project = tmp_path / "proj"
+    for rel, text in MINIZIP.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    stdout = (
+        "===DAODAN-INIT===\nminizip|1.3.1\n"
+        "===DAODAN-SUBDIRS===\nsub\n"
+        "===DAODAN-CONFIGURE===\n"
+        "===DAODAN-MAKE===\n"
+        "bin_PROGRAMS = minizip$(EXEEXT)\n"
+        "all: all-am\ncheck: check-am\ninstall: install-am\n"
+    )
+    rec = premap.write(manifest, sources=(autotools, autotools.MODEL),
+                       runner=lambda cmds: [{"returncode": 0, "stdout": stdout, "stderr": ""} for _ in cmds])
+    [unit] = [u for u in rec["units"] if u["kind"] == "autotools-project"]
+    assert unit["name"] == "minizip" and unit["config"]["subdirs"] == ["sub"]
+    assert rec["builds"] == [{"root": "contrib/minizip", "runner": "autotools",
+                              "argv": ["make", "-C", autotools.build_folder("contrib/minizip"), "-j2", "all"],
+                              "declared_in": "contrib/minizip/configure.ac", "sources": ["autotools-model@daodan/premap/v1"]}]
+    assert [s["argv"] for s in rec["starts"]] == [[f"{autotools.build_folder('contrib/minizip')}/minizip"]]
+    assert [t["argv"] for t in rec["tests"]] == [["make", "check"]]
+    nodes = {n["name"] for cf in rec["command_files"] for n in cf["nodes"]}
+    assert {"all", "check", "install"} <= nodes

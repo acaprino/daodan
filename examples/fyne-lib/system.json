@@ -1,0 +1,430 @@
+{
+  "case": "fyne-lib",
+  "root": "fyne-lib",
+  "scope": "sistema",
+  "commit": "da3b739741cbf523c7583af356340f5aaade68bc",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Fyne",
+      "type": "altro",
+      "what": "Go GUI toolkit, bundled examples and CLI.",
+      "proof": [
+        {
+          "at": "go.mod:1",
+          "has": "module fyne.io/fyne/v2"
+        }
+      ],
+      "members": [
+        "app",
+        "widget",
+        "internal",
+        "cmd",
+        "test"
+      ]
+    },
+    {
+      "name": "Fyne application lifecycle",
+      "type": "funzionalità",
+      "what": "Creates windows and runs the selected backend's event loop.",
+      "proof": [
+        {
+          "at": "app/app.go:76",
+          "has": "func (a *fyneApp) NewWindow"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "app"
+      ]
+    },
+    {
+      "name": "Desktop driver",
+      "type": "funzionalità",
+      "what": "GLFW and GL desktop event loop and window backend.",
+      "proof": [
+        {
+          "at": "internal/driver/glfw/driver.go:31",
+          "has": "func NewGLDriver"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "internal/driver/glfw"
+      ]
+    },
+    {
+      "name": "Widgets and callbacks",
+      "type": "funzionalità",
+      "what": "Reusable input widgets and application-defined callbacks.",
+      "proof": [
+        {
+          "at": "widget/button.go:214",
+          "has": "onTapped()"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "widget",
+        "container"
+      ]
+    },
+    {
+      "name": "Preferences",
+      "type": "funzionalità",
+      "what": "Encodes app preferences as JSON using the platform storage abstraction.",
+      "proof": [
+        {
+          "at": "app/preferences.go:85",
+          "has": "json.NewEncoder(writer)"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "app/preferences.go",
+        "app/preferences_nonweb.go"
+      ]
+    },
+    {
+      "name": "Hello example window",
+      "type": "schermata",
+      "what": "Minimal desktop app with a label and a button.",
+      "proof": [
+        {
+          "at": "cmd/hello/main.go:12",
+          "has": "NewWindow(\"Hello\")"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        "cmd/hello"
+      ]
+    },
+    {
+      "name": "Tests and build automation",
+      "type": "altro",
+      "what": "CI runs toolkit tests and verifies desktop, mobile-tag and web paths.",
+      "proof": [
+        {
+          "at": ".github/workflows/platform_tests.yml:54",
+          "has": "go test -race"
+        }
+      ],
+      "inside": "Fyne",
+      "members": [
+        ".github/workflows",
+        "test"
+      ]
+    },
+    {
+      "name": "Desktop user",
+      "type": "attore",
+      "what": "Opens a Fyne desktop window and interacts with widgets.",
+      "proof": [
+        {
+          "at": "cmd/hello/main.go:22",
+          "has": "ShowAndRun()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Host desktop window system",
+      "type": "servizio o API",
+      "what": "Window system and graphics support used by the native desktop driver.",
+      "proof": [
+        {
+          "at": "internal/driver/glfw/driver.go:128",
+          "has": "runGL()"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "desktop graphics and windowing",
+      "mode": "native graphics calls"
+    },
+    {
+      "name": "Application preference storage",
+      "type": "filesystem",
+      "what": "App-specific local preferences on native desktop hosts.",
+      "proof": [
+        {
+          "at": "app/preferences_nonweb.go:64",
+          "has": "storageReaderForPath"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs platform test jobs and browser demo compilation.",
+      "proof": [
+        {
+          "at": ".github/workflows/platform_tests.yml:1",
+          "has": "name: Platform Tests"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository events"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Open a desktop window",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Hello example window",
+        "Fyne application lifecycle",
+        "Desktop driver",
+        "Host desktop window system"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Runs the Hello example."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Hello example window",
+          "kind": "attiva",
+          "data": "Hello application startup",
+          "cite": "cmd/hello/main.go:10",
+          "has": "func main()"
+        },
+        {
+          "from": "Hello example window",
+          "to": "Fyne application lifecycle",
+          "kind": "chiama",
+          "data": "Named window creation",
+          "cite": "cmd/hello/main.go:12",
+          "has": "NewWindow(\"Hello\")"
+        },
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Desktop driver",
+          "kind": "chiama",
+          "data": "Creates a window using the selected driver",
+          "cite": "app/app.go:77",
+          "has": "driver.CreateWindow(title)"
+        },
+        {
+          "from": "Desktop driver",
+          "to": "Host desktop window system",
+          "kind": "chiama",
+          "data": "Starts the desktop graphics loop",
+          "cite": "internal/driver/glfw/driver.go:128",
+          "has": "runGL()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Host desktop window system",
+          "what": "Shows a window and runs its event loop."
+        }
+      ]
+    },
+    {
+      "name": "Handle a button press",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Widgets and callbacks",
+        "Hello example window"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the example button."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Widgets and callbacks",
+          "kind": "attiva",
+          "data": "Pointer tap",
+          "cite": "widget/button.go:201",
+          "has": "func (b *Button) Tapped"
+        },
+        {
+          "from": "Widgets and callbacks",
+          "to": "Hello example window",
+          "kind": "chiama",
+          "data": "Calls the application-defined tap handler",
+          "cite": "widget/button.go:214",
+          "has": "onTapped()"
+        },
+        {
+          "from": "Hello example window",
+          "to": "Widgets and callbacks",
+          "kind": "scrive",
+          "data": "New greeting label",
+          "cite": "cmd/hello/main.go:18",
+          "has": "hello.SetText("
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hello example window",
+          "what": "Replaces the greeting label text."
+        }
+      ]
+    },
+    {
+      "name": "Persist app preferences",
+      "area": "dati dell'utente",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Fyne application lifecycle",
+        "Preferences",
+        "Application preference storage"
+      ],
+      "entries": [
+        {
+          "node": "Fyne application lifecycle",
+          "kind": "cambio di un dato",
+          "what": "An application changes its preferences."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Fyne application lifecycle",
+          "to": "Preferences",
+          "kind": "usa",
+          "data": "Access to the application's preferences",
+          "cite": "app/app.go:115",
+          "has": "func (a *fyneApp) Preferences()"
+        },
+        {
+          "from": "Application preference storage",
+          "to": "Preferences",
+          "kind": "legge",
+          "data": "Existing preference data",
+          "cite": "app/preferences.go:100",
+          "has": "p.storageReader()"
+        },
+        {
+          "from": "Preferences",
+          "to": "Application preference storage",
+          "kind": "scrive",
+          "data": "Encoded JSON preferences",
+          "cite": "app/preferences.go:89",
+          "has": "encode.Encode(&values)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application preference storage",
+          "what": "Stores the application preference values."
+        }
+      ]
+    },
+    {
+      "name": "Test platform implementations",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Tests and build automation",
+        "Fyne application lifecycle"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs on push or pull request."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Tests and build automation",
+          "kind": "attiva",
+          "data": "CI platform workflow",
+          "cite": ".github/workflows/platform_tests.yml:2",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "from": "Tests and build automation",
+          "to": "Fyne application lifecycle",
+          "kind": "attiva",
+          "data": "Go test with race detection and platform flags",
+          "cite": ".github/workflows/platform_tests.yml:54",
+          "has": "go test -race"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fyne application lifecycle",
+          "what": "Produces Go test results using per-platform tags."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "fyne.io/fyne/v2",
+      "path": ".",
+      "manifest": "go.mod"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "The system map traces the representative desktop path.",
+      "why": "Mobile and Wasm commands are documented, while native event behavior is platform-specific and needs runtime observation."
+    }
+  ]
+}

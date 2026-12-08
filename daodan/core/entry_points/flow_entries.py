@@ -2,12 +2,10 @@
 reads in manifests (Cargo and Python packaging, workflow triggers, Compose services), joined to definitions already in the snapshot."""
 from __future__ import annotations
 
-import json
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 import posixpath
 
-from daodan.core import confinement
 from daodan.core.snapshot_store import open_snapshot
 
 
@@ -103,9 +101,7 @@ def declarations(units, store):
 
 def read_record(manifest):
     from daodan.core import premap
-    path = premap.path(manifest)
-    confinement.reject_link_chain(path)
-    report = json.loads(path.read_text(encoding="utf-8"))
+    report = premap.load_record(manifest)
     if not premap.binding_matches(manifest, report["binding"]):
         raise ValueError("the pre-map belongs to a different snapshot")
     return report

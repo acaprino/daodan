@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/BurntSushi/ripgrep",
+  "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+  "licence": "Unlicense OR MIT",
+  "why": "10-crate Rust Cargo workspace (root package ripgrep producing the rg binary plus 9 library crates: globset, ignore, grep, grep-cli, grep-matcher, grep-pcre2, grep-printer, grep-regex, grep-searcher) and a separate nested cargo-fuzz workspace (fuzz) with custom [[bin]] path crates/core/main.rs, build.rs git-hash and Windows-manifest script, target-specific dependencies, optional PCRE2 feature, and symlink HomebrewFormula."
+}

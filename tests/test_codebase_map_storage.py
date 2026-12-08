@@ -302,9 +302,11 @@ class SnapshotStorageTests(unittest.TestCase):
         (self.root / "pkg").mkdir(exist_ok=True)
         (self.root / "pkg/b.py").write_text("def helper(value):\n    return value + 1\n", encoding="utf-8")
         snap_path, cards_path = self.out(), self.out("cards.sqlite")
+        from daodan.core import file_inventory
         unknown = {"commit": "abc123", "branch": "main", "dirty": None,
                    "dirty_unknown": "the checkout declares a Git filter, which Daodan does not run on the host"}
-        with mock.patch.object(snapshot, "git_info", return_value=unknown):
+        with mock.patch.object(snapshot, "git_info", return_value=unknown), \
+             mock.patch.object(file_inventory, "git_info", return_value=unknown):
             snapshot.read_project(self.root, snap_path)
             with storage.open_snapshot(snap_path) as store:
                 semantic_store.upsert_meta_cards(store, cards_path, [

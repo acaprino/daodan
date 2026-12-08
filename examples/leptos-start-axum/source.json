@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/leptos-rs/start-axum",
+  "commit": "6de10e4e89c80fea5121a95ed163a2b7da1b51dd",
+  "licence": "Unlicense (the template, LICENSE); the end2end/ npm package manifest declares ISC (end2end/package.json)",
+  "why": "cargo-generate template of a Leptos 0.8 SSR + WASM hydration app on Axum: one Cargo crate built twice by cargo-leptos (ssr bin, hydrate cdylib) from settings in [package.metadata.leptos], a Liquid-templated Cargo.toml no TOML parser reads, and a nested npm Playwright end-to-end package."
+}

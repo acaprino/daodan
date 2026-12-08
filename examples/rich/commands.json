@@ -1,0 +1,1165 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "rich",
+ "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "uv",
+    "sync",
+    "--locked"
+   ],
+   "declared_in": ".github/workflows/pythonpackage.yml:26",
+   "has": "uv sync --locked",
+   "needs": {
+    "files": [
+     {
+      "name": "pyproject.toml",
+      "at": "pyproject.toml:37"
+     },
+     {
+      "name": "uv.lock",
+      "at": "uv.lock:1"
+     }
+    ],
+    "tools": [
+     {
+      "name": "uv",
+      "at": ".github/workflows/pythonpackage.yml:21"
+     }
+    ]
+   },
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Installs the project and its dev dependency group exactly as uv.lock pins them.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "uv",
+    "sync",
+    "--locked"
+   ],
+   "declared_in": "tox.ini:38",
+   "has": "uv sync --locked",
+   "inside": "tox.ini",
+   "needs": {
+    "tools": [
+     {
+      "name": "uv",
+      "at": "tox.ini:33"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Installs the locked environment inside the tox lint env before the format and type checks.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "uv",
+    "sync"
+   ],
+   "declared_in": "CONTRIBUTING.md:26",
+   "has": "uv sync",
+   "from_docs": true,
+   "configured_in": "pyproject.toml:37",
+   "needs": {
+    "files": [
+     {
+      "name": ".python-version",
+      "at": ".python-version:1"
+     },
+     {
+      "name": "uv.lock",
+      "at": "uv.lock:1"
+     }
+    ],
+    "tools": [
+     {
+      "name": "uv",
+      "at": "CONTRIBUTING.md:13"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Creates .venv with the Python of .python-version and installs Rich with its dev dependencies.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "rich",
+   "root": "docs",
+   "argv": [
+    "uv",
+    "pip",
+    "install",
+    "-r",
+    "requirements.txt"
+   ],
+   "declared_in": "CONTRIBUTING.md:106",
+   "has": "uv pip install -r requirements.txt",
+   "from_docs": true,
+   "configured_in": "docs/requirements.txt:2",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Installs the pinned Sphinx packages needed to build the documentation.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "rich",
+   "root": "tools",
+   "argv": [
+    "python",
+    "make_width_tables.py"
+   ],
+   "rests_on": [
+    "tools/make_width_tables.py:4",
+    "tools/make_width_tables.py:14",
+    "tools/make_width_tables.py:22"
+   ],
+   "why": "The script is the only writer of rich/_unicode_data and no file says how to run it; it writes to ../rich/_unicode_data, so it runs from tools/, and it imports wcwidth and calls black.",
+   "needs": {
+    "tools": [
+     {
+      "name": "wcwidth",
+      "at": "tools/make_width_tables.py:4"
+     },
+     {
+      "name": "black",
+      "at": "tools/make_width_tables.py:22"
+     }
+    ]
+   },
+   "note": "wcwidth is declared by no manifest; the script imports rich.cells, so Rich must be importable.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Regenerates the Unicode cell width tables of rich/_unicode_data from the installed wcwidth package.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "pytest",
+    "tests",
+    "-v",
+    "--cov=./rich",
+    "--cov-report=xml:./coverage.xml",
+    "--cov-report",
+    "term-missing"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "declared_in": ".github/workflows/pythonpackage.yml:32",
+   "has": "uv run pytest tests -v --cov=./rich",
+   "configured_in": "tests/pytest.ini:1",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "uv",
+      "sync",
+      "--locked"
+     ],
+     "declared_in": ".github/workflows/pythonpackage.yml:26"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "format-check"
+     ],
+     "declared_in": ".github/workflows/pythonpackage.yml:28"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "typecheck"
+     ],
+     "declared_in": ".github/workflows/pythonpackage.yml:30"
+    }
+   ],
+   "needs": {
+    "files": [
+     {
+      "name": ".coveragerc",
+      "at": ".coveragerc:1"
+     }
+    ],
+    "tools": [
+     {
+      "name": "uv",
+      "at": ".github/workflows/pythonpackage.yml:21"
+     }
+    ]
+   },
+   "note": "Given the path tests, pytest takes tests/pytest.ini as its configuration and tests/ as rootdir; the matrix excludes Python 3.13 on Windows (.github/workflows/pythonpackage.yml:14).",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Runs the pytest suite with coverage on Windows, Ubuntu and macOS for Python 3.10 to 3.15 and writes coverage.xml.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "make",
+    "test"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "declared_in": "Makefile:1",
+   "has": "test:",
+   "needs": {
+    "tools": [
+     {
+      "name": "make",
+      "at": "CONTRIBUTING.md:58"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the test target of the Makefile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "pytest",
+    "--cov-report",
+    "term-missing",
+    "--cov=rich",
+    "tests/",
+    "-vv"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "env": {
+    "TERM": "unknown"
+   },
+   "declared_in": "Makefile:2",
+   "has": "TERM=unknown uv run pytest --cov-report term-missing --cov=rich tests/ -vv",
+   "inside": "Makefile",
+   "configured_in": "tests/pytest.ini:1",
+   "needs": {
+    "env": [
+     {
+      "name": "TERM",
+      "at": "Makefile:2"
+     }
+    ]
+   },
+   "note": "CONTRIBUTING.md:64 documents the same words without TERM=unknown.",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the pytest suite with a terminal coverage report, with TERM set to unknown.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "make",
+    "test-no-cov"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "declared_in": "Makefile:3",
+   "has": "test-no-cov:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the test-no-cov target of the Makefile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "pytest",
+    "tests/",
+    "-vv"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "env": {
+    "TERM": "unknown"
+   },
+   "declared_in": "Makefile:4",
+   "has": "TERM=unknown uv run pytest tests/ -vv",
+   "inside": "Makefile",
+   "configured_in": "tests/pytest.ini:1",
+   "needs": {
+    "env": [
+     {
+      "name": "TERM",
+      "at": "Makefile:4"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the pytest suite without coverage, with TERM set to unknown.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "tox"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "declared_in": "tox.ini:3",
+   "has": "envlist =",
+   "needs": {
+    "tools": [
+     {
+      "name": "tox",
+      "at": "tox.ini:2"
+     }
+    ]
+   },
+   "note": "Besides the test environments it runs lint (format and type checks) and docs (a Sphinx build); each py3xx environment needs that interpreter.",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the tox environments lint, docs and py310 to py315.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "pytest",
+    "--cov-report",
+    "term-missing",
+    "--cov=rich",
+    "tests/",
+    "{posargs}"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "declared_in": "tox.ini:28",
+   "has": "pytest --cov-report term-missing --cov=rich tests/ {posargs}",
+   "inside": "tox.ini",
+   "configured_in": "tests/pytest.ini:1",
+   "needs": {
+    "env": [
+     {
+      "name": "TERM",
+      "at": "tox.ini:23"
+     },
+     {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "at": "tox.ini:25"
+     },
+     {
+      "name": "PYTHONUNBUFFERED",
+      "at": "tox.ini:26"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the pytest suite with coverage inside each tox test environment.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "pytest"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "declared_in": "pyproject.toml:70",
+   "has": "[tool.pytest.ini_options]",
+   "evidence": [
+    "tests/test_console.py:36"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs pytest from the root, collecting testpaths = tests from pyproject.toml.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "uv",
+    "build"
+   ],
+   "declared_in": "pyproject.toml:50",
+   "has": "build-backend = \"uv_build\"",
+   "needs": {
+    "files": [
+     {
+      "name": "pyproject.toml",
+      "at": "pyproject.toml:52"
+     }
+    ]
+   },
+   "note": "No workflow or script of the repository builds or publishes the package.",
+   "source": "convention",
+   "grade": "dichiarato",
+   "what": "Builds the sdist and wheel of rich with the uv_build backend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "make",
+    "docs"
+   ],
+   "declared_in": "Makefile:14",
+   "has": "docs:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Builds the HTML documentation through the docs target of the root Makefile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "rich",
+   "root": "docs",
+   "argv": [
+    "make",
+    "html"
+   ],
+   "declared_in": "Makefile:15",
+   "has": "cd docs; make html",
+   "inside": "Makefile",
+   "configured_in": "docs/source/conf.py:40",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the html target of the Sphinx Makefile in docs/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "rich",
+   "root": "docs",
+   "argv": [
+    "$(SPHINXBUILD)",
+    "-M",
+    "$@",
+    "\"$(SOURCEDIR)\"",
+    "\"$(BUILDDIR)\"",
+    "$(SPHINXOPTS)",
+    "$(O)"
+   ],
+   "shell": true,
+   "declared_in": "docs/Makefile:20",
+   "has": "$(SPHINXBUILD) -M $@",
+   "inside": "docs/Makefile",
+   "configured_in": "docs/source/conf.py:40",
+   "needs": {
+    "env": [
+     {
+      "name": "SPHINXBUILD",
+      "at": "docs/Makefile:7"
+     },
+     {
+      "name": "SPHINXOPTS",
+      "at": "docs/Makefile:6"
+     },
+     {
+      "name": "O",
+      "at": "docs/Makefile:20"
+     }
+    ]
+   },
+   "note": "docs/Makefile:6-9 define SPHINXOPTS, SPHINXBUILD (default sphinx-build), SOURCEDIR = source and BUILDDIR = build.",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs sphinx-build in make mode for the requested target (html, latexpdf, ...) from docs/source into docs/build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "rich",
+   "root": "docs",
+   "argv": [
+    "%SPHINXBUILD%",
+    "-M",
+    "%1",
+    "%SOURCEDIR%",
+    "%BUILDDIR%",
+    "%SPHINXOPTS%",
+    "%O%"
+   ],
+   "shell": true,
+   "declared_in": "docs/make.bat:28",
+   "has": "%SPHINXBUILD% -M %1 %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%",
+   "inside": "docs/make.bat",
+   "configured_in": "docs/source/conf.py:40",
+   "needs": {
+    "env": [
+     {
+      "name": "SPHINXBUILD",
+      "at": "docs/make.bat:7"
+     },
+     {
+      "name": "SPHINXOPTS",
+      "at": "docs/make.bat:28"
+     },
+     {
+      "name": "O",
+      "at": "docs/make.bat:28"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Windows batch equivalent of the Sphinx Makefile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "rich",
+   "root": "docs",
+   "argv": [
+    "sphinx-build",
+    "-M",
+    "html",
+    "source",
+    "build"
+   ],
+   "declared_in": "tox.ini:50",
+   "has": "sphinx-build -M html source build",
+   "inside": "tox.ini",
+   "configured_in": "docs/source/conf.py:40",
+   "needs": {
+    "files": [
+     {
+      "name": "docs/requirements.txt",
+      "at": "tox.ini:48"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Builds the HTML documentation inside the tox docs environment.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "rich",
+   "interface": "Demo CLI",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "rich"
+   ],
+   "declared_in": "README.md:57",
+   "has": "python -m rich",
+   "from_docs": true,
+   "configured_in": "rich/__main__.py:209",
+   "port": null,
+   "note": "A one-shot demo in the terminal; it listens on no port. docs/source/introduction.rst:38 documents the same command.",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Prints the feature test card of Rich with its render timings.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "rich",
+   "interface": "Demo CLI",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "rich.diagnose"
+   ],
+   "declared_in": ".github/ISSUE_TEMPLATE/bug_report.md:42",
+   "has": "python -m rich.diagnose",
+   "from_docs": true,
+   "configured_in": "rich/diagnose.py:38",
+   "port": null,
+   "note": "One-shot report asked for in bug reports; it listens on no port.",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Prints a report of the console, the Windows console features and the terminal environment variables.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "rich.spinner"
+   ],
+   "declared_in": "README.md:306",
+   "has": "python -m rich.spinner",
+   "from_docs": true,
+   "configured_in": "rich/spinner.py:117",
+   "port": null,
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Shows every spinner animation of Rich.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "rich",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "rich.tree"
+   ],
+   "declared_in": "README.md:323",
+   "has": "python -m rich.tree",
+   "from_docs": true,
+   "configured_in": "rich/tree.py:204",
+   "port": null,
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Shows a demonstration tree.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "rich",
+   "interface": "Examples",
+   "root": "examples",
+   "argv": [
+    "python",
+    "justify.py"
+   ],
+   "declared_in": "examples/README.md:3",
+   "has": "python justify.py",
+   "from_docs": true,
+   "configured_in": "examples/justify.py:1",
+   "port": null,
+   "note": "Rich must be installed first (examples/README.md:3); columns.py, file_progress.py and downloader.py need the network, attrs.py needs attrs.",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs one example script, here justify.py; every script of examples/ runs the same way.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "rich",
+   "interface": "Demo CLI",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pdb",
+    "-m",
+    "rich"
+   ],
+   "interactive": true,
+   "rests_on": [
+    "README.md:57",
+    "rich/__main__.py:209"
+   ],
+   "why": "No debug configuration is declared; pdb is the debugger of the Python standard library and runs a module with -m, so it needs nothing beyond the start command.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Runs the demo test card under the Python debugger.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "TERM",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": [
+    "rich/console.py:802",
+    "rich/console.py:980"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "Makefile:2",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "Makefile:4",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "tox.ini:23",
+     "how": "reference"
+    }
+   ],
+   "what": "Terminal type: chooses the color system, and dumb or unknown turn terminal features off."
+  },
+  {
+   "name": "COLORTERM",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:799",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "truecolor or 24bit selects 24-bit color."
+  },
+  {
+   "name": "NO_COLOR",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:722",
+   "required": false,
+   "feature": "color output can be turned off",
+   "default_in": null,
+   "set_in": [],
+   "what": "A non-empty value turns color off."
+  },
+  {
+   "name": "FORCE_COLOR",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:958",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "A non-empty value forces terminal mode on and an empty value forces it off, even when the output is not a tty."
+  },
+  {
+   "name": "TTY_COMPATIBLE",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:949",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "1 or 0 forces terminal mode on or off."
+  },
+  {
+   "name": "TTY_INTERACTIVE",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:725",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "1 or 0 forces interactive mode on or off."
+  },
+  {
+   "name": "COLUMNS",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": [
+    "rich/console.py:679",
+    "rich/console.py:1024"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Console width when none is given."
+  },
+  {
+   "name": "LINES",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": [
+    "rich/console.py:683",
+    "rich/console.py:1027"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Console height when none is given."
+  },
+  {
+   "name": "JUPYTER_COLUMNS",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:654",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Console width inside Jupyter."
+  },
+  {
+   "name": "JUPYTER_LINES",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:660",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Console height inside Jupyter."
+  },
+  {
+   "name": "DATABRICKS_RUNTIME_VERSION",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/console.py:509",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "When set, the console behaves as inside Jupyter (Databricks notebooks)."
+  },
+  {
+   "name": "UNICODE_VERSION",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": "rich/_unicode_data/__init__.py:61",
+   "required": false,
+   "default_in": "rich/_unicode_data/__init__.py:61",
+   "set_in": [],
+   "what": "Unicode version of the cell width table; latest when unset or invalid."
+  },
+  {
+   "name": "CLICOLOR",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "rich/diagnose.py:32",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Shown by the diagnose report; Rich does not otherwise read it."
+  },
+  {
+   "name": "JPY_PARENT_PID",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "rich/diagnose.py:32",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Shown by the diagnose report."
+  },
+  {
+   "name": "TERM_PROGRAM",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "rich/diagnose.py:32",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Shown by the diagnose report."
+  },
+  {
+   "name": "VSCODE_VERBOSE_LOGGING",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "rich/diagnose.py:32",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Shown by the diagnose report."
+  },
+  {
+   "name": "PYTHONDONTWRITEBYTECODE",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "tox.ini:25",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "tox.ini:25",
+     "how": "literal"
+    }
+   ],
+   "what": "Stops Python writing bytecode files in the tox test environments."
+  },
+  {
+   "name": "PYTHONUNBUFFERED",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "tox.ini:26",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "tox.ini:26",
+     "how": "literal"
+    }
+   ],
+   "what": "Unbuffered output in the tox test environments."
+  },
+  {
+   "name": "SPHINXBUILD",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": [
+    "docs/Makefile:7",
+    "docs/make.bat:7"
+   ],
+   "required": false,
+   "default_in": "docs/Makefile:7",
+   "set_in": [],
+   "what": "Path of sphinx-build used by the documentation build."
+  },
+  {
+   "name": "SPHINXOPTS",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": [
+    "docs/Makefile:6",
+    "docs/make.bat:28"
+   ],
+   "required": false,
+   "default_in": "docs/Makefile:6",
+   "set_in": [],
+   "what": "Extra options for sphinx-build."
+  },
+  {
+   "name": "O",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": [
+    "docs/Makefile:20",
+    "docs/make.bat:28"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Shortcut for extra sphinx-build options, passed after SPHINXOPTS (docs/Makefile:18)."
+  },
+  {
+   "name": "OS",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/pythonpackage.yml:40",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Named in env_vars of the coverage upload to tag the report; the workflow does not set it."
+  },
+  {
+   "name": "PYTHON",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/pythonpackage.yml:40",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Named in env_vars of the coverage upload to tag the report; the workflow does not set it."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_ui_tests",
+   "unit": "rich",
+   "what": "the Demo CLI interface has no test that drives it from a terminal",
+   "why": "tests/test_card.py:29 renders make_test_card in process and tests/test_console.py:1006 pipes python -m rich into head inside the unit suite; nothing drives the demo as a person sees it."
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "rich",
+   "what": "the Examples interface has no tests",
+   "why": "no test imports or runs a script of examples/."
+  },
+  {
+   "class": "no_debug",
+   "unit": "rich",
+   "what": "no debug command for the example scripts",
+   "why": "no debug configuration is declared; each script can be run under python -m pdb like the Demo CLI proposal, but the reference proposes it once."
+  },
+  {
+   "class": "other_kind",
+   "unit": "rich",
+   "what": "format, lint, type check, spelling, security scan, benchmark and issue commands",
+   "why": "make format-check (Makefile:6), make format (Makefile:8), make typecheck (Makefile:10), make typecheck-report (Makefile:12), tox lint env (tox.ini:41-42), pre-commit hooks (.pre-commit-config.yaml), codespell (.github/workflows/codespell.yml:9), CodeQL (.github/workflows/codeql.yml:36), faqtory suggest (.github/workflows/newissue.yml:19), gh api graphql (.github/workflows/readmechanged.yml:24), asv run, asv publish and asv preview (benchmarks/README.md:15-26) are none of the five kinds."
+  },
+  {
+   "class": "not_established",
+   "unit": "rich",
+   "what": "the root make.bat cannot build anything at this commit",
+   "why": "it is a Sphinx batch file with SOURCEDIR=source (make.bat:10) and there is no source/ folder at the root; docs/make.bat is the working copy."
+  },
+  {
+   "class": "not_established",
+   "unit": "rich",
+   "what": "the asv build command cannot run at this commit",
+   "why": "asv.conf.json:14-15 runs pip install poetry and python setup.py build, and there is no setup.py; the project builds with uv_build."
+  },
+  {
+   "class": "not_established",
+   "unit": "rich",
+   "what": "the Read the Docs build has no command words",
+   "why": ".readthedocs.yml:8-9 names only the Sphinx configuration and .readthedocs.yml:19-24 the installs; Read the Docs chooses the sphinx-build call."
+  },
+  {
+   "class": "not_established",
+   "unit": "rich",
+   "what": "the name of the secret given to the codecov action",
+   "why": "the line .github/workflows/pythonpackage.yml:36 holds a secret reference and was masked, not read."
+  },
+  {
+   "class": "no_login",
+   "unit": "rich",
+   "what": "the system has no login",
+   "why": "Rich is a library and its demos and examples run without any account."
+  }
+ ]
+}

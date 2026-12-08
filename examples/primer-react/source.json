@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/primer/react",
+  "commit": "ed62894b21a6aec190ce2feb390efc3a0cb853e6",
+  "licence": "MIT",
+  "why": "React design system with npm workspaces for CSS Modules and styled components, Storybook, browser tests, three examples and an MCP documentation companion."
+}

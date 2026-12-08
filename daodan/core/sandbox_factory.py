@@ -1,8 +1,9 @@
 """Factory and RAII Session abstractions over Daodan's container isolation layer (`container.py`).
 
-Provides `ContainerRuntimeFactory` (selecting Kiri/WSL2 on Windows or Docker/Podman on POSIX) and `SandboxSession`,
-guaranteeing deterministic lifecycle cleanup (`__enter__`/`__exit__`), preflight-before-acquire ordering (eliminating
-Kiri daemon / `engine.lock` leaks), and uniform container hardening (`--cap-drop ALL`, explicit entrypoint override).
+Provides `ContainerRuntimeFactory` (leasing Daodan's own Kiri, the only engine, through `container.find_engine`) and
+`SandboxSession`, guaranteeing deterministic lifecycle cleanup (`__enter__`/`__exit__`), preflight-before-acquire
+ordering (eliminating Kiri daemon / `engine.lock` leaks), and uniform container hardening (`--cap-drop ALL`, explicit
+entrypoint override).
 Zero regular expressions (`tests/test_codebase_map_patterns.py`).
 """
 from __future__ import annotations
@@ -67,13 +68,10 @@ class SandboxSession:
     def ensure_engine(self) -> container.Engine:
         """Lazily acquire the container engine once per session."""
         if self._engine is None:
-            self._owned = not isinstance(self._requested_engine, container.Engine)
-            if isinstance(self._requested_engine, container.Engine):
-                self._engine = self._requested_engine
-            elif self._requested_engine == "daodan":
-                self._engine = container.own_engine()
-            else:
-                self._engine = container.find_engine()
+            requested = self._requested_engine
+            self._owned = not isinstance(requested, container.Engine)
+            # None or "daodan": the default, Daodan's Kiri
+            self._engine = requested if isinstance(requested, container.Engine) else container.find_engine()
         return self._engine
 
     def run(self, command: list[str], *, config: SandboxConfig, out_dir: Path, **options: Any) -> dict:

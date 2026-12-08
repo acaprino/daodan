@@ -1,0 +1,557 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "vaadin-crm",
+  "modules": [
+    {
+      "name": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "tool": "maven",
+      "manifest": "pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "html",
+        "css",
+        "sql",
+        "xml",
+        "yaml",
+        "properties",
+        "dockerfile",
+        "shell",
+        "batchfile",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "pom.xml:13"
+        },
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/validation.yml:12"
+        },
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "Dockerfile:1"
+        },
+        {
+          "tool": "maven",
+          "version": "3.8.1",
+          "declared_in": ".mvn/wrapper/maven-wrapper.properties:1"
+        },
+        {
+          "tool": "maven",
+          "version": "3.8.7",
+          "declared_in": ".github/workflows/validation.yml:14"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/validation.yml:13"
+        }
+      ],
+      "technologies": [
+        "java",
+        "maven",
+        "spring-boot",
+        "spring-security",
+        "spring-data-jpa",
+        "hibernate",
+        "jakarta-persistence",
+        "jakarta-validation",
+        "h2",
+        "vaadin-flow",
+        "vaadin-charts",
+        "vaadin-lumo",
+        "vaadin-aura",
+        "vaadin-pwa",
+        "line-awesome",
+        "junit-jupiter",
+        "vaadin-testbench",
+        "vaadin-browserless-test",
+        "selenium",
+        "spring-security-test",
+        "docker",
+        "github-actions"
+      ],
+      "start": {
+        "command": "mvn spring-boot:run",
+        "declared_in": "pom.xml:152",
+        "port": 8080
+      },
+      "test": {
+        "command": "mvn -B -ntp verify -Pit -Dcom.vaadin.testbench.Parameters.maxAttempts=2 -Dcom.vaadin.testbench.Parameters.headless=true -Dheadless=true",
+        "declared_in": ".github/workflows/validation.yml:41",
+        "runner": "maven-failsafe",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Spring Boot and Vaadin Flow CRM web app of the Vaadin tutorial, listing and editing contacts behind a login, with a dashboard of charts."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "h2",
+      "type": "database",
+      "declared_in": [
+        "pom.xml:102",
+        "src/main/resources/application.properties:10",
+        "src/main/resources/data.sql:1"
+      ],
+      "used_by": [
+        "src/main/java/com/example/application/data/ContactRepository.java::ContactRepository",
+        "src/main/java/com/example/application/data/CompanyRepository.java::CompanyRepository",
+        "src/main/java/com/example/application/data/StatusRepository.java::StatusRepository",
+        "src/main/java/com/example/application/services/CrmService.java::CrmService"
+      ]
+    },
+    {
+      "registry": "selenium",
+      "type": "servizio o API",
+      "declared_in": [
+        "pom.xml:131",
+        "src/test/java/com/example/application/it/elements/LoginViewElement.java:7"
+      ],
+      "used_by": [
+        "src/test/java/com/example/application/it/LoginE2ETest.java::LoginE2ETest",
+        "src/test/java/com/example/application/it/elements/LoginViewElement.java::LoginViewElement"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/validation.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/validation.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "method": "GET",
+        "path": "/",
+        "literal": "@Route(value = \"\"",
+        "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView",
+        "at": "src/main/java/com/example/application/views/list/ListView.java:22",
+        "auth": "@PermitAll"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "method": "GET",
+        "path": "/dashboard",
+        "literal": "dashboard",
+        "handler": "src/main/java/com/example/application/views/DashboardView.java::DashboardView",
+        "at": "src/main/java/com/example/application/views/DashboardView.java:17",
+        "auth": "@PermitAll"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "method": "GET",
+        "path": "/login",
+        "literal": "login",
+        "handler": "src/main/java/com/example/application/views/LoginView.java::LoginView",
+        "at": "src/main/java/com/example/application/views/LoginView.java:13",
+        "auth": "@AnonymousAllowed"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "method": "POST",
+        "path": "/login",
+        "literal": "login",
+        "handler": "src/main/java/com/example/application/security/SecurityConfig.java::SecurityConfig.vaadinSecurityFilterChain",
+        "at": "src/main/java/com/example/application/views/LoginView.java:26",
+        "auth": "@AnonymousAllowed"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "method": "GET",
+        "path": "/offline.html",
+        "literal": "offline.html",
+        "static": "src/main/resources/META-INF/resources/offline.html",
+        "at": "src/main/java/com/example/application/Application.java:21",
+        "auth": "public"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "method": "GET",
+        "path": "/styles.css",
+        "static": "src/main/resources/META-INF/resources/styles.css",
+        "at": "src/main/java/com/example/application/security/SecurityConfig.java:25",
+        "auth": "permitAll"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "method": "GET",
+        "path": "/images/*.png",
+        "static": "src/main/resources/META-INF/resources/images/offline.png",
+        "at": "src/main/java/com/example/application/security/SecurityConfig.java:26",
+        "auth": "permitAll"
+      }
+    ],
+    "page": [
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "rendered_by": "src/main/java/com/example/application/views/list/ListView.java::ListView",
+        "title": "Contacts | Vaadin CRM",
+        "route": "/",
+        "at": "src/main/java/com/example/application/views/list/ListView.java:23"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "rendered_by": "src/main/java/com/example/application/views/DashboardView.java::DashboardView",
+        "title": "Dashboard | Vaadin CRM",
+        "route": "/dashboard",
+        "at": "src/main/java/com/example/application/views/DashboardView.java:18"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "rendered_by": "src/main/java/com/example/application/views/LoginView.java::LoginView",
+        "title": "Login | Vaadin CRM",
+        "route": "/login",
+        "at": "src/main/java/com/example/application/views/LoginView.java:14"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "template": "src/main/resources/META-INF/resources/offline.html",
+        "title": "Offline | Vaadin CRM",
+        "route": "/offline.html",
+        "at": "src/main/resources/META-INF/resources/offline.html:7"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "template": "src/main/frontend/index.html",
+        "route": "/",
+        "at": "src/main/frontend/index.html:21"
+      }
+    ],
+    "main": [
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "symbol": "src/main/java/com/example/application/Application.java::Application.main",
+        "at": "src/main/java/com/example/application/Application.java:26"
+      }
+    ],
+    "event": [
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ContactForm.SaveEvent",
+        "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView.saveContact",
+        "at": "src/main/java/com/example/application/views/list/ContactForm.java:71"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ContactForm.DeleteEvent",
+        "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView.deleteContact",
+        "at": "src/main/java/com/example/application/views/list/ContactForm.java:62"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ContactForm.CloseEvent",
+        "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView.closeEditor",
+        "at": "src/main/java/com/example/application/views/list/ContactForm.java:63"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ListView.filterText ValueChangeEvent",
+        "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView.updateList",
+        "at": "src/main/java/com/example/application/views/list/ListView.java:87"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ListView.addContactButton ClickEvent",
+        "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView.addContact",
+        "at": "src/main/java/com/example/application/views/list/ListView.java:90"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "MainLayout.logout ClickEvent",
+        "handler": "src/main/java/com/example/application/security/SecurityService.java::SecurityService.logout",
+        "at": "src/main/java/com/example/application/views/MainLayout.java:33"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "window online",
+        "at": "src/main/resources/META-INF/resources/offline.html:35"
+      }
+    ],
+    "test": [
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "symbol": "src/test/java/com/example/application/views/list/ContactFormTest.java::ContactFormTest",
+        "runner": "junit-jupiter",
+        "at": "src/test/java/com/example/application/views/list/ContactFormTest.java:14"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "symbol": "src/test/java/com/example/application/views/list/ListViewTest.java::ListViewTest",
+        "runner": "junit-jupiter",
+        "at": "src/test/java/com/example/application/views/list/ListViewTest.java:15"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "symbol": "src/test/java/com/example/application/views/list/CrmUIUnitTest.java::CrmUIUnitTest",
+        "runner": "junit-jupiter",
+        "at": "src/test/java/com/example/application/views/list/CrmUIUnitTest.java:27"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "symbol": "src/test/java/com/example/application/it/LoginE2ETest.java::LoginE2ETest",
+        "runner": "maven-failsafe",
+        "at": "src/test/java/com/example/application/it/LoginE2ETest.java:18"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "src/main/java/com/example/application/views/MainLayout.java:50",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView"
+    },
+    {
+      "caller": "src/main/java/com/example/application/views/MainLayout.java:51",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "GET",
+      "path": "/dashboard",
+      "handler": "src/main/java/com/example/application/views/DashboardView.java::DashboardView"
+    },
+    {
+      "caller": "src/main/java/com/example/application/views/LoginView.java:26",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "POST",
+      "path": "/login",
+      "handler": "src/main/java/com/example/application/security/SecurityConfig.java::SecurityConfig.vaadinSecurityFilterChain"
+    },
+    {
+      "caller": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/main/java/com/example/application/views/LoginView.java::LoginView"
+    },
+    {
+      "caller": "src/main/java/com/example/application/Application.java:17",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "GET",
+      "path": "/styles.css",
+      "static": "src/main/resources/META-INF/resources/styles.css"
+    },
+    {
+      "caller": "src/main/java/com/example/application/Application.java:21",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "GET",
+      "path": "/offline.html",
+      "static": "src/main/resources/META-INF/resources/offline.html"
+    },
+    {
+      "caller": "src/main/resources/META-INF/resources/offline.html:30",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "GET",
+      "path": "/images/*.png",
+      "static": "src/main/resources/META-INF/resources/images/offline.png"
+    },
+    {
+      "caller": "src/test/java/com/example/application/it/LoginE2ETest.java:30",
+      "module": "com.example.application:flowcrmtutorial",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/main/java/com/example/application/services/CrmService.java:30",
+      "to": "h2",
+      "what": "Spring Data JPA queries and mutations on CONTACT, COMPANY, and STATUS tables in embedded H2"
+    },
+    {
+      "caller": "src/main/resources/data.sql:1",
+      "to": "h2",
+      "what": "Deferred SQL startup seeding of demo STATUS, COMPANY, and CONTACT rows"
+    },
+    {
+      "caller": "src/test/java/com/example/application/it/LoginE2ETest.java:30",
+      "to": "selenium",
+      "what": "TestBench WebDriver navigation and login form assertions in headless browser"
+    },
+    {
+      "caller": ".github/workflows/validation.yml:41",
+      "to": "github.actions",
+      "what": "Pull request CI verification running Surefire and Failsafe TestBench suites"
+    }
+  ],
+  "stores": {
+    "h2/CONTACT": {
+      "node_type": "entità",
+      "kind": "H2 SQL table (JPA @Entity)",
+      "declared_in": [
+        "src/main/java/com/example/application/data/Contact.java:12",
+        "src/main/resources/data.sql:13"
+      ],
+      "writes": [
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.saveContact",
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.deleteContact",
+        "src/main/resources/data.sql"
+      ],
+      "reads": [
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllContacts",
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.countContacts",
+        "src/main/java/com/example/application/data/ContactRepository.java::ContactRepository.search",
+        "src/main/java/com/example/application/data/Company.java:21"
+      ]
+    },
+    "h2/COMPANY": {
+      "node_type": "entità",
+      "kind": "H2 SQL table (JPA @Entity)",
+      "declared_in": [
+        "src/main/java/com/example/application/data/Company.java:13",
+        "src/main/resources/data.sql:7"
+      ],
+      "writes": [
+        "src/main/resources/data.sql"
+      ],
+      "reads": [
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllCompanies"
+      ]
+    },
+    "h2/STATUS": {
+      "node_type": "entità",
+      "kind": "H2 SQL table (JPA @Entity)",
+      "declared_in": [
+        "src/main/java/com/example/application/data/Status.java:6",
+        "src/main/resources/data.sql:1"
+      ],
+      "writes": [
+        "src/main/resources/data.sql"
+      ],
+      "reads": [
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllStatuses"
+      ]
+    },
+    "memory/users": {
+      "node_type": "entità",
+      "kind": "Spring Security InMemoryUserDetailsManager",
+      "declared_in": [
+        "src/main/java/com/example/application/security/SecurityConfig.java:33"
+      ],
+      "writes": [
+        "src/main/java/com/example/application/security/SecurityConfig.java::SecurityConfig.users"
+      ],
+      "reads": [
+        "src/main/java/com/example/application/security/SecurityConfig.java::SecurityConfig.vaadinSecurityFilterChain",
+        "src/main/java/com/example/application/security/SecurityService.java::SecurityService.getAuthenticatedUser"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "PORT",
+      "declared_in": [
+        "src/main/resources/application.properties:1"
+      ],
+      "reads": [
+        "src/main/resources/application.properties:1"
+      ]
+    },
+    {
+      "key": "TB_LICENSE",
+      "declared_in": [
+        ".github/workflows/validation.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/validation.yml:39"
+      ]
+    },
+    {
+      "key": "JAVA_VERSION",
+      "declared_in": [
+        ".github/workflows/validation.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/validation.yml:26"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "declared_in": [
+        ".github/workflows/validation.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/validation.yml:34"
+      ]
+    },
+    {
+      "key": "MAVEN_VERSION",
+      "declared_in": [
+        ".github/workflows/validation.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/validation.yml:31"
+      ]
+    },
+    {
+      "key": "vaadin.launch-browser",
+      "declared_in": [
+        "src/main/resources/application.properties:6",
+        "src/test/java/com/example/application/it/LoginE2ETest.java:25",
+        "src/test/java/com/example/application/views/list/ListViewTest.java:19"
+      ],
+      "reads": [
+        "src/main/resources/application.properties:6"
+      ]
+    },
+    {
+      "key": "vaadin.whitelisted-packages",
+      "declared_in": [
+        "src/main/resources/application.properties:9"
+      ],
+      "reads": [
+        "src/main/resources/application.properties:9"
+      ]
+    },
+    {
+      "key": "spring.jpa.defer-datasource-initialization",
+      "declared_in": [
+        "src/main/resources/application.properties:10",
+        "src/test/resources/application.properties:2"
+      ],
+      "reads": [
+        "src/main/resources/application.properties:10",
+        "src/test/resources/application.properties:2"
+      ]
+    },
+    {
+      "key": "spring.jpa.hibernate.ddl-auto",
+      "declared_in": [
+        "src/test/resources/application.properties:1"
+      ],
+      "reads": [
+        "src/test/resources/application.properties:1"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Vaadin Flow internal UIDL RPC transport (/?v-r=uidl) and generated Vite frontend bundle (vite.generated.ts, src/main/frontend/generated/) are synthesized at dev/build time by vaadin-maven-plugin",
+      "class": "framework_generated_transport"
+    },
+    {
+      "what": "Spring Security logout endpoint invoked by AuthenticationContext.logout() and Vaadin @PWA endpoints (/manifest.webmanifest, /sw.js) are framework-provided without explicit route literals in source",
+      "class": "framework_routing"
+    },
+    {
+      "what": "Embedded H2 JDBC connection string is auto-configured by Spring Boot (no spring.datasource.url property in application.properties)",
+      "class": "auto_configured_datasource"
+    }
+  ]
+}

@@ -1,0 +1,1147 @@
+{
+  "languages": [
+    {
+      "path": "src/app/_layout.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "env.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "cli/index.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "docs/src/components/GithubStar.astro",
+      "language": "Astro"
+    },
+    {
+      "path": "src/global.css",
+      "language": "CSS"
+    },
+    {
+      "path": "src/translations/en.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".maestro/config.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "scripts/genrate-apk-and-install",
+      "language": "Shell"
+    },
+    {
+      "path": ".husky/pre-commit",
+      "language": "Shell"
+    },
+    {
+      "path": ".github/scripts/expo-doctor.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "docs/src/content/docs/index.mdx",
+      "language": "MDX"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "README-project.md",
+      "why": "documentation"
+    },
+    {
+      "path": "claude.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "cli/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/src/content/docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "uniwind-types.d.ts",
+      "why": "generated"
+    },
+    {
+      "path": "assets/",
+      "why": "binary"
+    },
+    {
+      "path": "docs/public/og.jpg",
+      "why": "binary"
+    },
+    {
+      "path": "docs/public/reviews/",
+      "why": "binary"
+    },
+    {
+      "path": "docs/src/assets/logo.webp",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "obytesapp",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "scripts",
+        "__mocks__"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "src/*"
+          ],
+          "@env": [
+            "env.ts"
+          ]
+        },
+        "entry_files": [
+          "src/app/_layout.tsx",
+          "app.config.ts",
+          "env.ts"
+        ],
+        "nested_modules": [
+          "cli",
+          "docs"
+        ]
+      }
+    },
+    {
+      "name": "create-obytes-app",
+      "kind": "npm-package",
+      "root": "cli",
+      "manifest": "cli/package.json",
+      "source_roots": [
+        "cli"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "cli/index.js"
+        ]
+      }
+    },
+    {
+      "name": "ossified-orbit",
+      "kind": "npm-package",
+      "root": "docs",
+      "manifest": "docs/package.json",
+      "source_roots": [
+        "docs/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "docs/tsconfig.json"
+        ],
+        "entry_files": [
+          "docs/astro.config.mjs",
+          "docs/src/content.config.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "pnpm",
+      "version": "10.12.3",
+      "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "node",
+      "version": "20",
+      "declared_in": ".github/actions/setup-node-pnpm-install/action.yml"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "obytesapp",
+      "name": "@expo-google-fonts/inter",
+      "declared": "^0.4.2",
+      "resolved": "0.4.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@expo/metro-runtime",
+      "declared": "^6.1.2",
+      "resolved": "6.1.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@gorhom/bottom-sheet",
+      "declared": "^5.2.8",
+      "resolved": "5.2.8",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@shopify/flash-list",
+      "declared": "2.0.2",
+      "resolved": "2.0.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@tanstack/react-form",
+      "declared": "^1.27.7",
+      "resolved": "1.27.7",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@tanstack/react-query",
+      "declared": "^5.90.19",
+      "resolved": "5.90.19",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@tanstack/zod-form-adapter",
+      "declared": "^0.42.1",
+      "resolved": "0.42.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "app-icon-badge",
+      "declared": "^0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "axios",
+      "declared": "^1.13.2",
+      "resolved": "1.13.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo",
+      "declared": "~54.0.32",
+      "resolved": "54.0.32",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-constants",
+      "declared": "~18.0.13",
+      "resolved": "18.0.13",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-crypto",
+      "declared": "^15.0.8",
+      "resolved": "15.0.8",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-dev-client",
+      "declared": "~6.0.20",
+      "resolved": "6.0.20",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-font",
+      "declared": "~14.0.11",
+      "resolved": "14.0.11",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-image",
+      "declared": "~3.0.11",
+      "resolved": "3.0.11",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-linking",
+      "declared": "~8.0.11",
+      "resolved": "8.0.11",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-localization",
+      "declared": "~17.0.8",
+      "resolved": "17.0.8",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-router",
+      "declared": "~6.0.22",
+      "resolved": "6.0.22",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-splash-screen",
+      "declared": "~31.0.13",
+      "resolved": "31.0.13",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-status-bar",
+      "declared": "~3.0.9",
+      "resolved": "3.0.9",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "expo-system-ui",
+      "declared": "~6.0.9",
+      "resolved": "6.0.9",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "i18next",
+      "declared": "^25.8.0",
+      "resolved": "25.8.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "lodash.memoize",
+      "declared": "^4.1.2",
+      "resolved": "4.1.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "moti",
+      "declared": "^0.30.0",
+      "resolved": "0.30.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react",
+      "declared": "19.1.0",
+      "resolved": "19.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-dom",
+      "declared": "19.1.0",
+      "resolved": "19.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-error-boundary",
+      "declared": "^6.1.0",
+      "resolved": "6.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-i18next",
+      "declared": "^16.5.3",
+      "resolved": "16.5.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native",
+      "declared": "0.81.5",
+      "resolved": "0.81.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-edge-to-edge",
+      "declared": "^1.7.0",
+      "resolved": "1.7.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-flash-message",
+      "declared": "^0.4.2",
+      "resolved": "0.4.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-gesture-handler",
+      "declared": "~2.28.0",
+      "resolved": "2.28.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-keyboard-controller",
+      "declared": "^1.18.5",
+      "resolved": "1.18.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-mmkv",
+      "declared": "~4.1.1",
+      "resolved": "4.1.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-nitro-modules",
+      "declared": "^0.33.2",
+      "resolved": "0.33.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-reanimated",
+      "declared": "~4.1.6",
+      "resolved": "4.1.6",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-restart",
+      "declared": "0.0.27",
+      "resolved": "0.0.27",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-safe-area-context",
+      "declared": "5.6.2",
+      "resolved": "5.6.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-screens",
+      "declared": "^4.16.0",
+      "resolved": "4.16.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-svg",
+      "declared": "~15.12.1",
+      "resolved": "15.12.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-url-polyfill",
+      "declared": "^3.0.0",
+      "resolved": "3.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-web",
+      "declared": "~0.21.2",
+      "resolved": "0.21.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-native-worklets",
+      "declared": "^0.7.2",
+      "resolved": "0.7.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "react-query-kit",
+      "declared": "^3.3.2",
+      "resolved": "3.3.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "tailwind-merge",
+      "declared": "^3.4.0",
+      "resolved": "3.4.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "tailwind-variants",
+      "declared": "^3.2.2",
+      "resolved": "3.2.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "uniwind",
+      "declared": "^1.2.4",
+      "resolved": "1.2.4",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "zod",
+      "declared": "^4.3.5",
+      "resolved": "4.3.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "zustand",
+      "declared": "^5.0.10",
+      "resolved": "5.0.10",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@antfu/eslint-config",
+      "declared": "^7.2.0",
+      "resolved": "7.2.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@babel/core",
+      "declared": "^7.28.6",
+      "resolved": "7.28.6",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@commitlint/cli",
+      "declared": "^20.3.1",
+      "resolved": "20.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@commitlint/config-conventional",
+      "declared": "^20.3.1",
+      "resolved": "20.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@dev-plugins/react-query",
+      "declared": "^0.4.0",
+      "resolved": "0.4.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@eslint-react/eslint-plugin",
+      "declared": "^2.7.2",
+      "resolved": "2.7.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@expo/config",
+      "declared": "~12.0.13",
+      "resolved": "12.0.13",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@tailwindcss/cli",
+      "declared": "^4.0.0",
+      "resolved": "4.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@testing-library/react-native",
+      "declared": "^13.3.3",
+      "resolved": "13.3.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@types/i18n-js",
+      "declared": "^4.0.1",
+      "resolved": "4.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@types/invariant",
+      "declared": "^2.2.37",
+      "resolved": "2.2.37",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@types/jest",
+      "declared": "^29.5.14",
+      "resolved": "29.5.14",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@types/lodash.memoize",
+      "declared": "^4.1.9",
+      "resolved": "4.1.9",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "@types/react",
+      "declared": "~19.1.17",
+      "resolved": "19.1.17",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "babel-plugin-module-resolver",
+      "declared": "^5.0.2",
+      "resolved": "5.0.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "cross-env",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "dotenv",
+      "declared": "^17.2.3",
+      "resolved": "17.2.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint",
+      "declared": "^9.39.2",
+      "resolved": "9.39.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-import-resolver-typescript",
+      "declared": "^4.4.4",
+      "resolved": "4.4.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-better-tailwindcss",
+      "declared": "^4.0.1",
+      "resolved": "4.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-i18n-json",
+      "declared": "^4.0.1",
+      "resolved": "4.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-import",
+      "declared": "^2.32.0",
+      "resolved": "2.32.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-react-compiler",
+      "declared": "19.1.0-rc.2",
+      "resolved": "19.1.0-rc.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-react-hooks",
+      "declared": "^7.0.1",
+      "resolved": "7.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-react-refresh",
+      "declared": "^0.4.26",
+      "resolved": "0.4.26",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-testing-library",
+      "declared": "^7.15.4",
+      "resolved": "7.15.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "eslint-plugin-unicorn",
+      "declared": "^62.0.0",
+      "resolved": "62.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "husky",
+      "declared": "^9.1.7",
+      "resolved": "9.1.7",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "jest",
+      "declared": "^29.7.0",
+      "resolved": "29.7.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "jest-expo",
+      "declared": "~54.0.16",
+      "resolved": "54.0.16",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "jest-junit",
+      "declared": "^16.0.0",
+      "resolved": "16.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "lint-staged",
+      "declared": "^16.2.7",
+      "resolved": "16.2.7",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "np",
+      "declared": "^10.3.0",
+      "resolved": "10.3.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "tailwindcss",
+      "declared": "4.1.18",
+      "resolved": "4.1.18",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "tsx",
+      "declared": "^4.21.0",
+      "resolved": "4.21.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "obytesapp",
+      "name": "typescript",
+      "declared": "^5.9.3",
+      "resolved": "5.9.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "create-obytes-app",
+      "name": "consola",
+      "declared": "^3.2.3",
+      "resolved": "3.2.3",
+      "scope": "runtime",
+      "declared_in": "cli/package.json"
+    },
+    {
+      "unit": "create-obytes-app",
+      "name": "fs-extra",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "scope": "runtime",
+      "declared_in": "cli/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "@astrojs/starlight",
+      "declared": "^0.37.6",
+      "resolved": "0.37.6",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "@expressive-code/plugin-collapsible-sections",
+      "declared": "^0.33.4",
+      "resolved": "0.33.5",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "@expressive-code/plugin-line-numbers",
+      "declared": "^0.33.4",
+      "resolved": "0.33.5",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "@fontsource/ibm-plex-mono",
+      "declared": "^5.0.8",
+      "resolved": "5.2.7",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "@fontsource/ibm-plex-serif",
+      "declared": "^5.0.8",
+      "resolved": "5.2.7",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "astro",
+      "declared": "^5.17.1",
+      "resolved": "5.17.1",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "hast-util-to-html",
+      "declared": "^9.0.0",
+      "resolved": "9.0.5",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "ossified-orbit",
+      "name": "starlight-llms-txt",
+      "declared": "^0.4.0",
+      "resolved": "0.4.1",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Expo",
+      "unit": "obytesapp",
+      "evidence": "app.config.ts#L30"
+    },
+    {
+      "name": "Expo Router",
+      "unit": "obytesapp",
+      "evidence": "package.json#L10"
+    },
+    {
+      "name": "React Native",
+      "unit": "obytesapp",
+      "evidence": "package.json#L77"
+    },
+    {
+      "name": "React",
+      "unit": "obytesapp",
+      "evidence": "package.json#L73"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "obytesapp",
+      "evidence": "src/global.css#L2"
+    },
+    {
+      "name": "Uniwind",
+      "unit": "obytesapp",
+      "evidence": "metro.config.js#L2"
+    },
+    {
+      "name": "TanStack Query",
+      "unit": "obytesapp",
+      "evidence": "src/lib/api/provider.tsx#L3"
+    },
+    {
+      "name": "TanStack Form",
+      "unit": "obytesapp",
+      "evidence": "src/features/auth/components/login-form.tsx#L1"
+    },
+    {
+      "name": "Zustand",
+      "unit": "obytesapp",
+      "evidence": "src/features/auth/use-auth-store.tsx#L3"
+    },
+    {
+      "name": "i18next",
+      "unit": "obytesapp",
+      "evidence": "src/lib/i18n/index.tsx#L3"
+    },
+    {
+      "name": "Jest",
+      "unit": "obytesapp",
+      "evidence": "jest.config.js#L1"
+    },
+    {
+      "name": "React Native Testing Library",
+      "unit": "obytesapp",
+      "evidence": "src/lib/test-utils.tsx#L7"
+    },
+    {
+      "name": "Maestro",
+      "unit": "obytesapp",
+      "evidence": ".maestro/config.yaml#L1"
+    },
+    {
+      "name": "Astro",
+      "unit": "ossified-orbit",
+      "evidence": "docs/astro.config.mjs#L1"
+    },
+    {
+      "name": "Starlight",
+      "unit": "ossified-orbit",
+      "evidence": "docs/astro.config.mjs#L2"
+    }
+  ],
+  "services": [
+    {
+      "name": "Posts REST API",
+      "kind": "api",
+      "evidence": "src/lib/api/client.tsx#L4"
+    },
+    {
+      "name": "Unsplash",
+      "kind": "cdn",
+      "evidence": "src/features/feed/components/post-card.tsx#L9"
+    },
+    {
+      "name": "Expo EAS",
+      "kind": "ci",
+      "evidence": "eas.json#L5"
+    },
+    {
+      "name": "GitHub",
+      "kind": "vcs",
+      "evidence": "cli/clone-repo.js#L7"
+    },
+    {
+      "name": "GitHub Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/test.yml#L24"
+    },
+    {
+      "name": "Maestro Cloud",
+      "kind": "testing",
+      "evidence": ".github/workflows/e2e-android-maestro.yml#L47"
+    },
+    {
+      "name": "Google Analytics",
+      "kind": "analytics",
+      "evidence": "docs/astro.config.mjs#L67"
+    },
+    {
+      "name": "Giscus",
+      "kind": "comments",
+      "evidence": "docs/src/components/Comments.astro#L14"
+    },
+    {
+      "name": "Google Fonts",
+      "kind": "fonts",
+      "evidence": "docs/astro.config.mjs#L54"
+    }
+  ],
+  "connections": [
+    {
+      "kind": "file-read",
+      "key": "docs/src/components/code.astro -> ../<file>",
+      "provided_by": [
+        "obytesapp"
+      ],
+      "used_by": [
+        "ossified-orbit"
+      ],
+      "evidence": [
+        "docs/src/components/code.astro#L15",
+        "docs/src/content/docs/testing/unit-testing.mdx#L25"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Three independent pnpm packages (package.json, cli/package.json, docs/package.json) coexist in one repository without a pnpm-workspace.yaml, each with its own pnpm-lock.yaml (lockfileVersion 9.0 at root and docs/, 6.0 at cli/).",
+    "babel.config.js:14 aliases @env to ./src/lib/env.js which does not exist, whereas tsconfig.json:7 maps @env to env.ts and runtime source files import 'env' directly via baseUrl '.'.",
+    "tsconfig.json:17 includes expo-env.d.ts (gitignored and absent until Expo prebuild/start), docs/src/env.d.ts:1 references ../.astro/types.d.ts (generated by Astro), and nativewind-env.d.ts is a leftover shim after migrating to Uniwind.",
+    "Native ios/ and android/ projects are gitignored and generated at prebuild time (Expo CNG); .github/actions/setup-jdk-generate-apk/action.yml:24 defaults APP_ENV to staging even though package.json defines prebuild:development, prebuild:preview, and prebuild:production.",
+    "Root package.json declares preinstall (npx only-allow pnpm) and prepare (husky), which execute scripts during package installation.",
+    "docs/src/components/code.astro:15 reads source files directly from the parent obytesapp unit (../<file>) at Astro build time without any manifest dependency.",
+    "scripts/genrate-apk-and-install (shebang #!/bin/bash) and .husky/* hooks have no file extension.",
+    "Subdirectory package names differ from their folder names: cli/ declares create-obytes-app and docs/ retains the Starlight starter placeholder name ossified-orbit.",
+    "Root .env is committed (not a template) and declares SECRET_KEY which is not referenced by env.ts.",
+    "jest.config.js:11-12 explicitly excludes docs/ and cli/ so root pnpm test covers only obytesapp."
+  ],
+  "cases": [
+    "independent-units",
+    "nested-module",
+    "name-mismatch",
+    "path-alias",
+    "build-variants",
+    "platform-sdk",
+    "locked-versions",
+    "transitive-not-direct",
+    "shebang-only",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "install-scripts",
+    "build-generates-code",
+    "missing-file",
+    "service-from-config",
+    "saas-service",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

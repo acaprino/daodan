@@ -1,0 +1,137 @@
+{
+  "args": "tests/test_real_package_build_tools.py tests/test_codebase_map_dynamic_javascript.py -k \"angular_targets_are or vitest_records_nest or vitest_source_maps_place_nest or tests_run_as_declared_under or recorder_opens_no_inspector or playwright_control_observations_stay\" -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "angular",
+      "repository": "ionic-team/ionic-conference-app",
+      "commit": "bfc859271135290d6f448e16ab3a7c40069a6374",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "daodan-angular-workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "command nodes ['app:build', 'app:build:ci', 'app:build:production', 'app:extract-i18n', 'app:lint', 'app:serve', 'app:serve:ci', 'app:serve:production', 'app:test']; tests [['npx', '--no', 'ng', 'test', '--watch=false']]",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "ionic-team/ionic-conference-app",
+      "commit": "bfc859271135290d6f448e16ab3a7c40069a6374",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "build",
+        "--project",
+        "app"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "UZHWU4L.js       | schedule       |  52.39 kB | \nsession-detail-FO3ZEGKZ.js | session-detail |  25.86 kB | \nabout-PWG5HTQ4.js          | about          |  21.22 kB | \nspeaker-detail-PCMBOW4R.js | speaker-detail |  15.55 kB | \nspeaker-list-L4H7PUJF.js   | speaker-list   |  10.07 kB | \ntutorial-3Y4J66XF.js       | tutorial       |  10.02 kB | \nion-icon.entry-NX677ZOM.js | ion-icon-entry |   9.84 kB | \nlogin-Y5NFODIJ.js          | login          |   8.37 kB | \naccount-ABJHCOY2.js        | account        |   8.18 kB | \nsignup-SIT6NM74.js         | signup         |   7.79 kB | \nsupport-KRE2Q4RJ.js        | support        |   7.27 kB | \np-CmDwAGfM-NCMAYSBB.js     | p-CmDwAGfM     |   7.16 kB | \nroutes-2RAV7LB6.js         | routes         |   5.33 kB | \nchunk-HPPZP6XL.js          | -              |   4.00 kB | \n...and 11 more lazy chunks files. Use \"--verbose\" to show all the files.\n\nApplication bundle generation complete. [1.783 seconds] - 2026-12-07T14:44:18.539Z\n\nOutput location: /work/www",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "ionic-team/ionic-conference-app",
+      "commit": "bfc859271135290d6f448e16ab3a7c40069a6374",
+      "phase": "tests",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "test",
+        "--watch=false"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "angular.json#projects.app.targets.test: ran, exit 0; 1817 sites in 36 files, 195 sites reach a function placed in project TypeScript",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "ionic-team/ionic-conference-app",
+      "commit": "bfc859271135290d6f448e16ab3a7c40069a6374",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "serve",
+        "--project",
+        "app"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "port 4200 ready",
+      "gap": ""
+    },
+    {
+      "tool": "vitest",
+      "repository": "nestjs/config",
+      "commit": "c22dd3aa860a8a4751641c2bdc78eb97053ed23a",
+      "phase": "tests",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:integration"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"sites\": 2861, \"source_files_with_sites\": 52, \"expected_call\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 26, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}]}",
+      "gap": ""
+    },
+    {
+      "tool": "vitest",
+      "repository": "nestjs/config",
+      "commit": "c22dd3aa860a8a4751641c2bdc78eb97053ed23a",
+      "phase": "source-maps-default",
+      "cwd": ".",
+      "argv": [
+        "env",
+        "DYN_TEST_INSPECTOR=0",
+        "env",
+        "VITEST_FS_MODULE_CACHE=false",
+        "npm",
+        "run",
+        "test:integration",
+        "--",
+        "tests/e2e/cache.spec.ts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"absent\": 34}, \"target_scripts\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"map\": \"absent\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}, {\"file\": \"lib/config.service.ts\", \"map\": \"absent\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}], \"sites\": 0, \"source_files_with_sites\": 0, \"expected_call\": [], \"calls_in_spec\": []}",
+      "gap": ""
+    },
+    {
+      "tool": "vitest",
+      "repository": "nestjs/config",
+      "commit": "c22dd3aa860a8a4751641c2bdc78eb97053ed23a",
+      "phase": "source-maps-inspector",
+      "cwd": ".",
+      "argv": [
+        "env",
+        "DYN_TEST_INSPECTOR=0",
+        "NODE_OPTIONS=--require /daodan/state/in/javascript_record.js --inspect=127.0.0.1:0",
+        "env",
+        "VITEST_FS_MODULE_CACHE=false",
+        "npm",
+        "run",
+        "test:integration",
+        "--",
+        "tests/e2e/cache.spec.ts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"scripts\": {\"inline\": 34}, \"target_scripts\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"map\": \"inline\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}, {\"file\": \"lib/config.service.ts\", \"map\": \"inline\", \"isModule\": false, \"stack\": [\"runInThisContext node:vm\", \"runInThisContext node:vm\", \"_runInlinedModule file:///work/node_modules/vitest/dist/module-evaluator.js\", \"file:///work/node_modules/vitest/dist/module-evaluator.js\", \"$ file:///work/node_modules/vitest/dist/traces.js\"]}], \"sites\": 184, \"source_files_with_sites\": 17, \"expected_call\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 26, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}], \"calls_in_spec\": [{\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 25, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 26, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 31, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 32, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 48, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 49, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 54, \"column\": 32, \"name\": \"get\", \"callees\": [{\"kind\": \"package\", \"module\": \"@nestjs/core\", \"version\": \"12.6.3\", \"name\": \"get\", \"line\": 86}], \"role\": \"call\"}, {\"file\": \"tests/e2e/cache.spec.ts\", \"line\": 55, \"column\": 27, \"name\": \"get\", \"callees\": [{\"column\": 2, \"type\": \"function\", \"kind\": \"project\", \"file\": \"lib/config.service.ts\", \"name\": \"get\", \"line\": 177}], \"role\": \"call\"}]}",
+      "gap": ""
+    }
+  ]
+}

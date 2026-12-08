@@ -1,0 +1,601 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "notepad-next",
+  "modules": [
+    {
+      "name": "NotepadNext",
+      "root": "src",
+      "tool": "cmake",
+      "manifest": "src/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c++",
+        "cmake",
+        "lua",
+        "xml",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.21",
+          "declared_in": "CMakeLists.txt:1"
+        },
+        {
+          "tool": "c++",
+          "version": "20",
+          "declared_in": "CMakeLists.txt:13"
+        },
+        {
+          "tool": "qt",
+          "version": "6",
+          "declared_in": "CMakeLists.txt:31"
+        },
+        {
+          "tool": "qt",
+          "version": "6.5",
+          "declared_in": ".github/workflows/build.yml:13"
+        },
+        {
+          "tool": "qt",
+          "version": "6.5, 6.8, 6.10 (build matrix)",
+          "declared_in": ".github/workflows/build.yml:24"
+        },
+        {
+          "tool": "qt",
+          "version": "6.8 (Windows arm64 release)",
+          "declared_in": ".github/workflows/build.yml:222"
+        },
+        {
+          "tool": "qt",
+          "version": "6.5",
+          "declared_in": ".github/workflows/lupdate.yml:21"
+        },
+        {
+          "tool": "nsis",
+          "version": "3.11",
+          "declared_in": ".github/workflows/build.yml:141"
+        },
+        {
+          "tool": "macos-deployment-target",
+          "version": "11.0 to 14.0 by runner and Qt version",
+          "declared_in": ".github/workflows/build.yml:64"
+        }
+      ],
+      "technologies": [
+        "c++20",
+        "cmake",
+        "cpm",
+        "ninja",
+        "qt6",
+        "qt-core",
+        "qt-gui",
+        "qt-widgets",
+        "qt-network",
+        "qt-printsupport",
+        "qt-core5compat",
+        "qt-linguist",
+        "lua",
+        "scintilla",
+        "lexilla",
+        "uchardet",
+        "qt-advanced-docking-system",
+        "qsimpleupdater",
+        "singleapplication",
+        "editorconfig-core-qt",
+        "windeployqt",
+        "nsis",
+        "7-zip",
+        "macdeployqt",
+        "linuxdeploy",
+        "appimage",
+        "github-actions",
+        "crowdin"
+      ],
+      "start": {
+        "command": "NotepadNext",
+        "declared_in": "deploy/linux/NotepadNext.desktop:3",
+        "port": null
+      },
+      "test": null,
+      "runnable": true,
+      "type": "desktop",
+      "description": "Notepad Next, a cross-platform Qt 6 / C++ desktop text editor: the one executable target, with its dialogs, docks, Lua language definitions and translations."
+    },
+    {
+      "name": "lua",
+      "root": "thirdparty/lua",
+      "tool": "cmake",
+      "manifest": "thirdparty/lua/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c",
+        "cmake"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "c",
+        "cmake",
+        "lua"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored Lua interpreter, built as a static library linked into the editor."
+    },
+    {
+      "name": "scintilla",
+      "root": "thirdparty/scintilla",
+      "tool": "cmake",
+      "manifest": "thirdparty/scintilla/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c++",
+        "cmake"
+      ],
+      "toolchains": [
+        {
+          "tool": "qt",
+          "version": "6",
+          "declared_in": "thirdparty/scintilla/CMakeLists.txt:76"
+        }
+      ],
+      "technologies": [
+        "c++",
+        "cmake",
+        "qt6",
+        "qt-widgets",
+        "qt-core5compat",
+        "scintilla"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored Scintilla editing component with its Qt bindings, built as a static library."
+    },
+    {
+      "name": "lexilla",
+      "root": "thirdparty/lexilla",
+      "tool": "cmake",
+      "manifest": "thirdparty/lexilla/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c++",
+        "cmake"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "c++",
+        "cmake",
+        "lexilla"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored Lexilla lexers for Scintilla, built as a static library."
+    },
+    {
+      "name": "uchardet",
+      "root": "thirdparty/uchardet",
+      "tool": "cmake",
+      "manifest": "thirdparty/uchardet/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c++",
+        "cmake"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "c++",
+        "cmake",
+        "uchardet"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored uchardet character encoding detector, built as a static library."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "NotepadNext",
+      "to": "lua",
+      "kind": "link",
+      "at": "src/CMakeLists.txt:240"
+    },
+    {
+      "from": "NotepadNext",
+      "to": "lexilla",
+      "kind": "link",
+      "at": "src/CMakeLists.txt:241"
+    },
+    {
+      "from": "NotepadNext",
+      "to": "scintilla",
+      "kind": "link",
+      "at": "src/CMakeLists.txt:242"
+    },
+    {
+      "from": "NotepadNext",
+      "to": "uchardet",
+      "kind": "link",
+      "at": "src/CMakeLists.txt:243",
+      "note": "linked and its header included (src/ScintillaNext.cpp:25), but no uchardet function is called"
+    },
+    {
+      "from": "lexilla",
+      "to": "scintilla",
+      "kind": "link",
+      "at": "thirdparty/CMakeLists.txt:42"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/dail8859/NotepadNext/raw/master/updates.json",
+      "declared_in": [
+        "src/dialogs/MainWindow.cpp:2198",
+        "thirdparty/CMakeLists.txt:6",
+        "thirdparty/CMakeLists.txt:16",
+        "thirdparty/CMakeLists.txt:26",
+        "thirdparty/CMakeLists.txt:33",
+        "cmake/PackagingLinux.cmake:83",
+        "cmake/PackagingLinux.cmake:85",
+        "cmake/PackagingLinux.cmake:9"
+      ],
+      "used_by": [
+        "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
+        "thirdparty/CMakeLists.txt",
+        "cmake/PackagingLinux.cmake",
+        ".github/workflows/build.yml",
+        ".github/workflows/post_release.yml",
+        ".github/workflows/create_release.yml",
+        ".github/workflows/lupdate.yml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yml",
+        ".github/workflows/lupdate.yml",
+        ".github/workflows/create_release.yml",
+        ".github/workflows/post_release.yml",
+        ".github/workflows/codespell.yml",
+        ".github/workflows/label.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "crowdin",
+      "type": "servizio o API",
+      "declared_in": [
+        "crowdin.yml:2"
+      ],
+      "used_by": [
+        "crowdin.yml"
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/post_release.yml:28",
+        ".github/workflows/post_release.yml:30"
+      ],
+      "used_by": [
+        ".github/workflows/post_release.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": "NotepadNext",
+        "symbol": "src/main.cpp::main",
+        "at": "src/main.cpp:28"
+      }
+    ],
+    "cli": [
+      {
+        "module": "NotepadNext",
+        "command": "NotepadNext [files...]",
+        "role": "open the given files; --translation overrides the language, --reset-settings backs up and clears the settings, -n places the cursor on a line, --workspace opens a folder as workspace",
+        "handler": "src/NotepadNextApplication.cpp::parseCommandLine",
+        "at": "src/NotepadNextApplication.cpp:61"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "NotepadNext",
+        "transport": "SingleApplication local socket",
+        "method": "receivedMessage (arguments of a second launch)",
+        "handler": "src/NotepadNextApplication.cpp::NotepadNextApplication::receiveInfoFromSecondaryInstance",
+        "at": "src/NotepadNextApplication.cpp:173"
+      }
+    ],
+    "event": [
+      {
+        "module": "NotepadNext",
+        "kind": "os_file_open",
+        "name": "QFileOpenEvent (macOS Finder and Dock)",
+        "handler": "src/NotepadNextApplication.cpp::NotepadNextApplication::event",
+        "at": "src/NotepadNextApplication.cpp:438"
+      },
+      {
+        "module": "NotepadNext",
+        "kind": "application_activated",
+        "name": "applicationStateChanged to Active: check open files for changes on disk",
+        "handler": "src/dialogs/MainWindow.cpp::MainWindow::focusIn",
+        "at": "src/NotepadNextApplication.cpp:175"
+      },
+      {
+        "module": "NotepadNext",
+        "kind": "drop",
+        "name": "files or text dropped on the main window",
+        "handler": "src/dialogs/MainWindow.cpp::MainWindow::dropEvent",
+        "at": "src/dialogs/MainWindow.cpp:2319"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "NotepadNext",
+        "name": "session autosave",
+        "interval": "60s",
+        "handler": "src/NotepadNextApplication.cpp::NotepadNextApplication::saveSession",
+        "at": "src/NotepadNextApplication.cpp:501"
+      },
+      {
+        "module": "NotepadNext",
+        "name": "update check 15 seconds after start when the last one is older than 7 days (Windows builds: gated by AutoUpdate=1 in release, always enabled in QT_DEBUG)",
+        "interval": "once, 15s after start",
+        "handler": "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
+        "at": "src/dialogs/MainWindow.cpp:2248"
+      },
+      {
+        "module": null,
+        "name": "Update translation files workflow",
+        "interval": "weekly, Sunday 01:35 UTC",
+        "handler": ".github/workflows/lupdate.yml",
+        "at": ".github/workflows/lupdate.yml:6"
+      }
+    ],
+    "test": []
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "url": "https://github.com/dail8859/NotepadNext/raw/master/updates.json",
+      "caller": "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
+      "at": "src/dialogs/MainWindow.cpp:2208",
+      "note": "QSimpleUpdater; Windows builds only (#ifdef Q_OS_WIN at line 2195, gated by AutoUpdate=1 in release and always enabled in QT_DEBUG at line 2236); platform key windows-arm64 on ARM64"
+    },
+    {
+      "external": "GitHub",
+      "kind": "git",
+      "url": "githubuser0xFFFF/Qt-Advanced-Docking-System, alex-spataru/QSimpleUpdater, itay-grudev/SingleApplication, editorconfig/editorconfig-core-qt",
+      "caller": "thirdparty/CMakeLists.txt",
+      "at": "thirdparty/CMakeLists.txt:3",
+      "note": "CPMAddPackage fetches the four repositories at configure time, cached in CPM_SOURCE_CACHE"
+    },
+    {
+      "external": "GitHub",
+      "kind": "download",
+      "url": "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage",
+      "caller": "cmake/PackagingLinux.cmake",
+      "at": "cmake/PackagingLinux.cmake:82",
+      "note": "download_linuxdeploy target, wget of linuxdeploy and linuxdeploy-plugin-qt"
+    },
+    {
+      "external": "GitHub",
+      "kind": "cli",
+      "method": "gh release create / gh release upload",
+      "caller": ".github/workflows/build.yml",
+      "at": ".github/workflows/build.yml:230"
+    },
+    {
+      "external": "GitHub",
+      "kind": "cli",
+      "method": "gh issue create",
+      "caller": ".github/workflows/post_release.yml",
+      "at": ".github/workflows/post_release.yml:16"
+    },
+    {
+      "external": "WinGet",
+      "kind": "github_action",
+      "method": "vedantmgoyal2009/winget-releaser@v2",
+      "caller": ".github/workflows/post_release.yml",
+      "at": ".github/workflows/post_release.yml:28"
+    },
+    {
+      "external": "Desktop computer",
+      "kind": "browser_open",
+      "caller": "src/decorators/URLFinder.cpp::URLFinder::notify",
+      "at": "src/decorators/URLFinder.cpp:152",
+      "note": "Ctrl+click on a detected URL"
+    },
+    {
+      "external": "Desktop computer",
+      "kind": "process_spawn",
+      "method": "explorer /select,<file>",
+      "caller": "src/dialogs/MainWindow.cpp::MainWindow::MainWindow",
+      "at": "src/dialogs/MainWindow.cpp:959",
+      "note": "Windows only"
+    },
+    {
+      "external": "Desktop computer",
+      "kind": "process_spawn",
+      "method": "cmd /c start /d <folder> <App/TerminalCommand>",
+      "caller": "src/dialogs/MainWindow.cpp::MainWindow::MainWindow",
+      "at": "src/dialogs/MainWindow.cpp:969",
+      "note": "Windows only; the command comes from the App/TerminalCommand setting, default cmd"
+    }
+  ],
+  "stores": {
+    "files/settings-ini": {
+      "node_type": "filesystem",
+      "kind": "NotepadNext INI file in the user configuration location (QSettings default format IniFormat, organization and application NotepadNext): preferences, App/RecentFilesList, App/LastUpdateCheck, App/TerminalName, App/TerminalCommand, CurrentSession, Macros, FolderAsWorkspace/RootPath",
+      "declared_in": [
+        "src/main.cpp:44",
+        "src/ApplicationSettings.cpp:38",
+        "src/NotepadNextApplication.cpp:98"
+      ],
+      "writes": [
+        "src/ApplicationSettings.cpp",
+        "src/NotepadNextApplication.cpp::NotepadNextApplication::saveSettings",
+        "src/SessionManager.cpp::SessionManager::saveSession",
+        "src/MacroManager.cpp::MacroManager::saveSettings",
+        "src/docks/FolderAsWorkspaceDock.cpp::FolderAsWorkspaceDock::setRootPath",
+        "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
+        "src/dialogs/PreferencesDialog.cpp"
+      ],
+      "reads": [
+        "src/ApplicationSettings.cpp",
+        "src/NotepadNextApplication.cpp::NotepadNextApplication::loadSettings",
+        "src/SessionManager.cpp::SessionManager::loadSession",
+        "src/MacroManager.cpp::MacroManager::loadSettings",
+        "src/dialogs/MainWindow.cpp::MainWindow::initUpdateCheck"
+      ]
+    },
+    "files/session": {
+      "node_type": "filesystem",
+      "kind": "session folder under QStandardPaths::AppDataLocation with copies of unsaved and temporary buffers named at random",
+      "declared_in": [
+        "src/SessionManager.cpp:69"
+      ],
+      "writes": [
+        "src/SessionManager.cpp::SessionManager::saveIntoSessionDirectory",
+        "src/SessionManager.cpp::SessionManager::clearDirectory"
+      ],
+      "reads": [
+        "src/SessionManager.cpp::SessionManager::loadUnsavedFileDetails",
+        "src/SessionManager.cpp::SessionManager::loadTempFile"
+      ]
+    },
+    "files/user-documents": {
+      "node_type": "filesystem",
+      "kind": "the user's text files: opened, saved, saved as, copied, renamed, moved to trash, reloaded; HTML and RTF exports",
+      "declared_in": [
+        "src/ScintillaNext.cpp:74",
+        "src/ScintillaNext.cpp:682",
+        "src/dialogs/MainWindow.cpp:1532"
+      ],
+      "writes": [
+        "src/ScintillaNext.cpp::ScintillaNext::save",
+        "src/ScintillaNext.cpp::ScintillaNext::saveAs",
+        "src/ScintillaNext.cpp::ScintillaNext::saveCopyAs",
+        "src/ScintillaNext.cpp::ScintillaNext::rename",
+        "src/ScintillaNext.cpp::ScintillaNext::moveToTrash",
+        "src/dialogs/MainWindow.cpp::MainWindow::exportAsFormat"
+      ],
+      "reads": [
+        "src/ScintillaNext.cpp::ScintillaNext::readFromDisk",
+        "src/ScintillaNext.cpp::ScintillaNext::checkFileForStateChange",
+        "src/docks/FolderAsWorkspaceDock.cpp::FolderAsWorkspaceDock::setRootPath"
+      ]
+    },
+    "registry/autoupdate": {
+      "node_type": "filesystem",
+      "kind": "Windows registry value Software\\NotepadNext\\NotepadNext\\AutoUpdate (DWORD) written by the NSIS installer and read with QSettings NativeFormat",
+      "declared_in": [
+        "installer/installer.nsi:251",
+        "installer/installer.nsi:258",
+        "src/dialogs/MainWindow.cpp:2239"
+      ],
+      "writes": [
+        "installer/installer.nsi:251",
+        "installer/installer.nsi:258"
+      ],
+      "reads": [
+        "src/dialogs/MainWindow.cpp::MainWindow::initUpdateCheck"
+      ]
+    },
+    "files/editorconfig": {
+      "node_type": "filesystem",
+      "kind": ".editorconfig files above an opened file, read by editorconfig-core-qt",
+      "declared_in": [
+        "src/decorators/EditorConfigAppDecorator.cpp:57"
+      ],
+      "writes": [],
+      "reads": [
+        "src/decorators/EditorConfigAppDecorator.cpp::EditorConfigAppDecorator::doEditorConfig"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "CMake cache variables",
+      "at": "CMakeLists.txt:9",
+      "keys": [
+        "APP_DISTRIBUTION",
+        "CPM_SOURCE_CACHE",
+        "APPIMAGE_UPDATE_INFORMATION"
+      ],
+      "note": "APP_DISTRIBUTION is shown in the about box and debug info; CPM_SOURCE_CACHE defaults to .cpm-cache (CMakeLists.txt:45); APPIMAGE_UPDATE_INFORMATION (cmake/PackagingLinux.cmake:9) is embedded in the AppImage"
+    },
+    {
+      "name": "QMAKE environment variable for AppImage packaging",
+      "at": "cmake/PackagingLinux.cmake:21",
+      "keys": [
+        "QMAKE"
+      ]
+    },
+    {
+      "name": "EXTRA_DLL_DIR (never set)",
+      "at": "cmake/PackagingWindows.cmake:25",
+      "keys": [
+        "EXTRA_DLL_DIR"
+      ]
+    },
+    {
+      "name": "Command-line options",
+      "at": "src/NotepadNextApplication.cpp:61",
+      "keys": [
+        "translation",
+        "reset-settings",
+        "n",
+        "workspace"
+      ]
+    },
+    {
+      "name": "Lua language definitions",
+      "at": "src/scripts.qrc",
+      "note": "one Lua file per language in src/languages, loaded by src/scripts/init.lua and compiled into the executable as Qt resources"
+    },
+    {
+      "name": "Crowdin file mapping",
+      "at": "crowdin.yml:1"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "no HTTP routes and no automated test of the application",
+      "why": "a native desktop editor; no add_test or enable_testing in the build files of the program, and the only add_test (thirdparty/uchardet/test/CMakeLists.txt:44) is in a folder no CMakeLists adds"
+    },
+    {
+      "what": "the update checker is compiled only on Windows",
+      "why": "src/dialogs/MainWindow.cpp:2195 and :2235 wrap it in #ifdef Q_OS_WIN; it runs only when the installer wrote AutoUpdate=1"
+    },
+    {
+      "what": "uchardet is linked but unused, NppImporter is compiled but unused",
+      "why": "src/CMakeLists.txt:243 and :81; no call of uchardet_ functions nor of NppImporter in src/"
+    },
+    {
+      "what": "the CPM dependencies are not in the repository",
+      "why": "thirdparty/CMakeLists.txt:3-35 fetches them from GitHub at configure time; their code and their own dependencies are not seen"
+    },
+    {
+      "what": "PACKAGE_DIR is used before it is set",
+      "why": "cmake/PackagingWindows.cmake:1 makes the directory ${PACKAGE_DIR} before line 2 sets it"
+    }
+  ]
+}

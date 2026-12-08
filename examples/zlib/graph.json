@@ -33,27 +33,105 @@
         "contrib/pascal/zlibd32.mak"
       ],
       "lockfile": null,
-      "languages": ["c", "assembly", "cmake", "makefile", "shell", "dcl", "xml"],
+      "languages": [
+        "c",
+        "assembly",
+        "cmake",
+        "makefile",
+        "shell",
+        "dcl",
+        "xml"
+      ],
       "toolchains": [
-        {"tool": "cmake", "version": "2.4.4...3.15.0", "declared_in": "CMakeLists.txt:1"},
-        {"tool": "gcc", "version": "11 (macOS CI matrix)", "declared_in": ".github/workflows/cmake.yml:57"},
-        {"tool": "clang", "version": null, "declared_in": ".github/workflows/cmake.yml:29"},
-        {"tool": "msvc", "version": null, "declared_in": ".github/workflows/cmake.yml:38"},
-        {"tool": "ninja", "version": null, "declared_in": ".github/workflows/cmake.yml:49"},
-        {"tool": "make", "version": null, "declared_in": ".github/workflows/configure.yml:118"},
-        {"tool": "gcov", "version": null, "declared_in": "Makefile.in:124"}
+        {
+          "tool": "cmake",
+          "version": "2.4.4...3.15.0",
+          "declared_in": "CMakeLists.txt:1"
+        },
+        {
+          "tool": "gcc",
+          "version": "11 (macOS CI matrix)",
+          "declared_in": ".github/workflows/cmake.yml:57"
+        },
+        {
+          "tool": "clang",
+          "version": null,
+          "declared_in": ".github/workflows/cmake.yml:29"
+        },
+        {
+          "tool": "msvc",
+          "version": null,
+          "declared_in": ".github/workflows/cmake.yml:38"
+        },
+        {
+          "tool": "ninja",
+          "version": null,
+          "declared_in": ".github/workflows/cmake.yml:49"
+        },
+        {
+          "tool": "make",
+          "version": null,
+          "declared_in": ".github/workflows/configure.yml:118"
+        },
+        {
+          "tool": "gcov",
+          "version": null,
+          "declared_in": "Makefile.in:124"
+        }
       ],
       "technologies": [
-        "c", "cmake", "ctest", "make", "nmake", "posix-shell", "gcc", "clang", "msvc", "ninja", "mingw",
-        "pkg-config", "gcov", "qemu", "github-actions", "oss-fuzz", "chocolatey", "apt",
-        "devkitarm", "openwatcom", "borland-cpp", "djgpp", "sas-c", "os400-qshell", "openvms-dcl", "qnx-qpg"
+        "c",
+        "cmake",
+        "ctest",
+        "make",
+        "nmake",
+        "posix-shell",
+        "gcc",
+        "clang",
+        "msvc",
+        "ninja",
+        "mingw",
+        "pkg-config",
+        "gcov",
+        "qemu",
+        "github-actions",
+        "oss-fuzz",
+        "chocolatey",
+        "apt",
+        "devkitarm",
+        "openwatcom",
+        "borland-cpp",
+        "djgpp",
+        "sas-c",
+        "os400-qshell",
+        "openvms-dcl",
+        "qnx-qpg"
       ],
       "targets": [
-        "zlib (SHARED)", "zlibstatic (STATIC)", "example", "minigzip", "example64", "minigzip64",
-        "libz.a", "libz.so.1.3.1", "examplesh", "minigzipsh", "infcover"
+        "zlib (SHARED)",
+        "zlibstatic (STATIC)",
+        "example",
+        "minigzip",
+        "example64",
+        "minigzip64",
+        "libz.a",
+        "libz.so.1.3.1",
+        "examplesh",
+        "minigzipsh",
+        "infcover"
       ],
-      "build": {"command": "cmake --build . --config Release", "declared_in": ".github/workflows/cmake.yml:75"},
-      "test": {"command": "ctest -C Release --output-on-failure --max-width 120", "declared_in": ".github/workflows/cmake.yml:78", "runner": "ctest"}
+      "build": {
+        "command": "cmake --build . --config Release",
+        "declared_in": ".github/workflows/cmake.yml:75"
+      },
+      "test": {
+        "command": "ctest -C Release --output-on-failure --max-width 120",
+        "declared_in": ".github/workflows/cmake.yml:78",
+        "runner": "ctest"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "The zlib C compression library (deflate, inflate, gzip file functions), built as shared and static libz with its example and minigzip test programs."
     },
     {
       "name": "minizip",
@@ -66,17 +144,64 @@
         "contrib/minizip/make_vms.com"
       ],
       "lockfile": null,
-      "languages": ["c", "makefile", "autoconf", "automake", "dcl"],
-      "toolchains": [
-        {"tool": "cc", "version": null, "declared_in": "contrib/minizip/Makefile:1"},
-        {"tool": "autoconf", "version": null, "declared_in": "contrib/minizip/configure.ac:4"},
-        {"tool": "automake", "version": null, "declared_in": "contrib/minizip/configure.ac:6"},
-        {"tool": "libtool", "version": null, "declared_in": "contrib/minizip/configure.ac:7"}
+      "languages": [
+        "c",
+        "makefile",
+        "autoconf",
+        "automake",
+        "dcl"
       ],
-      "technologies": ["c", "make", "autoconf", "automake", "libtool", "pkg-config", "win32-api", "zlib", "bzip2-optional"],
-      "targets": ["miniunz", "minizip", "libminizip.la", "miniunzip"],
-      "build": {"command": "make", "declared_in": "contrib/minizip/Makefile:10"},
-      "test": {"command": "make test", "declared_in": "contrib/minizip/Makefile:18", "runner": "make"}
+      "toolchains": [
+        {
+          "tool": "cc",
+          "version": null,
+          "declared_in": "contrib/minizip/Makefile:1"
+        },
+        {
+          "tool": "autoconf",
+          "version": null,
+          "declared_in": "contrib/minizip/configure.ac:4"
+        },
+        {
+          "tool": "automake",
+          "version": null,
+          "declared_in": "contrib/minizip/configure.ac:6"
+        },
+        {
+          "tool": "libtool",
+          "version": null,
+          "declared_in": "contrib/minizip/configure.ac:7"
+        }
+      ],
+      "technologies": [
+        "c",
+        "make",
+        "autoconf",
+        "automake",
+        "libtool",
+        "pkg-config",
+        "win32-api",
+        "zlib",
+        "bzip2-optional"
+      ],
+      "targets": [
+        "miniunz",
+        "minizip",
+        "libminizip.la",
+        "miniunzip"
+      ],
+      "build": {
+        "command": "make",
+        "declared_in": "contrib/minizip/Makefile:10"
+      },
+      "test": {
+        "command": "make test",
+        "declared_in": "contrib/minizip/Makefile:18",
+        "runner": "make"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Contributed zip and unzip library on top of zlib (libminizip), with the minizip and miniunz demo programs."
     },
     {
       "name": "blast",
@@ -84,14 +209,36 @@
       "tool": "make",
       "manifest": "contrib/blast/Makefile",
       "lockfile": null,
-      "languages": ["c", "makefile"],
-      "toolchains": [
-        {"tool": "cc", "version": null, "declared_in": "contrib/blast/Makefile:2"}
+      "languages": [
+        "c",
+        "makefile"
       ],
-      "technologies": ["c", "make"],
-      "targets": ["blast"],
-      "build": {"command": "make blast", "declared_in": "contrib/blast/Makefile:1"},
-      "test": {"command": "make test", "declared_in": "contrib/blast/Makefile:4", "runner": "make"}
+      "toolchains": [
+        {
+          "tool": "cc",
+          "version": null,
+          "declared_in": "contrib/blast/Makefile:2"
+        }
+      ],
+      "technologies": [
+        "c",
+        "make"
+      ],
+      "targets": [
+        "blast"
+      ],
+      "build": {
+        "command": "make blast",
+        "declared_in": "contrib/blast/Makefile:1"
+      },
+      "test": {
+        "command": "make test",
+        "declared_in": "contrib/blast/Makefile:4",
+        "runner": "make"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Contributed C routine that decompresses the output of the PKWare Data Compression Library, with a test driver."
     },
     {
       "name": "puff",
@@ -99,31 +246,86 @@
       "tool": "make",
       "manifest": "contrib/puff/Makefile",
       "lockfile": null,
-      "languages": ["c", "makefile"],
-      "toolchains": [
-        {"tool": "cc", "version": null, "declared_in": "contrib/puff/Makefile:13"},
-        {"tool": "gcov", "version": null, "declared_in": "contrib/puff/Makefile:39"}
+      "languages": [
+        "c",
+        "makefile"
       ],
-      "technologies": ["c", "make", "gcov"],
-      "targets": ["puff", "puft"],
-      "build": {"command": "make puff", "declared_in": "contrib/puff/Makefile:3"},
-      "test": {"command": "make test", "declared_in": "contrib/puff/Makefile:9", "runner": "make"}
+      "toolchains": [
+        {
+          "tool": "cc",
+          "version": null,
+          "declared_in": "contrib/puff/Makefile:13"
+        },
+        {
+          "tool": "gcov",
+          "version": null,
+          "declared_in": "contrib/puff/Makefile:39"
+        }
+      ],
+      "technologies": [
+        "c",
+        "make",
+        "gcov"
+      ],
+      "targets": [
+        "puff",
+        "puft"
+      ],
+      "build": {
+        "command": "make puff",
+        "declared_in": "contrib/puff/Makefile:3"
+      },
+      "test": {
+        "command": "make test",
+        "declared_in": "contrib/puff/Makefile:9",
+        "runner": "make"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Small, low-memory reference inflate routine that also documents the deflate format, with a test driver."
     },
     {
       "name": "untgz",
       "root": "contrib/untgz",
       "tool": "make",
       "manifest": "contrib/untgz/Makefile",
-      "also_manifests": ["contrib/untgz/Makefile.msc"],
-      "lockfile": null,
-      "languages": ["c", "makefile"],
-      "toolchains": [
-        {"tool": "cc", "version": null, "declared_in": "contrib/untgz/Makefile:1"},
-        {"tool": "msvc", "version": null, "declared_in": "contrib/untgz/Makefile.msc:1"}
+      "also_manifests": [
+        "contrib/untgz/Makefile.msc"
       ],
-      "technologies": ["c", "make", "nmake", "zlib"],
-      "targets": ["untgz", "untgz.exe"],
-      "build": {"command": "make", "declared_in": "contrib/untgz/Makefile:4"}
+      "lockfile": null,
+      "languages": [
+        "c",
+        "makefile"
+      ],
+      "toolchains": [
+        {
+          "tool": "cc",
+          "version": null,
+          "declared_in": "contrib/untgz/Makefile:1"
+        },
+        {
+          "tool": "msvc",
+          "version": null,
+          "declared_in": "contrib/untgz/Makefile.msc:1"
+        }
+      ],
+      "technologies": [
+        "c",
+        "make",
+        "nmake",
+        "zlib"
+      ],
+      "targets": [
+        "untgz",
+        "untgz.exe"
+      ],
+      "build": {
+        "command": "make",
+        "declared_in": "contrib/untgz/Makefile:4"
+      },
+      "runnable": false,
+      "type": "example",
+      "description": "Contributed sample program that lists and extracts gzip'd tar files using zlib."
     },
     {
       "name": "DotZLib",
@@ -135,27 +337,72 @@
         "contrib/dotzlib/DotZLib.build"
       ],
       "lockfile": null,
-      "languages": ["csharp", "xml"],
-      "toolchains": [
-        {"tool": "dotnet-framework", "version": "1.1.4322 (Visual Studio .NET 2003)", "declared_in": "contrib/dotzlib/DotZLib/DotZLib.csproj:70"},
-        {"tool": "nant", "version": null, "declared_in": "contrib/dotzlib/DotZLib.build:2"}
+      "languages": [
+        "csharp",
+        "xml"
       ],
-      "technologies": ["csharp", "dotnet", "pinvoke", "nunit", "nant", "visual-studio", "zlib"],
-      "build": {"command": "nant", "declared_in": "contrib/dotzlib/readme.txt:48"}
+      "toolchains": [
+        {
+          "tool": "dotnet-framework",
+          "version": "1.1.4322 (Visual Studio .NET 2003)",
+          "declared_in": "contrib/dotzlib/DotZLib/DotZLib.csproj:70"
+        },
+        {
+          "tool": "nant",
+          "version": null,
+          "declared_in": "contrib/dotzlib/DotZLib.build:2"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "pinvoke",
+        "nunit",
+        "nant",
+        "visual-studio",
+        "zlib"
+      ],
+      "build": {
+        "command": "nant",
+        "declared_in": "contrib/dotzlib/readme.txt:48"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Contributed .NET class library that wraps the zlib DLL for C# and Visual C++ .NET."
     },
     {
       "name": "nuget",
       "root": "contrib/nuget",
       "tool": "dotnet",
       "manifest": "contrib/nuget/nuget.csproj",
-      "also_manifests": ["contrib/nuget/nuget.sln"],
-      "lockfile": null,
-      "languages": ["xml"],
-      "toolchains": [
-        {"tool": "dotnet", "version": "net6.0", "declared_in": "contrib/nuget/nuget.csproj:4"},
-        {"tool": "msbuild", "version": "Microsoft.Build.NoTargets/3.5.6", "declared_in": "contrib/nuget/nuget.csproj:1"}
+      "also_manifests": [
+        "contrib/nuget/nuget.sln"
       ],
-      "technologies": ["dotnet", "msbuild", "nuget", "zlib"]
+      "lockfile": null,
+      "languages": [
+        "xml"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net6.0",
+          "declared_in": "contrib/nuget/nuget.csproj:4"
+        },
+        {
+          "tool": "msbuild",
+          "version": "Microsoft.Build.NoTargets/3.5.6",
+          "declared_in": "contrib/nuget/nuget.csproj:1"
+        }
+      ],
+      "technologies": [
+        "dotnet",
+        "msbuild",
+        "nuget",
+        "zlib"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "MSBuild packaging project with no code that produces a NuGet package of the prebuilt zlib libraries."
     },
     {
       "name": "Zlib",
@@ -163,13 +410,34 @@
       "tool": "gnat",
       "manifest": "contrib/ada/zlib.gpr",
       "lockfile": null,
-      "languages": ["ada"],
-      "toolchains": [
-        {"tool": "gnatmake", "version": "3.15+", "declared_in": "contrib/ada/readme.txt:39"}
+      "languages": [
+        "ada"
       ],
-      "technologies": ["ada", "gnat", "zlib"],
-      "targets": ["test.adb", "mtest.adb", "read.adb", "buffer_demo"],
-      "build": {"command": "gnatmake -Pzlib.gpr", "declared_in": "contrib/ada/readme.txt:41"}
+      "toolchains": [
+        {
+          "tool": "gnatmake",
+          "version": "3.15+",
+          "declared_in": "contrib/ada/readme.txt:39"
+        }
+      ],
+      "technologies": [
+        "ada",
+        "gnat",
+        "zlib"
+      ],
+      "targets": [
+        "test.adb",
+        "mtest.adb",
+        "read.adb",
+        "buffer_demo"
+      ],
+      "build": {
+        "command": "gnatmake -Pzlib.gpr",
+        "declared_in": "contrib/ada/readme.txt:41"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Contributed Ada binding of zlib (ZLib.Ada) with small demo and test programs."
     },
     {
       "name": null,
@@ -184,159 +452,825 @@
         "contrib/vstudio/vc14/zlibvc.sln"
       ],
       "lockfile": null,
-      "languages": ["c", "xml"],
-      "toolchains": [
-        {"tool": "msvc", "version": "vc9..vc17 (v143 in vc17)", "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:62"}
+      "languages": [
+        "c",
+        "xml"
       ],
-      "technologies": ["c", "msbuild", "visual-studio", "win32-api", "zlib", "minizip"],
-      "targets": ["zlibvc", "zlibstat", "testzlib", "testzlibdll", "minizip", "miniunz"]
+      "toolchains": [
+        {
+          "tool": "msvc",
+          "version": "vc9..vc17 (v143 in vc17)",
+          "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:62"
+        }
+      ],
+      "technologies": [
+        "c",
+        "msbuild",
+        "visual-studio",
+        "win32-api",
+        "zlib",
+        "minizip"
+      ],
+      "targets": [
+        "zlibvc",
+        "zlibstat",
+        "testzlib",
+        "testzlibdll",
+        "minizip",
+        "miniunz"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Visual Studio solutions and project files, with no code of their own, that build zlib and minizip on Windows."
     }
   ],
   "module_edges": [
-    {"from": "minizip", "to": "zlib", "kind": "links", "declared_in": "contrib/minizip/Makefile:4", "note": "Links ../../libz.a in Makefile and -lz in Makefile.am:25"},
-    {"from": "untgz", "to": "zlib", "kind": "links", "declared_in": "contrib/untgz/Makefile:4", "note": "Links ../../libz.a (or ..\\..\\zlib.lib in Makefile.msc:4) and builds root zlib if missing"},
-    {"from": "DotZLib", "to": "zlib", "kind": "ffi", "declared_in": "contrib/dotzlib/DotZLib/Deflater.cs:21", "note": "P/Invoke bindings against ZLIB1.dll across Deflater.cs, Inflater.cs, GZipStream.cs, ChecksumImpl.cs, and DotZLib.cs"},
-    {"from": "Zlib", "to": "zlib", "kind": "links", "declared_in": "contrib/ada/zlib.gpr:13", "note": "Ada thin/thick binding linking -lz"},
-    {"from": "contrib/vstudio", "to": "zlib", "kind": "compiles", "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:817", "note": "Compiles the 15 root zlib C sources into zlibwapi.dll and zlibstat.lib"},
-    {"from": "contrib/vstudio", "to": "minizip", "kind": "compiles", "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:829", "note": "Bundles ioapi.c, iowin32.c, unzip.c, zip.c into zlibwapi.dll and builds minizip/miniunz projects"},
-    {"from": "nuget", "to": "contrib/vstudio", "kind": "packages", "declared_in": "contrib/nuget/nuget.csproj:24", "note": "Packages Windows zlibwapi.dll and zlibwapi.pdb from ../vstudio/vc17/"},
-    {"from": "nuget", "to": "zlib", "kind": "packages", "declared_in": "contrib/nuget/nuget.csproj:34", "note": "Packages prebuilt Linux libz.so and macOS libz.dylib binaries into madler.zlib.redist"}
+    {
+      "from": "minizip",
+      "to": "zlib",
+      "kind": "links",
+      "declared_in": "contrib/minizip/Makefile:4",
+      "note": "Links ../../libz.a in Makefile and -lz in Makefile.am:25"
+    },
+    {
+      "from": "untgz",
+      "to": "zlib",
+      "kind": "links",
+      "declared_in": "contrib/untgz/Makefile:4",
+      "note": "Links ../../libz.a (or ..\\..\\zlib.lib in Makefile.msc:4) and builds root zlib if missing"
+    },
+    {
+      "from": "DotZLib",
+      "to": "zlib",
+      "kind": "ffi",
+      "declared_in": "contrib/dotzlib/DotZLib/Deflater.cs:21",
+      "note": "P/Invoke bindings against ZLIB1.dll across Deflater.cs, Inflater.cs, GZipStream.cs, ChecksumImpl.cs, and DotZLib.cs"
+    },
+    {
+      "from": "Zlib",
+      "to": "zlib",
+      "kind": "links",
+      "declared_in": "contrib/ada/zlib.gpr:13",
+      "note": "Ada thin/thick binding linking -lz"
+    },
+    {
+      "from": "contrib/vstudio",
+      "to": "zlib",
+      "kind": "compiles",
+      "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:817",
+      "note": "Compiles the 15 root zlib C sources into zlibwapi.dll and zlibstat.lib"
+    },
+    {
+      "from": "contrib/vstudio",
+      "to": "minizip",
+      "kind": "compiles",
+      "declared_in": "contrib/vstudio/vc17/zlibvc.vcxproj:829",
+      "note": "Bundles ioapi.c, iowin32.c, unzip.c, zip.c into zlibwapi.dll and builds minizip/miniunz projects"
+    },
+    {
+      "from": "nuget",
+      "to": "contrib/vstudio",
+      "kind": "packages",
+      "declared_in": "contrib/nuget/nuget.csproj:24",
+      "note": "Packages Windows zlibwapi.dll and zlibwapi.pdb from ../vstudio/vc17/"
+    },
+    {
+      "from": "nuget",
+      "to": "zlib",
+      "kind": "packages",
+      "declared_in": "contrib/nuget/nuget.csproj:34",
+      "note": "Packages prebuilt Linux libz.so and macOS libz.dylib binaries into madler.zlib.redist"
+    }
   ],
   "externals": [
-    {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/cmake.yml:2", ".github/workflows/configure.yml:2", ".github/workflows/fuzz.yml:2"], "used_by": [".github/workflows/cmake.yml", ".github/workflows/configure.yml", ".github/workflows/fuzz.yml"]},
-    {"name": "OSS-Fuzz", "type": "servizio o API", "declared_in": [".github/workflows/fuzz.yml:8", ".github/workflows/fuzz.yml:14"], "used_by": [".github/workflows/fuzz.yml"]},
-    {"name": "Ubuntu APT repositories", "type": "servizio o API", "declared_in": [".github/workflows/configure.yml:103", ".github/workflows/configure.yml:104"], "used_by": [".github/workflows/configure.yml"]},
-    {"name": "Chocolatey", "type": "servizio o API", "declared_in": [".github/workflows/cmake.yml:66"], "used_by": [".github/workflows/cmake.yml"]}
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cmake.yml:2",
+        ".github/workflows/configure.yml:2",
+        ".github/workflows/fuzz.yml:2"
+      ],
+      "used_by": [
+        ".github/workflows/cmake.yml",
+        ".github/workflows/configure.yml",
+        ".github/workflows/fuzz.yml"
+      ]
+    },
+    {
+      "name": "OSS-Fuzz",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/fuzz.yml:8",
+        ".github/workflows/fuzz.yml:14"
+      ],
+      "used_by": [
+        ".github/workflows/fuzz.yml"
+      ]
+    },
+    {
+      "name": "Ubuntu APT repositories",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/configure.yml:103",
+        ".github/workflows/configure.yml:104"
+      ],
+      "used_by": [
+        ".github/workflows/configure.yml"
+      ]
+    },
+    {
+      "name": "Chocolatey",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cmake.yml:66"
+      ],
+      "used_by": [
+        ".github/workflows/cmake.yml"
+      ]
+    }
   ],
   "entry_points": {
     "main": [
-      {"module": "zlib", "symbol": "test/example.c::main", "at": "test/example.c:491", "how": "self-test executable run by make test and ctest"},
-      {"module": "zlib", "symbol": "test/minigzip.c::main", "at": "test/minigzip.c:487", "how": "minimal gzip CLI run by make test and directly by users"},
-      {"module": "zlib", "symbol": "test/infcover.c::main", "at": "test/infcover.c:662", "how": "inflate branch-coverage harness run by make cover"},
-      {"module": "zlib", "symbol": "crc32.c::main", "at": "crc32.c:516", "how": "conditional table generator compiled only with -DMAKECRCH"},
-      {"module": "zlib", "symbol": "configure", "at": "configure:1", "how": "POSIX shell script generating zconf.h, Makefile, and zlib.pc"},
-      {"module": "zlib", "symbol": "os400/make.sh", "at": "os400/make.sh:1", "how": "OS/400 Qshell build script compiling modules and service program from treebuild.xml"},
-      {"module": "zlib", "symbol": "make_vms.com", "at": "make_vms.com:1", "how": "OpenVMS DCL build procedure"},
-      {"module": "minizip", "symbol": "contrib/minizip/minizip.c::main", "at": "contrib/minizip/minizip.c:238", "how": "ZIP/ZIP64 archive creation CLI"},
-      {"module": "minizip", "symbol": "contrib/minizip/miniunz.c::main", "at": "contrib/minizip/miniunz.c:524", "how": "ZIP/ZIP64 archive listing and extraction CLI"},
-      {"module": "blast", "symbol": "contrib/blast/blast.c::main", "at": "contrib/blast/blast.c:446", "how": "PKWare DCL explode CLI filter compiled with -DTEST"},
-      {"module": "puff", "symbol": "contrib/puff/pufftest.c::main", "at": "contrib/puff/pufftest.c:88", "how": "standalone deflate test driver (puff and coverage binary puft)"},
-      {"module": "untgz", "symbol": "contrib/untgz/untgz.c::main", "at": "contrib/untgz/untgz.c:599", "how": ".tar.gz archive listing and extraction CLI"},
-      {"module": "contrib/vstudio", "symbol": "contrib/testzlib/testzlib.c::main", "at": "contrib/testzlib/testzlib.c:145", "how": "Windows benchmark/test executable built by testzlib and testzlibdll projects"},
-      {"module": "Zlib", "symbol": "contrib/ada/test.adb::Test", "at": "contrib/ada/test.adb:25", "how": "Ada binding test executable declared in contrib/ada/zlib.gpr:6"},
-      {"module": "Zlib", "symbol": "contrib/ada/mtest.adb::MTest", "at": "contrib/ada/mtest.adb:20", "how": "Ada memory-buffer test executable declared in contrib/ada/zlib.gpr:6"},
-      {"module": "Zlib", "symbol": "contrib/ada/read.adb::Read", "at": "contrib/ada/read.adb:19", "how": "Ada stream-reading demo declared in contrib/ada/zlib.gpr:6"},
-      {"module": "Zlib", "symbol": "contrib/ada/buffer_demo.adb::Buffer_Demo", "at": "contrib/ada/buffer_demo.adb:25", "how": "Ada buffer demo declared in contrib/ada/zlib.gpr:6"},
-      {"module": null, "symbol": "examples/enough.c::main", "at": "examples/enough.c:498", "how": "standalone Huffman table space calculator (no build manifest)"},
-      {"module": null, "symbol": "examples/fitblk.c::main", "at": "examples/fitblk.c:127", "how": "standalone fixed-output-size compression example"},
-      {"module": null, "symbol": "examples/gun.c::main", "at": "examples/gun.c:631", "how": "standalone inflateBack gzip/.Z decompressor example"},
-      {"module": null, "symbol": "examples/gzappend.c::main", "at": "examples/gzappend.c:466", "how": "standalone in-place gzip appender example"},
-      {"module": null, "symbol": "examples/gzjoin.c::main", "at": "examples/gzjoin.c:427", "how": "standalone gzip stream concatenator example"},
-      {"module": null, "symbol": "examples/gznorm.c::main", "at": "examples/gznorm.c:458", "how": "standalone multi-member gzip normalizer example"},
-      {"module": null, "symbol": "examples/zpipe.c::main", "at": "examples/zpipe.c:176", "how": "canonical stdin/stdout deflate/inflate example"},
-      {"module": null, "symbol": "examples/zran.c::main", "at": "examples/zran.c:466", "how": "standalone random-access stream indexer example"},
-      {"module": null, "symbol": "contrib/iostream/test.cpp::main", "at": "contrib/iostream/test.cpp:4", "how": "legacy C++ iostream wrapper test (no build manifest)"},
-      {"module": null, "symbol": "contrib/iostream2/zstream_test.cpp::main", "at": "contrib/iostream2/zstream_test.cpp:6", "how": "legacy C++ zstream wrapper test (no build manifest)"},
-      {"module": null, "symbol": "contrib/iostream3/test.cc::main", "at": "contrib/iostream3/test.cc:11", "how": "standard C++ gzifstream/gzofstream test (no build manifest)"},
-      {"module": null, "symbol": "contrib/pascal/example.pas::example", "at": "contrib/pascal/example.pas:14", "how": "Pascal port of test/example.c (no build manifest)"}
+      {
+        "module": "zlib",
+        "symbol": "test/example.c::main",
+        "at": "test/example.c:491",
+        "how": "self-test executable run by make test and ctest"
+      },
+      {
+        "module": "zlib",
+        "symbol": "test/minigzip.c::main",
+        "at": "test/minigzip.c:487",
+        "how": "minimal gzip CLI run by make test and directly by users"
+      },
+      {
+        "module": "zlib",
+        "symbol": "test/infcover.c::main",
+        "at": "test/infcover.c:662",
+        "how": "inflate branch-coverage harness run by make cover"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::main",
+        "at": "crc32.c:516",
+        "how": "conditional table generator compiled only with -DMAKECRCH"
+      },
+      {
+        "module": "zlib",
+        "symbol": "configure",
+        "at": "configure:1",
+        "how": "POSIX shell script generating zconf.h, Makefile, and zlib.pc"
+      },
+      {
+        "module": "zlib",
+        "symbol": "os400/make.sh",
+        "at": "os400/make.sh:1",
+        "how": "OS/400 Qshell build script compiling modules and service program from treebuild.xml"
+      },
+      {
+        "module": "zlib",
+        "symbol": "make_vms.com",
+        "at": "make_vms.com:1",
+        "how": "OpenVMS DCL build procedure"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/minizip.c::main",
+        "at": "contrib/minizip/minizip.c:238",
+        "how": "ZIP/ZIP64 archive creation CLI"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/miniunz.c::main",
+        "at": "contrib/minizip/miniunz.c:524",
+        "how": "ZIP/ZIP64 archive listing and extraction CLI"
+      },
+      {
+        "module": "blast",
+        "symbol": "contrib/blast/blast.c::main",
+        "at": "contrib/blast/blast.c:446",
+        "how": "PKWare DCL explode CLI filter compiled with -DTEST"
+      },
+      {
+        "module": "puff",
+        "symbol": "contrib/puff/pufftest.c::main",
+        "at": "contrib/puff/pufftest.c:88",
+        "how": "standalone deflate test driver (puff and coverage binary puft)"
+      },
+      {
+        "module": "untgz",
+        "symbol": "contrib/untgz/untgz.c::main",
+        "at": "contrib/untgz/untgz.c:599",
+        "how": ".tar.gz archive listing and extraction CLI"
+      },
+      {
+        "module": "contrib/vstudio",
+        "symbol": "contrib/testzlib/testzlib.c::main",
+        "at": "contrib/testzlib/testzlib.c:145",
+        "how": "Windows benchmark/test executable built by testzlib and testzlibdll projects"
+      },
+      {
+        "module": "Zlib",
+        "symbol": "contrib/ada/test.adb::Test",
+        "at": "contrib/ada/test.adb:25",
+        "how": "Ada binding test executable declared in contrib/ada/zlib.gpr:6"
+      },
+      {
+        "module": "Zlib",
+        "symbol": "contrib/ada/mtest.adb::MTest",
+        "at": "contrib/ada/mtest.adb:20",
+        "how": "Ada memory-buffer test executable declared in contrib/ada/zlib.gpr:6"
+      },
+      {
+        "module": "Zlib",
+        "symbol": "contrib/ada/read.adb::Read",
+        "at": "contrib/ada/read.adb:19",
+        "how": "Ada stream-reading demo declared in contrib/ada/zlib.gpr:6"
+      },
+      {
+        "module": "Zlib",
+        "symbol": "contrib/ada/buffer_demo.adb::Buffer_Demo",
+        "at": "contrib/ada/buffer_demo.adb:25",
+        "how": "Ada buffer demo declared in contrib/ada/zlib.gpr:6"
+      },
+      {
+        "module": null,
+        "symbol": "examples/enough.c::main",
+        "at": "examples/enough.c:498",
+        "how": "standalone Huffman table space calculator (no build manifest)"
+      },
+      {
+        "module": null,
+        "symbol": "examples/fitblk.c::main",
+        "at": "examples/fitblk.c:127",
+        "how": "standalone fixed-output-size compression example"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gun.c::main",
+        "at": "examples/gun.c:631",
+        "how": "standalone inflateBack gzip/.Z decompressor example"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gzappend.c::main",
+        "at": "examples/gzappend.c:466",
+        "how": "standalone in-place gzip appender example"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gzjoin.c::main",
+        "at": "examples/gzjoin.c:427",
+        "how": "standalone gzip stream concatenator example"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gznorm.c::main",
+        "at": "examples/gznorm.c:458",
+        "how": "standalone multi-member gzip normalizer example"
+      },
+      {
+        "module": null,
+        "symbol": "examples/zpipe.c::main",
+        "at": "examples/zpipe.c:176",
+        "how": "canonical stdin/stdout deflate/inflate example"
+      },
+      {
+        "module": null,
+        "symbol": "examples/zran.c::main",
+        "at": "examples/zran.c:466",
+        "how": "standalone random-access stream indexer example"
+      },
+      {
+        "module": null,
+        "symbol": "contrib/iostream/test.cpp::main",
+        "at": "contrib/iostream/test.cpp:4",
+        "how": "legacy C++ iostream wrapper test (no build manifest)"
+      },
+      {
+        "module": null,
+        "symbol": "contrib/iostream2/zstream_test.cpp::main",
+        "at": "contrib/iostream2/zstream_test.cpp:6",
+        "how": "legacy C++ zstream wrapper test (no build manifest)"
+      },
+      {
+        "module": null,
+        "symbol": "contrib/iostream3/test.cc::main",
+        "at": "contrib/iostream3/test.cc:11",
+        "how": "standard C++ gzifstream/gzofstream test (no build manifest)"
+      },
+      {
+        "module": null,
+        "symbol": "contrib/pascal/example.pas::example",
+        "at": "contrib/pascal/example.pas:14",
+        "how": "Pascal port of test/example.c (no build manifest)"
+      }
     ],
     "library_api": [
-      {"module": "zlib", "symbol": "deflate.c::deflateInit_", "at": "deflate.c:371", "what": "initializes deflate stream with default wrapper"},
-      {"module": "zlib", "symbol": "deflate.c::deflateInit2_", "at": "deflate.c:379", "what": "initializes deflate stream with configurable windowBits, memLevel, and strategy"},
-      {"module": "zlib", "symbol": "deflate.c::deflate", "at": "deflate.c:946", "what": "incremental LZ77+Huffman compression step"},
-      {"module": "zlib", "symbol": "deflate.c::deflateEnd", "at": "deflate.c:1258", "what": "frees deflate stream state"},
-      {"module": "zlib", "symbol": "deflate.c::deflateReset", "at": "deflate.c:695", "what": "resets deflate state without reallocating"},
-      {"module": "zlib", "symbol": "deflate.c::deflateParams", "at": "deflate.c:752", "what": "updates compression level and strategy mid-stream"},
-      {"module": "zlib", "symbol": "deflate.c::deflateSetDictionary", "at": "deflate.c:550", "what": "loads preset compression dictionary"},
-      {"module": "zlib", "symbol": "deflate.c::deflateSetHeader", "at": "deflate.c:705", "what": "attaches custom RFC 1952 gzip header"},
-      {"module": "zlib", "symbol": "compress.c::compress", "at": "compress.c:63", "what": "one-shot memory buffer compression"},
-      {"module": "zlib", "symbol": "compress.c::compress2", "at": "compress.c:22", "what": "one-shot memory buffer compression with level"},
-      {"module": "zlib", "symbol": "compress.c::compressBound", "at": "compress.c:72", "what": "upper bound on compressed output size"},
-      {"module": "zlib", "symbol": "inflate.c::inflateInit_", "at": "inflate.c:218", "what": "initializes inflate stream"},
-      {"module": "zlib", "symbol": "inflate.c::inflateInit2_", "at": "inflate.c:178", "what": "initializes inflate stream for zlib, gzip, or raw deflate"},
-      {"module": "zlib", "symbol": "inflate.c::inflate", "at": "inflate.c:590", "what": "incremental decompression step"},
-      {"module": "zlib", "symbol": "inflate.c::inflateEnd", "at": "inflate.c:1266", "what": "frees inflate stream state"},
-      {"module": "zlib", "symbol": "inflate.c::inflateReset", "at": "inflate.c:130", "what": "resets inflate state"},
-      {"module": "zlib", "symbol": "inflate.c::inflateSetDictionary", "at": "inflate.c:1298", "what": "supplies preset dictionary on Z_NEED_DICT"},
-      {"module": "zlib", "symbol": "inflate.c::inflateSync", "at": "inflate.c:1375", "what": "skips corrupt bytes until next full flush point"},
-      {"module": "zlib", "symbol": "infback.c::inflateBackInit_", "at": "infback.c:25", "what": "initializes callback-based inflateBack decoder"},
-      {"module": "zlib", "symbol": "infback.c::inflateBack", "at": "infback.c:242", "what": "callback-driven raw deflate decompression"},
-      {"module": "zlib", "symbol": "infback.c::inflateBackEnd", "at": "infback.c:621", "what": "frees inflateBack state"},
-      {"module": "zlib", "symbol": "uncompr.c::uncompress", "at": "uncompr.c:82", "what": "one-shot memory buffer decompression"},
-      {"module": "zlib", "symbol": "uncompr.c::uncompress2", "at": "uncompr.c:27", "what": "one-shot memory decompression reporting consumed input length"},
-      {"module": "zlib", "symbol": "gzlib.c::gzopen", "at": "gzlib.c:260", "what": "opens a .gz file on disk for reading, writing, or appending"},
-      {"module": "zlib", "symbol": "gzlib.c::gzopen64", "at": "gzlib.c:265", "what": "64-bit-offset alias for gzopen"},
-      {"module": "zlib", "symbol": "gzlib.c::gzdopen", "at": "gzlib.c:270", "what": "attaches a gzFile stream to an existing file descriptor"},
-      {"module": "zlib", "symbol": "gzlib.c::gzbuffer", "at": "gzlib.c:294", "what": "sets internal I/O buffer size for a gzFile"},
-      {"module": "zlib", "symbol": "gzread.c::gzread", "at": "gzread.c:345", "what": "reads decompressed bytes from a gzFile"},
-      {"module": "zlib", "symbol": "gzread.c::gzfread", "at": "gzread.c:377", "what": "stdio fread-compatible read from a gzFile"},
-      {"module": "zlib", "symbol": "gzread.c::gzgets", "at": "gzread.c:499", "what": "reads a line from a gzFile"},
-      {"module": "zlib", "symbol": "gzwrite.c::gzwrite", "at": "gzwrite.c:237", "what": "compresses and writes bytes to a gzFile"},
-      {"module": "zlib", "symbol": "gzwrite.c::gzfwrite", "at": "gzwrite.c:261", "what": "stdio fwrite-compatible write to a gzFile"},
-      {"module": "zlib", "symbol": "gzwrite.c::gzprintf", "at": "gzwrite.c:430", "what": "formatted printf-style write to a gzFile"},
-      {"module": "zlib", "symbol": "gzclose.c::gzclose", "at": "gzclose.c:11", "what": "dispatches close to gzclose_r or gzclose_w"},
-      {"module": "zlib", "symbol": "adler32.c::adler32", "at": "adler32.c:128", "what": "computes running Adler-32 checksum"},
-      {"module": "zlib", "symbol": "adler32.c::adler32_combine", "at": "adler32.c:158", "what": "combines two Adler-32 checksums"},
-      {"module": "zlib", "symbol": "crc32.c::crc32", "at": "crc32.c:1015", "what": "computes running CRC-32 checksum"},
-      {"module": "zlib", "symbol": "crc32.c::crc32_combine", "at": "crc32.c:1029", "what": "combines two CRC-32 checksums"},
-      {"module": "zlib", "symbol": "zutil.c::zlibVersion", "at": "zutil.c:27", "what": "returns runtime library version string"},
-      {"module": "zlib", "symbol": "zutil.c::zlibCompileFlags", "at": "zutil.c:31", "what": "returns bitmask of compile-time types and build options"},
-      {"module": "zlib", "symbol": "zutil.c::zError", "at": "zutil.c:131", "what": "maps zlib status code to human-readable message"},
-      {"module": "minizip", "symbol": "contrib/minizip/zip.c::zipOpen2_64", "at": "contrib/minizip/zip.c:897", "what": "creates or opens a ZIP/ZIP64 archive for writing"},
-      {"module": "minizip", "symbol": "contrib/minizip/zip.c::zipOpenNewFileInZip3_64", "at": "contrib/minizip/zip.c:1265", "what": "starts a new compressed or encrypted entry in a ZIP archive"},
-      {"module": "minizip", "symbol": "contrib/minizip/zip.c::zipWriteInFileInZip", "at": "contrib/minizip/zip.c:1365", "what": "writes data to the current ZIP entry"},
-      {"module": "minizip", "symbol": "contrib/minizip/zip.c::zipClose", "at": "contrib/minizip/zip.c:1833", "what": "writes ZIP central directory and closes archive"},
-      {"module": "minizip", "symbol": "contrib/minizip/unzip.c::unzOpen64", "at": "contrib/minizip/unzip.c:702", "what": "opens a ZIP/ZIP64 archive for reading"},
-      {"module": "minizip", "symbol": "contrib/minizip/unzip.c::unzOpenCurrentFilePassword", "at": "contrib/minizip/unzip.c:1517", "what": "opens current ZIP entry with optional password"},
-      {"module": "minizip", "symbol": "contrib/minizip/unzip.c::unzReadCurrentFile", "at": "contrib/minizip/unzip.c:1552", "what": "reads decompressed bytes from current ZIP entry"},
-      {"module": "minizip", "symbol": "contrib/minizip/unzip.c::unzClose", "at": "contrib/minizip/unzip.c:711", "what": "closes ZIP archive opened for reading"},
-      {"module": "blast", "symbol": "contrib/blast/blast.c::blast", "at": "contrib/blast/blast.c:383", "what": "decompresses PKWare DCL imploded stream via callbacks"},
-      {"module": "puff", "symbol": "contrib/puff/puff.c::puff", "at": "contrib/puff/puff.c:793", "what": "minimal reference raw-deflate decompressor"},
-      {"module": null, "symbol": "contrib/infback9/infback9.c::inflateBack9", "at": "contrib/infback9/infback9.c:212", "what": "unsupported Deflate64 callback decompressor"},
-      {"module": null, "symbol": "examples/gzlog.c::gzlog_open", "at": "examples/gzlog.c:867", "what": "opens or recovers a crash-safe appendable gzip log file"},
-      {"module": null, "symbol": "examples/gzlog.c::gzlog_write", "at": "examples/gzlog.c:997", "what": "appends an entry to a crash-safe gzip log"},
-      {"module": null, "symbol": "examples/zran.c::deflate_index_build", "at": "examples/zran.c:132", "what": "builds a sparse random-access index over a deflate/gzip stream"},
-      {"module": null, "symbol": "examples/zran.c::deflate_index_extract", "at": "examples/zran.c:330", "what": "extracts uncompressed bytes starting at an arbitrary offset"}
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateInit_",
+        "at": "deflate.c:371",
+        "what": "initializes deflate stream with default wrapper"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateInit2_",
+        "at": "deflate.c:379",
+        "what": "initializes deflate stream with configurable windowBits, memLevel, and strategy"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflate",
+        "at": "deflate.c:946",
+        "what": "incremental LZ77+Huffman compression step"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateEnd",
+        "at": "deflate.c:1258",
+        "what": "frees deflate stream state"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateReset",
+        "at": "deflate.c:695",
+        "what": "resets deflate state without reallocating"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateParams",
+        "at": "deflate.c:752",
+        "what": "updates compression level and strategy mid-stream"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateSetDictionary",
+        "at": "deflate.c:550",
+        "what": "loads preset compression dictionary"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateSetHeader",
+        "at": "deflate.c:705",
+        "what": "attaches custom RFC 1952 gzip header"
+      },
+      {
+        "module": "zlib",
+        "symbol": "compress.c::compress",
+        "at": "compress.c:63",
+        "what": "one-shot memory buffer compression"
+      },
+      {
+        "module": "zlib",
+        "symbol": "compress.c::compress2",
+        "at": "compress.c:22",
+        "what": "one-shot memory buffer compression with level"
+      },
+      {
+        "module": "zlib",
+        "symbol": "compress.c::compressBound",
+        "at": "compress.c:72",
+        "what": "upper bound on compressed output size"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateInit_",
+        "at": "inflate.c:218",
+        "what": "initializes inflate stream"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateInit2_",
+        "at": "inflate.c:178",
+        "what": "initializes inflate stream for zlib, gzip, or raw deflate"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflate",
+        "at": "inflate.c:590",
+        "what": "incremental decompression step"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateEnd",
+        "at": "inflate.c:1266",
+        "what": "frees inflate stream state"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateReset",
+        "at": "inflate.c:130",
+        "what": "resets inflate state"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateSetDictionary",
+        "at": "inflate.c:1298",
+        "what": "supplies preset dictionary on Z_NEED_DICT"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateSync",
+        "at": "inflate.c:1375",
+        "what": "skips corrupt bytes until next full flush point"
+      },
+      {
+        "module": "zlib",
+        "symbol": "infback.c::inflateBackInit_",
+        "at": "infback.c:25",
+        "what": "initializes callback-based inflateBack decoder"
+      },
+      {
+        "module": "zlib",
+        "symbol": "infback.c::inflateBack",
+        "at": "infback.c:242",
+        "what": "callback-driven raw deflate decompression"
+      },
+      {
+        "module": "zlib",
+        "symbol": "infback.c::inflateBackEnd",
+        "at": "infback.c:621",
+        "what": "frees inflateBack state"
+      },
+      {
+        "module": "zlib",
+        "symbol": "uncompr.c::uncompress",
+        "at": "uncompr.c:82",
+        "what": "one-shot memory buffer decompression"
+      },
+      {
+        "module": "zlib",
+        "symbol": "uncompr.c::uncompress2",
+        "at": "uncompr.c:27",
+        "what": "one-shot memory decompression reporting consumed input length"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzopen",
+        "at": "gzlib.c:260",
+        "what": "opens a .gz file on disk for reading, writing, or appending"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzopen64",
+        "at": "gzlib.c:265",
+        "what": "64-bit-offset alias for gzopen"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzdopen",
+        "at": "gzlib.c:270",
+        "what": "attaches a gzFile stream to an existing file descriptor"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzbuffer",
+        "at": "gzlib.c:294",
+        "what": "sets internal I/O buffer size for a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzread",
+        "at": "gzread.c:345",
+        "what": "reads decompressed bytes from a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzfread",
+        "at": "gzread.c:377",
+        "what": "stdio fread-compatible read from a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzgets",
+        "at": "gzread.c:499",
+        "what": "reads a line from a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzwrite",
+        "at": "gzwrite.c:237",
+        "what": "compresses and writes bytes to a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzfwrite",
+        "at": "gzwrite.c:261",
+        "what": "stdio fwrite-compatible write to a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzprintf",
+        "at": "gzwrite.c:430",
+        "what": "formatted printf-style write to a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzclose.c::gzclose",
+        "at": "gzclose.c:11",
+        "what": "dispatches close to gzclose_r or gzclose_w"
+      },
+      {
+        "module": "zlib",
+        "symbol": "adler32.c::adler32",
+        "at": "adler32.c:128",
+        "what": "computes running Adler-32 checksum"
+      },
+      {
+        "module": "zlib",
+        "symbol": "adler32.c::adler32_combine",
+        "at": "adler32.c:158",
+        "what": "combines two Adler-32 checksums"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::crc32",
+        "at": "crc32.c:1015",
+        "what": "computes running CRC-32 checksum"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::crc32_combine",
+        "at": "crc32.c:1029",
+        "what": "combines two CRC-32 checksums"
+      },
+      {
+        "module": "zlib",
+        "symbol": "zutil.c::zlibVersion",
+        "at": "zutil.c:27",
+        "what": "returns runtime library version string"
+      },
+      {
+        "module": "zlib",
+        "symbol": "zutil.c::zlibCompileFlags",
+        "at": "zutil.c:31",
+        "what": "returns bitmask of compile-time types and build options"
+      },
+      {
+        "module": "zlib",
+        "symbol": "zutil.c::zError",
+        "at": "zutil.c:131",
+        "what": "maps zlib status code to human-readable message"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/zip.c::zipOpen2_64",
+        "at": "contrib/minizip/zip.c:897",
+        "what": "creates or opens a ZIP/ZIP64 archive for writing"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/zip.c::zipOpenNewFileInZip3_64",
+        "at": "contrib/minizip/zip.c:1265",
+        "what": "starts a new compressed or encrypted entry in a ZIP archive"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/zip.c::zipWriteInFileInZip",
+        "at": "contrib/minizip/zip.c:1365",
+        "what": "writes data to the current ZIP entry"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/zip.c::zipClose",
+        "at": "contrib/minizip/zip.c:1833",
+        "what": "writes ZIP central directory and closes archive"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/unzip.c::unzOpen64",
+        "at": "contrib/minizip/unzip.c:702",
+        "what": "opens a ZIP/ZIP64 archive for reading"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/unzip.c::unzOpenCurrentFilePassword",
+        "at": "contrib/minizip/unzip.c:1517",
+        "what": "opens current ZIP entry with optional password"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/unzip.c::unzReadCurrentFile",
+        "at": "contrib/minizip/unzip.c:1552",
+        "what": "reads decompressed bytes from current ZIP entry"
+      },
+      {
+        "module": "minizip",
+        "symbol": "contrib/minizip/unzip.c::unzClose",
+        "at": "contrib/minizip/unzip.c:711",
+        "what": "closes ZIP archive opened for reading"
+      },
+      {
+        "module": "blast",
+        "symbol": "contrib/blast/blast.c::blast",
+        "at": "contrib/blast/blast.c:383",
+        "what": "decompresses PKWare DCL imploded stream via callbacks"
+      },
+      {
+        "module": "puff",
+        "symbol": "contrib/puff/puff.c::puff",
+        "at": "contrib/puff/puff.c:793",
+        "what": "minimal reference raw-deflate decompressor"
+      },
+      {
+        "module": null,
+        "symbol": "contrib/infback9/infback9.c::inflateBack9",
+        "at": "contrib/infback9/infback9.c:212",
+        "what": "unsupported Deflate64 callback decompressor"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gzlog.c::gzlog_open",
+        "at": "examples/gzlog.c:867",
+        "what": "opens or recovers a crash-safe appendable gzip log file"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gzlog.c::gzlog_write",
+        "at": "examples/gzlog.c:997",
+        "what": "appends an entry to a crash-safe gzip log"
+      },
+      {
+        "module": null,
+        "symbol": "examples/zran.c::deflate_index_build",
+        "at": "examples/zran.c:132",
+        "what": "builds a sparse random-access index over a deflate/gzip stream"
+      },
+      {
+        "module": null,
+        "symbol": "examples/zran.c::deflate_index_extract",
+        "at": "examples/zran.c:330",
+        "what": "extracts uncompressed bytes starting at an arbitrary offset"
+      }
     ],
     "test": [
-      {"module": "zlib", "at": "test/example.c:491", "symbol": "test/example.c::main", "runner": "ctest"},
-      {"module": "zlib", "at": "test/minigzip.c:487", "symbol": "test/minigzip.c::main", "runner": "make"},
-      {"module": "zlib", "at": "test/infcover.c:662", "symbol": "test/infcover.c::main", "runner": "make"},
-      {"module": "minizip", "at": "contrib/minizip/Makefile:18", "symbol": "contrib/minizip/minizip.c::main", "runner": "make"},
-      {"module": "blast", "at": "contrib/blast/Makefile:4", "symbol": "contrib/blast/blast.c::main", "runner": "make"},
-      {"module": "puff", "at": "contrib/puff/Makefile:9", "symbol": "contrib/puff/pufftest.c::main", "runner": "make"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:48", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::CircBufferTests.SinglePutGet", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:62", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::CircBufferTests.BlockPutGet", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:85", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.CRC32_Null", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:98", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.CRC32_Data", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:119", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.Adler_Null", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:132", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.Adler_Data", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:156", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::InfoTests.Info_Version", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:173", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Deflate_Init", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:193", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Deflate_Compress", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:213", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Inflate_Init", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:227", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Inflate_Expand", "runner": "nunit"},
-      {"module": "DotZLib", "at": "contrib/dotzlib/DotZLib/UnitTests.cs:248", "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::GZipStreamTests.GZipStream_WriteRead", "runner": "nunit"},
-      {"module": "Zlib", "at": "contrib/ada/test.adb:25", "symbol": "contrib/ada/test.adb::Test", "runner": "ada-binary"}
+      {
+        "module": "zlib",
+        "at": "test/example.c:491",
+        "symbol": "test/example.c::main",
+        "runner": "ctest"
+      },
+      {
+        "module": "zlib",
+        "at": "test/minigzip.c:487",
+        "symbol": "test/minigzip.c::main",
+        "runner": "make"
+      },
+      {
+        "module": "zlib",
+        "at": "test/infcover.c:662",
+        "symbol": "test/infcover.c::main",
+        "runner": "make"
+      },
+      {
+        "module": "minizip",
+        "at": "contrib/minizip/Makefile:18",
+        "symbol": "contrib/minizip/minizip.c::main",
+        "runner": "make"
+      },
+      {
+        "module": "blast",
+        "at": "contrib/blast/Makefile:4",
+        "symbol": "contrib/blast/blast.c::main",
+        "runner": "make"
+      },
+      {
+        "module": "puff",
+        "at": "contrib/puff/Makefile:9",
+        "symbol": "contrib/puff/pufftest.c::main",
+        "runner": "make"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:48",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::CircBufferTests.SinglePutGet",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:62",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::CircBufferTests.BlockPutGet",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:85",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.CRC32_Null",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:98",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.CRC32_Data",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:119",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.Adler_Null",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:132",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::ChecksumTests.Adler_Data",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:156",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::InfoTests.Info_Version",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:173",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Deflate_Init",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:193",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Deflate_Compress",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:213",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Inflate_Init",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:227",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::DeflateInflateTests.Inflate_Expand",
+        "runner": "nunit"
+      },
+      {
+        "module": "DotZLib",
+        "at": "contrib/dotzlib/DotZLib/UnitTests.cs:248",
+        "symbol": "contrib/dotzlib/DotZLib/UnitTests.cs::GZipStreamTests.GZipStream_WriteRead",
+        "runner": "nunit"
+      },
+      {
+        "module": "Zlib",
+        "at": "contrib/ada/test.adb:25",
+        "symbol": "contrib/ada/test.adb::Test",
+        "runner": "ada-binary"
+      }
     ],
     "workflow": [
-      {"module": "zlib", "at": ".github/workflows/cmake.yml:2", "what": "CMake matrix build and CTest on push and pull_request"},
-      {"module": "zlib", "at": ".github/workflows/configure.yml:2", "what": "Configure, native/QEMU cross-build, make test, and make cover on push and pull_request"},
-      {"module": "zlib", "at": ".github/workflows/fuzz.yml:2", "what": "OSS-Fuzz CIFuzz build and 300-second fuzz run on pull_request"}
+      {
+        "module": "zlib",
+        "at": ".github/workflows/cmake.yml:2",
+        "what": "CMake matrix build and CTest on push and pull_request"
+      },
+      {
+        "module": "zlib",
+        "at": ".github/workflows/configure.yml:2",
+        "what": "Configure, native/QEMU cross-build, make test, and make cover on push and pull_request"
+      },
+      {
+        "module": "zlib",
+        "at": ".github/workflows/fuzz.yml:2",
+        "what": "OSS-Fuzz CIFuzz build and 300-second fuzz run on pull_request"
+      }
     ]
   },
   "routes": [],
   "external_calls": [
-    {"caller": ".github/workflows/cmake.yml:66", "to": "Chocolatey", "what": "installs Ninja on Windows GitHub Actions runners"},
-    {"caller": ".github/workflows/configure.yml:103", "to": "Ubuntu APT repositories", "what": "updates package index and installs cross-compilers and QEMU user-mode emulators"},
-    {"caller": ".github/workflows/fuzz.yml:8", "to": "OSS-Fuzz", "what": "builds OSS-Fuzz fuzz targets for project zlib via CIFuzz action"},
-    {"caller": ".github/workflows/fuzz.yml:14", "to": "OSS-Fuzz", "what": "runs OSS-Fuzz fuzzers for 300 seconds via CIFuzz action"}
+    {
+      "caller": ".github/workflows/cmake.yml:66",
+      "to": "Chocolatey",
+      "what": "installs Ninja on Windows GitHub Actions runners"
+    },
+    {
+      "caller": ".github/workflows/configure.yml:103",
+      "to": "Ubuntu APT repositories",
+      "what": "updates package index and installs cross-compilers and QEMU user-mode emulators"
+    },
+    {
+      "caller": ".github/workflows/fuzz.yml:8",
+      "to": "OSS-Fuzz",
+      "what": "builds OSS-Fuzz fuzz targets for project zlib via CIFuzz action"
+    },
+    {
+      "caller": ".github/workflows/fuzz.yml:14",
+      "to": "OSS-Fuzz",
+      "what": "runs OSS-Fuzz fuzzers for 300 seconds via CIFuzz action"
+    }
   ],
   "stores": {
     "files/gzip": {
       "node_type": "filesystem",
       "kind": ".gz and .tar.gz files on the local filesystem accessed through OS open/read/write/lseek by the gz* layer and example/contrib tools",
-      "declared_in": ["gzlib.c:235", "gzread.c:22", "gzwrite.c:108"],
+      "declared_in": [
+        "gzlib.c:235",
+        "gzread.c:22",
+        "gzwrite.c:108"
+      ],
       "writes": [
         "gzwrite.c::gz_comp",
         "gzlib.c::gz_open",
@@ -366,7 +1300,10 @@
     "files/zip": {
       "node_type": "filesystem",
       "kind": ".zip and ZIP64 archive files read and written by MiniZip through stdio (ioapi.c) or Win32 CreateFile APIs (iowin32.c)",
-      "declared_in": ["contrib/minizip/ioapi.c:100", "contrib/minizip/iowin32.c:119"],
+      "declared_in": [
+        "contrib/minizip/ioapi.c:100",
+        "contrib/minizip/iowin32.c:119"
+      ],
       "writes": [
         "contrib/minizip/zip.c::zipOpen2_64",
         "contrib/minizip/zip.c::zipWriteInFileInZip",
@@ -384,7 +1321,11 @@
     "files/plain": {
       "node_type": "filesystem",
       "kind": "Uncompressed input and extracted output files on the local filesystem",
-      "declared_in": ["test/minigzip.c:410", "contrib/minizip/minizip.c:452", "contrib/untgz/untgz.c:481"],
+      "declared_in": [
+        "test/minigzip.c:410",
+        "contrib/minizip/minizip.c:452",
+        "contrib/untgz/untgz.c:481"
+      ],
       "writes": [
         "test/minigzip.c::file_uncompress",
         "contrib/minizip/miniunz.c::do_extract_currentfile",
@@ -401,7 +1342,12 @@
     "files/generated_build": {
       "node_type": "filesystem",
       "kind": "Build-time generated headers and configuration files (zconf.h, Makefile, zlib.pc, configure.log, crc32.h)",
-      "declared_in": ["configure:568", "configure:901", "CMakeLists.txt:83", "crc32.c:352"],
+      "declared_in": [
+        "configure:568",
+        "configure:901",
+        "CMakeLists.txt:83",
+        "crc32.c:352"
+      ],
       "writes": [
         "configure:568",
         "configure:901",
@@ -417,57 +1363,522 @@
     }
   },
   "config": [
-    {"key": "CC", "kind": "build environment variable", "declared_in": ["configure:94", "Makefile.in:15", "contrib/minizip/Makefile:1", ".github/workflows/cmake.yml:71", ".github/workflows/configure.yml:112"], "reads": ["configure:175", "Makefile.in:116", "contrib/minizip/Makefile:8"]},
-    {"key": "CFLAGS", "kind": "build environment variable", "declared_in": ["configure:95", "Makefile.in:17", "contrib/minizip/Makefile:2", "contrib/puff/Makefile:1", "contrib/untgz/Makefile:2", ".github/workflows/cmake.yml:72", ".github/workflows/configure.yml:113"], "reads": ["configure:199", "Makefile.in:116", "contrib/minizip/Makefile:8", "contrib/untgz/Makefile:5"]},
-    {"key": "SFLAGS", "kind": "Make build variable", "declared_in": ["Makefile.in:23", "configure:200"], "reads": ["Makefile.in:203", "Makefile.in:278"]},
-    {"key": "LDFLAGS", "kind": "build environment variable", "declared_in": ["Makefile.in:24", ".github/workflows/configure.yml:114"], "reads": ["configure:203", "Makefile.in:278"]},
-    {"key": "LDSHARED", "kind": "build environment variable", "declared_in": ["Makefile.in:26"], "reads": ["configure:235", "Makefile.in:278"]},
-    {"key": "LDSHAREDLIBC", "kind": "build environment variable", "declared_in": ["configure:74", "Makefile.in:39"], "reads": ["configure:74", "Makefile.in:278"]},
-    {"key": "CHOST", "kind": "cross-compilation prefix environment variable", "declared_in": ["configure:34", ".github/workflows/configure.yml:115"], "reads": ["configure:34"]},
-    {"key": "AR", "kind": "build environment variable", "declared_in": ["configure:52", "Makefile.in:35"], "reads": ["configure:52", "Makefile.in:127"]},
-    {"key": "ARFLAGS", "kind": "build environment variable", "declared_in": ["configure:58", "Makefile.in:36"], "reads": ["configure:58", "Makefile.in:127"]},
-    {"key": "RANLIB", "kind": "build environment variable", "declared_in": ["configure:60", "Makefile.in:37"], "reads": ["configure:60", "Makefile.in:128"]},
-    {"key": "NM", "kind": "build environment variable", "declared_in": ["configure:66"], "reads": ["configure:66"]},
-    {"key": "LDCONFIG", "kind": "build environment variable", "declared_in": ["configure:73", "Makefile.in:38"], "reads": ["configure:73", "Makefile.in:321"]},
-    {"key": "GCC_CLASSIC", "kind": "build environment variable for --cover builds", "declared_in": ["configure:622"], "reads": ["configure:622"]},
-    {"key": "QEMU_RUN", "kind": "test runner prefix for cross-compiled tests", "declared_in": ["Makefile.in:86", ".github/workflows/configure.yml:127"], "reads": ["Makefile.in:86", "Makefile.in:99", "Makefile.in:108", "Makefile.in:123"]},
-    {"key": "prefix", "kind": "install prefix environment variable", "declared_in": ["configure:76", "Makefile.in:44", "win32/Makefile.gcc:62"], "reads": ["configure:76", "Makefile.in:45"]},
-    {"key": "exec_prefix", "kind": "install exec_prefix environment variable", "declared_in": ["configure:77", "Makefile.in:45", "win32/Makefile.gcc:63"], "reads": ["configure:77", "Makefile.in:46"]},
-    {"key": "libdir", "kind": "install library directory environment variable", "declared_in": ["configure:78", "Makefile.in:46"], "reads": ["configure:78", "Makefile.in:47"]},
-    {"key": "sharedlibdir", "kind": "install shared library directory environment variable", "declared_in": ["configure:79", "Makefile.in:47"], "reads": ["configure:79", "Makefile.in:305"]},
-    {"key": "includedir", "kind": "install header directory environment variable", "declared_in": ["configure:80", "Makefile.in:48"], "reads": ["configure:80", "Makefile.in:333"]},
-    {"key": "mandir", "kind": "install man page directory environment variable", "declared_in": ["configure:81", "Makefile.in:49"], "reads": ["configure:81", "Makefile.in:50"]},
-    {"key": "DESTDIR", "kind": "staged installation root variable", "declared_in": ["Makefile.in:303", "win32/Makefile.gcc:123"], "reads": ["Makefile.in:303", "win32/Makefile.gcc:123"]},
-    {"key": "INCLUDE_PATH", "kind": "Windows/DJGPP install header directory", "declared_in": ["win32/Makefile.gcc:123", "msdos/Makefile.dj2:83"], "reads": ["win32/Makefile.gcc:123", "msdos/Makefile.dj2:83"]},
-    {"key": "LIBRARY_PATH", "kind": "Windows/DJGPP install library directory", "declared_in": ["win32/Makefile.gcc:123", "msdos/Makefile.dj2:84"], "reads": ["win32/Makefile.gcc:123", "msdos/Makefile.dj2:84"]},
-    {"key": "BINARY_PATH", "kind": "Windows MinGW DLL install directory", "declared_in": ["win32/Makefile.gcc:123"], "reads": ["win32/Makefile.gcc:123"]},
-    {"key": "SHARED_MODE", "kind": "MinGW Makefile switch to install zlib1.dll", "declared_in": ["win32/Makefile.gcc:35"], "reads": ["win32/Makefile.gcc:129"]},
-    {"key": "LOCAL_ZLIB", "kind": "extra preprocessor flags for Borland and MS-DOS makefiles", "declared_in": ["win32/Makefile.bor:12", "msdos/Makefile.bor:21", "msdos/Makefile.msc:18"], "reads": ["win32/Makefile.bor:12", "msdos/Makefile.bor:21", "msdos/Makefile.msc:18"]},
-    {"key": "DEVKITARM", "kind": "required toolchain path for Nintendo DS build", "declared_in": ["nintendods/Makefile:5"], "reads": ["nintendods/Makefile:5", "nintendods/Makefile:9"]},
-    {"key": "LIBNDS", "kind": "Nintendo DS library directory variable", "declared_in": ["nintendods/Makefile:44"], "reads": ["nintendods/Makefile:44"]},
-    {"key": "ZLIB_BUILD_EXAMPLES", "kind": "CMake option", "value": "ON", "declared_in": ["CMakeLists.txt:8"], "reads": ["CMakeLists.txt:200"]},
-    {"key": "CMAKE_INSTALL_PREFIX", "kind": "CMake cache variable", "declared_in": ["CMakeLists.txt:10"], "reads": ["CMakeLists.txt:10"]},
-    {"key": "Z_SOLO", "kind": "compile-time macro disabling gz* and default allocators", "declared_in": ["configure:611", "zconf.h.in:33"], "reads": ["zconf.h.in:243", "deflate.c:394", "inflate.c:190", "test/example.c:37", "test/minigzip.c:145"]},
-    {"key": "Z_PREFIX", "kind": "compile-time macro prefixing all exported symbols with z_", "declared_in": ["configure:602", "zconf.h.in:17"], "reads": ["zconf.h.in:17"]},
-    {"key": "ZLIB_CONST", "kind": "compile-time macro adding const to z_stream.next_in", "declared_in": ["configure:211", "zconf.h.in:237"], "reads": ["zconf.h.in:237"]},
-    {"key": "ZLIB_DEBUG", "kind": "compile-time macro enabling internal debug traces and asserts", "declared_in": ["configure:223", "zutil.h:220"], "reads": ["zutil.h:220"]},
-    {"key": "ZLIB_DLL", "kind": "compile-time macro for Windows CDECL DLL export/import", "declared_in": ["CMakeLists.txt:156", "zconf.h.in:334"], "reads": ["zconf.h.in:334"]},
-    {"key": "ZLIB_WINAPI", "kind": "compile-time macro for Visual Studio WINAPI DLL export", "declared_in": ["zconf.h.in:347", "contrib/vstudio/readme.txt:53"], "reads": ["zconf.h.in:347"]},
-    {"key": "NO_GZCOMPRESS", "kind": "compile-time macro omitting gz* compression write paths", "declared_in": ["gzlib.c:121"], "reads": ["gzlib.c:121", "gzclose.c:12", "test/example.c:85"]},
-    {"key": "HAVE_BZIP2", "kind": "compile-time macro enabling BZip2 method in MiniZip", "declared_in": ["contrib/minizip/zip.c:129"], "reads": ["contrib/minizip/zip.c:129"]},
-    {"key": "USEWIN32IOAPI", "kind": "compile-time macro selecting Win32 CreateFile I/O in MiniZip", "declared_in": ["contrib/minizip/minizip.c:64"], "reads": ["contrib/minizip/minizip.c:362", "contrib/minizip/miniunz.c:592"]},
-    {"key": "nunit", "kind": "C# conditional compilation symbol enabling DotZLib unit tests", "declared_in": ["contrib/dotzlib/DotZLib/UnitTests.cs:14", "contrib/dotzlib/DotZLib.build:29"], "reads": ["contrib/dotzlib/DotZLib/UnitTests.cs:14"]}
+    {
+      "key": "CC",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:94",
+        "Makefile.in:15",
+        "contrib/minizip/Makefile:1",
+        ".github/workflows/cmake.yml:71",
+        ".github/workflows/configure.yml:112"
+      ],
+      "reads": [
+        "configure:175",
+        "Makefile.in:116",
+        "contrib/minizip/Makefile:8"
+      ]
+    },
+    {
+      "key": "CFLAGS",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:95",
+        "Makefile.in:17",
+        "contrib/minizip/Makefile:2",
+        "contrib/puff/Makefile:1",
+        "contrib/untgz/Makefile:2",
+        ".github/workflows/cmake.yml:72",
+        ".github/workflows/configure.yml:113"
+      ],
+      "reads": [
+        "configure:199",
+        "Makefile.in:116",
+        "contrib/minizip/Makefile:8",
+        "contrib/untgz/Makefile:5"
+      ]
+    },
+    {
+      "key": "SFLAGS",
+      "kind": "Make build variable",
+      "declared_in": [
+        "Makefile.in:23",
+        "configure:200"
+      ],
+      "reads": [
+        "Makefile.in:203",
+        "Makefile.in:278"
+      ]
+    },
+    {
+      "key": "LDFLAGS",
+      "kind": "build environment variable",
+      "declared_in": [
+        "Makefile.in:24",
+        ".github/workflows/configure.yml:114"
+      ],
+      "reads": [
+        "configure:203",
+        "Makefile.in:278"
+      ]
+    },
+    {
+      "key": "LDSHARED",
+      "kind": "build environment variable",
+      "declared_in": [
+        "Makefile.in:26"
+      ],
+      "reads": [
+        "configure:235",
+        "Makefile.in:278"
+      ]
+    },
+    {
+      "key": "LDSHAREDLIBC",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:74",
+        "Makefile.in:39"
+      ],
+      "reads": [
+        "configure:74",
+        "Makefile.in:278"
+      ]
+    },
+    {
+      "key": "CHOST",
+      "kind": "cross-compilation prefix environment variable",
+      "declared_in": [
+        "configure:34",
+        ".github/workflows/configure.yml:115"
+      ],
+      "reads": [
+        "configure:34"
+      ]
+    },
+    {
+      "key": "AR",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:52",
+        "Makefile.in:35"
+      ],
+      "reads": [
+        "configure:52",
+        "Makefile.in:127"
+      ]
+    },
+    {
+      "key": "ARFLAGS",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:58",
+        "Makefile.in:36"
+      ],
+      "reads": [
+        "configure:58",
+        "Makefile.in:127"
+      ]
+    },
+    {
+      "key": "RANLIB",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:60",
+        "Makefile.in:37"
+      ],
+      "reads": [
+        "configure:60",
+        "Makefile.in:128"
+      ]
+    },
+    {
+      "key": "NM",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:66"
+      ],
+      "reads": [
+        "configure:66"
+      ]
+    },
+    {
+      "key": "LDCONFIG",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:73",
+        "Makefile.in:38"
+      ],
+      "reads": [
+        "configure:73",
+        "Makefile.in:321"
+      ]
+    },
+    {
+      "key": "GCC_CLASSIC",
+      "kind": "build environment variable for --cover builds",
+      "declared_in": [
+        "configure:622"
+      ],
+      "reads": [
+        "configure:622"
+      ]
+    },
+    {
+      "key": "QEMU_RUN",
+      "kind": "test runner prefix for cross-compiled tests",
+      "declared_in": [
+        "Makefile.in:86",
+        ".github/workflows/configure.yml:127"
+      ],
+      "reads": [
+        "Makefile.in:86",
+        "Makefile.in:99",
+        "Makefile.in:108",
+        "Makefile.in:123"
+      ]
+    },
+    {
+      "key": "prefix",
+      "kind": "install prefix environment variable",
+      "declared_in": [
+        "configure:76",
+        "Makefile.in:44",
+        "win32/Makefile.gcc:62"
+      ],
+      "reads": [
+        "configure:76",
+        "Makefile.in:45"
+      ]
+    },
+    {
+      "key": "exec_prefix",
+      "kind": "install exec_prefix environment variable",
+      "declared_in": [
+        "configure:77",
+        "Makefile.in:45",
+        "win32/Makefile.gcc:63"
+      ],
+      "reads": [
+        "configure:77",
+        "Makefile.in:46"
+      ]
+    },
+    {
+      "key": "libdir",
+      "kind": "install library directory environment variable",
+      "declared_in": [
+        "configure:78",
+        "Makefile.in:46"
+      ],
+      "reads": [
+        "configure:78",
+        "Makefile.in:47"
+      ]
+    },
+    {
+      "key": "sharedlibdir",
+      "kind": "install shared library directory environment variable",
+      "declared_in": [
+        "configure:79",
+        "Makefile.in:47"
+      ],
+      "reads": [
+        "configure:79",
+        "Makefile.in:305"
+      ]
+    },
+    {
+      "key": "includedir",
+      "kind": "install header directory environment variable",
+      "declared_in": [
+        "configure:80",
+        "Makefile.in:48"
+      ],
+      "reads": [
+        "configure:80",
+        "Makefile.in:333"
+      ]
+    },
+    {
+      "key": "mandir",
+      "kind": "install man page directory environment variable",
+      "declared_in": [
+        "configure:81",
+        "Makefile.in:49"
+      ],
+      "reads": [
+        "configure:81",
+        "Makefile.in:50"
+      ]
+    },
+    {
+      "key": "DESTDIR",
+      "kind": "staged installation root variable",
+      "declared_in": [
+        "Makefile.in:303",
+        "win32/Makefile.gcc:123"
+      ],
+      "reads": [
+        "Makefile.in:303",
+        "win32/Makefile.gcc:123"
+      ]
+    },
+    {
+      "key": "INCLUDE_PATH",
+      "kind": "Windows/DJGPP install header directory",
+      "declared_in": [
+        "win32/Makefile.gcc:123",
+        "msdos/Makefile.dj2:83"
+      ],
+      "reads": [
+        "win32/Makefile.gcc:123",
+        "msdos/Makefile.dj2:83"
+      ]
+    },
+    {
+      "key": "LIBRARY_PATH",
+      "kind": "Windows/DJGPP install library directory",
+      "declared_in": [
+        "win32/Makefile.gcc:123",
+        "msdos/Makefile.dj2:84"
+      ],
+      "reads": [
+        "win32/Makefile.gcc:123",
+        "msdos/Makefile.dj2:84"
+      ]
+    },
+    {
+      "key": "BINARY_PATH",
+      "kind": "Windows MinGW DLL install directory",
+      "declared_in": [
+        "win32/Makefile.gcc:123"
+      ],
+      "reads": [
+        "win32/Makefile.gcc:123"
+      ]
+    },
+    {
+      "key": "SHARED_MODE",
+      "kind": "MinGW Makefile switch to install zlib1.dll",
+      "declared_in": [
+        "win32/Makefile.gcc:35"
+      ],
+      "reads": [
+        "win32/Makefile.gcc:129"
+      ]
+    },
+    {
+      "key": "LOCAL_ZLIB",
+      "kind": "extra preprocessor flags for Borland and MS-DOS makefiles",
+      "declared_in": [
+        "win32/Makefile.bor:12",
+        "msdos/Makefile.bor:21",
+        "msdos/Makefile.msc:18"
+      ],
+      "reads": [
+        "win32/Makefile.bor:12",
+        "msdos/Makefile.bor:21",
+        "msdos/Makefile.msc:18"
+      ]
+    },
+    {
+      "key": "DEVKITARM",
+      "kind": "required toolchain path for Nintendo DS build",
+      "declared_in": [
+        "nintendods/Makefile:5"
+      ],
+      "reads": [
+        "nintendods/Makefile:5",
+        "nintendods/Makefile:9"
+      ]
+    },
+    {
+      "key": "LIBNDS",
+      "kind": "Nintendo DS library directory variable",
+      "declared_in": [
+        "nintendods/Makefile:44"
+      ],
+      "reads": [
+        "nintendods/Makefile:44"
+      ]
+    },
+    {
+      "key": "ZLIB_BUILD_EXAMPLES",
+      "kind": "CMake option",
+      "value": "ON",
+      "declared_in": [
+        "CMakeLists.txt:8"
+      ],
+      "reads": [
+        "CMakeLists.txt:200"
+      ]
+    },
+    {
+      "key": "CMAKE_INSTALL_PREFIX",
+      "kind": "CMake cache variable",
+      "declared_in": [
+        "CMakeLists.txt:10"
+      ],
+      "reads": [
+        "CMakeLists.txt:10"
+      ]
+    },
+    {
+      "key": "Z_SOLO",
+      "kind": "compile-time macro disabling gz* and default allocators",
+      "declared_in": [
+        "configure:611",
+        "zconf.h.in:33"
+      ],
+      "reads": [
+        "zconf.h.in:243",
+        "deflate.c:394",
+        "inflate.c:190",
+        "test/example.c:37",
+        "test/minigzip.c:145"
+      ]
+    },
+    {
+      "key": "Z_PREFIX",
+      "kind": "compile-time macro prefixing all exported symbols with z_",
+      "declared_in": [
+        "configure:602",
+        "zconf.h.in:17"
+      ],
+      "reads": [
+        "zconf.h.in:17"
+      ]
+    },
+    {
+      "key": "ZLIB_CONST",
+      "kind": "compile-time macro adding const to z_stream.next_in",
+      "declared_in": [
+        "configure:211",
+        "zconf.h.in:237"
+      ],
+      "reads": [
+        "zconf.h.in:237"
+      ]
+    },
+    {
+      "key": "ZLIB_DEBUG",
+      "kind": "compile-time macro enabling internal debug traces and asserts",
+      "declared_in": [
+        "configure:223",
+        "zutil.h:220"
+      ],
+      "reads": [
+        "zutil.h:220"
+      ]
+    },
+    {
+      "key": "ZLIB_DLL",
+      "kind": "compile-time macro for Windows CDECL DLL export/import",
+      "declared_in": [
+        "CMakeLists.txt:156",
+        "zconf.h.in:334"
+      ],
+      "reads": [
+        "zconf.h.in:334"
+      ]
+    },
+    {
+      "key": "ZLIB_WINAPI",
+      "kind": "compile-time macro for Visual Studio WINAPI DLL export",
+      "declared_in": [
+        "zconf.h.in:347",
+        "contrib/vstudio/readme.txt:53"
+      ],
+      "reads": [
+        "zconf.h.in:347"
+      ]
+    },
+    {
+      "key": "NO_GZCOMPRESS",
+      "kind": "compile-time macro omitting gz* compression write paths",
+      "declared_in": [
+        "gzlib.c:121"
+      ],
+      "reads": [
+        "gzlib.c:121",
+        "gzclose.c:12",
+        "test/example.c:85"
+      ]
+    },
+    {
+      "key": "HAVE_BZIP2",
+      "kind": "compile-time macro enabling BZip2 method in MiniZip",
+      "declared_in": [
+        "contrib/minizip/zip.c:129"
+      ],
+      "reads": [
+        "contrib/minizip/zip.c:129"
+      ]
+    },
+    {
+      "key": "USEWIN32IOAPI",
+      "kind": "compile-time macro selecting Win32 CreateFile I/O in MiniZip",
+      "declared_in": [
+        "contrib/minizip/minizip.c:64"
+      ],
+      "reads": [
+        "contrib/minizip/minizip.c:362",
+        "contrib/minizip/miniunz.c:592"
+      ]
+    },
+    {
+      "key": "nunit",
+      "kind": "C# conditional compilation symbol enabling DotZLib unit tests",
+      "declared_in": [
+        "contrib/dotzlib/DotZLib/UnitTests.cs:14",
+        "contrib/dotzlib/DotZLib.build:29"
+      ],
+      "reads": [
+        "contrib/dotzlib/DotZLib/UnitTests.cs:14"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "Dual primary build systems at the repository root (CMakeLists.txt and configure + Makefile.in) plus 21 platform-specific makefiles and build scripts all compile the same 15 root C files; they are modeled under the single root module 'zlib' rather than duplicating the library into separate modules.", "class": "shared_root"},
-    {"what": "The root Makefile is a 5-line placeholder printing 'Please use ./configure first.' until ./configure overwrites it from Makefile.in.", "class": "build_generates_code"},
-    {"what": "Both ./configure and CMakeLists.txt generate zconf.h (CMake renames any source-tree zconf.h to zconf.h.included and writes zconf.h into the build directory from zconf.h.cmakein).", "class": "build_generates_code"},
-    {"what": "contrib/vstudio contains six parallel Visual Studio toolset directories (vc9, vc10, vc11, vc12, vc14, vc17) with 6 projects each (36 project files total: zlibvc, zlibstat, testzlib, testzlibdll, minizip, miniunz); they are grouped under one contrib/vstudio module pointing at vc17/zlibvc.sln with vc9..vc14 listed in also_manifests.", "class": "build_variants"},
-    {"what": "Unmaintained legacy makefiles old/Makefile.riscos, old/os2/Makefile.os2, and old/descrip.mms still reference c.gzio/gzio.o/gzio.obj (split into gzlib.c, gzread.c, gzwrite.c, and gzclose.c) and removed infblock, infcodes, and infutil sources.", "class": "missing_file"},
-    {"what": "examples/ (9 C files: 8 standalone programs and gzlog.c), contrib/iostream*, contrib/infback9, contrib/gcc_gvmat64, contrib/delphi/*.pas, and contrib/pascal/*.pas have no build manifests compiling them (contrib/delphi/zlibd32.mak and contrib/pascal/zlibd32.mak only compile the root C library, test/example.c, and test/minigzip.c with Borland bcc32).", "class": "no_manifest"},
-    {"what": "entry_points.library_api lists the 56 principal exported C API functions across zlib, minizip, blast, puff, infback9, gzlog, and zran; ~30 additional minor 64-bit, keep, tune, and low-level convenience variants declared in zlib.h and zlib.map (e.g. gzputc, gzgetc_, deflateResetKeep, inflateResetKeep, deflateTune, crc32_combine_gen/op) are omitted to avoid redundancy.", "class": "not_enumerated"},
-    {"what": "No runtime environment variables exist in any C, C++, C#, Ada, or Pascal source file (zero getenv calls); all entries in config are build-time environment variables, CMake options, or C/C# preprocessor macros.", "class": "note"},
-    {"what": "OSS-Fuzz fuzz target sources for oss-fuzz-project-name 'zlib' live outside this repository in google/oss-fuzz.", "class": "outside_repository"},
-    {"what": "nintendods/Makefile assumes it resides in contrib/nds (SOURCES := ../../), so running it from nintendods/ fails to locate the root C sources unless copied or adjusted.", "class": "note"}
+    {
+      "what": "Dual primary build systems at the repository root (CMakeLists.txt and configure + Makefile.in) plus 21 platform-specific makefiles and build scripts all compile the same 15 root C files; they are modeled under the single root module 'zlib' rather than duplicating the library into separate modules.",
+      "class": "shared_root"
+    },
+    {
+      "what": "The root Makefile is a 5-line placeholder printing 'Please use ./configure first.' until ./configure overwrites it from Makefile.in.",
+      "class": "build_generates_code"
+    },
+    {
+      "what": "Both ./configure and CMakeLists.txt generate zconf.h (CMake renames any source-tree zconf.h to zconf.h.included and writes zconf.h into the build directory from zconf.h.cmakein).",
+      "class": "build_generates_code"
+    },
+    {
+      "what": "contrib/vstudio contains six parallel Visual Studio toolset directories (vc9, vc10, vc11, vc12, vc14, vc17) with 6 projects each (36 project files total: zlibvc, zlibstat, testzlib, testzlibdll, minizip, miniunz); they are grouped under one contrib/vstudio module pointing at vc17/zlibvc.sln with vc9..vc14 listed in also_manifests.",
+      "class": "build_variants"
+    },
+    {
+      "what": "Unmaintained legacy makefiles old/Makefile.riscos, old/os2/Makefile.os2, and old/descrip.mms still reference c.gzio/gzio.o/gzio.obj (split into gzlib.c, gzread.c, gzwrite.c, and gzclose.c) and removed infblock, infcodes, and infutil sources.",
+      "class": "missing_file"
+    },
+    {
+      "what": "examples/ (9 C files: 8 standalone programs and gzlog.c), contrib/iostream*, contrib/infback9, contrib/gcc_gvmat64, contrib/delphi/*.pas, and contrib/pascal/*.pas have no build manifests compiling them (contrib/delphi/zlibd32.mak and contrib/pascal/zlibd32.mak only compile the root C library, test/example.c, and test/minigzip.c with Borland bcc32).",
+      "class": "no_manifest"
+    },
+    {
+      "what": "entry_points.library_api lists the 56 principal exported C API functions across zlib, minizip, blast, puff, infback9, gzlog, and zran; ~30 additional minor 64-bit, keep, tune, and low-level convenience variants declared in zlib.h and zlib.map (e.g. gzputc, gzgetc_, deflateResetKeep, inflateResetKeep, deflateTune, crc32_combine_gen/op) are omitted to avoid redundancy.",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "No runtime environment variables exist in any C, C++, C#, Ada, or Pascal source file (zero getenv calls); all entries in config are build-time environment variables, CMake options, or C/C# preprocessor macros.",
+      "class": "note"
+    },
+    {
+      "what": "OSS-Fuzz fuzz target sources for oss-fuzz-project-name 'zlib' live outside this repository in google/oss-fuzz.",
+      "class": "outside_repository"
+    },
+    {
+      "what": "nintendods/Makefile assumes it resides in contrib/nds (SOURCES := ../../), so running it from nintendods/ fails to locate the root C sources unless copied or adjusted.",
+      "class": "note"
+    }
   ]
 }

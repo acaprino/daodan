@@ -1,0 +1,86 @@
+{
+  "args": "tests/test_real_jvm_build_tools.py::test_real_sbt_model_and_jvm_agent_observe tests/test_zig_build_steps.py::test_real_zig_facets_and_runner_execute tests/test_clojure_aliases.py::test_real_clojure_static_unit_and_runner_offline_execute -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "sbt",
+      "repository": "scala/scala-java8-compat",
+      "commit": "689ce22553e81f5302c9eb25ee543bc963144d49",
+      "phase": "model-facets",
+      "cwd": ".",
+      "argv": [
+        "sbt",
+        "projects"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "builds=1, tests=1, nodes=3",
+      "gap": ""
+    },
+    {
+      "tool": "sbt",
+      "repository": "scala/scala-java8-compat",
+      "commit": "689ce22553e81f5302c9eb25ee543bc963144d49",
+      "phase": "observe",
+      "cwd": ".",
+      "argv": [
+        "sbt",
+        "-batch",
+        "-no-colors",
+        "testOnly scala.compat.java8.FutureConvertersTest"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "tests=25, jvms=2, sites=289",
+      "gap": ""
+    },
+    {
+      "tool": "zig",
+      "repository": "ziglibs/ini",
+      "commit": "d5b82337a2a61fd5c985e126ab5e8739660a0e94",
+      "phase": "model-facets",
+      "cwd": ".",
+      "argv": [
+        "zig",
+        "build",
+        "--list-steps"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "builds=1, tests=1",
+      "gap": ""
+    },
+    {
+      "tool": "zig",
+      "repository": "ziglibs/ini",
+      "commit": "d5b82337a2a61fd5c985e126ab5e8739660a0e94",
+      "phase": "runner",
+      "cwd": ".",
+      "argv": [
+        "zig",
+        "build",
+        "example"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "family=zig executed `zig build example` offline (exit 0)",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "cognitect-labs/test-runner",
+      "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+      "phase": "runner",
+      "cwd": ".",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-M:test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "static deps.edn unit + family=clojure prepared -P and ran -M:test offline (exit 0)",
+      "gap": ""
+    }
+  ]
+}

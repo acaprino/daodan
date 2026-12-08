@@ -1,0 +1,922 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "alacritty",
+  "modules": [
+    {
+      "name": "alacritty",
+      "root": "alacritty",
+      "tool": "cargo",
+      "manifest": "alacritty/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "glsl",
+        "xml",
+        "windows-resource"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85.0",
+          "declared_in": "Cargo.toml:12"
+        },
+        {
+          "tool": "rust-edition",
+          "version": "2024",
+          "declared_in": "Cargo.toml:11"
+        },
+        {
+          "tool": "macos-deployment-target",
+          "version": "10.12",
+          "declared_in": "Makefile:39"
+        },
+        {
+          "tool": "wix",
+          "version": "4.0.5",
+          "declared_in": ".github/workflows/release.yml:59"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "cargo-features",
+        "build-script",
+        "winit",
+        "glutin",
+        "opengl",
+        "glsl",
+        "egl",
+        "glx",
+        "wgl",
+        "x11",
+        "wayland",
+        "crossfont",
+        "freetype",
+        "fontconfig",
+        "clap",
+        "clap_complete",
+        "serde",
+        "serde_json",
+        "serde_yaml",
+        "toml",
+        "toml_edit",
+        "notify",
+        "polling",
+        "signal-hook",
+        "unix-socket-ipc",
+        "copypasta",
+        "xdg",
+        "png",
+        "objc2",
+        "appkit",
+        "windows-sys",
+        "win32",
+        "embed-resource",
+        "gl_generator",
+        "tempfile",
+        "log",
+        "parking_lot",
+        "unicode-width",
+        "terminfo",
+        "scdoc",
+        "make",
+        "wix",
+        "dmg",
+        "cargo-test",
+        "github-actions",
+        "sourcehut-builds"
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "The Alacritty terminal emulator: an OpenGL window on winit and glutin that runs a shell in a PTY, with its configuration, IPC and command line."
+    },
+    {
+      "name": "alacritty_terminal",
+      "root": "alacritty_terminal",
+      "tool": "cargo",
+      "manifest": "alacritty_terminal/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85.0",
+          "declared_in": "Cargo.toml:12"
+        },
+        {
+          "tool": "rust-edition",
+          "version": "2024",
+          "declared_in": "Cargo.toml:11"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "cargo-features",
+        "vte",
+        "ansi-escape-sequences",
+        "regex-automata",
+        "parking_lot",
+        "polling",
+        "rustix",
+        "rustix-openpty",
+        "pty",
+        "conpty",
+        "windows-sys",
+        "miow",
+        "piper",
+        "signal-hook",
+        "serde",
+        "base64",
+        "unicode-width",
+        "log",
+        "serde_json",
+        "cargo-test"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Terminal library of Alacritty: the VTE parser, grid, terminal state, selection, search and PTY handling."
+    },
+    {
+      "name": "alacritty_config",
+      "root": "alacritty_config",
+      "tool": "cargo",
+      "manifest": "alacritty_config/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85.0",
+          "declared_in": "Cargo.toml:12"
+        },
+        {
+          "tool": "rust-edition",
+          "version": "2024",
+          "declared_in": "Cargo.toml:11"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "serde",
+        "toml",
+        "log",
+        "cargo-test"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Configuration traits of Alacritty used to replace configuration values at run time."
+    },
+    {
+      "name": "alacritty_config_derive",
+      "root": "alacritty_config_derive",
+      "tool": "cargo",
+      "manifest": "alacritty_config_derive/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85.0",
+          "declared_in": "Cargo.toml:12"
+        },
+        {
+          "tool": "rust-edition",
+          "version": "2024",
+          "declared_in": "Cargo.toml:11"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "proc-macro",
+        "syn",
+        "quote",
+        "proc-macro2",
+        "serde",
+        "toml",
+        "log",
+        "cargo-test"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Procedural macros that derive the configuration deserialization and replacement of Alacritty."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "alacritty",
+      "to": "alacritty_terminal",
+      "kind": "dependency",
+      "at": "alacritty/Cargo.toml:13",
+      "note": "path dependency ../alacritty_terminal"
+    },
+    {
+      "from": "alacritty",
+      "to": "alacritty_config_derive",
+      "kind": "dependency",
+      "at": "alacritty/Cargo.toml:17",
+      "note": "path dependency; the proc-macro derives ConfigDeserialize and SerdeReplace for the configuration structs"
+    },
+    {
+      "from": "alacritty",
+      "to": "alacritty_config",
+      "kind": "dependency",
+      "at": "alacritty/Cargo.toml:21",
+      "note": "path dependency; SerdeReplace applies command-line and IPC overrides (alacritty/src/cli.rs:385)"
+    },
+    {
+      "from": "alacritty_config",
+      "to": "alacritty_config_derive",
+      "kind": "dev_dependency",
+      "at": "alacritty_config/Cargo.toml:18",
+      "note": "only for the tests of alacritty_config"
+    },
+    {
+      "from": "alacritty_config_derive",
+      "to": "alacritty_config",
+      "kind": "dev_dependency",
+      "at": "alacritty_config_derive/Cargo.toml:20",
+      "note": "only for alacritty_config_derive/tests/config.rs"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com/repos/alacritty/alacritty/releases",
+      "declared_in": [
+        ".github/workflows/upload_asset.sh:9",
+        ".github/workflows/upload_asset.sh:35",
+        ".github/workflows/upload_asset.sh:56"
+      ],
+      "used_by": [
+        ".github/workflows/upload_asset.sh",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "GitHub (x11-clipboard git source)",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/quininer/x11-clipboard.git",
+      "declared_in": [
+        "Cargo.toml:25",
+        "Cargo.lock:2730"
+      ],
+      "used_by": [
+        "Cargo.toml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "SourceHut builds",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".builds/linux.yml:1",
+        ".builds/freebsd.yml:1"
+      ],
+      "used_by": [
+        ".builds/linux.yml",
+        ".builds/freebsd.yml"
+      ]
+    },
+    {
+      "name": "Shell",
+      "type": "altro",
+      "url": null,
+      "declared_in": [
+        "alacritty_terminal/src/tty/unix.rs:149",
+        "alacritty_terminal/src/tty/windows/mod.rs:159"
+      ],
+      "used_by": [
+        "alacritty_terminal/src/tty/unix.rs::new",
+        "alacritty_terminal/src/tty/windows/conpty.rs::new"
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "url": null,
+      "declared_in": [
+        "alacritty/src/config/ui_config.rs:270",
+        "alacritty/src/config/ui_config.rs:272",
+        "alacritty/src/clipboard.rs:13"
+      ],
+      "used_by": [
+        "alacritty/src/daemon.rs::spawn_daemon",
+        "alacritty/src/clipboard.rs::Clipboard",
+        "alacritty/src/renderer/platform.rs::create_gl_display"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "alacritty",
+        "symbol": "alacritty/src/main.rs::main",
+        "at": "alacritty/src/main.rs:69",
+        "how": "the alacritty binary; dispatches to the terminal, msg or migrate"
+      }
+    ],
+    "build_script": [
+      {
+        "module": "alacritty",
+        "symbol": "alacritty/build.rs::main",
+        "at": "alacritty/build.rs:8",
+        "what": "sets VERSION with the git commit, writes gl_bindings.rs into OUT_DIR with gl_generator, and on Windows embeds alacritty/windows/alacritty.rc"
+      }
+    ],
+    "proc_macro": [
+      {
+        "module": "alacritty_config_derive",
+        "symbol": "alacritty_config_derive/src/lib.rs::derive_config_deserialize",
+        "at": "alacritty_config_derive/src/lib.rs:18",
+        "what": "#[derive(ConfigDeserialize)]"
+      },
+      {
+        "module": "alacritty_config_derive",
+        "symbol": "alacritty_config_derive/src/lib.rs::derive_serde_replace",
+        "at": "alacritty_config_derive/src/lib.rs:23",
+        "what": "#[derive(SerdeReplace)]"
+      }
+    ],
+    "cli": [
+      {
+        "module": "alacritty",
+        "command": "alacritty",
+        "role": "open a terminal window (or start a window-less daemon with --daemon)",
+        "handler": "alacritty/src/main.rs::alacritty",
+        "at": "alacritty/src/main.rs:88"
+      },
+      {
+        "module": "alacritty",
+        "command": "alacritty msg create-window",
+        "role": "ask a running instance for a new window (Unix only)",
+        "handler": "alacritty/src/main.rs::msg",
+        "at": "alacritty/src/cli.rs:259"
+      },
+      {
+        "module": "alacritty",
+        "command": "alacritty msg config",
+        "role": "override options of one or all windows of a running instance",
+        "handler": "alacritty/src/main.rs::msg",
+        "at": "alacritty/src/cli.rs:262"
+      },
+      {
+        "module": "alacritty",
+        "command": "alacritty msg get-config",
+        "role": "print the effective configuration of a window as JSON",
+        "handler": "alacritty/src/main.rs::msg",
+        "at": "alacritty/src/cli.rs:265"
+      },
+      {
+        "module": "alacritty",
+        "command": "alacritty migrate",
+        "role": "migrate the configuration file to the current TOML format",
+        "handler": "alacritty/src/migrate/mod.rs::migrate",
+        "at": "alacritty/src/main.rs:87"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "alacritty",
+        "transport": "Unix socket, one JSON SocketMessage per connection",
+        "method": "CreateWindow",
+        "handler": "alacritty/src/polling/ipc.rs::process_message",
+        "at": "alacritty/src/polling/ipc.rs:72",
+        "declared_in": "alacritty/src/cli.rs:259"
+      },
+      {
+        "module": "alacritty",
+        "transport": "Unix socket, one JSON SocketMessage per connection",
+        "method": "Config",
+        "handler": "alacritty/src/polling/ipc.rs::process_message",
+        "at": "alacritty/src/polling/ipc.rs:76",
+        "declared_in": "alacritty/src/cli.rs:262"
+      },
+      {
+        "module": "alacritty",
+        "transport": "Unix socket, one JSON SocketMessage per connection, JSON SocketReply",
+        "method": "GetConfig",
+        "handler": "alacritty/src/polling/ipc.rs::process_message",
+        "at": "alacritty/src/polling/ipc.rs:82",
+        "declared_in": "alacritty/src/cli.rs:265"
+      }
+    ],
+    "screen": [
+      {
+        "module": "alacritty",
+        "name": "Terminal window",
+        "title": "Alacritty (or the title set by the shell)",
+        "at": "alacritty/src/window_context.rs:74"
+      }
+    ],
+    "event": [
+      {
+        "module": "alacritty",
+        "kind": "signal",
+        "name": "SIGINT and SIGTERM",
+        "handler": "alacritty/src/polling/signal.rs::process_signal",
+        "at": "alacritty/src/polling/signal.rs:21"
+      },
+      {
+        "module": "alacritty",
+        "kind": "file_watch",
+        "name": "configuration file change",
+        "handler": "alacritty/src/config/monitor.rs::new",
+        "at": "alacritty/src/config/monitor.rs:87"
+      },
+      {
+        "module": "alacritty",
+        "kind": "window_event",
+        "name": "winit window, keyboard and mouse events",
+        "handler": "alacritty/src/event.rs::window_event",
+        "at": "alacritty/src/event.rs:249"
+      },
+      {
+        "module": "alacritty",
+        "kind": "user_event",
+        "name": "terminal, IPC, configuration and timer events",
+        "handler": "alacritty/src/event.rs::user_event",
+        "at": "alacritty/src/event.rs:285"
+      }
+    ],
+    "test": [
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/cli.rs:442",
+        "symbol": "alacritty/src/cli.rs::tests",
+        "runner": "cargo test",
+        "tests": 12,
+        "note": "includes completions(), which compares extra/completions with clap_complete output through the alacritty/extra symlink"
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/config/bindings.rs:1267",
+        "symbol": "alacritty/src/config/bindings.rs::tests",
+        "runner": "cargo test",
+        "tests": 16
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/config/mod.rs:410",
+        "symbol": "alacritty/src/config/mod.rs::tests",
+        "runner": "cargo test",
+        "tests": 3
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/config/serde_utils.rs:39",
+        "symbol": "alacritty/src/config/serde_utils.rs::tests",
+        "runner": "cargo test",
+        "tests": 3
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/config/ui_config.rs:702",
+        "symbol": "alacritty/src/config/ui_config.rs::tests",
+        "runner": "cargo test",
+        "tests": 4
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/display/damage.rs:305",
+        "symbol": "alacritty/src/display/damage.rs::tests",
+        "runner": "cargo test",
+        "tests": 3
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/display/hint.rs:599",
+        "symbol": "alacritty/src/display/hint.rs::tests",
+        "runner": "cargo test",
+        "tests": 4
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/input/mod.rs:1292",
+        "symbol": "alacritty/src/input/mod.rs::tests",
+        "runner": "cargo test",
+        "tests": 2,
+        "note": "plus the tests generated by the test_clickstate! and test_process_binding! macros of the same module"
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/message_bar.rs:198",
+        "symbol": "alacritty/src/message_bar.rs::tests",
+        "runner": "cargo test",
+        "tests": 15
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/migrate/mod.rs:285",
+        "symbol": "alacritty/src/migrate/mod.rs::tests",
+        "runner": "cargo test",
+        "tests": 2
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/renderer/text/builtin_font.rs:1003",
+        "symbol": "alacritty/src/renderer/text/builtin_font.rs::tests",
+        "runner": "cargo test",
+        "tests": 2
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/string.rs:168",
+        "symbol": "alacritty/src/string.rs::tests",
+        "runner": "cargo test",
+        "tests": 2
+      },
+      {
+        "module": "alacritty",
+        "at": "alacritty/src/macos/proc.rs:155",
+        "symbol": "alacritty/src/macos/proc.rs::tests",
+        "runner": "cargo test",
+        "tests": 1,
+        "note": "compiled only on macOS"
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/term/mod.rs:2521",
+        "symbol": "alacritty_terminal/src/term/mod.rs::tests",
+        "runner": "cargo test",
+        "tests": 23
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/term/search.rs:695",
+        "symbol": "alacritty_terminal/src/term/search.rs::tests",
+        "runner": "cargo test",
+        "tests": 33
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/term/cell.rs:307",
+        "symbol": "alacritty_terminal/src/term/cell.rs::tests",
+        "runner": "cargo test",
+        "tests": 3
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/grid/tests.rs:26",
+        "symbol": "alacritty_terminal/src/grid/tests.rs",
+        "runner": "cargo test",
+        "tests": 12
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/grid/storage.rs:292",
+        "symbol": "alacritty_terminal/src/grid/storage.rs::tests",
+        "runner": "cargo test",
+        "tests": 14
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/selection.rs:413",
+        "symbol": "alacritty_terminal/src/selection.rs::tests",
+        "runner": "cargo test",
+        "tests": 16
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/vi_mode.rs:427",
+        "symbol": "alacritty_terminal/src/vi_mode.rs::tests",
+        "runner": "cargo test",
+        "tests": 19
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/index.rs:357",
+        "symbol": "alacritty_terminal/src/index.rs::tests",
+        "runner": "cargo test",
+        "tests": 11
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/tty/unix.rs:444",
+        "symbol": "alacritty_terminal/src/tty/unix.rs::test_get_pw_entry",
+        "runner": "cargo test",
+        "tests": 1,
+        "note": "Unix only"
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/tty/windows/mod.rs:187",
+        "symbol": "alacritty_terminal/src/tty/windows/mod.rs::test",
+        "runner": "cargo test",
+        "tests": 2,
+        "note": "Windows only"
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/src/tty/windows/child.rs:145",
+        "symbol": "alacritty_terminal/src/tty/windows/child.rs::tests",
+        "runner": "cargo test",
+        "tests": 1,
+        "note": "Windows only"
+      },
+      {
+        "module": "alacritty_terminal",
+        "at": "alacritty_terminal/tests/ref.rs:30",
+        "symbol": "alacritty_terminal/tests/ref.rs::ref_test",
+        "runner": "cargo test",
+        "tests": 45,
+        "note": "integration test generated by the ref_tests! macro, one per folder of alacritty_terminal/tests/ref; needs the serde feature (#![cfg(feature = \"serde\")])"
+      },
+      {
+        "module": "alacritty_config",
+        "at": "alacritty_config/src/lib.rs:83",
+        "symbol": "alacritty_config/src/lib.rs::tests",
+        "runner": "cargo test",
+        "tests": 1
+      },
+      {
+        "module": "alacritty_config_derive",
+        "at": "alacritty_config_derive/tests/config.rs:84",
+        "symbol": "alacritty_config_derive/tests/config.rs",
+        "runner": "cargo test",
+        "tests": 7
+      }
+    ],
+    "workflow": [
+      {
+        "module": "alacritty",
+        "at": ".github/workflows/ci.yml:3",
+        "what": "CI on push and pull request: cargo test, no-default-features tests of alacritty_terminal, oldstable tests and clippy on Windows x64, Windows ARM and macOS; macOS x86_64 cross build"
+      },
+      {
+        "module": "alacritty",
+        "at": ".github/workflows/release.yml:5",
+        "what": "release on a vX.Y.Z tag: macOS universal DMG, Windows portable exe and MSI for x64 and arm64, Linux man pages and assets, uploaded to a draft GitHub release"
+      },
+      {
+        "module": "alacritty",
+        "at": ".builds/linux.yml:19",
+        "what": "sourcehut Arch Linux tasks: rustup, rustfmt on nightly, man pages, test, oldstable, clippy, wayland-only and x11-only feature tests"
+      },
+      {
+        "module": "alacritty",
+        "at": ".builds/freebsd.yml:19",
+        "what": "sourcehut FreeBSD tasks: rustup, test, oldstable, clippy, wayland-only and x11-only feature tests"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/$repo/releases",
+      "caller": ".github/workflows/upload_asset.sh",
+      "at": ".github/workflows/upload_asset.sh:35",
+      "note": "finds the upload URL of the draft release of the current tag; authenticated with the token passed as the second argument"
+    },
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "url": "https://api.github.com/repos/$repo/releases",
+      "caller": ".github/workflows/upload_asset.sh",
+      "at": ".github/workflows/upload_asset.sh:56",
+      "note": "creates a draft release when none exists for the tag"
+    },
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "url": "$upload_url?name=$file_name",
+      "caller": ".github/workflows/upload_asset.sh",
+      "at": ".github/workflows/upload_asset.sh:89",
+      "note": "uploads one asset as application/octet-stream"
+    },
+    {
+      "external": "Shell",
+      "kind": "process_spawn",
+      "url": null,
+      "caller": "alacritty_terminal/src/tty/unix.rs::new",
+      "at": "alacritty_terminal/src/tty/unix.rs:288",
+      "note": "spawns $SHELL (or /usr/bin/login on macOS, or the -e command) on the slave side of the pseudoterminal"
+    },
+    {
+      "external": "Shell",
+      "kind": "process_spawn",
+      "url": null,
+      "caller": "alacritty_terminal/src/tty/windows/conpty.rs::new",
+      "at": "alacritty_terminal/src/tty/windows/conpty.rs:110",
+      "note": "Windows: powershell by default (alacritty_terminal/src/tty/windows/mod.rs:159) inside a ConPTY"
+    },
+    {
+      "external": "Desktop computer",
+      "kind": "process_spawn",
+      "url": null,
+      "caller": "alacritty/src/daemon.rs::spawn_daemon",
+      "at": "alacritty/src/daemon.rs:45",
+      "note": "hint actions (xdg-open, open, cmd /c start), the bell command and new Alacritty instances, detached"
+    }
+  ],
+  "stores": {
+    "alacritty.toml": {
+      "kind": "filesystem",
+      "path_note": "$XDG_CONFIG_HOME/alacritty/alacritty.toml, $XDG_CONFIG_HOME/alacritty.toml, $HOME/.config/alacritty/alacritty.toml, $HOME/.alacritty.toml, /etc/alacritty/alacritty.toml; %APPDATA%\\alacritty\\alacritty.toml on Windows; legacy alacritty.yml; plus its imports",
+      "declared_in": "alacritty/src/config/mod.rs:373",
+      "writes": [
+        "alacritty/src/migrate/mod.rs:242"
+      ],
+      "reads": [
+        "alacritty/src/config/mod.rs:212",
+        "alacritty/src/migrate/mod.rs:89",
+        "alacritty/src/config/monitor.rs:87"
+      ]
+    },
+    "Alacritty-<pid>.log": {
+      "kind": "filesystem",
+      "path_note": "temporary directory; removed at exit unless debug.persistent_logging",
+      "declared_in": "alacritty/src/logging.rs:201",
+      "writes": [
+        "alacritty/src/logging.rs:217",
+        "alacritty/src/main.rs:125"
+      ],
+      "reads": []
+    },
+    "Alacritty-<display>-<pid>.sock": {
+      "kind": "unix_socket",
+      "path_note": "$XDG_RUNTIME_DIR/alacritty/ or the temporary directory; --socket overrides it; exported as ALACRITTY_SOCKET",
+      "declared_in": "alacritty/src/polling/mod.rs:51",
+      "writes": [
+        "alacritty/src/polling/ipc.rs:38",
+        "alacritty/src/polling/ipc.rs:208",
+        "alacritty/src/main.rs:120"
+      ],
+      "reads": [
+        "alacritty/src/polling/ipc.rs:183",
+        "alacritty/src/polling/ipc.rs:189"
+      ]
+    },
+    "Reference test recordings": {
+      "kind": "filesystem",
+      "path_note": "./alacritty.recording, ./grid.json, ./size.json, ./config.json in the working directory of alacritty --ref-test; committed copies in alacritty_terminal/tests/ref/<name>/",
+      "declared_in": "alacritty_terminal/src/event_loop.rs:222",
+      "writes": [
+        "alacritty_terminal/src/event_loop.rs:150",
+        "alacritty/src/window_context.rs:516",
+        "alacritty/src/window_context.rs:520",
+        "alacritty/src/window_context.rs:524"
+      ],
+      "reads": [
+        "alacritty_terminal/tests/ref.rs:101",
+        "alacritty_terminal/tests/ref.rs:102",
+        "alacritty_terminal/tests/ref.rs:103",
+        "alacritty_terminal/tests/ref.rs:104"
+      ]
+    },
+    "System clipboard": {
+      "kind": "os_clipboard",
+      "path_note": "clipboard and the X11/Wayland primary selection through copypasta",
+      "declared_in": "alacritty/src/clipboard.rs:15",
+      "writes": [
+        "alacritty/src/clipboard.rs:65"
+      ],
+      "reads": [
+        "alacritty/src/clipboard.rs:76"
+      ]
+    },
+    "Terminal state": {
+      "kind": "memory",
+      "path_note": "Arc<FairMutex<Term>> shared by the PTY reader thread and the window",
+      "declared_in": "alacritty/src/window_context.rs:194",
+      "writes": [
+        "alacritty_terminal/src/event_loop.rs:154"
+      ],
+      "reads": [
+        "alacritty/src/window_context.rs:390"
+      ]
+    },
+    "Child process environment": {
+      "kind": "environment",
+      "path_note": "variables Alacritty sets for the shell it spawns",
+      "declared_in": "alacritty_terminal/src/tty/mod.rs:105",
+      "writes": [
+        "alacritty_terminal/src/tty/mod.rs:105",
+        "alacritty_terminal/src/tty/mod.rs:108",
+        "alacritty/src/polling/ipc.rs:42",
+        "alacritty/src/logging.rs:204",
+        "alacritty_terminal/src/tty/unix.rs:230",
+        "alacritty_terminal/src/tty/unix.rs:234",
+        "alacritty/src/main.rs:174"
+      ],
+      "reads": []
+    }
+  },
+  "config": [
+    {
+      "name": "Cargo features of alacritty",
+      "at": "alacritty/Cargo.toml:88",
+      "keys": [
+        "default",
+        "x11",
+        "wayland",
+        "nightly"
+      ]
+    },
+    {
+      "name": "Cargo features of alacritty_terminal",
+      "at": "alacritty_terminal/Cargo.toml:13",
+      "keys": [
+        "default",
+        "serde"
+      ]
+    },
+    {
+      "name": "Release profile",
+      "at": "Cargo.toml:14",
+      "keys": [
+        "lto",
+        "debug",
+        "incremental"
+      ]
+    },
+    {
+      "name": "Workspace package settings",
+      "at": "Cargo.toml:10",
+      "keys": [
+        "edition",
+        "rust-version"
+      ]
+    },
+    {
+      "name": "rustfmt.toml",
+      "at": "rustfmt.toml:1",
+      "note": "formatting rules; several of them are nightly-only, hence cargo +nightly fmt in .builds/linux.yml:25"
+    },
+    {
+      "name": "User configuration alacritty.toml",
+      "at": "alacritty/src/config/ui_config.rs:180",
+      "note": "UiConfig sections (general, env, window, scrolling, font, colors, bell, selection, cursor, terminal, mouse, hints, keyboard, debug) documented in extra/man/alacritty.5.scd"
+    },
+    {
+      "name": "Environment variables read at run time",
+      "at": "alacritty/src/polling/ipc.rs:181",
+      "keys": [
+        "ALACRITTY_SOCKET",
+        "ALACRITTY_WINDOW_ID",
+        "ALACRITTY_EXTRA_LOG_TARGETS",
+        "XDG_ACTIVATION_TOKEN",
+        "DESKTOP_STARTUP_ID",
+        "WAYLAND_DISPLAY",
+        "DISPLAY",
+        "HOME",
+        "USER",
+        "SHELL",
+        "TERMINFO",
+        "TERMINFO_DIRS",
+        "PREFIX"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "no HTTP routes",
+      "why": "Alacritty is a native desktop program; its entry points are the command line, the Unix-socket IPC messages (entry_points.ipc), signals and window events"
+    },
+    {
+      "what": "the gl module exists only after the build",
+      "why": "alacritty/src/main.rs:53 includes gl_bindings.rs, which alacritty/build.rs:16 writes into OUT_DIR at build time"
+    },
+    {
+      "what": "the code generated by the ConfigDeserialize and SerdeReplace derives is not enumerated",
+      "why": "it is produced by the alacritty_config_derive proc-macro at compile time for each configuration struct of alacritty/src/config/"
+    },
+    {
+      "what": "individual #[test] functions are counted per module, not listed",
+      "why": "about 280 tests (45 of them reference tests); the input/mod.rs macros generate further tests whose number is not counted"
+    },
+    {
+      "what": "the IPC entry points and signal listener are Unix only",
+      "why": "alacritty/src/main.rs:44 compiles the polling module only with cfg(unix)"
+    }
+  ]
+}

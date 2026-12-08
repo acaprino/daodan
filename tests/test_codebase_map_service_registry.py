@@ -366,7 +366,7 @@ class RecognizeTests(unittest.TestCase):
 
     def test_a_unit_holds_the_technologies_its_files_show(self):
         self.assertEqual(self.units["web"]["paths"], ["web"])
-        self.assertEqual(self.units["web"]["technologies"], ["nodejs", "react", "stripe"])
+        self.assertEqual(self.units["web"]["technologies"], ["javascript", "nodejs", "react", "stripe"])
         self.assertEqual(self.units["resend"]["technologies"], ["nodejs"])
         self.assertTrue({"docker", "fastapi", "stripe"} <= set(self.units["root"]["technologies"]))
         self.assertNotIn("react", self.units["root"]["technologies"])

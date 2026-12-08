@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/palantir/blueprint",
+ "commit": "1cb05f067987edbb730617f2400fa0f1b721a782",
+ "licence": "Apache-2.0",
+ "why": "pnpm and Nx monorepo of the Blueprint React UI toolkit (core, icons, colors, datetime, select, table and labs libraries, their lint and build tooling) with a webpack documentation site fed by a documentalist data compiler, a landing page, a demo app, a table dev app and a Storybook: the case proves a library-first system whose only runnable parts are browser apps and build-time generators, released from CircleCI by tag-driven npm publishing."
+}

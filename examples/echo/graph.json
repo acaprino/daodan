@@ -1,0 +1,442 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "echo",
+  "modules": [
+    {
+      "name": "github.com/labstack/echo/v5",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go",
+        "makefile",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.25.0",
+          "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "1.25",
+          "declared_in": ".github/workflows/ci.yml:45"
+        },
+        {
+          "tool": "go",
+          "version": "1.26",
+          "declared_in": ".github/workflows/ci.yml:45"
+        },
+        {
+          "tool": "go",
+          "version": "1.27",
+          "declared_in": ".github/workflows/ci.yml:45"
+        },
+        {
+          "tool": "go",
+          "version": "1.27",
+          "declared_in": ".github/workflows/ci.yml:21"
+        },
+        {
+          "tool": "go",
+          "version": "1.27",
+          "declared_in": ".github/workflows/checks.yml:21"
+        },
+        {
+          "tool": "go",
+          "version": "1.25",
+          "declared_in": "Makefile:30"
+        }
+      ],
+      "technologies": [
+        "go",
+        "net/http",
+        "log/slog",
+        "golang.org/x/time/rate",
+        "testify",
+        "golang.org/x/net",
+        "make",
+        "github-actions",
+        "codecov",
+        "golint",
+        "staticcheck",
+        "govulncheck",
+        "benchstat",
+        "docker",
+        "golangci-lint"
+      ],
+      "test": {
+        "command": "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...",
+        "declared_in": ".github/workflows/ci.yml:82",
+        "runner": "go test",
+        "source": "ci"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Echo, a Go web framework library: router, context and binding, HTTP server, middleware and test helpers."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:47",
+        ".github/workflows/checks.yml:35"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/checks.yml"
+      ]
+    },
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:95",
+        "codecov.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:95"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "Makefile:32"
+      ],
+      "used_by": [
+        "Makefile:32"
+      ],
+      "note": "golang:$(goversion) image pulled by make test_version"
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "declared_in": [
+        "go.mod:5",
+        ".github/workflows/checks.yml:72",
+        ".github/workflows/ci.yml:126",
+        "Makefile:8"
+      ],
+      "used_by": [
+        ".github/workflows/checks.yml:72",
+        ".github/workflows/checks.yml:77",
+        ".github/workflows/checks.yml:83",
+        ".github/workflows/ci.yml:126",
+        "Makefile:8",
+        "Makefile:9"
+      ],
+      "note": "module downloads and go install ...@latest; no file names the host"
+    },
+    {
+      "name": "Upstream servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "middleware/proxy.go:91"
+      ],
+      "used_by": [
+        "middleware/proxy.go:338",
+        "middleware/proxy.go:373"
+      ],
+      "note": "ProxyTarget URLs given by the host application"
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "main": [],
+    "event": [
+      {
+        "module": "github.com/labstack/echo/v5",
+        "what": "SIGINT or SIGTERM ends the context of Echo.Start and starts a graceful shutdown of up to 10 seconds",
+        "symbol": "echo.go::Start",
+        "at": "echo.go:908"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "what": "end of the StartConfig context triggers server.Shutdown",
+        "symbol": "server.go::gracefulShutdown",
+        "at": "server.go:182"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "binder_external_test.go:17",
+        "symbol": "binder_external_test.go::ExampleValueBinder_BindErrors",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "binder_external_test.go:55",
+        "symbol": "binder_external_test.go::ExampleValueBinder_BindError",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "binder_external_test.go:91",
+        "symbol": "binder_external_test.go::ExampleValueBinder_CustomFunc",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "httperror_external_test.go:15",
+        "symbol": "httperror_external_test.go::ExampleDefaultHTTPErrorHandler",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "echo_test.go:58",
+        "symbol": "echo_test.go::TestEcho",
+        "runner": "go test",
+        "note": "representative: 486 Test functions in the root package"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "middleware/basic_auth_test.go:19",
+        "symbol": "middleware/basic_auth_test.go::TestBasicAuth",
+        "runner": "go test",
+        "note": "representative: 275 Test functions in package middleware"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "echotest/reader_external_test.go:15",
+        "symbol": "echotest/reader_external_test.go::TestLoadBytesOK",
+        "runner": "go test",
+        "note": "representative: 14 Test functions in package echotest"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "at": "perf_bench_test.go:37",
+        "symbol": "perf_bench_test.go::BenchmarkServeHTTP_Static",
+        "runner": "go test",
+        "note": "representative: 51 Benchmark functions"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "middleware/proxy.go:338",
+      "to": "Upstream servers",
+      "what": "forwards the HTTP or WebSocket request to the balanced target through httputil.ReverseProxy"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:95",
+      "to": "codecov",
+      "what": "uploads the coverage profile of the ubuntu job on the latest Go"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:53",
+      "to": "github.actions",
+      "what": "actions/setup-go installs the matrix Go version"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:126",
+      "to": "Go module proxy",
+      "what": "go install golang.org/x/perf/cmd/benchstat@latest"
+    },
+    {
+      "caller": ".github/workflows/checks.yml:83",
+      "to": "Go module proxy",
+      "what": "go install golang.org/x/vuln/cmd/govulncheck@latest (also golint and staticcheck at lines 72 and 77)"
+    },
+    {
+      "caller": "Makefile:32",
+      "to": "docker-hub",
+      "what": "docker run pulls golang:$(goversion)"
+    }
+  ],
+  "stores": {
+    "memory/router/tree": {
+      "node_type": "entità",
+      "kind": "in-memory radix tree of routes of a DefaultRouter",
+      "declared_in": [
+        "router.go:65"
+      ],
+      "writes": [
+        "router.go::Add",
+        "router.go::Remove",
+        "echo.go::add"
+      ],
+      "reads": [
+        "router.go::Route",
+        "router.go::Routes"
+      ]
+    },
+    "memory/middleware/rate_limiter/visitors": {
+      "node_type": "entità",
+      "kind": "in-memory map of visitors and their token-bucket limiters in RateLimiterMemoryStore",
+      "declared_in": [
+        "middleware/rate_limiter.go:171",
+        "middleware/rate_limiter.go:237"
+      ],
+      "writes": [
+        "middleware/rate_limiter.go::AllowContext",
+        "middleware/rate_limiter.go::cleanupStaleVisitors"
+      ],
+      "reads": [
+        "middleware/rate_limiter.go::AllowContext"
+      ]
+    },
+    "cookie/csrf": {
+      "node_type": "entità",
+      "kind": "CSRF token cookie kept by the client and compared with the token sent in a header, form or query",
+      "declared_in": [
+        "middleware/csrf.go:245"
+      ],
+      "writes": [
+        "middleware/csrf.go:245"
+      ],
+      "reads": [
+        "middleware/csrf.go:186"
+      ]
+    },
+    "files/static": {
+      "node_type": "filesystem",
+      "kind": "file system served by Static, StaticFS, File and the Static middleware; the working directory by default",
+      "declared_in": [
+        "echo.go:402",
+        "echo.go:406"
+      ],
+      "writes": [],
+      "reads": [
+        "echo.go::StaticDirectoryHandler",
+        "context.go::fsFile",
+        "middleware/static.go:288"
+      ]
+    },
+    "files/tls": {
+      "node_type": "filesystem",
+      "kind": "certificate and key files read by StartTLS, from the working directory unless CertFilesystem is set",
+      "declared_in": [
+        "server.go:74"
+      ],
+      "writes": [],
+      "reads": [
+        "server.go::filepathOrContent"
+      ]
+    },
+    "files/_fixture": {
+      "node_type": "filesystem",
+      "kind": "test fixtures: static files, images, a test certificate and key, and JSON test data (the .pem files were not opened)",
+      "declared_in": [
+        "_fixture",
+        "middleware/testdata",
+        "echotest/testdata"
+      ],
+      "writes": [],
+      "reads": [
+        "middleware/static_test.go:624",
+        "server_test.go:289",
+        "echo_test.go:157",
+        "echotest/context_external_test.go:14"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "echo.Config",
+      "kind": "Go struct given to NewWithConfig: logger, error handler, router, filesystem, binder, validator, renderer, JSON serializer, IP and scheme extractors, form memory, static path unescaping, group 404 routes",
+      "declared_in": [
+        "echo.go:260"
+      ],
+      "reads": [
+        "echo.go:355"
+      ]
+    },
+    {
+      "key": "echo.StartConfig",
+      "kind": "Go struct of the server start: address, banner and port logging, TLS, listener, graceful timeout and callbacks",
+      "declared_in": [
+        "server.go:26"
+      ],
+      "reads": [
+        "server.go:100"
+      ]
+    },
+    {
+      "key": "LATEST_GO_VERSION",
+      "kind": "workflow environment variable naming the Go version of the checks, the benchmark job and the coverage upload",
+      "declared_in": [
+        ".github/workflows/ci.yml:21",
+        ".github/workflows/checks.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:94",
+        ".github/workflows/ci.yml:122",
+        ".github/workflows/checks.yml:43"
+      ],
+      "value": "1.27"
+    },
+    {
+      "key": "goversion",
+      "kind": "make variable choosing the golang Docker image of test_version",
+      "declared_in": [
+        "Makefile:30"
+      ],
+      "reads": [
+        "Makefile:32"
+      ],
+      "value": "1.25"
+    },
+    {
+      "key": "PKG",
+      "kind": "make variable expanded by go list into PKG_LIST, the package list of lint, vet, test, race and benchmark",
+      "declared_in": [
+        "Makefile:1",
+        "Makefile:2"
+      ],
+      "reads": [
+        "Makefile:12",
+        "Makefile:16",
+        "Makefile:19",
+        "Makefile:22",
+        "Makefile:25"
+      ],
+      "value": "github.com/labstack/echo"
+    },
+    {
+      "key": "codecov thresholds",
+      "kind": "Codecov project and patch status thresholds of 1%",
+      "declared_in": [
+        "codecov.yml:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "golangci-lint settings",
+      "kind": "golangci-lint v2 configuration enabling revive's exported rule; no workflow or Makefile target runs golangci-lint",
+      "declared_in": [
+        ".golangci.yaml:1"
+      ],
+      "reads": []
+    }
+  ],
+  "gaps": [
+    {
+      "what": "no route is declared in the repository: every route is registered at run time by the host application through Echo.GET, Add, Group or Static; Group.Use also registers RouteNotFound routes at the group's own prefix (group.go:48 and group.go:51)",
+      "class": "routes_registered_by_host"
+    },
+    {
+      "what": "no main package and no runnable example: the func main of echo.go:24 is in the package doc comment and README.md:148 runs go run . on a program that is not in the repository",
+      "class": "no_entry_program"
+    },
+    {
+      "what": "test entry points are not enumerated: 486 Test functions in the root package, 275 in middleware, 14 in echotest, 51 Benchmark functions; the four Example functions are listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "go.mod requires github.com/stretchr/testify and golang.org/x/net but only _test.go files import them; golang.org/x/time/rate is the only external import of library code (middleware/rate_limiter.go:15)",
+      "class": "test_only_dependency"
+    },
+    {
+      "what": "the Makefile's PKG is github.com/labstack/echo while the module is github.com/labstack/echo/v5; go list github.com/labstack/echo/... is expected to match the v5 packages, not verified by running it",
+      "class": "not_verified"
+    }
+  ]
+}

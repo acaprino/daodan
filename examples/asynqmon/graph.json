@@ -1,0 +1,1842 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "asynqmon",
+  "modules": [
+    {
+      "name": "github.com/hibiken/asynqmon",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go",
+        "html",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.16",
+          "declared_in": "go.mod"
+        },
+        {
+          "tool": "go",
+          "version": "1.18",
+          "declared_in": "Dockerfile"
+        },
+        {
+          "tool": "go",
+          "version": "1.16",
+          "declared_in": ".github/workflows/release.yml"
+        }
+      ],
+      "technologies": [
+        "go",
+        "net/http",
+        "gorilla-mux",
+        "asynq",
+        "asynq-x-metrics",
+        "go-redis",
+        "prometheus-client-golang",
+        "rs-cors",
+        "go-cmp",
+        "html-template",
+        "go-embed",
+        "redis",
+        "prometheus",
+        "make",
+        "docker"
+      ],
+      "start": {
+        "command": "/asynqmon",
+        "declared_in": "Dockerfile:60",
+        "port": 8080
+      },
+      "test": {
+        "command": "go test ./...",
+        "declared_in": "go.mod",
+        "runner": "go test",
+        "source": "convention"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Go HTTP server and embeddable handler that serves the Asynq monitoring console and its API over Redis task queues, with an optional Prometheus metrics exporter."
+    },
+    {
+      "name": "ui",
+      "root": "ui",
+      "tool": "yarn",
+      "manifest": "ui/package.json",
+      "lockfile": "ui/yarn.lock",
+      "languages": [
+        "typescript",
+        "html",
+        "json",
+        "svg"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "12",
+          "declared_in": ".github/workflows/release.yml"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "react",
+        "react-dom",
+        "redux-toolkit",
+        "react-redux",
+        "react-router-dom",
+        "material-ui",
+        "axios",
+        "query-string",
+        "recharts",
+        "react-window",
+        "react-syntax-highlighter",
+        "dayjs",
+        "clsx",
+        "lodash.uniqby",
+        "create-react-app",
+        "react-scripts",
+        "jest",
+        "testing-library",
+        "yarn",
+        "redux-devtools"
+      ],
+      "start": {
+        "command": "export PUBLIC_URL=http://localhost:3000/ && react-scripts start",
+        "declared_in": "ui/package.json:38",
+        "port": 3000
+      },
+      "test": {
+        "command": "react-scripts test",
+        "declared_in": "ui/package.json:40",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "The React and TypeScript single-page console of Asynqmon for queues, tasks, servers and metrics."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "ui",
+      "to": "github.com/hibiken/asynqmon",
+      "kind": "static-asset",
+      "at": "handler.go:99",
+      "via": "react-scripts build writes ui/build, which the Go package embeds with go:embed and serves through uiAssetsHandler",
+      "declared_in": [
+        "handler.go:99",
+        "static.go:59",
+        "Makefile:6",
+        "Dockerfile:41"
+      ]
+    },
+    {
+      "from": "ui",
+      "to": "github.com/hibiken/asynqmon",
+      "kind": "http-api",
+      "at": "ui/src/api.ts:7",
+      "via": "axios calls to ROOT_PATH/api in production and to http://localhost:8080 plus ROOT_PATH/api in development",
+      "declared_in": [
+        "ui/src/api.ts:9",
+        "ui/src/api.ts:10",
+        "cmd/asynqmon/main.go:62"
+      ]
+    }
+  ],
+  "externals": [
+    {
+      "registry": "redis",
+      "type": "database",
+      "declared_in": [
+        "cmd/asynqmon/main.go:63",
+        "cmd/asynqmon/main.go:94",
+        "handler.go:63",
+        "go.mod:12"
+      ],
+      "used_by": [
+        "handler.go::New",
+        "cmd/asynqmon/main.go::makeRedisConnOpt",
+        "cmd/asynqmon/main.go::main",
+        "redis_info_handlers.go::newRedisInfoHandlerFunc",
+        "redis_info_handlers.go::newRedisClusterInfoHandlerFunc",
+        "queue_handlers.go",
+        "task_handlers.go",
+        "group_handlers.go",
+        "server_handlers.go",
+        "scheduler_entry_handlers.go"
+      ]
+    },
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": [
+        "cmd/asynqmon/main.go:73",
+        "metrics_handler.go:134",
+        "go.mod:11"
+      ],
+      "used_by": [
+        "metrics_handler.go::fetchPrometheusMetrics",
+        "metrics_handler.go::buildPrometheusURL",
+        "cmd/asynqmon/main.go::main"
+      ]
+    },
+    {
+      "name": "Asynq worker servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "handler.go:67",
+        "go.mod:9"
+      ],
+      "used_by": [
+        "task_handlers.go::newCancelActiveTaskHandlerFunc",
+        "task_handlers.go::newCancelAllActiveTasksHandlerFunc",
+        "task_handlers.go::newBatchCancelActiveTasksHandlerFunc",
+        "server_handlers.go::newListServersHandlerFunc"
+      ]
+    },
+    {
+      "registry": "google",
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "declared_in": [
+        "ui/public/index.html:46",
+        "ui/public/index.html:50"
+      ],
+      "used_by": [
+        "ui/public/index.html"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/docker-image-publish.yml:24",
+        "Dockerfile:6",
+        "Dockerfile:28"
+      ],
+      "used_by": [
+        ".github/workflows/docker-image-publish.yml",
+        "Dockerfile"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub Releases",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:32",
+        ".github/workflows/release.yml:47"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:10",
+        ".github/workflows/docker-image-publish.yml:14",
+        ".github/workflows/codeql-analysis.yml:19"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml",
+        ".github/workflows/docker-image-publish.yml",
+        ".github/workflows/codeql-analysis.yml"
+      ]
+    },
+    {
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:35"
+      ],
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:8"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues",
+        "literal": "/queues",
+        "handler": "queue_handlers.go::newListQueuesHandlerFunc",
+        "at": "handler.go:118"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}",
+        "literal": "/queues/{qname}",
+        "handler": "queue_handlers.go::newGetQueueHandlerFunc",
+        "at": "handler.go:119"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}",
+        "literal": "/queues/{qname}",
+        "handler": "queue_handlers.go::newDeleteQueueHandlerFunc",
+        "at": "handler.go:120"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}:pause",
+        "literal": "/queues/{qname}:pause",
+        "handler": "queue_handlers.go::newPauseQueueHandlerFunc",
+        "at": "handler.go:121"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}:resume",
+        "literal": "/queues/{qname}:resume",
+        "handler": "queue_handlers.go::newResumeQueueHandlerFunc",
+        "at": "handler.go:122"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queue_stats",
+        "literal": "/queue_stats",
+        "handler": "queue_handlers.go::newListQueueStatsHandlerFunc",
+        "at": "handler.go:125"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/active_tasks",
+        "literal": "/queues/{qname}/active_tasks",
+        "handler": "task_handlers.go::newListActiveTasksHandlerFunc",
+        "at": "handler.go:128"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/active_tasks/{task_id}:cancel",
+        "literal": "/queues/{qname}/active_tasks/{task_id}:cancel",
+        "handler": "task_handlers.go::newCancelActiveTaskHandlerFunc",
+        "at": "handler.go:129"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/active_tasks:cancel_all",
+        "literal": "/queues/{qname}/active_tasks:cancel_all",
+        "handler": "task_handlers.go::newCancelAllActiveTasksHandlerFunc",
+        "at": "handler.go:130"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/active_tasks:batch_cancel",
+        "literal": "/queues/{qname}/active_tasks:batch_cancel",
+        "handler": "task_handlers.go::newBatchCancelActiveTasksHandlerFunc",
+        "at": "handler.go:131"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/pending_tasks",
+        "literal": "/queues/{qname}/pending_tasks",
+        "handler": "task_handlers.go::newListPendingTasksHandlerFunc",
+        "at": "handler.go:133"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/pending_tasks/{task_id}",
+        "literal": "/queues/{qname}/pending_tasks/{task_id}",
+        "handler": "task_handlers.go::newDeleteTaskHandlerFunc",
+        "at": "handler.go:134"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/pending_tasks:delete_all",
+        "literal": "/queues/{qname}/pending_tasks:delete_all",
+        "handler": "task_handlers.go::newDeleteAllPendingTasksHandlerFunc",
+        "at": "handler.go:135"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/pending_tasks:batch_delete",
+        "literal": "/queues/{qname}/pending_tasks:batch_delete",
+        "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc",
+        "at": "handler.go:136"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/pending_tasks/{task_id}:archive",
+        "literal": "/queues/{qname}/pending_tasks/{task_id}:archive",
+        "handler": "task_handlers.go::newArchiveTaskHandlerFunc",
+        "at": "handler.go:137"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/pending_tasks:archive_all",
+        "literal": "/queues/{qname}/pending_tasks:archive_all",
+        "handler": "task_handlers.go::newArchiveAllPendingTasksHandlerFunc",
+        "at": "handler.go:138"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/pending_tasks:batch_archive",
+        "literal": "/queues/{qname}/pending_tasks:batch_archive",
+        "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc",
+        "at": "handler.go:139"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/scheduled_tasks",
+        "literal": "/queues/{qname}/scheduled_tasks",
+        "handler": "task_handlers.go::newListScheduledTasksHandlerFunc",
+        "at": "handler.go:141"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/scheduled_tasks/{task_id}",
+        "literal": "/queues/{qname}/scheduled_tasks/{task_id}",
+        "handler": "task_handlers.go::newDeleteTaskHandlerFunc",
+        "at": "handler.go:142"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/scheduled_tasks:delete_all",
+        "literal": "/queues/{qname}/scheduled_tasks:delete_all",
+        "handler": "task_handlers.go::newDeleteAllScheduledTasksHandlerFunc",
+        "at": "handler.go:143"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/scheduled_tasks:batch_delete",
+        "literal": "/queues/{qname}/scheduled_tasks:batch_delete",
+        "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc",
+        "at": "handler.go:144"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/scheduled_tasks/{task_id}:run",
+        "literal": "/queues/{qname}/scheduled_tasks/{task_id}:run",
+        "handler": "task_handlers.go::newRunTaskHandlerFunc",
+        "at": "handler.go:145"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/scheduled_tasks:run_all",
+        "literal": "/queues/{qname}/scheduled_tasks:run_all",
+        "handler": "task_handlers.go::newRunAllScheduledTasksHandlerFunc",
+        "at": "handler.go:146"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/scheduled_tasks:batch_run",
+        "literal": "/queues/{qname}/scheduled_tasks:batch_run",
+        "handler": "task_handlers.go::newBatchRunTasksHandlerFunc",
+        "at": "handler.go:147"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/scheduled_tasks/{task_id}:archive",
+        "literal": "/queues/{qname}/scheduled_tasks/{task_id}:archive",
+        "handler": "task_handlers.go::newArchiveTaskHandlerFunc",
+        "at": "handler.go:148"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/scheduled_tasks:archive_all",
+        "literal": "/queues/{qname}/scheduled_tasks:archive_all",
+        "handler": "task_handlers.go::newArchiveAllScheduledTasksHandlerFunc",
+        "at": "handler.go:149"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/scheduled_tasks:batch_archive",
+        "literal": "/queues/{qname}/scheduled_tasks:batch_archive",
+        "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc",
+        "at": "handler.go:150"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/retry_tasks",
+        "literal": "/queues/{qname}/retry_tasks",
+        "handler": "task_handlers.go::newListRetryTasksHandlerFunc",
+        "at": "handler.go:152"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/retry_tasks/{task_id}",
+        "literal": "/queues/{qname}/retry_tasks/{task_id}",
+        "handler": "task_handlers.go::newDeleteTaskHandlerFunc",
+        "at": "handler.go:153"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/retry_tasks:delete_all",
+        "literal": "/queues/{qname}/retry_tasks:delete_all",
+        "handler": "task_handlers.go::newDeleteAllRetryTasksHandlerFunc",
+        "at": "handler.go:154"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/retry_tasks:batch_delete",
+        "literal": "/queues/{qname}/retry_tasks:batch_delete",
+        "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc",
+        "at": "handler.go:155"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/retry_tasks/{task_id}:run",
+        "literal": "/queues/{qname}/retry_tasks/{task_id}:run",
+        "handler": "task_handlers.go::newRunTaskHandlerFunc",
+        "at": "handler.go:156"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/retry_tasks:run_all",
+        "literal": "/queues/{qname}/retry_tasks:run_all",
+        "handler": "task_handlers.go::newRunAllRetryTasksHandlerFunc",
+        "at": "handler.go:157"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/retry_tasks:batch_run",
+        "literal": "/queues/{qname}/retry_tasks:batch_run",
+        "handler": "task_handlers.go::newBatchRunTasksHandlerFunc",
+        "at": "handler.go:158"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/retry_tasks/{task_id}:archive",
+        "literal": "/queues/{qname}/retry_tasks/{task_id}:archive",
+        "handler": "task_handlers.go::newArchiveTaskHandlerFunc",
+        "at": "handler.go:159"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/retry_tasks:archive_all",
+        "literal": "/queues/{qname}/retry_tasks:archive_all",
+        "handler": "task_handlers.go::newArchiveAllRetryTasksHandlerFunc",
+        "at": "handler.go:160"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/retry_tasks:batch_archive",
+        "literal": "/queues/{qname}/retry_tasks:batch_archive",
+        "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc",
+        "at": "handler.go:161"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/archived_tasks",
+        "literal": "/queues/{qname}/archived_tasks",
+        "handler": "task_handlers.go::newListArchivedTasksHandlerFunc",
+        "at": "handler.go:163"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/archived_tasks/{task_id}",
+        "literal": "/queues/{qname}/archived_tasks/{task_id}",
+        "handler": "task_handlers.go::newDeleteTaskHandlerFunc",
+        "at": "handler.go:164"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/archived_tasks:delete_all",
+        "literal": "/queues/{qname}/archived_tasks:delete_all",
+        "handler": "task_handlers.go::newDeleteAllArchivedTasksHandlerFunc",
+        "at": "handler.go:165"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/archived_tasks:batch_delete",
+        "literal": "/queues/{qname}/archived_tasks:batch_delete",
+        "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc",
+        "at": "handler.go:166"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/archived_tasks/{task_id}:run",
+        "literal": "/queues/{qname}/archived_tasks/{task_id}:run",
+        "handler": "task_handlers.go::newRunTaskHandlerFunc",
+        "at": "handler.go:167"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/archived_tasks:run_all",
+        "literal": "/queues/{qname}/archived_tasks:run_all",
+        "handler": "task_handlers.go::newRunAllArchivedTasksHandlerFunc",
+        "at": "handler.go:168"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/archived_tasks:batch_run",
+        "literal": "/queues/{qname}/archived_tasks:batch_run",
+        "handler": "task_handlers.go::newBatchRunTasksHandlerFunc",
+        "at": "handler.go:169"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/completed_tasks",
+        "literal": "/queues/{qname}/completed_tasks",
+        "handler": "task_handlers.go::newListCompletedTasksHandlerFunc",
+        "at": "handler.go:171"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/completed_tasks/{task_id}",
+        "literal": "/queues/{qname}/completed_tasks/{task_id}",
+        "handler": "task_handlers.go::newDeleteTaskHandlerFunc",
+        "at": "handler.go:172"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/completed_tasks:delete_all",
+        "literal": "/queues/{qname}/completed_tasks:delete_all",
+        "handler": "task_handlers.go::newDeleteAllCompletedTasksHandlerFunc",
+        "at": "handler.go:173"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/completed_tasks:batch_delete",
+        "literal": "/queues/{qname}/completed_tasks:batch_delete",
+        "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc",
+        "at": "handler.go:174"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks",
+        "handler": "task_handlers.go::newListAggregatingTasksHandlerFunc",
+        "at": "handler.go:176"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}",
+        "handler": "task_handlers.go::newDeleteTaskHandlerFunc",
+        "at": "handler.go:177"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "DELETE",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:delete_all",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks:delete_all",
+        "handler": "task_handlers.go::newDeleteAllAggregatingTasksHandlerFunc",
+        "at": "handler.go:178"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:batch_delete",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks:batch_delete",
+        "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc",
+        "at": "handler.go:179"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}:run",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}:run",
+        "handler": "task_handlers.go::newRunTaskHandlerFunc",
+        "at": "handler.go:180"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:run_all",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks:run_all",
+        "handler": "task_handlers.go::newRunAllAggregatingTasksHandlerFunc",
+        "at": "handler.go:181"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:batch_run",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks:batch_run",
+        "handler": "task_handlers.go::newBatchRunTasksHandlerFunc",
+        "at": "handler.go:182"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}:archive",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}:archive",
+        "handler": "task_handlers.go::newArchiveTaskHandlerFunc",
+        "at": "handler.go:183"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:archive_all",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks:archive_all",
+        "handler": "task_handlers.go::newArchiveAllAggregatingTasksHandlerFunc",
+        "at": "handler.go:184"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "POST",
+        "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:batch_archive",
+        "literal": "/queues/{qname}/groups/{gname}/aggregating_tasks:batch_archive",
+        "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc",
+        "at": "handler.go:185"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/tasks/{task_id}",
+        "literal": "/queues/{qname}/tasks/{task_id}",
+        "handler": "task_handlers.go::newGetTaskHandlerFunc",
+        "at": "handler.go:187"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/queues/{qname}/groups",
+        "literal": "/queues/{qname}/groups",
+        "handler": "group_handlers.go::newListGroupsHandlerFunc",
+        "at": "handler.go:190"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/servers",
+        "literal": "/servers",
+        "handler": "server_handlers.go::newListServersHandlerFunc",
+        "at": "handler.go:193"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/scheduler_entries",
+        "literal": "/scheduler_entries",
+        "handler": "scheduler_entry_handlers.go::newListSchedulerEntriesHandlerFunc",
+        "at": "handler.go:196"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/scheduler_entries/{entry_id}/enqueue_events",
+        "literal": "/scheduler_entries/{entry_id}/enqueue_events",
+        "handler": "scheduler_entry_handlers.go::newListSchedulerEnqueueEventsHandlerFunc",
+        "at": "handler.go:197"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/redis_info",
+        "literal": "/redis_info",
+        "handler": "redis_info_handlers.go::newRedisClusterInfoHandlerFunc",
+        "at": "handler.go:202",
+        "note": "registered when the Redis client is a *redis.ClusterClient"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/redis_info",
+        "literal": "/redis_info",
+        "handler": "redis_info_handlers.go::newRedisInfoHandlerFunc",
+        "at": "handler.go:204",
+        "note": "registered when the Redis client is a *redis.Client"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/api/metrics",
+        "literal": "/metrics",
+        "handler": "metrics_handler.go::newGetMetricsHandlerFunc",
+        "at": "handler.go:208"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "method": "GET",
+        "path": "/metrics",
+        "handler": "cmd/asynqmon/main.go::main",
+        "at": "cmd/asynqmon/main.go:176",
+        "note": "promhttp handler of the standalone server, mounted only with enable-metrics-exporter; http.ServeMux accepts any method"
+      }
+    ],
+    "page": [
+      {
+        "module": "ui",
+        "template": "ui/src/views/DashboardView.tsx",
+        "route": "/",
+        "title": "Queues",
+        "at": "ui/src/App.tsx:295"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/TasksView.tsx",
+        "route": "/queues/:qname",
+        "at": "ui/src/App.tsx:280"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/TaskDetailsView.tsx",
+        "route": "/queues/:qname/tasks/:taskId",
+        "title": "Task Info",
+        "at": "ui/src/App.tsx:277"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/ServersView.tsx",
+        "route": "/servers",
+        "title": "Servers",
+        "at": "ui/src/App.tsx:286"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/SchedulersView.tsx",
+        "route": "/schedulers",
+        "title": "Schedulers",
+        "at": "ui/src/App.tsx:283"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/RedisInfoView.tsx",
+        "route": "/redis",
+        "title": "Redis",
+        "at": "ui/src/App.tsx:289"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/SettingsView.tsx",
+        "route": "/settings",
+        "title": "Settings",
+        "at": "ui/src/App.tsx:292"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/MetricsView.tsx",
+        "route": "/q/metrics",
+        "title": "Metrics",
+        "at": "ui/src/App.tsx:298"
+      },
+      {
+        "module": "ui",
+        "template": "ui/src/views/PageNotFoundView.tsx",
+        "route": "*",
+        "at": "ui/src/App.tsx:301"
+      }
+    ],
+    "main": [
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "symbol": "cmd/asynqmon/main.go::main",
+        "at": "cmd/asynqmon/main.go:134",
+        "what": "standalone server: flags, Redis connection, handler behind CORS, optional /metrics, http.Server"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "symbol": "handler.go::New",
+        "at": "handler.go:59",
+        "what": "library entry point: builds the HTTPHandler that a host Go program mounts"
+      },
+      {
+        "module": "ui",
+        "symbol": "ui/src/index.tsx",
+        "at": "ui/src/index.tsx:25",
+        "what": "browser entry: reads server flags, subscribes settings persistence and renders App"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "at": "cmd/asynqmon/main_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "note": "TestParseFlags and TestMakeRedisConnOpt"
+      },
+      {
+        "module": "github.com/hibiken/asynqmon",
+        "at": "example_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "note": "ExampleHTTPHandler has no Output comment, so go test compiles it but does not run it"
+      },
+      {
+        "module": "ui",
+        "at": "ui/src/App.test.tsx",
+        "runner": "jest",
+        "scope": "unit",
+        "note": "Create React App template test looking for a 'learn react' link that App does not render"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "ui/src/api.ts:370",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues",
+      "handler": "queue_handlers.go::newListQueuesHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:378",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}",
+      "handler": "queue_handlers.go::newDeleteQueueHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:385",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}:pause",
+      "handler": "queue_handlers.go::newPauseQueueHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:392",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}:resume",
+      "handler": "queue_handlers.go::newResumeQueueHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:399",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queue_stats",
+      "handler": "queue_handlers.go::newListQueueStatsHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:407",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/groups",
+      "handler": "group_handlers.go::newListGroupsHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:416",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/tasks/{task_id}",
+      "handler": "task_handlers.go::newGetTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:428",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/active_tasks",
+      "handler": "task_handlers.go::newListActiveTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:445",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/active_tasks/{task_id}:cancel",
+      "handler": "task_handlers.go::newCancelActiveTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:452",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/active_tasks:cancel_all",
+      "handler": "task_handlers.go::newCancelAllActiveTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:462",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/active_tasks:batch_cancel",
+      "handler": "task_handlers.go::newBatchCancelActiveTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:474",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/pending_tasks",
+      "handler": "task_handlers.go::newListPendingTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:489",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/scheduled_tasks",
+      "handler": "task_handlers.go::newListScheduledTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:504",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/retry_tasks",
+      "handler": "task_handlers.go::newListRetryTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:519",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/archived_tasks",
+      "handler": "task_handlers.go::newListArchivedTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:534",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/completed_tasks",
+      "handler": "task_handlers.go::newListCompletedTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:550",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks",
+      "handler": "task_handlers.go::newListAggregatingTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:567",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/pending_tasks/{task_id}:archive",
+      "handler": "task_handlers.go::newArchiveTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:577",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/pending_tasks:batch_archive",
+      "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:588",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/pending_tasks:archive_all",
+      "handler": "task_handlers.go::newArchiveAllPendingTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:598",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/pending_tasks/{task_id}",
+      "handler": "task_handlers.go::newDeleteTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:608",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/pending_tasks:batch_delete",
+      "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:621",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/pending_tasks:delete_all",
+      "handler": "task_handlers.go::newDeleteAllPendingTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:633",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}",
+      "handler": "task_handlers.go::newDeleteTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:644",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:batch_delete",
+      "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:658",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:delete_all",
+      "handler": "task_handlers.go::newDeleteAllAggregatingTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:670",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}:run",
+      "handler": "task_handlers.go::newRunTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:681",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:batch_run",
+      "handler": "task_handlers.go::newBatchRunTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:695",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:run_all",
+      "handler": "task_handlers.go::newRunAllAggregatingTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:707",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks/{task_id}:archive",
+      "handler": "task_handlers.go::newArchiveTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:718",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:batch_archive",
+      "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:732",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/groups/{gname}/aggregating_tasks:archive_all",
+      "handler": "task_handlers.go::newArchiveAllAggregatingTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:743",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/scheduled_tasks/{task_id}:run",
+      "handler": "task_handlers.go::newRunTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:753",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/scheduled_tasks/{task_id}:archive",
+      "handler": "task_handlers.go::newArchiveTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:763",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/scheduled_tasks/{task_id}",
+      "handler": "task_handlers.go::newDeleteTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:773",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/scheduled_tasks:batch_delete",
+      "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:786",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/scheduled_tasks:delete_all",
+      "handler": "task_handlers.go::newDeleteAllScheduledTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:797",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/scheduled_tasks:batch_run",
+      "handler": "task_handlers.go::newBatchRunTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:808",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/scheduled_tasks:run_all",
+      "handler": "task_handlers.go::newRunAllScheduledTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:818",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/scheduled_tasks:batch_archive",
+      "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:829",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/scheduled_tasks:archive_all",
+      "handler": "task_handlers.go::newArchiveAllScheduledTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:839",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/retry_tasks/{task_id}:run",
+      "handler": "task_handlers.go::newRunTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:849",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/retry_tasks/{task_id}:archive",
+      "handler": "task_handlers.go::newArchiveTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:859",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/retry_tasks/{task_id}",
+      "handler": "task_handlers.go::newDeleteTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:869",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/retry_tasks:batch_delete",
+      "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:882",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/retry_tasks:delete_all",
+      "handler": "task_handlers.go::newDeleteAllRetryTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:893",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/retry_tasks:batch_run",
+      "handler": "task_handlers.go::newBatchRunTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:904",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/retry_tasks:run_all",
+      "handler": "task_handlers.go::newRunAllRetryTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:914",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/retry_tasks:batch_archive",
+      "handler": "task_handlers.go::newBatchArchiveTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:925",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/retry_tasks:archive_all",
+      "handler": "task_handlers.go::newArchiveAllRetryTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:935",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/archived_tasks/{task_id}:run",
+      "handler": "task_handlers.go::newRunTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:945",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/archived_tasks/{task_id}",
+      "handler": "task_handlers.go::newDeleteTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:955",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/archived_tasks:batch_delete",
+      "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:968",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/archived_tasks:delete_all",
+      "handler": "task_handlers.go::newDeleteAllArchivedTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:979",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/archived_tasks:batch_run",
+      "handler": "task_handlers.go::newBatchRunTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:990",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/archived_tasks:run_all",
+      "handler": "task_handlers.go::newRunAllArchivedTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:1000",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/completed_tasks/{task_id}",
+      "handler": "task_handlers.go::newDeleteTaskHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:1010",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "POST",
+      "path": "/api/queues/{qname}/completed_tasks:batch_delete",
+      "handler": "task_handlers.go::newBatchDeleteTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:1023",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "DELETE",
+      "path": "/api/queues/{qname}/completed_tasks:delete_all",
+      "handler": "task_handlers.go::newDeleteAllCompletedTasksHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:1031",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/servers",
+      "handler": "server_handlers.go::newListServersHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:1039",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/scheduler_entries",
+      "handler": "scheduler_entry_handlers.go::newListSchedulerEntriesHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:1049",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/scheduler_entries/{entry_id}/enqueue_events",
+      "handler": "scheduler_entry_handlers.go::newListSchedulerEnqueueEventsHandlerFunc"
+    },
+    {
+      "caller": "ui/src/api.ts:1057",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/redis_info",
+      "handler": "redis_info_handlers.go::newRedisInfoHandlerFunc",
+      "note": "or redis_info_handlers.go::newRedisClusterInfoHandlerFunc for a cluster client"
+    },
+    {
+      "caller": "ui/src/api.ts:1082",
+      "module": "github.com/hibiken/asynqmon",
+      "method": "GET",
+      "path": "/api/metrics",
+      "handler": "metrics_handler.go::newGetMetricsHandlerFunc"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "handler.go:63",
+      "to": "redis",
+      "what": "go-redis universal client built from the RedisConnOpt (closed by HTTPHandler.Close)"
+    },
+    {
+      "caller": "handler.go:67",
+      "to": "redis",
+      "what": "Asynq inspector used by every queue, task, group, server and scheduler route",
+      "used_by": [
+        "queue_handlers.go:27",
+        "task_handlers.go:214",
+        "group_handlers.go:20",
+        "server_handlers.go:21",
+        "scheduler_entry_handlers.go:19"
+      ]
+    },
+    {
+      "caller": "redis_info_handlers.go:37",
+      "to": "redis",
+      "what": "INFO command on a single Redis server"
+    },
+    {
+      "caller": "redis_info_handlers.go:59",
+      "to": "redis",
+      "what": "CLUSTER INFO on a Redis cluster"
+    },
+    {
+      "caller": "redis_info_handlers.go:65",
+      "to": "redis",
+      "what": "CLUSTER NODES on a Redis cluster"
+    },
+    {
+      "caller": "cmd/asynqmon/main.go:168",
+      "to": "redis",
+      "what": "second Asynq inspector feeding the Prometheus queue metrics collector"
+    },
+    {
+      "caller": "metrics_handler.go:193",
+      "to": "prometheus",
+      "method": "GET",
+      "what": "range query on /api/v1/query_range, nine PromQL queries in parallel per request"
+    },
+    {
+      "caller": "task_handlers.go:81",
+      "to": "Asynq worker servers",
+      "what": "cancellation of an in-progress task through Inspector.CancelProcessing; the transport is inside the asynq library",
+      "used_by": [
+        "task_handlers.go:101",
+        "task_handlers.go:142"
+      ]
+    },
+    {
+      "caller": "ui/public/index.html:46",
+      "to": "google",
+      "method": "GET",
+      "what": "Roboto font stylesheet"
+    },
+    {
+      "caller": "ui/public/index.html:50",
+      "to": "google",
+      "method": "GET",
+      "what": "Material Icons stylesheet"
+    },
+    {
+      "caller": ".github/workflows/docker-image-publish.yml:37",
+      "to": "docker-hub",
+      "what": "Buildx build and push of hibiken/asynqmon (push skipped for pull requests)"
+    },
+    {
+      "caller": ".github/workflows/release.yml:47",
+      "to": "github",
+      "what": "upload of the release archive to the GitHub release"
+    }
+  ],
+  "stores": {
+    "redis/queues": {
+      "node_type": "entità",
+      "kind": "Redis data of the asynq library, reached through asynq.Inspector",
+      "declared_in": [
+        "conversion_helpers.go:78",
+        "queue_handlers.go:20"
+      ],
+      "writes": [
+        "queue_handlers.go::newDeleteQueueHandlerFunc",
+        "queue_handlers.go::newPauseQueueHandlerFunc",
+        "queue_handlers.go::newResumeQueueHandlerFunc"
+      ],
+      "reads": [
+        "queue_handlers.go::newListQueuesHandlerFunc",
+        "queue_handlers.go::newGetQueueHandlerFunc",
+        "queue_handlers.go::newListQueueStatsHandlerFunc",
+        "task_handlers.go::newListActiveTasksHandlerFunc",
+        "task_handlers.go::newListPendingTasksHandlerFunc",
+        "task_handlers.go::newListScheduledTasksHandlerFunc",
+        "task_handlers.go::newListRetryTasksHandlerFunc",
+        "task_handlers.go::newListArchivedTasksHandlerFunc",
+        "task_handlers.go::newListCompletedTasksHandlerFunc",
+        "task_handlers.go::newListAggregatingTasksHandlerFunc",
+        "group_handlers.go::newListGroupsHandlerFunc",
+        "redis_info_handlers.go::newRedisClusterInfoHandlerFunc",
+        "cmd/asynqmon/main.go::main"
+      ]
+    },
+    "redis/tasks": {
+      "node_type": "entità",
+      "kind": "Redis data of the asynq library, reached through asynq.Inspector",
+      "declared_in": [
+        "conversion_helpers.go:163",
+        "conversion_helpers.go:237"
+      ],
+      "writes": [
+        "task_handlers.go::newDeleteTaskHandlerFunc",
+        "task_handlers.go::newRunTaskHandlerFunc",
+        "task_handlers.go::newArchiveTaskHandlerFunc",
+        "task_handlers.go::newDeleteAllPendingTasksHandlerFunc",
+        "task_handlers.go::newDeleteAllAggregatingTasksHandlerFunc",
+        "task_handlers.go::newDeleteAllScheduledTasksHandlerFunc",
+        "task_handlers.go::newDeleteAllRetryTasksHandlerFunc",
+        "task_handlers.go::newDeleteAllArchivedTasksHandlerFunc",
+        "task_handlers.go::newDeleteAllCompletedTasksHandlerFunc",
+        "task_handlers.go::newRunAllScheduledTasksHandlerFunc",
+        "task_handlers.go::newRunAllRetryTasksHandlerFunc",
+        "task_handlers.go::newRunAllArchivedTasksHandlerFunc",
+        "task_handlers.go::newRunAllAggregatingTasksHandlerFunc",
+        "task_handlers.go::newArchiveAllPendingTasksHandlerFunc",
+        "task_handlers.go::newArchiveAllAggregatingTasksHandlerFunc",
+        "task_handlers.go::newArchiveAllScheduledTasksHandlerFunc",
+        "task_handlers.go::newArchiveAllRetryTasksHandlerFunc",
+        "task_handlers.go::newBatchDeleteTasksHandlerFunc",
+        "task_handlers.go::newBatchRunTasksHandlerFunc",
+        "task_handlers.go::newBatchArchiveTasksHandlerFunc"
+      ],
+      "reads": [
+        "task_handlers.go::newListActiveTasksHandlerFunc",
+        "task_handlers.go::newListPendingTasksHandlerFunc",
+        "task_handlers.go::newListScheduledTasksHandlerFunc",
+        "task_handlers.go::newListRetryTasksHandlerFunc",
+        "task_handlers.go::newListArchivedTasksHandlerFunc",
+        "task_handlers.go::newListCompletedTasksHandlerFunc",
+        "task_handlers.go::newListAggregatingTasksHandlerFunc",
+        "task_handlers.go::newGetTaskHandlerFunc",
+        "task_handlers.go::newCancelAllActiveTasksHandlerFunc"
+      ]
+    },
+    "redis/groups": {
+      "node_type": "entità",
+      "kind": "Redis data of the asynq library, reached through asynq.Inspector",
+      "declared_in": [
+        "conversion_helpers.go:466"
+      ],
+      "writes": [],
+      "reads": [
+        "group_handlers.go::newListGroupsHandlerFunc",
+        "task_handlers.go::newListAggregatingTasksHandlerFunc"
+      ]
+    },
+    "redis/servers": {
+      "node_type": "entità",
+      "kind": "Redis data written by the Asynq worker servers",
+      "declared_in": [
+        "conversion_helpers.go:545",
+        "conversion_helpers.go:579"
+      ],
+      "writes": [],
+      "reads": [
+        "server_handlers.go::newListServersHandlerFunc",
+        "task_handlers.go::newListActiveTasksHandlerFunc"
+      ]
+    },
+    "redis/scheduler_entries": {
+      "node_type": "entità",
+      "kind": "Redis data written by the Asynq schedulers",
+      "declared_in": [
+        "conversion_helpers.go:486"
+      ],
+      "writes": [],
+      "reads": [
+        "scheduler_entry_handlers.go::newListSchedulerEntriesHandlerFunc"
+      ]
+    },
+    "redis/scheduler_enqueue_events": {
+      "node_type": "entità",
+      "kind": "Redis data written by the Asynq schedulers",
+      "declared_in": [
+        "conversion_helpers.go:525"
+      ],
+      "writes": [],
+      "reads": [
+        "scheduler_entry_handlers.go::newListSchedulerEnqueueEventsHandlerFunc"
+      ]
+    },
+    "redis/queue_daily_stats": {
+      "node_type": "entità",
+      "kind": "Redis data written by the Asynq worker servers",
+      "declared_in": [
+        "conversion_helpers.go:137"
+      ],
+      "writes": [],
+      "reads": [
+        "queue_handlers.go::newGetQueueHandlerFunc",
+        "queue_handlers.go::newListQueueStatsHandlerFunc"
+      ]
+    },
+    "localStorage/asynqmon:state": {
+      "node_type": "entità",
+      "kind": "browser localStorage key holding the settings slice as JSON",
+      "declared_in": [
+        "ui/src/localStorage.ts:4"
+      ],
+      "writes": [
+        "ui/src/localStorage.ts::saveState"
+      ],
+      "reads": [
+        "ui/src/localStorage.ts::loadState"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "PORT",
+      "declared_in": [
+        "cmd/asynqmon/main.go:62"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:62",
+        "cmd/asynqmon/main.go:181"
+      ]
+    },
+    {
+      "key": "REDIS_ADDR",
+      "declared_in": [
+        "cmd/asynqmon/main.go:63"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:124"
+      ]
+    },
+    {
+      "key": "REDIS_DB",
+      "declared_in": [
+        "cmd/asynqmon/main.go:64"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:125"
+      ]
+    },
+    {
+      "key": "REDIS_PASSWORD",
+      "declared_in": [
+        "cmd/asynqmon/main.go:65"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:99",
+        "cmd/asynqmon/main.go:126"
+      ]
+    },
+    {
+      "key": "REDIS_TLS",
+      "declared_in": [
+        "cmd/asynqmon/main.go:66"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:85",
+        "cmd/asynqmon/main.go:89"
+      ]
+    },
+    {
+      "key": "REDIS_URL",
+      "declared_in": [
+        "cmd/asynqmon/main.go:67"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:105",
+        "cmd/asynqmon/main.go:118"
+      ]
+    },
+    {
+      "key": "REDIS_INSECURE_TLS",
+      "declared_in": [
+        "cmd/asynqmon/main.go:68"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:85",
+        "cmd/asynqmon/main.go:90"
+      ]
+    },
+    {
+      "key": "REDIS_CLUSTER_NODES",
+      "declared_in": [
+        "cmd/asynqmon/main.go:69"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:96",
+        "cmd/asynqmon/main.go:98"
+      ]
+    },
+    {
+      "key": "MAX_PAYLOAD_LENGTH",
+      "declared_in": [
+        "cmd/asynqmon/main.go:70"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:193"
+      ]
+    },
+    {
+      "key": "MAX_RESULT_LENGTH",
+      "declared_in": [
+        "cmd/asynqmon/main.go:71"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:200"
+      ]
+    },
+    {
+      "key": "ENABLE_METRICS_EXPORTER",
+      "declared_in": [
+        "cmd/asynqmon/main.go:72"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:164"
+      ]
+    },
+    {
+      "key": "PROMETHEUS_ADDR",
+      "declared_in": [
+        "cmd/asynqmon/main.go:73"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:154",
+        "handler.go:208",
+        "static.go:69"
+      ]
+    },
+    {
+      "key": "READ_ONLY",
+      "declared_in": [
+        "cmd/asynqmon/main.go:74"
+      ],
+      "reads": [
+        "cmd/asynqmon/main.go:155",
+        "handler.go:211",
+        "static.go:70"
+      ]
+    },
+    {
+      "key": "Options.RootPath",
+      "declared_in": [
+        "handler.go:20"
+      ],
+      "reads": [
+        "handler.go:103",
+        "static.go:68"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        "ui/src/api.ts:8"
+      ],
+      "reads": [
+        "ui/src/api.ts:8"
+      ]
+    },
+    {
+      "key": "PUBLIC_URL",
+      "declared_in": [
+        "ui/package.json:38",
+        "ui/public/index.html:53"
+      ],
+      "reads": [
+        "ui/public/index.html:53"
+      ]
+    },
+    {
+      "key": "homepage",
+      "declared_in": [
+        "ui/package.json:62"
+      ],
+      "reads": [
+        "ui/public/index.html:53"
+      ]
+    },
+    {
+      "key": "NODE_PATH",
+      "declared_in": [
+        "Makefile:3"
+      ],
+      "reads": [
+        "Makefile:5",
+        "Makefile:6"
+      ]
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "declared_in": [
+        "Dockerfile:12"
+      ],
+      "reads": [
+        "Dockerfile:21"
+      ]
+    },
+    {
+      "key": "CGO_ENABLED",
+      "declared_in": [
+        "Dockerfile:44"
+      ],
+      "reads": [
+        "Dockerfile:47"
+      ]
+    },
+    {
+      "key": "GOOS",
+      "declared_in": [
+        "Dockerfile:44",
+        ".github/workflows/release.yml:41"
+      ],
+      "reads": [
+        "Dockerfile:47",
+        "Makefile:15"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "declared_in": [
+        "Dockerfile:44",
+        ".github/workflows/release.yml:41"
+      ],
+      "reads": [
+        "Dockerfile:47",
+        "Makefile:15"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "every route of the handler sits under Options.RootPath (handler.go:103): empty for the standalone server, chosen by the host program when the package is embedded (README.md:190); the console's own paths follow window.ROOT_PATH at run time (ui/src/paths.ts:2)",
+      "class": "prefix_elsewhere"
+    },
+    {
+      "what": "GET /api/queues/{qname} (handler.go:119) has no caller in ui/src/api.ts",
+      "class": "route_without_caller"
+    },
+    {
+      "what": "GET /api/redis_info is registered by one of two handlers chosen by the concrete type of the Redis client (handler.go:200-205); routes and entry points list both",
+      "class": "note"
+    },
+    {
+      "what": "the Redis keys behind the stores redis/* are defined inside github.com/hibiken/asynq, outside the checkout; the store keys are logical names and their writes and reads are the handlers that call asynq.Inspector",
+      "class": "outside_repository"
+    },
+    {
+      "what": "the router's NotFoundHandler (handler.go:216) serves every other path under the root path, files of the embedded ui/build or the rendered index.html",
+      "class": "framework_routing"
+    },
+    {
+      "what": "ui/src imports pretty-bytes (ui/src/views/MetricsView.tsx:11, ui/src/components/QueuesOverviewTable.tsx:22, ui/src/components/QueueInfoBanner.tsx:5) but ui/package.json does not declare it; it resolves only transitively through ui/yarn.lock:9458",
+      "class": "note"
+    },
+    {
+      "what": "cmd/asynqmon/middlewares.go::loggingMiddleware is never called",
+      "class": "note"
+    },
+    {
+      "what": "ui/yarn.lock:9847 locks react-scripts@4.0.3 while ui/package.json:31 asks for 5.0.1; the release workflow deletes yarn.lock before installing (.github/workflows/release.yml:37)",
+      "class": "note"
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "choose/command.go",
+      "language": "Go"
+    },
+    {
+      "path": "filter/filter_test.go",
+      "language": "Go"
+    },
+    {
+      "path": ".github/workflows/build.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "charm.land/gum/v2",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        ".",
+        "choose",
+        "input",
+        "spin",
+        "format",
+        "filter"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "main.go"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.26.7",
+      "declared_in": "go.mod#go"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "charm.land/bubbles/v2",
+      "declared": "v2.1.1",
+      "resolved": "v2.1.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "charm.land/bubbletea/v2",
+      "declared": "v2.0.10",
+      "resolved": "v2.0.10",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "charm.land/glamour/v2",
+      "declared": "v2.0.1",
+      "resolved": "v2.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "charm.land/lipgloss/v2",
+      "declared": "v2.0.5",
+      "resolved": "v2.0.5",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "charm.land/log/v2",
+      "declared": "v2.0.0",
+      "resolved": "v2.0.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/Masterminds/semver/v3",
+      "declared": "v3.5.0",
+      "resolved": "v3.5.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/alecthomas/kong",
+      "declared": "v1.15.0",
+      "resolved": "v1.15.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/alecthomas/mango-kong",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/charmbracelet/colorprofile",
+      "declared": "v0.4.3",
+      "resolved": "v0.4.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/charmbracelet/x/ansi",
+      "declared": "v0.11.7",
+      "resolved": "v0.11.7",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/charmbracelet/x/editor",
+      "declared": "v0.2.0",
+      "resolved": "v0.2.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/charmbracelet/x/exp/ordered",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/charmbracelet/x/term",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/charmbracelet/x/xpty",
+      "declared": "v0.1.3",
+      "resolved": "v0.1.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/muesli/roff",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/rivo/uniseg",
+      "declared": "v0.4.7",
+      "resolved": "v0.4.7",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "github.com/sahilm/fuzzy",
+      "declared": "v0.1.3",
+      "resolved": "v0.1.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "name": "golang.org/x/text",
+      "declared": "v0.39.0",
+      "resolved": "v0.39.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Kong",
+      "unit": "charm.land/gum/v2",
+      "evidence": "go.mod#L12"
+    },
+    {
+      "name": "Bubble Tea",
+      "unit": "charm.land/gum/v2",
+      "evidence": "go.mod#L7"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The CLI is locally executable and does not depend on a server."
+  },
+  "traps": [
+    "Interactive rendering uses stderr, with the selected value written to stdout.",
+    "The Dockerfile copies a previously built executable.",
+    "The CI build and release steps delegate to external reusable workflows."
+  ]
+}

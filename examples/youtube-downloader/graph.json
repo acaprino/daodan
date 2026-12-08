@@ -8,10 +8,21 @@
       "tool": "dotnet",
       "manifest": "YoutubeDownloader/YoutubeDownloader.csproj",
       "lockfile": null,
-      "languages": ["csharp", "xml"],
+      "languages": [
+        "csharp",
+        "xml"
+      ],
       "toolchains": [
-        {"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"},
-        {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
       ],
       "technologies": [
         "dotnet",
@@ -39,7 +50,10 @@
         "nuget",
         "github-actions",
         "devcontainers"
-      ]
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "Avalonia desktop application that downloads videos, playlists and channels from YouTube, with sign-in, FFmpeg muxing and auto-update."
     },
     {
       "name": "YoutubeDownloader.Core",
@@ -47,10 +61,20 @@
       "tool": "dotnet",
       "manifest": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj",
       "lockfile": null,
-      "languages": ["csharp"],
+      "languages": [
+        "csharp"
+      ],
       "toolchains": [
-        {"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"},
-        {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
       ],
       "technologies": [
         "dotnet",
@@ -65,7 +89,10 @@
         "powerkit-json",
         "csharpier",
         "nuget"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Class library that resolves YouTube queries, downloads and converts videos and tags the files with metadata."
     }
   ],
   "module_edges": [
@@ -103,7 +130,9 @@
       "name": "Google Accounts",
       "type": "autenticazione",
       "url": "https://accounts.google.com/ServiceLogin",
-      "declared_in": ["YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16"],
+      "declared_in": [
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16"
+      ],
       "used_by": [
         "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.NavigateToLoginPage",
         "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnNavigationStarted"
@@ -113,7 +142,9 @@
       "registry": "musicbrainz",
       "type": "servizio o API",
       "url": "https://musicbrainz.org/ws/2/recording/",
-      "declared_in": ["YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23"],
+      "declared_in": [
+        "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23"
+      ],
       "used_by": [
         "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs::MusicBrainzClient.SearchRecordingsAsync",
         "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs::MediaTagInjector.InjectMusicMetadataAsync"
@@ -141,48 +172,82 @@
     {
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/main.yml:1"],
-      "used_by": [".github/workflows/main.yml"]
+      "declared_in": [
+        ".github/workflows/main.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml"
+      ]
     },
     {
       "registry": "discord",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/main.yml:204"],
-      "used_by": [".github/workflows/main.yml:202"]
+      "declared_in": [
+        ".github/workflows/main.yml:204"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:202"
+      ]
     },
     {
       "registry": "nuget",
       "type": "servizio o API",
       "url": "https://api.nuget.org/v3/index.json",
-      "declared_in": ["NuGet.config:5", ".github/dependabot.yml:13"],
-      "used_by": ["NuGet.config:5", ".github/workflows/main.yml:37", ".github/workflows/main.yml:83"]
+      "declared_in": [
+        "NuGet.config:5",
+        ".github/dependabot.yml:13"
+      ],
+      "used_by": [
+        "NuGet.config:5",
+        ".github/workflows/main.yml:37",
+        ".github/workflows/main.yml:83"
+      ]
     },
     {
       "registry": "dependabot",
       "type": "servizio o API",
-      "declared_in": [".github/dependabot.yml:1"],
-      "used_by": [".github/dependabot.yml"]
+      "declared_in": [
+        ".github/dependabot.yml:1"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
     },
     {
       "name": "tyrrrz.me",
       "type": "servizio o API",
       "url": "https://tyrrrz.me/ukraine?source=youtubedownloader",
-      "declared_in": ["YoutubeDownloader/ViewModels/MainViewModel.cs:44"],
-      "used_by": ["YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.ShowUkraineSupportMessageAsync"]
+      "declared_in": [
+        "YoutubeDownloader/ViewModels/MainViewModel.cs:44"
+      ],
+      "used_by": [
+        "YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.ShowUkraineSupportMessageAsync"
+      ]
     },
     {
       "name": "Microsoft Artifact Registry",
       "type": "altro",
       "url": "https://mcr.microsoft.com",
-      "declared_in": [".devcontainer/devcontainer.json:2"],
-      "used_by": [".devcontainer/devcontainer.json:2"]
+      "declared_in": [
+        ".devcontainer/devcontainer.json:2"
+      ],
+      "used_by": [
+        ".devcontainer/devcontainer.json:2"
+      ]
     },
     {
       "name": "GitHub Container Registry",
       "type": "altro",
       "url": "https://ghcr.io",
-      "declared_in": [".devcontainer/devcontainer.json:4", ".devcontainer/devcontainer-lock.json:3"],
-      "used_by": [".devcontainer/devcontainer.json:4", ".devcontainer/devcontainer.json:5", ".devcontainer/devcontainer.json:8"]
+      "declared_in": [
+        ".devcontainer/devcontainer.json:4",
+        ".devcontainer/devcontainer-lock.json:3"
+      ],
+      "used_by": [
+        ".devcontainer/devcontainer.json:4",
+        ".devcontainer/devcontainer.json:5",
+        ".devcontainer/devcontainer.json:8"
+      ]
     }
   ],
   "entry_points": {
@@ -521,25 +586,33 @@
       "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:36",
       "to": "youtube",
       "what": "Fetches playlist metadata and videos via YoutubeExplode",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"
+      ]
     },
     {
       "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:50",
       "to": "youtube",
       "what": "Fetches single video metadata via YoutubeExplode",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"
+      ]
     },
     {
       "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:61",
       "to": "youtube",
       "what": "Fetches channel metadata (by ID, handle, slug, or username) and uploaded videos via YoutubeExplode",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"
+      ]
     },
     {
       "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:104",
       "to": "youtube",
       "what": "Searches up to 20 videos matching text query via YoutubeExplode",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"
+      ]
     },
     {
       "caller": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:26",
@@ -554,20 +627,26 @@
       "caller": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:61",
       "to": "youtube",
       "what": "Fetches closed-caption tracks manifest via YoutubeExplode",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176"
+      ]
     },
     {
       "caller": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73",
       "to": "youtube",
       "what": "Downloads selected video, audio, and subtitle streams via YoutubeExplode.Converter",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176"
+      ]
     },
     {
       "caller": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80",
       "to": "youtube",
       "method": "GET",
       "what": "Downloads highest-resolution JPG video thumbnail (fallback https://i.ytimg.com/vi/{id}/hqdefault.jpg)",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190"
+      ]
     },
     {
       "caller": "YoutubeDownloader/Views/Components/DashboardView.axaml:167",
@@ -600,7 +679,9 @@
       "method": "GET",
       "path": "/ws/2/recording/",
       "what": "Throttled (4 req/s) JSON recording search by video title for artist/title/album tags",
-      "used_by": ["YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:39"]
+      "used_by": [
+        "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:39"
+      ]
     },
     {
       "caller": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:123",
@@ -608,19 +689,25 @@
       "method": "GET",
       "path": "/Tyrrrz/FFmpegBin/releases/download/8.1/ffmpeg-{sys}-{arch}.zip",
       "what": "Downloads OS- and architecture-specific FFmpeg zip archive from GitHub Releases",
-      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:115"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:115"
+      ]
     },
     {
       "caller": "YoutubeDownloader/Services/UpdateService.cs:40",
       "to": "github",
       "what": "Checks Tyrrrz/YoutubeDownloader GitHub Releases for newer Windows RID zip via Onova",
-      "used_by": ["YoutubeDownloader/ViewModels/MainViewModel.cs:71"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/MainViewModel.cs:71"
+      ]
     },
     {
       "caller": "YoutubeDownloader/Services/UpdateService.cs:54",
       "to": "github",
       "what": "Downloads and prepares Windows RID zip update archive from GitHub Releases via Onova",
-      "used_by": ["YoutubeDownloader/ViewModels/MainViewModel.cs:82"]
+      "used_by": [
+        "YoutubeDownloader/ViewModels/MainViewModel.cs:82"
+      ]
     },
     {
       "caller": "YoutubeDownloader/ViewModels/MainViewModel.cs:64",
@@ -779,14 +866,38 @@
   },
   "config": {
     "environment_variables": [
-      {"name": "YOUTUBEDOWNLOADER_SETTINGS_PATH", "declared_in": "YoutubeDownloader/StartOptions.cs:19", "purpose": "Overrides default Settings.dat file or directory path"},
-      {"name": "YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE", "declared_in": "YoutubeDownloader/StartOptions.cs:26", "purpose": "Set to false to disable Windows Onova auto-updates"},
-      {"name": "PATH", "declared_in": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:29", "purpose": "Searched (process, plus Windows User and Machine registry PATH) to auto-detect ffmpeg"}
+      {
+        "name": "YOUTUBEDOWNLOADER_SETTINGS_PATH",
+        "declared_in": "YoutubeDownloader/StartOptions.cs:19",
+        "purpose": "Overrides default Settings.dat file or directory path"
+      },
+      {
+        "name": "YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE",
+        "declared_in": "YoutubeDownloader/StartOptions.cs:26",
+        "purpose": "Set to false to disable Windows Onova auto-updates"
+      },
+      {
+        "name": "PATH",
+        "declared_in": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:29",
+        "purpose": "Searched (process, plus Windows User and Machine registry PATH) to auto-detect ffmpeg"
+      }
     ],
     "msbuild_properties": [
-      {"name": "TargetFramework", "value": "net11.0", "declared_in": "Directory.Build.props:3"},
-      {"name": "ManagePackageVersionsCentrally", "value": "true", "declared_in": "Directory.Packages.props:3"},
-      {"name": "EncryptionSalt", "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:20", "purpose": "Compile-time PBKDF2 salt exposed via ThisAssembly.Project for encrypting persisted auth cookies; overridden via secrets.ENCRYPTION_SALT in CI"}
+      {
+        "name": "TargetFramework",
+        "value": "net11.0",
+        "declared_in": "Directory.Build.props:3"
+      },
+      {
+        "name": "ManagePackageVersionsCentrally",
+        "value": "true",
+        "declared_in": "Directory.Packages.props:3"
+      },
+      {
+        "name": "EncryptionSalt",
+        "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:20",
+        "purpose": "Compile-time PBKDF2 salt exposed via ThisAssembly.Project for encrypting persisted auth cookies; overridden via secrets.ENCRYPTION_SALT in CI"
+      }
     ],
     "sdk": {
       "version": "11.0.100",

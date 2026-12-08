@@ -1,8 +1,7 @@
-"""Contract, ContextPacket, boundary validation, CLI, dataset, and standalone isolation tests for `daodan.ui`."""
+"""Contract, ContextPacket, boundary validation, CLI, and standalone isolation tests for `daodan.ui`."""
 from __future__ import annotations
 
 import ast
-import importlib.util
 import io
 import json
 import os
@@ -15,16 +14,6 @@ import pytest
 from daodan import ui
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-
-
-def _load_dataset_builder():
-    builder_path = REPO_ROOT / "datasets" / "ui" / "build.py"
-    spec = importlib.util.spec_from_file_location("daodan_ui_dataset_build", builder_path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_ui_package_is_standalone_and_never_imports_daodan_core():
@@ -312,288 +301,6 @@ def test_cli_check_and_detect_work_from_file_stdin_and_subprocess(tmp_path):
                           capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
     assert "ok" in proc.stdout
-
-
-def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
-    import hashlib
-
-    builder = _load_dataset_builder()
-    out_dir = REPO_ROOT / "datasets" / "ui"
-    assert builder.validate_dataset(out_dir) == []
-
-    report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
-    assert report["schema"] == builder.DATASET_SCHEMA
-    assert report["projects"] >= 190
-    assert report["no_ui_projects"] >= 35
-    assert set(report["surfaces"]) == set(ui.SURFACES)
-    for rare in ("tui", "desktop", "webview", "ios", "android", "windows"):
-        assert report["surfaces"][rare] >= 17, rare
-    assert set(report["kinds"]) == set(ui.UI_KINDS)
-    assert report["kinds"]["workbench"] >= 15
-    assert report["grounding_pct"] == 100.0
-    assert report["valid_pct"] == 100.0
-    assert report["commands_valid"] == report["commands_total"]
-    assert sum(report["splits"].values()) == report["projects"]
-    assert report["prompt_truncated_train_val"] == 0
-    assert report["tech_outside_train_val"] == 0
-    assert report["prompt_ungrounded_train_val"] == 0
-    assert report["dup_keys_train_val"] == 0
-    assert report["test_sha256"] == hashlib.sha256((out_dir / "test.jsonl").read_bytes()).hexdigest()
-
-    all_recs = [
-        json.loads(ln)
-        for ln in (out_dir / "all.jsonl").read_text(encoding="utf-8").splitlines()
-        if ln.strip()
-    ]
-    all_ids = {r["id"] for r in all_recs}
-    assert {
-        "codex-monitor", "geolibre", "tududi", "czkawka", "flameshot", "halloy",
-        "screentogif", "jjui", "yazi", "pdfsam", "winui-gallery", "blueprint",
-    } <= all_ids
-    assert all(
-        not (t["technology"] == "tauri" and t["surface"] == "desktop")
-        for r in all_recs
-        for t in r["output"]["targets"]
-    )
-
-    for split_name in ("train", "val", "test"):
-        recs = [json.loads(ln) for ln in (out_dir / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
-        assert any(not r["output"]["targets"] for r in recs), f"{split_name} missing no-UI cases"
-        assert all(r["meta"]["files_included"] >= 1 for r in recs), f"{split_name} has record with zero fetched files"
-        split_surfaces = {t["surface"] for r in recs for t in r["output"]["targets"]}
-        assert split_surfaces == set(ui.SURFACES), f"{split_name} missing surfaces: {set(ui.SURFACES) - split_surfaces}"
-        split_kinds = {t["kind"] for r in recs for t in r["output"]["targets"]}
-        assert split_kinds == set(ui.UI_KINDS), f"{split_name} missing kinds: {set(ui.UI_KINDS) - split_kinds}"
-
-
-def test_dataset_builder_helpers_trim_manifests_and_fix_surface_labels():
-    builder = _load_dataset_builder()
-    assert builder._infer_missing_surface("polar", {"interface": "CLI", "surface": "desktop", "argv": ["bun", "cli.ts"]}) is None
-    assert builder._infer_missing_surface("atuin", {"interface": "Search", "surface": None, "argv": ["cargo", "run", "--", "search", "-i"]}) == "tui"
-    assert builder._infer_missing_surface("actual", {"interface": "iOS app", "surface": None, "argv": ["cap", "run", "ios"]}) == "ios"
-    assert builder._infer_missing_surface("ice-macos", {"interface": "Desktop app", "surface": None, "argv": []}) == "desktop"
-    assert builder._infer_missing_surface("win-app", {"interface": "Windows app", "surface": None, "argv": []}) == "windows"
-    assert builder._is_secret_path(".env") is True
-    assert builder._is_secret_path(".env.example") is False
-    assert builder._path_tier("src-tauri/tauri.windows.conf.json", set()) == 1
-    assert builder._path_tier(".storybook/main.ts", set()) == 1
-    assert builder._path_tier("mkdocs.yml", set()) == 1
-    assert builder._path_tier("e2e/addons/package.json", set()) == 4
-    assert builder._path_tier("src/services/tauri.ts", set()) is None
-    assert builder._path_tier("Procfile.dev", set()) == 1
-
-    pkg = json.dumps({"name": "web", "description": "long text", "scripts": {"dev": "vite"}, "dependencies": {"react": "19"}})
-    trimmed = json.loads(builder._trim_package_json(pkg))
-    assert "description" not in trimmed
-    assert trimmed["scripts"] == {"dev": "vite"}
-    assert trimmed["dependencies"] == ["react"]
-
-    huge_scripts = {f"lint:pkg-{i}": f"eslint --config long/path/to/config/{i} {'x' * 55}" for i in range(45)}
-    huge_scripts["dev"] = "vite --port 5173"
-    huge_scripts["storybook"] = "storybook dev -p 6006"
-    large_pkg = json.dumps({
-        "name": "monorepo-root",
-        "scripts": huge_scripts,
-        "dependencies": {f"dep-{i}": "1.0.0" for i in range(30)},
-        "devDependencies": {f"dev-dep-very-long-package-name-{i}": "1.0.0" for i in range(30)},
-    })
-    large_trimmed = builder._trim_package_json(large_pkg)
-    assert len(large_trimmed) <= builder.MAX_GENERIC_CHARS
-    parsed_large = json.loads(large_trimmed)
-    assert parsed_large["scripts"]["dev"] == "vite --port 5173"
-    assert parsed_large["scripts"]["storybook"] == "storybook dev -p 6006"
-
-    composer = json.dumps({
-        "name": "acme/web",
-        "description": "x" * 2500,
-        "scripts": {"dev": "php artisan dev"},
-        "require": {"laravel/framework": "^11.0"},
-    })
-    composer_trimmed = builder._trim_composer_json(composer)
-    assert len(composer_trimmed) <= builder.MAX_GENERIC_CHARS
-    assert json.loads(composer_trimmed)["scripts"] == {"dev": "php artisan dev"}
-
-    pbxproj = "\n".join([
-        "// !$*UTF8*$!",
-        "/* Begin PBXBuildFile section */",
-        *(f"\t\tA0B1C2D3E4F5{i:04d} = {{isa = PBXBuildFile; fileRef = 11223344{i:04d}; }};" for i in range(60)),
-        "\t\t\t\tPRODUCT_NAME = DemoApp;",
-        "\t\t\t\tSDKROOT = iphoneos;",
-        "\t\t\t\tSUPPORTED_PLATFORMS = \"iphoneos iphonesimulator\";",
-        "\t\t\t\tSDKROOT = iphoneos;",
-    ])
-    pbx_trimmed = builder._trim_pbxproj(pbxproj)
-    assert len(pbx_trimmed) <= builder.MAX_PBXPROJ_CHARS
-    assert "SDKROOT = iphoneos;" in pbx_trimmed
-    assert "PBXBuildFile" not in pbx_trimmed
-
-    doc = "\n".join([
-        "# Install",
-        "```bash\n" + "\n".join(f"echo install step {i} {'y' * 60}" for i in range(50)) + "\n```",
-        "# Running locally",
-        "```bash\n./gradlew :desktop:run\n```",
-    ])
-    doc_trimmed = builder._trim_doc(doc)
-    assert len(doc_trimmed) <= builder.MAX_README_CHARS
-    assert "./gradlew :desktop:run" in doc_trimmed
-
-    assert builder._has_unrunnable_arg(("./run.sh", "--team", "<TEAM_ID>")) is True
-    assert builder._has_unrunnable_arg(("celery", "-b", "${CELERY_BROKER}")) is True
-    assert builder._has_unrunnable_arg(("dotnet", "run", "/absolute/path/to/app")) is True
-    assert builder._has_unrunnable_arg(("java", "@/home/app/jvm-args", "-jar", "app.jar")) is True
-    assert builder._has_unrunnable_arg(("npm", "run", "dev")) is False
-
-    assert builder._grounded_port(3000, "web", ("npm", "run", "dev"), "vite --port 5173") is None
-    assert builder._grounded_port(5173, "web", ("npm", "run", "dev"), "vite --port 5173") == 5173
-    assert builder._grounded_port(8080, "web", ("./app", "--port", "8080"), "unrelated") == 8080
-    assert builder._grounded_port(8080, "tui", ("./app",), "port 8080 in readme") is None
-
-    assert builder._canonical_surface("desktop", "tauri") == "webview"
-    assert builder._canonical_surface("desktop", "electron") == "webview"
-    assert builder._canonical_surface("ios", "tauri") == "ios"
-    assert builder._canonical_tech("reactemail") == "reactemail"
-    assert builder._canonical_tech("qt6") == "qt6"
-    assert builder._canonical_tech("gtk4") == "gtk4"
-    assert builder._canonical_tech("compose-multiplatform") == "compose-multiplatform"
-
-    sig_a = builder._dedup_signature(".", "desktop", "app", ui.StartCommand(argv=("flameshot",), cwd="."))
-    sig_b = builder._dedup_signature(".", "desktop", "app", ui.StartCommand(argv=("flameshot", "gui"), cwd="."))
-    assert sig_a == sig_b
-    sig_npm_a = builder._dedup_signature(".", "web", "app", ui.StartCommand(argv=("npm", "run", "frontend:dev"), cwd="."))
-    sig_npm_b = builder._dedup_signature(".", "web", "app", ui.StartCommand(argv=("npm", "run", "backend:start"), cwd="."))
-    assert sig_npm_a != sig_npm_b
-
-    fake_recs = [
-        {"id": f"org-a-{i}", "repo": f"https://github.com/same-org/repo-{i}", "meta": {"surfaces": ["web"]}}
-        for i in range(2)
-    ] + [
-        {"id": f"solo-{i}", "repo": f"https://github.com/owner-{i}/app", "meta": {"surfaces": ["web"]}}
-        for i in range(8)
-    ]
-    splits = builder.assign_splits(fake_recs)
-    org_a_splits = {name for name, items in splits.items() for r in items if r["id"].startswith("org-a-")}
-    assert len(org_a_splits) == 1
-
-
-def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tech():
-    builder = _load_dataset_builder()
-    pkg_text = json.dumps({
-        "name": "desktop-app",
-        "scripts": {"tauri:dev:win": "npm run doctor:win && tauri dev --config src-tauri/tauri.windows.conf.json"},
-    })
-    mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="desktop-app", root=".", tool="npm", manifest="package.json", technologies=("react", "tauri")),
-        catalog_techs=frozenset({"react", "tauri"}),
-    )
-    packet = ui.ContextPacket(
-        stack=ui.normalize_stack(["react", "tauri"]),
-        modules=(mod.node,),
-        paths=("package.json", "src-tauri/tauri.windows.conf.json"),
-        files=(ui.FileSnippet(path="package.json", content=pkg_text),),
-    )
-    shell_cand = builder.CandidateStart(
-        interface="Tauri shell", surface="windows", unit="desktop-app", root=".",
-        argv=("npm", "run", "doctor:win", "&&", "tauri", "dev", "--config", "src-tauri/tauri.windows.conf.json"),
-        port=1420, declared_in="package.json:34", grade="dichiarato", whole_system=False, shell=True,
-    )
-    rewritten = builder._resolve_package_script(shell_cand, packet, [mod])
-    assert rewritten.argv == ("npm", "run", "tauri:dev:win")
-    assert rewritten.shell is False
-
-    # Ranking: numeric line order (:7 before :11), dev over preview, non-placeholder over <TEAM_ID>,
-    # native commands over docker/nix, and manifest files over CI workflows.
-    vite_dev = builder.CandidateStart(
-        interface="Web app", surface="web", unit="web", root="apps/web",
-        argv=("vite",), port=5173, declared_in="apps/web/package.json:7", grade="dichiarato", whole_system=False, shell=False,
-    )
-    vite_preview = builder.CandidateStart(
-        interface="Web app", surface="web", unit="web", root="apps/web",
-        argv=("vite", "preview"), port=4173, declared_in="apps/web/package.json:11", grade="dichiarato", whole_system=False, shell=False,
-    )
-    assert builder._command_rank(vite_dev, valid=True) < builder._command_rank(vite_preview, valid=True)
-
-    native_cand = builder.CandidateStart(
-        interface="Desktop app", surface="desktop", unit="app", root=".",
-        argv=("flameshot",), port=None, declared_in="data/app.desktop:40", grade="dichiarato", whole_system=False, shell=False,
-    )
-    nix_cand = builder.CandidateStart(
-        interface="Desktop app", surface="desktop", unit="app", root=".",
-        argv=("nix", "run"), port=None, declared_in="README.md:10", grade="dichiarato", whole_system=False, shell=False,
-    )
-    assert builder._command_rank(native_cand, valid=True, decl_in_files=False) < builder._command_rank(nix_cand, valid=True, decl_in_files=True)
-
-    composer_cand = builder.CandidateStart(
-        interface="Web player", surface="web", unit="koel", root=".",
-        argv=("php", "artisan", "dev"), port=None, declared_in="composer.json:130", grade="dichiarato", whole_system=False, shell=False,
-    )
-    ci_cand = builder.CandidateStart(
-        interface="Web player", surface="web", unit="koel", root=".",
-        argv=("php", "artisan", "serve", "--port=8000"), port=8000,
-        declared_in=".github/workflows/e2e.yml:40", grade="dichiarato", whole_system=False, shell=False,
-    )
-    assert builder._command_rank(composer_cand, valid=True, decl_in_files=True) < builder._command_rank(ci_cand, valid=True, decl_in_files=False)
-
-    ios_clean = builder.CandidateStart(
-        interface="Tauri shell", surface="ios", unit="app", root=".",
-        argv=("./scripts/build_run_ios.sh",), port=None, declared_in="scripts/build_run_ios.sh:18",
-        grade="dichiarato", whole_system=False, shell=False,
-    )
-    ios_placeholder = builder.CandidateStart(
-        interface="Tauri shell", surface="ios", unit="app", root=".",
-        argv=("./scripts/build_run_ios_device.sh", "--team", "<TEAM_ID>"), port=None, declared_in="README.md:182",
-        grade="dichiarato", whole_system=False, shell=False,
-    )
-    assert builder._command_rank(ios_clean, valid=True) < builder._command_rank(ios_placeholder, valid=True)
-
-    # Technology resolution: Tauri on desktop/windows/ios; local Vite on non-shell webview; never script filename;
-    # specific UI frameworks (pyside6, swiftui) beat generic parent/language fallbacks (qt, kotlin).
-    mcp_mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="mcp-app", root="apps/mcp", tool="npm", manifest="apps/mcp/package.json", technologies=("vite",)),
-        catalog_techs=frozenset({"vite"}),
-    )
-    mcp_cand = builder.CandidateStart(
-        interface="MCP preview", surface="webview", unit="mcp-app", root="apps/mcp",
-        argv=("npx", "vite"), port=None, declared_in=None, grade="proposto", whole_system=False, shell=False,
-    )
-    stack = list(ui.normalize_stack(["react", "tauri", "vite"]))
-    assert builder._resolve_technology(rewritten, "app", mod, [mod, mcp_mod], stack) == "tauri"
-    assert builder._resolve_technology(ios_clean, "app", mod, [mod, mcp_mod], stack) == "tauri"
-    assert builder._resolve_technology(mcp_cand, "app", mcp_mod, [mod, mcp_mod], stack) == "vite"
-    assert builder._resolve_technology(ios_clean, "app", None, [], []) == "ios"
-
-    pyside_mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="m3u8", root=".", tool="uv", manifest="pyproject.toml",
-                           languages=("python",), technologies=("python", "qt6"), libraries=("pyside6",)),
-        catalog_techs=frozenset({"python", "qt6"}),
-    )
-    pyside_cand = builder.CandidateStart(
-        interface="Desktop app", surface="desktop", unit="m3u8", root=".",
-        argv=("python", "main.py"), port=None, declared_in="README.md:10", grade="dichiarato", whole_system=False, shell=False,
-    )
-    assert builder._resolve_technology(pyside_cand, "app", pyside_mod, [pyside_mod], list(ui.normalize_stack(["qt6"]))) == "pyside6"
-
-    kmp_mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="people", root=".", tool="gradle", manifest="build.gradle.kts",
-                           languages=("kotlin",), technologies=("kotlin",)),
-        catalog_techs=frozenset({"kotlin"}),
-    )
-    ios_swift_cand = builder.CandidateStart(
-        interface="iOS app", surface="ios", unit="people", root=".",
-        argv=(), port=None, declared_in=None, grade="dichiarato", whole_system=False, shell=False,
-    )
-    assert builder._resolve_technology(ios_swift_cand, "app", kmp_mod, [kmp_mod], list(ui.normalize_stack(["kotlin", "swiftui"]))) == "swiftui"
-
-    # Library-backed UI frameworks (iced/gtk4/qt6 stored on module.libraries) beat bare language fallbacks.
-    iced_mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="halloy", root=".", tool="cargo", manifest="Cargo.toml",
-                           languages=("rust",), technologies=("rust", "cargo"), libraries=("iced",)),
-        catalog_techs=frozenset({"rust", "cargo"}),
-    )
-    iced_cand = builder.CandidateStart(
-        interface="Desktop client", surface="desktop", unit="halloy", root=".",
-        argv=("cargo", "run"), port=None, declared_in="Cargo.toml:2", grade="dichiarato", whole_system=False, shell=False,
-    )
-    assert builder._resolve_technology(iced_cand, "app", iced_mod, [iced_mod], list(ui.normalize_stack(["rust"]))) == "iced"
 
 
 @pytest.mark.parametrize(
@@ -1081,91 +788,39 @@ def test_compact_prompt_and_llama_schema_alignment():
     assert "remedy" not in schema["properties"]["gaps"]["items"]["properties"]
 
 
-def test_dataset_builder_closed_names_module_matching_tech_and_frozen_test():
-    builder = _load_dataset_builder()
-    assert builder.canonical_target_name("app", "webview", "electron") == "Webview app"
-    assert builder.canonical_target_name("docs", "web", "mkdocs") == "Documentation site"
-    assert builder.canonical_target_name("workbench", "web", "storybook") == "Storybook"
-    assert builder.canonical_target_name("workbench", "web", "rust") == "Workbench"
+def test_packet_is_secret_path_uses_single_secrets_classifier():
+    from daodan.ui import packet as ui_packet
 
-    dotnet_mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="Clean.Architecture.Web", root="src/Clean.Architecture.Web",
-                           tool="dotnet", manifest="src/Clean.Architecture.Web/Web.csproj",
-                           technologies=("aspnetcore",), libraries=("Ardalis.Result", "Scalar")),
-        catalog_techs=frozenset({"aspnetcore"}),
-    )
-    hugo_mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="docs", root="docs", technologies=("hugo",)),
-        catalog_techs=frozenset({"hugo"}),
-    )
-    dotnet_cand = builder.CandidateStart(
-        interface="API reference", surface="web", unit="Clean.Architecture.Web", root=".",
-        argv=("dotnet", "run", "--project", "src/Clean.Architecture.Web"), port=5000,
-        declared_in="README.md:10", grade="dichiarato", whole_system=False, shell=False,
-    )
-    stack = list(ui.normalize_stack(["aspnetcore", "hugo"]))
-    matched = builder._match_module(dotnet_cand, [dotnet_mod, hugo_mod])
-    assert matched is dotnet_mod
-    assert builder._resolve_technology(dotnet_cand, "docs", matched, [dotnet_mod, hugo_mod], stack) == "aspnetcore"
+    for secret_rel in (
+        ".env",
+        ".env.local",
+        ".env.example.local",
+        "service.env",
+        "deploy/netbox.env",
+        "docker-compose.env",
+        "certs/server.pem",
+        "tls.key",
+        "config/keystore.p12",
+        "cert.pfx",
+        "id_rsa",
+        "id_dsa",
+        "id_ecdsa",
+        "id_ed25519",
+        ".npmrc",
+        ".pgpass",
+        ".htpasswd",
+        ".aws/credentials",
+        ".kube/config",
+        ".docker/config.json",
+        "myproj-firebase-adminsdk-1234.json",
+        "credentials.json",
+        "secrets.yaml",
+        "main.tfstate",
+        "app.jks",
+        "vault.kdbx",
+    ):
+        assert ui_packet.is_secret_path(secret_rel) is True, secret_rel
 
-    # POSIX dash in a non-Python repo must not match Plotly Dash.
-    dash_mod = builder.ModuleRecord(
-        node=ui.ModuleNode(name="app", root=".", technologies=("dash", "phoenix")),
-        catalog_techs=frozenset({"dash", "phoenix"}),
-    )
-    assert builder._resolve_technology(
-        builder.CandidateStart("Web app", "web", "app", ".", ("mix", "phx.server"), None, None, "dichiarato", False, False),
-        "app", dash_mod, [dash_mod], list(ui.normalize_stack(["dash", "phoenix"])),
-    ) == "phoenix"
+    for public_rel in (".env.example", ".env.local.sample", "template.env", "TEMPLATE.config.env", "package.json", "config.json"):
+        assert ui_packet.is_secret_path(public_rel) is False, public_rel
 
-    # Extract targets: closed names, ungrounded command downgraded to None + gap, duplicate shell/non-null collapsed.
-    packet = ui.ContextPacket(
-        stack=ui.normalize_stack(["electron"]),
-        modules=(ui.ModuleNode(name="caprine", root=".", tool="npm", manifest="package.json", technologies=("electron",)),),
-        paths=("package.json",),
-        files=(ui.FileSnippet(path="package.json", content='{"scripts":{"start":"electron ."}}'),),
-    )
-    commands_doc = {
-        "commands": [
-            {"kind": "starts", "interface": "Desktop shell", "surface": "webview", "unit": "caprine", "root": ".",
-             "argv": ["tsc", "&&", "electron", "."], "shell": True, "declared_in": "package.json:5", "grade": "dichiarato"},
-            {"kind": "starts", "interface": "Messenger webview", "surface": "webview", "unit": "caprine", "root": ".",
-             "argv": ["electron", "."], "declared_in": "package.json:5", "grade": "dichiarato"},
-            {"kind": "starts", "interface": "Admin docs", "surface": "web", "unit": "caprine", "root": "docs",
-             "argv": ["mkdocs", "serve"], "declared_in": "docs/mkdocs.yml:1", "grade": "dichiarato"},
-            {"kind": "starts", "interface": "Marketing website", "surface": "web", "unit": "caprine", "root": "website",
-             "argv": ["python3", "-m", "http.server", "8000"], "port": 8000, "grade": "proposto"},
-        ]
-    }
-    packet_with_flags = ui.ContextPacket(
-        stack=packet.stack,
-        modules=packet.modules,
-        paths=packet.paths,
-        files=(ui.FileSnippet(path="package.json", content='{"scripts":{"start":"electron ."},"note":"-m 8000"}'),),
-    )
-    targets, gaps = builder._extract_targets("caprine", commands_doc, [
-        builder.ModuleRecord(node=packet.modules[0], catalog_techs=frozenset({"electron"})),
-    ], list(packet.stack), packet_with_flags)
-    assert [(t.name, t.root, t.surface, t.kind, t.command is not None) for t in targets] == [
-        ("Webview app", ".", "webview", "app", True),
-        ("Documentation site", "docs", "web", "docs", False),
-        ("Web app", "website", "web", "app", False),
-    ]
-    assert len(gaps) == 2 and all(g.kind == "no_start_command" for g in gaps)
-    assert any("Documentation site (web) in docs" in g.detail for g in gaps)
-    assert any("Web app (web) in website" in g.detail for g in gaps)
-
-    # Frozen test split: excludes test org collisions and keeps existing train/val owners pinned.
-    frozen_test = [{"id": "nowinandroid", "repo": "https://github.com/android/nowinandroid", "meta": {"surfaces": ["android"]}}]
-    non_test = [
-        {"id": "android-architecture", "repo": "https://github.com/android/architecture-samples", "meta": {"surfaces": ["android"]}},
-        {"id": "pinned-val", "repo": "https://github.com/org-val/repo", "meta": {"surfaces": ["web"]}},
-        {"id": "new-repo", "repo": "https://github.com/org-new/repo", "meta": {"surfaces": ["web"]}},
-    ]
-    splits, skipped = builder.assign_train_val_with_frozen_test(
-        non_test, frozen_test, existing_train_val={"train": set(), "val": {"org-val"}},
-    )
-    assert skipped == ["android-architecture"]
-    assert [r["id"] for r in splits["test"]] == ["nowinandroid"]
-    assert any(r["id"] == "pinned-val" for r in splits["val"])
-    assert "android-architecture" not in {r["id"] for sp in ("train", "val", "test") for r in splits[sp]}

@@ -121,9 +121,14 @@ def load_address(entered: set[int], values: set[int]) -> int | None:
 
 
 def _inside(path: str, root: str) -> bool:
-    """Whether `path` can be a file under `root`: one Valgrind left relative is, until its DWARF says otherwise."""
-    return path == root or path.startswith(root.rstrip("/") + "/") or (path not in ("", "???")
-                                                                         and not path.startswith("/"))
+    """Whether `path` can be a file under `root`: one Valgrind left relative is, until its DWARF says otherwise.
+    Out-of-tree builds (Meson) pass `../../../../work/...` from the build dir, so normalize `..` before checking."""
+    if path in ("", "???"):
+        return False
+    if not path.startswith("/"):
+        return True
+    norm = os.path.normpath(path)
+    return norm == root or norm.startswith(root.rstrip("/") + "/")
 
 
 def document(texts: list[str], root: str, objects) -> dict:

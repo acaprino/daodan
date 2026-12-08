@@ -14,7 +14,10 @@
         "markdownlint",
         "docker compose",
         "make"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Repository root: the Makefile, the Compose files and the Markdown lint dependency that build, start and test the whole demo."
     },
     {
       "name": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
@@ -41,7 +44,10 @@
       "technologies": [
         "misspell",
         "addlicense"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Go module that pins the lint tools misspell and addlicense, beside two Python repository checks."
     },
     {
       "name": "Accounting",
@@ -75,7 +81,10 @@
         "confluent kafka",
         "protobuf",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "worker",
+      "description": "Accounting service: consumes new orders from a Kafka topic and stores them in PostgreSQL."
     },
     {
       "name": null,
@@ -115,7 +124,10 @@
         "opentelemetry",
         "log4j",
         "prometheus"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Ad service: a gRPC server that returns advertisements for the given context keys."
     },
     {
       "name": null,
@@ -147,7 +159,10 @@
         "vcrpy",
         "openfeature",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Agent service: a FastAPI endpoint that routes user prompts through a LangGraph ReAct agent with shop or MCP tools."
     },
     {
       "name": "cart",
@@ -183,7 +198,10 @@
         "openfeature",
         "opentelemetry",
         "opamp"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Cart service: a gRPC server that stores user shopping carts in Valkey."
     },
     {
       "name": "cart.tests",
@@ -205,7 +223,10 @@
         "xunit",
         "aspnetcore testhost",
         "grpc"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit tests of the cart service."
     },
     {
       "name": null,
@@ -232,7 +253,10 @@
         "websocket-client",
         "opentelemetry",
         "opamp"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Chatbot service: a Gradio chat interface in the browser that forwards user messages to the agent service."
     },
     {
       "name": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -261,7 +285,10 @@
         "sarama",
         "openfeature",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Checkout service: a gRPC server that places an order through the other services and publishes it to Kafka."
     },
     {
       "name": "currency",
@@ -284,7 +311,10 @@
         "grpc",
         "protobuf",
         "opentelemetry-cpp"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Currency service: a C++ gRPC server that converts an amount from one currency to another."
     },
     {
       "name": "demo-proto",
@@ -306,7 +336,10 @@
       "technologies": [
         "grpc",
         "protobuf"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Static library of the C++ code generated from demo.proto, linked into the currency service."
     },
     {
       "name": null,
@@ -332,7 +365,10 @@
         "protobuf",
         "openfeature",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Email service: a Sinatra server that renders the order confirmation email as a log message."
     },
     {
       "name": "flagd_ui",
@@ -374,7 +410,10 @@
         "gettext",
         "swoosh",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Phoenix LiveView interface to configure the feature flags of the flagd service."
     },
     {
       "name": null,
@@ -415,7 +454,10 @@
         "opentelemetry",
         "shadow jar",
         "log4j"
-      ]
+      ],
+      "runnable": true,
+      "type": "worker",
+      "description": "Fraud detection service: consumes new orders from a Kafka topic and reports the ones suspected of fraud."
     },
     {
       "name": "frontend",
@@ -457,7 +499,10 @@
         "opentelemetry",
         "pino",
         "cypress"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Next.js web store of the demo, with the API routes that connect the browser to the backend services."
     },
     {
       "name": null,
@@ -481,7 +526,10 @@
         "playwright",
         "openfeature",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "worker",
+      "description": "Load generator: Locust users that send simulated HTTP and browser traffic to the demo."
     },
     {
       "name": null,
@@ -509,7 +557,10 @@
         "requests",
         "python-dotenv",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "MCP service: a FastMCP server that exposes the shop's tools over the Model Context Protocol."
     },
     {
       "name": "payment",
@@ -539,7 +590,10 @@
         "opentelemetry",
         "pino",
         "simple-card-validator"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Payment service: a Node.js gRPC server that validates and charges a payment."
     },
     {
       "name": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
@@ -570,7 +624,10 @@
         "openfeature",
         "opentelemetry",
         "opamp"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Product catalog service: a gRPC server that lists, gets and searches the products."
     },
     {
       "name": "openteletry-demo/quote",
@@ -605,7 +662,10 @@
         "guzzle",
         "monolog",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Quote service: a PHP HTTP server that calculates the shipping cost from the number of items."
     },
     {
       "name": "react-native-app",
@@ -639,7 +699,10 @@
         "async storage",
         "ts-proto",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "android",
+      "description": "Expo React Native app of the shop, taken from the web frontend."
     },
     {
       "name": null,
@@ -657,7 +720,10 @@
       ],
       "technologies": [
         "cocoapods"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Gemfile that brings CocoaPods for the iOS build of the React Native app."
     },
     {
       "name": null,
@@ -692,7 +758,10 @@
         "openfeature",
         "opentelemetry",
         "junit"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Recommendation service: a Spring Boot gRPC server that recommends other products for the selected one."
     },
     {
       "name": null,
@@ -707,7 +776,10 @@
       "technologies": [
         "httpx",
         "opentelemetry"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Python tools of the shop (products, cart, checkout) copied into the agent and MCP images."
     },
     {
       "name": "shipping",
@@ -733,7 +805,10 @@
         "tracing",
         "openfeature",
         "opentelemetry"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Shipping service: an Actix HTTP server that asks quote for the price and gives tracking ids."
     },
     {
       "name": null,
@@ -761,7 +836,10 @@
         "mkdocs",
         "weaver",
         "nginx"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Documentation site of the demo's telemetry schema, generated with Weaver and MkDocs and served by nginx."
     },
     {
       "name": null,
@@ -782,7 +860,10 @@
       "technologies": [
         "pytest",
         "requests"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Pytest suite that checks each service sends the expected telemetry to the backends."
     }
   ],
   "module_edges": [

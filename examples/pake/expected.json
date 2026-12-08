@@ -1,0 +1,1003 @@
+{
+ "languages": [
+  {
+   "path": "bin/cli.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "src-tauri/src/inject/event.js",
+   "language": "JavaScript"
+  },
+  {
+   "path": "scripts/risk-tier.mjs",
+   "language": "JavaScript"
+  },
+  {
+   "path": "src-tauri/src/lib.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "icns2png.py",
+   "language": "Python"
+  },
+  {
+   "path": "tests/blocking/probe.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "src-tauri/assets/main.wxs",
+   "language": "XML"
+  },
+  {
+   "path": "src-tauri/Info.plist",
+   "language": "XML"
+  },
+  {
+   "path": "package.json",
+   "language": "JSON"
+  },
+  {
+   "path": "action.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "src-tauri/Cargo.toml",
+   "language": "TOML"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "dist/cli.js",
+   "why": "generated"
+  },
+  {
+   "path": "tests/unit/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "CONTRIBUTORS.svg",
+   "why": "generated"
+  },
+  {
+   "path": "filters/ads.txt.gz",
+   "why": "vendored"
+  },
+  {
+   "path": "filters/china.txt.gz",
+   "why": "vendored"
+  },
+  {
+   "path": "filters/cookies.txt.gz",
+   "why": "vendored"
+  },
+  {
+   "path": "filters/trackers.txt.gz",
+   "why": "vendored"
+  },
+  {
+   "path": "filters/unbreak.txt.gz",
+   "why": "vendored"
+  },
+  {
+   "path": "src-tauri/icons/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/png/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/assets/macos/dmg/background.png",
+   "why": "binary"
+  },
+  {
+   "path": "assets/logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "docs/",
+   "why": "documentation"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "README_CN.md",
+   "why": "documentation"
+  },
+  {
+   "path": "README_DE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "README_FR.md",
+   "why": "documentation"
+  },
+  {
+   "path": "README_JA.md",
+   "why": "documentation"
+  },
+  {
+   "path": "README_KR.md",
+   "why": "documentation"
+  },
+  {
+   "path": "README_TW.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CODE_OF_CONDUCT.md",
+   "why": "documentation"
+  },
+  {
+   "path": "TRADEMARK.md",
+   "why": "documentation"
+  },
+  {
+   "path": "AGENTS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE-EXCEPTION",
+   "why": "documentation"
+  },
+  {
+   "path": "llms.txt",
+   "why": "documentation"
+  },
+  {
+   "path": "filters/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "gallery/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/copilot-instructions.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/",
+   "why": "documentation"
+  },
+  {
+   "path": ".claude/rules/",
+   "why": "documentation"
+  },
+  {
+   "path": ".agents/skills/release/SKILL.md",
+   "why": "documentation"
+  },
+  {
+   "path": "plugins/pake/skills/pake/SKILL.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "pake-cli",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "bin",
+    "tests",
+    "scripts"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "tsconfig.json"
+    ],
+    "paths": {
+     "@/*": [
+      "bin/*"
+     ]
+    },
+    "entry_files": [
+     "dist/cli.js",
+     "bin/cli.ts",
+     "bin/dev.ts"
+    ]
+   }
+  },
+  {
+   "name": "pake",
+   "kind": "cargo-crate",
+   "root": "src-tauri",
+   "manifest": "src-tauri/Cargo.toml",
+   "source_roots": [
+    "src-tauri/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "src-tauri/src/main.rs",
+     "src-tauri/src/lib.rs"
+    ],
+    "packages": [
+     "app_lib"
+    ],
+    "build_tags": [
+     "native-download-probe",
+     "cli-build",
+     "runtime-template",
+     "content-blocking",
+     "macos-proxy",
+     "custom-protocol"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "node",
+   "version": ">=22.12.0",
+   "declared_in": "package.json#engines"
+  },
+  {
+   "tool": "pnpm",
+   "version": "10.26.2",
+   "declared_in": "package.json#packageManager"
+  },
+  {
+   "tool": "rust",
+   "version": "1.95.0",
+   "declared_in": "rust-toolchain.toml#toolchain.channel"
+  },
+  {
+   "tool": "rust",
+   "version": "1.85.0",
+   "declared_in": "src-tauri/Cargo.toml#package.rust-version"
+  },
+  {
+   "tool": "node",
+   "version": "22",
+   "declared_in": ".github/actions/setup-env/action.yml#runs.steps.node-version"
+  },
+  {
+   "tool": "pnpm",
+   "version": "10.26.2",
+   "declared_in": ".github/actions/setup-env/action.yml#runs.steps.version"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/actions/setup-env/action.yml#runs.steps.toolchain"
+  },
+  {
+   "tool": "rust",
+   "version": "stable-x86_64-msvc",
+   "declared_in": ".github/actions/setup-env/action.yml#runs.steps.toolchain"
+  },
+  {
+   "tool": "node",
+   "version": "24",
+   "declared_in": ".github/workflows/npm-publish.yml#jobs.publish.steps.node-version"
+  },
+  {
+   "tool": "pnpm",
+   "version": "10.26.2",
+   "declared_in": ".github/workflows/npm-publish.yml#jobs.publish.steps.version"
+  },
+  {
+   "tool": "rust",
+   "version": "latest",
+   "declared_in": "Dockerfile#FROM rust"
+  },
+  {
+   "tool": "node",
+   "version": "22-bookworm",
+   "declared_in": "Dockerfile#FROM node"
+  },
+  {
+   "tool": "pnpm",
+   "version": "10.26.2",
+   "declared_in": "Dockerfile#RUN npm install -g pnpm"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "pake-cli",
+   "name": "@tauri-apps/api",
+   "declared": "~2.12.5",
+   "resolved": "2.12.5",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@tauri-apps/cli",
+   "declared": "^2.12.6",
+   "resolved": "2.12.6",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "chalk",
+   "declared": "^6.0.1",
+   "resolved": "6.0.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "commander",
+   "declared": "^15.1.0",
+   "resolved": "15.1.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "execa",
+   "declared": "^10.2.1",
+   "resolved": "10.2.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "file-type",
+   "declared": "^22.3.0",
+   "resolved": "22.3.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "fs-extra",
+   "declared": "^11.4.1",
+   "resolved": "11.4.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "loglevel",
+   "declared": "^1.9.2",
+   "resolved": "1.9.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "ora",
+   "declared": "^10.0.0",
+   "resolved": "10.0.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "prompts",
+   "declared": "^2.4.2",
+   "resolved": "2.4.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "psl",
+   "declared": "^1.15.0",
+   "resolved": "1.15.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "sharp",
+   "declared": "^0.35.5",
+   "resolved": "0.35.5",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "tmp-promise",
+   "declared": "^3.0.3",
+   "resolved": "3.0.3",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "update-notifier",
+   "declared": "^7.3.1",
+   "resolved": "7.3.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@rollup/plugin-alias",
+   "declared": "^6.0.1",
+   "resolved": "6.0.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@rollup/plugin-commonjs",
+   "declared": "^29.0.3",
+   "resolved": "29.0.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@rollup/plugin-json",
+   "declared": "^6.1.0",
+   "resolved": "6.1.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@rollup/plugin-replace",
+   "declared": "^6.0.3",
+   "resolved": "6.0.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@types/fs-extra",
+   "declared": "^11.0.4",
+   "resolved": "11.0.4",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@types/node",
+   "declared": "^26.6.6",
+   "resolved": "26.6.6",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@types/prompts",
+   "declared": "^2.4.9",
+   "resolved": "2.4.9",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@types/tmp",
+   "declared": "^0.2.6",
+   "resolved": "0.2.6",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "@types/update-notifier",
+   "declared": "^6.0.9",
+   "resolved": "6.0.9",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "cross-env",
+   "declared": "^10.1.0",
+   "resolved": "10.1.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "prettier",
+   "declared": "^3.10.1",
+   "resolved": "3.10.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "rollup",
+   "declared": "^4.68.8",
+   "resolved": "4.68.8",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "rollup-plugin-typescript2",
+   "declared": "^0.37.0",
+   "resolved": "0.37.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "tslib",
+   "declared": "^2.9.1",
+   "resolved": "2.9.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "typescript",
+   "declared": "^6.0.3",
+   "resolved": "6.0.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "vite",
+   "declared": "^8.3.8",
+   "resolved": "8.3.8",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake-cli",
+   "name": "vitest",
+   "declared": "^5.1.1",
+   "resolved": "5.1.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-build",
+   "declared": "2.7.6",
+   "resolved": "2.7.6",
+   "scope": "build",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "serde_json",
+   "declared": "1.0.154",
+   "resolved": "1.0.154",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "serde",
+   "declared": "1.0.229",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "base64",
+   "declared": "0.23.1",
+   "resolved": "0.23.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "sha2",
+   "declared": "0.11.1",
+   "resolved": "0.11.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "psl",
+   "declared": "2.1.261",
+   "resolved": "2.1.261",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tokio",
+   "declared": "1.54.1",
+   "resolved": "1.54.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "adblock",
+   "declared": "0.13.6",
+   "resolved": "0.13.6",
+   "scope": "optional",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "flate2",
+   "declared": "1.1.11",
+   "resolved": "1.1.11",
+   "scope": "optional",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri",
+   "declared": "2.12.7",
+   "resolved": "2.12.7",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-plugin-window-state",
+   "declared": "2.5.0",
+   "resolved": "2.5.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-plugin-http",
+   "declared": "2.9.0",
+   "resolved": "2.9.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-plugin-global-shortcut",
+   "declared": "2.4.1",
+   "resolved": "2.4.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-plugin-shell",
+   "declared": "2.6.0",
+   "resolved": "2.6.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-plugin-opener",
+   "declared": "2.7.3",
+   "resolved": "2.7.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-plugin-single-instance",
+   "declared": "2.5.5",
+   "resolved": "2.5.5",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "tauri-plugin-notification",
+   "declared": "2.8.1",
+   "resolved": "2.8.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "block2",
+   "declared": "0.6",
+   "resolved": "0.6.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "dispatch",
+   "declared": "0.2",
+   "resolved": "0.2.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "system-configuration",
+   "declared": "0.7",
+   "resolved": "0.7.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "objc2",
+   "declared": "0.6",
+   "resolved": "0.6.5",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "objc2-app-kit",
+   "declared": "0.3",
+   "resolved": "0.3.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "objc2-foundation",
+   "declared": "0.3",
+   "resolved": "0.3.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "objc2-web-kit",
+   "declared": "0.3",
+   "resolved": "0.3.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "webkit2gtk",
+   "declared": "=2.0.2",
+   "resolved": "2.0.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "gtk",
+   "declared": "0.18",
+   "resolved": "0.18.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "zbus",
+   "declared": "5.19",
+   "resolved": "5.19.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "webkit2gtk-sys",
+   "declared": "=2.0.2",
+   "resolved": "2.0.2",
+   "scope": "optional",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "windows",
+   "declared": "0.62.2",
+   "resolved": "0.62.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "windows-sys",
+   "declared": "0.61.2",
+   "resolved": "0.61.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "webview2-com",
+   "declared": "0.39",
+   "resolved": "0.39.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  },
+  {
+   "unit": "pake",
+   "name": "windows-core",
+   "declared": "0.62.2",
+   "resolved": "0.62.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Tauri",
+   "unit": "pake",
+   "evidence": "src-tauri/Cargo.toml#L36"
+  },
+  {
+   "name": "Tauri",
+   "unit": "pake-cli",
+   "evidence": "package.json#L62"
+  },
+  {
+   "name": "Tokio",
+   "unit": "pake",
+   "evidence": "src-tauri/Cargo.toml#L27"
+  },
+  {
+   "name": "Serde",
+   "unit": "pake",
+   "evidence": "src-tauri/Cargo.toml#L22"
+  },
+  {
+   "name": "Commander",
+   "unit": "pake-cli",
+   "evidence": "bin/helpers/cli-program.ts"
+  },
+  {
+   "name": "Rollup",
+   "unit": "pake-cli",
+   "evidence": "rollup.config.js"
+  },
+  {
+   "name": "Vitest",
+   "unit": "pake-cli",
+   "evidence": "vitest.config.ts"
+  }
+ ],
+ "services": [
+  {
+   "name": "GitHub",
+   "kind": "hosting",
+   "evidence": ".github/workflows/single-app.yaml#L433"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": ".github/workflows/release.yml#L21"
+  },
+  {
+   "name": "npm",
+   "kind": "registry",
+   "evidence": ".github/workflows/npm-publish.yml#L109"
+  },
+  {
+   "name": "Apple notary service",
+   "kind": "signing",
+   "evidence": ".github/workflows/single-app.yaml#L341"
+  },
+  {
+   "name": "Logo.dev",
+   "kind": "api",
+   "evidence": "bin/options/icon.ts#L524"
+  },
+  {
+   "name": "Brandfetch",
+   "kind": "api",
+   "evidence": "bin/options/icon.ts#L529"
+  },
+  {
+   "name": "Clearbit",
+   "kind": "api",
+   "evidence": "bin/options/icon.ts#L534"
+  },
+  {
+   "name": "Google Favicons",
+   "kind": "api",
+   "evidence": "bin/options/icon.ts#L535"
+  },
+  {
+   "name": "favicon.is",
+   "kind": "api",
+   "evidence": "bin/options/icon.ts#L536"
+  },
+  {
+   "name": "jsDelivr",
+   "kind": "cdn",
+   "evidence": "bin/options/icon.ts#L548"
+  },
+  {
+   "name": "rustup",
+   "kind": "installer",
+   "evidence": "bin/helpers/rust.ts#L97"
+  },
+  {
+   "name": "EasyList",
+   "kind": "data",
+   "evidence": "scripts/update-filter-lists.mjs#L15"
+  },
+  {
+   "name": "AdGuard",
+   "kind": "data",
+   "evidence": "scripts/update-filter-lists.mjs#L19"
+  },
+  {
+   "name": "uBlock Origin",
+   "kind": "data",
+   "evidence": "scripts/update-filter-lists.mjs#L28"
+  }
+ ],
+ "needs": {
+  "container": true,
+  "reason": "a packaged app exists only after the CLI writes src-tauri/.pake/ and runs tauri build --features cli-build, which compiles the crate and runs src-tauri/build.rs (tauri-build generates the permission manifests and the gen/schemas the capability file names); installing the npm dependencies runs the install scripts of sharp and esbuild (onlyBuiltDependencies); Daodan runs builds only in a container"
+ },
+ "traps": [
+  "dist/cli.js is tracked although .gitignore ignores dist: it is the rollup bundle of bin/ (pnpm run cli:build), checked against bin/ by the fast CI job, and the npm bin entry",
+  "src-tauri is a separate Cargo crate (name pake, lib app_lib) nested inside the npm package pake-cli, which ships it in files: there is no npm or Cargo workspace, and the CLI compiles the crate on the user's machine",
+  "the cli-build feature makes src-tauri/src/util.rs include src-tauri/.pake/pake.json and src-tauri/.pake/tauri.conf.json, which only exist after the CLI writes them (bin/helpers/merge.ts); src-tauri/capabilities/default.json names ../gen/schemas/desktop-schema.json, written by tauri-build",
+  "tauri.conf.json sets frontendDist ../dist, the CLI's own bundle folder: the shell has no front end of its own and loads the remote URL of pake.json, plus scripts injected from src-tauri/src/inject",
+  "rust-toolchain.toml at the repository root pins Rust 1.95.0 for the crate in src-tauri, Cargo.toml asks rust-version 1.85.0, and CI installs stable",
+  "NODE_VERSION and PNPM_VERSION are set in the env of four workflows and read by no step: the composite action .github/actions/setup-env hardcodes node 22 and pnpm 10.26.2",
+  "icns2png.py is a standalone maintenance script with no manifest; it imports PIL and pip-installs Pillow when it is missing; tests/browser/*.mjs import Playwright, which no manifest declares",
+  ".agents/skills/pake, .claude/skills/pake and .claude/skills/release are symbolic links",
+  "bin/options/icon.ts writes API keys of icon services in the source"
+ ],
+ "connections": [
+  {
+   "kind": "config-file",
+   "key": "src-tauri/.pake/pake.json",
+   "provided_by": [
+    "pake-cli"
+   ],
+   "used_by": [
+    "pake"
+   ],
+   "evidence": [
+    "bin/helpers/merge.ts",
+    "src-tauri/src/util.rs",
+    "src-tauri/build.rs"
+   ]
+  },
+  {
+   "kind": "process",
+   "key": "tauri build --features cli-build",
+   "provided_by": [
+    "pake"
+   ],
+   "used_by": [
+    "pake-cli"
+   ],
+   "evidence": [
+    "bin/builders/BaseBuilder.ts"
+   ]
+  }
+ ],
+ "cases": [
+  "nested-module",
+  "path-alias",
+  "locked-versions",
+  "version-range",
+  "transitive-not-direct",
+  "build-only-dependency",
+  "needs-build",
+  "generated-file",
+  "vendored-code",
+  "documentation-tree",
+  "binary-file",
+  "inherited-settings",
+  "build-variants",
+  "version-disagree",
+  "version-in-image",
+  "committed-ignored",
+  "symlinks",
+  "undeclared-imports",
+  "undeclared-connections",
+  "dot-folder-facts",
+  "saas-service",
+  "missing-file",
+  "build-generates-code",
+  "one-unit-many-parts",
+  "framework-per-unit",
+  "test-only-framework",
+  "scope-from-groups"
+ ]
+}

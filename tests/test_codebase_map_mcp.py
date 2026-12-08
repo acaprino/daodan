@@ -467,6 +467,21 @@ class MapServiceTests(unittest.TestCase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 self.service.events("example", **values)
 
+    def test_pipeline_cursor_advances_over_a_damaged_line(self):
+        from daodan.core.pipeline import events
+        self.create()
+        journal = self.service.root / "runs/example/snapshot" / events.JOURNAL
+        _, start = events.read(journal)
+        with journal.open("ab") as stream:
+            stream.write(b"incomplete event from an earlier writer\n")
+        events.Bus(journal).emit("step.finished", "done", step="assemble_graph")
+
+        page = self.service.events("example", limit=1, pipeline_after=start)["pipeline"]
+        self.assertEqual(page, {"events": [], "next_cursor": start + 1, "has_more": True})
+        page = self.service.events("example", limit=1, pipeline_after=page["next_cursor"])["pipeline"]
+        self.assertEqual([event["kind"] for event in page["events"]], ["step.finished"])
+        self.assertEqual((page["next_cursor"], page["has_more"]), (start + 2, False))
+
     def test_invalid_checkpoint_event_and_read_requests_fail_as_value_errors(self):
         self.create()
         with self.assertRaises(ValueError):
@@ -1218,7 +1233,7 @@ def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tm
 
         async def catalog():
             async with Client(server) as client:
-                return [(tool.name, list(tool.inputSchema.get("properties", {})))
+                return [(tool.name, list(tool.input_schema.get("properties", {})))
                         for tool in (await client.list_tools()).tools]
         tools = asyncio.run(catalog())
     else:
@@ -1261,7 +1276,7 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
 
         async def catalog():
             async with Client(server) as client:
-                return {tool.name: sorted(tool.inputSchema.get("properties", {}))
+                return {tool.name: sorted(tool.input_schema.get("properties", {}))
                         for tool in (await client.list_tools()).tools}
         tools = asyncio.run(catalog())
     else:

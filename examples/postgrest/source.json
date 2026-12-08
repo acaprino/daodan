@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/PostgREST/postgrest",
+  "commit": "ad0180282780070d4f8affe1fe3f557a3ca19c5a",
+  "licence": "MIT",
+  "why": "Haskell (Cabal and Stack, Nix-driven tooling) server that turns a Postgres schema into a REST API at run time: one cabal package with an internal hasql library, an admin server, a LISTEN/NOTIFY reload channel and commands that live in Nix shell scripts and GitHub Actions rather than in the manifest."
+}

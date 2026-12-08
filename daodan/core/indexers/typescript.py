@@ -68,6 +68,7 @@ from pathlib import Path
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.indexers import components
+from daodan.core.languages._treesitter import descendants
 
 # @sourcegraph/scip-typescript on npm. From 0.6.1 a package.json without a name no longer ends the search for a
 # file's package (sourcegraph/scip-typescript#527): before, a package's files below one (`24/outline/` of
@@ -76,7 +77,7 @@ VERSION = "0.6.2"
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript", "javascript", "vue", "svelte"),
-                                                 frozenset({"npm-package"}), True)
+                                                 frozenset({"npm-package", "nx-project"}), True)
 # The container's memory: on the host the run peaked at 2,264 MB on a real project (benchmarks/inference-audit, 13 November
 # 2026)
 MIN_FREE = 3 * 2**30
@@ -105,7 +106,6 @@ UNBOUND_CAUSES = {"any": "a member of a value of type any: only execution knows 
                   "mapped": "{}'s member has no declaration, the checker made it: the index names nothing there",
                   "undeclared": "{} declares no such member: only execution knows it"}
 T = preparation.T
-MANAGERS = ("npm", "pnpm", "yarn")  # the Node managers of `preparation.RESTORES`
 PEAK = "trap 'echo \"DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)\"' EXIT"
 # The indexer from npm without its install scripts, into `INDEXER`: its TypeScript is also the stylesheet graph's
 # (`css.tailwind_runner`).
@@ -144,7 +144,7 @@ NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node {UNBOUND} {WORK}\
 exit "$indexed"
 '''
 SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
-WORKSPACES = {"npm", "pnpm", "yarn", "lerna"}  # the pre-map's workspace tools whose members are packages
+WORKSPACES = {"npm", "pnpm", "yarn", "lerna", "nx"}  # the pre-map's workspace tools whose members are packages
 GRAMMARS = {".ts": "typescript", ".mts": "typescript", ".cts": "typescript", ".tsx": "tsx", ".js": "javascript",
             ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript"}
 PATTERNS = {"object_pattern", "array_pattern", "pair_pattern", "shorthand_property_identifier_pattern",
@@ -300,13 +300,10 @@ def _imported(root, name: str):
         clause = next((child for child in statement.named_children if child.type == "import_clause"), None)
         if source is None or clause is None:
             continue
-        stack = [clause]
-        while stack:
-            node = stack.pop()
+        for node in descendants(clause, named=True, mirrored=True):
             if node.type == "identifier" and node.text.decode("utf-8", errors="replace") == name and (
                     node.parent.type != "import_specifier" or node == node.parent.named_children[-1]):
                 return source
-            stack += node.named_children
     return None
 
 
@@ -416,17 +413,18 @@ def _tsconfig(project: Path, target: Path, files: list[str], base: str | None = 
 
 
 def _extending(project_dir: Path):
-    """Each tsconfig of the project outside `node_modules` with the file it extends: `(its path, the folder that
+    """Each tsconfig of the project outside `node_modules` with each file it extends: `(its path, the folder that
     holds it, the extended file from the project's root, the command that generates that one or None)`."""
+    from daodan.core.premap import tsc
     for config in sorted(project_dir.rglob("tsconfig*.json")):
         here = config.relative_to(project_dir).as_posix()
         if "node_modules" in here.split("/"):
             continue
-        extended = re.search(r'"extends"\s*:\s*"([^"]+)"', config.read_text(encoding="utf-8", errors="replace"))
-        if extended:
-            folder = posixpath.dirname(here) or "."
-            yield (here, folder, posixpath.normpath(posixpath.join(folder, extended.group(1))),
-                   GENERATORS.get(posixpath.normpath(extended.group(1)).split("/")[0]))
+        extends, _ = tsc.tsconfig_info(config.read_text(encoding="utf-8", errors="replace"))
+        folder = posixpath.dirname(here) or "."
+        for target in extends:
+            yield (here, folder, posixpath.normpath(posixpath.join(folder, target)),
+                   GENERATORS.get(posixpath.normpath(target).split("/")[0]))
 
 
 def generator(folder: str, command: str) -> str:
@@ -526,9 +524,10 @@ def structure(record: dict) -> dict:
 
 def _prepared(project_dir: Path, roots, refused=()) -> dict:
     """The restores of the package folders the pre-map names (`preparation.node_prepare`), from the manifest, the
-    lockfile and the pnpm workspace beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
-    names = ("package.json", "package-lock.json", "npm-shrinkwrap.json", "pnpm-workspace.yaml",
-             *(lock for manager in MANAGERS for lock in preparation.RESTORES[manager].get("locks", ())))
+    lockfile and workspace declarations beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
+    names = ("package.json", "pnpm-workspace.yaml", "lerna.json",
+             *(lock for spec in preparation.RESTORES.values() if spec.get("family") == "node"
+               for lock in spec.get("locks", ())))
     files = [posixpath.join(root, name) for root in sorted(roots) for name in names
              if (project_dir / root / name).is_file()]
     restored = preparation.node_prepare(files, lambda rel: (project_dir / rel).read_text(encoding="utf-8",

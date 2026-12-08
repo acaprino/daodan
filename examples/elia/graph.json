@@ -1,0 +1,619 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "elia",
+  "modules": [
+    {
+      "name": "elia_chat",
+      "root": ".",
+      "tool": "uv",
+      "manifest": "pyproject.toml",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python",
+        "css",
+        "toml",
+        "yaml",
+        "json",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">= 3.11",
+          "declared_in": "pyproject.toml:23"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".python-version:1"
+        }
+      ],
+      "technologies": [
+        "python",
+        "textual",
+        "click",
+        "click-default-group",
+        "rich",
+        "sqlmodel",
+        "sqlalchemy",
+        "aiosqlite",
+        "sqlite",
+        "greenlet",
+        "pydantic",
+        "litellm",
+        "google-generativeai",
+        "humanize",
+        "xdg-base-dirs",
+        "pyperclip",
+        "pyyaml",
+        "tiktoken",
+        "hatchling",
+        "uv",
+        "black",
+        "mypy",
+        "pre-commit",
+        "textual-dev",
+        "pyinstrument"
+      ],
+      "start": {
+        "command": "elia",
+        "declared_in": "pyproject.toml:26",
+        "surface": "tui"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "tui",
+      "description": "Textual terminal user interface for chatting with large language models, keeping conversations in a local SQLite database."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "elia_chat/config.py:48",
+        "pyproject.toml:19"
+      ],
+      "used_by": [
+        "elia_chat/widgets/chat.py::Chat.stream_agent_response"
+      ]
+    },
+    {
+      "registry": "anthropic",
+      "type": "servizio o API",
+      "declared_in": [
+        "elia_chat/config.py:80",
+        "pyproject.toml:19"
+      ],
+      "used_by": [
+        "elia_chat/widgets/chat.py::Chat.stream_agent_response"
+      ]
+    },
+    {
+      "registry": "geminiai",
+      "type": "servizio o API",
+      "declared_in": [
+        "elia_chat/config.py:121",
+        "pyproject.toml:17"
+      ],
+      "used_by": [
+        "elia_chat/widgets/chat.py::Chat.stream_agent_response"
+      ]
+    },
+    {
+      "name": "Configured model providers",
+      "type": "servizio o API",
+      "declared_in": [
+        "elia_chat/config.py:24",
+        "elia_chat/config.py:168"
+      ],
+      "used_by": [
+        "elia_chat/widgets/chat.py::Chat.stream_agent_response"
+      ]
+    },
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "pyproject.toml:14",
+        "elia_chat/database/database.py:11"
+      ],
+      "used_by": [
+        "elia_chat/database/database.py::create_database",
+        "elia_chat/database/database.py::get_session"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "altro",
+      "declared_in": [
+        "pyproject.toml:18"
+      ],
+      "used_by": [
+        "elia_chat/widgets/chatbox.py::SelectionTextArea.action_copy_to_clipboard",
+        "elia_chat/widgets/chatbox.py::Chatbox.action_copy_to_clipboard"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".pre-commit-config.yaml:4",
+        ".pre-commit-config.yaml:20",
+        "elia_chat/widgets/welcome.py:33"
+      ],
+      "used_by": [
+        ".pre-commit-config.yaml",
+        "elia_chat/widgets/welcome.py::Welcome._action_open_repo",
+        "elia_chat/widgets/welcome.py::Welcome._action_open_issues"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "elia_chat",
+        "name": "elia",
+        "kind": "console_script",
+        "at": "pyproject.toml:26",
+        "handler": "elia_chat/__main__.py::cli"
+      },
+      {
+        "module": "elia_chat",
+        "name": "python -m elia_chat",
+        "kind": "module_main",
+        "at": "elia_chat/__main__.py:124",
+        "handler": "elia_chat/__main__.py::cli"
+      },
+      {
+        "module": "elia_chat",
+        "name": "python -m elia_chat.app",
+        "kind": "module_main",
+        "at": "elia_chat/app.py:144",
+        "handler": "elia_chat/app.py::Elia"
+      },
+      {
+        "module": "elia_chat",
+        "name": "python -m elia_chat.database.import_chatgpt",
+        "kind": "module_main",
+        "at": "elia_chat/database/import_chatgpt.py:81",
+        "handler": "elia_chat/database/import_chatgpt.py::import_chatgpt_data"
+      }
+    ],
+    "command": [
+      {
+        "module": "elia_chat",
+        "name": "elia [default] [PROMPT] -m MODEL -i",
+        "at": "elia_chat/__main__.py:47",
+        "handler": "elia_chat/__main__.py::default"
+      },
+      {
+        "module": "elia_chat",
+        "name": "elia reset",
+        "at": "elia_chat/__main__.py:76",
+        "handler": "elia_chat/__main__.py::reset"
+      },
+      {
+        "module": "elia_chat",
+        "name": "elia import FILE",
+        "at": "elia_chat/__main__.py:107",
+        "handler": "elia_chat/__main__.py::import_file_to_db"
+      }
+    ],
+    "screen": [
+      {
+        "module": "elia_chat",
+        "name": "Home",
+        "at": "elia_chat/screens/home_screen.py:27",
+        "symbol": "elia_chat/screens/home_screen.py::HomeScreen"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat screen",
+        "at": "elia_chat/screens/chat_screen.py:13",
+        "symbol": "elia_chat/screens/chat_screen.py::ChatScreen"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Session Options",
+        "at": "elia_chat/widgets/chat_options.py:48",
+        "symbol": "elia_chat/widgets/chat_options.py::OptionsModal"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat details",
+        "at": "elia_chat/screens/chat_details.py:16",
+        "symbol": "elia_chat/screens/chat_details.py::ChatDetails"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Rename chat",
+        "at": "elia_chat/screens/rename_chat_screen.py:9",
+        "symbol": "elia_chat/screens/rename_chat_screen.py::RenameChat"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Help",
+        "at": "elia_chat/screens/help_screen.py:8",
+        "symbol": "elia_chat/screens/help_screen.py::HelpScreen"
+      }
+    ],
+    "action": [
+      {
+        "module": "elia_chat",
+        "label": "Send message (ctrl+j, alt+enter)",
+        "in": "elia_chat/screens/home_screen.py",
+        "at": "elia_chat/screens/home_screen.py:39",
+        "handler": "elia_chat/screens/home_screen.py::HomeScreen.action_send_message"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Options (o, ctrl+o)",
+        "in": "elia_chat/screens/home_screen.py",
+        "at": "elia_chat/screens/home_screen.py:48",
+        "handler": "elia_chat/screens/home_screen.py::HomeScreen.action_options"
+      },
+      {
+        "module": "elia_chat",
+        "label": "New chat from the home prompt",
+        "in": "elia_chat/screens/home_screen.py",
+        "at": "elia_chat/screens/home_screen.py:94",
+        "handler": "elia_chat/screens/home_screen.py::HomeScreen.create_new_chat"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Open chat",
+        "in": "elia_chat/widgets/chat_list.py",
+        "at": "elia_chat/widgets/chat_list.py:98",
+        "handler": "elia_chat/widgets/chat_list.py::ChatList.post_chat_opened"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Archive chat (a)",
+        "in": "elia_chat/widgets/chat_list.py",
+        "at": "elia_chat/widgets/chat_list.py:70",
+        "handler": "elia_chat/widgets/chat_list.py::ChatList.action_archive_chat"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Send message in a chat",
+        "in": "elia_chat/widgets/chat.py",
+        "at": "elia_chat/widgets/chat.py:273",
+        "handler": "elia_chat/widgets/chat.py::Chat.user_chat_message_submitted"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Rename (ctrl+r)",
+        "in": "elia_chat/widgets/chat.py",
+        "at": "elia_chat/widgets/chat.py:42",
+        "handler": "elia_chat/widgets/chat.py::Chat.action_rename"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Chat info (f2)",
+        "in": "elia_chat/widgets/chat.py",
+        "at": "elia_chat/widgets/chat.py:58",
+        "handler": "elia_chat/widgets/chat.py::Chat.action_details"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Copy full message (y, c)",
+        "in": "elia_chat/widgets/chatbox.py",
+        "at": "elia_chat/widgets/chatbox.py:224",
+        "handler": "elia_chat/widgets/chatbox.py::Chatbox.action_copy_to_clipboard"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Help (f1, ?)",
+        "in": "elia_chat/app.py",
+        "at": "elia_chat/app.py:33",
+        "handler": "elia_chat/app.py::Elia.action_help"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Model and system message changed",
+        "in": "elia_chat/widgets/chat_options.py",
+        "at": "elia_chat/widgets/chat_options.py:107",
+        "handler": "elia_chat/widgets/chat_options.py::OptionsModal.update_state"
+      }
+    ],
+    "event": [
+      {
+        "module": "elia_chat",
+        "name": "Elia.on_mount",
+        "kind": "textual_lifecycle",
+        "at": "elia_chat/app.py:74",
+        "handler": "elia_chat/app.py::Elia.on_mount"
+      },
+      {
+        "module": "elia_chat",
+        "name": "HomeScreen ScreenResume",
+        "kind": "textual_lifecycle",
+        "at": "elia_chat/screens/home_screen.py:77",
+        "handler": "elia_chat/screens/home_screen.py::HomeScreen.reload_screen"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat.on_mount",
+        "kind": "textual_lifecycle",
+        "at": "elia_chat/widgets/chat.py:100",
+        "handler": "elia_chat/widgets/chat.py::Chat.on_mount"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat.AgentResponseComplete",
+        "kind": "textual_message",
+        "at": "elia_chat/screens/chat_screen.py:52",
+        "handler": "elia_chat/screens/chat_screen.py::ChatScreen.agent_response_complete"
+      },
+      {
+        "module": "elia_chat",
+        "name": "TitleStatic.ChatRenamed",
+        "kind": "textual_message",
+        "at": "elia_chat/widgets/chat.py:291",
+        "handler": "elia_chat/widgets/chat.py::Chat.handle_chat_rename"
+      },
+      {
+        "module": "elia_chat",
+        "name": "runtime-config-updated signal",
+        "kind": "textual_signal",
+        "at": "elia_chat/widgets/app_header.py:39",
+        "handler": "elia_chat/widgets/app_header.py::AppHeader.on_mount"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "elia_chat/widgets/chat.py:173",
+      "to": "openai",
+      "what": "streaming chat completion through litellm.acompletion for OpenAI models"
+    },
+    {
+      "caller": "elia_chat/widgets/chat.py:173",
+      "to": "anthropic",
+      "what": "streaming chat completion through litellm.acompletion for Claude models"
+    },
+    {
+      "caller": "elia_chat/widgets/chat.py:173",
+      "to": "geminiai",
+      "what": "streaming chat completion through litellm.acompletion for gemini/ models"
+    },
+    {
+      "caller": "elia_chat/widgets/chat.py:173",
+      "to": "Configured model providers",
+      "what": "streaming chat completion with the api_base and api_key of a model from config.toml"
+    },
+    {
+      "caller": "elia_chat/widgets/chatbox.py:149",
+      "to": "System clipboard",
+      "what": "copies the selected text or the whole message"
+    },
+    {
+      "caller": "elia_chat/widgets/chatbox.py:290",
+      "to": "System clipboard",
+      "what": "copies the whole message from a message box"
+    },
+    {
+      "caller": "elia_chat/widgets/welcome.py:33",
+      "to": "github",
+      "what": "opens the repository page in the web browser"
+    },
+    {
+      "caller": "elia_chat/widgets/welcome.py:38",
+      "to": "github",
+      "what": "opens the issues page in the web browser"
+    }
+  ],
+  "stores": {
+    "elia.sqlite/chat": {
+      "node_type": "entità",
+      "kind": "SQLite table in xdg_data_home()/elia/elia.sqlite",
+      "declared_in": [
+        "elia_chat/database/models.py:52",
+        "elia_chat/database/database.py:10"
+      ],
+      "writes": [
+        "elia_chat/chats_manager.py::ChatsManager.create_chat",
+        "elia_chat/chats_manager.py::ChatsManager.archive_chat",
+        "elia_chat/database/models.py::ChatDao.rename_chat",
+        "elia_chat/database/import_chatgpt.py::import_chatgpt_data"
+      ],
+      "reads": [
+        "elia_chat/database/models.py::ChatDao.all",
+        "elia_chat/database/models.py::ChatDao.from_id",
+        "elia_chat/chats_manager.py::ChatsManager.get_messages",
+        "elia_chat/chats_manager.py::ChatsManager.add_message_to_chat"
+      ],
+      "through": {
+        "writes": [
+          "elia_chat/app.py::Elia.launch_chat",
+          "elia_chat/widgets/chat_list.py::ChatList.action_archive_chat",
+          "elia_chat/widgets/chat.py::Chat.handle_chat_rename",
+          "elia_chat/__main__.py::import_file_to_db"
+        ],
+        "reads": [
+          "elia_chat/widgets/chat_list.py::ChatList.load_chats",
+          "elia_chat/screens/home_screen.py::HomeScreen.open_chat_screen"
+        ]
+      }
+    },
+    "elia.sqlite/message": {
+      "node_type": "entità",
+      "kind": "SQLite table in xdg_data_home()/elia/elia.sqlite",
+      "declared_in": [
+        "elia_chat/database/models.py:24"
+      ],
+      "writes": [
+        "elia_chat/chats_manager.py::ChatsManager.create_chat",
+        "elia_chat/chats_manager.py::ChatsManager.add_message_to_chat",
+        "elia_chat/database/import_chatgpt.py::import_chatgpt_data"
+      ],
+      "reads": [
+        "elia_chat/database/models.py::ChatDao.all",
+        "elia_chat/database/models.py::ChatDao.from_id",
+        "elia_chat/chats_manager.py::ChatsManager.get_messages"
+      ],
+      "through": {
+        "writes": [
+          "elia_chat/app.py::Elia.launch_chat",
+          "elia_chat/widgets/chat.py::Chat.new_user_message",
+          "elia_chat/screens/chat_screen.py::ChatScreen.agent_response_complete",
+          "elia_chat/__main__.py::import_file_to_db"
+        ],
+        "reads": [
+          "elia_chat/widgets/chat_list.py::ChatList.load_chats",
+          "elia_chat/screens/home_screen.py::HomeScreen.open_chat_screen"
+        ]
+      }
+    },
+    "elia.sqlite/system_prompt": {
+      "node_type": "entità",
+      "kind": "SQLite table created by create_all, never read or written",
+      "declared_in": [
+        "elia_chat/database/models.py:13"
+      ],
+      "writes": [],
+      "reads": []
+    },
+    "elia.sqlite": {
+      "node_type": "database",
+      "kind": "SQLite database file in xdg_data_home()/elia",
+      "declared_in": [
+        "elia_chat/database/database.py:10"
+      ],
+      "writes": [
+        "elia_chat/database/database.py::create_database",
+        "elia_chat/__main__.py::reset"
+      ],
+      "reads": [
+        "elia_chat/__main__.py::create_db_if_not_exists"
+      ]
+    },
+    "config/config.toml": {
+      "node_type": "filesystem",
+      "kind": "TOML file in xdg_config_home()/elia",
+      "declared_in": [
+        "elia_chat/locations.py:23"
+      ],
+      "writes": [
+        "elia_chat/__main__.py::load_or_create_config_file"
+      ],
+      "reads": [
+        "elia_chat/__main__.py::load_or_create_config_file"
+      ]
+    },
+    "data/themes": {
+      "node_type": "filesystem",
+      "kind": "folder of user theme YAML files in xdg_data_home()/elia/themes",
+      "declared_in": [
+        "elia_chat/locations.py:28"
+      ],
+      "writes": [],
+      "reads": [
+        "elia_chat/themes.py::load_user_themes"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "ELIA_SYSTEM_PROMPT",
+      "declared_in": [
+        "elia_chat/config.py:163"
+      ],
+      "reads": [
+        "elia_chat/config.py:162"
+      ],
+      "note": "Default of LaunchConfig.system_prompt, read when the module is imported; the system_prompt key of config.toml overrides it."
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "declared_in": [
+        "elia_chat/screens/help_screen.py:25"
+      ],
+      "reads": [],
+      "note": "Read by litellm, not by the project's code; a model's api_key in config.toml replaces it."
+    },
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "declared_in": [
+        "elia_chat/screens/help_screen.py:26"
+      ],
+      "reads": [],
+      "note": "Read by litellm, not by the project's code."
+    },
+    {
+      "key": "GEMINI_API_KEY",
+      "declared_in": [
+        "README.md:25"
+      ],
+      "reads": [],
+      "note": "Read by litellm for gemini/ models; only README.md names it."
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "declared_in": [
+        "elia_chat/locations.py:14"
+      ],
+      "reads": [
+        "elia_chat/locations.py:14"
+      ],
+      "note": "Read by xdg_base_dirs.xdg_data_home(); places elia.sqlite and the themes folder."
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [
+        "elia_chat/locations.py:19"
+      ],
+      "reads": [
+        "elia_chat/locations.py:19"
+      ],
+      "note": "Read by xdg_base_dirs.xdg_config_home(); places config.toml."
+    },
+    {
+      "key": "config.toml",
+      "declared_in": [
+        "elia_chat/config.py:151"
+      ],
+      "reads": [
+        "elia_chat/__main__.py:33"
+      ],
+      "note": "Keys default_model, system_prompt, message_code_theme, theme and [[models]] (name, id, display_name, provider, api_key, api_base, organization, description, product, temperature, max_retries)."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Elia is a terminal TUI and CLI with no HTTP server: routes is empty; flows enter through Click commands, key bindings and Textual messages",
+      "class": "no_http_routes"
+    },
+    {
+      "what": "The model provider is chosen at run time by litellm from the model name (gpt-*, claude-*, gemini/*, any provider/ prefix written in config.toml); the external calls of chat.py:173 are one call that reaches whichever provider the selected model names",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "Provider API keys are read inside litellm, outside the repository",
+      "class": "outside_repository"
+    },
+    {
+      "what": "textual is installed from ../textual by uv ([tool.uv.sources]); the folder is not in the checkout",
+      "class": "missing_file"
+    },
+    {
+      "what": "uv.lock records elia-chat 1.9.0 while pyproject.toml declares 1.10.0",
+      "class": "stale_lockfile"
+    },
+    {
+      "what": "tests/ holds only an empty __init__.py: there are no test entry points",
+      "class": "no_tests"
+    },
+    {
+      "what": "elia_chat/widgets/token_analysis.py, elia_chat/time_display.py and elia_chat/launch_args.py are imported by no other module",
+      "class": "dead_code"
+    },
+    {
+      "what": "rich, sqlalchemy, yaml and tiktoken are imported directly but only installed as transitive dependencies",
+      "class": "transitive_import"
+    }
+  ]
+}

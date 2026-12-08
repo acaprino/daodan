@@ -178,15 +178,11 @@ class _Snapshot:
 
 def _parameters_read(facts: flows.Facts, owner: dict, tree, node) -> list[str]:
     """The names written in a node that the engine reads as a parameter of the function itself."""
-    found, stack = [], [node]
-    while stack:
-        item = stack.pop()
-        if item.type in flows.NAMES and any(
+    return [entries._text(tree.source, item)
+            for item in entries._treesitter.descendants(node, named=True, mirrored=True)
+            if item.type in flows.NAMES and any(
                 read["caller"] == owner["id"] and read.get("detail") == "parameter"
-                for read in facts.reads.get((owner["file"], *entries._at(item)), ())):
-            found.append(entries._text(tree.source, item))
-        stack.extend(item.named_children)
-    return found
+                for read in facts.reads.get((owner["file"], *entries._at(item)), ()))]
 
 
 def _place(owner: dict, tree, declaration: dict, name: str) -> tuple[int | None, str]:

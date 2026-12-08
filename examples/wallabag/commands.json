@@ -1,180 +1,3493 @@
-{"schema": "daodan/real-commands-expected/v1", "case": "wallabag", "commit": "15a90c68cde2aaf2591740c949449e07ac477f32", "made": "2026-11-29",
-"commands": [
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/phpunit", "--testsuite", "unit", "-v", "--coverage-clover=.coverage/unit.xml", "--log-junit=.coverage/unit.junit.xml"], "runner": "phpunit", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:104", "has": "bin/phpunit --testsuite unit", "also_in": [".github/workflows/continuous-integration.yml:328", ".github/workflows/continuous-integration.yml:542"], "needs": {"env": [{"name": "SYMFONY_DEPRECATIONS_HELPER", "at": ".github/workflows/continuous-integration.yml:103"}, {"name": "DOCTRINE_DEPRECATIONS", "at": ".github/workflows/continuous-integration.yml:12"}], "tools": [{"name": "PHP 8.2, 8.3 or 8.4 with pcov", "at": ".github/workflows/continuous-integration.yml:59"}, {"name": "ramsey/composer-install", "at": ".github/workflows/continuous-integration.yml:88"}]}, "before": [{"root": ".", "argv": ["yarn", "install"], "declared_in": ".github/workflows/continuous-integration.yml:93"}, {"root": ".", "argv": ["yarn", "build:dev"], "declared_in": ".github/workflows/continuous-integration.yml:96"}, {"root": ".", "argv": ["mkdir", "-p", ".coverage"], "declared_in": ".github/workflows/continuous-integration.yml:99"}], "what": "Runs the unit suite with coverage.", "note": "The bootstrap stops before the database when the suite is unit (tests/bootstrap.php:12). Composer dependencies come from an action, which has no command words.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/phpunit", "--testsuite", "integration", "-v", "--coverage-clover=.coverage/integration.xml", "--log-junit=.coverage/integration.junit.xml"], "runner": "phpunit", "scope": "integration", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:153", "has": "bin/phpunit --testsuite integration", "also_in": [".github/workflows/continuous-integration.yml:377", ".github/workflows/continuous-integration.yml:591"], "needs": {"services": [{"name": "rabbitmq", "at": ".github/workflows/continuous-integration.yml:31"}, {"name": "redis", "at": ".github/workflows/continuous-integration.yml:35"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/continuous-integration.yml:26"}, {"name": "SYMFONY_DEPRECATIONS_HELPER", "at": ".github/workflows/continuous-integration.yml:152"}, {"name": "DOCTRINE_DEPRECATIONS", "at": ".github/workflows/continuous-integration.yml:12"}], "tools": [{"name": "PHP 8.2, 8.3 or 8.4 with pcov", "at": ".github/workflows/continuous-integration.yml:59"}, {"name": "ramsey/composer-install", "at": ".github/workflows/continuous-integration.yml:88"}]}, "before": [{"root": ".", "argv": ["yarn", "install"], "declared_in": ".github/workflows/continuous-integration.yml:93"}, {"root": ".", "argv": ["yarn", "build:dev"], "declared_in": ".github/workflows/continuous-integration.yml:96"}, {"root": ".", "argv": ["mkdir", "-p", ".coverage"], "declared_in": ".github/workflows/continuous-integration.yml:99"}], "what": "Runs the integration suite with coverage.", "note": "SQLite, MySQL or PostgreSQL by the matrix. The job phpunit-without-rmq-redis (line 471) runs it without the two services.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/phpunit", "--testsuite", "functional", "-v", "--coverage-clover=.coverage/functional.xml", "--log-junit=.coverage/functional.junit.xml"], "runner": "phpunit", "scope": "integration", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:202", "has": "bin/phpunit --testsuite functional", "also_in": [".github/workflows/continuous-integration.yml:426", ".github/workflows/continuous-integration.yml:640"], "needs": {"services": [{"name": "rabbitmq", "at": ".github/workflows/continuous-integration.yml:31"}, {"name": "redis", "at": ".github/workflows/continuous-integration.yml:35"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/continuous-integration.yml:26"}, {"name": "SYMFONY_DEPRECATIONS_HELPER", "at": ".github/workflows/continuous-integration.yml:201"}, {"name": "DOCTRINE_DEPRECATIONS", "at": ".github/workflows/continuous-integration.yml:12"}], "tools": [{"name": "PHP 8.2, 8.3 or 8.4 with pcov", "at": ".github/workflows/continuous-integration.yml:59"}, {"name": "ramsey/composer-install", "at": ".github/workflows/continuous-integration.yml:88"}]}, "before": [{"root": ".", "argv": ["yarn", "install"], "declared_in": ".github/workflows/continuous-integration.yml:93"}, {"root": ".", "argv": ["yarn", "build:dev"], "declared_in": ".github/workflows/continuous-integration.yml:96"}, {"root": ".", "argv": ["mkdir", "-p", ".coverage"], "declared_in": ".github/workflows/continuous-integration.yml:99"}], "what": "Runs the functional suite with coverage.", "note": "Requests go through Symfony's in-process client, not a browser (tests/functional/WallabagTestCase.php:25). The job phpunit-without-rmq-redis runs it without the two services.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag", "root": ".", "argv": ["yarn", "install"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:93", "has": "yarn install", "also_in": [".github/workflows/continuous-integration.yml:317", ".github/workflows/continuous-integration.yml:531", ".github/workflows/continuous-integration.yml:716", ".github/workflows/coding-standards.yml:54"], "needs": {"tools": [{"name": "Node of .nvmrc", "at": ".github/workflows/continuous-integration.yml:70"}]}, "what": "Installs the front-end dependencies.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["yarn", "build:dev"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:96", "has": "yarn build:dev", "also_in": [".github/workflows/continuous-integration.yml:320", ".github/workflows/continuous-integration.yml:534"], "before": [{"root": ".", "argv": ["yarn", "install"], "declared_in": ".github/workflows/continuous-integration.yml:93"}], "what": "Builds the assets for development.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["yarn", "build:prod"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:722", "has": "yarn build:prod", "needs": {"env": [{"name": "CODECOV_TOKEN", "at": ".github/workflows/continuous-integration.yml:721"}]}, "before": [{"root": ".", "argv": ["yarn", "install"], "declared_in": ".github/workflows/continuous-integration.yml:716"}], "what": "Builds the assets for production and uploads the size of the bundles.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["sudo", "mysql", "-u", "root", "-p$MYSQL_ROOT_PASSWORD", "-h", "127.0.0.1", "-e", "CREATE DATABASE wallabag_test"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:77", "has": "CREATE DATABASE wallabag_test", "also_in": [".github/workflows/continuous-integration.yml:301", ".github/workflows/continuous-integration.yml:515", ".github/workflows/coding-standards.yml:44"], "before": [{"root": ".", "argv": ["sudo", "systemctl", "start", "mysql.service"], "declared_in": ".github/workflows/continuous-integration.yml:76"}], "what": "Creates the MySQL test database on the CI runner.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["createdb", "-h", "localhost", "-p", "5432", "-U", "wallabag", "wallabag_test"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/continuous-integration.yml:84", "has": "createdb -h localhost", "also_in": [".github/workflows/continuous-integration.yml:308", ".github/workflows/continuous-integration.yml:522"], "needs": {"env": [{"name": "PGPASSWORD", "at": ".github/workflows/continuous-integration.yml:15"}]}, "before": [{"root": ".", "argv": ["sudo", "systemctl", "start", "postgresql"], "declared_in": ".github/workflows/continuous-integration.yml:82"}], "what": "Creates the PostgreSQL test database on the CI runner.", "note": "The line between the two, which creates the role, holds a password and was not read.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "cache:clear", "--env=test"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/coding-standards.yml:71", "has": "cache:clear --env=test", "what": "Compiles the test container that PHPStan reads.", "in_daodan": "not measured"},
-
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["make", "test"], "runner": "phpunit", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:73", "has": "test: ## Launch wallabag testsuite", "what": "Runs the three suites together.", "note": "Runs inside the php container when the Compose stack is up (Makefile:14).", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["$(PHP_NO_XDEBUG)", "-dmemory_limit=-1", "bin/phpunit", "-v", "$(PHPUNIT_PATH_ARGS)"], "shell": true, "runner": "phpunit", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:74", "has": "bin/phpunit -v", "inside": "Makefile", "what": "Runs every suite of phpunit.xml.dist.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["make", "test-unit"], "runner": "phpunit", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:76", "has": "test-unit:", "what": "Runs the unit suite.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["$(PHP_NO_XDEBUG)", "-dmemory_limit=-1", "bin/phpunit", "--testsuite", "unit", "-v", "$(PHPUNIT_PATH_ARGS)"], "shell": true, "runner": "phpunit", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:77", "has": "--testsuite unit -v", "inside": "Makefile", "what": "Runs the unit suite.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["make", "test-integration"], "runner": "phpunit", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:79", "has": "test-integration:", "what": "Runs the integration suite.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["$(PHP_NO_XDEBUG)", "-dmemory_limit=-1", "bin/phpunit", "--testsuite", "integration", "-v", "$(PHPUNIT_PATH_ARGS)"], "shell": true, "runner": "phpunit", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:80", "has": "--testsuite integration -v", "inside": "Makefile", "what": "Runs the integration suite.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["make", "test-functional"], "runner": "phpunit", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:82", "has": "test-functional:", "what": "Runs the functional suite.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["$(PHP_NO_XDEBUG)", "-dmemory_limit=-1", "bin/phpunit", "--testsuite", "functional", "-v", "$(PHPUNIT_PATH_ARGS)"], "shell": true, "runner": "phpunit", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:83", "has": "--testsuite functional -v", "inside": "Makefile", "what": "Runs the functional suite.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "wallabag/wallabag", "root": ".", "argv": ["bin/phpunit"], "runner": "phpunit", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "phpunit.xml.dist:14", "has": "<testsuites>", "what": "Runs the suites the PHPUnit configuration declares.", "note": "Composer puts the runner in bin (composer.json:243).", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "doctrine:database:drop", "--force", "--env=test", "--no-debug"], "source": "project", "grade": "dichiarato", "declared_in": "tests/bootstrap.php:22", "has": "doctrine:database:drop", "inside": "tests/bootstrap.php", "what": "Drops the test database before a full run.", "note": "The bootstrap runs it itself, for every suite but unit; it writes the console path from its own folder.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "doctrine:database:create", "--env=test", "--no-debug"], "source": "project", "grade": "dichiarato", "declared_in": "tests/bootstrap.php:31", "has": "doctrine:database:create", "inside": "tests/bootstrap.php", "what": "Creates the test database.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "doctrine:migrations:migrate", "--no-interaction", "--env=test", "--no-debug", "-vv"], "source": "project", "grade": "dichiarato", "declared_in": "tests/bootstrap.php:39", "has": "doctrine:migrations:migrate", "inside": "tests/bootstrap.php", "what": "Creates the schema of the test database.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "doctrine:fixtures:load", "--no-interaction", "--env=test", "--no-debug"], "source": "project", "grade": "dichiarato", "declared_in": "tests/bootstrap.php:59", "has": "doctrine:fixtures:load", "inside": "tests/bootstrap.php", "what": "Loads the test fixtures, with their users.", "in_daodan": "not measured"},
-
-{"kind": "starts", "unit": "wallabag/wallabag", "interface": "Web application", "root": ".", "argv": ["php", "bin/console", "--env=dev", "server:run", "0.0.0.0:8000"], "source": "project", "grade": "dichiarato", "declared_in": "docker/php/Dockerfile:101", "has": "server:run", "port": 8000, "port_in": "docker/php/Dockerfile:101", "surface": "web", "needs": {"commands": [{"name": "make dev-setup", "at": "Makefile:52"}], "files": [{"name": "docker/php/env", "at": "compose.yaml:33"}], "services": [{"name": "redis", "at": "compose.yaml:46"}]}, "what": "Serves the site in development from the php container.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "wallabag/wallabag", "interface": "Web application", "root": ".", "argv": ["make", "run"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:63", "has": "run: ## Run the built-in server", "port": 8000, "port_in": "app/config/env_fallback.yml:4", "surface": "web", "needs": {"commands": [{"name": "make dev-setup", "at": "Makefile:52"}], "tools": [{"name": "PHP", "at": "composer.json"}]}, "what": "Serves the site in development.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "wallabag/wallabag", "interface": "Web application", "root": ".", "argv": ["$(PHP)", "bin/console", "server:run", "--env=dev"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:64", "has": "server:run --env=dev", "inside": "Makefile", "port": 8000, "port_in": "app/config/env_fallback.yml:4", "surface": "web", "needs": {"commands": [{"name": "make dev-setup", "at": "Makefile:52"}]}, "what": "Serves the site with the built-in server of PHP.", "note": "The command writes no port: it is the default of the server bundle, the one of the default base address.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "wallabag/wallabag", "interface": "Web application", "root": ".", "argv": ["bin/console", "server:run", "--env=prod"], "source": "project", "grade": "dichiarato", "from_docs": true, "declared_in": "doc/content/developer/front_end.md:34", "has": "server:run --env=prod", "configured_in": "app/config/config_prod.yml:1", "port": 8000, "port_in": "app/config/env_fallback.yml:4", "surface": "web", "what": "Serves the site in production mode to check a production build.", "note": "The server bundle is registered only in dev (app/AppKernel.php:85), so the documented command has no such command in prod.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": null, "whole_system": true, "interface": "Web application", "root": ".", "argv": ["make", "dev-docker-up"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:46", "has": "dev-docker-up:", "port": 8000, "port_in": "compose.yaml:42", "ports": [{"service": "php", "port": 8000, "port_in": "compose.yaml:42"}], "surface": "web", "needs": {"files": [{"name": "docker/php/env", "at": "compose.yaml:33"}], "tools": [{"name": "Docker Compose", "at": "Makefile:47"}]}, "what": "Starts the development containers.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": null, "whole_system": true, "interface": "Web application", "root": ".", "argv": ["docker", "compose", "up", "-d"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:47", "has": "docker compose up -d", "inside": "Makefile", "port": 8000, "port_in": "compose.yaml:42", "ports": [{"service": "php", "port": 8000, "port_in": "compose.yaml:42"}], "surface": "web", "needs": {"files": [{"name": "docker/php/env", "at": "compose.yaml:33"}]}, "what": "Starts PHP and Redis in containers.", "note": "The first start needs make dev-setup after it: the stack mounts the checkout and installs nothing.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": null, "whole_system": true, "interface": "Web application", "root": ".", "argv": ["make", "dev"], "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:61", "has": "dev: dev-setup run", "port": 8000, "port_in": "app/config/env_fallback.yml:4", "surface": "web", "needs": {"tools": [{"name": "PHP", "at": "composer.json"}, {"name": "Composer", "at": "Makefile:53"}, {"name": "Yarn", "at": "Makefile:15"}]}, "what": "Installs everything for development and serves the site.", "note": "The installer asks questions.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "wallabag/wallabag", "root": ".", "argv": ["bin/console", "wallabag:import:redis-worker", "--env=prod", "pocket_csv", "-vv"], "source": "project", "grade": "dichiarato", "from_docs": true, "declared_in": "doc/content/admin/asynchronous.md:126", "has": "wallabag:import:redis-worker --env=prod pocket_csv", "configured_in": "src/Command/Import/RedisWorkerCommand.php:16", "needs": {"services": [{"name": "redis", "at": "app/config/services.yml:252"}], "env": [{"name": "REDIS_URL", "at": "app/config/services.yml:252"}]}, "what": "Runs the worker of one Redis import queue.", "note": "One worker per source, 13 queues; the line sends its output to a log file. The setting import_with_redis must be on.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "wallabag/wallabag", "root": ".", "argv": ["bin/console", "rabbitmq:consumer", "--env=prod", "import_pocket_csv", "-w"], "source": "project", "grade": "dichiarato", "from_docs": true, "declared_in": "doc/content/admin/asynchronous.md:59", "has": "rabbitmq:consumer --env=prod import_pocket_csv", "configured_in": "app/config/config.yml:318", "needs": {"services": [{"name": "rabbitmq", "at": "app/config/config.yml:250"}], "env": [{"name": "RABBITMQ_URL", "at": "app/config/config.yml:250"}]}, "what": "Runs the consumer of one RabbitMQ import queue.", "note": "One consumer per source, 13 queues. The setting import_with_rabbitmq must be on.", "in_daodan": "not measured"},
-
-{"kind": "prepares", "unit": "wallabag/wallabag", "targets": ["wallabag/wallabag", "wallabag"], "root": ".", "argv": ["make", "dev-setup"], "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:52", "has": "dev-setup:", "what": "Installs the dependencies, builds the assets and runs the installer.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["$(COMPOSER)", "install"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:54", "has": "$(COMPOSER) install", "inside": "Makefile", "what": "Installs the PHP dependencies.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "targets": ["wallabag"], "root": ".", "argv": ["$(YARN)", "install"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:55", "has": "$(YARN) install", "also_in": ["Makefile:70"], "inside": "Makefile", "what": "Installs the front-end dependencies.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["$(YARN)", "build:dev"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:56", "has": "$(YARN) build:dev", "inside": "Makefile", "what": "Builds the assets for development.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["$(PHP)", "bin/console", "wallabag:install", "--env=dev"], "shell": true, "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:57", "has": "wallabag:install --env=dev", "inside": "Makefile", "what": "Creates the database, the first administrator, the default settings and the sample data.", "note": "It asks for the first user; with -n it takes the defaults written in the command.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["make", "install"], "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:40", "has": "install: ## Install wallabag", "needs": {"env": [{"name": "ENV", "at": "Makefile:8"}]}, "what": "Installs the latest release for production.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["./scripts/install.sh", "$(ENV)"], "shell": true, "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:41", "has": "./scripts/install.sh", "inside": "Makefile", "what": "Checks out the newest tag and installs it.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["$COMPOSER_COMMAND", "install", "--no-dev", "-o", "--prefer-dist"], "shell": true, "env": {"APP_ENV": "$ENV"}, "source": "project", "grade": "dichiarato", "declared_in": "scripts/install.sh:40", "has": "install --no-dev -o --prefer-dist", "inside": "scripts/install.sh", "what": "Installs the PHP dependencies without the development ones.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "wallabag:install", "--env=$ENV"], "shell": true, "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/install.sh:41", "has": "wallabag:install --env=$ENV", "inside": "scripts/install.sh", "what": "Runs the installer.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["make", "update"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:43", "has": "update: ## Update", "what": "Updates an installation made with git to the latest release.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["./scripts/update.sh", "$(ENV)"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:44", "has": "./scripts/update.sh", "inside": "Makefile", "what": "Checks out the newest stable tag and updates to it.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["$COMPOSER_COMMAND", "install", "--no-dev", "-o", "--prefer-dist"], "shell": true, "env": {"SYMFONY_ENV": "$ENV"}, "source": "project", "grade": "dichiarato", "declared_in": "scripts/update.sh:56", "has": "install --no-dev -o --prefer-dist", "inside": "scripts/update.sh", "what": "Installs the PHP dependencies of the new release.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "doctrine:migrations:migrate", "--no-interaction", "--env=$ENV"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/update.sh:57", "has": "doctrine:migrations:migrate", "inside": "scripts/update.sh", "what": "Runs the new migrations.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "cache:clear", "--env=$ENV"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/update.sh:58", "has": "cache:clear", "inside": "scripts/update.sh", "what": "Clears the cache after an update.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["bin/console", "cache:clear", "--no-warmup"], "source": "project", "grade": "dichiarato", "declared_in": "composer.json:261", "has": "cache:clear --no-warmup", "inside": "composer.json", "what": "Clears the cache after every composer install or update.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["bin/console", "assets:install", "web", "--symlink", "--relative"], "source": "project", "grade": "dichiarato", "declared_in": "composer.json:262", "has": "assets:install web", "inside": "composer.json", "what": "Links the files of the bundles into web after every composer install or update.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "wallabag:install", "--env=$ENV", "-n"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/release.sh:16", "has": "wallabag:install", "inside": "scripts/release.sh", "what": "Runs the installer without questions, in the folder of the release.", "note": "The one declared form of the installer that waits for nobody.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["composer", "install", "-n", "--no-dev"], "shell": true, "env": {"APP_ENV": "$ENV", "COMPOSER_MEMORY_LIMIT": "-1"}, "source": "project", "grade": "dichiarato", "declared_in": "scripts/release.sh:15", "has": "composer install -n --no-dev", "inside": "scripts/release.sh", "what": "Installs the PHP dependencies of a release.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": ".", "argv": ["php", "bin/console", "assets:install", "--env=$ENV", "--symlink", "--relative"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/release.sh:17", "has": "assets:install", "inside": "scripts/release.sh", "what": "Links the files of the bundles of a release.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "targets": ["wallabag"], "root": ".", "argv": ["yarn", "install", "--non-interactive"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/release.sh:13", "has": "yarn install --non-interactive", "inside": "scripts/release.sh", "what": "Installs the front-end dependencies of a release.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["yarn", "run", "--non-interactive", "build:prod"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/release.sh:14", "has": "build:prod", "inside": "scripts/release.sh", "what": "Builds the assets of a release.", "in_daodan": "not measured"},
-
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": "docker/php", "argv": ["go", "install", "-ldflags", "-s -w", "-v", "github.com/a8m/envsubst/cmd/envsubst@${ENVSUBST_VERSION}"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "docker/php/Dockerfile:8", "has": "go install -ldflags", "inside": "docker/php/Dockerfile", "what": "Builds the tool that fills the PHP settings of the container.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": "docker/php", "argv": ["docker-php-ext-install", "-j", "$(nproc)", "bcmath", "gd", "gettext", "iconv", "intl", "mbstring", "opcache", "pdo", "pdo_mysql", "pdo_pgsql", "pdo_sqlite", "sockets", "tidy", "zip"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "docker/php/Dockerfile:45", "has": "docker-php-ext-install", "inside": "docker/php/Dockerfile", "what": "Installs the PHP extensions in the image.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "root": "docker/php", "argv": ["pecl", "install", "redis-6.3.0"], "source": "project", "grade": "dichiarato", "declared_in": "docker/php/Dockerfile:61", "has": "pecl install redis-6.3.0", "inside": "docker/php/Dockerfile", "what": "Installs the Redis extension in the image; the next lines do the same for imagick and Xdebug.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "wallabag/wallabag", "targets": ["wallabag"], "root": "docker/php", "argv": ["npm", "install", "-g", "yarn"], "source": "project", "grade": "dichiarato", "declared_in": "docker/php/Dockerfile:84", "has": "npm install -g yarn", "inside": "docker/php/Dockerfile", "what": "Installs Yarn in the image.", "in_daodan": "not measured"},
-
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["make", "build"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:69", "has": "build: ## Run webpack", "needs": {"env": [{"name": "ENV", "at": "Makefile:8"}]}, "what": "Installs the front-end dependencies and builds the assets.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["$(YARN)", "build:$(ENV)"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:71", "has": "build:$(ENV)", "inside": "Makefile", "what": "Builds the assets of the chosen environment.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["encore", "dev"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:106", "has": "\"build:dev\": \"encore dev\"", "what": "Builds the assets for development (the script build:dev).", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["encore", "production", "--progress"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:108", "has": "encore production --progress", "what": "Builds the assets for production (the script build:prod).", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["encore", "dev", "--watch"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:107", "has": "encore dev --watch", "what": "Rebuilds the assets at each change (the script watch).", "note": "It stays running and serves nothing.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["make", "dev-watch"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:66", "has": "dev-watch:", "what": "Rebuilds the assets at each change.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "wallabag", "root": ".", "argv": ["$(YARN)", "watch"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:67", "has": "$(YARN) watch", "inside": "Makefile", "what": "Rebuilds the assets at each change.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "github.com/wallabag/wallabag/doc", "root": "doc", "argv": ["hugo"], "source": "project", "grade": "dichiarato", "declared_in": "doc/netlify.toml:10", "has": "command = \"hugo\"", "needs": {"env": [{"name": "HUGO_VERSION", "at": "doc/netlify.toml:6"}, {"name": "GO_VERSION", "at": "doc/netlify.toml:7"}]}, "what": "Builds the documentation site.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "github.com/wallabag/wallabag/doc", "root": "doc", "argv": ["hugo", "--buildDrafts", "-e", "preview", "-b", "$DEPLOY_PRIME_URL"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "doc/netlify.toml:13", "has": "hugo --buildDrafts", "needs": {"env": [{"name": "DEPLOY_PRIME_URL", "at": "doc/netlify.toml:13"}]}, "what": "Builds a preview of the documentation site.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "github.com/wallabag/wallabag/doc", "interface": "Documentation site", "root": "doc", "argv": ["hugo", "server"], "source": "proposal", "grade": "proposto", "port": null, "surface": "web", "rests_on": ["doc/hugo.yaml:1", "doc/netlify.toml:10", "doc/go.mod:1"], "why": "The site is a Hugo site built with the hugo command, and hugo server is Hugo's own command to serve it locally.", "what": "Serves the documentation site locally.", "note": "It downloads the theme as a Go module.", "in_daodan": "not measured"}
-],
-"environment": [
-{"name": "APP_SECRET", "secret": true, "units": ["wallabag/wallabag"], "used_for": ["tests", "starts", "prepares"], "read_in": "app/config/config.yml:16", "required": true, "default_in": null, "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Key of the framework: CSRF tokens and the remember-me cookie."},
-{"name": "APP_ENV", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["tests", "starts", "prepares", "release"], "read_in": "web/index.php:6", "required": false, "default_in": "web/app.php:11", "set_in": [{"where": "script", "at": "phpunit.xml.dist:29", "how": "literal"}, {"where": "script", "at": "scripts/install.sh:40", "how": "reference"}, {"where": "script", "at": "scripts/release.sh:15", "how": "reference"}], "what": "Environment of Symfony: dev, test or prod."},
-{"name": "APP_DEBUG", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["tests", "starts"], "read_in": "web/index.php:6", "required": false, "default_in": "web/app.php:12", "set_in": [{"where": "script", "at": "phpunit.xml.dist:30", "how": "literal"}], "what": "Debug mode of Symfony."},
-{"name": "SYMFONY_ENV", "secret": false, "units": [], "used_for": ["prepares"], "read_in": "scripts/update.sh:56", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "scripts/update.sh:56", "how": "reference"}], "what": "Old name of the environment, written before composer install in the update script; no code found reads it."},
-{"name": "DATABASE_URL", "secret": true, "units": ["wallabag/wallabag"], "used_for": ["tests", "starts", "prepares"], "read_in": "app/config/config.yml:78", "required": false, "default_in": "app/config/env_fallback.yml:21", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}, {"where": "ci", "at": ".github/workflows/continuous-integration.yml:26", "how": "literal"}, {"where": "ci", "at": ".github/workflows/continuous-integration.yml:251", "how": "literal"}, {"where": "ci", "at": ".github/workflows/continuous-integration.yml:475", "how": "literal"}, {"where": "ci", "at": ".github/workflows/coding-standards.yml:18", "how": "literal"}], "what": "Address of the database; SQLite by default."},
-{"name": "REDIS_URL", "secret": true, "units": ["wallabag/wallabag"], "used_for": ["tests", "starts"], "read_in": "app/config/services.yml:252", "required": false, "feature": "queued imports with Redis", "default_in": "app/config/env_fallback.yml:22", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}, {"where": "template", "at": "docker/php/env.example:2", "how": "literal"}], "what": "Address of Redis, with its password where it has one."},
-{"name": "RABBITMQ_URL", "secret": true, "units": ["wallabag/wallabag"], "used_for": ["tests", "starts"], "read_in": "app/config/config.yml:250", "required": false, "feature": "queued imports with RabbitMQ", "default_in": "app/config/env_fallback.yml:23", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Address of RabbitMQ, with its user and password."},
-{"name": "WALLABAG_RABBITMQ_PREFETCH_COUNT", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:327", "required": false, "default_in": "app/config/env_fallback.yml:12", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Messages a RabbitMQ consumer takes at a time."},
-{"name": "MAILER_DSN", "secret": true, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:42", "required": false, "feature": "outgoing e-mail", "default_in": "app/config/env_fallback.yml:5", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Transport of the outgoing mail; the dev and test configurations write their own."},
-{"name": "SENTRY_DSN", "secret": true, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config_prod.yml:24", "required": false, "feature": "error tracking", "default_in": "app/config/env_fallback.yml:13", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Address of the Sentry project."},
-{"name": "DEFAULT_LOCALE", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts", "tests", "prepares"], "read_in": "app/config/config.yml:26", "required": false, "default_in": "app/config/env_fallback.yml:3", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Default language."},
-{"name": "WALLABAG_BASE_URL", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts", "tests"], "read_in": "app/config/config.yml:39", "required": false, "default_in": "app/config/env_fallback.yml:4", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}, {"where": "compose", "at": "compose.yaml:9", "how": "reference"}], "what": "Public address of the instance."},
-{"name": "WALLABAG_REGISTRATION_ENABLED", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts", "tests"], "read_in": "app/config/config.yml:73", "required": false, "feature": "public registration", "default_in": "app/config/env_fallback.yml:6", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Opens the registration page."},
-{"name": "WALLABAG_CAPTCHA_ENABLED", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts", "tests"], "read_in": "app/config/services.yml:39", "required": false, "feature": "captcha of the account forms", "default_in": "app/config/env_fallback.yml:7", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Adds a captcha to the account forms."},
-{"name": "WALLABAG_CONFIRMATION_ENABLED", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts", "tests"], "read_in": "app/config/config.yml:207", "required": false, "feature": "confirmation e-mail of a registration", "default_in": "app/config/env_fallback.yml:8", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Asks a new user to confirm the address."},
-{"name": "WALLABAG_COMPROMISED_PASSWORD_CHECK_ENABLED", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:25", "required": false, "feature": "check of compromised passwords", "default_in": "app/config/services.yml:10", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}], "what": "Checks new passwords against the known leaks."},
-{"name": "WALLABAG_FROM_EMAIL", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:209", "required": false, "default_in": "app/config/env_fallback.yml:9", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Sender of the account e-mails."},
-{"name": "WALLABAG_SERVER_NAME", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:237", "required": false, "default_in": "app/config/env_fallback.yml:10", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Name shown by the authenticator apps."},
-{"name": "WALLABAG_TWOFACTOR_SENDER", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:242", "required": false, "default_in": "app/config/env_fallback.yml:11", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Sender of the sign-in codes."},
-{"name": "WALLABAG_LOG_LEVEL", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config_prod.yml:19", "required": false, "default_in": "app/config/services.yml:8", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Level of the production log."},
-{"name": "WALLABAG_USER_AGENT", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/services.yml:212", "required": false, "default_in": "app/config/env_fallback.yml:14", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "User agent of the fetched pages."},
-{"name": "WALLABAG_OAUTH_ACCESS_TOKEN_LIFETIME", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:224", "required": false, "default_in": "app/config/env_fallback.yml:15", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Seconds an API access token lives."},
-{"name": "WALLABAG_OAUTH_REFRESH_TOKEN_LIFETIME", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:223", "required": false, "default_in": "app/config/env_fallback.yml:16", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Seconds an API refresh token lives."},
-{"name": "WALLABAG_TABLE_PREFIX", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["tests", "starts", "prepares"], "read_in": "app/config/services.yml:25", "required": false, "default_in": "app/config/env_fallback.yml:17", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}, {"where": "ci", "at": ".github/workflows/continuous-integration.yml:255", "how": "literal"}], "what": "Prefix of the tables."},
-{"name": "WALLABAG_SESSION_COOKIE_NAME", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:29", "required": false, "default_in": "app/config/env_fallback.yml:18", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yaml:10", "how": "reference"}], "what": "Name of the session cookie."},
-{"name": "WALLABAG_REMEMBER_ME_COOKIE_NAME", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/security.yml:48", "required": false, "default_in": "app/config/env_fallback.yml:19", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yaml:11", "how": "reference"}], "what": "Name of the remember-me cookie."},
-{"name": "WALLABAG_TRUSTED_DEVICE_COOKIE_NAME", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/config.yml:229", "required": false, "default_in": "app/config/env_fallback.yml:20", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yaml:12", "how": "reference"}], "what": "Name of the cookie of a trusted device."},
-{"name": "WALLABAG_ARTICLE_REPORTING_URL", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts", "prepares"], "read_in": "app/config/wallabag.yml:3", "required": false, "default_in": "app/config/wallabag.yml:2", "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "env file", "at": ".env.test", "how": "literal"}], "what": "Address that receives the reports of a badly displayed article."},
-{"name": "WALLABAG_SITE_CONFIG_FOLDERS", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["starts"], "read_in": "app/config/services.yml:11", "required": false, "feature": "own extraction rules per site", "default_in": "app/config/services.yml:9", "set_in": [{"where": "docs", "at": "doc/content/admin/parameters.md:61", "how": "empty"}], "what": "Folders with the site configurations of the administrator."},
-{"name": "CI", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["tests"], "read_in": "tests/functions.php:62", "required": false, "default_in": null, "set_in": [], "what": "Keeps the output of the test bootstrap quiet; the CI service sets it."},
-{"name": "SYMFONY_DEPRECATIONS_HELPER", "secret": false, "units": ["wallabag/wallabag"], "used_for": ["tests"], "read_in": "phpunit.xml.dist:31", "required": false, "default_in": "phpunit.xml.dist:31", "set_in": [{"where": "ci", "at": ".github/workflows/continuous-integration.yml:103", "how": "reference"}, {"where": "ci", "at": ".github/workflows/continuous-integration.yml:152", "how": "reference"}, {"where": "ci", "at": ".github/workflows/continuous-integration.yml:201", "how": "reference"}, {"where": "script", "at": "phpunit.xml.dist:31", "how": "literal"}], "what": "How many deprecations make the tests fail, and the log of the rest."},
-{"name": "WALLABAG_SYMFONY_DEPRECATIONS_HELPER_BASE", "secret": false, "units": [], "used_for": ["tests"], "read_in": ".github/workflows/continuous-integration.yml:103", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/continuous-integration.yml:14", "how": "literal"}], "what": "Base value of the deprecation policy in the CI."},
-{"name": "DOCTRINE_DEPRECATIONS", "secret": false, "units": [], "used_for": ["tests"], "read_in": ".github/workflows/continuous-integration.yml:12", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/continuous-integration.yml:12", "how": "literal"}], "what": "Turns off the deprecation notices of Doctrine; its library reads it."},
-{"name": "PGPASSWORD", "secret": true, "units": [], "used_for": ["prepares"], "read_in": ".github/workflows/continuous-integration.yml:84", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/continuous-integration.yml:15", "how": "literal"}], "what": "Password of the PostgreSQL client commands of the CI."},
-{"name": "COMPOSER_TOKEN", "secret": true, "units": [], "used_for": ["tests", "release"], "read_in": ".github/workflows/continuous-integration.yml:16", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/continuous-integration.yml:16", "how": "secret"}, {"where": "ci", "at": ".github/workflows/coding-standards.yml:33", "how": "secret"}, {"where": "ci", "at": ".github/workflows/translations.yml:36", "how": "secret"}, {"where": "ci", "at": ".github/workflows/upload-release-package.yml:34", "how": "secret"}], "what": "GitHub token that the PHP setup action gives to Composer."},
-{"name": "CODECOV_TOKEN", "secret": true, "units": ["wallabag"], "used_for": ["builds"], "read_in": "webpack.config.js:36", "required": false, "feature": "upload of the bundle analysis", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/continuous-integration.yml:721", "how": "secret"}], "what": "Token of the Codecov uploads."},
-{"name": "NODE_ENV", "secret": false, "units": ["wallabag"], "used_for": ["builds"], "read_in": "webpack.config.js:6", "required": false, "default_in": "webpack.config.js:6", "set_in": [], "what": "Environment of Encore when the configuration is read outside its own command."},
-{"name": "ENV", "secret": false, "units": [], "used_for": ["prepares", "builds", "release"], "read_in": "Makefile:8", "required": false, "default_in": "Makefile:8", "set_in": [], "what": "Environment of the make targets: prod, dev or test."},
-{"name": "VERSION", "secret": false, "units": [], "used_for": ["release"], "read_in": "Makefile:121", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/upload-release-package.yml:42", "how": "variable"}], "what": "Tag or branch to package."},
-{"name": "COMPOSER_MEMORY_LIMIT", "secret": false, "units": [], "used_for": ["release"], "read_in": "scripts/release.sh:15", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "scripts/release.sh:15", "how": "literal"}], "what": "Memory limit of Composer in the release script."},
-{"name": "PORT", "secret": false, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:42", "required": false, "default_in": "compose.yaml:42", "set_in": [{"where": "docs", "at": ".github/CONTRIBUTING.md:18", "how": "literal"}], "what": "Host port of the development stack."},
-{"name": "COMPOSE_PROJECT_NAME", "secret": false, "units": [], "used_for": ["starts"], "read_in": ".github/CONTRIBUTING.md:25", "required": false, "default_in": null, "set_in": [{"where": "docs", "at": ".github/CONTRIBUTING.md:28", "how": "literal"}], "what": "Name of the Compose project, to run several stacks; Docker Compose reads it."},
-{"name": "PHP_MEMORY_LIMIT", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/php/config/wallabag-php.ini:1", "required": false, "default_in": "docker/php/config/wallabag-php.ini:1", "set_in": [], "what": "Memory limit of PHP in the container."},
-{"name": "PHP_MAX_EXECUTION_TIME", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/php/config/wallabag-php.ini:3", "required": false, "default_in": "docker/php/config/wallabag-php.ini:3", "set_in": [], "what": "Execution time limit of PHP in the container."},
-{"name": "PHP_TIMEZONE", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/php/config/wallabag-php.ini:5", "required": false, "default_in": "docker/php/config/wallabag-php.ini:5", "set_in": [], "what": "Time zone of PHP in the container."},
-{"name": "PHP_SESSION_HANDLER", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/php/config/wallabag-php.ini:7", "required": false, "default_in": "docker/php/config/wallabag-php.ini:7", "set_in": [{"where": "template", "at": "docker/php/env.example:4", "how": "literal"}], "what": "Session handler of PHP in the container."},
-{"name": "PHP_SESSION_SAVE_PATH", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/php/config/wallabag-php.ini:8", "required": false, "default_in": "docker/php/config/wallabag-php.ini:8", "set_in": [{"where": "template", "at": "docker/php/env.example:3", "how": "literal"}], "what": "Where PHP keeps the sessions in the container."},
-{"name": "TRUSTED_PROXIES", "secret": false, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:33", "required": false, "default_in": null, "set_in": [{"where": "template", "at": "docker/php/env.example:5", "how": "literal"}], "what": "Proxies to trust; only the template names it, no code of the project found reads it."},
-{"name": "XDEBUG_MODE", "secret": false, "units": [], "used_for": ["tests", "debug"], "read_in": "Makefile:14", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "Makefile:14", "how": "literal"}, {"where": "env file", "at": "docker/php/xdebug", "how": "literal"}], "what": "Mode of Xdebug: off for the tests and the checks, debug in the optional file of the container."},
-{"name": "XDEBUG_CONFIG", "secret": false, "units": [], "used_for": ["debug"], "read_in": "compose.yaml:36", "required": false, "default_in": null, "set_in": [{"where": "env file", "at": "docker/php/xdebug", "how": "literal"}], "what": "Where Xdebug connects; the Compose line that loads the file is commented."},
-{"name": "BLACKFIRE_SERVER_ID", "secret": true, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:86", "required": false, "feature": "Blackfire profiling", "default_in": null, "set_in": [{"where": "template", "at": "docker/php/blackfire.example:1", "how": "literal"}], "what": "Identifier of the Blackfire server account; the Compose lines are commented."},
-{"name": "BLACKFIRE_SERVER_TOKEN", "secret": true, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:86", "required": false, "feature": "Blackfire profiling", "default_in": null, "set_in": [{"where": "template", "at": "docker/php/blackfire.example:2", "how": "literal"}], "what": "Key of the Blackfire server account."},
-{"name": "BLACKFIRE_CLIENT_ID", "secret": true, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:38", "required": false, "feature": "Blackfire profiling", "default_in": null, "set_in": [{"where": "template", "at": "docker/php/blackfire.example:3", "how": "literal"}], "what": "Identifier of the Blackfire client account."},
-{"name": "BLACKFIRE_CLIENT_TOKEN", "secret": true, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:38", "required": false, "feature": "Blackfire profiling", "default_in": null, "set_in": [{"where": "template", "at": "docker/php/blackfire.example:4", "how": "literal"}], "what": "Key of the Blackfire client account."},
-{"name": "MYSQL_ROOT_PASSWORD", "secret": true, "units": [], "used_for": ["starts", "prepares"], "read_in": "compose.yaml:67", "required": false, "feature": "MariaDB as database", "default_in": null, "set_in": [{"where": "env file", "at": "docker/mariadb/env", "how": "literal"}], "what": "Root password of the optional MariaDB container."},
-{"name": "MYSQL_DATABASE", "secret": false, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:67", "required": false, "feature": "MariaDB as database", "default_in": null, "set_in": [{"where": "env file", "at": "docker/mariadb/env", "how": "literal"}], "what": "Database of the optional MariaDB container."},
-{"name": "POSTGRES_USER", "secret": false, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:53", "required": false, "feature": "PostgreSQL as database", "default_in": null, "set_in": [{"where": "env file", "at": "docker/postgres/env", "how": "literal"}], "what": "User of the optional PostgreSQL container."},
-{"name": "POSTGRES_PASSWORD", "secret": true, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:53", "required": false, "feature": "PostgreSQL as database", "default_in": null, "set_in": [{"where": "env file", "at": "docker/postgres/env", "how": "literal"}], "what": "Password of the optional PostgreSQL container."},
-{"name": "POSTGRES_DB", "secret": false, "units": [], "used_for": ["starts"], "read_in": "compose.yaml:53", "required": false, "feature": "PostgreSQL as database", "default_in": null, "set_in": [{"where": "env file", "at": "docker/postgres/env", "how": "literal"}], "what": "Database of the optional PostgreSQL container."},
-{"name": "HUGO_VERSION", "secret": false, "units": [], "used_for": ["builds"], "read_in": "doc/netlify.toml:6", "required": false, "default_in": "doc/netlify.toml:6", "set_in": [{"where": "deployment", "at": "doc/netlify.toml:6", "how": "literal"}], "what": "Version of Hugo that Netlify installs."},
-{"name": "GO_VERSION", "secret": false, "units": [], "used_for": ["builds"], "read_in": "doc/netlify.toml:7", "required": false, "default_in": "doc/netlify.toml:7", "set_in": [{"where": "deployment", "at": "doc/netlify.toml:7", "how": "literal"}], "what": "Version of Go that Netlify installs."},
-{"name": "DEPLOY_PRIME_URL", "secret": false, "units": [], "used_for": ["builds"], "read_in": "doc/netlify.toml:13", "required": true, "default_in": null, "set_in": [], "what": "Address of a preview; Netlify gives it."},
-{"name": "CACHED_COMMIT_REF", "secret": false, "units": [], "used_for": ["builds"], "read_in": "doc/netlify.toml:2", "required": false, "default_in": null, "set_in": [], "what": "Last built commit, to skip a build; Netlify gives it."},
-{"name": "COMMIT_REF", "secret": false, "units": [], "used_for": ["builds"], "read_in": "doc/netlify.toml:2", "required": false, "default_in": null, "set_in": [], "what": "Commit to build; Netlify gives it."}
-],
-"logins": [
-{"interface": "Log in", "unit": "wallabag/wallabag", "method": "form", "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4", "has": "fos_user_security_check", "checked_at": "app/config/security.yml:42", "account": {"from": "seed", "env": [], "at": "src/Command/InstallCommand.php:332", "user": "wallabag", "documented_in": "doc/content/admin/installation/installation.md:63"}, "needed_for": ["starts of wallabag/wallabag", "Entry saving from the site", "User creation by the administrator", "Instance settings change"], "what": "The first administrator that the installer creates; it asks for the name and the password and proposes a default of each."},
-{"interface": "Log in", "unit": "wallabag/wallabag", "method": "form", "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4", "has": "fos_user_security_check", "checked_at": "app/config/security.yml:42", "account": {"from": "seed", "env": [], "at": "fixtures/UserFixtures.php:31", "user": "wallabag"}, "needed_for": ["starts of wallabag/wallabag"], "what": "The administrator of the development fixtures, created only when there is no user yet."},
-{"interface": "Log in", "unit": "wallabag/wallabag", "method": "form", "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4", "has": "fos_user_security_check", "checked_at": "app/config/security.yml:42", "account": {"from": "fixture", "env": [], "at": "tests/fixtures/Doctrine/UserFixtures.php:16", "user": "admin"}, "needed_for": ["tests of wallabag/wallabag"], "what": "The administrator of the test database."},
-{"interface": "Log in", "unit": "wallabag/wallabag", "method": "form", "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4", "has": "fos_user_security_check", "checked_at": "app/config/security.yml:42", "account": {"from": "fixture", "env": [], "at": "tests/fixtures/Doctrine/UserFixtures.php:28", "user": "bob"}, "needed_for": ["tests of wallabag/wallabag"], "what": "A plain user of the test database."},
-{"interface": "Log in", "unit": "wallabag/wallabag", "method": "form", "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4", "has": "fos_user_security_check", "checked_at": "app/config/security.yml:42", "account": {"from": "fixture", "env": [], "at": "tests/fixtures/Doctrine/UserFixtures.php:39", "user": "empty"}, "needed_for": ["tests of wallabag/wallabag"], "what": "A user of the test database without entries."},
-{"interface": "Create an account", "unit": "wallabag/wallabag", "method": "form", "at": "templates/bundles/FOSUserBundle/Registration/register_content.html.twig:3", "has": "fos_user_registration_register", "checked_at": "src/Event/Listener/RegistrationListener.php:31", "account": {"from": "registration", "env": [], "at": "app/config/config.yml:201"}, "needed_for": ["Account registration"], "what": "A person registers when WALLABAG_REGISTRATION_ENABLED is on, and confirms by e-mail when WALLABAG_CONFIRMATION_ENABLED is on."},
-{"interface": "Two-factor authentication", "unit": "wallabag/wallabag", "method": "form", "at": "templates/Authentication/form.html.twig:5", "has": "2fa_login_check", "checked_at": "app/config/security.yml:58", "account": {"from": "none", "env": [], "at": "src/Controller/ConfigController.php:407"}, "needed_for": ["Sign-in with a second factor"], "what": "The code of a user who turned a second factor on; a new account has none, so a local run meets this page only after that."},
-{"interface": null, "unit": "wallabag/wallabag", "method": "token", "at": "app/config/routing.yml:22", "has": "FOSOAuthServerBundle", "checked_at": "app/config/security.yml:31", "account": {"from": "seed", "env": [], "at": "src/Command/CreateApiClientCommand.php:98", "documented_in": "doc/content/admin/console_commands.md:73"}, "needed_for": ["OAuth token grant", "API request authorization", "Entry saving by the API"], "what": "A client of the REST API exchanges its credentials and those of a user for a bearer token; the client is created by a console command, or by the user in API clients management."},
-{"interface": null, "unit": "wallabag/wallabag", "method": "token", "at": "src/Controller/FeedController.php:35", "has": "/feed/{username}", "checked_at": "src/ParamConverter/UsernameFeedTokenConverter.php:86", "account": {"from": "none", "env": [], "at": "src/Controller/ConfigController.php:440"}, "needed_for": ["Feed reading", "OPDS catalog browsing", "OPDS book download"], "what": "The feeds and the OPDS catalog take the user name and a feed token in the address; a signed-in user creates the token in Config."}
-],
-"gaps": [
-{"class": "no_ui_tests", "unit": "wallabag/wallabag", "what": "no test drives Web application in a browser", "why": "the functional suite uses Symfony's in-process client (tests/functional/WallabagTestCase.php:25)"},
-{"class": "no_tests", "unit": "wallabag", "what": "no tests of the scripts", "why": "package.json declares no test script and no test file is in assets"},
-{"class": "not_started", "unit": "wallabag", "what": "the front end is not started on its own", "why": "Encore builds or watches files that the PHP site serves; no dev server is configured"},
-{"class": "no_tests", "unit": "github.com/wallabag/wallabag/doc", "what": "no tests of the documentation site", "why": "only Markdown pages and the Hugo settings are there"},
-{"class": "no_ui_tests", "unit": "github.com/wallabag/wallabag/doc", "what": "no test drives Documentation site", "why": "no test of the documentation is declared"},
-{"class": "no_debug", "unit": "wallabag/wallabag", "what": "no debug command", "why": "Xdebug is in the image and an optional file of its variables is tracked, but the Compose line that loads it is commented (compose.yaml:36) and no launch configuration is in the project"},
-{"class": "no_debug", "unit": "wallabag", "what": "no debug command", "why": "the module is not started"},
-{"class": "no_debug", "unit": "github.com/wallabag/wallabag/doc", "what": "no debug command", "why": "Hugo has no attach convention"},
-{"class": "port_not_declared", "unit": "github.com/wallabag/wallabag/doc", "what": "the port of hugo server", "why": "no file of the project names it: it is Hugo's default"},
-{"class": "other_kind", "unit": "wallabag/wallabag", "what": "php-cs-fixer, phpstan (and its baseline), twigcs, composer validate, composer normalize, composer-dependency-analyser, lint:yaml of the translations, doctrine:schema:validate of the test bootstrap, make lint, make release, make deploy, make dev-docker-down, pg_isready", "why": "format, lint, release and stop (Makefile:85 to 127, the CS and Translations workflows, tests/bootstrap.php:49)"},
-{"class": "other_kind", "unit": "wallabag", "what": "lint:js and lint:scss", "why": "lint (package.json, Makefile:109 and 112)"},
-{"class": "outside_repository", "unit": "wallabag/wallabag", "what": "make deploy runs bundle exec cap staging deploy", "why": "the Capistrano configuration and its Gemfile are not in the checkout (Makefile:127)"},
-{"class": "outside_repository", "unit": "wallabag/wallabag", "what": "the file docker/php/env that the Compose stack needs", "why": "it is ignored by git; the contributor copies docker/php/env.example to it"},
-{"class": "environment_file", "unit": "wallabag/wallabag", "what": ".env", "why": "a tracked file of values: the names of its variables were read, its values were not"},
-{"class": "environment_file", "unit": "wallabag/wallabag", "what": ".env.test", "why": "a tracked file of values: the names of its variables were read, its values were not"},
-{"class": "environment_file", "unit": null, "what": "docker/mariadb/env", "why": "a tracked file of values: the names of its variables were read, its values were not"},
-{"class": "environment_file", "unit": null, "what": "docker/postgres/env", "why": "a tracked file of values: the names of its variables were read, its values were not"},
-{"class": "environment_file", "unit": null, "what": "docker/php/xdebug", "why": "a tracked file of values (two Xdebug variables, no credential): its values were printed once while it was found, and none is written here"},
-{"class": "secret_in_source", "unit": "wallabag/wallabag", "what": "the MySQL root password in the CI setup step", "why": ".github/workflows/continuous-integration.yml:77 and 301, 515, .github/workflows/coding-standards.yml:44: the value is replaced by $MYSQL_ROOT_PASSWORD in the command"},
-{"class": "secret_in_source", "unit": "wallabag/wallabag", "what": "database addresses with a user and a password in the CI", "why": ".github/workflows/continuous-integration.yml:27 and 28, 252, 253, 476, 477, .github/workflows/coding-standards.yml:18"},
-{"class": "secret_in_source", "unit": "wallabag/wallabag", "what": "the password of the PostgreSQL client and the statement that creates the role in the CI", "why": ".github/workflows/continuous-integration.yml:15, 83, 307 and 521"},
-{"class": "secret_in_source", "unit": "wallabag/wallabag", "what": "the default RabbitMQ address holds a user and a password", "why": "app/config/env_fallback.yml:23"},
-{"class": "secret_in_source", "unit": "wallabag/wallabag", "what": "the password the installer proposes for the first administrator", "why": "src/Command/InstallCommand.php:323"},
-{"class": "secret_in_source", "unit": "wallabag/wallabag", "what": "the passwords of the development and test users", "why": "fixtures/UserFixtures.php:26, tests/fixtures/Doctrine/UserFixtures.php:17, 29 and 40"},
-{"class": "not_established", "unit": "wallabag/wallabag", "what": "the other RUN lines of docker/php/Dockerfile have no entry: apt-get, the Node repository, the Blackfire probe and client, folders and users", "why": "they prepare the image, not the project; the ones that install the compiler extensions and the package manager are entries"},
-{"class": "not_established", "unit": "wallabag/wallabag", "what": "what .composer-auth.json holds and who reads it", "why": "a file of credentials by its name: not opened; no file of the project names it"},
-{"class": "not_established", "unit": "wallabag/wallabag", "what": "whether the integration and functional suites pass without internet", "why": "several tests fetch pages through the content proxy; nothing was run"}
-]}
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "wallabag",
+  "commit": "15a90c68cde2aaf2591740c949449e07ac477f32",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/phpunit",
+        "--testsuite",
+        "unit",
+        "-v",
+        "--coverage-clover=.coverage/unit.xml",
+        "--log-junit=.coverage/unit.junit.xml"
+      ],
+      "runner": "phpunit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:104",
+      "has": "bin/phpunit --testsuite unit",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:328",
+        ".github/workflows/continuous-integration.yml:542"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SYMFONY_DEPRECATIONS_HELPER",
+            "at": ".github/workflows/continuous-integration.yml:103"
+          },
+          {
+            "name": "DOCTRINE_DEPRECATIONS",
+            "at": ".github/workflows/continuous-integration.yml:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "PHP 8.2, 8.3 or 8.4 with pcov",
+            "at": ".github/workflows/continuous-integration.yml:59"
+          },
+          {
+            "name": "ramsey/composer-install",
+            "at": ".github/workflows/continuous-integration.yml:88"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:dev"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:96"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            ".coverage"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:99"
+        }
+      ],
+      "what": "Runs the unit suite with coverage.",
+      "note": "The bootstrap stops before the database when the suite is unit (tests/bootstrap.php:12). Composer dependencies come from an action, which has no command words.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/phpunit",
+        "--testsuite",
+        "integration",
+        "-v",
+        "--coverage-clover=.coverage/integration.xml",
+        "--log-junit=.coverage/integration.junit.xml"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:153",
+      "has": "bin/phpunit --testsuite integration",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:377",
+        ".github/workflows/continuous-integration.yml:591"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "rabbitmq",
+            "at": ".github/workflows/continuous-integration.yml:31"
+          },
+          {
+            "name": "redis",
+            "at": ".github/workflows/continuous-integration.yml:35"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": ".github/workflows/continuous-integration.yml:26"
+          },
+          {
+            "name": "SYMFONY_DEPRECATIONS_HELPER",
+            "at": ".github/workflows/continuous-integration.yml:152"
+          },
+          {
+            "name": "DOCTRINE_DEPRECATIONS",
+            "at": ".github/workflows/continuous-integration.yml:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "PHP 8.2, 8.3 or 8.4 with pcov",
+            "at": ".github/workflows/continuous-integration.yml:59"
+          },
+          {
+            "name": "ramsey/composer-install",
+            "at": ".github/workflows/continuous-integration.yml:88"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:dev"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:96"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            ".coverage"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:99"
+        }
+      ],
+      "what": "Runs the integration suite with coverage.",
+      "note": "SQLite, MySQL or PostgreSQL by the matrix. The job phpunit-without-rmq-redis (line 471) runs it without the two services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/phpunit",
+        "--testsuite",
+        "functional",
+        "-v",
+        "--coverage-clover=.coverage/functional.xml",
+        "--log-junit=.coverage/functional.junit.xml"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:202",
+      "has": "bin/phpunit --testsuite functional",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:426",
+        ".github/workflows/continuous-integration.yml:640"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "rabbitmq",
+            "at": ".github/workflows/continuous-integration.yml:31"
+          },
+          {
+            "name": "redis",
+            "at": ".github/workflows/continuous-integration.yml:35"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": ".github/workflows/continuous-integration.yml:26"
+          },
+          {
+            "name": "SYMFONY_DEPRECATIONS_HELPER",
+            "at": ".github/workflows/continuous-integration.yml:201"
+          },
+          {
+            "name": "DOCTRINE_DEPRECATIONS",
+            "at": ".github/workflows/continuous-integration.yml:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "PHP 8.2, 8.3 or 8.4 with pcov",
+            "at": ".github/workflows/continuous-integration.yml:59"
+          },
+          {
+            "name": "ramsey/composer-install",
+            "at": ".github/workflows/continuous-integration.yml:88"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:dev"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:96"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            ".coverage"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:99"
+        }
+      ],
+      "what": "Runs the functional suite with coverage.",
+      "note": "Requests go through Symfony's in-process client, not a browser (tests/functional/WallabagTestCase.php:25). The job phpunit-without-rmq-redis runs it without the two services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:93",
+      "has": "yarn install",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:317",
+        ".github/workflows/continuous-integration.yml:531",
+        ".github/workflows/continuous-integration.yml:716",
+        ".github/workflows/coding-standards.yml:54"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node of .nvmrc",
+            "at": ".github/workflows/continuous-integration.yml:70"
+          }
+        ]
+      },
+      "what": "Installs the front-end dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "build:dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:96",
+      "has": "yarn build:dev",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:320",
+        ".github/workflows/continuous-integration.yml:534"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:93"
+        }
+      ],
+      "what": "Builds the assets for development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "build:prod"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:722",
+      "has": "yarn build:prod",
+      "needs": {
+        "env": [
+          {
+            "name": "CODECOV_TOKEN",
+            "at": ".github/workflows/continuous-integration.yml:721"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:716"
+        }
+      ],
+      "what": "Builds the assets for production and uploads the size of the bundles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "mysql",
+        "-u",
+        "root",
+        "-p$MYSQL_ROOT_PASSWORD",
+        "-h",
+        "127.0.0.1",
+        "-e",
+        "CREATE DATABASE wallabag_test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:77",
+      "has": "CREATE DATABASE wallabag_test",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:301",
+        ".github/workflows/continuous-integration.yml:515",
+        ".github/workflows/coding-standards.yml:44"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "systemctl",
+            "start",
+            "mysql.service"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:76"
+        }
+      ],
+      "what": "Creates the MySQL test database on the CI runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "createdb",
+        "-h",
+        "localhost",
+        "-p",
+        "5432",
+        "-U",
+        "wallabag",
+        "wallabag_test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:84",
+      "has": "createdb -h localhost",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:308",
+        ".github/workflows/continuous-integration.yml:522"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PGPASSWORD",
+            "at": ".github/workflows/continuous-integration.yml:15"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "systemctl",
+            "start",
+            "postgresql"
+          ],
+          "declared_in": ".github/workflows/continuous-integration.yml:82"
+        }
+      ],
+      "what": "Creates the PostgreSQL test database on the CI runner.",
+      "note": "The line between the two, which creates the role, holds a password and was not read.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "cache:clear",
+        "--env=test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coding-standards.yml:71",
+      "has": "cache:clear --env=test",
+      "what": "Compiles the test container that PHPStan reads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:73",
+      "has": "test: ## Launch wallabag testsuite",
+      "what": "Runs the three suites together.",
+      "note": "Runs inside the php container when the Compose stack is up (Makefile:14).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "-dmemory_limit=-1",
+        "bin/phpunit",
+        "-v",
+        "$(PHPUNIT_PATH_ARGS)"
+      ],
+      "shell": true,
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:74",
+      "has": "bin/phpunit -v",
+      "inside": "Makefile",
+      "what": "Runs every suite of phpunit.xml.dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "test-unit"
+      ],
+      "runner": "phpunit",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:76",
+      "has": "test-unit:",
+      "what": "Runs the unit suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "-dmemory_limit=-1",
+        "bin/phpunit",
+        "--testsuite",
+        "unit",
+        "-v",
+        "$(PHPUNIT_PATH_ARGS)"
+      ],
+      "shell": true,
+      "runner": "phpunit",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:77",
+      "has": "--testsuite unit -v",
+      "inside": "Makefile",
+      "what": "Runs the unit suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "test-integration"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:79",
+      "has": "test-integration:",
+      "what": "Runs the integration suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "-dmemory_limit=-1",
+        "bin/phpunit",
+        "--testsuite",
+        "integration",
+        "-v",
+        "$(PHPUNIT_PATH_ARGS)"
+      ],
+      "shell": true,
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:80",
+      "has": "--testsuite integration -v",
+      "inside": "Makefile",
+      "what": "Runs the integration suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "test-functional"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:82",
+      "has": "test-functional:",
+      "what": "Runs the functional suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "-dmemory_limit=-1",
+        "bin/phpunit",
+        "--testsuite",
+        "functional",
+        "-v",
+        "$(PHPUNIT_PATH_ARGS)"
+      ],
+      "shell": true,
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:83",
+      "has": "--testsuite functional -v",
+      "inside": "Makefile",
+      "what": "Runs the functional suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/phpunit"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "phpunit.xml.dist:14",
+      "has": "<testsuites>",
+      "what": "Runs the suites the PHPUnit configuration declares.",
+      "note": "Composer puts the runner in bin (composer.json:243).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "doctrine:database:drop",
+        "--force",
+        "--env=test",
+        "--no-debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/bootstrap.php:22",
+      "has": "doctrine:database:drop",
+      "inside": "tests/bootstrap.php",
+      "what": "Drops the test database before a full run.",
+      "note": "The bootstrap runs it itself, for every suite but unit; it writes the console path from its own folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "doctrine:database:create",
+        "--env=test",
+        "--no-debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/bootstrap.php:31",
+      "has": "doctrine:database:create",
+      "inside": "tests/bootstrap.php",
+      "what": "Creates the test database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "doctrine:migrations:migrate",
+        "--no-interaction",
+        "--env=test",
+        "--no-debug",
+        "-vv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/bootstrap.php:39",
+      "has": "doctrine:migrations:migrate",
+      "inside": "tests/bootstrap.php",
+      "what": "Creates the schema of the test database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "doctrine:fixtures:load",
+        "--no-interaction",
+        "--env=test",
+        "--no-debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/bootstrap.php:59",
+      "has": "doctrine:fixtures:load",
+      "inside": "tests/bootstrap.php",
+      "what": "Loads the test fixtures, with their users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "wallabag/wallabag",
+      "interface": "Web application",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "--env=dev",
+        "server:run",
+        "0.0.0.0:8000"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:101",
+      "has": "server:run",
+      "port": 8000,
+      "port_in": "docker/php/Dockerfile:101",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make dev-setup",
+            "at": "Makefile:52"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker/php/env",
+            "at": "compose.yaml:33"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "compose.yaml:46"
+          }
+        ]
+      },
+      "what": "Serves the site in development from the php container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "wallabag/wallabag",
+      "interface": "Web application",
+      "root": ".",
+      "argv": [
+        "make",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:63",
+      "has": "run: ## Run the built-in server",
+      "port": 8000,
+      "port_in": "app/config/env_fallback.yml:4",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make dev-setup",
+            "at": "Makefile:52"
+          }
+        ],
+        "tools": [
+          {
+            "name": "PHP",
+            "at": "composer.json"
+          }
+        ]
+      },
+      "what": "Serves the site in development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "wallabag/wallabag",
+      "interface": "Web application",
+      "root": ".",
+      "argv": [
+        "$(PHP)",
+        "bin/console",
+        "server:run",
+        "--env=dev"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:64",
+      "has": "server:run --env=dev",
+      "inside": "Makefile",
+      "port": 8000,
+      "port_in": "app/config/env_fallback.yml:4",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make dev-setup",
+            "at": "Makefile:52"
+          }
+        ]
+      },
+      "what": "Serves the site with the built-in server of PHP.",
+      "note": "The command writes no port: it is the default of the server bundle, the one of the default base address.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "wallabag/wallabag",
+      "interface": "Web application",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "server:run",
+        "--env=prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/content/developer/front_end.md:34",
+      "has": "server:run --env=prod",
+      "configured_in": "app/config/config_prod.yml:1",
+      "port": 8000,
+      "port_in": "app/config/env_fallback.yml:4",
+      "surface": "web",
+      "what": "Serves the site in production mode to check a production build.",
+      "note": "The server bundle is registered only in dev (app/AppKernel.php:85), so the documented command has no such command in prod.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web application",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev-docker-up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:46",
+      "has": "dev-docker-up:",
+      "port": 8000,
+      "port_in": "compose.yaml:42",
+      "ports": [
+        {
+          "service": "php",
+          "port": 8000,
+          "port_in": "compose.yaml:42"
+        }
+      ],
+      "surface": "web",
+      "needs": {
+        "files": [
+          {
+            "name": "docker/php/env",
+            "at": "compose.yaml:33"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "Makefile:47"
+          }
+        ]
+      },
+      "what": "Starts the development containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web application",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "docker compose up -d",
+      "inside": "Makefile",
+      "port": 8000,
+      "port_in": "compose.yaml:42",
+      "ports": [
+        {
+          "service": "php",
+          "port": 8000,
+          "port_in": "compose.yaml:42"
+        }
+      ],
+      "surface": "web",
+      "needs": {
+        "files": [
+          {
+            "name": "docker/php/env",
+            "at": "compose.yaml:33"
+          }
+        ]
+      },
+      "what": "Starts PHP and Redis in containers.",
+      "note": "The first start needs make dev-setup after it: the stack mounts the checkout and installs nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web application",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:61",
+      "has": "dev: dev-setup run",
+      "port": 8000,
+      "port_in": "app/config/env_fallback.yml:4",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "PHP",
+            "at": "composer.json"
+          },
+          {
+            "name": "Composer",
+            "at": "Makefile:53"
+          },
+          {
+            "name": "Yarn",
+            "at": "Makefile:15"
+          }
+        ]
+      },
+      "what": "Installs everything for development and serves the site.",
+      "note": "The installer asks questions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:import:redis-worker",
+        "--env=prod",
+        "pocket_csv",
+        "-vv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/content/admin/asynchronous.md:126",
+      "has": "wallabag:import:redis-worker --env=prod pocket_csv",
+      "configured_in": "src/Command/Import/RedisWorkerCommand.php:16",
+      "needs": {
+        "services": [
+          {
+            "name": "redis",
+            "at": "app/config/services.yml:252"
+          }
+        ],
+        "env": [
+          {
+            "name": "REDIS_URL",
+            "at": "app/config/services.yml:252"
+          }
+        ]
+      },
+      "what": "Runs the worker of one Redis import queue.",
+      "note": "One worker per source, 13 queues; the line sends its output to a log file. The setting import_with_redis must be on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "rabbitmq:consumer",
+        "--env=prod",
+        "import_pocket_csv",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/content/admin/asynchronous.md:59",
+      "has": "rabbitmq:consumer --env=prod import_pocket_csv",
+      "configured_in": "app/config/config.yml:318",
+      "needs": {
+        "services": [
+          {
+            "name": "rabbitmq",
+            "at": "app/config/config.yml:250"
+          }
+        ],
+        "env": [
+          {
+            "name": "RABBITMQ_URL",
+            "at": "app/config/config.yml:250"
+          }
+        ]
+      },
+      "what": "Runs the consumer of one RabbitMQ import queue.",
+      "note": "One consumer per source, 13 queues. The setting import_with_rabbitmq must be on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "targets": [
+        "wallabag/wallabag",
+        "wallabag"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "dev-setup"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:52",
+      "has": "dev-setup:",
+      "what": "Installs the dependencies, builds the assets and runs the installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(COMPOSER)",
+        "install"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:54",
+      "has": "$(COMPOSER) install",
+      "inside": "Makefile",
+      "what": "Installs the PHP dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "targets": [
+        "wallabag"
+      ],
+      "root": ".",
+      "argv": [
+        "$(YARN)",
+        "install"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:55",
+      "has": "$(YARN) install",
+      "also_in": [
+        "Makefile:70"
+      ],
+      "inside": "Makefile",
+      "what": "Installs the front-end dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "$(YARN)",
+        "build:dev"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:56",
+      "has": "$(YARN) build:dev",
+      "inside": "Makefile",
+      "what": "Builds the assets for development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP)",
+        "bin/console",
+        "wallabag:install",
+        "--env=dev"
+      ],
+      "shell": true,
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:57",
+      "has": "wallabag:install --env=dev",
+      "inside": "Makefile",
+      "what": "Creates the database, the first administrator, the default settings and the sample data.",
+      "note": "It asks for the first user; with -n it takes the defaults written in the command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:40",
+      "has": "install: ## Install wallabag",
+      "needs": {
+        "env": [
+          {
+            "name": "ENV",
+            "at": "Makefile:8"
+          }
+        ]
+      },
+      "what": "Installs the latest release for production.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "./scripts/install.sh",
+        "$(ENV)"
+      ],
+      "shell": true,
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:41",
+      "has": "./scripts/install.sh",
+      "inside": "Makefile",
+      "what": "Checks out the newest tag and installs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$COMPOSER_COMMAND",
+        "install",
+        "--no-dev",
+        "-o",
+        "--prefer-dist"
+      ],
+      "shell": true,
+      "env": {
+        "APP_ENV": "$ENV"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/install.sh:40",
+      "has": "install --no-dev -o --prefer-dist",
+      "inside": "scripts/install.sh",
+      "what": "Installs the PHP dependencies without the development ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "wallabag:install",
+        "--env=$ENV"
+      ],
+      "shell": true,
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/install.sh:41",
+      "has": "wallabag:install --env=$ENV",
+      "inside": "scripts/install.sh",
+      "what": "Runs the installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:43",
+      "has": "update: ## Update",
+      "what": "Updates an installation made with git to the latest release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "./scripts/update.sh",
+        "$(ENV)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "./scripts/update.sh",
+      "inside": "Makefile",
+      "what": "Checks out the newest stable tag and updates to it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$COMPOSER_COMMAND",
+        "install",
+        "--no-dev",
+        "-o",
+        "--prefer-dist"
+      ],
+      "shell": true,
+      "env": {
+        "SYMFONY_ENV": "$ENV"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update.sh:56",
+      "has": "install --no-dev -o --prefer-dist",
+      "inside": "scripts/update.sh",
+      "what": "Installs the PHP dependencies of the new release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "doctrine:migrations:migrate",
+        "--no-interaction",
+        "--env=$ENV"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update.sh:57",
+      "has": "doctrine:migrations:migrate",
+      "inside": "scripts/update.sh",
+      "what": "Runs the new migrations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "cache:clear",
+        "--env=$ENV"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update.sh:58",
+      "has": "cache:clear",
+      "inside": "scripts/update.sh",
+      "what": "Clears the cache after an update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "cache:clear",
+        "--no-warmup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:261",
+      "has": "cache:clear --no-warmup",
+      "inside": "composer.json",
+      "what": "Clears the cache after every composer install or update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "assets:install",
+        "web",
+        "--symlink",
+        "--relative"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:262",
+      "has": "assets:install web",
+      "inside": "composer.json",
+      "what": "Links the files of the bundles into web after every composer install or update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "wallabag:install",
+        "--env=$ENV",
+        "-n"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:16",
+      "has": "wallabag:install",
+      "inside": "scripts/release.sh",
+      "what": "Runs the installer without questions, in the folder of the release.",
+      "note": "The one declared form of the installer that waits for nobody.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "composer",
+        "install",
+        "-n",
+        "--no-dev"
+      ],
+      "shell": true,
+      "env": {
+        "APP_ENV": "$ENV",
+        "COMPOSER_MEMORY_LIMIT": "-1"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:15",
+      "has": "composer install -n --no-dev",
+      "inside": "scripts/release.sh",
+      "what": "Installs the PHP dependencies of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "assets:install",
+        "--env=$ENV",
+        "--symlink",
+        "--relative"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:17",
+      "has": "assets:install",
+      "inside": "scripts/release.sh",
+      "what": "Links the files of the bundles of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "targets": [
+        "wallabag"
+      ],
+      "root": ".",
+      "argv": [
+        "yarn",
+        "install",
+        "--non-interactive"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:13",
+      "has": "yarn install --non-interactive",
+      "inside": "scripts/release.sh",
+      "what": "Installs the front-end dependencies of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "run",
+        "--non-interactive",
+        "build:prod"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:14",
+      "has": "build:prod",
+      "inside": "scripts/release.sh",
+      "what": "Builds the assets of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "go",
+        "install",
+        "-ldflags",
+        "-s -w",
+        "-v",
+        "github.com/a8m/envsubst/cmd/envsubst@${ENVSUBST_VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:8",
+      "has": "go install -ldflags",
+      "inside": "docker/php/Dockerfile",
+      "what": "Builds the tool that fills the PHP settings of the container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "docker-php-ext-install",
+        "-j",
+        "$(nproc)",
+        "bcmath",
+        "gd",
+        "gettext",
+        "iconv",
+        "intl",
+        "mbstring",
+        "opcache",
+        "pdo",
+        "pdo_mysql",
+        "pdo_pgsql",
+        "pdo_sqlite",
+        "sockets",
+        "tidy",
+        "zip"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:45",
+      "has": "docker-php-ext-install",
+      "inside": "docker/php/Dockerfile",
+      "what": "Installs the PHP extensions in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "pecl",
+        "install",
+        "redis-6.3.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:61",
+      "has": "pecl install redis-6.3.0",
+      "inside": "docker/php/Dockerfile",
+      "what": "Installs the Redis extension in the image; the next lines do the same for imagick and Xdebug.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "targets": [
+        "wallabag"
+      ],
+      "root": "docker/php",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "yarn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:84",
+      "has": "npm install -g yarn",
+      "inside": "docker/php/Dockerfile",
+      "what": "Installs Yarn in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:69",
+      "has": "build: ## Run webpack",
+      "needs": {
+        "env": [
+          {
+            "name": "ENV",
+            "at": "Makefile:8"
+          }
+        ]
+      },
+      "what": "Installs the front-end dependencies and builds the assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "$(YARN)",
+        "build:$(ENV)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:71",
+      "has": "build:$(ENV)",
+      "inside": "Makefile",
+      "what": "Builds the assets of the chosen environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "encore",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:106",
+      "has": "\"build:dev\": \"encore dev\"",
+      "what": "Builds the assets for development (the script build:dev).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "encore",
+        "production",
+        "--progress"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:108",
+      "has": "encore production --progress",
+      "what": "Builds the assets for production (the script build:prod).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "encore",
+        "dev",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:107",
+      "has": "encore dev --watch",
+      "what": "Rebuilds the assets at each change (the script watch).",
+      "note": "It stays running and serves nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev-watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "dev-watch:",
+      "what": "Rebuilds the assets at each change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "$(YARN)",
+        "watch"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:67",
+      "has": "$(YARN) watch",
+      "inside": "Makefile",
+      "what": "Rebuilds the assets at each change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/wallabag/wallabag/doc",
+      "root": "doc",
+      "argv": [
+        "hugo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/netlify.toml:10",
+      "has": "command = \"hugo\"",
+      "needs": {
+        "env": [
+          {
+            "name": "HUGO_VERSION",
+            "at": "doc/netlify.toml:6"
+          },
+          {
+            "name": "GO_VERSION",
+            "at": "doc/netlify.toml:7"
+          }
+        ]
+      },
+      "what": "Builds the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/wallabag/wallabag/doc",
+      "root": "doc",
+      "argv": [
+        "hugo",
+        "--buildDrafts",
+        "-e",
+        "preview",
+        "-b",
+        "$DEPLOY_PRIME_URL"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/netlify.toml:13",
+      "has": "hugo --buildDrafts",
+      "needs": {
+        "env": [
+          {
+            "name": "DEPLOY_PRIME_URL",
+            "at": "doc/netlify.toml:13"
+          }
+        ]
+      },
+      "what": "Builds a preview of the documentation site.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "APP_SECRET",
+      "secret": true,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "app/config/config.yml:16",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of the framework: CSRF tokens and the remember-me cookie."
+    },
+    {
+      "name": "APP_ENV",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares",
+        "release"
+      ],
+      "read_in": "web/index.php:6",
+      "required": false,
+      "default_in": "web/app.php:11",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/install.sh:40",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/release.sh:15",
+          "how": "reference"
+        }
+      ],
+      "what": "Environment of Symfony: dev, test or prod."
+    },
+    {
+      "name": "APP_DEBUG",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "web/index.php:6",
+      "required": false,
+      "default_in": "web/app.php:12",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Debug mode of Symfony."
+    },
+    {
+      "name": "SYMFONY_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/update.sh:56",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/update.sh:56",
+          "how": "reference"
+        }
+      ],
+      "what": "Old name of the environment, written before composer install in the update script; no code found reads it."
+    },
+    {
+      "name": "DATABASE_URL",
+      "secret": true,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "app/config/config.yml:78",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:21",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:26",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:251",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:475",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/coding-standards.yml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the database; SQLite by default."
+    },
+    {
+      "name": "REDIS_URL",
+      "secret": true,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "app/config/services.yml:252",
+      "required": false,
+      "feature": "queued imports with Redis",
+      "default_in": "app/config/env_fallback.yml:22",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "docker/php/env.example:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of Redis, with its password where it has one."
+    },
+    {
+      "name": "RABBITMQ_URL",
+      "secret": true,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:250",
+      "required": false,
+      "feature": "queued imports with RabbitMQ",
+      "default_in": "app/config/env_fallback.yml:23",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of RabbitMQ, with its user and password."
+    },
+    {
+      "name": "WALLABAG_RABBITMQ_PREFETCH_COUNT",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:327",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:12",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Messages a RabbitMQ consumer takes at a time."
+    },
+    {
+      "name": "MAILER_DSN",
+      "secret": true,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:42",
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "app/config/env_fallback.yml:5",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Transport of the outgoing mail; the dev and test configurations write their own."
+    },
+    {
+      "name": "SENTRY_DSN",
+      "secret": true,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config_prod.yml:24",
+      "required": false,
+      "feature": "error tracking",
+      "default_in": "app/config/env_fallback.yml:13",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the Sentry project."
+    },
+    {
+      "name": "DEFAULT_LOCALE",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": "app/config/config.yml:26",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:3",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Default language."
+    },
+    {
+      "name": "WALLABAG_BASE_URL",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "app/config/config.yml:39",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:4",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "compose.yaml:9",
+          "how": "reference"
+        }
+      ],
+      "what": "Public address of the instance."
+    },
+    {
+      "name": "WALLABAG_REGISTRATION_ENABLED",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "app/config/config.yml:73",
+      "required": false,
+      "feature": "public registration",
+      "default_in": "app/config/env_fallback.yml:6",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Opens the registration page."
+    },
+    {
+      "name": "WALLABAG_CAPTCHA_ENABLED",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "app/config/services.yml:39",
+      "required": false,
+      "feature": "captcha of the account forms",
+      "default_in": "app/config/env_fallback.yml:7",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Adds a captcha to the account forms."
+    },
+    {
+      "name": "WALLABAG_CONFIRMATION_ENABLED",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "app/config/config.yml:207",
+      "required": false,
+      "feature": "confirmation e-mail of a registration",
+      "default_in": "app/config/env_fallback.yml:8",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks a new user to confirm the address."
+    },
+    {
+      "name": "WALLABAG_COMPROMISED_PASSWORD_CHECK_ENABLED",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:25",
+      "required": false,
+      "feature": "check of compromised passwords",
+      "default_in": "app/config/services.yml:10",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        }
+      ],
+      "what": "Checks new passwords against the known leaks."
+    },
+    {
+      "name": "WALLABAG_FROM_EMAIL",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:209",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:9",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Sender of the account e-mails."
+    },
+    {
+      "name": "WALLABAG_SERVER_NAME",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:237",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:10",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Name shown by the authenticator apps."
+    },
+    {
+      "name": "WALLABAG_TWOFACTOR_SENDER",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:242",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:11",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Sender of the sign-in codes."
+    },
+    {
+      "name": "WALLABAG_LOG_LEVEL",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config_prod.yml:19",
+      "required": false,
+      "default_in": "app/config/services.yml:8",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Level of the production log."
+    },
+    {
+      "name": "WALLABAG_USER_AGENT",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/services.yml:212",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:14",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "User agent of the fetched pages."
+    },
+    {
+      "name": "WALLABAG_OAUTH_ACCESS_TOKEN_LIFETIME",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:224",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:15",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Seconds an API access token lives."
+    },
+    {
+      "name": "WALLABAG_OAUTH_REFRESH_TOKEN_LIFETIME",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:223",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:16",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Seconds an API refresh token lives."
+    },
+    {
+      "name": "WALLABAG_TABLE_PREFIX",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "app/config/services.yml:25",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:17",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:255",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefix of the tables."
+    },
+    {
+      "name": "WALLABAG_SESSION_COOKIE_NAME",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:29",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:18",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "compose.yaml:10",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the session cookie."
+    },
+    {
+      "name": "WALLABAG_REMEMBER_ME_COOKIE_NAME",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/security.yml:48",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:19",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "compose.yaml:11",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the remember-me cookie."
+    },
+    {
+      "name": "WALLABAG_TRUSTED_DEVICE_COOKIE_NAME",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/config.yml:229",
+      "required": false,
+      "default_in": "app/config/env_fallback.yml:20",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "compose.yaml:12",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the cookie of a trusted device."
+    },
+    {
+      "name": "WALLABAG_ARTICLE_REPORTING_URL",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "app/config/wallabag.yml:3",
+      "required": false,
+      "default_in": "app/config/wallabag.yml:2",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": ".env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Address that receives the reports of a badly displayed article."
+    },
+    {
+      "name": "WALLABAG_SITE_CONFIG_FOLDERS",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/config/services.yml:11",
+      "required": false,
+      "feature": "own extraction rules per site",
+      "default_in": "app/config/services.yml:9",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "doc/content/admin/parameters.md:61",
+          "how": "empty"
+        }
+      ],
+      "what": "Folders with the site configurations of the administrator."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/functions.php:62",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Keeps the output of the test bootstrap quiet; the CI service sets it."
+    },
+    {
+      "name": "SYMFONY_DEPRECATIONS_HELPER",
+      "secret": false,
+      "units": [
+        "wallabag/wallabag"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "phpunit.xml.dist:31",
+      "required": false,
+      "default_in": "phpunit.xml.dist:31",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:103",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:152",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:201",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:31",
+          "how": "literal"
+        }
+      ],
+      "what": "How many deprecations make the tests fail, and the log of the rest."
+    },
+    {
+      "name": "WALLABAG_SYMFONY_DEPRECATIONS_HELPER_BASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/continuous-integration.yml:103",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Base value of the deprecation policy in the CI."
+    },
+    {
+      "name": "DOCTRINE_DEPRECATIONS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/continuous-integration.yml:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the deprecation notices of Doctrine; its library reads it."
+    },
+    {
+      "name": "PGPASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/continuous-integration.yml:84",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the PostgreSQL client commands of the CI."
+    },
+    {
+      "name": "COMPOSER_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "read_in": ".github/workflows/continuous-integration.yml:16",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:16",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/coding-standards.yml:33",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations.yml:36",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/upload-release-package.yml:34",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token that the PHP setup action gives to Composer."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "units": [
+        "wallabag"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "webpack.config.js:36",
+      "required": false,
+      "feature": "upload of the bundle analysis",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/continuous-integration.yml:721",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Codecov uploads."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "wallabag"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "webpack.config.js:6",
+      "required": false,
+      "default_in": "webpack.config.js:6",
+      "set_in": [],
+      "what": "Environment of Encore when the configuration is read outside its own command."
+    },
+    {
+      "name": "ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "builds",
+        "release"
+      ],
+      "read_in": "Makefile:8",
+      "required": false,
+      "default_in": "Makefile:8",
+      "set_in": [],
+      "what": "Environment of the make targets: prod, dev or test."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Makefile:121",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/upload-release-package.yml:42",
+          "how": "variable"
+        }
+      ],
+      "what": "Tag or branch to package."
+    },
+    {
+      "name": "COMPOSER_MEMORY_LIMIT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/release.sh:15",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/release.sh:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory limit of Composer in the release script."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:42",
+      "required": false,
+      "default_in": "compose.yaml:42",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".github/CONTRIBUTING.md:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Host port of the development stack."
+    },
+    {
+      "name": "COMPOSE_PROJECT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/CONTRIBUTING.md:25",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".github/CONTRIBUTING.md:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the Compose project, to run several stacks; Docker Compose reads it."
+    },
+    {
+      "name": "PHP_MEMORY_LIMIT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/php/config/wallabag-php.ini:1",
+      "required": false,
+      "default_in": "docker/php/config/wallabag-php.ini:1",
+      "set_in": [],
+      "what": "Memory limit of PHP in the container."
+    },
+    {
+      "name": "PHP_MAX_EXECUTION_TIME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/php/config/wallabag-php.ini:3",
+      "required": false,
+      "default_in": "docker/php/config/wallabag-php.ini:3",
+      "set_in": [],
+      "what": "Execution time limit of PHP in the container."
+    },
+    {
+      "name": "PHP_TIMEZONE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/php/config/wallabag-php.ini:5",
+      "required": false,
+      "default_in": "docker/php/config/wallabag-php.ini:5",
+      "set_in": [],
+      "what": "Time zone of PHP in the container."
+    },
+    {
+      "name": "PHP_SESSION_HANDLER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/php/config/wallabag-php.ini:7",
+      "required": false,
+      "default_in": "docker/php/config/wallabag-php.ini:7",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/php/env.example:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Session handler of PHP in the container."
+    },
+    {
+      "name": "PHP_SESSION_SAVE_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/php/config/wallabag-php.ini:8",
+      "required": false,
+      "default_in": "docker/php/config/wallabag-php.ini:8",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/php/env.example:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Where PHP keeps the sessions in the container."
+    },
+    {
+      "name": "TRUSTED_PROXIES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:33",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/php/env.example:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Proxies to trust; only the template names it, no code of the project found reads it."
+    },
+    {
+      "name": "XDEBUG_MODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "debug"
+      ],
+      "read_in": "Makefile:14",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:14",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "docker/php/xdebug",
+          "how": "literal"
+        }
+      ],
+      "what": "Mode of Xdebug: off for the tests and the checks, debug in the optional file of the container."
+    },
+    {
+      "name": "XDEBUG_CONFIG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "compose.yaml:36",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "docker/php/xdebug",
+          "how": "literal"
+        }
+      ],
+      "what": "Where Xdebug connects; the Compose line that loads the file is commented."
+    },
+    {
+      "name": "BLACKFIRE_SERVER_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:86",
+      "required": false,
+      "feature": "Blackfire profiling",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/php/blackfire.example:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Identifier of the Blackfire server account; the Compose lines are commented."
+    },
+    {
+      "name": "BLACKFIRE_SERVER_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:86",
+      "required": false,
+      "feature": "Blackfire profiling",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/php/blackfire.example:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of the Blackfire server account."
+    },
+    {
+      "name": "BLACKFIRE_CLIENT_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:38",
+      "required": false,
+      "feature": "Blackfire profiling",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/php/blackfire.example:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Identifier of the Blackfire client account."
+    },
+    {
+      "name": "BLACKFIRE_CLIENT_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:38",
+      "required": false,
+      "feature": "Blackfire profiling",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/php/blackfire.example:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of the Blackfire client account."
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "compose.yaml:67",
+      "required": false,
+      "feature": "MariaDB as database",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "docker/mariadb/env",
+          "how": "literal"
+        }
+      ],
+      "what": "Root password of the optional MariaDB container."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:67",
+      "required": false,
+      "feature": "MariaDB as database",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "docker/mariadb/env",
+          "how": "literal"
+        }
+      ],
+      "what": "Database of the optional MariaDB container."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:53",
+      "required": false,
+      "feature": "PostgreSQL as database",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "docker/postgres/env",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the optional PostgreSQL container."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:53",
+      "required": false,
+      "feature": "PostgreSQL as database",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "docker/postgres/env",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the optional PostgreSQL container."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "compose.yaml:53",
+      "required": false,
+      "feature": "PostgreSQL as database",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "docker/postgres/env",
+          "how": "literal"
+        }
+      ],
+      "what": "Database of the optional PostgreSQL container."
+    },
+    {
+      "name": "HUGO_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "doc/netlify.toml:6",
+      "required": false,
+      "default_in": "doc/netlify.toml:6",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "doc/netlify.toml:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Hugo that Netlify installs."
+    },
+    {
+      "name": "GO_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "doc/netlify.toml:7",
+      "required": false,
+      "default_in": "doc/netlify.toml:7",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "doc/netlify.toml:7",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Go that Netlify installs."
+    },
+    {
+      "name": "DEPLOY_PRIME_URL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "doc/netlify.toml:13",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of a preview; Netlify gives it."
+    },
+    {
+      "name": "CACHED_COMMIT_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "doc/netlify.toml:2",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Last built commit, to skip a build; Netlify gives it."
+    },
+    {
+      "name": "COMMIT_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "doc/netlify.toml:2",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit to build; Netlify gives it."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Log in",
+      "unit": "wallabag/wallabag",
+      "method": "form",
+      "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4",
+      "has": "fos_user_security_check",
+      "checked_at": "app/config/security.yml:42",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/Command/InstallCommand.php:332",
+        "user": "wallabag",
+        "documented_in": "doc/content/admin/installation/installation.md:63"
+      },
+      "needed_for": [
+        "starts of wallabag/wallabag",
+        "Entry saving from the site",
+        "User creation by the administrator",
+        "Instance settings change"
+      ],
+      "what": "The first administrator that the installer creates; it asks for the name and the password and proposes a default of each."
+    },
+    {
+      "interface": "Log in",
+      "unit": "wallabag/wallabag",
+      "method": "form",
+      "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4",
+      "has": "fos_user_security_check",
+      "checked_at": "app/config/security.yml:42",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "fixtures/UserFixtures.php:31",
+        "user": "wallabag"
+      },
+      "needed_for": [
+        "starts of wallabag/wallabag"
+      ],
+      "what": "The administrator of the development fixtures, created only when there is no user yet."
+    },
+    {
+      "interface": "Log in",
+      "unit": "wallabag/wallabag",
+      "method": "form",
+      "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4",
+      "has": "fos_user_security_check",
+      "checked_at": "app/config/security.yml:42",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "tests/fixtures/Doctrine/UserFixtures.php:16",
+        "user": "admin"
+      },
+      "needed_for": [
+        "tests of wallabag/wallabag"
+      ],
+      "what": "The administrator of the test database."
+    },
+    {
+      "interface": "Log in",
+      "unit": "wallabag/wallabag",
+      "method": "form",
+      "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4",
+      "has": "fos_user_security_check",
+      "checked_at": "app/config/security.yml:42",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "tests/fixtures/Doctrine/UserFixtures.php:28",
+        "user": "bob"
+      },
+      "needed_for": [
+        "tests of wallabag/wallabag"
+      ],
+      "what": "A plain user of the test database."
+    },
+    {
+      "interface": "Log in",
+      "unit": "wallabag/wallabag",
+      "method": "form",
+      "at": "templates/bundles/FOSUserBundle/Security/login.html.twig:4",
+      "has": "fos_user_security_check",
+      "checked_at": "app/config/security.yml:42",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "tests/fixtures/Doctrine/UserFixtures.php:39",
+        "user": "empty"
+      },
+      "needed_for": [
+        "tests of wallabag/wallabag"
+      ],
+      "what": "A user of the test database without entries."
+    },
+    {
+      "interface": "Create an account",
+      "unit": "wallabag/wallabag",
+      "method": "form",
+      "at": "templates/bundles/FOSUserBundle/Registration/register_content.html.twig:3",
+      "has": "fos_user_registration_register",
+      "checked_at": "src/Event/Listener/RegistrationListener.php:31",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/config/config.yml:201"
+      },
+      "needed_for": [
+        "Account registration"
+      ],
+      "what": "A person registers when WALLABAG_REGISTRATION_ENABLED is on, and confirms by e-mail when WALLABAG_CONFIRMATION_ENABLED is on."
+    },
+    {
+      "interface": "Two-factor authentication",
+      "unit": "wallabag/wallabag",
+      "method": "form",
+      "at": "templates/Authentication/form.html.twig:5",
+      "has": "2fa_login_check",
+      "checked_at": "app/config/security.yml:58",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "src/Controller/ConfigController.php:407"
+      },
+      "needed_for": [
+        "Sign-in with a second factor"
+      ],
+      "what": "The code of a user who turned a second factor on; a new account has none, so a local run meets this page only after that."
+    },
+    {
+      "interface": null,
+      "unit": "wallabag/wallabag",
+      "method": "token",
+      "at": "app/config/routing.yml:22",
+      "has": "FOSOAuthServerBundle",
+      "checked_at": "app/config/security.yml:31",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/Command/CreateApiClientCommand.php:98",
+        "documented_in": "doc/content/admin/console_commands.md:73"
+      },
+      "needed_for": [
+        "OAuth token grant",
+        "API request authorization",
+        "Entry saving by the API"
+      ],
+      "what": "A client of the REST API exchanges its credentials and those of a user for a bearer token; the client is created by a console command, or by the user in API clients management."
+    },
+    {
+      "interface": null,
+      "unit": "wallabag/wallabag",
+      "method": "token",
+      "at": "src/Controller/FeedController.php:35",
+      "has": "/feed/{username}",
+      "checked_at": "src/ParamConverter/UsernameFeedTokenConverter.php:86",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "src/Controller/ConfigController.php:440"
+      },
+      "needed_for": [
+        "Feed reading",
+        "OPDS catalog browsing",
+        "OPDS book download"
+      ],
+      "what": "The feeds and the OPDS catalog take the user name and a feed token in the address; a signed-in user creates the token in Config."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "wallabag/wallabag",
+      "what": "no test drives Web application in a browser",
+      "why": "the functional suite uses Symfony's in-process client (tests/functional/WallabagTestCase.php:25)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "wallabag",
+      "what": "no tests of the scripts",
+      "why": "package.json declares no test script and no test file is in assets"
+    },
+    {
+      "class": "no_debug",
+      "unit": "wallabag/wallabag",
+      "what": "no debug command",
+      "why": "Xdebug is in the image and an optional file of its variables is tracked, but the Compose line that loads it is commented (compose.yaml:36) and no launch configuration is in the project"
+    },
+    {
+      "class": "no_debug",
+      "unit": "wallabag",
+      "what": "no debug command",
+      "why": "the module is not started"
+    },
+    {
+      "class": "other_kind",
+      "unit": "wallabag/wallabag",
+      "what": "php-cs-fixer, phpstan (and its baseline), twigcs, composer validate, composer normalize, composer-dependency-analyser, lint:yaml of the translations, doctrine:schema:validate of the test bootstrap, make lint, make release, make deploy, make dev-docker-down, pg_isready",
+      "why": "format, lint, release and stop (Makefile:85 to 127, the CS and Translations workflows, tests/bootstrap.php:49)"
+    },
+    {
+      "class": "other_kind",
+      "unit": "wallabag",
+      "what": "lint:js and lint:scss",
+      "why": "lint (package.json, Makefile:109 and 112)"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "wallabag/wallabag",
+      "what": "make deploy runs bundle exec cap staging deploy",
+      "why": "the Capistrano configuration and its Gemfile are not in the checkout (Makefile:127)"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "wallabag/wallabag",
+      "what": "the file docker/php/env that the Compose stack needs",
+      "why": "it is ignored by git; the contributor copies docker/php/env.example to it"
+    },
+    {
+      "class": "environment_file",
+      "unit": "wallabag/wallabag",
+      "what": ".env",
+      "why": "a tracked file of values: the names of its variables were read, its values were not"
+    },
+    {
+      "class": "environment_file",
+      "unit": "wallabag/wallabag",
+      "what": ".env.test",
+      "why": "a tracked file of values: the names of its variables were read, its values were not"
+    },
+    {
+      "class": "environment_file",
+      "unit": null,
+      "what": "docker/mariadb/env",
+      "why": "a tracked file of values: the names of its variables were read, its values were not"
+    },
+    {
+      "class": "environment_file",
+      "unit": null,
+      "what": "docker/postgres/env",
+      "why": "a tracked file of values: the names of its variables were read, its values were not"
+    },
+    {
+      "class": "environment_file",
+      "unit": null,
+      "what": "docker/php/xdebug",
+      "why": "a tracked file of values (two Xdebug variables, no credential): its values were printed once while it was found, and none is written here"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "wallabag/wallabag",
+      "what": "the MySQL root password in the CI setup step",
+      "why": ".github/workflows/continuous-integration.yml:77 and 301, 515, .github/workflows/coding-standards.yml:44: the value is replaced by $MYSQL_ROOT_PASSWORD in the command"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "wallabag/wallabag",
+      "what": "database addresses with a user and a password in the CI",
+      "why": ".github/workflows/continuous-integration.yml:27 and 28, 252, 253, 476, 477, .github/workflows/coding-standards.yml:18"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "wallabag/wallabag",
+      "what": "the password of the PostgreSQL client and the statement that creates the role in the CI",
+      "why": ".github/workflows/continuous-integration.yml:15, 83, 307 and 521"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "wallabag/wallabag",
+      "what": "the default RabbitMQ address holds a user and a password",
+      "why": "app/config/env_fallback.yml:23"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "wallabag/wallabag",
+      "what": "the password the installer proposes for the first administrator",
+      "why": "src/Command/InstallCommand.php:323"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "wallabag/wallabag",
+      "what": "the passwords of the development and test users",
+      "why": "fixtures/UserFixtures.php:26, tests/fixtures/Doctrine/UserFixtures.php:17, 29 and 40"
+    },
+    {
+      "class": "not_established",
+      "unit": "wallabag/wallabag",
+      "what": "the other RUN lines of docker/php/Dockerfile have no entry: apt-get, the Node repository, the Blackfire probe and client, folders and users",
+      "why": "they prepare the image, not the project; the ones that install the compiler extensions and the package manager are entries"
+    },
+    {
+      "class": "not_established",
+      "unit": "wallabag/wallabag",
+      "what": "what .composer-auth.json holds and who reads it",
+      "why": "a file of credentials by its name: not opened; no file of the project names it"
+    },
+    {
+      "class": "not_established",
+      "unit": "wallabag/wallabag",
+      "what": "whether the integration and functional suites pass without internet",
+      "why": "several tests fetch pages through the content proxy; nothing was run"
+    }
+  ]
+}

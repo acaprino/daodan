@@ -1,0 +1,37 @@
+{
+  "args": "tests/test_real_jvm_build_tools.py -k junit -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "ant",
+      "repository": "norkator/cryptography",
+      "commit": "d5dd097447f36fc6b17b201b7be05cb739df62ab",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "java",
+        "AntModel.java",
+        "build.xml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "tests [{'argv': ['ant', 'Cryptography'], 'declared_in': 'build.xml', 'line': 53, 'root': '.', 'runner': 'ant', 'sources': ['ant@1.10.18']}]",
+      "gap": ""
+    },
+    {
+      "tool": "ant",
+      "repository": "norkator/cryptography",
+      "commit": "d5dd097447f36fc6b17b201b7be05cb739df62ab",
+      "phase": "tests",
+      "cwd": ".",
+      "argv": [
+        "ant",
+        "Cryptography"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "117 JUnit tests (0 failures, 3 errors) in 39 JVMs under the agent; 1982 call sites placed",
+      "gap": ""
+    }
+  ]
+}

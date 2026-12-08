@@ -1,0 +1,262 @@
+"""The black box `runnable` (`daodan.core.boxes.runnable`): which modules of the project start, on what Daodan knows.
+
+Covers its calls (a JSON line a module, as many a call as its count holds), its answer checked against the input (the
+graph's id on each, one for no module and a second one dropped, the modules left without one told, the model's word
+on a module left as it is), what stays in the step after it where there is no judgement (a record that did not run,
+a module with no answer, a broken item), the registry
+(each row with the model's words), a row's join of the graph, the stack, the entries and the pre-map, and its record
+beside a snapshot, from the pipeline's records.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from daodan.core import boxes, mcp_service  # noqa: E402
+from daodan.core.boxes import commands, runnable  # noqa: E402
+from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
+from test_boxes import PACKAGE, Said, masked  # noqa: E402,F401  (`masked`: every call's text is masked first)
+from test_codebase_map_dynamic_javascript import write  # noqa: E402
+
+
+def row(unit: str, **given) -> dict:
+    """A row of the box's input: a module the graph calls `unit`, with what `given` says of it."""
+    one = {"id": unit.lower(), "unit": unit, "root": unit.lower(), "manifest": f"{unit.lower()}/package.json",
+           "kind": "npm-package", "says": None, "languages": ["typescript"], "files": 4, "tools": ["node"],
+           "frameworks": [], "surfaces": [], "entries": [], "starts": [], "uses": [], "used_by": []}
+    return {**one, **given}
+
+
+def given(*rows) -> dict:
+    return {"schema": runnable.INPUT, "modules": list(rows)}
+
+
+def verdict(unit: str, **said) -> dict:
+    return {"unit": unit, "runnable": True, "type": None, "description": None, **said}
+
+
+def answer(*verdicts) -> str:
+    return json.dumps({"modules": list(verdicts)})
+
+
+class Judge:
+    """An engine that says every unit of a call runs, and fails the calls that hold a unit of `fails`."""
+    NAME = "judge"
+
+    def __init__(self, fails=()):
+        self.fails, self.tasks = set(fails), []
+
+    def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+        self.tasks.append(task)
+        units = [json.loads(line)["unit"] for line in task["prompt"].splitlines()[1:]]
+        failed = bool(self.fails.intersection(units))
+        return {"state": "failed" if failed else "done", "text": answer(*map(verdict, units)), "session": None,
+                "cause": "the endpoint answered 500" if failed else None}
+
+
+def test_the_modules_go_in_one_call_a_line_each_and_each_answer_gets_the_graph_s_id():
+    asked = given(row("Web", frameworks=["react"], surfaces=["web"], starts=["npm run dev"], uses=["Lib"]),
+                  row("Lib", used_by=["Web"]))
+    engine = Said(answer(verdict("Web", type="web", description="The shop's pages."),
+                         verdict("Lib", runnable=False, type="library")))
+    record = boxes.run(runnable.BOX, asked, engine)
+    assert record["state"] == "ran" and record["gaps"] == [] and len(engine.tasks) == 1
+    prompt = engine.tasks[0]["prompt"]
+    assert prompt.startswith("MODULES:\n") and len(prompt.splitlines()) == 3
+    said = json.loads(prompt.splitlines()[1])
+    assert said["unit"] == "Web" and said["starts"] == ["npm run dev"] and said["uses"] == ["Lib"]
+    assert not {"id", "says", "entries"} & set(said)  # the graph's id is Daodan's; what is empty is not sent
+    assert record["output"]["modules"] == [
+        {"id": "web", "unit": "Web", "runnable": True, "type": "web", "description": "The shop's pages."},
+        {"id": "lib", "unit": "Lib", "runnable": False, "type": "library", "description": None}]
+    assert runnable.units(asked, record) == ["Web"]
+
+
+def test_what_is_not_known_stays_in():
+    """A wrong `false` takes a module away from the steps after this one: only a record that ran takes one out."""
+    asked = given(row("Web"), row("Lib"), row("Cli"))
+    everything = ["Web", "Lib", "Cli"]
+    stub = boxes.run(runnable.BOX, asked)
+    assert stub["state"] == "stub" and "DAODAN_BOX_RUNNABLE" in stub["gaps"][0]["remedy"]
+    failed = boxes.run(runnable.BOX, asked, Said(answer(), state="failed"))
+    assert failed["state"] == "failed"
+    for record in (stub, failed, None, {"state": "missing", "output": None}):
+        assert runnable.units(asked, record) == everything
+    # `Lib` does not run; `Web` is not answered; the answer for `Cli` breaks the schema and is dropped alone
+    broken = boxes.run(runnable.BOX, asked, Said(answer(verdict("Lib", runnable=False, type="library"),
+                                                        verdict("Cli", type="daemon"))))
+    assert broken["state"] == "ran" and [one["unit"] for one in broken["output"]["modules"]] == ["Lib"]
+    assert [gap["kind"] for gap in broken["gaps"]] == ["box_item_malformed", "box_modules_unanswered"]
+    assert "2 modules" in broken["gaps"][1]["detail"] and "Web, Cli" in broken["gaps"][1]["detail"]
+    assert runnable.units(asked, broken) == ["Web", "Cli"]
+
+
+def test_an_answer_for_no_module_and_a_second_one_for_a_module_are_dropped_with_why():
+    asked = given(row("Web"))
+    record = boxes.run(runnable.BOX, asked, Said(answer(
+        verdict("Web", type="web"), verdict("Ghost"), verdict("Web", runnable=False, type="library"))))
+    assert record["output"]["modules"] == [
+        {"id": "web", "unit": "Web", "runnable": True, "type": "web", "description": None}]
+    assert [gap["kind"] for gap in record["gaps"]] == ["box_modules_dropped"] * 2
+    assert "'Ghost') is no module" in record["gaps"][0]["detail"] and "twice" in record["gaps"][1]["detail"]
+
+
+def test_the_code_decides_nothing_and_the_model_s_word_on_a_module_stands():
+    """The owner's rule: the code gathers what is certain, and whether a module runs is the model's judgement alone,
+    also against what the row shows and against the type it says."""
+    asked = given(row("Docs", starts=["npm run start"], frameworks=["docusaurus"]), row("Desk", surfaces=["desktop"]),
+                  row("Lib"), row("Cfg"))
+    record = boxes.run(runnable.BOX, asked, Said(answer(
+        verdict("Docs", runnable=False, type="docs"), verdict("Desk", runnable=False, type=None),
+        verdict("Lib", type="library"), verdict("Cfg", runnable=False, type="config"))))
+    assert record["gaps"] == [] and [one["runnable"] for one in record["output"]["modules"]] == [False, False, True, False]
+    assert runnable.units(asked, record) == ["Lib"]
+
+
+def test_the_registry_is_each_row_with_the_model_s_words():
+    web, lib = row("Web", surfaces=["web"]), row("Lib")
+    asked = given(web, lib)
+    record = boxes.run(runnable.BOX, asked, Said(answer(verdict("Web", type="web", description="The pages."))))
+    assert runnable.registry(asked, record) == [
+        {**web, "runnable": True, "type": "web", "description": "The pages."},
+        {**lib, "runnable": None, "type": None, "description": None}]
+    assert runnable.registry(asked, None) == [
+        {**one, "runnable": None, "type": None, "description": None} for one in (web, lib)]
+
+
+def test_more_modules_than_a_call_holds_go_in_several_and_a_failed_call_leaves_its_modules_in(monkeypatch):
+    asked = given(*(row(f"M{index}") for index in range(6)))
+    names = [one["unit"] for one in asked["modules"]]
+    monkeypatch.setattr(commands, "PIECE", 3 * len(runnable.line(asked["modules"][0])))  # three rows a call
+    engine = Judge()
+    record = boxes.run(runnable.BOX, asked, engine)
+    assert len(engine.tasks) == 2 and [one["unit"] for one in record["output"]["modules"]] == names
+    assert record["gaps"] == []
+    half = boxes.run(runnable.BOX, asked, Judge(fails={"M4"}))
+    assert half["state"] == "ran" and [one["unit"] for one in half["output"]["modules"]] == names[:3]
+    assert [gap["kind"] for gap in half["gaps"]] == ["box_engine_failed", "box_modules_unanswered"]
+    assert runnable.units(asked, half) == names
+    none = boxes.run(runnable.BOX, asked, Judge(fails={"M0", "M4"}))
+    assert none["state"] == "failed" and none["output"] is None and runnable.units(asked, none) == names
+
+
+def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of_a_module(monkeypatch, tmp_path):
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
+
+    def module(ident: str, name: str, root: str, **more) -> dict:
+        return {"id": ident, "name": name, "provenance": "build", "paths": [root], "excluded": [], "kind": "npm-package",
+                "manifests": [f"{root}/package.json"], "toolchains": [{"tool": "node"}], **more}
+    graph = {"modules": [
+        module("shop", "shop", ".", description="A shop", coverage={"source_files": 12},
+               languages={"sql": 1, "typescript": 9, "html": 2, "css": 2}),
+        module("desk", "desk", "apps/desk", dependencies=["core", "left-pad"], external=["left-pad"]),
+        module("core", "core", "libs/core"), module("core-2", "core", "libs/core"),  # one name, one folder: one unit
+        module("tool-a", "tool", "tools/a"), module("tool-b", "tool", "tools/b"),  # one name, two folders: two units
+        {"id": "left-pad", "name": "left-pad", "provenance": "declared", "location": "external", "paths": []}]}
+    stack = {"modules": [  # a module of others has no folder: its technologies are not the root module's
+        {"id": "left-pad", "paths": [], "frameworks": [], "technologies": ["electron"]},
+        {"id": "desk", "paths": ["apps/desk"], "frameworks": ["electron"], "technologies": ["electron"]},
+        {"id": "shop", "paths": ["."], "frameworks": [], "technologies": []}]}
+    monkeypatch.setattr(technologies, "recorded", lambda manifest: stack)
+    monkeypatch.setattr(app, "_surfaces", lambda: {"electron": ["webview"]})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {"desk": ["apps/desk/package.json main"]})
+    # the names of the command nodes go to the module that holds their file, a name once
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [
+        {"id": "apps/desk/package.json:dev", "file": "apps/desk/package.json", "name": "dev"},
+        {"id": "Makefile:up", "file": "Makefile", "name": "up"},
+        {"id": "compose.yaml:up", "file": "compose.yaml", "name": "up"}])
+    found = {"starts": [{"root": "apps/desk", "argv": ["npm", "run", "dev"]}, {"root": ".", "argv": ["npm", "start"]}],
+             "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
+    rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
+                                                       premap_record=found)["modules"]}
+    assert list(rows) == ["core @libs/core", "desk", "shop", "tool @tools/a", "tool @tools/b"]
+    assert rows["desk"] == {
+        "id": "desk", "unit": "desk", "root": "apps/desk", "manifest": "apps/desk/package.json", "kind": "npm-package",
+        "says": None, "languages": [], "files": 0, "tools": ["node"], "frameworks": ["electron"],
+        "surfaces": ["webview"], "entries": ["apps/desk/package.json main"], "starts": ["npm run dev"],
+        "commands": ["dev"], "uses": ["core"], "used_by": []}
+    shop = rows["shop"]
+    assert (shop["says"], shop["languages"], shop["files"]) == ("A shop", ["typescript", "css", "html"], 12)
+    assert shop["surfaces"] == [] and shop["starts"] == ["npm start"] and shop["commands"] == ["up"]
+    core = rows["core @libs/core"]
+    assert (core["id"], core["used_by"], core["starts"]) == ("core", ["desk"], [])  # a test is no start
+
+
+def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_while_they_are(tmp_path):
+    """The record beside a snapshot, after the static steps: of the project only its command files are read, none is run."""
+    from daodan.core import pipeline
+    project = write(tmp_path / "shop", {"package.json": PACKAGE, "src/main.js": "console.log(1)\n"})
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+    manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
+                                    json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
+    pipeline.run(manifest, stop="link_calls", fast_scan=True)
+    asked = runnable.given(manifest)
+    assert [(one["unit"], one["root"], one["manifest"]) for one in asked["modules"]] == [("shop", ".", "package.json")]
+    assert asked["modules"][0]["starts"] == ["npm run dev"] and asked["modules"][0]["languages"] == ["javascript"]
+    assert asked["modules"][0]["commands"] == ["dev", "test"]  # the scripts of its package.json, by name
+    assert runnable.recorded(manifest)["state"] == "missing" and runnable.state(manifest, environment={}) == "missing"
+    stub = runnable.ensure(manifest, environment={})
+    assert stub["state"] == "stub" and runnable.state(manifest, environment={}) == "fresh"
+    assert runnable.path(manifest).name == runnable.FILE and runnable.recorded(manifest) == stub
+    record = runnable.ensure(manifest, environment={}, engine=Said(answer(verdict("shop", type="web"))))
+    assert record["state"] == "ran" and record["output"]["modules"][0]["id"] == asked["modules"][0]["id"]
+    assert runnable.state(manifest, environment={}) == "fresh" and runnable.ensure(manifest, environment={}) == record
+    assert runnable.registry(asked, record)[0]["type"] == "web" and runnable.units(asked, record) == ["shop"]
+    other = {"starts": [{"root": ".", "argv": ["npm", "start"]}]}  # the pre-map found another start: asked again
+    assert runnable.state(manifest, premap_record=other, environment={}) == "stale"
+    setting = {"DAODAN_BOX_RUNNABLE": json.dumps({"engine": "claude"})}
+    assert runnable.state(manifest, environment=setting) == "stale"  # another engine answers another record
+
+
+def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
+
+    graph = {"modules": [
+        {"id": "shop", "name": "shop", "provenance": "build", "paths": ["."], "excluded": [], "kind": "npm-package",
+         "manifests": ["package.json"], "toolchains": [{"tool": "node"}]}]}
+    monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
+    monkeypatch.setattr(app, "_surfaces", lambda: {})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [])
+    found = {"starts": [
+        {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "compose.yaml#services.shop"},
+        {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "start"],
+         "declared_in": "package.json#scripts.start"},
+    ]}
+    [shop] = runnable.given(tmp_path / "manifest.sqlite", graph=graph, premap_record=found)["modules"]
+    assert shop["starts"] == ["npm start"]
+
+
+def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp_path):
+    """A Compose service's plan goes to the owner of its node's resolved Dockerfile, a lone Dockerfile's to that
+    file's owner; a service no node builds, and a plan with no image, give none."""
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
+
+    module = lambda ident, root: {"id": ident, "name": ident, "provenance": "build", "paths": [root],  # noqa: E731
+                                  "excluded": [], "kind": "go-module", "manifests": [f"{root}/go.mod"]}
+    graph = {"modules": [module("root", "."), module("currency", "src/currency"), module("proto", "src/proto")]}
+    monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
+    monkeypatch.setattr(app, "_surfaces", lambda: {})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
+    nodes = [{"id": "compose.yaml:currency", "name": "currency", "file": "compose.yaml", "line": 3,
+              "owner_file": "src/currency/Dockerfile", "call": ["docker", "compose", "up", "currency"], "root": "."}]
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: nodes)
+    image = lambda **given: {"root": ".", "mode": "image", "runner": "docker", "argv": None, **given}  # noqa: E731
+    found = {"starts": [
+        image(declared_in="compose.yaml#services.currency",
+              image={"compose_file": "compose.yaml", "compose_service": "currency", "dockerfile": "${DOCKERFILE}"}),
+        image(declared_in="compose.yaml#services.cache", image={"compose_file": "compose.yaml", "compose_service": "cache"}),
+        image(root="src/proto", declared_in="src/proto/Dockerfile", image={"dockerfile": "src/proto/Dockerfile"}),
+        image(declared_in="compose.yaml#services.old")]}
+    rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
+                                                         premap_record=found)["modules"]}
+    assert rows["currency"]["entries"] == ["compose.yaml#services.currency service currency"]
+    assert rows["proto"]["entries"] == ["src/proto/Dockerfile image"]
+    assert rows["root"]["entries"] == [] and rows["root"]["starts"] == []

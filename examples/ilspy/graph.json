@@ -1,0 +1,877 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ilspy",
+  "modules": [
+    {
+      "name": "ICSharpCode.BamlDecompiler",
+      "root": "ICSharpCode.BamlDecompiler",
+      "manifest": "ICSharpCode.BamlDecompiler/ICSharpCode.BamlDecompiler.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.BamlDecompiler/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Microsoft.Sbom.Targets"
+      ],
+      "target_framework": "net10.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Cross-platform library that decompiles BAML resources back to XAML."
+    },
+    {
+      "name": "ICSharpCode.Decompiler.AotTest",
+      "root": "ICSharpCode.Decompiler.AotTest",
+      "manifest": "ICSharpCode.Decompiler.AotTest/ICSharpCode.Decompiler.AotTest.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net10.0",
+      "runnable": false,
+      "type": "test",
+      "description": "Console program of the Native AOT gate: it decompiles one assembly to a file so the native and the managed build of the decompiler can be compared."
+    },
+    {
+      "name": "ICSharpCode.Decompiler.Generators",
+      "root": "ICSharpCode.Decompiler.Generators",
+      "manifest": "ICSharpCode.Decompiler.Generators/ICSharpCode.Decompiler.Generators.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.Decompiler.Generators/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Microsoft.CodeAnalysis.CSharp"
+      ],
+      "target_framework": "netstandard2.0",
+      "runnable": false,
+      "type": "plugin",
+      "description": "Roslyn source generators that write the decompiler's settings and syntax tree boilerplate at compile time."
+    },
+    {
+      "name": "ICSharpCode.Decompiler.PowerShell",
+      "root": "ICSharpCode.Decompiler.PowerShell",
+      "manifest": "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.Decompiler.PowerShell/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "PowerShellStandard.Library",
+        "Mono.Cecil",
+        "System.Memory"
+      ],
+      "target_framework": "netstandard2.0",
+      "runnable": false,
+      "type": "plugin",
+      "description": "PowerShell binary module with cmdlets that decompile assemblies through the ILSpy decompiler engine."
+    },
+    {
+      "name": "ICSharpCode.Decompiler.TestRunner",
+      "root": "ICSharpCode.Decompiler.TestRunner",
+      "manifest": "ICSharpCode.Decompiler.TestRunner/ICSharpCode.Decompiler.TestRunner.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.Decompiler.TestRunner/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "test",
+      "description": "Console host that loads a compiled test assembly in its own load context and runs its entry point, used out of process by the decompiler tests."
+    },
+    {
+      "name": "ICSharpCode.Decompiler.Tests",
+      "root": "ICSharpCode.Decompiler.Tests",
+      "manifest": "ICSharpCode.Decompiler.Tests/ICSharpCode.Decompiler.Tests.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.Decompiler.Tests/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "DiffLib",
+        "CliWrap",
+        "Microsoft.Extensions.Configuration",
+        "Microsoft.Extensions.Configuration.Json",
+        "NuGet.Protocol",
+        "System.Collections.Immutable",
+        "System.Reflection.Metadata",
+        "Microsoft.CodeAnalysis.CSharp",
+        "Microsoft.CodeAnalysis.VisualBasic",
+        "NUnit3TestAdapter",
+        "coverlet.MTP",
+        "NUnit",
+        "AwesomeAssertions",
+        "Microsoft.Testing.Extensions.TrxReport",
+        "Microsoft.Testing.Extensions.VSTestBridge",
+        "System.Memory",
+        "Mono.Cecil",
+        "Microsoft.NETCore.ILAsm",
+        "Microsoft.NETCore.ILDAsm",
+        "System.Resources.Extensions"
+      ],
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "test",
+      "description": "NUnit test project of the decompiler engine: pretty, correctness, IL, PDB and type system tests over compiled test cases."
+    },
+    {
+      "name": "ICSharpCode.Decompiler",
+      "root": "ICSharpCode.Decompiler",
+      "manifest": "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.Decompiler/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Microsoft.Sbom.Targets",
+        "System.Collections.Immutable",
+        "System.Reflection.Metadata",
+        "Microsoft.SourceLink.GitHub",
+        "Microsoft.CodeAnalysis.NetAnalyzers",
+        "TunnelVisionLabs.ReferenceAssemblyAnnotator"
+      ],
+      "target_framework": "netstandard2.0",
+      "runnable": false,
+      "type": "library",
+      "description": "The decompiler engine used in ILSpy, a library that turns .NET assemblies into C# and IL."
+    },
+    {
+      "name": "ICSharpCode.ILSpyCmd.Tests",
+      "root": "ICSharpCode.ILSpyCmd.Tests",
+      "manifest": "ICSharpCode.ILSpyCmd.Tests/ICSharpCode.ILSpyCmd.Tests.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.ILSpyCmd.Tests/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Microsoft.CodeAnalysis.CSharp",
+        "NUnit",
+        "NUnit3TestAdapter",
+        "Microsoft.Testing.Extensions.TrxReport",
+        "Microsoft.Testing.Extensions.VSTestBridge"
+      ],
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "test",
+      "description": "NUnit test project of the ilspycmd command line: argument parsing and the output of its options."
+    },
+    {
+      "name": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "manifest": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.ILSpyCmd/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "McMaster.Extensions.Hosting.CommandLine",
+        "Microsoft.Extensions.Hosting",
+        "System.Security.Cryptography.Pkcs"
+      ],
+      "target_framework": "net10.0",
+      "runnable": true,
+      "type": "cli",
+      "description": "ilspycmd, the command-line decompiler packaged as a .NET tool on the ILSpy decompilation engine."
+    },
+    {
+      "name": "ICSharpCode.ILSpyX",
+      "root": "ICSharpCode.ILSpyX",
+      "manifest": "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj",
+      "tool": "dotnet",
+      "lockfile": "ICSharpCode.ILSpyX/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "System.Composition.AttributedModel",
+        "System.Reflection.Metadata",
+        "System.Runtime.CompilerServices.Unsafe",
+        "Mono.Cecil",
+        "K4os.Compression.LZ4",
+        "Microsoft.SourceLink.GitHub",
+        "Microsoft.Sbom.Targets"
+      ],
+      "target_framework": "net10.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Core cross-platform library shared by the ILSpy front ends: assembly lists, loaded assemblies, analyzers, search and PDB providers."
+    },
+    {
+      "name": "ILSpy.AddIn.VS2022",
+      "root": "ILSpy.AddIn.VS2022",
+      "manifest": "ILSpy.AddIn.VS2022/ILSpy.AddIn.VS2022.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy.AddIn.VS2022/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Microsoft.VisualStudio.SDK",
+        "Microsoft.CodeAnalysis",
+        "Microsoft.CodeAnalysis.CSharp",
+        "Microsoft.VisualStudio.LanguageServices",
+        "Microsoft.VSSDK.BuildTools",
+        "Mono.Cecil",
+        "TunnelVisionLabs.ReferenceAssemblyAnnotator"
+      ],
+      "target_framework": "net472",
+      "runnable": false,
+      "type": "plugin",
+      "description": "Visual Studio 2022 extension (VSIX) that opens references, projects and code elements in ILSpy."
+    },
+    {
+      "name": "ILSpy.BamlDecompiler.Tests.Windows",
+      "root": "ILSpy.BamlDecompiler.Tests.Windows",
+      "manifest": "ILSpy.BamlDecompiler.Tests.Windows/ILSpy.BamlDecompiler.Tests.Windows.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy.BamlDecompiler.Tests.Windows/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "NUnit",
+        "NUnit3TestAdapter",
+        "AwesomeAssertions",
+        "Microsoft.Testing.Extensions.TrxReport",
+        "Microsoft.Testing.Extensions.VSTestBridge",
+        "coverlet.MTP"
+      ],
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "test",
+      "description": "Windows-only NUnit test project that compiles WPF XAML fixtures to BAML and checks the BAML decompiler against them."
+    },
+    {
+      "name": "ILSpy.BamlDecompiler.Tests",
+      "root": "ILSpy.BamlDecompiler.Tests",
+      "manifest": "ILSpy.BamlDecompiler.Tests/ILSpy.BamlDecompiler.Tests.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy.BamlDecompiler.Tests/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "NUnit",
+        "NUnit3TestAdapter",
+        "AwesomeAssertions",
+        "Microsoft.Testing.Extensions.TrxReport",
+        "Microsoft.Testing.Extensions.VSTestBridge",
+        "coverlet.MTP"
+      ],
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "test",
+      "description": "Cross-platform NUnit test project of the BAML decompiler."
+    },
+    {
+      "name": "ILSpy.Installer",
+      "root": "ILSpy.Installer",
+      "manifest": "ILSpy.Installer/ILSpy.Installer.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy.Installer/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "WixSharp_wix4"
+      ],
+      "target_framework": "net472",
+      "runnable": false,
+      "type": "tooling",
+      "description": "WixSharp builder program that produces the ILSpy MSI installers from the published binaries; the project runs it as its post-build step."
+    },
+    {
+      "name": "ILSpy.ReadyToRun",
+      "root": "ILSpy.ReadyToRun",
+      "manifest": "ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy.ReadyToRun/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Avalonia",
+        "CommunityToolkit.Mvvm",
+        "Iced",
+        "ILCompiler.Reflection.ReadyToRun.Experimental",
+        "System.Reflection.Metadata",
+        "System.Runtime.CompilerServices.Unsafe"
+      ],
+      "target_framework": "net10.0",
+      "runnable": false,
+      "type": "plugin",
+      "description": "ILSpy plugin that adds a ReadyToRun language, disassembling the native code of ReadyToRun images."
+    },
+    {
+      "name": "ILSpy.Tests.Windows",
+      "root": "ILSpy.Tests.Windows",
+      "manifest": "ILSpy.Tests.Windows/ILSpy.Tests.Windows.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy.Tests.Windows/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Avalonia",
+        "Avalonia.Headless.NUnit",
+        "Avalonia.Themes.Simple",
+        "NUnit",
+        "NUnit3TestAdapter",
+        "coverlet.MTP",
+        "Microsoft.Testing.Extensions.TrxReport",
+        "Microsoft.Testing.Extensions.VSTestBridge",
+        "AwesomeAssertions",
+        "NSubstitute",
+        "System.Resources.Extensions"
+      ],
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "test",
+      "description": "Windows-only NUnit test project of the ILSpy app: native PDB dumping, process modules, GAC dialog and image lists."
+    },
+    {
+      "name": "ILSpy.Tests",
+      "root": "ILSpy.Tests",
+      "manifest": "ILSpy.Tests/ILSpy.Tests.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy.Tests/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Avalonia",
+        "Avalonia.Headless.NUnit",
+        "Avalonia.Themes.Simple",
+        "NUnit",
+        "NUnit3TestAdapter",
+        "coverlet.MTP",
+        "Microsoft.Testing.Extensions.TrxReport",
+        "Microsoft.Testing.Extensions.VSTestBridge",
+        "AwesomeAssertions",
+        "NSubstitute"
+      ],
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "test",
+      "description": "Headless Avalonia NUnit test project of the ILSpy desktop app."
+    },
+    {
+      "name": "ILSpy",
+      "root": "ILSpy",
+      "manifest": "ILSpy/ILSpy.csproj",
+      "tool": "dotnet",
+      "lockfile": "ILSpy/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Avalonia",
+        "Avalonia.Desktop",
+        "Avalonia.Themes.Simple",
+        "Svg.Controls.Skia.Avalonia",
+        "AvaloniaUI.DiagnosticsSupport",
+        "Avalonia.AvaloniaEdit",
+        "AvaloniaEdit.TextMate",
+        "Xaml.Behaviors.Avalonia",
+        "Dock.Avalonia",
+        "Dock.Avalonia.Themes.Simple",
+        "Dock.Controls.Recycling",
+        "Dock.Model.Mvvm",
+        "ProDataGrid",
+        "CommunityToolkit.Mvvm",
+        "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "System.Composition.AttributedModel",
+        "System.Composition.Hosting",
+        "System.Composition.TypedParts",
+        "System.Formats.Nrbf",
+        "McMaster.Extensions.CommandLineUtils",
+        "NuGet.Protocol",
+        "NuGet.Frameworks"
+      ],
+      "target_framework": "net10.0",
+      "runnable": true,
+      "type": "desktop",
+      "description": "ILSpy, the cross-platform Avalonia desktop assembly browser and decompiler."
+    },
+    {
+      "name": "Generate",
+      "root": "TestFixtures.Resources",
+      "manifest": "TestFixtures.Resources/Generate.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Magick.NET-Q8-AnyCPU"
+      ],
+      "target_framework": "net10.0",
+      "runnable": false,
+      "type": "test",
+      "description": "One-shot console tool that writes the binary resource fixtures (images, icons, .resources) into TestFixtures.Resources/fixtures."
+    },
+    {
+      "name": "TestFixtures.Resources",
+      "root": "TestFixtures.Resources",
+      "manifest": "TestFixtures.Resources/TestFixtures.Resources.csproj",
+      "tool": "dotnet",
+      "lockfile": "TestFixtures.Resources/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net10.0",
+      "runnable": false,
+      "type": "test",
+      "description": "Fixture assembly that embeds sample resources of every kind for manual testing of ILSpy's resource nodes."
+    },
+    {
+      "name": "TestPlugin",
+      "root": "TestPlugin",
+      "manifest": "TestPlugin/TestPlugin.csproj",
+      "tool": "dotnet",
+      "lockfile": "TestPlugin/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "Avalonia",
+        "Avalonia.AvaloniaEdit",
+        "CommunityToolkit.Mvvm"
+      ],
+      "target_framework": "net10.0",
+      "runnable": false,
+      "type": "example",
+      "description": "Sample ILSpy plugin that exercises the plugin extension points: a language, menu commands, an options page and an about-page addition."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "ICSharpCode.BamlDecompiler",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ICSharpCode.BamlDecompiler/ICSharpCode.BamlDecompiler.csproj:76"
+    },
+    {
+      "from": "ICSharpCode.Decompiler.AotTest",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ICSharpCode.Decompiler.AotTest/ICSharpCode.Decompiler.AotTest.csproj:42"
+    },
+    {
+      "from": "ICSharpCode.Decompiler.PowerShell",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj:21"
+    },
+    {
+      "from": "ICSharpCode.Decompiler.Tests",
+      "to": "ICSharpCode.ILSpyX",
+      "kind": "project-reference",
+      "at": "ICSharpCode.Decompiler.Tests/ICSharpCode.Decompiler.Tests.csproj:97"
+    },
+    {
+      "from": "ICSharpCode.Decompiler.Tests",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ICSharpCode.Decompiler.Tests/ICSharpCode.Decompiler.Tests.csproj:98"
+    },
+    {
+      "from": "ICSharpCode.Decompiler",
+      "to": "ICSharpCode.Decompiler.Generators",
+      "kind": "project-reference",
+      "at": "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:123"
+    },
+    {
+      "from": "ICSharpCode.ILSpyCmd.Tests",
+      "to": "ICSharpCode.ILSpyCmd",
+      "kind": "project-reference",
+      "at": "ICSharpCode.ILSpyCmd.Tests/ICSharpCode.ILSpyCmd.Tests.csproj:25"
+    },
+    {
+      "from": "ICSharpCode.ILSpyCmd",
+      "to": "ICSharpCode.ILSpyX",
+      "kind": "project-reference",
+      "at": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj:95"
+    },
+    {
+      "from": "ICSharpCode.ILSpyCmd",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj:96"
+    },
+    {
+      "from": "ICSharpCode.ILSpyCmd",
+      "to": "ICSharpCode.BamlDecompiler",
+      "kind": "project-reference",
+      "at": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj:97"
+    },
+    {
+      "from": "ICSharpCode.ILSpyX",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj:109"
+    },
+    {
+      "from": "ILSpy.BamlDecompiler.Tests.Windows",
+      "to": "ICSharpCode.Decompiler.Tests",
+      "kind": "project-reference",
+      "at": "ILSpy.BamlDecompiler.Tests.Windows/ILSpy.BamlDecompiler.Tests.Windows.csproj:57"
+    },
+    {
+      "from": "ILSpy.BamlDecompiler.Tests.Windows",
+      "to": "ICSharpCode.BamlDecompiler",
+      "kind": "project-reference",
+      "at": "ILSpy.BamlDecompiler.Tests.Windows/ILSpy.BamlDecompiler.Tests.Windows.csproj:58"
+    },
+    {
+      "from": "ILSpy.BamlDecompiler.Tests",
+      "to": "ICSharpCode.BamlDecompiler",
+      "kind": "project-reference",
+      "at": "ILSpy.BamlDecompiler.Tests/ILSpy.BamlDecompiler.Tests.csproj:42"
+    },
+    {
+      "from": "ILSpy.Installer",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ILSpy.Installer/ILSpy.Installer.csproj:36"
+    },
+    {
+      "from": "ILSpy.ReadyToRun",
+      "to": "ILSpy",
+      "kind": "project-reference",
+      "at": "ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj:36"
+    },
+    {
+      "from": "ILSpy.ReadyToRun",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj:37"
+    },
+    {
+      "from": "ILSpy.ReadyToRun",
+      "to": "ICSharpCode.ILSpyX",
+      "kind": "project-reference",
+      "at": "ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj:38"
+    },
+    {
+      "from": "ILSpy.Tests.Windows",
+      "to": "ILSpy.Tests",
+      "kind": "project-reference",
+      "at": "ILSpy.Tests.Windows/ILSpy.Tests.Windows.csproj:55"
+    },
+    {
+      "from": "ILSpy.Tests.Windows",
+      "to": "ILSpy",
+      "kind": "project-reference",
+      "at": "ILSpy.Tests.Windows/ILSpy.Tests.Windows.csproj:56"
+    },
+    {
+      "from": "ILSpy.Tests",
+      "to": "ILSpy",
+      "kind": "project-reference",
+      "at": "ILSpy.Tests/ILSpy.Tests.csproj:45"
+    },
+    {
+      "from": "ILSpy.Tests",
+      "to": "TestPlugin",
+      "kind": "project-reference",
+      "at": "ILSpy.Tests/ILSpy.Tests.csproj:49"
+    },
+    {
+      "from": "ILSpy",
+      "to": "ICSharpCode.ILSpyX",
+      "kind": "project-reference",
+      "at": "ILSpy/ILSpy.csproj:128"
+    },
+    {
+      "from": "ILSpy",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "ILSpy/ILSpy.csproj:129"
+    },
+    {
+      "from": "ILSpy",
+      "to": "ICSharpCode.BamlDecompiler",
+      "kind": "project-reference",
+      "at": "ILSpy/ILSpy.csproj:130"
+    },
+    {
+      "from": "TestPlugin",
+      "to": "ILSpy",
+      "kind": "project-reference",
+      "at": "TestPlugin/TestPlugin.csproj:10"
+    },
+    {
+      "from": "TestPlugin",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "project-reference",
+      "at": "TestPlugin/TestPlugin.csproj:11"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Avalonia desktop runtime",
+      "type": "servizio o API",
+      "declared_in": [
+        "ILSpy/Program.cs:52",
+        "ILSpy/App.axaml.cs:52"
+      ],
+      "registry": "avalonia"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:30",
+        ".github/workflows/build-ilspy.yml:369"
+      ],
+      "registry": "github.actions"
+    },
+    {
+      "name": "NuGet package index",
+      "type": "servizio o API",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:36",
+        ".github/workflows/build-ilspy.yml:86"
+      ],
+      "registry": "nuget"
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "ILSpy",
+        "symbol": "ILSpy/Program.cs::Main",
+        "at": "ILSpy/Program.cs:34",
+        "what": "Avalonia desktop startup"
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "symbol": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs::Main",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:98",
+        "what": "CLI entry point"
+      }
+    ],
+    "library": [
+      {
+        "module": "ICSharpCode.Decompiler",
+        "symbol": "ICSharpCode.Decompiler/CSharp/CSharpDecompiler.cs::DecompileWholeModuleAsString",
+        "at": "ICSharpCode.Decompiler/CSharp/CSharpDecompiler.cs:1359"
+      },
+      {
+        "module": "ICSharpCode.BamlDecompiler",
+        "symbol": "ICSharpCode.BamlDecompiler/XamlDecompiler.cs::XamlDecompiler",
+        "at": "ICSharpCode.BamlDecompiler/XamlDecompiler.cs:39"
+      },
+      {
+        "module": "ICSharpCode.ILSpyX",
+        "symbol": "ICSharpCode.ILSpyX/LoadedAssembly.cs::GetMetadataFileAsync",
+        "at": "ICSharpCode.ILSpyX/LoadedAssembly.cs:210"
+      },
+      {
+        "module": "ILSpy.ReadyToRun",
+        "symbol": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs::DecompileAssembly",
+        "at": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs:131"
+      }
+    ],
+    "screen": [
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/Views/MainWindow.axaml",
+        "what": "Assembly browser and document workspace"
+      }
+    ],
+    "test": [
+      {
+        "module": "ICSharpCode.Decompiler.Tests",
+        "at": "ICSharpCode.Decompiler.Tests/CorrectnessTestRunner.cs:52",
+        "runner": "NUnit"
+      },
+      {
+        "module": "ILSpy.Tests",
+        "at": "ILSpy.Tests/Editor/DecompilerViewTests.cs:43",
+        "runner": "NUnit"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "to": "Avalonia desktop runtime",
+      "caller": "ILSpy/Program.cs:52",
+      "at": "ILSpy/Program.cs:52",
+      "kind": "desktop API",
+      "operation": "StartWithClassicDesktopLifetime"
+    },
+    {
+      "to": "Avalonia desktop runtime",
+      "caller": "ILSpy/App.axaml.cs:52",
+      "at": "ILSpy/App.axaml.cs:52",
+      "kind": "desktop API",
+      "operation": "Load Avalonia XAML"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:43",
+      "at": "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:43",
+      "kind": "HTTP",
+      "operation": "GET package index"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": ".github/workflows/build-ilspy.yml:86",
+      "at": ".github/workflows/build-ilspy.yml:86",
+      "kind": "build-time restore",
+      "operation": "Restore NuGet packages"
+    }
+  ],
+  "stores": {
+    "local settings XML": {
+      "kind": "filesystem",
+      "declared_in": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:56",
+      "reads": [
+        "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:77"
+      ],
+      "writes": [
+        "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:140"
+      ]
+    },
+    "local assemblies": {
+      "kind": "filesystem",
+      "reads": [
+        "ICSharpCode.ILSpyX/LoadedAssembly.cs:485",
+        "ICSharpCode.ILSpyCmd/InputFileLoader.cs:94"
+      ],
+      "writes": []
+    },
+    "local exported project": {
+      "kind": "filesystem",
+      "writes": [
+        "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:314",
+        "ICSharpCode.ILSpyCmd/BamlAwareWholeProjectDecompiler.cs:86"
+      ],
+      "reads": []
+    }
+  },
+  "config": [
+    {
+      "at": "global.json:3",
+      "what": "SDK selection"
+    },
+    {
+      "at": "global.json:8",
+      "what": "Microsoft.Testing.Platform test runner"
+    },
+    {
+      "at": "Directory.Packages.props:3",
+      "what": "Central NuGet versions"
+    },
+    {
+      "at": "Directory.Build.props:26",
+      "what": "Generate and honor per-project NuGet locks"
+    },
+    {
+      "at": "ILSpy.Desktop.slnf",
+      "what": "Desktop and UI-test solution filter"
+    },
+    {
+      "at": "ILSpy.XPlat.slnf",
+      "what": "CLI and PowerShell build filter"
+    },
+    {
+      "at": ".gitmodules:2",
+      "what": "Assembly test fixture checkout"
+    },
+    {
+      "at": ".vscode/launch.json:20",
+      "what": "CoreCLR fallback launch profile"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No hosted HTTP routes for the decompiler.",
+      "why": "The application is a desktop and command-line tool operating on local files. The CLI has an optional outbound NuGet version check."
+    },
+    {
+      "what": "Source checkouts of external fixtures.",
+      "why": "The pinned test gitlink is present without its tracked file contents in this checkout."
+    }
+  ]
+}

@@ -98,12 +98,16 @@ class Project:
         assert status == 200, found
         return found
 
+    def _current(self) -> Path:
+        ctx = self.app.context
+        return Path(ctx["project"]) if ctx and ctx.get("project") else self.path
+
     def id_of(self, key: str) -> str:
-        with closing(project_file.open_project(self.path)) as db:
+        with closing(project_file.open_project(self._current())) as db:
             return project_file.find(db, key)
 
     def read(self, key: str) -> dict:
-        with closing(project_file.open_project(self.path)) as db:  # opened again: what is read is what the file keeps
+        with closing(project_file.open_project(self._current())) as db:  # opened again: what is read is what the file keeps
             return project_file.read(db, project_file.find(db, key))
 
     def close(self) -> None:

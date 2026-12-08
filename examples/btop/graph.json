@@ -12,38 +12,128 @@
         {
           "tool": "cmake",
           "manifest": "CMakeLists.txt",
-          "targets": ["libbtop", "btop", "generate_manpage"],
-          "declared_in": ["CMakeLists.txt:13", "CMakeLists.txt:47", "CMakeLists.txt:48", "CMakeLists.txt:263"]
+          "targets": [
+            "libbtop",
+            "btop",
+            "generate_manpage"
+          ],
+          "declared_in": [
+            "CMakeLists.txt:13",
+            "CMakeLists.txt:47",
+            "CMakeLists.txt:48",
+            "CMakeLists.txt:263"
+          ]
         },
         {
           "tool": "make",
           "manifest": "Makefile",
-          "targets": ["btop", "btop.1", "config.h", "rocm_smi"],
-          "declared_in": ["Makefile:288", "Makefile:335", "Makefile:343", "Makefile:431", "Makefile:454"]
+          "targets": [
+            "btop",
+            "btop.1",
+            "config.h",
+            "rocm_smi"
+          ],
+          "declared_in": [
+            "Makefile:288",
+            "Makefile:335",
+            "Makefile:343",
+            "Makefile:431",
+            "Makefile:454"
+          ]
         },
         {
           "tool": "snapcraft",
           "manifest": "snap/snapcraft.yaml",
-          "targets": ["btop"],
-          "declared_in": ["snap/snapcraft.yaml:1", "snap/snapcraft.yaml:44"]
+          "targets": [
+            "btop"
+          ],
+          "declared_in": [
+            "snap/snapcraft.yaml:1",
+            "snap/snapcraft.yaml:44"
+          ]
         }
       ],
-      "targets": ["libbtop", "btop", "generate_manpage", "btop.1", "config.h", "rocm_smi"],
-      "languages": ["cpp", "cmake", "makefile", "yaml", "json5"],
+      "targets": [
+        "libbtop",
+        "btop",
+        "generate_manpage",
+        "btop.1",
+        "config.h",
+        "rocm_smi"
+      ],
+      "languages": [
+        "cpp",
+        "cmake",
+        "makefile",
+        "yaml",
+        "json5"
+      ],
       "toolchains": [
-        {"tool": "cmake", "version": "3.25", "declared_in": "CMakeLists.txt:6"},
-        {"tool": "c++", "version": "23", "declared_in": "CMakeLists.txt:25"},
-        {"tool": "c++", "version": "23", "declared_in": "Makefile:235"},
-        {"tool": "gcc", "version": "14, 16 (CI matrix)", "declared_in": ".github/workflows/cmake.yml:54"},
-        {"tool": "clang", "version": "21, 23 (CI matrix)", "declared_in": ".github/workflows/cmake.yml:60"},
-        {"tool": "gcc", "version": "16 (macOS / FreeBSD CI)", "declared_in": ".github/workflows/ci.yml:145"},
-        {"tool": "llvm", "version": "23 (FreeBSD CI)", "declared_in": ".github/workflows/ci.yml:166"},
-        {"tool": "gcc", "version": "14 (NetBSD CI / Snapcraft)", "declared_in": "snap/snapcraft.yaml:50"},
-        {"tool": "ninja", "version": null, "declared_in": ".github/workflows/cmake.yml:18"},
-        {"tool": "make", "version": null, "declared_in": "Makefile:1"},
-        {"tool": "mold", "version": null, "declared_in": ".github/workflows/cmake.yml:69"},
-        {"tool": "lowdown", "version": null, "declared_in": "CMakeLists.txt:253"},
-        {"tool": "node", "version": "20.x", "declared_in": ".github/workflows/test-snap-can-build.yml:43"}
+        {
+          "tool": "cmake",
+          "version": "3.25",
+          "declared_in": "CMakeLists.txt:6"
+        },
+        {
+          "tool": "c++",
+          "version": "23",
+          "declared_in": "CMakeLists.txt:25"
+        },
+        {
+          "tool": "c++",
+          "version": "23",
+          "declared_in": "Makefile:235"
+        },
+        {
+          "tool": "gcc",
+          "version": "14, 16 (CI matrix)",
+          "declared_in": ".github/workflows/cmake.yml:54"
+        },
+        {
+          "tool": "clang",
+          "version": "21, 23 (CI matrix)",
+          "declared_in": ".github/workflows/cmake.yml:60"
+        },
+        {
+          "tool": "gcc",
+          "version": "16 (macOS / FreeBSD CI)",
+          "declared_in": ".github/workflows/ci.yml:145"
+        },
+        {
+          "tool": "llvm",
+          "version": "23 (FreeBSD CI)",
+          "declared_in": ".github/workflows/ci.yml:166"
+        },
+        {
+          "tool": "gcc",
+          "version": "14 (NetBSD CI / Snapcraft)",
+          "declared_in": "snap/snapcraft.yaml:50"
+        },
+        {
+          "tool": "ninja",
+          "version": null,
+          "declared_in": ".github/workflows/cmake.yml:18"
+        },
+        {
+          "tool": "make",
+          "version": null,
+          "declared_in": "Makefile:1"
+        },
+        {
+          "tool": "mold",
+          "version": null,
+          "declared_in": ".github/workflows/cmake.yml:69"
+        },
+        {
+          "tool": "lowdown",
+          "version": null,
+          "declared_in": "CMakeLists.txt:253"
+        },
+        {
+          "tool": "node",
+          "version": "20.x",
+          "declared_in": ".github/workflows/test-snap-can-build.yml:43"
+        }
       ],
       "technologies": [
         "cpp23",
@@ -75,7 +165,10 @@
         "github-actions",
         "zizmor",
         "renovate"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Interactive terminal resource monitor that shows CPU, memory, disks, network, GPUs and processes."
     },
     {
       "name": "igt",
@@ -83,13 +176,37 @@
       "tool": "cmake",
       "manifest": "src/linux/intel_gpu_top/CMakeLists.txt",
       "lockfile": null,
-      "targets": ["igt"],
-      "languages": ["c", "cmake"],
-      "toolchains": [
-        {"tool": "cmake", "version": "3.25", "declared_in": "CMakeLists.txt:6"},
-        {"tool": "c", "version": null, "declared_in": "src/linux/intel_gpu_top/CMakeLists.txt:1"}
+      "targets": [
+        "igt"
       ],
-      "technologies": ["c", "cmake", "gnu-make", "linux-perf", "drm-i915", "sysfs", "igt-gpu-tools"]
+      "languages": [
+        "c",
+        "cmake"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.25",
+          "declared_in": "CMakeLists.txt:6"
+        },
+        {
+          "tool": "c",
+          "version": null,
+          "declared_in": "src/linux/intel_gpu_top/CMakeLists.txt:1"
+        }
+      ],
+      "technologies": [
+        "c",
+        "cmake",
+        "gnu-make",
+        "linux-perf",
+        "drm-i915",
+        "sysfs",
+        "igt-gpu-tools"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "C object library adapted from intel_gpu_top that reads Intel GPU PMU counters for btop on Linux."
     },
     {
       "name": "btop_test",
@@ -97,19 +214,41 @@
       "tool": "cmake",
       "manifest": "tests/CMakeLists.txt",
       "lockfile": null,
-      "targets": ["libbtop_test", "btop_test"],
-      "languages": ["cpp", "cmake"],
-      "toolchains": [
-        {"tool": "cmake", "version": "3.25", "declared_in": "CMakeLists.txt:6"},
-        {"tool": "c++", "version": "23", "declared_in": "CMakeLists.txt:25"}
+      "targets": [
+        "libbtop_test",
+        "btop_test"
       ],
-      "technologies": ["cpp23", "cmake", "ctest", "googletest"],
+      "languages": [
+        "cpp",
+        "cmake"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.25",
+          "declared_in": "CMakeLists.txt:6"
+        },
+        {
+          "tool": "c++",
+          "version": "23",
+          "declared_in": "CMakeLists.txt:25"
+        }
+      ],
+      "technologies": [
+        "cpp23",
+        "cmake",
+        "ctest",
+        "googletest"
+      ],
       "test": {
         "command": "ctest --test-dir <build>",
         "declared_in": "README.md:1292",
         "runner": "ctest",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "GoogleTest suite of btop's CPU name and tools helpers, linked against libbtop."
     }
   ],
   "module_edges": [
@@ -160,8 +299,12 @@
     {
       "registry": "renovate",
       "type": "servizio o API",
-      "declared_in": [".github/renovate.json5:2"],
-      "used_by": [".github/renovate.json5"]
+      "declared_in": [
+        ".github/renovate.json5:2"
+      ],
+      "used_by": [
+        ".github/renovate.json5"
+      ]
     }
   ],
   "entry_points": {
@@ -230,28 +373,41 @@
         "module": null,
         "at": ".github/workflows/ci.yml:1",
         "name": "CI",
-        "triggers": ["push", "pull_request"],
+        "triggers": [
+          "push",
+          "pull_request"
+        ],
         "how": "GNU Make CI building 22 Linux musl cross-compile targets, Alpine Linux GPU, macOS 26 (gcc@16), FreeBSD 15.1 (llvm 23, gcc 16), OpenBSD 7.9, and NetBSD 11.0 (gcc14)"
       },
       {
         "module": null,
         "at": ".github/workflows/cmake.yml:1",
         "name": "CI (CMake)",
-        "triggers": ["push", "pull_request"],
+        "triggers": [
+          "push",
+          "pull_request"
+        ],
         "how": "CMake + Ninja CI across Linux (gcc 14/16, clang 21/23 with mold), macOS 26 (Homebrew llvm/lld), FreeBSD 15.1, OpenBSD 7.9, and NetBSD 11.0 with -DBUILD_TESTING=OFF"
       },
       {
         "module": null,
         "at": ".github/workflows/test-snap-can-build.yml:1",
         "name": "Test snap can be built on x86_64",
-        "triggers": ["workflow_dispatch", "push", "pull_request"],
+        "triggers": [
+          "workflow_dispatch",
+          "push",
+          "pull_request"
+        ],
         "how": "Builds and reviews the strict-confined Snap package from snap/snapcraft.yaml via snapcore/action-build and diddlesnaps/snapcraft-review-action"
       },
       {
         "module": null,
         "at": ".github/workflows/zizmor.yml:1",
         "name": "GitHub Actions Security Analysis with zizmor",
-        "triggers": ["push", "pull_request"],
+        "triggers": [
+          "push",
+          "pull_request"
+        ],
         "how": "Runs zizmorcore/zizmor-action to audit GitHub Actions workflow security and upload SARIF results"
       }
     ]
@@ -298,22 +454,47 @@
     "files/btop-conf": {
       "node_type": "filesystem",
       "kind": "user INI-like key-value configuration file ($XDG_CONFIG_HOME/btop/btop.conf, $HOME/.config/btop/btop.conf, or --config <file>)",
-      "declared_in": ["src/btop.cpp:869", "src/btop_config.cpp:407", "src/btop_config.cpp:768", "src/btop_config.cpp:840"],
-      "writes": ["src/btop_config.cpp::write"],
-      "reads": ["src/btop_config.cpp::load"]
+      "declared_in": [
+        "src/btop.cpp:869",
+        "src/btop_config.cpp:407",
+        "src/btop_config.cpp:768",
+        "src/btop_config.cpp:840"
+      ],
+      "writes": [
+        "src/btop_config.cpp::write"
+      ],
+      "reads": [
+        "src/btop_config.cpp::load"
+      ]
     },
     "files/themes": {
       "node_type": "filesystem",
       "kind": "color palette .theme files in bundled themes/ (49 files), system share/btop/themes, user $XDG_CONFIG_HOME/btop/themes, and --themes-dir",
-      "declared_in": ["themes/dracula.theme", "src/btop.cpp:876", "src/btop.cpp:914", "src/btop_theme.cpp:389", "src/btop_theme.cpp:429"],
+      "declared_in": [
+        "themes/dracula.theme",
+        "src/btop.cpp:876",
+        "src/btop.cpp:914",
+        "src/btop_theme.cpp:389",
+        "src/btop_theme.cpp:429"
+      ],
       "writes": [],
-      "reads": ["src/btop_theme.cpp::updateThemes", "src/btop_theme.cpp::loadFile"]
+      "reads": [
+        "src/btop_theme.cpp::updateThemes",
+        "src/btop_theme.cpp::loadFile"
+      ]
     },
     "files/btop-log": {
       "node_type": "filesystem",
       "kind": "diagnostic log file ($XDG_STATE_HOME/btop.log or $HOME/.local/state/btop.log) with single-file rotation to btop.log.1 above 1 MiB",
-      "declared_in": ["src/btop_config.cpp:877", "src/btop_log.cpp:48", "src/btop_log.cpp:150"],
-      "writes": ["src/btop_log.cpp::log_write", "src/btop_log.cpp::rotate_log_file"],
+      "declared_in": [
+        "src/btop_config.cpp:877",
+        "src/btop_log.cpp:48",
+        "src/btop_log.cpp:150"
+      ],
+      "writes": [
+        "src/btop_log.cpp::log_write",
+        "src/btop_log.cpp::rotate_log_file"
+      ],
       "reads": []
     },
     "files/kernel-and-system": {
@@ -342,34 +523,287 @@
     "files/generated-build-artifacts": {
       "node_type": "filesystem",
       "kind": "build-time generated config.h (from src/config.h.in) and optional btop.1 manpage (from manpage.md via lowdown)",
-      "declared_in": ["src/config.h.in:1", "CMakeLists.txt:98", "CMakeLists.txt:258", "Makefile:337", "Makefile:343"],
+      "declared_in": [
+        "src/config.h.in:1",
+        "CMakeLists.txt:98",
+        "CMakeLists.txt:258",
+        "Makefile:337",
+        "Makefile:343"
+      ],
       "writes": [],
-      "reads": ["src/btop_cli.cpp:23"]
+      "reads": [
+        "src/btop_cli.cpp:23"
+      ]
     }
   },
   "config": [
-    {"key": "BTOP_STATIC", "kind": "CMake build option", "value": false, "declared_in": ["CMakeLists.txt:31"], "reads": ["CMakeLists.txt:42", "CMakeLists.txt:191", "CMakeLists.txt:196", "CMakeLists.txt:225", "CMakeLists.txt:233"]},
-    {"key": "BTOP_GPU", "kind": "CMake build option", "value": true, "declared_in": ["CMakeLists.txt:32"], "reads": ["CMakeLists.txt:33", "CMakeLists.txt:79", "CMakeLists.txt:164", "CMakeLists.txt:205"]},
-    {"key": "BTOP_RSMI_STATIC", "kind": "CMake dependent build option", "value": false, "declared_in": ["CMakeLists.txt:33"], "reads": ["CMakeLists.txt:167"]},
-    {"key": "BTOP_LTO", "kind": "CMake build option (ON for Release/RelWithDebInfo)", "declared_in": ["CMakeLists.txt:37", "CMakeLists.txt:39"], "reads": ["CMakeLists.txt:63", "src/linux/intel_gpu_top/CMakeLists.txt:10"]},
-    {"key": "BUILD_TESTING", "kind": "CMake CTest option", "value": true, "declared_in": ["CMakeLists.txt:276"], "reads": ["CMakeLists.txt:277", ".github/workflows/cmake.yml:93"]},
-    {"key": "STATIC", "kind": "Makefile build variable", "declared_in": ["Makefile:97", "Makefile:133", ".github/workflows/ci.yml:16", "snap/snapcraft.yaml:52"], "reads": ["Makefile:97", "Makefile:133", "Makefile:169", "Makefile:217"]},
-    {"key": "GPU_SUPPORT", "kind": "Makefile variable and preprocessor macro", "declared_in": ["Makefile:98", "Makefile:103", "Makefile:110", "CMakeLists.txt:165", "CMakeLists.txt:206"], "reads": ["src/btop.cpp:144", "src/linux/btop_collect.cpp:59", "src/osx/btop_collect.cpp:74"]},
-    {"key": "RSMI_STATIC", "kind": "Makefile variable and preprocessor macro", "declared_in": ["Makefile:422", "Makefile:446", "CMakeLists.txt:183"], "reads": ["src/linux/btop_collect.cpp:46", "src/linux/btop_collect.cpp:236", "src/linux/btop_collect.cpp:1565"]},
-    {"key": "STATIC_BUILD", "kind": "compile-time preprocessor macro", "declared_in": ["CMakeLists.txt:197", "Makefile:141"], "reads": ["src/linux/btop_collect.cpp:50", "src/linux/btop_collect.cpp:3384"]},
-    {"key": "BTOP_DEBUG", "kind": "compile-time preprocessor macro", "declared_in": ["Makefile:124", "src/btop_tools.hpp:22"], "reads": ["src/btop_tools.hpp:43", "src/btop_tools.hpp:334", "src/btop_tools.hpp:355"]},
-    {"key": "SNAPPED", "kind": "compile-time Snap confinement macro", "declared_in": ["snap/snapcraft.yaml:53"], "reads": ["src/linux/btop_collect.cpp:2474", "src/linux/btop_collect.cpp:2526", "src/linux/btop_collect.cpp:2644", "src/linux/btop_collect.cpp:2659"]},
-    {"key": "FMT_HEADER_ONLY", "kind": "compile-time vendored fmt macro", "declared_in": ["CMakeLists.txt:151", "Makefile:238"], "reads": ["include/fmt/base.h:2991", "include/fmt/format.h:1173", "include/fmt/format.h:4373"]},
-    {"key": "_FILE_OFFSET_BITS", "kind": "compile-time large-file macro", "value": 64, "declared_in": ["CMakeLists.txt:152", "Makefile:238"], "reads": []},
-    {"key": "XDG_CONFIG_HOME", "kind": "runtime environment variable", "declared_in": ["src/btop_config.cpp:411"], "reads": ["src/btop_config.cpp:411"]},
-    {"key": "XDG_STATE_HOME", "kind": "runtime environment variable", "declared_in": ["src/btop_config.cpp:855"], "reads": ["src/btop_config.cpp:855"]},
-    {"key": "HOME", "kind": "runtime environment variable", "declared_in": ["src/btop_config.cpp:415"], "reads": ["src/btop_config.cpp:415", "src/btop_config.cpp:859"]},
-    {"key": "LANG", "kind": "runtime locale environment variable", "declared_in": ["src/btop.cpp:944", "snap/snapcraft.yaml:31"], "reads": ["src/btop.cpp:945"]},
-    {"key": "LC_ALL", "kind": "runtime locale environment variable", "declared_in": ["src/btop.cpp:944", "snap/snapcraft.yaml:30"], "reads": ["src/btop.cpp:945"]},
-    {"key": "LC_CTYPE", "kind": "runtime locale environment variable", "declared_in": ["src/btop.cpp:944"], "reads": ["src/btop.cpp:945"]},
-    {"key": "LOGNAME", "kind": "runtime environment variable", "declared_in": ["src/btop_tools.cpp:645"], "reads": ["src/btop_tools.cpp:645"]},
-    {"key": "USER", "kind": "runtime environment variable", "declared_in": ["src/btop_tools.cpp:646"], "reads": ["src/btop_tools.cpp:646"]},
-    {"key": "BTOP_SNAPPED", "kind": "runtime environment variable (BSD/macOS)", "declared_in": ["src/freebsd/btop_collect.cpp:600"], "reads": ["src/freebsd/btop_collect.cpp:600", "src/netbsd/btop_collect.cpp:708", "src/openbsd/btop_collect.cpp:593", "src/osx/btop_collect.cpp:1247"]}
+    {
+      "key": "BTOP_STATIC",
+      "kind": "CMake build option",
+      "value": false,
+      "declared_in": [
+        "CMakeLists.txt:31"
+      ],
+      "reads": [
+        "CMakeLists.txt:42",
+        "CMakeLists.txt:191",
+        "CMakeLists.txt:196",
+        "CMakeLists.txt:225",
+        "CMakeLists.txt:233"
+      ]
+    },
+    {
+      "key": "BTOP_GPU",
+      "kind": "CMake build option",
+      "value": true,
+      "declared_in": [
+        "CMakeLists.txt:32"
+      ],
+      "reads": [
+        "CMakeLists.txt:33",
+        "CMakeLists.txt:79",
+        "CMakeLists.txt:164",
+        "CMakeLists.txt:205"
+      ]
+    },
+    {
+      "key": "BTOP_RSMI_STATIC",
+      "kind": "CMake dependent build option",
+      "value": false,
+      "declared_in": [
+        "CMakeLists.txt:33"
+      ],
+      "reads": [
+        "CMakeLists.txt:167"
+      ]
+    },
+    {
+      "key": "BTOP_LTO",
+      "kind": "CMake build option (ON for Release/RelWithDebInfo)",
+      "declared_in": [
+        "CMakeLists.txt:37",
+        "CMakeLists.txt:39"
+      ],
+      "reads": [
+        "CMakeLists.txt:63",
+        "src/linux/intel_gpu_top/CMakeLists.txt:10"
+      ]
+    },
+    {
+      "key": "BUILD_TESTING",
+      "kind": "CMake CTest option",
+      "value": true,
+      "declared_in": [
+        "CMakeLists.txt:276"
+      ],
+      "reads": [
+        "CMakeLists.txt:277",
+        ".github/workflows/cmake.yml:93"
+      ]
+    },
+    {
+      "key": "STATIC",
+      "kind": "Makefile build variable",
+      "declared_in": [
+        "Makefile:97",
+        "Makefile:133",
+        ".github/workflows/ci.yml:16",
+        "snap/snapcraft.yaml:52"
+      ],
+      "reads": [
+        "Makefile:97",
+        "Makefile:133",
+        "Makefile:169",
+        "Makefile:217"
+      ]
+    },
+    {
+      "key": "GPU_SUPPORT",
+      "kind": "Makefile variable and preprocessor macro",
+      "declared_in": [
+        "Makefile:98",
+        "Makefile:103",
+        "Makefile:110",
+        "CMakeLists.txt:165",
+        "CMakeLists.txt:206"
+      ],
+      "reads": [
+        "src/btop.cpp:144",
+        "src/linux/btop_collect.cpp:59",
+        "src/osx/btop_collect.cpp:74"
+      ]
+    },
+    {
+      "key": "RSMI_STATIC",
+      "kind": "Makefile variable and preprocessor macro",
+      "declared_in": [
+        "Makefile:422",
+        "Makefile:446",
+        "CMakeLists.txt:183"
+      ],
+      "reads": [
+        "src/linux/btop_collect.cpp:46",
+        "src/linux/btop_collect.cpp:236",
+        "src/linux/btop_collect.cpp:1565"
+      ]
+    },
+    {
+      "key": "STATIC_BUILD",
+      "kind": "compile-time preprocessor macro",
+      "declared_in": [
+        "CMakeLists.txt:197",
+        "Makefile:141"
+      ],
+      "reads": [
+        "src/linux/btop_collect.cpp:50",
+        "src/linux/btop_collect.cpp:3384"
+      ]
+    },
+    {
+      "key": "BTOP_DEBUG",
+      "kind": "compile-time preprocessor macro",
+      "declared_in": [
+        "Makefile:124",
+        "src/btop_tools.hpp:22"
+      ],
+      "reads": [
+        "src/btop_tools.hpp:43",
+        "src/btop_tools.hpp:334",
+        "src/btop_tools.hpp:355"
+      ]
+    },
+    {
+      "key": "SNAPPED",
+      "kind": "compile-time Snap confinement macro",
+      "declared_in": [
+        "snap/snapcraft.yaml:53"
+      ],
+      "reads": [
+        "src/linux/btop_collect.cpp:2474",
+        "src/linux/btop_collect.cpp:2526",
+        "src/linux/btop_collect.cpp:2644",
+        "src/linux/btop_collect.cpp:2659"
+      ]
+    },
+    {
+      "key": "FMT_HEADER_ONLY",
+      "kind": "compile-time vendored fmt macro",
+      "declared_in": [
+        "CMakeLists.txt:151",
+        "Makefile:238"
+      ],
+      "reads": [
+        "include/fmt/base.h:2991",
+        "include/fmt/format.h:1173",
+        "include/fmt/format.h:4373"
+      ]
+    },
+    {
+      "key": "_FILE_OFFSET_BITS",
+      "kind": "compile-time large-file macro",
+      "value": 64,
+      "declared_in": [
+        "CMakeLists.txt:152",
+        "Makefile:238"
+      ],
+      "reads": []
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "runtime environment variable",
+      "declared_in": [
+        "src/btop_config.cpp:411"
+      ],
+      "reads": [
+        "src/btop_config.cpp:411"
+      ]
+    },
+    {
+      "key": "XDG_STATE_HOME",
+      "kind": "runtime environment variable",
+      "declared_in": [
+        "src/btop_config.cpp:855"
+      ],
+      "reads": [
+        "src/btop_config.cpp:855"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "runtime environment variable",
+      "declared_in": [
+        "src/btop_config.cpp:415"
+      ],
+      "reads": [
+        "src/btop_config.cpp:415",
+        "src/btop_config.cpp:859"
+      ]
+    },
+    {
+      "key": "LANG",
+      "kind": "runtime locale environment variable",
+      "declared_in": [
+        "src/btop.cpp:944",
+        "snap/snapcraft.yaml:31"
+      ],
+      "reads": [
+        "src/btop.cpp:945"
+      ]
+    },
+    {
+      "key": "LC_ALL",
+      "kind": "runtime locale environment variable",
+      "declared_in": [
+        "src/btop.cpp:944",
+        "snap/snapcraft.yaml:30"
+      ],
+      "reads": [
+        "src/btop.cpp:945"
+      ]
+    },
+    {
+      "key": "LC_CTYPE",
+      "kind": "runtime locale environment variable",
+      "declared_in": [
+        "src/btop.cpp:944"
+      ],
+      "reads": [
+        "src/btop.cpp:945"
+      ]
+    },
+    {
+      "key": "LOGNAME",
+      "kind": "runtime environment variable",
+      "declared_in": [
+        "src/btop_tools.cpp:645"
+      ],
+      "reads": [
+        "src/btop_tools.cpp:645"
+      ]
+    },
+    {
+      "key": "USER",
+      "kind": "runtime environment variable",
+      "declared_in": [
+        "src/btop_tools.cpp:646"
+      ],
+      "reads": [
+        "src/btop_tools.cpp:646"
+      ]
+    },
+    {
+      "key": "BTOP_SNAPPED",
+      "kind": "runtime environment variable (BSD/macOS)",
+      "declared_in": [
+        "src/freebsd/btop_collect.cpp:600"
+      ],
+      "reads": [
+        "src/freebsd/btop_collect.cpp:600",
+        "src/netbsd/btop_collect.cpp:708",
+        "src/openbsd/btop_collect.cpp:593",
+        "src/osx/btop_collect.cpp:1247"
+      ]
+    }
   ],
   "gaps": [
     {

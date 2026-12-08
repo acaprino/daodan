@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dail8859/NotepadNext",
+  "commit": "594670bc397a7319cded5e95114105576b095af3",
+  "licence": "GPL-3.0-or-later (LICENSE and src/; deploy/linux/com.github.dail8859.NotepadNext.metainfo.xml metadata_license is CC0-1.0); vendored thirdparty/lua is MIT, thirdparty/scintilla and thirdparty/lexilla are HPND (with BSL-1.0 in test/unit/), thirdparty/uchardet is MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later, cmake/CPM.cmake is MIT, installer/NsisMultiUser/Include/StdUtils.nsh is LGPL-2.1-or-later",
+  "why": "Native Qt 6 / C++20 desktop text editor (one CMake executable target plus four vendored static-library targets: Scintilla, Lexilla, Lua, uchardet; four git dependencies fetched by CPM), with embedded Lua language definitions, single-instance IPC, a Windows-only update checker and per-platform packaging (NSIS installer, zip, DMG, AppImage) driven only by CMake custom targets and a GitHub Actions matrix of Qt versions"
+}

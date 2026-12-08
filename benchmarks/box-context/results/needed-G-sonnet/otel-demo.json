@@ -1,0 +1,1135 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "-f",
+      "compose.full.yaml",
+      "up",
+      "accounting"
+     ],
+     "source": "project",
+     "declared_in": "compose.full.yaml:12",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "accounting"
+      ],
+      "source": "project",
+      "declared_in": "src/accounting/README.md:24",
+      "has": "docker compose build accounting",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "Accounting": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "cart"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:80",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "cart"
+      ],
+      "source": "project",
+      "declared_in": "src/cart/README.md:14",
+      "has": "docker compose build cart",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "cart @src/cart": [
+       null
+      ],
+      "cart @src/cart/src": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/cart/tests",
+     "argv": [
+      "dotnet",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "src/cart/cart.slnx:8",
+     "has": "<Project Path=\"tests/cart.tests.csproj\" />",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "xunit",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "cart.tests": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "currency"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:180",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "currency"
+      ],
+      "source": "project",
+      "declared_in": "src/currency/README.md:12",
+      "has": "docker compose build currency",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "currency": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "email"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:218",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "email": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "src/flagd-ui",
+     "argv": [
+      "mix",
+      "phx.server"
+     ],
+     "source": "project",
+     "declared_in": "src/flagd-ui/README.md:19",
+     "has": "* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`",
+     "rests_on": [],
+     "why": null,
+     "port": 4000,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": "src/flagd-ui",
+      "argv": [
+       "cp",
+       "../flagd/demo.flagd.json",
+       "./data/demo.flagd.json"
+      ],
+      "source": "project",
+      "declared_in": "src/flagd-ui/README.md:18",
+      "has": "  * `cp ../flagd/demo.flagd.json ./data/demo.flagd.json`",
+      "rests_on": [],
+      "why": "The README says to create the data folder first with `mkdir data` (line 16), then copy the flag file into it."
+     },
+     "status": "added",
+     "modules": {
+      "flagd_ui": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/flagd-ui",
+     "argv": [
+      "mix",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "src/flagd-ui/mix.exs:9",
+     "has": "app: :flagd_ui,",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "exunit",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "flagd_ui": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "-f",
+      "compose.full.yaml",
+      "up",
+      "fraud-detection"
+     ],
+     "source": "project",
+     "declared_in": "compose.full.yaml:47",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "build",
+       "service=fraud-detection"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:177",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "fraud-detection": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/fraud-detection",
+     "argv": [
+      "./gradlew",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "src/fraud-detection/settings.gradle.kts:7",
+     "has": "rootProject.name = \"fraud-detection\"",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "gradle",
+     "build": null,
+     "prepare": {
+      "root": "src/fraud-detection",
+      "argv": [
+       "cp",
+       "-r",
+       "../../pb/",
+       "src/main/proto/"
+      ],
+      "source": "project",
+      "declared_in": "src/fraud-detection/README.md:11",
+      "has": "cp -r ../../pb/ src/main/proto/",
+      "rests_on": [],
+      "why": null
+     },
+     "status": "added",
+     "modules": {
+      "fraud-detection": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "src/frontend",
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "src/frontend/package.json:6",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "frontend": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:0": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "run-frontend-tests"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:230",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cypress",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "frontend": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "checkout"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:118",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "checkout"
+      ],
+      "source": "project",
+      "declared_in": "src/checkout/README.md:18",
+      "has": "docker compose build checkout",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/open-telemetry/opentelemetry-demo/src/checkout": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/checkout",
+     "argv": [
+      "go",
+      "test",
+      "./..."
+     ],
+     "source": "convention",
+     "declared_in": "src/checkout/go.mod:1",
+     "has": "module github.com/open-telemetry/opentelemetry-demo/src/checkout",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "go test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/open-telemetry/opentelemetry-demo/src/checkout": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "product-catalog"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:520",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 3550,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "product-catalog"
+      ],
+      "source": "project",
+      "declared_in": "src/product-catalog/README.md:23",
+      "has": "docker compose build product-catalog",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/opentelemetry/opentelemetry-demo/src/product-catalog": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/product-catalog",
+     "argv": [
+      "go",
+      "test",
+      "./..."
+     ],
+     "source": "convention",
+     "declared_in": "src/product-catalog/go.mod:1",
+     "has": "module github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "go test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/opentelemetry/opentelemetry-demo/src/product-catalog": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "make",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:313",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "run-telemetry-tests"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:234",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "ad"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:32",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo-ad": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/ad",
+     "argv": [
+      "./gradlew",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "src/ad/settings.gradle:5",
+     "has": "rootProject.name = 'opentelemetry-demo-ad'",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "gradle",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo-ad": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "recommendation"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:607",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "recommendation"
+      ],
+      "source": "project",
+      "declared_in": "src/recommendation/README.md:36",
+      "has": "docker compose build recommendation",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo-recommendation": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/recommendation",
+     "argv": [
+      "./gradlew",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "src/recommendation/settings.gradle:5",
+     "has": "rootProject.name = 'opentelemetry-demo-recommendation'",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "gradle",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo-recommendation": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "quote"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:570",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "openteletry-demo/quote": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "src/payment",
+     "argv": [
+      "npm",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "src/payment/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "payment": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:2": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "src/react-native-app",
+     "argv": [
+      "npm",
+      "run",
+      "android"
+     ],
+     "source": "project",
+     "declared_in": "src/react-native-app/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "react-native-app @src/react-native-app": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "src/react-native-app",
+     "argv": [
+      "npm",
+      "run",
+      "ios"
+     ],
+     "source": "project",
+     "declared_in": "src/react-native-app/package.json:8",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "react-native-app @src/react-native-app": [
+       "ios"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "shipping"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:653",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "shipping"
+      ],
+      "source": "project",
+      "declared_in": "src/shipping/README.md:16",
+      "has": "docker compose build shipping",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "shipping": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/shipping",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "src/shipping/README.md:22",
+     "has": "cargo test",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "shipping": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "No test command or test project appears in the README, manifest lines, nodes or skeleton. The module has only Consumer.cs, Entities.cs, Helpers.cs and Log.cs, and the Accounting.slnx lists only Accounting.csproj.",
+     "unit": "Accounting"
+    },
+    {
+     "kind": "tests",
+     "why": "No test command or test project is shown for cart. The solution lists only src/cart.csproj, the cart README says nothing about tests, and no test node in the compose files or Makefile names the cart module.",
+     "unit": "cart @src/cart"
+    },
+    {
+     "kind": "tests",
+     "why": "No test project or test command appears for the cart module. The manifest lists only src/cart.csproj in cart.slnx. The README documents only restore and build. The Makefile test targets cover the frontend and telemetry tests, not cart.",
+     "unit": "cart @src/cart/src"
+    },
+    {
+     "kind": "starts",
+     "why": "cart.tests is an xunit test project. It serves no interface and has no entry process to start. The cart service itself is a separate module, and the compose nodes that run it do not run this test project.",
+     "unit": "cart.tests"
+    },
+    {
+     "kind": "tests",
+     "why": "Nothing in the READMEs, nodes or manifest lines shows a test command or a test target for the currency module. Its only manifest line is the CMake project declaration, and the compose test node (frontendTests) covers the frontend, not this service.",
+     "unit": "currency"
+    },
+    {
+     "kind": "starts",
+     "why": "currency-proto (src/currency/genproto, CMakeLists.txt:2) is the generated protobuf library that the currency service builds through add_subdirectory(genproto) at src/currency/CMakeLists.txt:14. It has no entry process of its own and serves no interface. The service itself runs from the parent folder with `docker compose up currency`, which is the currency service's command, not this library's.",
+     "unit": "currency-proto"
+    },
+    {
+     "kind": "tests",
+     "why": "No test target, test script or test runner is declared for this module in the manifest lines, the nodes or the READMEs. The Makefile's test nodes cover the frontend and telemetry tests, not this module.",
+     "unit": "currency-proto"
+    },
+    {
+     "kind": "tests",
+     "why": "The email README and the manifest lines shown give no test command, and the module has no test node or test runner. The Makefile test targets cover the frontend and telemetry tests, not this module.",
+     "unit": "email"
+    },
+    {
+     "kind": "starts",
+     "why": "internal/tools is a Go module that only pins developer tools (misspell, addlicense) in go.mod, plus two helper Python scripts (check_collector_pipelines.py, sanitycheck.py). It has no server, UI or long-running process. No README line or node documents a help or version invocation, and the text does not show that the scripts take any flag, so I would be inventing one.",
+     "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools"
+    },
+    {
+     "kind": "tests",
+     "why": "No test runner, test script or test node targets this module. The root Makefile targets (misspell, markdownlint, yamllint, check) are repository lint checks that run the tools in this module. They do not test the module. The compose test services only cover the frontend and telemetry of the demo.",
+     "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools"
+    },
+    {
+     "kind": "tests",
+     "why": "No test command is declared for the quote module. The composer.json lines shown have no test script, the module README describes none, and no node in the compose files or the Makefile runs tests for quote.",
+     "unit": "openteletry-demo/quote"
+    },
+    {
+     "kind": "tests",
+     "why": "The payment package declares only a start script in its NODES. The READMEs, manifest lines and nodes show no test script or test runner for this module.",
+     "unit": "payment"
+    },
+    {
+     "kind": "tests",
+     "why": "package.json declares only start, android, ios, web and lint scripts; no test script or test runner is in the manifest lines, the README or the nodes.",
+     "unit": "react-native-app @src/react-native-app"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": ".env, .env.override, src/react-native-app/.env not read: its values are read in Daodan's container alone, their variable names not known"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "Accounting",
+  "cart @src/cart",
+  "cart @src/cart/src",
+  "cart.tests",
+  "currency",
+  "currency-proto",
+  "email",
+  "flagd_ui",
+  "fraud-detection",
+  "frontend",
+  "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+  "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+  "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+  "opentelemetry-demo",
+  "opentelemetry-demo-ad",
+  "opentelemetry-demo-recommendation",
+  "openteletry-demo/quote",
+  "payment",
+  "react-native-app @src/react-native-app",
+  "shipping"
+ ],
+ "cost": {
+  "calls": 20,
+  "sent": 618621,
+  "repeated": 232921,
+  "received": 14101,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/cart/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:cart\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test project or test command appears for the cart module. The manifest lists only src/cart.csproj in cart.slnx. The README documents only restore and build. The Makefile test targets cover the frontend and telemetry tests, not cart.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/cart/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/cart/tests\",\"argv\":[\"dotnet\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/cart/cart.slnx:8\",\"has\":\"<Project Path=\\\"tests/cart.tests.csproj\\\" />\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"xunit\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"cart.tests is an xunit test project. It serves no interface and has no entry process to start. The cart service itself is a separate module, and the compose nodes that run it do not run this test project.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/accounting/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.full.yaml:accounting\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"accounting\"],\"source\":\"project\",\"declared_in\":\"src/accounting/README.md:24\",\"has\":\"docker compose build accounting\",\"rests_on\":[],\"why\":null},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command or test project appears in the README, manifest lines, nodes or skeleton. The module has only Consumer.cs, Entities.cs, Helpers.cs and Log.cs, and the Accounting.slnx lists only Accounting.csproj.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/cart/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:cart\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"cart\"],\"source\":\"project\",\"declared_in\":\"src/cart/README.md:14\",\"has\":\"docker compose build cart\",\"rests_on\":[],\"why\":null},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command or test project is shown for cart. The solution lists only src/cart.csproj, the cart README says nothing about tests, and no test node in the compose files or Makefile names the cart module.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/currency/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"currency-proto (src/currency/genproto, CMakeLists.txt:2) is the generated protobuf library that the currency service builds through add_subdirectory(genproto) at src/currency/CMakeLists.txt:14. It has no entry process of its own and serves no interface. The service itself runs from the parent folder with `docker compose up currency`, which is the currency service's command, not this library's.\"},{\"kind\":\"tests\",\"why\":\"No test target, test script or test runner is declared for this module in the manifest lines, the nodes or the READMEs. The Makefile's test nodes cover the frontend and telemetry tests, not this module.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/currency/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:currency\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"currency\"],\"source\":\"project\",\"declared_in\":\"src/currency/README.md:12\",\"has\":\"docker compose build currency\",\"rests_on\":[],\"why\":null},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"Nothing in the READMEs, nodes or manifest lines shows a test command or a test target for the currency module. Its only manifest line is the CMake project declaration, and the compose test node (frontendTests) covers the frontend, not this service.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/email/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:email\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The email README and the manifest lines shown give no test command, and the module has no test node or test runner. The Makefile test targets cover the frontend and telemetry tests, not this module.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/flagd-ui/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"src/flagd-ui\",\"argv\":[\"mix\",\"phx.server\"],\"source\":\"project\",\"declared_in\":\"src/flagd-ui/README.md:19\",\"has\":\"* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`\",\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":4000,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\"src/flagd-ui\",\"argv\":[\"cp\",\"../flagd/demo.flagd.json\",\"./data/demo.flagd.json\"],\"source\":\"project\",\"declared_in\":\"src/flagd-ui/README.md:18\",\"has\":\"  * `cp ../flagd/demo.flagd.json ./data/demo.flagd.json`\",\"rests_on\":[],\"why\":\"The README says to create the data folder first with `mkdir data` (line 16), then copy the flag file into it.\"}},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/flagd-ui\",\"argv\":[\"mix\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/flagd-ui/mix.exs:9\",\"has\":\"app: :flagd_ui,\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"exunit\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/frontend/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"src/frontend/package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":\"starts:0\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"Makefile:run-frontend-tests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cypress\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/checkout/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:checkout\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"checkout\"],\"source\":\"project\",\"declared_in\":\"src/checkout/README.md:18\",\"has\":\"docker compose build checkout\",\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/checkout\",\"argv\":[\"go\",\"test\",\"./...\"],\"source\":\"convention\",\"declared_in\":\"src/checkout/go.mod:1\",\"has\":\"module github.com/open-telemetry/opentelemetry-demo/src/checkout\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"go test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/fraud-detection/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.full.yaml:fraud-detection\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:build\",\"args\":[\"service=fraud-detection\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/fraud-detection\",\"argv\":[\"./gradlew\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/fraud-detection/settings.gradle.kts:7\",\"has\":\"rootProject.name = \\\"fraud-detection\\\"\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\"src/fraud-detection\",\"argv\":[\"cp\",\"-r\",\"../../pb/\",\"src/main/proto/\"],\"source\":\"project\",\"declared_in\":\"src/fraud-detection/README.md:11\",\"has\":\"cp -r ../../pb/ src/main/proto/\",\"rests_on\":[],\"why\":null}}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"internal/tools is a Go module that only pins developer tools (misspell, addlicense) in go.mod, plus two helper Python scripts (check_collector_pipelines.py, sanitycheck.py). It has no server, UI or long-running process. No README line or node documents a help or version invocation, and the text does not show that the scripts take any flag, so I would be inventing one.\"},{\"kind\":\"tests\",\"why\":\"No test runner, test script or test node targets this module. The root Makefile targets (misspell, markdownlint, yamllint, check) are repository lint checks that run the tools in this module. They do not test the module. The compose test services only cover the frontend and telemetry of the demo.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"Makefile:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"Makefile:run-telemetry-tests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/product-catalog/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:product-catalog\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":3550,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"product-catalog\"],\"source\":\"project\",\"declared_in\":\"src/product-catalog/README.md:23\",\"has\":\"docker compose build product-catalog\",\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/product-catalog\",\"argv\":[\"go\",\"test\",\"./...\"],\"source\":\"convention\",\"declared_in\":\"src/product-catalog/go.mod:1\",\"has\":\"module github.com/opentelemetry/opentelemetry-demo/src/product-catalog\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"go test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/ad/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:ad\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/ad\",\"argv\":[\"./gradlew\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/ad/settings.gradle:5\",\"has\":\"rootProject.name = 'opentelemetry-demo-ad'\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/recommendation/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:recommendation\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"recommendation\"],\"source\":\"project\",\"declared_in\":\"src/recommendation/README.md:36\",\"has\":\"docker compose build recommendation\",\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/recommendation\",\"argv\":[\"./gradlew\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/recommendation/settings.gradle:5\",\"has\":\"rootProject.name = 'opentelemetry-demo-recommendation'\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/quote/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:quote\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command is declared for the quote module. The composer.json lines shown have no test script, the module README describes none, and no node in the compose files or the Makefile runs tests for quote.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/payment/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"src/payment/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"2\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The payment package declares only a start script in its NODES. The READMEs, manifest lines and nodes show no test script or test runner for this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/react-native-app/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"src/react-native-app/package.json:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"src/react-native-app/package.json:ios\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"ios\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"package.json declares only start, android, ios, web and lint scripts; no test script or test runner is in the manifest lines, the README or the nodes.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/shipping/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:shipping\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"shipping\"],\"source\":\"project\",\"declared_in\":\"src/shipping/README.md:16\",\"has\":\"docker compose build shipping\",\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/shipping\",\"argv\":[\"cargo\",\"test\"],\"source\":\"project\",\"declared_in\":\"src/shipping/README.md:22\",\"has\":\"cargo test\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

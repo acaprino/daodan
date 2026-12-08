@@ -640,8 +640,9 @@ test('from another screen a node is shown with what is next to it, and the whole
   model.showNode('b');
   const shown = keptNow();
   assert.deepEqual([shown.screen, shown.graphRoot, shown.graphOpen, shown.graphDepth, shown.graphSearch], ['graph', 'b', [], '1', '']);
+  model.keep({ graphSearch: 'y' });
   model.showFullGraph();
-  assert.deepEqual([keptNow().graphDepth, keptNow().graphKind], ['all', 'calls']);
+  assert.deepEqual([keptNow().graphDepth, keptNow().graphKind, keptNow().graphSearch], ['all', 'calls', 'y']);  // what the person chose stays
   model.clearGraphFilters();
   assert.deepEqual([keptNow().graphKind, keptNow().graphRoot], ['all', 'b']);
 });
@@ -674,6 +675,45 @@ test('a graph that fails is said and asked again; new links, and a step of the p
   sources[0].send('app', { ...ready, links: { state: 'done' } });  // the plan says the step is done
   await turn();
   assert.equal(times(), 4);
+});
+
+test('links that finish while a graph is being read drop that answer and ask the graph again', async () => {
+  const held: ((found: unknown) => void)[] = [];
+  const { model, sources, now, asked } = setup({ '/api/app/graph': () => new Promise(resolve => { held.push(resolve); }) },
+    { ...DEFAULTS, screen: 'graph', runId: 'r1' });
+  const times = () => asked('/api/app/graph').length;
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual([times(), now().graphLoading], [1, true]);
+  sources[0].send('app', { ...ready, links: { state: 'done' } });  // the graph being read is of before the links
+  await turn();
+  assert.equal(times(), 2);
+  held[0](graph({ files: 1 }));
+  await turn();
+  assert.deepEqual([now().graph, now().graphLoading], [null, true]);
+  held[1](graph());
+  await turn();
+  assert.deepEqual([now().graph!.files, now().graphLoading, times()], [2, false, 2]);
+});
+
+test('flows that fail are said and asked again with the next state', async () => {
+  let answer: unknown = fails(500, 'flussi non letti');
+  const { model, sources, now, asked, said } = setup({ '/api/app/graph': () => graph(), '/api/app/flow': () => answer },
+    { ...DEFAULTS, screen: 'graph', runId: 'r1' });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual(now().flows, []);
+  assert.ok(said().includes('flussi non letti'));
+  sources[0].send('app', { ...ready });  // asked again, failing the same way: not said twice
+  await turn();
+  assert.equal(said().filter(text => text === 'flussi non letti').length, 1);
+  const failed = asked('/api/app/flow').length;
+  answer = { flows: [{ ref: 'flow:pay', name: 'Pagamento', entry: 'a', entry_kind: 'azione', complete: true, steps: 1 }] };
+  sources[0].send('app', { ...ready });
+  await turn();
+  assert.deepEqual([now().flows.map(flow => flow.ref), asked('/api/app/flow').length > failed], [['flow:pay'], true]);
 });
 
 test('the paths are read page by page, and a page left while it was read is there on the way back', async () => {
@@ -734,8 +774,8 @@ test('the symbols of a file are asked when it is chosen, once', async () => {
 test('a busy server is asked again for the symbols, unless the file is left or a new graph drops them', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let answer: unknown = fails(503);
-  const { model, sources, now, asked, said } = setup({ '/api/app/symbols': () => answer, '/api/app/graph': () => graph() },
-    { ...DEFAULTS, screen: 'graph', runId: 'r1' });
+  const { model, sources, now, asked, said } = setup({ '/api/app/symbols': () => answer, '/api/app/graph': () => graph(),
+    '/api/app/flow': () => ({ flows: [] }) }, { ...DEFAULTS, screen: 'graph', runId: 'r1' });
   const times = () => asked('/api/app/symbols').length;
   model.start();
   sources[0].send('app', ready);
@@ -805,10 +845,10 @@ test('a question is asked once and its answer read to the end', async t => {
   model.ask();
   model.ask();
   await turn();
-  assert.deepEqual([asked('/api/app/ask').map(call => call.body), now().asked!.state], [[{ question: 'Dove si firma il token?' }], 'running']);
+  assert.deepEqual([asked('/api/app/ask').map(call => call.body), now().asked[0]!.state], [[{ question: 'Dove si firma il token?' }], 'running']);
   t.mock.timers.tick(700);
   await turn();
-  assert.deepEqual(now().asked, { state: 'done', text: 'Lo firma auth.ts', tools: ['cerca token', 'leggi {"riga":1}'], cause: null });
+  assert.deepEqual(now().asked.map(({ run: _, ...rest }) => rest), [{ question: 'Dove si firma il token?', state: 'done', text: 'Lo firma auth.ts', tools: ['cerca token', 'leggi {"riga":1}'], cause: null }]);
   model.start();
   sources[0].send('app', { ...none, asked: { state: 'running', question: 'altra' } });  // asked elsewhere: nothing is sent
   await model.ask();

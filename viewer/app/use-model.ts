@@ -2,7 +2,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { TOKEN } from '../src/token.ts';
 import { createModel } from './model.ts';
-import type { Snapshot, Symbols } from './snapshot.ts';
+import type { Snapshot, Source, Symbols } from './snapshot.ts';
 
 export const model = createModel({
   token: TOKEN,
@@ -22,5 +22,12 @@ export const useModelSlice = <T>(slice: (s: Snapshot) => T): T => useSyncExterna
 export function useSymbols(file: string | null): Symbols | null {
   const symbols = useModelSlice(s => s.symbols), found = symbols?.file === file ? symbols : null;
   useEffect(() => { if (file !== null && !found) model.loadSymbols(file); }, [file, found]);
+  return found;
+}
+
+// The text of the file on the code screen, or null: asked when the file is chosen, and again when another run has dropped it.
+export function useSource(file: string): Source | null {
+  const source = useModelSlice(s => s.source), found = file && source?.file === file ? source : null;
+  useEffect(() => { if (file && !found) model.loadSource(file); }, [file, found]);
   return found;
 }

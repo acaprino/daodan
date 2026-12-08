@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/charmbracelet/bubbletea",
+  "commit": "61462ec8dab90dc853fcbe9de2c1316db4b1e8dc",
+  "licence": "MIT",
+  "why": "Go TUI framework library (charm.land/bubbletea/v2) built on The Elm Architecture with three independent Go modules (root library, examples/ with 65 TUI apps, and tutorials/ named tutorial with 2 TUI apps), local replace directives instead of a go.work workspace, multi-platform OS/WASM build tags, Taskfile/CI workflows delegating to external charmbracelet/meta reusable workflows, and an entirely commented-out example test file."
+}

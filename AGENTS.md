@@ -16,6 +16,7 @@ Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan 
 - Riusa strutture e strumenti esistenti; evita duplicazioni, sinonimi per lo stesso concetto e documentazione che ripete ciò che è già chiaro altrove.
 - **Usa soluzioni o librerie pronte quando si prestano al nostro scopo e alle nostre esigenze**, prima di scrivere codice a mano: ciò che Daodan ha già, la libreria standard, una libreria pubblica mantenuta e con licenza adatta. Per un problema che altri hanno già risolto (leggere codice, markup o un formato di dati, riconoscere segreti, confrontare versioni) il codice a mano entra solo con scritto accanto quale soluzione pronta è stata valutata e perché non si presta.
 - **Codice sorgente e markup si leggono dall'albero sintattico (tree-sitter), mai con espressioni regolari né con scansioni scritte a mano.** Un'espressione regolare è ammessa solo su testo senza grammatica (un nome di file, una riga di log, un identificativo), con il motivo accanto.
+- **Ogni algoritmo porta il suo nome e ha una sola implementazione.** Una visita o una metrica su un grafo si prende da `daodan/core/graph_algorithms.py`, una visita di un albero sintattico da `descendants` o `nodes_of_types` di `daodan/core/languages/_treesitter.py`. Una variante che resta accanto ai suoi dati porta nel commento il nome dell'algoritmo e sta, con il motivo, nell'elenco di `docs/modules/README.md` («Graph algorithms», «Syntax tree walks»).
 - Chi verifica un lavoro, suo o di un agente, controlla il metodo prima dei test: test verdi su una soluzione scritta a mano dove ne esiste una pronta non sono una verifica.
 - Progetta per stabilità, pulizia, eleganza e manutenibilità: moduli coesi, responsabilità chiare, interfacce piccole e dipendenze esplicite. Usa pattern consolidati quando semplificano un'esigenza concreta.
 - Mantieni il nucleo applicativo indipendente da UI, trasporti HTTP/MCP e motori LLM; gli adattatori riusano la stessa logica applicativa.
@@ -53,7 +54,7 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Prima di lavorare sull'interfaccia leggi l'`AGENTS.md` di Sigrid (`viewer/node_modules/@acaprino/sigrid/AGENTS.md`, dopo `npm ci`; nella versione di `viewer/package.json`) e i file che richiama: il catalogo dei componenti, `DESIGN.md`, `docs/patterns.md`.
 - Componi solo i componenti di Sigrid, nelle schermate di `viewer/src` (la mappa) e `viewer/app` (l'App): nessuna classe, nessuno stile, nessun foglio di stile, nessun controllo tuo («Un solo aspetto per tutta la suite»). La logica sta in moduli senza interfaccia, con i loro test.
 - Segnala i conflitti e lascia esplicite le scelte aperte.
-- `sigrid-check`, con la regola `own-class`, è pulito su `src` e su `app` (`npx --no sigrid-check src`, `npx --no sigrid-check app`, una cartella per volta). `imago-check` (`npx --no imago-check`, da `viewer/`) è pulito: li esegue il workflow Viewer.
+- `sigrid-check`, con la regola `own-class`, è pulito su `src` e su `app` (`npx --no sigrid-check src`, `npx --no sigrid-check app`, una cartella per volta). `imago-check` (`npx --no imago-check`, da `viewer/`) è pulito: li esegue Verify (`.github/verify.json`).
 - Una release di Sigrid o di Imago arriva in `develop` con `.github/workflows/suite.yml` (lo stesso file in Imago, Mukade,
   Xiox, Muro, Daodan e Chrysalis, con `.github/scripts/suite.mjs`): ogni giorno, o con `gh workflow run suite.yml`, porta
   i pin all'ultima release (gli indirizzi dei tarball e le loro voci nei lockfile, il tag di `imago-shell` e il suo commit),
@@ -66,6 +67,42 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Più passi: lista numerata, un'azione per passo, al massimo cinque.
 - Ultima riga: un solo passo successivo, fattibile in due minuti.
 - Niente preamboli, riepiloghi o chiusure di cortesia; errori in tono neutro, con causa e rimedio.
+
+## Verify su develop: test minimi (la regola del proprietario, 2026-12-04)
+
+- «In develop i test devono essere minimi, sia in termini di tempo che di risorse che di soldi, di costo.» Verify
+  (`.github/verify.json`) ha due job:
+  - `linux` (Ubuntu): in `viewer/` typecheck, `npm test`, `sigrid-check` e `imago-check`; i test di `tests/references/`;
+  - `windows`: solo `cargo fmt --check` e `cargo clippy` della finestra (`apps/desktop/src-tauri`), che su Linux non si
+    compila. Niente test, build, Python privato o smoke.
+- I controlli pesanti non girano su develop. La release della wheel (`.github/release.json`, su Ubuntu), prima della
+  build, ricostruisce le pagine e controlla che siano quelle committate, poi esegue `npm run test:ui` (Playwright) sulle
+  pagine che la wheel porta. La finestra non si pubblica: la sua build, il suo smoke e le foto delle pagine
+  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`), che si avvia solo a mano: una corsa costa.
+- Un controllo nuovo entra in Verify solo se è veloce ed economico su Linux; un test end-to-end, nativo o che
+  costruisce l'app va nella release, o non entra.
+
+## Git e rilasci
+
+- I rami sono due, e solo due: `main` (ciò che si rilascia) e `develop` (dove si integra). Si lavora sempre su
+  `develop`, o su un ramo breve che parte da `develop`, torna in `develop` e poi si cancella. Nessun altro ramo, né
+  locale né su GitHub.
+- `main` cambia solo con la pull request `develop` → `main`, aperta e unita dal proprietario con un merge commit:
+  niente push, squash o rebase (il ruleset su `main`).
+- Un push in `develop` non costruisce nessun pacchetto. Avviato a mano su `develop` (`gh workflow run release.yml
+  --ref develop`, o «Run workflow» su GitHub), `.github/workflows/release.yml` (con accanto `release-plan.yml`,
+  `release-desktop.yml` e `release-publish.yml`, gli stessi in ogni app della suite) costruisce la wheel con i comandi
+  di `.github/release.json` (su Ubuntu: il test del pacchetto, poi `uv build --wheel` in `release/`), con la versione
+  che i file contengono, e la pubblica come pre-release `dev-<commit>`; restano le dieci più recenti.
+- Prima della pull request, su `develop`: `node .github/scripts/release.mjs bump <patch|minor|major>` scrive la
+  versione successiva in ogni file che `.github/release.json` elenca (`pyproject.toml` e la voce di `daodan` in
+  `uv.lock`), e `CHANGELOG.md` riceve la sezione `## <versione>`: che cosa cambia per chi usa Daodan. La pull request
+  ha un testo. Il controllo «version and changelog» la rifiuta senza; si unisce quando quel controllo e i controlli di
+  Daodan su `develop` sono verdi.
+- Il merge costruisce la wheel e pubblica il tag `v<versione>` e la sua GitHub Release, con la sezione di
+  `CHANGELOG.md` come note. In `main` non si committa nulla. Una versione pubblicata non si sostituisce e il suo tag
+  non si sposta; se la build fallisce non si pubblica nulla.
+- Mai creare un tag o una release a mano, e mai cambiare una versione se non con `release.mjs bump` su `develop`.
 
 ## Nothing is compiled on this machine (the owner's absolute rule)
 
@@ -83,3 +120,7 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Modal da una sessione cloud, dietro il proxy dell'ambiente: `pip install 'modal[api-proxy-support]'` (senza `python-socks`
   il client dice solo «Could not connect to the Modal server») e `modal run tests/modal_pytest.py --args "<test> -q"`, perché
   il launcher `python tests/modal_pytest.py` toglie le variabili del proxy e qui la rete esce solo da lì.
+
+## Markdown documentation
+
+Do not add, run, or require automated checks of the repository's Markdown documentation, including its formatting, links, contents, and consistency with code. Review documentation changes by reading them. Test executable behavior, including Markdown input or output where the product supports it.

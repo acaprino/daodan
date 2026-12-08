@@ -296,9 +296,10 @@ def load_edge_view(
             else:
                 from daodan.core import engine_pass as stages
                 entries = binding.get("languages") or {}
-                obsolete = stages.superseded_languages(entries) if engine_store is None else set()
+                obsolete = stages.superseded_languages(entries, manifest=store.path) if engine_store is None else set()
                 if obsolete:
-                    gaps.append("the native index changed for " + ", ".join(sorted(obsolete)) + "; run analysis again")
+                    gaps.append("the native index or its model options changed for " + ", ".join(sorted(obsolete))
+                                + "; run analysis again")
                     entries = {language: entry for language, entry in entries.items() if language not in obsolete}
                     binding = {**binding, "engine": " + ".join(sorted({entry["engine"] for entry in entries.values()})) or None}
                 engine_edges = [edge for edge in loaded_edges if edge["language"] not in obsolete] if obsolete else loaded_edges

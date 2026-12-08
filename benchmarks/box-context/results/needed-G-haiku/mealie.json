@@ -1,0 +1,209 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "mise",
+      "run",
+      "e2e:start-server"
+     ],
+     "source": "project",
+     "declared_in": "mise.toml:229",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "mise",
+       "run",
+       "e2e:build-image"
+      ],
+      "source": "project",
+      "declared_in": "mise.toml:224",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "mise",
+      "run",
+      "py"
+     ],
+     "source": "project",
+     "declared_in": "mise.toml:86",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "mealie @.": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "mise",
+      "run",
+      "py:test"
+     ],
+     "source": "project",
+     "declared_in": "mise.toml:102",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "mealie @.": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "frontend",
+     "argv": [
+      "pnpm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "frontend/package.json:6",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "mealie @frontend": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "frontend",
+     "argv": [
+      "pnpm",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "frontend/package.json:14",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "mealie @frontend": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:1": "corrected"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_commands_dropped",
+    "detail": "e2e: only a start can have a build"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "e2e",
+  "mealie @.",
+  "mealie @frontend"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 56808,
+  "repeated": 13158,
+  "received": 3017,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"frontend/package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"frontend/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:1\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"mise.toml:py\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the Mealie backend (FastAPI) with `uv run python mealie/app.py`, the dev entry in mise.toml; the API and the web app it serves run from this process.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"mise.toml:ui\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the Vue frontend dev server (`pnpm run dev --no-fork` in frontend/); it talks to the backend started by mise.toml:py.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"mise.toml:py:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the backend test suite with `uv run pytest -n auto --dist loadfile`; this confirms the pytest configuration found in pyproject.toml.\",\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"mise.toml:e2e:start-server\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Brings up the e2e stack (mealie, OIDC mock, LDAP) from tests/e2e/docker with docker compose up -d --wait. The mealie web app is the interface this module exercises; its published port is not stated in the text, so port is null.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"mise.toml:e2e:build-image\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Builds the mealie:e2e image from the packaged dist, which the start needs before docker compose up.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"mise.toml:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the full e2e cycle: starts the docker stack, runs the Playwright suite in tests/e2e, then tears the stack down on exit.\",\"surface\":null,\"port\":null,\"runner\":\"playwright\",\"premap_id\":null,\"build\":{\"node\":\"mise.toml:e2e:build-image\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The test cycle starts the server, which needs the mealie:e2e image built first.\"},\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

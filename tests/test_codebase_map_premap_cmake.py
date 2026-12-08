@@ -20,19 +20,28 @@ CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "cmake"
 
 
-def replay(name):
+def _asked(command) -> str:
+    """A command by what it asks (the folder, the phase, the script's arguments), not by the script's own text nor
+    by what a newer script prints after it (`graph`)."""
+    return json.dumps({**{k: v for k, v in command.items() if k != "graph"}, "argv": command["argv"][3:]},
+                      sort_keys=True)
+
+
+def replay(name, extra=None):
+    """The recorded answers; `extra(command, result)` may add to one, as a newer script prints more."""
     stored = json.loads((ANSWERS / f"{name}.json").read_text(encoding="utf-8"))
-    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
-    return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
+    table = {_asked(run["command"]): run["result"] for run in stored["runs"]}
+    return lambda commands: [(extra or (lambda _c, r: r))(command, dict(table[_asked(command)]))
+                             for command in commands]
 
 
-def build(tmp_path, name, sources=(cmake,)):
+def build(tmp_path, name, sources=(cmake,), extra=None):
     project = tmp_path / "proj"
     own = ANSWERS / name  # a project written for this source, beside its answers
     shutil.copytree(own if own.is_dir() else CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    return premap.write(manifest, sources=sources, runner=replay(name))
+    return premap.write(manifest, sources=sources, runner=replay(name, extra))
 
 
 def targets(record):
@@ -55,6 +64,63 @@ def test_each_target_is_a_unit_with_its_folder_sources_and_links(tmp_path):
     assert {"tool": "cmake", "version": "3.20", "declared_in": "CMakeLists.txt#cmake_minimum_required",
             "sources": ["cmake@4.4.5"]} in record["toolchains"]
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+
+
+def listing(*tests, cache=()):
+    """What a newer script prints after the reply files: CTest's `--show-only=json-v1` (and a cache-v2 reply)."""
+    def extra(command, result):
+        if command["phase"] != "execute" or result["returncode"]:
+            return result
+        out = result["stdout"]
+        if cache:
+            index = next(n for n in cmake.replies(out) if n.startswith("index-"))
+            data = cmake.replies(out)[index]
+            data["objects"].append({"kind": "cache", "jsonFile": "cache-v2-0.json"})
+            parts = out.split(cmake.SEPARATOR)
+            parts = [part if not part.startswith(index) else f"{index}\n{json.dumps(data)}\n" for part in parts]
+            out = cmake.SEPARATOR.join(parts) + f"{cmake.SEPARATOR}cache-v2-0.json\n" + json.dumps(
+                {"entries": list(cache)}) + "\n"
+        ctest = {"kind": "ctestInfo", "version": {"major": 1, "minor": 0},
+                 "backtraceGraph": {"commands": ["add_test"], "files": ["/work/app/CMakeLists.txt"],
+                                    "nodes": [{"file": 0}, {"command": 0, "file": 0, "line": 4, "parent": 0}]},
+                 "tests": list(tests)}
+        return {**result, "stdout": out + f"{cmake.SEPARATOR}{cmake.CTEST}\n{json.dumps(ctest)}\n"}
+    return extra
+
+
+def test_an_executable_target_is_a_start_and_each_ctest_test_a_command_node(tmp_path):
+    """CMake's own model says what the project runs: an `EXECUTABLE` target is built by its name and started from
+    its artifact in the dynamic step's build folder; CTest's listing names the tests and their count."""
+    record = build(tmp_path, "sys-cmake-targets", extra=listing(
+        {"name": "self check", "command": ["/tmp/tmp.X/app/calc_test", "--all"], "backtrace": 1}))
+    built = cmake.build_folder(".")
+    [start] = record["starts"]
+    assert {key: start[key] for key in ("root", "mode", "runner", "declared_in", "line", "needs_build", "argv")} == {
+        "root": "app", "mode": "run", "runner": "cmake", "declared_in": "app/CMakeLists.txt", "line": 1,
+        "needs_build": True, "argv": [f"{built}/app/calc"]}
+    assert [(b["root"], b["argv"]) for b in record["builds"]] == [("app", ["cmake", "--build", built])]
+    assert [(t["root"], t["runner"], t["count"]) for t in record["tests"]] == [(".", "ctest", 1)]
+    [listed] = record["command_files"]
+    assert listed["path"] == "CMakeLists.txt"
+    assert [(n["name"], n["file"], n["line"], n["call"]) for n in listed["nodes"]] == [
+        ("calc", "app/CMakeLists.txt", 1, ["cmake", "--build", "build", "--target", "calc"]),
+        ("test:self check", "app/CMakeLists.txt", 4, ["ctest", "--test-dir", "build", "-R", "^self\\ check$"])]
+
+
+def test_a_test_s_own_program_is_no_start_and_no_test_is_a_gap_naming_the_options_left_off(tmp_path):
+    record = build(tmp_path, "sys-cmake-targets", extra=listing(
+        {"name": "calc", "command": ["/tmp/tmp.X/app/calc"], "backtrace": 1}))
+    assert not record.get("starts") and [t["count"] for t in record["tests"]] == [1]
+    unbuilt = build(tmp_path / "unbuilt", "sys-cmake-targets", extra=listing({"name": "calc", "backtrace": 1}))
+    assert len(unbuilt["starts"]) == 1 and [t["count"] for t in unbuilt["tests"]] == [1]  # CTest names no program
+    record = build(tmp_path / "none", "sys-cmake-targets", extra=listing(cache=[
+        {"name": "CALC_TESTS", "type": "BOOL", "value": "OFF", "properties": [{"name": "HELPSTRING", "value": "t"}]},
+        {"name": "CALC_ON", "type": "BOOL", "value": "ON", "properties": []},
+        {"name": "CALC_HIDDEN", "type": "BOOL", "value": "OFF", "properties": [{"name": "ADVANCED", "value": "1"}]},
+        {"name": "CMAKE_COLOR_MAKEFILE", "type": "BOOL", "value": "OFF", "properties": []}]))
+    assert [t["count"] for t in record["tests"]] == [0]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "no_tests"]
+    assert gap["path"] == "CMakeLists.txt" and gap["detail"].endswith("the options it declares off: CALC_TESTS")
 
 
 def test_beside_the_file_readers_the_project_folder_without_a_target_is_superseded(tmp_path):
@@ -106,21 +172,84 @@ def test_a_project_below_the_top_that_no_one_adds_is_configured_on_its_own(tmp_p
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
+def printed(manager, answers):
+    """`extra` for `replay`: the resolution `cmake.GRAPHS[manager]` prints after the install, as the tool prints it."""
+    said = "".join(f"{cmake.SEPARATOR}{name}\n{json.dumps(answer)}\n" for name, answer in answers.items())
+    return lambda command, result: {**result, "stdout": (result.get("stdout") or "") + said} \
+        if command.get("graph") == manager else result
+
+
+# `vcpkg list --x-json` and `vcpkg x-package-info --x-installed --x-json` of the fixture's install (vcpkg 2026.03)
+VCPKG_LIST = {"fmt:x64-linux": {"package_name": "fmt", "triplet": "x64-linux", "version": "10.1.1", "port_version": 2,
+                                "features": [], "desc": ["{fmt} is an open-source formatting library"]},
+              "vcpkg-cmake:x64-linux": {"package_name": "vcpkg-cmake", "triplet": "x64-linux", "version": "2024-04-23",
+                                        "port_version": 0, "features": [], "desc": [""]},
+              "zlib:x64-linux": {"package_name": "zlib", "triplet": "x64-linux", "version": "1.3.1", "port_version": 0,
+                                 "features": [], "desc": ["A compression library"]}}
+VCPKG_INFO = {"results": {"fmt:x64-linux": {"version-string": "10.1.1", "port-version": 2, "triplet": "x64-linux",
+                                            "dependencies": ["vcpkg-cmake:x64-linux"]},
+                          "vcpkg-cmake:x64-linux": {"version-date": "2024-04-23", "triplet": "x64-linux"},
+                          "zlib:x64-linux": {"version": "1.3.1", "triplet": "x64-linux",
+                                             "dependencies": ["vcpkg-cmake:x64-linux"]}}}
+# `conan graph info . --format=json` (Conan 2.34) of the fixture's conanfile.txt, trimmed to what is read
+CONAN_GRAPH = {"graph": {"nodes": {
+    "0": {"ref": "conanfile", "name": None, "version": None, "context": "host",
+          "dependencies": {"1": {"ref": "fmt/10.2.1", "direct": True}, "2": {"ref": "zlib/1.3.1", "direct": True},
+                           "3": {"ref": "cmake/3.28.1", "direct": True, "build": True}}},
+    "1": {"ref": "fmt/10.2.1#d6b7a3d2", "name": "fmt", "version": "10.2.1", "context": "host", "dependencies": {}},
+    "2": {"ref": "zlib/1.3.1#f52e03ae", "name": "zlib", "version": "1.3.1", "context": "host", "dependencies": {}},
+    "3": {"ref": "cmake/3.28.1#a1b2c3d4", "name": "cmake", "version": "3.28.1", "context": "build",
+          "dependencies": {}}}}}
+
+
 def test_vcpkg_installs_the_manifest_before_the_configure_and_wins_over_conan(tmp_path):
-    """vcpkg.json and conanfile.txt both declared, no preset naming one: vcpkg, with a `choice` gap."""
-    record = build(tmp_path, "sys-cpp-vcpkg-conan")
+    """vcpkg.json and conanfile.txt both declared, no preset naming one: vcpkg, with a `choice` gap; what it
+    installed (its installed tree, `vcpkg list` and `x-package-info`) is the root's `package_graphs` entry."""
+    record = build(tmp_path, "sys-cpp-vcpkg-conan",
+                   extra=printed("vcpkg", {"vcpkg-list": VCPKG_LIST, "vcpkg-info": VCPKG_INFO}))
     [imgtool] = targets(record).values()
     assert (imgtool["name"], imgtool["root"], imgtool["config"]["sources"]) == ("imgtool", "src", ["src/main.cpp"])
     [choice] = [g for g in record["gaps"] if g["kind"] == "choice"]
     assert "vcpkg prepares" in choice["detail"]
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+    [graph] = record["package_graphs"]
+    assert (graph["ecosystem"], graph["path"]) == ("vcpkg", "vcpkg.json")
+    assert [(node["name"], node["version"], [edge["to"] for edge in node["dependencies"]]) for node in graph["nodes"]] == [
+        ("imgtool", "0.4.0", [1, 3]), ("fmt", "10.1.1#2", [2]), ("vcpkg-cmake", "2024-04-23", []),
+        ("zlib", "1.3.1", [2])]
+    assert graph["nodes"][0]["manifest"] == "vcpkg.json"
+
+
+def test_a_restore_that_prints_no_resolution_is_a_partial_model_of_its_root(tmp_path):
+    record = build(tmp_path, "sys-cpp-vcpkg-conan", extra=printed("vcpkg", {"vcpkg-list": VCPKG_LIST}))
+    assert "package_graphs" not in record
+    [gap] = [g for g in record["gaps"] if g["kind"] == "model_partial" and "installed" in g.get("detail", "")]
+    assert gap["path"] == "." and "vcpkg installed the dependencies" in gap["detail"]
 
 
 def test_conan_installs_the_lockfile_before_the_configure(tmp_path):
-    record = build(tmp_path, "conan-only")
+    """Conan's graph at the install's settings is the root's `package_graphs` entry: an edge to each direct
+    requirement, a tool requirement's node in the `build` context."""
+    record = build(tmp_path, "conan-only", extra=printed("conan", {"conan-graph": CONAN_GRAPH}))
     [imgtool] = targets(record).values()
     assert (imgtool["name"], imgtool["root"]) == ("imgtool", "src")
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_") or g["kind"] == "choice"]
+    [graph] = record["package_graphs"]
+    assert (graph["ecosystem"], graph["path"], graph["nodes"][0]["manifest"]) == (
+        "conan", "conanfile.txt", "conanfile.txt")
+    assert [(node["name"], node["version"], node.get("context"), [e["to"] for e in node["dependencies"]])
+            for node in graph["nodes"]] == [
+        ("proj", None, None, [1, 2, 3]), ("fmt", "10.2.1", None, []), ("zlib", "1.3.1", None, []),
+        ("cmake", "3.28.1", "build", [])]
+
+
+def test_conan_s_restore_for_the_dynamic_step_builds_the_project_debug_on_release_dependencies():
+    """ConanCenter has Release binaries; the dynamic step's configure is Debug: the project's own build type is
+    Debug (`&:`), for which CMakeDeps writes the dependencies' files, on their Release binaries."""
+    assert cmake.CONAN == cmake.conan("Release") and "&:" not in cmake.CONAN
+    debug = cmake.conan("Debug")
+    assert '-s build_type=Release -s "&:build_type=Debug"' in debug
+    assert 'set(CMAKE_BUILD_TYPE Debug CACHE STRING' in debug and "MAP_IMPORTED" not in debug
 
 
 def test_a_preset_whose_compiler_no_need_brings_is_a_gap_naming_it(tmp_path):

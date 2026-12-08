@@ -154,54 +154,21 @@ def dependency_digests(hashes: dict[str, str], dependencies: dict[str, set[str]]
     Two snapshots give a file the same digest only when neither it nor anything it
     imports, directly or transitively, changed: the condition under which a kept
     index of it can be reused (`engine_pass._inputs`). The files of an import cycle share
-    one digest. Tarjan's algorithm, iterative, closes a component only after every
-    component it reaches, so each digest is computed once.
+    one digest. `graph_algorithms.strongly_connected_components` gives a component only
+    after every component it reaches, so each digest is computed once.
     """
     def reach(node):
         return sorted(item for item in dependencies.get(node, ()) if item in hashes and item != node)
 
-    index: dict[str, int] = {}
-    low: dict[str, int] = {}
-    stack: list[str] = []
-    on_stack: set[str] = set()
+    from daodan.core import graph_algorithms
+
     digests: dict[str, str] = {}
-    for root in sorted(hashes):
-        if root in index:
-            continue
-        index[root] = low[root] = len(index)
-        stack.append(root)
-        on_stack.add(root)
-        work = [(root, iter(reach(root)))]
-        while work:
-            node, children = work[-1]
-            for child in children:
-                if child not in index:
-                    index[child] = low[child] = len(index)
-                    stack.append(child)
-                    on_stack.add(child)
-                    work.append((child, iter(reach(child))))
-                    break
-                if child in on_stack:
-                    low[node] = min(low[node], index[child])
-            else:
-                work.pop()
-                if work:
-                    low[work[-1][0]] = min(low[work[-1][0]], low[node])
-                if low[node] == index[node]:
-                    members = []
-                    while True:
-                        item = stack.pop()
-                        on_stack.discard(item)
-                        members.append(item)
-                        if item == node:
-                            break
-                    members.sort()
-                    inside = set(members)
-                    beyond = sorted({digests[item] for member in members for item in reach(member)
-                                     if item not in inside})
-                    digest = hashlib.sha256(json.dumps(
-                        [[[member, hashes[member]] for member in members], beyond]).encode("utf-8")).hexdigest()
-                    digests.update(dict.fromkeys(members, digest))
+    for members in graph_algorithms.strongly_connected_components(hashes, reach):
+        inside = set(members)
+        beyond = sorted({digests[item] for member in members for item in reach(member) if item not in inside})
+        digest = hashlib.sha256(json.dumps(
+            [[[member, hashes[member]] for member in members], beyond]).encode("utf-8")).hexdigest()
+        digests.update(dict.fromkeys(members, digest))
     return digests
 
 
@@ -862,7 +829,7 @@ class Traversal:
             return False
         owner = f"{declaration['file']}::{scope.get('declaration')}"
         classes, pending = {owner_key: owner}, list(self.index.implementers.get(owner_key, ()))
-        while pending:
+        while pending:  # graph search over the implementers; one that is not a single callable class ends it
             subclass = pending.pop()
             if subclass in classes:
                 continue
@@ -1169,7 +1136,8 @@ def _refined(index: Index, graph: dict, refine) -> None:
     graph["edges"] = [edge for edge in graph["edges"] if not edge.get("removed")]
 
 
-def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows: dict | None = None) -> Path:
+def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows: dict | None = None,
+                *, options_digest: str | None = None) -> Path:
     """Save `build`'s graphs, `{language: (graph, references)}`, as the snapshot's edge store, beside what it
     already holds for other languages (`resolve_edges.kept_languages`). `rows` holds the graphs that bring their own
     store rows, no index (`indexers.css.rows`): `{language: (edges, holes, coverage, indexer)}`, each row's `file`
@@ -1252,6 +1220,8 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
     for language, entry in entries.items():
         if language in ENGINE_LANGUAGES:
             entry["adapter_digest"] = adapter_fingerprint(ENGINE_LANGUAGES[language].indexer)
+            if options_digest is not None:
+                entry["options_digest"] = options_digest
     kept_entries, kept_edges, kept_holes, kept_reports = rx.kept_languages(out, snapshot.store, entries)
     binding = rx.store_binding(snapshot.store, snapshot.manifest, snapshot.store.metadata.get("parser_fingerprint"),
                                {**kept_entries, **entries}, kept_reports)
@@ -1340,21 +1310,56 @@ def report(graph: dict) -> dict:
     }
 
 
-def measured(command: list[str], cwd: str, env: dict | None, timeout: int) -> dict:
-    """An indexer run: return code, wall seconds, the peak memory of its largest process, the output's tail."""
-    import re
-    probe = ("import resource,subprocess,sys;r=subprocess.run(sys.argv[1:]);"
-             "print('DAODAN_MAXRSS_KB=%d' % resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss, file=sys.stderr);"
-             "sys.exit(r.returncode)")
-    begun = time.time()
-    # Isolated (`-I`): with `-c` the folder it starts in, the project's or its mirror, would come first on sys.path.
-    wrapped = [sys.executable, "-I", "-c", probe, *command] if sys.platform != "win32" else command
+# `measured`'s wrapper, on POSIX: it runs the indexer in a process group of its own, and ends that whole group, the
+# indexer's own children too, at the timeout (its `%r`, seconds) and when the pass is ended: the wrapper stays in the
+# pass's group, where `engine_pass._terminate_tree`'s SIGTERM reaches it, which a group of the wrapper's own would not.
+PROBE = """import os, resource, signal, subprocess, sys
+child = None
+def end():
     try:
-        done = subprocess.run(wrapped, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout,
-                              stdin=subprocess.DEVNULL)
+        if child is not None:
+            os.killpg(child.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+def ended(*_):
+    end()
+    os._exit(143)
+signal.signal(signal.SIGTERM, ended)
+child = subprocess.Popen(sys.argv[1:], process_group=0)
+try:
+    code = child.wait(%r)
+except subprocess.TimeoutExpired:
+    end()
+    child.wait()
+    code = 124
+    print('DAODAN_TIMEOUT=1', file=sys.stderr)
+except BaseException:
+    end()
+    raise
+print('DAODAN_MAXRSS_KB=%%d' %% resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss, file=sys.stderr)
+sys.exit(code)
+"""
+PROBE_SLACK = 60  # the seconds the wrapper has to end the indexer at its timeout before `measured` ends the wrapper
+
+
+def measured(command: list[str], cwd: str, env: dict | None, timeout: int) -> dict:
+    """An indexer run: return code (`timeout` when it was ended at `timeout` seconds, with all it started: `PROBE`),
+    wall seconds, the peak memory of its largest process, the output's tail."""
+    import re
+    begun = time.time()
+    posix = sys.platform != "win32"
+    # Isolated (`-I`): with `-c` the folder it starts in, the project's or its mirror, would come first on sys.path.
+    wrapped = [sys.executable, "-I", "-c", PROBE % timeout, *command] if posix else command
+    try:
+        done = subprocess.run(wrapped, cwd=cwd, env=env, capture_output=True, text=True,
+                              timeout=timeout + PROBE_SLACK if posix else timeout, stdin=subprocess.DEVNULL)
         code, out, err = done.returncode, done.stdout, done.stderr
+        if posix and code == 124 and "DAODAN_TIMEOUT=1" in (err or ""):
+            code, out, err = "timeout", (out or "")[-2000:], (err or "")[-2000:]
     except subprocess.TimeoutExpired as error:
-        code, out, err = "timeout", str(error.stdout or "")[-2000:], str(error.stderr or "")[-2000:]
+        # what it printed is bytes here on POSIX, whatever `text` says, and text on Windows
+        code, out, err = "timeout", *((said.decode("utf-8", "replace") if isinstance(said, bytes) else said or "")[-2000:]
+                                      for said in (error.stdout, error.stderr))
     peak = re.findall(r"DAODAN_MAXRSS_KB=(\d+)", err or "")
     errors = [line[line.find(" ERROR ") + 7:][:200] for line in (err or "").splitlines() if " ERROR " in line]
     return {"command": command, "returncode": code, "seconds": round(time.time() - begun, 1),

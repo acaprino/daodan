@@ -1,0 +1,699 @@
+{
+  "languages": [
+    {
+      "path": "src/ui/Program.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/ui/Features/Main/MainViewModel.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/libse/Common/Subtitle.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/libse/SubtitleFormats/SubRip.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/seconv/Program.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/ui/UI.csproj",
+      "language": "XML"
+    },
+    {
+      "path": "src/ui/packages.lock.json",
+      "language": "JSON"
+    },
+    {
+      "path": "tests/UI/Features/Main/SubtitleOpenEncodingPresetTests.cs",
+      "language": "C#"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/build-ui.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "installer/flatpak/dk.nikse.subtitleedit.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "src/seconv/README.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "LibSE",
+      "root": "src/libse",
+      "kind": "dotnet-project",
+      "manifest": "src/libse/LibSE.csproj",
+      "source_roots": [
+        "src/libse"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "LibUiLogic",
+      "root": "src/libuilogic",
+      "kind": "dotnet-project",
+      "manifest": "src/libuilogic/LibUiLogic.csproj",
+      "source_roots": [
+        "src/libuilogic"
+      ],
+      "depends_on": [
+        "LibSE"
+      ]
+    },
+    {
+      "name": "SeConv",
+      "root": "src/seconv",
+      "kind": "dotnet-project",
+      "manifest": "src/seconv/SeConv.csproj",
+      "source_roots": [
+        "src/seconv"
+      ],
+      "depends_on": [
+        "LibSE",
+        "LibUiLogic"
+      ],
+      "config": {
+        "entry_files": [
+          "src/seconv/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "UI",
+      "root": "src/ui",
+      "kind": "dotnet-project",
+      "manifest": "src/ui/UI.csproj",
+      "source_roots": [
+        "src/ui"
+      ],
+      "depends_on": [
+        "LibSE",
+        "LibUiLogic"
+      ],
+      "config": {
+        "entry_files": [
+          "src/ui/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "UITests",
+      "root": "tests/UI",
+      "kind": "dotnet-project",
+      "manifest": "tests/UI/UITests.csproj",
+      "source_roots": [
+        "tests/UI"
+      ],
+      "depends_on": [
+        "UI"
+      ]
+    },
+    {
+      "name": "UiBenchmarks",
+      "root": "tests/benchmarks",
+      "kind": "dotnet-project",
+      "manifest": "tests/benchmarks/UiBenchmarks.csproj",
+      "source_roots": [
+        "tests/benchmarks"
+      ],
+      "depends_on": [
+        "LibSE",
+        "UI"
+      ],
+      "config": {
+        "entry_files": [
+          "tests/benchmarks/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "LibSETests",
+      "root": "tests/libse",
+      "kind": "dotnet-project",
+      "manifest": "tests/libse/LibSETests.csproj",
+      "source_roots": [
+        "tests/libse"
+      ],
+      "depends_on": [
+        "LibSE"
+      ]
+    },
+    {
+      "name": "LibUiLogicTests",
+      "root": "tests/libuilogic",
+      "kind": "dotnet-project",
+      "manifest": "tests/libuilogic/LibUiLogicTests.csproj",
+      "source_roots": [
+        "tests/libuilogic"
+      ],
+      "depends_on": [
+        "LibUiLogic"
+      ]
+    },
+    {
+      "name": "SeConvTests",
+      "root": "tests/seconv",
+      "kind": "dotnet-project",
+      "manifest": "tests/seconv/SeConvTests.csproj",
+      "source_roots": [
+        "tests/seconv"
+      ],
+      "depends_on": [
+        "SeConv"
+      ]
+    }
+  ],
+  "workspace": {
+    "tool": "dotnet",
+    "root": ".",
+    "manifest": "SubtitleEdit.sln",
+    "members": [
+      "src/libse",
+      "src/libuilogic",
+      "src/seconv",
+      "src/ui",
+      "tests/UI",
+      "tests/libse",
+      "tests/libuilogic",
+      "tests/seconv"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "dotnet",
+      "version": "10.0.x",
+      "declared_in": ".github/workflows/tests.yml#L67"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "LibSE",
+      "name": "SkiaSharp",
+      "declared": "3.119.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/libse/LibSE.csproj"
+    },
+    {
+      "unit": "LibSE",
+      "name": "UTF.Unknown",
+      "declared": "2.8.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/libse/LibSE.csproj"
+    },
+    {
+      "unit": "LibUiLogic",
+      "name": "CommunityToolkit.Mvvm",
+      "declared": "8.4.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/libuilogic/LibUiLogic.csproj"
+    },
+    {
+      "unit": "LibUiLogic",
+      "name": "SkiaSharp.HarfBuzz",
+      "declared": "3.119.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/libuilogic/LibUiLogic.csproj"
+    },
+    {
+      "unit": "LibUiLogic",
+      "name": "WeCantSpell.Hunspell",
+      "declared": "7.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/libuilogic/LibUiLogic.csproj"
+    },
+    {
+      "unit": "SeConv",
+      "name": "Spectre.Console",
+      "declared": "0.57.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/seconv/SeConv.csproj"
+    },
+    {
+      "unit": "SeConv",
+      "name": "Spectre.Console.Cli",
+      "declared": "0.57.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/seconv/SeConv.csproj"
+    },
+    {
+      "unit": "SeConv",
+      "name": "SkiaSharp.NativeAssets.Linux",
+      "declared": "3.119.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/seconv/SeConv.csproj"
+    },
+    {
+      "unit": "SeConv",
+      "name": "HarfBuzzSharp.NativeAssets.Linux",
+      "declared": "8.3.1.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/seconv/SeConv.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Avalonia",
+      "declared": "12.2.1",
+      "resolved": "12.2.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Avalonia.Desktop",
+      "declared": "12.2.1",
+      "resolved": "12.2.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Avalonia.Markup.Declarative",
+      "declared": "12.2.0",
+      "resolved": "12.2.0",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Avalonia.Themes.Fluent2",
+      "declared": "12.2.1",
+      "resolved": "12.2.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Avalonia.Fonts.Inter",
+      "declared": "12.2.1",
+      "resolved": "12.2.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "AvaloniaUI.DiagnosticsSupport",
+      "declared": "2.2.3",
+      "resolved": "2.2.3",
+      "scope": "dev",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "CommunityToolkit.Mvvm",
+      "declared": "8.4.2",
+      "resolved": "8.4.2",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "FFmpeg.AutoGen",
+      "declared": "9.0.1.1",
+      "resolved": "9.0.1.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Google.Cloud.TextToSpeech.V1",
+      "declared": "3.18.0",
+      "resolved": "3.18.0",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Microsoft.Extensions.DependencyInjection",
+      "declared": "11.0.0",
+      "resolved": "11.0.0",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "declared": "11.0.0",
+      "resolved": "11.0.0",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Microsoft.Extensions.Http",
+      "declared": "11.0.0",
+      "resolved": "11.0.0",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Optris.Icons.Avalonia",
+      "declared": "12.2.1",
+      "resolved": "12.2.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Optris.Icons.Avalonia.FontAwesome",
+      "declared": "12.2.1",
+      "resolved": "12.2.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Optris.Icons.Avalonia.MaterialDesign",
+      "declared": "12.2.1",
+      "resolved": "12.2.1",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "SharpCompress",
+      "declared": "0.50.11",
+      "resolved": "0.50.11",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "SkiaSharp.NativeAssets.Linux",
+      "declared": "3.119.4",
+      "resolved": "3.119.4",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Svg.Controls.Skia.Avalonia",
+      "declared": "12.0.0.13",
+      "resolved": "12.0.0.13",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "SkiaSharp.HarfBuzz",
+      "declared": "3.119.4",
+      "resolved": "3.119.4",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "HarfBuzzSharp.NativeAssets.Linux",
+      "declared": "8.3.1.5",
+      "resolved": "8.3.1.5",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "TagLibSharp",
+      "declared": "2.3.0",
+      "resolved": "2.3.0",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UI",
+      "name": "Tmds.DBus.Protocol",
+      "declared": "0.95.2",
+      "resolved": "0.95.2",
+      "scope": "runtime",
+      "declared_in": "src/ui/UI.csproj"
+    },
+    {
+      "unit": "UITests",
+      "name": "coverlet.collector",
+      "declared": "10.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/UI/UITests.csproj"
+    },
+    {
+      "unit": "UITests",
+      "name": "Avalonia.Headless.XUnit",
+      "declared": "12.2.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/UI/UITests.csproj"
+    },
+    {
+      "unit": "UITests",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "18.12.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/UI/UITests.csproj"
+    },
+    {
+      "unit": "UITests",
+      "name": "xunit.runner.visualstudio",
+      "declared": "3.1.5",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/UI/UITests.csproj"
+    },
+    {
+      "unit": "UITests",
+      "name": "xunit.v3",
+      "declared": "3.2.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/UI/UITests.csproj"
+    },
+    {
+      "unit": "UiBenchmarks",
+      "name": "BenchmarkDotNet",
+      "declared": "0.15.8",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "tests/benchmarks/UiBenchmarks.csproj"
+    },
+    {
+      "unit": "UiBenchmarks",
+      "name": "Avalonia.Headless",
+      "declared": "12.2.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "tests/benchmarks/UiBenchmarks.csproj"
+    },
+    {
+      "unit": "LibSETests",
+      "name": "coverlet.collector",
+      "declared": "10.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libse/LibSETests.csproj"
+    },
+    {
+      "unit": "LibSETests",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "18.12.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libse/LibSETests.csproj"
+    },
+    {
+      "unit": "LibSETests",
+      "name": "xunit.runner.visualstudio",
+      "declared": "3.1.5",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libse/LibSETests.csproj"
+    },
+    {
+      "unit": "LibSETests",
+      "name": "xunit.v3",
+      "declared": "3.2.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libse/LibSETests.csproj"
+    },
+    {
+      "unit": "LibSETests",
+      "name": "SkiaSharp.NativeAssets.Linux",
+      "declared": "3.119.4",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libse/LibSETests.csproj"
+    },
+    {
+      "unit": "LibUiLogicTests",
+      "name": "coverlet.collector",
+      "declared": "10.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "unit": "LibUiLogicTests",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "18.12.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "unit": "LibUiLogicTests",
+      "name": "xunit.runner.visualstudio",
+      "declared": "3.1.5",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "unit": "LibUiLogicTests",
+      "name": "xunit.v3",
+      "declared": "3.2.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "unit": "LibUiLogicTests",
+      "name": "SkiaSharp.NativeAssets.Linux",
+      "declared": "3.119.4",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "unit": "LibUiLogicTests",
+      "name": "HarfBuzzSharp.NativeAssets.Linux",
+      "declared": "8.3.1.5",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "unit": "SeConvTests",
+      "name": "coverlet.collector",
+      "declared": "10.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/seconv/SeConvTests.csproj"
+    },
+    {
+      "unit": "SeConvTests",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "18.12.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/seconv/SeConvTests.csproj"
+    },
+    {
+      "unit": "SeConvTests",
+      "name": "xunit.runner.visualstudio",
+      "declared": "3.1.5",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/seconv/SeConvTests.csproj"
+    },
+    {
+      "unit": "SeConvTests",
+      "name": "xunit.v3",
+      "declared": "3.2.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/seconv/SeConvTests.csproj"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Avalonia",
+      "unit": "UI",
+      "evidence": "src/ui/Program.cs#L142"
+    },
+    {
+      "name": "libmpv",
+      "unit": "UI",
+      "evidence": "src/ui/Features/Main/Layout/InitVideoPlayer.cs#L169"
+    },
+    {
+      "name": "FFmpeg",
+      "unit": "UI",
+      "evidence": "src/ui/Features/Main/Layout/InitVideoPlayer.cs#L159"
+    },
+    {
+      "name": "Spectre.Console.Cli",
+      "unit": "SeConv",
+      "evidence": "src/seconv/Program.cs#L138"
+    },
+    {
+      "name": "Avalonia Headless",
+      "unit": "UITests",
+      "evidence": "tests/UI/UITests.csproj"
+    },
+    {
+      "name": "xUnit",
+      "unit": "UITests",
+      "evidence": "tests/UI/UITests.csproj"
+    },
+    {
+      "name": "xUnit",
+      "unit": "LibSETests",
+      "evidence": "tests/libse/LibSETests.csproj"
+    },
+    {
+      "name": "xUnit",
+      "unit": "LibUiLogicTests",
+      "evidence": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "name": "xUnit",
+      "unit": "SeConvTests",
+      "evidence": "tests/seconv/SeConvTests.csproj"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The model is static. Desktop verification needs an interactive session, while the declared headless UI tests use Avalonia Headless. Native media features may need platform media libraries."
+  },
+  "traps": [
+    "The primary Avalonia app and headless SeConv converter share LibSE and LibUiLogic. They have separate entry points and release workflows.",
+    "The solution uses .NET 10. LibSE also targets .NET Standard 2.1, and only the UI project has a tracked NuGet lockfile.",
+    "Native Linux video features need mpv and FFmpeg. The documented Flatpak and macOS package bundle their media dependencies.",
+    "CI runs three library and converter test projects and shards the headless UI tests to isolate the shared Avalonia dispatcher.",
+    "Installer builds, self-contained publish outputs and local development launches have different runtime requirements."
+  ]
+}

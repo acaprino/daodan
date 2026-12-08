@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/locustio/locust",
+  "commit": "e390185d51d815bc2443967c329b96cd78b60b14",
+  "licence": "MIT",
+  "why": "Open-source Python load-testing framework (gevent, Flask web server, ZeroMQ distributed master/worker RPC, pytest plugin, OpenTelemetry, protocol contrib clients) with an embedded React 19 / Vite 8 / Material UI TypeScript Web UI and standalone HTML report generator."
+}

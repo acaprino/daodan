@@ -1,0 +1,2504 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "apache-answer",
+  "commit": "9e6ca4a01d2462491323dbe04cd14ec34303e503",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:49",
+      "has": "run: go mod tidy",
+      "needs": {
+        "files": [
+          {
+            "name": "go.mod",
+            "at": "go.mod:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/lint.yml:45"
+          }
+        ]
+      },
+      "what": "Tidies Go module requirements and checksums in CI before linting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:32",
+      "has": "generate:",
+      "needs": {
+        "files": [
+          {
+            "name": "go.mod",
+            "at": "go.mod:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          },
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          }
+        ]
+      },
+      "what": "Installs swag, wire, and mockgen and runs go generate ./... and go mod tidy to regenerate Swagger docs, Wire DI wiring, and test mocks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "go",
+        "generate",
+        "./..."
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GO111MODULE": "on"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "$(GO) generate ./...",
+      "inside": "Makefile:32",
+      "needs": {
+        "env": [
+          {
+            "name": "CGO_ENABLED",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "GO111MODULE",
+            "at": "Makefile:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "swag",
+            "at": "Makefile:36"
+          },
+          {
+            "name": "wire",
+            "at": "Makefile:37"
+          },
+          {
+            "name": "mockgen",
+            "at": "Makefile:38"
+          }
+        ]
+      },
+      "what": "Executes go:generate directives for Swagger docs, Wire DI (cmd/wire_gen.go), and gomock mocks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "swag",
+        "init",
+        "--generalInfo",
+        "./cmd/answer/main.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/gen-api.sh:20",
+      "has": "swag init --generalInfo ./cmd/answer/main.go",
+      "needs": {
+        "tools": [
+          {
+            "name": "swag",
+            "at": "script/gen-api.sh:20"
+          }
+        ]
+      },
+      "what": "Regenerates OpenAPI/Swagger Go and JSON/YAML documentation from controller annotations.",
+      "note": "script/gen-api.sh:19 runs `cd ../` before invoking swag so ./cmd/answer/main.go resolves from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "targets": [
+        "answer-static"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "install-ui-packages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-binary-for-release.yml:42",
+      "has": "run: make install-ui-packages ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/build-binary-for-release.yml:39"
+          },
+          {
+            "name": "corepack",
+            "at": "Makefile:56"
+          }
+        ]
+      },
+      "what": "Enables Corepack and activates pnpm 9.7.0 in CI before building the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "targets": [
+        "answer-static"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "install-ui-packages"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:55",
+      "has": "install-ui-packages:",
+      "needs": {
+        "tools": [
+          {
+            "name": "corepack",
+            "at": "Makefile:56"
+          }
+        ]
+      },
+      "what": "Enables Corepack and activates pnpm@9.7.0 for the UI workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/goreleaser/goreleaser/v2@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-binary-for-release.yml:50",
+      "has": "run: go install github.com/goreleaser/goreleaser/v2@latest",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/build-binary-for-release.yml:47"
+          }
+        ]
+      },
+      "what": "Installs GoReleaser v2 in the release workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "targets": [
+        "github.com/apache/answer",
+        "answer-static"
+      ],
+      "root": ".",
+      "argv": [
+        "apk",
+        "--no-cache",
+        "add",
+        "build-base",
+        "git",
+        "bash",
+        "nodejs",
+        "npm",
+        "&&",
+        "npm",
+        "install",
+        "-g",
+        "pnpm@9.7.0"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:37",
+      "has": "apk --no-cache add build-base git bash nodejs npm && npm install -g pnpm@9.7.0",
+      "needs": {
+        "tools": [
+          {
+            "name": "apk",
+            "at": "Dockerfile:37"
+          }
+        ]
+      },
+      "what": "Installs build toolchain, Node.js, and pnpm 9.7.0 inside the Docker builder image.",
+      "note": "Runs in Dockerfile builder stage WORKDIR ${BUILD_DIR}.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/apache/answer",
+      "interface": "Installation wizard",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "/usr/bin/answer",
+        "init"
+      ],
+      "port": 80,
+      "port_in": "internal/install/install_main.go:56",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/entrypoint.sh:19",
+      "has": "/usr/bin/answer init",
+      "needs": {
+        "env": [
+          {
+            "name": "INSTALL_PORT",
+            "at": "internal/install/install_main.go:38"
+          },
+          {
+            "name": "AUTO_INSTALL",
+            "at": "internal/install/install_from_env.go:66"
+          }
+        ]
+      },
+      "what": "Starts the installation web server (/install) on INSTALL_PORT (default 80) when unconfigured, or runs headless AUTO_INSTALL and exits if already initialized.",
+      "note": "Also initializes /data folders and config.yaml; exits immediately when config and DB tables already exist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "/usr/bin/answer",
+        "upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/entrypoint.sh:20",
+      "has": "/usr/bin/answer upgrade",
+      "needs": {
+        "files": [
+          {
+            "name": "configs/config.yaml",
+            "at": "cmd/command.go:152"
+          }
+        ]
+      },
+      "what": "Refreshes i18n bundles and applies pending XORM database schema migrations before server startup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "build: generate",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "generate"
+          ],
+          "declared_in": "Makefile:32"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CGO_ENABLED",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "GO111MODULE",
+            "at": "Makefile:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          },
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          }
+        ]
+      },
+      "what": "Runs code generation and compiles the static Go answer binary from ./cmd/answer with embedded UI assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:38",
+      "has": "&& make clean build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apk",
+            "--no-cache",
+            "add",
+            "build-base",
+            "git",
+            "bash",
+            "nodejs",
+            "npm",
+            "&&",
+            "npm",
+            "install",
+            "-g",
+            "pnpm@9.7.0"
+          ],
+          "declared_in": "Dockerfile:37"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GOPROXY",
+            "at": "Dockerfile:21"
+          },
+          {
+            "name": "TAGS",
+            "at": "Dockerfile:32"
+          },
+          {
+            "name": "CGO_EXTRA_CFLAGS",
+            "at": "Dockerfile:33"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "Dockerfile:18"
+          },
+          {
+            "name": "make",
+            "at": "Dockerfile:38"
+          }
+        ]
+      },
+      "what": "Cleans previous outputs and builds the answer binary inside the Docker builder image.",
+      "note": "Runs inside Dockerfile WORKDIR ${BUILD_DIR}.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "universal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:26",
+      "has": "universal: generate",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "generate"
+          ],
+          "declared_in": "Makefile:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          },
+          {
+            "name": "lipo",
+            "at": "Makefile:29"
+          }
+        ]
+      },
+      "what": "Cross-compiles amd64 and arm64 macOS binaries and merges them into a universal binary with lipo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "/bin/bash",
+        "-c",
+        "script/build_plugin.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:41",
+      "has": "RUN [\"/bin/bash\",\"-c\",\"script/build_plugin.sh\"]",
+      "needs": {
+        "env": [
+          {
+            "name": "ANSWER_MODULE",
+            "at": "Dockerfile:29"
+          }
+        ],
+        "files": [
+          {
+            "name": "script/plugin_list",
+            "at": "script/build_plugin.sh:21"
+          }
+        ]
+      },
+      "what": "Rebuilds the answer binary with every plugin listed in script/plugin_list during Docker image creation.",
+      "note": "Runs inside Dockerfile WORKDIR ${BUILD_DIR}.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "./answer",
+        "build",
+        "--with",
+        "$repo"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/build_plugin.sh:28",
+      "has": "cmd=\"./answer build \"",
+      "inside": "Dockerfile:41",
+      "needs": {
+        "env": [
+          {
+            "name": "ANSWER_MODULE",
+            "at": "internal/cli/build.go:109"
+          }
+        ],
+        "files": [
+          {
+            "name": "script/plugin_list",
+            "at": "script/build_plugin.sh:21"
+          }
+        ]
+      },
+      "what": "Invokes the answer CLI plugin builder to compile a custom binary bundling external Go/UI plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "ui"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-binary-for-release.yml:42",
+      "has": "run: make install-ui-packages ui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "install-ui-packages"
+          ],
+          "declared_in": ".github/workflows/build-binary-for-release.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/build-binary-for-release.yml:39"
+          },
+          {
+            "name": "pnpm",
+            "at": "Makefile:57"
+          }
+        ]
+      },
+      "what": "Installs UI packages and compiles the React SPA into ui/build for Go embedding in the release workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "ui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:59",
+      "has": "ui:",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "Makefile:60"
+          }
+        ]
+      },
+      "what": "Runs pnpm pre-install and pnpm build in ui/ to populate ui/build for go:embed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "goreleaser",
+        "release",
+        "--clean",
+        "--skip=validate"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-binary-for-release.yml:54",
+      "has": "goreleaser\" release --clean --skip=validate",
+      "configured_in": ".goreleaser.yaml:33",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "install-ui-packages",
+            "ui"
+          ],
+          "declared_in": ".github/workflows/build-binary-for-release.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/goreleaser/goreleaser/v2@latest"
+          ],
+          "declared_in": ".github/workflows/build-binary-for-release.yml:50"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-binary-for-release.yml:56"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/build-binary-for-release.yml:47"
+          },
+          {
+            "name": "goreleaser",
+            "at": ".github/workflows/build-binary-for-release.yml:50"
+          }
+        ]
+      },
+      "what": "Cross-compiles Linux, macOS, and Windows binaries and publishes draft release archives via GoReleaser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--file",
+        "./Dockerfile",
+        "--platform",
+        "linux/amd64,linux/arm64",
+        "--push",
+        "--tag",
+        "apache/answer:${IMAGE_TAG#v}",
+        "."
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-image-for-release.yml:55",
+      "has": "docker buildx build \\",
+      "also_in": [
+        ".github/workflows/build-image-for-test.yml:44",
+        ".github/workflows/build-image-for-latest-release.yml:54",
+        ".github/workflows/build-image-for-manual.yml:52"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "IMAGE_TAG",
+            "at": ".github/workflows/build-image-for-release.yml:52"
+          },
+          {
+            "name": "DOCKERHUB_USER",
+            "at": ".github/workflows/build-image-for-release.yml:48"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-image-for-release.yml:48"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/build-image-for-release.yml:44"
+          }
+        ]
+      },
+      "what": "Builds and pushes multi-architecture (linux/amd64, linux/arm64) apache/answer Docker images to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "test:",
+      "needs": {
+        "env": [
+          {
+            "name": "TEST_DB_DRIVER",
+            "at": "internal/repo/repo_test/repo_main_test.go:74"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          }
+        ]
+      },
+      "what": "Runs the repository integration test suite (./internal/repo/repo_test) against SQLite by default or MySQL/PostgreSQL via dockertest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./internal/repo/repo_test"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GO111MODULE": "on"
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:48",
+      "has": "$(GO) test ./internal/repo/repo_test",
+      "inside": "Makefile:47",
+      "needs": {
+        "env": [
+          {
+            "name": "CGO_ENABLED",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "GO111MODULE",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "TEST_DB_DRIVER",
+            "at": "internal/repo/repo_test/repo_main_test.go:74"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:11"
+          }
+        ]
+      },
+      "what": "Executes XORM repository integration tests using SQLite (default) or Dockerized MySQL/PostgreSQL when TEST_DB_DRIVER is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "go.mod:18",
+      "has": "module github.com/apache/answer",
+      "evidence": "internal/controller/mcp_controller_test.go",
+      "needs": {
+        "env": [
+          {
+            "name": "TEST_DB_DRIVER",
+            "at": "internal/repo/repo_test/repo_main_test.go:74"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:20"
+          }
+        ]
+      },
+      "what": "Runs all 57 Go unit and integration test files across internal/, pkg/, and plugin/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/apache/answer",
+      "interface": "Web UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "/usr/bin/answer",
+        "run",
+        "-C",
+        "/data/"
+      ],
+      "port": 80,
+      "port_in": "configs/config.yaml:20",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/entrypoint.sh:21",
+      "has": "/usr/bin/answer run -C /data/",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "/usr/bin/answer",
+            "init"
+          ],
+          "declared_in": "script/entrypoint.sh:19"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "/usr/bin/answer",
+            "upgrade"
+          ],
+          "declared_in": "script/entrypoint.sh:20"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SITE_ADDR",
+            "at": "internal/base/conf/conf.go:59"
+          },
+          {
+            "name": "LOG_LEVEL",
+            "at": "cmd/main.go:60"
+          },
+          {
+            "name": "LOG_PATH",
+            "at": "cmd/main.go:62"
+          }
+        ],
+        "files": [
+          {
+            "name": "configs/config.yaml",
+            "at": "configs/config.yaml:18"
+          }
+        ]
+      },
+      "what": "Starts the combined Apache Answer HTTP server (REST API, MCP server, SSR templates, and embedded Web UI) reading configuration and data from /data/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/apache/answer",
+      "interface": "Web UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "/entrypoint.sh"
+      ],
+      "port": 80,
+      "port_in": "Dockerfile:73",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:74",
+      "has": "ENTRYPOINT [\"/entrypoint.sh\"]",
+      "needs": {
+        "env": [
+          {
+            "name": "TIMEZONE",
+            "at": "Dockerfile:51"
+          }
+        ],
+        "files": [
+          {
+            "name": "script/entrypoint.sh",
+            "at": "Dockerfile:69"
+          }
+        ]
+      },
+      "what": "Container entrypoint initializing, upgrading, and launching the Apache Answer server on port 80.",
+      "note": "Runs in the Alpine runtime stage with /data volume mounted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/apache/answer",
+      "interface": "Web UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/answer",
+        "run",
+        "-C",
+        "./answer-data"
+      ],
+      "port": 80,
+      "port_in": "configs/config.yaml:20",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "run",
+            "./cmd/answer",
+            "init",
+            "-C",
+            "./answer-data"
+          ],
+          "declared_in": null,
+          "rests_on": [
+            "cmd/answer/main.go:35",
+            "cmd/command.go:115"
+          ]
+        }
+      ],
+      "rests_on": [
+        "cmd/answer/main.go:35",
+        "cmd/command.go:104",
+        "configs/config.yaml:20",
+        "internal/base/conf/conf.go:59"
+      ],
+      "why": "No local go run script is declared; cmd/answer/main.go runs the Cobra CLI where `init` prepares data/config and `run` starts the HTTP server on configs/config.yaml addr (overridable via SITE_ADDR).",
+      "needs": {
+        "env": [
+          {
+            "name": "SITE_ADDR",
+            "at": "internal/base/conf/conf.go:59"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:20"
+          }
+        ]
+      },
+      "what": "Starts the Apache Answer Go server locally from source after initializing ./answer-data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "dlv",
+        "debug",
+        "./cmd/answer",
+        "--",
+        "run",
+        "-C",
+        "./answer-data"
+      ],
+      "port": 80,
+      "port_in": "configs/config.yaml:20",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "cmd/answer/main.go:35",
+        "cmd/command.go:104",
+        "configs/config.yaml:20"
+      ],
+      "why": "No debugger configuration exists in .vscode/; Delve (dlv) is the standard Go debugger for attaching to ./cmd/answer.",
+      "needs": {
+        "tools": [
+          {
+            "name": "dlv",
+            "at": "go.mod:20"
+          }
+        ]
+      },
+      "what": "Launches the Go backend server under the Delve debugger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "pre-install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:10",
+      "has": "\"pre-install\": \"node ./scripts/importPlugins.js && pnpm install && node ./scripts/preinstall.js \"",
+      "needs": {
+        "files": [
+          {
+            "name": "ui/pnpm-lock.yaml",
+            "at": "ui/pnpm-lock.yaml:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "ui/package.json:91"
+          },
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Syncs external UI plugin workspace entries into package.json, installs pnpm dependencies, and verifies pnpm usage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:10",
+      "has": "&& pnpm install &&",
+      "inside": "ui/package.json:10",
+      "needs": {
+        "files": [
+          {
+            "name": "ui/pnpm-lock.yaml",
+            "at": "ui/pnpm-lock.yaml:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Installs frontend dependencies from ui/pnpm-lock.yaml and triggers the prepare lifecycle script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "build:packages"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:11",
+      "has": "\"prepare\": \"pnpm build:packages\"",
+      "also_in": [
+        "ui/package.json:12"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Builds any external UI plugin packages present under ui/src/plugins/*.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:8",
+      "has": "\"build\": \"node ./scripts/env.js && tsc --noEmit && vite build\"",
+      "before": [
+        {
+          "root": "ui",
+          "argv": [
+            "pnpm",
+            "pre-install"
+          ],
+          "declared_in": "ui/package.json:10"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "configs/config.yaml",
+            "at": "ui/scripts/env.js:24"
+          }
+        ],
+        "env": [
+          {
+            "name": "REACT_APP_PUBLIC_URL",
+            "at": "ui/vite.config.mts:47"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "ui/package.json:91"
+          },
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Generates ui/.env.production from configs/config.yaml, type-checks with tsc, and builds the Vite production bundle into ui/build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "answer-static",
+      "interface": "Web UI",
+      "surface": "web",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "start"
+      ],
+      "port": 3000,
+      "port_in": "ui/vite.config.mts:108",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:7",
+      "has": "\"start\": \"vite\"",
+      "configured_in": "ui/vite.config.mts:107",
+      "before": [
+        {
+          "root": "ui",
+          "argv": [
+            "pnpm",
+            "pre-install"
+          ],
+          "declared_in": "ui/package.json:10"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "REACT_APP_API_URL",
+            "at": "ui/vite.config.mts:111"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "ui/package.json:91"
+          },
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Starts the Vite development server on port 3000 proxying /answer, /installation, and /custom.css to REACT_APP_API_URL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "answer-static",
+      "interface": "Web UI",
+      "surface": "web",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "preview"
+      ],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:9",
+      "has": "\"preview\": \"vite preview\"",
+      "before": [
+        {
+          "root": "ui",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "ui/package.json:8"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "ui/package.json:91"
+          },
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Serves the built ui/build production bundle locally via Vite preview.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "answer-static",
+      "interface": "Web UI",
+      "surface": "web",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "start"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--inspect"
+      },
+      "port": 3000,
+      "port_in": "ui/vite.config.mts:108",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "ui/package.json:7",
+        "ui/vite.config.mts:108"
+      ],
+      "why": "No debug launcher is declared for the frontend; NODE_OPTIONS=--inspect enables the Node.js inspector for Vite.",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "ui/package.json:91"
+          },
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Starts the Vite dev server with Node.js inspector debugging enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "port": 9080,
+      "port_in": "docker-compose.yaml:23",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yaml:19",
+      "has": "services:",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yaml:21"
+          }
+        ]
+      },
+      "what": "Starts the containerized Apache Answer stack (backend server + embedded Web UI + persistent /data volume) exposed on host port 9080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web UI",
+      "surface": "web",
+      "root": "ui",
+      "argv": [
+        "pnpm",
+        "start"
+      ],
+      "port": 3000,
+      "port_in": "ui/vite.config.mts:108",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "run",
+            "./cmd/answer",
+            "init",
+            "-C",
+            "./answer-data"
+          ],
+          "declared_in": null,
+          "rests_on": [
+            "cmd/answer/main.go:35",
+            "cmd/command.go:115"
+          ]
+        },
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "run",
+            "./cmd/answer",
+            "run",
+            "-C",
+            "./answer-data"
+          ],
+          "declared_in": null,
+          "rests_on": [
+            "cmd/answer/main.go:35",
+            "cmd/command.go:104",
+            "configs/config.yaml:20"
+          ]
+        },
+        {
+          "root": "ui",
+          "argv": [
+            "pnpm",
+            "pre-install"
+          ],
+          "declared_in": "ui/package.json:10"
+        }
+      ],
+      "rests_on": [
+        "cmd/answer/main.go:35",
+        "cmd/command.go:104",
+        "ui/package.json:7",
+        "ui/vite.config.mts:108",
+        "ui/vite.config.mts:111"
+      ],
+      "why": "docker-compose.yaml pulls the prebuilt image; for local source development, initialize and run the Go backend first and then start the Vite dev server which proxies API traffic via REACT_APP_API_URL.",
+      "needs": {
+        "env": [
+          {
+            "name": "SITE_ADDR",
+            "at": "internal/base/conf/conf.go:59"
+          },
+          {
+            "name": "REACT_APP_API_URL",
+            "at": "ui/vite.config.mts:111"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:20"
+          },
+          {
+            "name": "pnpm",
+            "at": "ui/package.json:89"
+          }
+        ]
+      },
+      "what": "Starts both the Go backend server from source and the Vite frontend dev server on port 3000 for full-stack local development.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "INSTALL_PORT",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "internal/install/install_main.go:38",
+      "required": false,
+      "default_in": "internal/install/install_main.go:56",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:2",
+          "how": "literal"
+        }
+      ],
+      "what": "HTTP port listened on by the interactive installation server (defaults to 80)."
+    },
+    {
+      "name": "AUTO_INSTALL",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:66",
+      "required": false,
+      "feature": "headless environment-driven installation",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables non-interactive installation from environment variables when non-empty."
+    },
+    {
+      "name": "DB_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:67",
+      "required": false,
+      "feature": "headless installation database selection",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:6",
+          "how": "empty"
+        }
+      ],
+      "what": "Database driver (sqlite3, mysql, postgres) used during AUTO_INSTALL."
+    },
+    {
+      "name": "DB_USERNAME",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:68",
+      "required": false,
+      "feature": "headless installation database credentials",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:7",
+          "how": "empty"
+        }
+      ],
+      "what": "Database username used during AUTO_INSTALL for MySQL or PostgreSQL."
+    },
+    {
+      "name": "DB_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:69",
+      "required": false,
+      "feature": "headless installation database credentials",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:8",
+          "how": "empty"
+        }
+      ],
+      "what": "Database password used during AUTO_INSTALL for MySQL or PostgreSQL."
+    },
+    {
+      "name": "DB_HOST",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:70",
+      "required": false,
+      "feature": "headless installation external database",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:9",
+          "how": "empty"
+        }
+      ],
+      "what": "Database host and port used during AUTO_INSTALL."
+    },
+    {
+      "name": "DB_NAME",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:71",
+      "required": false,
+      "feature": "headless installation external database",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:10",
+          "how": "empty"
+        }
+      ],
+      "what": "Database name used during AUTO_INSTALL."
+    },
+    {
+      "name": "DB_FILE",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:72",
+      "required": false,
+      "feature": "headless SQLite database path",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:11",
+          "how": "empty"
+        }
+      ],
+      "what": "SQLite file path used during AUTO_INSTALL."
+    },
+    {
+      "name": "LANGUAGE",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:73",
+      "required": false,
+      "feature": "headless installation default language",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Default site language code configured during AUTO_INSTALL."
+    },
+    {
+      "name": "SITE_NAME",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:74",
+      "required": false,
+      "feature": "headless installation site name",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Site display name configured during AUTO_INSTALL."
+    },
+    {
+      "name": "SITE_URL",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:75",
+      "required": false,
+      "feature": "headless installation site URL",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:16",
+          "how": "empty"
+        }
+      ],
+      "what": "Public base URL of the site configured during AUTO_INSTALL."
+    },
+    {
+      "name": "CONTACT_EMAIL",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:76",
+      "required": false,
+      "feature": "headless installation contact email",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:17",
+          "how": "empty"
+        }
+      ],
+      "what": "Site contact email address configured during AUTO_INSTALL."
+    },
+    {
+      "name": "ADMIN_NAME",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:77",
+      "required": false,
+      "feature": "headless installation admin account",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:20",
+          "how": "empty"
+        }
+      ],
+      "what": "Initial administrator display name created during AUTO_INSTALL."
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:78",
+      "required": false,
+      "feature": "headless installation admin account",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:21",
+          "how": "empty"
+        }
+      ],
+      "what": "Initial administrator password created during AUTO_INSTALL."
+    },
+    {
+      "name": "ADMIN_EMAIL",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:79",
+      "required": false,
+      "feature": "headless installation admin account",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:22",
+          "how": "empty"
+        }
+      ],
+      "what": "Initial administrator email address created during AUTO_INSTALL."
+    },
+    {
+      "name": "EXTERNAL_CONTENT_DISPLAY",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/install/install_from_env.go:80",
+      "required": false,
+      "feature": "headless installation external media policy",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:25",
+          "how": "literal"
+        }
+      ],
+      "what": "External media display policy set during AUTO_INSTALL."
+    },
+    {
+      "name": "SWAGGER_HOST",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/base/conf/conf.go:57",
+      "required": false,
+      "default_in": "configs/config.yaml:32",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:28",
+          "how": "empty"
+        }
+      ],
+      "what": "Overrides the Swagger UI host address from config.yaml."
+    },
+    {
+      "name": "SWAGGER_ADDRESS_PORT",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/base/conf/conf.go:58",
+      "required": false,
+      "default_in": "configs/config.yaml:33",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:29",
+          "how": "empty"
+        }
+      ],
+      "what": "Overrides the Swagger UI port suffix from config.yaml."
+    },
+    {
+      "name": "SITE_ADDR",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/base/conf/conf.go:59",
+      "required": false,
+      "default_in": "configs/config.yaml:20",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Overrides the HTTP listen address (server.http.addr) from config.yaml."
+    },
+    {
+      "name": "LOG_LEVEL",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "cmd/main.go:60",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Zap logger verbosity level for the answer binary."
+    },
+    {
+      "name": "LOG_PATH",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "cmd/main.go:62",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:36",
+          "how": "empty"
+        }
+      ],
+      "what": "Directory path for Zap log output files."
+    },
+    {
+      "name": "ANSWER_STATIC_PATH",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/router/ui.go:74",
+      "required": false,
+      "feature": "serving external UI static directory instead of embedded assets",
+      "default_in": null,
+      "set_in": [],
+      "what": "Filesystem directory overriding embedded ui/build SPA assets."
+    },
+    {
+      "name": "ANSWER_TEMPLATE_PATH",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/base/server/http.go:67",
+      "required": false,
+      "feature": "serving external HTML SEO templates",
+      "default_in": null,
+      "set_in": [],
+      "what": "Glob path overriding embedded ui/template HTML files."
+    },
+    {
+      "name": "SKIP_FILE_ACCESS_VERIFY",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/base/middleware/visit_img_auth.go:34",
+      "required": false,
+      "feature": "bypassing private-mode image visit token check",
+      "default_in": null,
+      "set_in": [],
+      "what": "Disables visit token verification on uploaded media when non-empty."
+    },
+    {
+      "name": "SKIP_SMTP_TLS_VERIFY",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/service/export/email_service.go:149",
+      "required": false,
+      "feature": "skipping SMTP TLS certificate verification",
+      "default_in": null,
+      "set_in": [],
+      "what": "Sets InsecureSkipVerify on outgoing gomail SMTP connections when non-empty."
+    },
+    {
+      "name": "SKIP_REPLACE_I18N",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "internal/cli/install.go:80",
+      "required": false,
+      "feature": "preserving customized i18n files on upgrade",
+      "default_in": null,
+      "set_in": [],
+      "what": "Prevents `answer init` / `answer upgrade` from overwriting existing /data/i18n YAML files."
+    },
+    {
+      "name": "ANSWER_MODULE",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "internal/cli/build.go:109",
+      "required": false,
+      "feature": "local module replacement during plugin builds",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:29",
+          "how": "reference"
+        }
+      ],
+      "what": "Local module path used by `answer build` to replace github.com/apache/answer in plugin builds."
+    },
+    {
+      "name": "TEST_DB_DRIVER",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "internal/repo/repo_test/repo_main_test.go:74",
+        "plugin/plugin_test/plugin_main_test.go:75"
+      ],
+      "required": false,
+      "default_in": "internal/repo/repo_test/repo_main_test.go:77",
+      "set_in": [],
+      "what": "Selects SQLite (default), mysql, or postgres (via dockertest) for repository and plugin integration tests."
+    },
+    {
+      "name": "NEW_QUESTION_NOTIFICATION_EMAIL_QUEUE_SIZE",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/service/notification/new_question_email_worker.go:83",
+      "required": false,
+      "default_in": "internal/service/notification/new_question_email_worker.go:35",
+      "set_in": [],
+      "what": "Buffer size (default 1024, max 65536) of the async new-question email worker queue."
+    },
+    {
+      "name": "NEW_QUESTION_NOTIFICATION_EMAIL_SEND_INTERVAL_SECONDS",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/service/notification/new_question_notification_interval.go:41",
+      "required": false,
+      "default_in": "internal/service/notification/new_question_notification_interval.go:47",
+      "set_in": [],
+      "what": "Minimum delay in seconds (default 0, max 300) between outgoing new-question notification emails."
+    },
+    {
+      "name": "REACT_APP_API_URL",
+      "secret": false,
+      "units": [
+        "answer-static"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "ui/vite.config.mts:111",
+        "ui/src/utils/request.ts:39"
+      ],
+      "required": false,
+      "default_in": "configs/config.yaml:41",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "ui/.env.development",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "ui/.env.production",
+          "how": "literal"
+        }
+      ],
+      "what": "Backend API target URL proxied by Vite in development and used as Axios baseURL in production."
+    },
+    {
+      "name": "REACT_APP_PUBLIC_URL",
+      "secret": false,
+      "units": [
+        "answer-static"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "ui/vite.config.mts:47",
+      "required": false,
+      "default_in": "ui/vite.config.mts:47",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "ui/.env.production",
+          "how": "literal"
+        }
+      ],
+      "what": "Public asset base URL passed to Vite base config (generated from configs/config.yaml ui.public_url)."
+    },
+    {
+      "name": "REACT_APP_BASE_URL",
+      "secret": false,
+      "units": [
+        "answer-static"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "ui/src/App.tsx:34",
+        "ui/src/router/alias.ts:20"
+      ],
+      "required": false,
+      "default_in": "ui/src/router/alias.ts:20",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "ui/.env.production",
+          "how": "literal"
+        }
+      ],
+      "what": "React Router basename path prefix for sub-path deployments."
+    },
+    {
+      "name": "REACT_APP_API_BASE_URL",
+      "secret": false,
+      "units": [
+        "answer-static"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "ui/scripts/env.js:34",
+      "required": false,
+      "default_in": "configs/config.yaml:43",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "ui/.env.production",
+          "how": "literal"
+        }
+      ],
+      "what": "Optional API base path prefix generated into ui/.env.production from configs/config.yaml ui.api_base_url."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:8",
+        ".goreleaser.yaml:24"
+      ],
+      "required": false,
+      "default_in": "Makefile:8",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Disables CGO (0) for static Go builds and test runs."
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:8",
+        ".goreleaser.yaml:22"
+      ],
+      "required": false,
+      "default_in": "Makefile:8",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces Go module mode (on) during Makefile and GoReleaser runs."
+    },
+    {
+      "name": "GOPROXY",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:21",
+        ".goreleaser.yaml:23"
+      ],
+      "required": false,
+      "default_in": ".goreleaser.yaml:23",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:21",
+          "how": "empty"
+        }
+      ],
+      "what": "Optional Go module proxy URL passed as Docker build arg or GoReleaser env."
+    },
+    {
+      "name": "TAGS",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:32",
+      "required": false,
+      "default_in": "Dockerfile:31",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Go build tags configured in the Docker builder stage."
+    },
+    {
+      "name": "CGO_EXTRA_CFLAGS",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:33",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:33",
+          "how": "empty"
+        }
+      ],
+      "what": "Optional extra C compiler flags build argument in Dockerfile."
+    },
+    {
+      "name": "TIMEZONE",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "Dockerfile:51",
+      "required": false,
+      "default_in": "Dockerfile:51",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:51",
+          "how": "literal"
+        }
+      ],
+      "what": "Container OS timezone configured in the Alpine runtime stage (default Asia/Shanghai)."
+    },
+    {
+      "name": "GOLANGCI_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/apache/answer"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:13",
+      "required": false,
+      "default_in": "Makefile:13",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of golangci-lint downloaded by Makefile lint targets (default v2.6.2)."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/build-binary-for-release.yml:56",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-binary-for-release.yml:56",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token used by GoReleaser to upload release archives to GitHub Releases."
+    },
+    {
+      "name": "DOCKERHUB_USER",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-image-for-release.yml:48",
+        ".github/workflows/build-image-for-test.yml:34",
+        ".github/workflows/build-image-for-latest-release.yml:49",
+        ".github/workflows/build-image-for-manual.yml:47"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-image-for-release.yml:48",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub username secret used by image build workflows before pushing images."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-image-for-release.yml:48",
+        ".github/workflows/build-image-for-test.yml:34",
+        ".github/workflows/build-image-for-latest-release.yml:49",
+        ".github/workflows/build-image-for-manual.yml:47"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-image-for-release.yml:48",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub access token secret used by image build workflows to push apache/answer images."
+    },
+    {
+      "name": "IMAGE_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/build-image-for-release.yml:52",
+      "required": false,
+      "default_in": ".github/workflows/build-image-for-release.yml:52",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-image-for-release.yml:52",
+          "how": "reference"
+        }
+      ],
+      "what": "Git tag name (github.ref_name) formatted as the Docker image version tag in release workflows."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web UI",
+      "unit": "github.com/apache/answer",
+      "method": "form",
+      "at": "ui/src/pages/Users/Login/index.tsx:131",
+      "has": "login(params)",
+      "checked_at": "internal/service/content/user_service.go:172",
+      "account": {
+        "from": "seed",
+        "env": [
+          "ADMIN_EMAIL",
+          "ADMIN_PASSWORD"
+        ],
+        "at": "internal/install/install_from_env.go:123"
+      },
+      "needed_for": [
+        "Email and password sign-in",
+        "Admin site, SMTP, AI, and API key configuration",
+        "Admin dashboard version check",
+        "Moderation review and report handling"
+      ],
+      "what": "Administrator email and password login created during interactive installation (/install) or headless AUTO_INSTALL using ADMIN_EMAIL and ADMIN_PASSWORD."
+    },
+    {
+      "interface": "Web UI",
+      "unit": "github.com/apache/answer",
+      "method": "form",
+      "at": "ui/src/pages/Users/Login/index.tsx:131",
+      "has": "login(params)",
+      "checked_at": "internal/service/content/user_service.go:172",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "ui/src/pages/Users/Register/components/SignUpForm/index.tsx:141"
+      },
+      "needed_for": [
+        "Email and password sign-in",
+        "Question publication",
+        "Answer publication and acceptance",
+        "Voting and reputation update",
+        "AI assistant streaming conversation",
+        "Post image and attachment upload"
+      ],
+      "what": "Standard community member email and password sign-in using an account created via /users/register."
+    },
+    {
+      "interface": "Web UI",
+      "unit": "github.com/apache/answer",
+      "method": "form",
+      "at": "ui/src/pages/Users/Login/index.tsx:131",
+      "has": "login(params)",
+      "checked_at": "internal/service/content/user_service.go:172",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "internal/repo/repo_test/repo_main_test.go:193",
+        "user": "admin"
+      },
+      "needed_for": [
+        "tests of github.com/apache/answer"
+      ],
+      "what": "Seeded administrator test fixture initialized by TestMain in repository and plugin integration tests."
+    },
+    {
+      "interface": "Web UI",
+      "unit": "github.com/apache/answer",
+      "method": "external provider",
+      "external": "External OAuth and User Center providers",
+      "at": "internal/router/plugin_api_router.go:57",
+      "has": "connectorController.ConnectorLoginDispatcher",
+      "checked_at": "internal/controller/connector_controller.go:140",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "internal/controller/connector_controller.go:133"
+      },
+      "needed_for": [
+        "External OAuth connector sign-in"
+      ],
+      "what": "Optional third-party OAuth/OIDC or User Center single sign-on provided by compile-time Go connector plugins."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/apache/answer",
+      "method": "api key",
+      "at": "internal/base/server/http.go:123",
+      "has": "authUserMiddleware.AuthMcpEnable(), authUserMiddleware.AuthAPIKey()",
+      "checked_at": "internal/base/middleware/api_key_auth.go:38",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "internal/service/apikey/apikey_service.go:92"
+      },
+      "needed_for": [
+        "API key authentication for MCP clients",
+        "External MCP knowledge query"
+      ],
+      "what": "Bearer/Authorization API key created in the admin console (/admin/apikeys) for authenticating headless REST API and MCP SSE clients."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "answer-static",
+      "what": "answer-static has no unit or component test suite",
+      "why": "ui/package.json declares no test script or test runner (Vitest/Jest/Testing Library), and ui/ contains zero *.test.* or *.spec.* files."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "answer-static",
+      "what": "Web UI has no browser-driven end-to-end tests",
+      "why": "No Playwright, Cypress, or Selenium test configuration or specs exist in the repository."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "answer-static",
+      "what": "Port for `pnpm preview` (vite preview) is not declared in project files",
+      "why": "ui/vite.config.mts sets server.port: 3000 for dev mode but does not configure preview.port (Vite defaults to 4173)."
+    },
+    {
+      "class": "environment_file",
+      "unit": "answer-static",
+      "what": "Tracked env files ui/.env.development and ui/.env.production",
+      "why": "Only variable names (REACT_APP_API_URL, REACT_APP_PUBLIC_URL, REACT_APP_BASE_URL, REACT_APP_API_BASE_URL) were extracted; file values were not opened or read."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/apache/answer",
+      "what": "Hardcoded test database and admin credentials in integration test setup",
+      "why": "internal/repo/repo_test/repo_main_test.go (lines 46, 48, 54, 56, 194) and plugin/plugin_test/plugin_main_test.go (lines 46, 48, 54, 56, 193) contain literal test database credentials and AdminPassword; lines were masked and values never read."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/apache/answer",
+      "what": "Non-lifecycle commands in Makefile, CI workflows, and Cobra CLI",
+      "why": "Makefile declares clean, check, lint, lint-fix, and all; CI runs check-asf-header.yml and lint.yml; the answer CLI also provides check, dump, plugin, config, i18n, and passwd operational subcommands."
+    },
+    {
+      "class": "other_kind",
+      "unit": "answer-static",
+      "what": "Lint, formatting, cleanup, and bundle analysis scripts in ui/package.json",
+      "why": "ui/package.json declares clean, analyze, setup-lint, lint, prettier, and lint-staged, which are outside the five command kinds."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/apache/answer",
+      "what": "GitLab CI Helm deployment template and external Go/UI plugin repositories",
+      "why": ".gitlab-ci.yml includes .deploy-helm.yml from external project segmentfault/devops/templates, and script/build_plugin.sh builds external plugins referenced via `answer build --with` outside this repository."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "github.com/apache/answer",
+      "what": "External credentials required for SMTP email, AI assistant LLM calls, and OAuth connector login",
+      "why": "Outgoing email requires an external SMTP server configured in /admin/smtp, AI chat requires an OpenAI/Gemini/Anthropic API key in /admin/ai-settings, and external SSO requires a compiled connector plugin with provider OAuth credentials."
+    }
+  ]
+}

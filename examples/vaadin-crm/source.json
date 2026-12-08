@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/vaadin/flow-crm-tutorial",
+  "commit": "801f66514e12a946219b0b9de158166a0f74b307",
+  "licence": "Unlicense",
+  "why": "Single-module Java Maven + Vaadin Flow full-stack CRM tutorial (Spring Boot 4.1.3, Spring Security, Spring Data JPA on embedded H2, server-driven Vaadin web UI with Charts and PWA offline fallback, Browserless UI unit tests, and TestBench Selenium E2E tests)."
+}

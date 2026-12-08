@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/szabodanika/microbin",
+  "commit": "5268924116f87139dc83459893457d8f02ad1149",
+  "licence": "BSD-3-Clause",
+  "why": "Single Rust crate (Actix-web 4 + Askama server-rendered pages) that is a self-hosted pastebin, file share and URL shortener configured only by MICROBIN_* clap settings, storing uploads in embedded SQLite or a JSON file plus an attachments folder, with client-side and server-side encryption, a daily telemetry thread, Docker and GitHub Actions release."
+}

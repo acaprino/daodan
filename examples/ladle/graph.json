@@ -1,0 +1,572 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ladle",
+  "modules": [
+    {
+      "name": "ladle",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "turborepo",
+        "typescript",
+        "eslint"
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Private root of the pnpm workspace: Turbo scripts that build and test every package, lint, type check and release."
+    },
+    {
+      "name": "example",
+      "root": "packages/example",
+      "manifest": "packages/example/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "ladle",
+        "react"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example story catalogue served and built with the ladle command."
+    },
+    {
+      "name": "@ladle/react",
+      "root": "packages/ladle",
+      "manifest": "packages/ladle/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "node.js",
+        "react",
+        "vite",
+        "babel",
+        "koa",
+        "vitest"
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Ladle: the ladle command line and programmatic API that serve, build and preview a React story catalogue in the browser with Vite."
+    },
+    {
+      "name": "website",
+      "root": "packages/website",
+      "manifest": "packages/website/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "docusaurus",
+        "react"
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "The Ladle documentation site, built with Docusaurus."
+    },
+    {
+      "name": "test-addons",
+      "root": "e2e/addons",
+      "manifest": "e2e/addons/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising the add-ons (a11y, actions, backgrounds, controls, docs, MDX, source, width), driven by Playwright tests."
+    },
+    {
+      "name": "test-babel",
+      "root": "e2e/babel",
+      "manifest": "e2e/babel/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a custom Babel setup, driven by Playwright tests."
+    },
+    {
+      "name": "test-config",
+      "root": "e2e/config",
+      "manifest": "e2e/config/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a JavaScript Ladle config, driven by Playwright tests."
+    },
+    {
+      "name": "test-config-ts",
+      "root": "e2e/config-ts",
+      "manifest": "e2e/config-ts/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a TypeScript Ladle config, driven by Playwright tests."
+    },
+    {
+      "name": "test-css",
+      "root": "e2e/css",
+      "manifest": "e2e/css/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising CSS handling, driven by Playwright tests."
+    },
+    {
+      "name": "test-decorators",
+      "root": "e2e/decorators",
+      "manifest": "e2e/decorators/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising story decorators, driven by Playwright tests."
+    },
+    {
+      "name": "test-playwright",
+      "root": "e2e/playwright",
+      "manifest": "e2e/playwright/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Playwright visual snapshots of stories, driven by Playwright tests."
+    },
+    {
+      "name": "@ladle/playwright-config",
+      "root": "e2e/playwright-config",
+      "manifest": "e2e/playwright-config/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Shared Playwright configuration factory for the end-to-end fixtures (base URL and web server command per port)."
+    },
+    {
+      "name": "test-programmatic",
+      "root": "e2e/programmatic",
+      "manifest": "e2e/programmatic/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising the programmatic serve, preview, build and meta API, driven by Playwright tests."
+    },
+    {
+      "name": "test-provider",
+      "root": "e2e/provider",
+      "manifest": "e2e/provider/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a global provider, driven by Playwright tests."
+    },
+    {
+      "name": "test-baseweb",
+      "root": "e2e/baseweb",
+      "manifest": "e2e/baseweb/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Base Web components, driven by Playwright tests."
+    },
+    {
+      "name": "test-msw",
+      "root": "e2e/msw",
+      "manifest": "e2e/msw/package.json",
+      "tool": "npm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "playwright"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Mock Service Worker handlers, driven by Playwright tests."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "example",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "packages/example/package.json:13"
+    },
+    {
+      "from": "test-addons",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/addons/package.json:17"
+    },
+    {
+      "from": "test-addons",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/addons/package.json:18"
+    },
+    {
+      "from": "test-babel",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/babel/package.json:16"
+    },
+    {
+      "from": "test-babel",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/babel/package.json:17"
+    },
+    {
+      "from": "test-config",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/config/package.json:16"
+    },
+    {
+      "from": "test-config",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/config/package.json:17"
+    },
+    {
+      "from": "test-config-ts",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/config-ts/package.json:16"
+    },
+    {
+      "from": "test-config-ts",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/config-ts/package.json:17"
+    },
+    {
+      "from": "test-css",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/css/package.json:16"
+    },
+    {
+      "from": "test-css",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/css/package.json:17"
+    },
+    {
+      "from": "test-decorators",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/decorators/package.json:16"
+    },
+    {
+      "from": "test-decorators",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/decorators/package.json:17"
+    },
+    {
+      "from": "test-playwright",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/playwright/package.json:18"
+    },
+    {
+      "from": "test-playwright",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/playwright/package.json:19"
+    },
+    {
+      "from": "test-programmatic",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/programmatic/package.json:18"
+    },
+    {
+      "from": "test-programmatic",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/programmatic/package.json:19"
+    },
+    {
+      "from": "test-provider",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/provider/package.json:16"
+    },
+    {
+      "from": "test-provider",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/provider/package.json:17"
+    },
+    {
+      "from": "test-baseweb",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/baseweb/package.json:16"
+    },
+    {
+      "from": "test-baseweb",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/baseweb/package.json:17"
+    },
+    {
+      "from": "test-msw",
+      "to": "@ladle/playwright-config",
+      "kind": "workspace-dependency",
+      "at": "e2e/msw/package.json:16"
+    },
+    {
+      "from": "test-msw",
+      "to": "@ladle/react",
+      "kind": "workspace-dependency",
+      "at": "e2e/msw/package.json:17"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/ci.yml:1"
+      ]
+    },
+    {
+      "name": "Algolia",
+      "type": "servizio o API",
+      "registry": "algolia",
+      "used_by": [
+        "packages/website/docusaurus.config.js:25"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "@ladle/react",
+        "at": "packages/ladle/lib/cli/cli.js:66",
+        "name": "Ladle binary dispatch"
+      },
+      {
+        "module": "@ladle/react",
+        "at": "packages/ladle/lib/app/src/index.tsx:9",
+        "name": "Story browser mount"
+      },
+      {
+        "module": "@ladle/react",
+        "at": "packages/ladle/package.json:11",
+        "name": "Programmatic serve, build, preview and meta exports"
+      },
+      {
+        "module": "test-programmatic",
+        "at": "e2e/programmatic/serve.js:3",
+        "name": "Programmatic browser fixture"
+      },
+      {
+        "module": "website",
+        "at": "packages/website/package.json:7",
+        "name": "Documentation site"
+      }
+    ],
+    "test": [
+      {
+        "module": "@ladle/react",
+        "at": "packages/ladle/tests/get-meta-json.test.ts:8"
+      },
+      {
+        "module": "test-playwright",
+        "at": "e2e/playwright/tests/snapshot.spec.ts:23"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/meta.json",
+      "handler": "packages/ladle/lib/cli/vite-dev.js:63",
+      "caller": "e2e/playwright/tests/snapshot.spec.ts:18",
+      "what": "Development story metadata for the default base path. The same build output is a static file."
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "packages/website/docusaurus.config.js:25",
+      "to": "Algolia",
+      "kind": "configured integration",
+      "operation": "Docusaurus configures hosted documentation search"
+    }
+  ],
+  "stores": {
+    "Browser settings storage": {
+      "kind": "browser localStorage",
+      "declared_in": "packages/ladle/lib/app/src/local-storage.tsx:8",
+      "reads": [
+        "packages/ladle/lib/app/src/local-storage.tsx:24"
+      ],
+      "writes": [
+        "packages/ladle/lib/app/src/local-storage.tsx:17"
+      ]
+    },
+    "Static catalogue and metadata": {
+      "kind": "filesystem",
+      "declared_in": "packages/ladle/lib/shared/default-config.js:18",
+      "reads": [
+        "packages/ladle/lib/cli/vite-preview.js:19"
+      ],
+      "writes": [
+        "packages/ladle/lib/cli/vite-prod.js:32",
+        "packages/ladle/lib/cli/build.js:30"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "pnpm workspace members",
+      "at": "pnpm-workspace.yaml:1"
+    },
+    {
+      "name": "Node and pnpm pins",
+      "at": "package.json:9"
+    },
+    {
+      "name": "Turbo build graph",
+      "at": "turbo.json:5"
+    },
+    {
+      "name": "Project-level configuration module",
+      "at": "packages/ladle/lib/cli/load-config.js:16"
+    },
+    {
+      "name": "Story source glob",
+      "at": "packages/ladle/lib/shared/default-config.js:7"
+    },
+    {
+      "name": "Default development port",
+      "at": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "name": "Default preview port",
+      "at": "packages/ladle/lib/shared/default-config.js:15"
+    },
+    {
+      "name": "Test fixture mode",
+      "at": "e2e/playwright-config/src/index.ts:32"
+    },
+    {
+      "name": "Browser selection",
+      "at": "packages/ladle/lib/cli/open-browser.js:26"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Consumer project variability",
+      "why": "Story files, browser choice, port and user Vite options depend on the caller's project. The references use checked-in fixtures."
+    }
+  ]
+}

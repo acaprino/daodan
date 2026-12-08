@@ -85,3 +85,18 @@ def test_commands_run_where_the_workspace_is_declared():
     commands = bazel.commands(Context())
     assert {c["cwd"] for c in commands} == {"."} and {c["tool"] for c in commands} == {"bazel"}
     assert {c["phase"] for c in commands} == {"prepare"}  # Bazel fetches the module graph and the rules
+
+
+def test_bazel_read_emits_package_graphs_command_files_starts_builds_and_tests(tmp_path):
+    record = build(tmp_path, "sys-bazel")
+    assert [s["argv"] for s in record["starts"]] == [["bazel", "run", "//app:app"]]
+    assert [b["argv"] for b in record["builds"]] == [["bazel", "build", "//app:app"]]
+    assert [(t["root"], t["runner"], t["count"]) for t in record["tests"]] == [(".", "bazel test", 1)]
+    by_path = {cf["path"]: {n["name"]: n for n in cf["nodes"]} for cf in record["command_files"]}
+    assert by_path["app/BUILD"]["app"]["call"] == ["bazel", "run", "//app:app"]
+    assert by_path["app/BUILD"]["app"]["line"] is not None
+    assert by_path["test/BUILD"]["test:greet_test"]["call"] == ["bazel", "test", "//test:greet_test"]
+    assert by_path["lib/BUILD"]["build:greet"]["call"] == ["bazel", "build", "//lib:greet"]
+    [graph] = record["package_graphs"]
+    assert graph["ecosystem"] == "bazel" and graph["path"] == "MODULE.bazel"
+    assert any(n["name"] == "greeter" for n in graph["nodes"])

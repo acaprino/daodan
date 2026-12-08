@@ -35,8 +35,9 @@ source: a sampling profiler's stacks name no call site (each observer says why i
 and `code_graph.write_observed` saves the rows. An observed end holds for the run that produced it: it proves that
 a call can arrive there, not that it arrives only there, and a call no test executed stays as the static steps
 left it. A language with no observer, a project with no declared test command, a run
-with no container engine are gaps, never silence; so are a result that breaks this contract (`observer-malformed`,
-`failed`), a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
+with no container engine are gaps, never silence; so are an observer that raised (`observer-failed`,
+`failed`: the other observers run all the same), a result that breaks this contract (`observer-malformed`, `failed`),
+a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
 Completed test commands can be reused even when they placed no row. Interrupted commands are retried on the next
 analysis, together with the evidence they already produced, and so are those whose run failed for the environment, as
 the app's run is (`execution_cache.RETRIED`: a service that did not start, a step of the CI, a host nobody answered).
@@ -89,10 +90,12 @@ import posixpath
 import re
 import shlex
 from datetime import datetime, timezone
+from itertools import groupby
 from pathlib import Path
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
+STAGES = "stages"  # the stages the CI builds by name (`runner.stage_tests`): its record is `RUNS/STAGES/STAGES.json`
 RUNS = "dynamic-runs"  # beside the manifest: each observer's container record, logs and observation files
 OFFERED = "offered.json"  # in RUNS: every observer's alternatives and the app's (`offered`), at every run of the step
 EXAMPLES = 20
@@ -132,6 +135,51 @@ def malformed(result) -> str | None:
             return f"an entry of its {key} has no {', '.join(short)}"
     states = sorted({str(test["state"]) for test in result["runs"]} - set(TESTS))
     return f"a run's state is {', '.join(states)}, none of {', '.join(TESTS)}" if states else None
+
+
+RECORD_BYTES = 256 * 2**20  # the most a recorder's file is read at: the project's processes write there too
+
+
+def recorded(path: Path, errors: str = "strict") -> str:
+    """The text of a file a recorder left in a run's output folder. The analysed project's own processes write
+    in that folder, so the file is untrusted: one above `RECORD_BYTES` is a ValueError, as one that does not
+    decode is, and a reader refuses both the same way."""
+    with open(path, "rb") as file:
+        data = file.read(RECORD_BYTES + 1)
+    if len(data) > RECORD_BYTES:
+        raise ValueError(f"{path} is larger than {RECORD_BYTES} bytes")
+    return data.decode("utf-8", errors)
+
+
+def decoded(text: str):
+    """The JSON value of a recorder's text, a ValueError where it is none: one nested past what the parser
+    descends is no recorder's either."""
+    try:
+        return json.loads(text)
+    except RecursionError as error:
+        raise ValueError("JSON nested too deep") from error
+
+
+def _callee_formed(callee) -> bool:
+    while True:
+        if not (isinstance(callee, dict) and isinstance(callee.get("kind"), str) and isinstance(callee.get("name"), str)
+                and all(isinstance(callee.get(key), (str, type(None))) for key in ("module", "package", "version"))):
+            return False
+        if callee["kind"] == "project" and not (
+                isinstance(callee.get("file"), str) and type(callee.get("line")) is int
+                and isinstance(callee.get("type"), str) and type(callee.get("column")) in (int, type(None))):
+            return False
+        if not callee.get("wraps"):
+            return True
+        callee = callee["wraps"]
+
+
+def well_formed(site) -> bool:
+    """Whether a site read from a recorder's file has the contract's shape (the module's docstring), with the
+    types `join` relies on: one that has not is no observation, whoever wrote it."""
+    return (isinstance(site, dict) and all(isinstance(site.get(key), str) for key in ("file", "name", "role"))
+            and all(type(site.get(key)) is int for key in ("line", "column"))
+            and isinstance(site.get("callees"), list) and all(_callee_formed(callee) for callee in site["callees"]))
 
 
 PRECEDENCE = ("user", "assistant", "ci")  # who states a command (its `by`, else its `source`), the first wins
@@ -250,11 +298,14 @@ def preselected(alternatives: list[dict]) -> list[dict]:
 
 def _same(choice: dict, alternative: dict) -> bool:
     """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
-    is its folder, with no runner. One that is `proposto` is named by its words too: another put in its place, the
-    assistant's or another author's, is not the one the person chose."""
+    is its folder, with no runner. A proposal or a Dockerfile stage is named by its words too so a replacement at
+    the same location needs a new choice."""
     from daodan.core.commands import GRADES
+    from .runner import STAGE_RUNNER
+
+    fixed_command = alternative.get("grade") == GRADES["assistant"] or alternative.get("runner") == STAGE_RUNNER
     keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()),
-            *(("argv",) if alternative.get("grade") == GRADES["assistant"] else ()))
+            *(("argv",) if fixed_command else ()))
     return all(choice.get(key) == alternative.get(key) for key in keys)
 
 
@@ -283,6 +334,15 @@ def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
     return {**record, "tests": [test for test in record.get("tests") or () if not other(test)]}
 
 
+def _proposed(manifest: Path, record: dict) -> dict:
+    """`record` (the pre-map with the user's and the assistant's commands) with the proposals of the models after
+    its own: `ui.json`'s starts, then the commands box's starts, tests and builds, all `proposto`."""
+    from daodan.core import ui_context
+    from daodan.core.boxes import commands as box_commands
+    record = ui_context.merge_proposed_starts(record, ui_context.recorded(manifest))
+    return box_commands.merged(record, box_commands.recorded(manifest))
+
+
 def offered_of(manifest: Path) -> dict[str, list[dict]]:
     """The alternatives of each observer the last step offered, and the app's starts under `APP` (`OFFERED`,
     `{observer: [alternative]}`); empty where
@@ -292,6 +352,22 @@ def offered_of(manifest: Path) -> dict[str, list[dict]]:
     except (OSError, ValueError):
         return {}
     return held if isinstance(held, dict) else {}
+
+
+def stage_alternatives(record: dict) -> list[dict]:
+    """The Dockerfile test stages that can be chosen even without a language observer."""
+    from .runner import stage_entries
+
+    alternatives = []
+    for test in stage_entries(record):
+        image = test["image"]
+        argv = ["docker", "build", "--file", image["dockerfile"]]
+        if target := image.get("target"):
+            argv.extend(("--target", target))
+        argv.append(image.get("context") or ".")
+        alternatives.append({"kind": "tests", "root": slot(test)[0], "runner": test["runner"], "source": source(test),
+                             "declared_in": test.get("declared_in"), "argv": argv})
+    return alternatives
 
 
 def arguments(argv: list[str], runner: str) -> list[str]:
@@ -493,6 +569,8 @@ def services(record: dict) -> dict:
     starts without part of what its job declares (a port mapped to another, volumes, bind mounts outside the
     project, options other than its health check, Compose keys no option applies, variables the CI computes or two
     jobs set apart)."""
+    from daodan.core import container
+
     planned, env, gaps, jobs, first, apart = [], {}, [], set(), {}, set()
     for entry in sorted(record.get("services") or [], key=lambda item: item["declared_in"]):
         name, image, path = entry["name"], entry["image"], entry["declared_in"]
@@ -516,7 +594,10 @@ def services(record: dict) -> dict:
             gap("service_unavailable", [f"Compose builds its image from {entry['build']}: Daodan starts no image the "
                                         "project builds", *notes])
             continue
-        if EXPRESSION.search(image) or "$" in image:  # an expression, or a GitLab variable the CI defines
+        # an expression, or a GitLab variable the CI defines; a tracked .env file's `${NAME}` the run fills (`filled`)
+        held = container.MARKER.sub(lambda found: "" if found.group(1) in (entry.get("dotenv") or {}) else
+                                    found.group(), image)
+        if EXPRESSION.search(image) or "$" in held:
             gap("service_unavailable", ["the CI computes its image, which Daodan does not evaluate: it does not "
                                         "start", *notes])
             continue
@@ -681,10 +762,11 @@ def _job_prefix(declared_in: str) -> str:
 
 
 def _example_files(project: Path | str | None, root: str, tracked: dict | None = None) -> list[tuple[str, dict[str, str]]]:
-    """Git-tracked example `.env` files (`container.example`) in exact folder `root`, parsed into `{name: value}`."""
+    """Git-tracked example environment files (`secrets.is_env_example`) in exact folder `root`, parsed into `{name: value}`."""
     if project is None:
         return []
-    from daodan.core import container
+    from daodan import secrets
+    from daodan.core import confinement, container
     base = Path(project)
     if tracked is None:
         try:
@@ -694,12 +776,13 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None =
     folder = "" if root == "." else root
     out = []
     for rel in sorted(tracked):
-        if container.example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
+        if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
             try:
-                text = (base / rel).read_text(encoding="utf-8", errors="replace")
-            except OSError:
+                read = confinement.read_source(base.absolute(), base / rel, secrets.MAX_SCAN_BYTES)
+            except (OSError, ValueError):
                 continue
-            out.append((rel, container.parse_dotenv(text)))
+            if read is not None:
+                out.append((rel, container.parse_dotenv(read[1].decode("utf-8", errors="replace"))))
     return out
 
 
@@ -727,6 +810,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
       and are NEVER preselected.
     - Default profile is `"ci"` where exact-folder CI gives values, else `"example"` where exact-folder example `.env`
       files give values, else None."""
+    from daodan import secrets
     from daodan.core import container
     norm = posixpath.normpath(root or ".")
     slot_runner = runner if kind == "tests" else None
@@ -807,7 +891,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     for facet in ("services", "docker_builds"):
         for item in record.get(facet) or ():
             for key, rel in sorted((item.get("dotenv") or {}).items()):
-                if not isinstance(rel, str) or not rel or container.example(posixpath.basename(rel)):
+                if not isinstance(rel, str) or not rel or secrets.is_env_example(posixpath.basename(rel)):
                     continue
                 file_root = posixpath.normpath(posixpath.dirname(rel) or ".")
                 is_other = file_root != norm
@@ -915,8 +999,24 @@ def _env_cache_token(env: dict[str, str], dotenv_env: list[tuple[str, str]],
                      secret_env: dict[str, str], steps: list[dict]) -> str:
     """Hash-only cache discriminator for chosen environment variables and steps (never holds plaintext secrets)."""
     secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(secret_env.items())}
-    payload = [sorted(env.items()), sorted(dotenv_env), secret_hashes, [s["declared_in"] for s in steps]]
-    return hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode("utf-8")).hexdigest()
+    payload = [env, dotenv_env, secret_hashes, steps]
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _test_context(record, project, run, choices, all_user_values, tracked):
+    """Resolve one suite's variables and pre-steps before grouping interchangeable container runs."""
+    from daodan.core import commands
+
+    root, runner = slot(run)
+    choice = _slot_choice(choices, "tests", root, runner)
+    user_values = all_user_values.get(commands.env_slot_key("tests", root, runner)) or {}
+    bundle = variables_of(record, project, "tests", root, runner, choice=choice,
+                          user_values=user_values, tracked=tracked, declared_in=run.get("declared_in"))
+    resolved = resolve_env(bundle, record, user_values, _example_files(project, root, tracked=tracked))
+    ci = ci_steps(record, [run])
+    if choice is None or "ci_steps" not in choice:
+        resolved["steps"] = ci["steps"]
+    return resolved, ci["gaps"]
 
 
 def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
@@ -952,6 +1052,43 @@ def _unapproved(said, gaps: list[dict]) -> list[dict]:
 def _control_counts(tests: list[dict]) -> list[dict]:
     return [{**{key: test[key] for key in ("root", "declared_in") if key in test}, **test["controls"]}
             for test in tests if test.get("runner") == "playwright" and "controls" in test]
+
+
+def _observe_tests(module, root, project, planned, services, context, output, engine):
+    from daodan.core import container, egress
+
+    said = container.Said([], [], [])
+    try:
+        with container.beside(services, **context) as said, egress.asking(module.NAME), egress.within(project):
+            result = module.observe(root, planned, output, engine)
+    except Exception as error:  # noqa: BLE001 - a broken batch leaves its peers' observations intact
+        cause = f"{type(error).__name__}: {error}"
+        result = {"state": "failed", "cause": cause, "remedy": "analyze again",
+                  "gaps": [{"kind": "observer-failed", "detail": f"{module.NAME} could not observe: {cause}"}]}
+    finally:
+        if engine is not None:
+            engine.stop()
+    return result, said
+
+
+def _batch_result(results: list) -> dict:
+    if len(results) == 1:
+        return results[0]
+    valid, ran, gaps = [], [], []
+    for result in results:
+        if broken := malformed(result):
+            gaps.append({"kind": "observer-malformed", "detail": f"test batch returned an invalid result: {broken}"})
+            continue
+        valid.append(result)
+        gaps.extend(result.get("gaps") or ())
+        if result["state"] == "ran":
+            ran.append(result)
+        else:
+            gaps.append({"kind": "tests_not_started", "detail": result["cause"]})
+    if ran:
+        return {"state": "ran", "runs": [run for result in ran for run in result["runs"]],
+                "sites": [site for result in ran for site in result["sites"]], "gaps": gaps}
+    return {**valid[0], "gaps": gaps} if valid else results[0]
 
 
 def run(manifest: Path, bus, run_commands: str = "none") -> dict:
@@ -1016,7 +1153,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         edges, binding, reason = rx.read_edge_store(store, snapshot.store)
         from daodan.core import engine_pass
         entries = (binding or {}).get("languages") or {}
-        obsolete = engine_pass.superseded_languages(entries)
+        obsolete = engine_pass.superseded_languages(entries, manifest=manifest)
+        if obsolete and edges is not None:
+            edges = [edge for edge in edges if edge["language"] not in obsolete]
         graphs = {language: entry for language, entry in entries.items()
                   if reason is None and language not in obsolete and entry.get("state") == "fresh"}
         layout = planning.plan(planning.stored(snapshot.store))
@@ -1032,8 +1171,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             failed: dict = {}  # the resolver node of each language whose graph the store does not hold
             for language in node["on"]["languages"]:
                 if language not in graphs:
+                    why = "its native index or model options changed" if language in obsolete else (reason or "its analyzer left none")
                     detail = (f"{language}: the store holds no static graph of it "
-                              f"({reason or 'its analyzer left none'}): an observed edge answers a reference of a "
+                               f"({why}): an observed edge answers a reference of a "
                               "graph that is there")
                     failed.setdefault(planning.need(node, language), {})[language] = detail
             for language, (needed, detail) in sorted(planning.blocked(node, failed).items()):
@@ -1052,11 +1192,8 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     return ""
 
             if record is None:
-                from daodan.core import ui_context
-                record = ui_context.merge_proposed_starts(
-                    commands.merged(premap.ensure(manifest), project),
-                    ui_context.recorded(manifest),
-                )  # the user's and the assistant's first, then validated ui.json proposals
+                record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
+                # the user's and the assistant's first, then validated ui.json and commands-box proposals
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
 
             def plan(given: dict, files: list[str], read) -> dict:
@@ -1070,36 +1207,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             planned = dict(plan(_planned(record, alternatives, picks), files, read))
             planned["declared"] = preparation.declared(record)  # the hosts its preparation reaches, as a CI does
             egress.declare(project, planned["declared"]["where"])  # the requests name the files
-            # Resolve command variable choices (`T3.B.35`) before computing the cache key so changing a profile,
-            # variable, secret or CI pre-step re-runs the observer without storing plaintext secrets in cache.
-            obs_env: dict[str, str] = {}
-            obs_dotenv: list[tuple[str, str]] = []
-            obs_secrets: dict[str, str] = {}
-            obs_extra_steps: list[dict] = []
-            explicit_step_choice = False
-            custom_env_active = False
-            for one in picks:
-                r_root, r_runner = slot(one)
-                c = _slot_choice(choices, "tests", r_root, r_runner)
-                uvals = all_user_values.get(commands.env_slot_key("tests", r_root, r_runner)) or {}
-                ex_files = _example_files(snapshot.root, r_root, tracked=tracked_files)
-                bundle = variables_of(record, snapshot.root, "tests", r_root, r_runner, choice=c,
-                                      user_values=uvals, tracked=tracked_files, declared_in=one.get("declared_in"))
-                resolved = resolve_env(bundle, record, uvals, ex_files)
-                obs_env.update(resolved["env"])
-                for pair in resolved["dotenv_env"]:
-                    if pair not in obs_dotenv:
-                        obs_dotenv.append(pair)
-                obs_secrets.update(resolved["secret_env"])
-                if c and "ci_steps" in c:
-                    explicit_step_choice = True
-                    for st in resolved["steps"]:
-                        if st not in obs_extra_steps:
-                            obs_extra_steps.append(st)
-                if (c and any(k in c for k in ("env_profile", "env", "ci_steps"))) or resolved["dotenv_env"] or resolved["secret_env"]:
-                    custom_env_active = True
-            cache_plan = ({**planned, "_env": _env_cache_token(obs_env, obs_dotenv, obs_secrets, obs_extra_steps)}
-                          if custom_env_active else planned)
+            contexts = [_test_context(record, snapshot.root, run, choices, all_user_values, tracked_files)
+                        for run in planned["runs"]]
+            context_keys = [_env_cache_token(**context) for context, _ in contexts]
+            cache_plan = {**planned, "_env": context_keys}
             folder = manifest.parent / RUNS / entry
             cache_file = folder / "execution.json"
             # the key covers the whole plan, the slots not picked too: picking or leaving one keeps the runs done
@@ -1123,7 +1234,6 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 continue
             bus.emit("analyzer.started", f"{entry} for {', '.join(wanted)}", step=STEP, analyzer=entry,
                      languages=wanted)
-            planned = {**planned, "runs": [planned["runs"][i] for i in retry]}
             for gap in planned["gaps"]:
                 say(gap["detail"], gap, entry)
             if not planned["runs"]:
@@ -1135,10 +1245,6 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 for gap in declared["gaps"]:
                     say(gap["detail"], gap)
                 paths = _service_paths(record)
-            stepped = ci_steps(record, planned["runs"])  # the CI's steps before the tests it runs
-            for gap in stepped["gaps"]:
-                say(gap["detail"], gap, entry)
-            said = container.Said([], [], [])  # what its container runs say of the services, the steps, the hosts
             result = None
             with egress.asking(entry):  # preflight BEFORE acquiring container engine so Kiri/engine.lock never leak
                 pending, said_hosts = egress.preflight(project, planned["declared"]["hosts"])
@@ -1156,20 +1262,33 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     result = {"state": "gap", "cause": asked["gap"].cause, "remedy": asked["gap"].remedy}
             if result is None:
                 bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",
-                             message=f"{entry}: {len(planned['runs'])} runs of the tests in the container")
-                engine_for_run = asked.pop("engine", None)
-                beside_env = obs_env if (custom_env_active or obs_env) else {**declared["env"], **stepped["env"]}
-                beside_steps = obs_extra_steps if explicit_step_choice else stepped["steps"]
-                try:
-                    with container.beside(declared["services"], beside_env, beside_steps,
-                                          dotenv_env=obs_dotenv, secret_env=obs_secrets) as said, \
-                            egress.asking(entry), egress.within(project):
-                        # Preserve the first attempt's raw per-process files and logs for audit.
-                        output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
-                        result = module.observe(snapshot.root, planned, output, engine_for_run)
-                finally:
-                    if engine_for_run is not None:
-                        engine_for_run.stop()
+                             message=f"{entry}: {len(retry)} runs of the tests in the container")
+                # Preserve raw outputs from each batch and attempt.
+                output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
+                batches = [list(indices) for _, indices in groupby(retry, key=context_keys.__getitem__)]
+                attempt_results, batch_gaps = [], []
+                for indices in batches:
+                    batch = {**planned, "runs": [planned["runs"][i] for i in indices]}
+                    context, _ = contexts[indices[0]]
+                    for index in indices:
+                        for gap in contexts[index][1]:
+                            say(gap["detail"], gap, entry)
+                    current, said = _observe_tests(module, snapshot.root, project, batch, declared["services"], context,
+                                                   output / f"batch-{indices[0]}" if len(batches) > 1 else output,
+                                                   asked.pop("engine", None))
+                    attempt_results.append(current)
+                    if malformed(current):
+                        continue
+                    current["gaps"] = [*(current.get("gaps") or ()), *_unapproved(said, current.get("gaps") or [])]
+                    if current["state"] == "ran":
+                        gaps = [*_service_gaps(said.services, declared["services"], paths, entry),
+                                *_step_gaps(said.ci_steps)]
+                        execution_cache.update_tests(tests, indices, batch["runs"], current)
+                        execution_cache.retried(tests, indices, [*gaps, *current["gaps"]])
+                        batch_gaps.extend(gaps)
+                result = _batch_result(attempt_results)
+            else:
+                batch_gaps = []
             broken = malformed(result)
             if broken:
                 detail = f"{entry} returned a result that breaks the observer contract: {broken}; nothing is kept"
@@ -1189,7 +1308,6 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                               *preparation.unreached(result.get("gaps") or (), planned["declared"])]
             result["gaps"] = [_unanswered(gap, record.get("services") or [])
                               if gap.get("kind") == "services_unreachable" else gap for gap in result["gaps"]]
-            result["gaps"] += _unapproved(said, result["gaps"])  # whichever observer ran
             if result["state"] != "ran":
                 cause = result["cause"] if result["state"] == "failed" else \
                     f"the tests run only in a container: {result['cause']}"
@@ -1208,7 +1326,6 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                                      if outcome["state"] == "observed"})
                 continue
             attempt_tests = result["runs"]
-            execution_cache.update_tests(tests, retry, planned["runs"], result)
             combined_tests = [test for test in tests if test and "state" in test]
             ui_controls.extend(_control_counts(combined_tests or attempt_tests))
             refreshed = {test.get("declared_in") or test["root"] for test in combined_tests
@@ -1218,8 +1335,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                                 or gap["kind"] == "browser_unavailable")
             control_gaps = list({(gap["kind"], gap.get("path"), gap["detail"]): gap for gap in control_gaps}.values())
             ui_gaps.extend(control_gaps)
-            ran_gaps = [*(_service_gaps(said.services, declared["services"], paths, entry)
-                          if declared["services"] else ()), *_step_gaps(said.ci_steps), *result["gaps"]]
+            ran_gaps = [*batch_gaps, *result["gaps"]]
             for gap in ran_gaps:
                 say(gap["detail"], gap, entry)
             why = "; ".join(gap["detail"] for gap in result["gaps"])
@@ -1246,18 +1362,14 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     outcomes[language] = {"state": "not-observed", "reason": placed + (f"; {why}" if why else "")}
                     continue
                 outcomes[language] = _outcome(code_graph.write_observed(snapshot, store, language, rows, facts))
-            execution_cache.retried(tests, retry, ran_gaps)  # one failed for the environment runs again
             execution_cache.save(cache_file, expected, tests, {language: outcomes[language] for language in wanted},
                                  at, sites, cached.get("attempt", 0) + 1, control_gaps)
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
         if record is None:  # no observer planned: the app's starts are offered all the same
-            from daodan.core import ui_context
-            record = ui_context.merge_proposed_starts(
-                commands.merged(premap.ensure(manifest), project),
-                ui_context.recorded(manifest),
-            )
+            record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
         found[APP] = offered(None, record)
+        found[STAGES] = stage_alternatives(record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
         if skipped:
@@ -1282,10 +1394,44 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 say(detail, {"kind": "runner_not_observed", "path": slot(test)[0], "runner": test["runner"],
                              "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))
+        staged = _stage_tests(manifest, snapshot, bus, say, record, choices, found[STAGES])
         explored = _app(manifest, snapshot, bus, say, record, picked(found[APP], choices),
                         declared["gaps"] if declared else (), choices=choices)
-    return {"languages": outcomes, "app": explored, **({"ui_controls": ui_controls} if ui_controls else {}),
+    return {"languages": outcomes, "app": explored, **({"stages": staged} if staged else {}),
+            **({"ui_controls": ui_controls} if ui_controls else {}),
             **({"ui_gaps": ui_gaps} if ui_gaps else {})}
+
+
+def _stage_tests(manifest: Path, snapshot, bus, say, record: dict, choices: list[dict] | None,
+                 alternatives: list[dict]) -> dict | None:
+    """The stages the CI builds by name (`runner.stage_tests`), built in the container, their hosts asked about as an
+    observer's: `{state, passed, failed, not_started}` and the runs in `RUNS/STAGES/STAGES.json`, each failure or stage
+    that did not start a gap said; None where the pre-map states none."""
+    from daodan.core import container, egress
+    from daodan.core.run_store import _write_json_atomic
+    from . import runner
+    selected = {id(one) for one in (alternatives if choices is None else picked(alternatives, choices))}
+    if not selected:
+        return None
+    stages = [test for test, one in zip(runner.stage_entries(record), alternatives, strict=True) if id(one) in selected]
+    out = manifest.parent / RUNS / STAGES
+    bus.emit("analyzer.started", f"{STAGES}: the stages the CI builds by name", step=STEP, analyzer=STAGES)
+    try:
+        with egress.asking(STAGES), egress.within(str(Path(snapshot.store["root"]).resolve())):
+            seen = runner.stage_tests(Path(snapshot.root), {**record, "tests": stages}, out)
+    except container.Gap as gap:
+        say(f"{STAGES}: {gap.cause}", {"kind": "tests_not_started", "detail": f"{STAGES}: {gap.cause}"}, STAGES)
+        bus.emit("analyzer.unavailable", f"{STAGES} cannot run here", step=STEP, analyzer=STAGES, level="warning",
+                 cause=gap.cause, remedy=gap.remedy)
+        return {"state": "unavailable", "cause": gap.cause}
+    out.mkdir(parents=True, exist_ok=True)
+    _write_json_atomic(out / f"{STAGES}.json", seen)
+    for gap in seen["gaps"]:
+        say(gap["detail"], gap, STAGES)
+    counts = {state: sum(run["state"] == state for run in seen["runs"]) for state in ("passed", "failed", "not_started")}
+    bus.emit("analyzer.finished", f"{STAGES}: " + ", ".join(f"{n} {state}" for state, n in counts.items() if n),
+             step=STEP, analyzer=STAGES)
+    return {"state": "ran", **counts}
 
 
 def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=(),

@@ -1,0 +1,924 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "beekeeper-studio",
+  "modules": [
+    {
+      "name": "bks-root",
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "json",
+        "yaml",
+        "shell",
+        "python",
+        "sql",
+        "dockerfile",
+        "toml",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "12.22.0",
+          "declared_in": "package.json:36"
+        },
+        {
+          "tool": "node",
+          "version": "v24.21.0",
+          "declared_in": ".nvmrc:1"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": "mise.toml:2"
+        },
+        {
+          "tool": "pnpm",
+          "version": "12",
+          "declared_in": "mise.toml:3"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": "mise.toml:4"
+        },
+        {
+          "tool": "jq",
+          "version": "1.7",
+          "declared_in": "mise.toml:5"
+        }
+      ],
+      "technologies": [
+        "pnpm-workspace",
+        "husky",
+        "docker-compose",
+        "mkdocs-material",
+        "github-actions",
+        "mise"
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Private pnpm workspace root: scripts that delegate to the studio app and the UI kit, husky hooks and shared configuration."
+    },
+    {
+      "name": "beekeeper-studio",
+      "root": "apps/studio",
+      "tool": "pnpm",
+      "manifest": "apps/studio/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "vue",
+        "javascript",
+        "scss",
+        "html",
+        "ini",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "12.22.0",
+          "declared_in": "package.json:36"
+        },
+        {
+          "tool": "node",
+          "version": "v24.21.0",
+          "declared_in": ".nvmrc:1"
+        }
+      ],
+      "technologies": [
+        "electron",
+        "electron-builder",
+        "electron-updater",
+        "electron-log",
+        "vue2",
+        "vuex",
+        "typescript",
+        "vite",
+        "esbuild",
+        "typeorm",
+        "better-sqlite3",
+        "knex",
+        "codemirror",
+        "tabulator",
+        "axios",
+        "octokit",
+        "ssh2",
+        "aws-sdk-v3",
+        "msal-node",
+        "bigquery",
+        "pg",
+        "mysql2",
+        "mssql",
+        "oracledb",
+        "mongodb",
+        "duckdb",
+        "clickhouse",
+        "cassandra-driver",
+        "snowflake-sdk",
+        "redis",
+        "surrealdb",
+        "trino",
+        "libsql",
+        "node-firebird",
+        "sqlanywhere",
+        "vitest",
+        "playwright",
+        "testcontainers",
+        "eslint"
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "An easy-to-use SQL query editor and database UI for Mac, Windows and Linux, an Electron app with a Vue renderer and a utility process for the database engines."
+    },
+    {
+      "name": "@beekeeperstudio/ui-kit",
+      "root": "apps/ui-kit",
+      "tool": "pnpm",
+      "manifest": "apps/ui-kit/package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "vue",
+        "javascript",
+        "scss",
+        "css",
+        "html",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "12.22.0",
+          "declared_in": "package.json:36"
+        },
+        {
+          "tool": "node",
+          "version": "v24.21.0",
+          "declared_in": ".nvmrc:1"
+        }
+      ],
+      "technologies": [
+        "vue2",
+        "web-components",
+        "typescript",
+        "vite",
+        "codemirror6",
+        "tabulator",
+        "sql-formatter",
+        "highlight.js",
+        "sass",
+        "vitest",
+        "happy-dom"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "UI components library for Beekeeper Studio, as Vue components and web components."
+    },
+    {
+      "name": "html",
+      "root": "apps/ui-kit/examples/html",
+      "tool": "npm",
+      "manifest": "apps/ui-kit/examples/html/package.json",
+      "lockfile": null,
+      "languages": [
+        "html",
+        "javascript",
+        "css",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "v24.21.0",
+          "declared_in": ".nvmrc:1"
+        }
+      ],
+      "technologies": [
+        "vite",
+        "web-components",
+        "html"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite example page that uses the UI kit's web components from plain HTML."
+    },
+    {
+      "name": "react",
+      "root": "apps/ui-kit/examples/react",
+      "tool": "npm",
+      "manifest": "apps/ui-kit/examples/react/package.json",
+      "lockfile": null,
+      "languages": [
+        "typescript",
+        "tsx",
+        "javascript",
+        "css",
+        "html",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "v24.21.0",
+          "declared_in": ".nvmrc:1"
+        }
+      ],
+      "technologies": [
+        "react",
+        "typescript",
+        "vite",
+        "eslint",
+        "web-components"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React example app that uses the UI kit's web components."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "bks-root",
+      "to": "beekeeper-studio",
+      "kind": "dev_dependency",
+      "at": "package.json:34",
+      "note": "workspace:* link in root devDependencies; root scripts delegate via pnpm -F"
+    },
+    {
+      "from": "beekeeper-studio",
+      "to": "@beekeeperstudio/ui-kit",
+      "kind": "dependency",
+      "at": "apps/studio/package.json:49",
+      "note": "workspace:* dependency providing CodeMirror 6 editors, Tabulator table wrappers, entity list, tree, and context menu"
+    },
+    {
+      "from": "html",
+      "to": "@beekeeperstudio/ui-kit",
+      "kind": "dependency",
+      "at": "apps/ui-kit/examples/html/package.json:13",
+      "note": "link:../.. local filesystem dependency"
+    },
+    {
+      "from": "react",
+      "to": "@beekeeperstudio/ui-kit",
+      "kind": "dependency",
+      "at": "apps/ui-kit/examples/react/package.json:13",
+      "note": "link:../.. local filesystem dependency"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Beekeeper Studio Cloud",
+      "type": "servizio o API",
+      "url": "https://app.beekeeperstudio.io",
+      "declared_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:145",
+        "apps/studio/src/common/globals.ts:28"
+      ],
+      "used_by": [
+        "apps/studio/src/lib/cloud/CloudClient.ts::CloudClient",
+        "apps/studio/src/lib/cloud/controllers/LicenseKeyController.ts::LicenseKeyController",
+        "apps/studio/src/lib/cloud/controllers/PluginsController.ts::PluginsController",
+        "apps/studio/src/lib/db/authentication/azure.ts"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com",
+      "declared_in": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:25",
+        "apps/studio/src/common/globals.ts:49",
+        "apps/studio/src/background/update_manager.ts:39"
+      ],
+      "used_by": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts",
+        "apps/studio/src/background/update_manager.ts::manageUpdates"
+      ]
+    },
+    {
+      "name": "AWS",
+      "registry": "aws",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        "apps/studio/src/lib/db/authentication/amazon-redshift.ts:1",
+        "apps/studio/src/lib/db/clients/utils.ts:9"
+      ],
+      "used_by": [
+        "apps/studio/src/lib/db/authentication/amazon-redshift.ts::RedshiftCredentialResolver",
+        "apps/studio/src/lib/db/clients/utils.ts",
+        "apps/studio/src-commercial/backend/lib/db/clients/dynamodb.ts"
+      ]
+    },
+    {
+      "name": "Microsoft Entra ID OAuth",
+      "registry": "microsoft-entra-oauth",
+      "type": "autenticazione",
+      "url": "https://database.windows.net/.default",
+      "declared_in": [
+        "apps/studio/src/common/globals.ts:29",
+        "apps/studio/src/lib/db/authentication/azure.ts:184"
+      ],
+      "used_by": [
+        "apps/studio/src/lib/db/authentication/azure.ts"
+      ]
+    },
+    {
+      "name": "Cloud BigQuery",
+      "registry": "gcp.bigquery",
+      "type": "database",
+      "url": null,
+      "declared_in": [
+        "apps/studio/src/lib/db/clients/bigquery.ts:123"
+      ],
+      "used_by": [
+        "apps/studio/src/lib/db/clients/bigquery.ts::BigQueryClient"
+      ]
+    },
+    {
+      "name": "Oracle Instant Client CDN",
+      "type": "servizio o API",
+      "url": "https://download.oracle.com",
+      "declared_in": [
+        "apps/studio/src/services/driverDeps/providers/OracleInstantClientProvider.ts:19"
+      ],
+      "used_by": [
+        "apps/studio/src/services/driverDeps/DriverDepFileManager.ts"
+      ]
+    },
+    {
+      "name": "Target database servers",
+      "type": "database",
+      "url": null,
+      "declared_in": [
+        "apps/studio/src-commercial/backend/lib/db/client.ts:75",
+        "apps/studio/src-commercial/backend/lib/db/server.ts:8"
+      ],
+      "used_by": [
+        "apps/studio/src-commercial/backend/handlers/connHandlers.ts::ConnHandlers",
+        "apps/studio/src/handlers/queryHandlers.ts::QueryHandlers"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/workflows/studio-test.yml:1",
+        ".github/workflows/studio-publish.yml:1",
+        ".github/workflows/ui-kit-publish.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/studio-test.yml",
+        ".github/workflows/studio-publish.yml",
+        ".github/workflows/ui-kit-publish.yml"
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "url": null,
+      "declared_in": [
+        "apps/studio/electron-builder-config.js:55",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:56"
+      ],
+      "used_by": [
+        "apps/studio/src-commercial/entrypoints/main.ts",
+        "apps/studio/src/background/WindowBuilder.ts::buildWindow"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "beekeeper-studio",
+        "symbol": "apps/studio/src-commercial/entrypoints/main.ts::createUtilityProcess",
+        "at": "apps/studio/src-commercial/entrypoints/main.ts:59",
+        "how": "Electron main process entry compiled by esbuild.mjs to dist/main.js"
+      },
+      {
+        "module": "beekeeper-studio",
+        "symbol": "apps/studio/src-commercial/entrypoints/preload.ts",
+        "at": "apps/studio/src-commercial/entrypoints/preload.ts:16",
+        "how": "Electron preload script compiled by esbuild.mjs exposing window.main IPC bridge"
+      },
+      {
+        "module": "beekeeper-studio",
+        "symbol": "apps/studio/src-commercial/entrypoints/utility.ts::handlers",
+        "at": "apps/studio/src-commercial/entrypoints/utility.ts:85",
+        "how": "Electron UtilityProcess worker forked by main.ts running database drivers, handlers, and TypeORM SQLite"
+      },
+      {
+        "module": "beekeeper-studio",
+        "symbol": "apps/studio/src-commercial/entrypoints/renderer.ts",
+        "at": "apps/studio/src-commercial/entrypoints/renderer.ts:49",
+        "how": "Vue 2 renderer process bootstrap loaded by apps/studio/index.html"
+      },
+      {
+        "module": "@beekeeperstudio/ui-kit",
+        "symbol": "apps/ui-kit/lib/index.ts",
+        "at": "apps/ui-kit/lib/index.ts:3",
+        "how": "Published library entry point bundled by Vite for Web Components and Vue 2"
+      },
+      {
+        "module": "@beekeeperstudio/ui-kit",
+        "symbol": "apps/ui-kit/src/main.ts",
+        "at": "apps/ui-kit/src/main.ts:5",
+        "how": "Local dev sandbox Vite app mounting apps/ui-kit/src/App.vue"
+      },
+      {
+        "module": "html",
+        "symbol": "apps/ui-kit/examples/html/index.html",
+        "at": "apps/ui-kit/examples/html/index.html:11",
+        "how": "Plain HTML Web Component usage example served by Vite"
+      },
+      {
+        "module": "react",
+        "symbol": "apps/ui-kit/examples/react/src/main.tsx",
+        "at": "apps/ui-kit/examples/react/src/main.tsx:9",
+        "how": "React 18 usage example mounting @beekeeperstudio/ui-kit Web Components"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.handle",
+        "method": "requestPorts",
+        "handler": "apps/studio/src-commercial/entrypoints/main.ts",
+        "at": "apps/studio/src-commercial/entrypoints/main.ts:296",
+        "declared_in": "apps/studio/src-commercial/entrypoints/main.ts:296"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.handle",
+        "method": "platformInfo / bksConfigSource / window controls / clipboard",
+        "handler": "apps/studio/src-commercial/entrypoints/main.ts",
+        "at": "apps/studio/src-commercial/entrypoints/main.ts:201",
+        "declared_in": "apps/studio/src-commercial/entrypoints/main.ts:201"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.handle",
+        "method": "fileHelpers:save",
+        "handler": "apps/studio/src/backend/lib/FileHelpers.ts::initializeFileHelpers",
+        "at": "apps/studio/src/backend/lib/FileHelpers.ts:33",
+        "declared_in": "apps/studio/src/backend/lib/FileHelpers.ts:33"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.on",
+        "method": "updater-ready / download-update / install-update",
+        "handler": "apps/studio/src/background/update_manager.ts::manageUpdates",
+        "at": "apps/studio/src/background/update_manager.ts:82",
+        "declared_in": "apps/studio/src/background/update_manager.ts:82"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "conn/* (164 database connection and schema handlers)",
+        "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts::ConnHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:177",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:86"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "query/execute, query/cancel",
+        "handler": "apps/studio/src/handlers/queryHandlers.ts::QueryHandlers",
+        "at": "apps/studio/src/handlers/queryHandlers.ts:12",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:87"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "appdb/* (TypeORM SQLite CRUD handlers for 17 entities)",
+        "handler": "apps/studio/src/handlers/appDbHandlers.ts::AppDbHandlers",
+        "at": "apps/studio/src/handlers/appDbHandlers.ts:209",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:91"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "export/*, import/*, backup/*, cli/which, aws/getProfiles",
+        "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts::ExportHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:52",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:89"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "plugin/*, theme/*, driverDep/*, license/*, config/*, workspace/*, lock/*",
+        "handler": "apps/studio/src/handlers/pluginHandlers.ts::PluginHandlers",
+        "at": "apps/studio/src/handlers/pluginHandlers.ts:50",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:100"
+      }
+    ],
+    "protocol": [
+      {
+        "module": "beekeeper-studio",
+        "scheme": "app://",
+        "handler": "apps/studio/src/background/lib/electron/ProtocolBuilder.ts::ProtocolBuilder",
+        "at": "apps/studio/src/background/lib/electron/ProtocolBuilder.ts:35",
+        "what": "Serves production renderer bundle from dist/renderer"
+      },
+      {
+        "module": "beekeeper-studio",
+        "scheme": "plugin://",
+        "handler": "apps/studio/src/background/lib/electron/ProtocolBuilder.ts::ProtocolBuilder",
+        "at": "apps/studio/src/background/lib/electron/ProtocolBuilder.ts:94",
+        "what": "Serves installed plugin static assets to isolated plugin iframes"
+      },
+      {
+        "module": "beekeeper-studio",
+        "scheme": "theme://",
+        "handler": "apps/studio/src/background/lib/electron/ThemeProtocol.ts::ThemeProtocol",
+        "at": "apps/studio/src/background/lib/electron/ThemeProtocol.ts:32",
+        "what": "Serves bundled and user-installed theme CSS and assets"
+      }
+    ],
+    "screen": [
+      {
+        "module": "beekeeper-studio",
+        "name": "Connection screen",
+        "at": "apps/studio/src/components/ConnectionInterface.vue:597"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Query editor and workspace screen",
+        "at": "apps/studio/src/components/CoreInterface.vue:27"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Data import, export, and backup screens",
+        "at": "apps/studio/src/components/TabImportTable.vue:310"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Workspace sign-in and license modals",
+        "at": "apps/studio/src/components/data/WorkspaceSignInModal.vue:7"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Plugin, theme, and settings modals",
+        "at": "apps/studio/src/components/common/modals/PluginsConfig.vue:405"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "beekeeper-studio",
+        "name": "Workspace data sync poller",
+        "at": "apps/studio/src/components/data/DataManager.vue:21",
+        "what": "setInterval polling active cloud workspace modules on workspaceSyncInterval"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Periodic auto-update check",
+        "at": "apps/studio/src/background/update_manager.ts:110",
+        "what": "setInterval running autoUpdater.checkForUpdates() on checkForUpdatesInterval"
+      }
+    ],
+    "test": [
+      {
+        "module": "beekeeper-studio",
+        "at": "apps/studio/tests/vitest/unit/backend/handlers/connCreateRecordsUsed.spec.ts:55",
+        "runner": "vitest",
+        "scope": "unit",
+        "note": "Representative of 182 unit specs under apps/studio/tests/vitest/unit/"
+      },
+      {
+        "module": "beekeeper-studio",
+        "at": "apps/studio/tests/vitest/unit/common/appdb/models/license.spec.ts:56",
+        "runner": "vitest",
+        "scope": "unit",
+        "note": "TypeORM LicenseKey unit tests"
+      },
+      {
+        "module": "beekeeper-studio",
+        "at": "apps/studio/tests/vitest/integration/plugins/PluginManager.spec.ts:20",
+        "runner": "vitest",
+        "scope": "integration",
+        "note": "Representative of 14 non-DB integration specs run by vitest:ci"
+      },
+      {
+        "module": "beekeeper-studio",
+        "at": "apps/studio/tests/vitest/integration/lib/db/clients/clickhouse.spec.ts:26",
+        "runner": "vitest",
+        "scope": "integration",
+        "note": "Representative of 39 Docker database integration specs under apps/studio/tests/vitest/integration/lib/db/"
+      },
+      {
+        "module": "beekeeper-studio",
+        "at": "apps/studio/tests/vitest/integration/codemirror/mongodb.spec.ts:10",
+        "runner": "vitest",
+        "scope": "integration",
+        "note": "CodeMirror jsdom completion spec run by test:codemirror"
+      },
+      {
+        "module": "beekeeper-studio",
+        "at": "apps/studio/e2e/tests/appLaunch.test.ts:14",
+        "runner": "playwright",
+        "scope": "ui",
+        "note": "Smoke E2E test launching packaged/built Electron app; representative of 14 E2E specs under apps/studio/e2e/tests/"
+      },
+      {
+        "module": "@beekeeperstudio/ui-kit",
+        "at": "apps/ui-kit/tests/unit/sql-text-editor/SqlTextEditor.spec.ts:50",
+        "runner": "vitest",
+        "scope": "unit",
+        "note": "Representative of 10 UI Kit Vitest specs under apps/ui-kit/tests/"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/studio-test.yml:20",
+        "what": "Lint, script checks, UI Kit build & test, studio unit/vitest:ci, and Docker matrix DB integration tests"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/e2e-tests.yml:19",
+        "what": "Playwright Electron E2E suite against docker compose psql15 under Xvfb"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/e2e-smoke-test.yml:20",
+        "what": "Cross-platform Electron appLaunch smoke test on Linux, macOS, and Windows"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/studio-publish.yml:12",
+        "what": "Signed cross-platform electron-builder release build and publish to GitHub Releases"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/ui-kit-publish.yml:11",
+        "what": "Tests, builds, and publishes @beekeeperstudio/ui-kit to npm"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/docs-check.yml:20",
+        "what": "Installs requirements.txt and runs strict MkDocs documentation build"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "INVOKE",
+      "path": "requestPorts",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:210",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:296"
+    },
+    {
+      "method": "INVOKE",
+      "path": "fileHelpers:save",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:214",
+      "handler": "apps/studio/src/backend/lib/FileHelpers.ts:33"
+    },
+    {
+      "method": "RPC",
+      "path": "query/execute",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:93",
+      "handler": "apps/studio/src/handlers/queryHandlers.ts:13"
+    }
+  ],
+  "external_calls": [
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "${baseUrl}/api/login",
+      "caller": "apps/studio/src/lib/cloud/CloudClient.ts::CloudClient",
+      "at": "apps/studio/src/lib/cloud/CloudClient.ts:61",
+      "note": "Authenticates team workspace user and returns session token",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${baseUrl}/api/license_keys/${key}",
+      "caller": "apps/studio/src/lib/cloud/controllers/LicenseKeyController.ts::LicenseKeyController",
+      "at": "apps/studio/src/lib/cloud/controllers/LicenseKeyController.ts:53",
+      "note": "Validates commercial license key with installation info",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${baseUrl}/api/${path}/changed",
+      "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:49",
+      "note": "Polls incremental workspace changes for queries, connections, folders, and memberships",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "https://app.beekeeperstudio.io/api/cloud_tokens",
+      "caller": "apps/studio/src/lib/db/authentication/azure.ts",
+      "at": "apps/studio/src/lib/db/authentication/azure.ts:283",
+      "note": "Creates and polls relay token for interactive Azure OAuth desktop login",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${baseUrl}/api/plugins/registries/${name}",
+      "caller": "apps/studio/src/lib/cloud/controllers/PluginsController.ts::PluginsController",
+      "at": "apps/studio/src/lib/cloud/controllers/PluginsController.ts:16",
+      "note": "Proxies official and community plugin/theme registries when proxyGithubPluginRequests is enabled (default)",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com",
+      "caller": "apps/studio/src/services/extension/ExtensionRepositoryService.ts",
+      "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:25",
+      "note": "Fetches official and community plugin/theme registries and release assets via Octokit",
+      "to": "GitHub"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://github.com/beekeeper-studio/beekeeper-studio/releases",
+      "caller": "apps/studio/src/background/update_manager.ts::manageUpdates",
+      "at": "apps/studio/src/background/update_manager.ts:39",
+      "note": "Checks and downloads desktop updates via electron-updater",
+      "to": "GitHub"
+    },
+    {
+      "kind": "sdk",
+      "method": "GetClusterCredentialsCommand",
+      "url": null,
+      "caller": "apps/studio/src/lib/db/authentication/amazon-redshift.ts::RedshiftCredentialResolver",
+      "at": "apps/studio/src/lib/db/authentication/amazon-redshift.ts:139",
+      "note": "Requests temporary Redshift cluster credentials via @aws-sdk/client-redshift",
+      "to": "AWS"
+    },
+    {
+      "kind": "sdk",
+      "method": "Signer.getAuthToken",
+      "url": null,
+      "caller": "apps/studio/src/lib/db/clients/utils.ts",
+      "at": "apps/studio/src/lib/db/clients/utils.ts:431",
+      "note": "Generates AWS RDS IAM auth token via @aws-sdk/rds-signer",
+      "to": "AWS"
+    },
+    {
+      "kind": "sdk",
+      "method": "acquireTokenByCode",
+      "url": "https://database.windows.net/.default",
+      "caller": "apps/studio/src/lib/db/authentication/azure.ts",
+      "at": "apps/studio/src/lib/db/authentication/azure.ts:315",
+      "note": "Acquires Azure SQL access tokens through @azure/msal-node",
+      "to": "Microsoft Entra ID OAuth"
+    },
+    {
+      "kind": "sdk",
+      "method": "BigQuery.createQueryStream",
+      "url": null,
+      "caller": "apps/studio/src/lib/db/clients/bigquery.ts::BigQueryClient",
+      "at": "apps/studio/src/lib/db/clients/bigquery.ts:123",
+      "note": "Connects to Google Cloud BigQuery datasets via @google-cloud/bigquery",
+      "to": "Cloud BigQuery"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://download.oracle.com/otn_software/linux/instantclient/2117000/instantclient-basic-linux.x64-21.17.0.0.0dbru.zip",
+      "caller": "apps/studio/src/services/driverDeps/DriverDepFileManager.ts",
+      "at": "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:45",
+      "note": "Downloads platform-specific Oracle Instant Client zip archive on user request",
+      "to": "Oracle Instant Client CDN"
+    }
+  ],
+  "stores": {
+    "Local SQLite application database (app.db)": {
+      "kind": "sqlite",
+      "path_note": "join(userDirectory, isDevEnv ? 'app-dev.db' : 'app.db'); 24 TypeORM entities in apps/studio/src/common/appdb/models/",
+      "declared_in": "apps/studio/src/common/appdb/Connection.ts:69",
+      "writes": [
+        "apps/studio/src/handlers/appDbHandlers.ts:114",
+        "apps/studio/src/handlers/appDbHandlers.ts:242",
+        "apps/studio/src/handlers/licenseHandlers.ts:19"
+      ],
+      "reads": [
+        "apps/studio/src/handlers/appDbHandlers.ts:151",
+        "apps/studio/src/handlers/licenseHandlers.ts:55"
+      ]
+    },
+    "INI configuration files": {
+      "kind": "filesystem",
+      "path_note": "default.config.ini, system.config.ini, user.config.ini, local.config.ini, deprecated.config.ini",
+      "declared_in": "apps/studio/src/common/bksConfig/mainBksConfig.ts:164",
+      "writes": [
+        "apps/studio/src/handlers/configHandlers.ts:10"
+      ],
+      "reads": [
+        "apps/studio/src/common/bksConfig/mainBksConfig.ts:153"
+      ]
+    },
+    "Browser localStorage": {
+      "kind": "web_storage",
+      "path_note": "Chromium renderer localStorage wrapped by SmartLocalStorage for UI preferences and last export directory",
+      "declared_in": "apps/studio/src/common/LocalStorage.ts:3",
+      "writes": [
+        "apps/studio/src/common/LocalStorage.ts:5",
+        "apps/studio/src/components/export/ExportModal.vue:229"
+      ],
+      "reads": [
+        "apps/studio/src/common/LocalStorage.ts:8",
+        "apps/studio/src/components/export/ExportModal.vue:272"
+      ]
+    },
+    "Extension and driver directories": {
+      "kind": "filesystem",
+      "path_note": "plugins/, themes/, and driver-deps/ under userData directory",
+      "declared_in": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:75",
+      "writes": [
+        "apps/studio/src/services/extension/ExtensionFileManager.ts:82",
+        "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:127"
+      ],
+      "reads": [
+        "apps/studio/src/services/extension/ExtensionFileManager.ts:266",
+        "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:247"
+      ]
+    },
+    "User export, import, and backup files": {
+      "kind": "filesystem",
+      "path_note": "User-selected CSV, JSON, JSONL, Excel, SQL, and database dump paths",
+      "declared_in": "apps/studio/src/lib/export/export.ts:239",
+      "writes": [
+        "apps/studio/src/lib/export/export.ts:239",
+        "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:42"
+      ],
+      "reads": [
+        "apps/studio/src-commercial/backend/lib/import/formats/csv.ts:87"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "pnpm workspace and overrides",
+      "at": "pnpm-workspace.yaml:1",
+      "keys": [
+        "packages",
+        "overrides",
+        "allowBuilds",
+        "minimumReleaseAgeExclude"
+      ]
+    },
+    {
+      "name": "Beekeeper Studio default INI configuration",
+      "at": "apps/studio/default.config.ini:1",
+      "note": "Master INI schema compiled to apps/studio/src/typings/bksConfig.d.ts by apps/studio/src/config/typesGenerator.ts"
+    },
+    {
+      "name": "Vite renderer dev server and bundler",
+      "at": "apps/studio/vite.config.mjs:66",
+      "keys": [
+        "port: 3003",
+        "strictPort: true",
+        "outDir: dist/renderer"
+      ]
+    },
+    {
+      "name": "Electron Builder packaging config",
+      "at": "apps/studio/electron-builder-config.js:55",
+      "keys": [
+        "asarUnpack",
+        "extraResources",
+        "fileAssociations",
+        "protocols"
+      ]
+    },
+    {
+      "name": "Test database compose definitions",
+      "at": "docker-compose.yml:29",
+      "note": "25+ Docker database services used for integration and Playwright E2E test suites"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No HTTP server routes",
+      "why": "The desktop app has no HTTP router. Representative Electron IPC and UtilityProcess RPC calls are recorded in routes, with channel families in entry_points.ipc."
+    },
+    {
+      "what": "Individual MessagePort RPC handlers (280+ keys across 22 handler modules) are grouped by handler family rather than enumerated one by one",
+      "why": "connHandlers.ts alone defines 164 handler keys and appDbHandlers.ts generates CRUD handlers dynamically via handlersFor() for 17 TypeORM entities."
+    },
+    {
+      "what": "260 test spec files (182 studio unit, 39 DB integration, 14 non-DB integration, 1 codemirror, 14 Playwright E2E, 10 UI Kit unit) are represented by one entry per suite/category",
+      "why": "Enumerating every spec file in a 2,095-file monorepo would exceed useful graph reference density while adding no structural distinction."
+    },
+    {
+      "what": "Database driver runtime protocol calls across 20+ SQL and NoSQL clients",
+      "why": "Summarized under Target database servers rather than listing each driver's socket/HTTP dialect call separately."
+    }
+  ]
+}

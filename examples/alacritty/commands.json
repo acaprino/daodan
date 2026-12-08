@@ -1,0 +1,1291 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "alacritty",
+  "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:19",
+      "has": "run: cargo test",
+      "also_in": [
+        ".github/workflows/ci.yml:25",
+        ".builds/linux.yml:34",
+        ".builds/linux.yml:40",
+        ".builds/freebsd.yml:24",
+        ".builds/freebsd.yml:30"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust toolchain with Cargo (rust-version 1.85.0)",
+            "at": "Cargo.toml:12"
+          },
+          {
+            "name": "freetype, fontconfig, libxcb and libxkbcommon development packages on Linux and BSD",
+            "at": ".builds/linux.yml:7"
+          }
+        ]
+      },
+      "what": "Runs the unit tests of all four workspace crates and the 45 reference tests of alacritty_terminal.",
+      "note": "ci.yml:25 and the oldstable tasks of .builds run it after switching to the rust-version of Cargo.toml (see the rustup default entry); the sourcehut tasks first cd into the clone folder named alacritty, which is the repository root.",
+      "in_daodan": "not measured",
+      "targets": [
+        "alacritty",
+        "alacritty_terminal",
+        "alacritty_config",
+        "alacritty_config_derive"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--release"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:50",
+      "has": "run: cargo test --release",
+      "also_in": [
+        ".github/workflows/release.yml:81"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:77"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "cmake",
+            "pkg-config",
+            "libfreetype6-dev",
+            "libfontconfig1-dev",
+            "libxcb-xfixes0-dev",
+            "libxkbcommon-dev",
+            "python3",
+            "scdoc"
+          ],
+          "declared_in": ".github/workflows/release.yml:78"
+        }
+      ],
+      "what": "Runs the workspace tests in release mode before the Windows and Linux release builds.",
+      "note": "The apt step is the Linux job's (release.yml:77-79); the Windows job runs it with no preparation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--release",
+        "--target=x86_64-apple-darwin"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:22",
+      "has": "cargo test --release --target=x86_64-apple-darwin",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "install",
+            "scdoc"
+          ],
+          "declared_in": ".github/workflows/release.yml:18"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "update",
+            "&&",
+            "rustup",
+            "target",
+            "add",
+            "aarch64-apple-darwin",
+            "&&",
+            "rustup",
+            "target",
+            "add",
+            "x86_64-apple-darwin"
+          ],
+          "declared_in": ".github/workflows/release.yml:20"
+        }
+      ],
+      "what": "Runs the workspace tests for the x86_64 macOS target in the macOS release job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "alacritty_terminal",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "alacritty_terminal",
+        "--no-default-features"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:21",
+      "has": "cargo test -p alacritty_terminal --no-default-features",
+      "what": "Tests alacritty_terminal without its default serde feature.",
+      "note": "Without serde the reference tests are compiled out (alacritty_terminal/tests/ref.rs:1).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "alacritty",
+      "root": "alacritty",
+      "argv": [
+        "cargo",
+        "test",
+        "--no-default-features",
+        "--features=wayland"
+      ],
+      "env": {
+        "RUSTFLAGS": "-D warnings"
+      },
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".builds/linux.yml:47",
+      "has": "cargo test --no-default-features --features=wayland",
+      "also_in": [
+        ".builds/freebsd.yml:37"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".builds/linux.yml:47"
+          }
+        ]
+      },
+      "what": "Builds and tests the alacritty crate with only the Wayland backend, warnings as errors.",
+      "note": "The task runs cd alacritty/alacritty: the clone folder, then the crate folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "alacritty",
+      "root": "alacritty",
+      "argv": [
+        "cargo",
+        "test",
+        "--no-default-features",
+        "--features=x11"
+      ],
+      "env": {
+        "RUSTFLAGS": "-D warnings"
+      },
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".builds/linux.yml:50",
+      "has": "cargo test --no-default-features --features=x11",
+      "also_in": [
+        ".builds/freebsd.yml:40"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".builds/linux.yml:50"
+          }
+        ]
+      },
+      "what": "Builds and tests the alacritty crate with only the X11 backend, warnings as errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "alacritty",
+      "interface": "Terminal window",
+      "root": ".",
+      "argv": [
+        "alacritty"
+      ],
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/Alacritty.desktop:4",
+      "has": "Exec=alacritty",
+      "also_in": [
+        "extra/linux/Alacritty.desktop:18"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "cargo build --release",
+            "at": "INSTALL.md:242"
+          }
+        ],
+        "files": [
+          {
+            "name": "the alacritty binary copied into $PATH",
+            "at": "INSTALL.md:307"
+          }
+        ],
+        "tools": [
+          {
+            "name": "an X11 or Wayland display server and an OpenGL 3.3 or GLES2 driver",
+            "at": "alacritty/Cargo.toml:89"
+          }
+        ]
+      },
+      "what": "The desktop entry's launch command: opens an Alacritty terminal window running the user's shell.",
+      "note": "Line 18 is the New Terminal action of the same entry. The binary must be built and installed first (INSTALL.md:307-310 copy it into /usr/local/bin and install the entry with desktop-file-install); the macOS bundle names the same executable (extra/osx/Alacritty.app/Contents/Info.plist:8).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target=x86_64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:37",
+      "has": "cargo build --target=x86_64-apple-darwin",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "update",
+            "&&",
+            "rustup",
+            "target",
+            "add",
+            "x86_64-apple-darwin"
+          ],
+          "declared_in": ".github/workflows/ci.yml:35"
+        }
+      ],
+      "what": "Cross-builds the workspace for x86_64 macOS on an ARM macOS runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:52",
+      "has": "run: cargo build --release",
+      "what": "Builds the release binary target/release/alacritty(.exe) in the Windows release job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--target=aarch64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:24",
+      "has": "cargo build --release --target=aarch64-apple-darwin",
+      "what": "Builds the ARM macOS release binary in the macOS release job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "dmg-universal"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:26",
+      "has": "run: make dmg-universal",
+      "needs": {
+        "tools": [
+          {
+            "name": "scdoc",
+            "at": ".github/workflows/release.yml:18"
+          },
+          {
+            "name": "Xcode command line tools (lipo, codesign, hdiutil, tic)",
+            "at": "Makefile:43"
+          }
+        ]
+      },
+      "what": "Builds the universal macOS binary, the Alacritty.app bundle and the Alacritty.dmg disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "binary"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:36",
+      "has": "binary: $(TARGET)-native",
+      "what": "Builds the release binary for the host architecture with MACOSX_DEPLOYMENT_TARGET 10.12.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "env": {
+        "MACOSX_DEPLOYMENT_TARGET": "10.12"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "MACOSX_DEPLOYMENT_TARGET=\"10.12\" cargo build --release",
+      "inside": "Makefile:38",
+      "needs": {
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": "Makefile:39"
+          }
+        ]
+      },
+      "what": "The recipe line of $(TARGET)-native that make binary, make app and make dmg run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "binary-universal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:37",
+      "has": "binary-universal: $(TARGET)-universal",
+      "what": "Builds x86_64 and aarch64 macOS release binaries and joins them with lipo into target/release/alacritty.",
+      "note": "The recipe is Makefile:41-43 (two cargo builds with MACOSX_DEPLOYMENT_TARGET=\"10.12\", then lipo).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:45",
+      "has": "app: $(APP_NAME)-native",
+      "what": "Builds target/release/osx/Alacritty.app with man pages, terminfo and completions, ad-hoc signed.",
+      "note": "Recipe Makefile:48-63: mkdir, scdoc | gzip for five man pages, tic -xe alacritty,alacritty-direct, cp of the template, binary and completions, codesign.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "app-universal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:46",
+      "has": "app-universal: $(APP_NAME)-universal",
+      "what": "Builds the Alacritty.app bundle around the universal binary.",
+      "note": "INSTALL.md:271-272 documents adding both macOS targets with rustup first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "dmg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "dmg: $(DMG_NAME)-native",
+      "what": "Packs the native Alacritty.app into target/release/osx/Alacritty.dmg with hdiutil.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "dmg-universal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "dmg-universal: $(DMG_NAME)-universal",
+      "what": "Packs the universal Alacritty.app into a disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "wix",
+        "build",
+        "-arch",
+        "${{ matrix.arch }}",
+        "-ext",
+        "WixToolset.UI.wixext",
+        "-ext",
+        "WixToolset.Util.wixext",
+        "-out",
+        "./Alacritty-${GITHUB_REF##*/}-${{ matrix.arch }}-installer.msi",
+        "alacritty/windows/wix/alacritty.wxs"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:63",
+      "has": "wix build -arch \"${{ matrix.arch }}\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "wix",
+            "--version",
+            "4.0.5"
+          ],
+          "declared_in": ".github/workflows/release.yml:59"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wix",
+            "extension",
+            "add",
+            "WixToolset.UI.wixext/4.0.5",
+            "WixToolset.Util.wixext/4.0.5"
+          ],
+          "declared_in": ".github/workflows/release.yml:62"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "cargo build --release",
+            "at": ".github/workflows/release.yml:52"
+          }
+        ],
+        "tools": [
+          {
+            "name": ".NET SDK for dotnet tool",
+            "at": ".github/workflows/release.yml:59"
+          }
+        ]
+      },
+      "what": "Builds the Windows MSI installer for x64 or arm64 from the WiX source.",
+      "note": "The command continues on release.yml:64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "scdoc",
+        "<",
+        "extra/man/alacritty.1.scd",
+        "|",
+        "gzip",
+        "-c",
+        ">",
+        "./alacritty.1.gz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:84",
+      "has": "scdoc < extra/man/alacritty.1.scd | gzip -c",
+      "needs": {
+        "tools": [
+          {
+            "name": "scdoc",
+            "at": ".github/workflows/release.yml:79"
+          }
+        ]
+      },
+      "what": "Builds the gzipped alacritty(1) man page for the Linux release assets.",
+      "note": "release.yml:85-88 do the same for alacritty-msg.1, alacritty.5, alacritty-bindings.5 and alacritty-escapes.7.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--no-default-features",
+        "--features=wayland"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "alacritty/Cargo.toml:97",
+      "declared_in": "INSTALL.md:250",
+      "has": "cargo build --release --no-default-features --features=wayland",
+      "what": "Builds a release binary with only the Wayland backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--no-default-features",
+        "--features=x11"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "alacritty/Cargo.toml:90",
+      "declared_in": "INSTALL.md:253",
+      "has": "cargo build --release --no-default-features --features=x11",
+      "what": "Builds a release binary with only the X11 backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "https://sh.rustup.rs",
+        "-sSf",
+        "|",
+        "sh",
+        "-s",
+        "--",
+        "-y",
+        "--default-toolchain",
+        "stable",
+        "--profile",
+        "minimal"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".builds/linux.yml:21",
+      "has": "curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain stable --profile minimal",
+      "also_in": [
+        ".builds/freebsd.yml:21"
+      ],
+      "what": "Installs rustup with the stable Rust toolchain on the sourcehut images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "default",
+        "$(cat Cargo.toml | grep \"rust-version\" | sed 's/.*\"\\(.*\\)\".*/\\1/')"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:24",
+      "has": "rustup default $(cat Cargo.toml | grep \"rust-version\"",
+      "what": "Switches to the minimum supported Rust version read from Cargo.toml (1.85.0) before the oldstable tests.",
+      "note": ".builds/linux.yml:37-39 and .builds/freebsd.yml:27-29 do the same with rustup toolchain install --profile minimal $oldstable first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install",
+        "nightly",
+        "-c",
+        "rustfmt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".builds/linux.yml:24",
+      "has": "rustup toolchain install nightly -c rustfmt",
+      "what": "Installs the nightly toolchain with rustfmt for the format check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "cmake",
+        "pkg-config",
+        "libfreetype6-dev",
+        "libfontconfig1-dev",
+        "libxcb-xfixes0-dev",
+        "libxkbcommon-dev",
+        "python3",
+        "scdoc"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:78",
+      "has": "sudo apt install cmake pkg-config libfreetype6-dev libfontconfig1-dev",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:77"
+        }
+      ],
+      "what": "Installs the native libraries and tools the Linux build needs.",
+      "note": "The package list continues on release.yml:79.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "scdoc"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:18",
+      "has": "brew install scdoc",
+      "what": "Installs scdoc for the man pages of the macOS app bundle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "update",
+        "&&",
+        "rustup",
+        "target",
+        "add",
+        "aarch64-apple-darwin",
+        "&&",
+        "rustup",
+        "target",
+        "add",
+        "x86_64-apple-darwin"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:20",
+      "has": "rustup target add aarch64-apple-darwin",
+      "what": "Adds both macOS targets for the universal release build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "update",
+        "&&",
+        "rustup",
+        "target",
+        "add",
+        "x86_64-apple-darwin"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "rustup update && rustup target add x86_64-apple-darwin",
+      "what": "Adds the x86_64 macOS target for the CI cross build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "wix",
+        "--version",
+        "4.0.5"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:59",
+      "has": "dotnet tool install --global wix --version 4.0.5",
+      "what": "Installs the WiX 4.0.5 toolset for the MSI installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "wix",
+        "extension",
+        "add",
+        "WixToolset.UI.wixext/4.0.5",
+        "WixToolset.Util.wixext/4.0.5"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:62",
+      "has": "wix extension add WixToolset.UI.wixext/4.0.5",
+      "what": "Adds the WiX UI and Util extensions the installer source uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "tic",
+        "-xe",
+        "alacritty,alacritty-direct",
+        "extra/alacritty.info"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "extra/alacritty.info:1",
+      "declared_in": "INSTALL.md:298",
+      "has": "sudo tic -xe alacritty,alacritty-direct extra/alacritty.info",
+      "what": "Installs the alacritty terminfo entry so that TERM=alacritty is used instead of xterm-256color.",
+      "note": "alacritty_terminal/src/tty/mod.rs:104 falls back to xterm-256color when the entry is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "alacritty",
+      "root": "alacritty",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "alacritty/Cargo.toml:2",
+      "has": "name = \"alacritty\"",
+      "surface": "desktop",
+      "what": "Runs the Alacritty terminal window from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:30",
+        ".github/workflows/upload_asset.sh:11"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:8",
+          "how": "secret"
+        }
+      ],
+      "what": "Token passed to upload_asset.sh to create the draft release and upload the assets on GitHub."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:6",
+        ".github/workflows/release.yml:9"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:6",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:9",
+          "how": "literal"
+        }
+      ],
+      "feature": "coloured Cargo output in CI logs",
+      "what": "Forces coloured Cargo output in the GitHub Actions logs."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".builds/linux.yml:47",
+        ".builds/linux.yml:50",
+        ".builds/freebsd.yml:37",
+        ".builds/freebsd.yml:40"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".builds/linux.yml:47",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".builds/freebsd.yml:37",
+          "how": "literal"
+        }
+      ],
+      "feature": "warnings as errors in the single-backend feature tests",
+      "what": "Compiler flags (-D warnings) for the wayland-only and x11-only tests."
+    },
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:39",
+        "Makefile:41",
+        "Makefile:42"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:39",
+          "how": "literal"
+        }
+      ],
+      "feature": "macOS 10.12 as the minimum system of the binary",
+      "what": "Minimum macOS version the Makefile builds the binary for."
+    },
+    {
+      "name": "ALACRITTY_SOCKET",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty/src/polling/ipc.rs:181",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "alacritty msg reaching the instance it runs in",
+      "what": "Socket path that alacritty msg tries first; Alacritty sets it for its shells (alacritty/src/polling/ipc.rs:42)."
+    },
+    {
+      "name": "ALACRITTY_WINDOW_ID",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "alacritty/src/cli.rs:336",
+        "alacritty/src/cli.rs:351"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "alacritty msg config and get-config targeting the current window",
+      "what": "Default window id of msg config and get-config; Alacritty sets it for the shell of each window (alacritty_terminal/src/tty/unix.rs:230)."
+    },
+    {
+      "name": "ALACRITTY_EXTRA_LOG_TARGETS",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "alacritty/src/logging.rs:44",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "logging of extra crates' targets",
+      "what": "Semicolon-separated log targets to log beside Alacritty's own."
+    },
+    {
+      "name": "XDG_ACTIVATION_TOKEN",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty/src/main.rs:101",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "focus activation of a window created with alacritty msg create-window",
+      "what": "Wayland activation token forwarded with create-window."
+    },
+    {
+      "name": "DESKTOP_STARTUP_ID",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty/src/main.rs:101",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "startup notification of a window created with alacritty msg create-window",
+      "what": "X11 startup notification id, the fallback of XDG_ACTIVATION_TOKEN."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty/src/polling/ipc.rs:224",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "one IPC socket name per display",
+      "what": "Wayland display name, part of the socket file name; winit also uses it to connect to the compositor."
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty/src/polling/ipc.rs:224",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "one IPC socket name per display",
+      "what": "X11 display name, part of the socket file name when WAYLAND_DISPLAY is unset; winit also uses it to connect to X."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty/src/config/mod.rs:377",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "configuration file lookup in a custom directory",
+      "what": "First directory searched for alacritty.toml, read through the xdg crate."
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty/src/polling/ipc.rs:156",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "IPC socket in the runtime directory instead of the temporary directory",
+      "what": "Directory of the IPC socket, read through the xdg crate."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "alacritty",
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "alacritty/src/config/mod.rs:381",
+        "alacritty_terminal/src/tty/unix.rs:141"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "configuration fallback paths",
+      "what": "Home directory for configuration fallbacks and the shell's environment; passwd is the fallback."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "units": [
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty_terminal/src/tty/unix.rs:133",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User name passed to the shell; passwd is the fallback."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty_terminal/src/tty/unix.rs:149",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shell started in each window when the configuration gives none; passwd is the fallback."
+    },
+    {
+      "name": "TERMINFO",
+      "secret": false,
+      "units": [
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty_terminal/src/tty/mod.rs:128",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "finding the alacritty terminfo entry in a custom directory",
+      "what": "Terminfo directory searched to decide between TERM=alacritty and xterm-256color."
+    },
+    {
+      "name": "TERMINFO_DIRS",
+      "secret": false,
+      "units": [
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty_terminal/src/tty/mod.rs:134",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "finding the alacritty terminfo entry in extra directories",
+      "what": "Colon-separated terminfo directories searched for the alacritty entry."
+    },
+    {
+      "name": "PREFIX",
+      "secret": false,
+      "units": [
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "alacritty_terminal/src/tty/mod.rs:140",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "finding the alacritty terminfo entry under an installation prefix",
+      "what": "Installation prefix whose etc, lib and share terminfo folders are searched."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "Alacritty has no login",
+      "why": "A local desktop program; the IPC socket is a Unix socket in the user's runtime directory with no authentication, and the only credential is the CI token of the release upload."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "alacritty",
+      "what": "the Terminal window has no interface tests",
+      "why": "No test drives a window; the reference tests replay PTY recordings through the library without opening a window."
+    },
+    {
+      "class": "no_debug",
+      "unit": "alacritty",
+      "what": "no debug command or configuration",
+      "why": "No .vscode or debugger configuration exists, and Rust has no attach convention like node --inspect; the --print-events and -vvv options and --ref-test are logging and recording aids, not a debugger."
+    },
+    {
+      "class": "no_debug",
+      "unit": "alacritty_terminal",
+      "what": "no debug command",
+      "why": "A library; nothing is started to attach to."
+    },
+    {
+      "class": "no_debug",
+      "unit": "alacritty_config",
+      "what": "no debug command",
+      "why": "A library; nothing is started to attach to."
+    },
+    {
+      "class": "no_debug",
+      "unit": "alacritty_config_derive",
+      "what": "no debug command",
+      "why": "A proc-macro crate that runs inside the compiler; nothing is started to attach to."
+    },
+    {
+      "class": "other_kind",
+      "unit": "alacritty",
+      "what": "lint, format, documentation check, release, profiling and housekeeping commands",
+      "why": "cargo clippy --all-targets (.github/workflows/ci.yml:29, .builds/linux.yml:44, .builds/freebsd.yml:34) is lint; cargo +nightly fmt -- --check (.builds/linux.yml:25) is format; the scdoc > /dev/null tasks (.builds/linux.yml:28) validate man pages; .github/workflows/upload_asset.sh (release.yml:56) uploads release assets; scripts/create-flamegraph.sh:22 profiles with cargo flamegraph; scripts/colors.sh, fg-bg.sh and 24-bit-color.sh print colour test patterns; make install (Makefile:77) opens the DMG, make clean (Makefile:84) and make help (Makefile:33); recording a new reference test by running the release binary with --ref-test (CONTRIBUTING.md:66, alacritty/src/cli.rs:30) produces test data that is then copied by hand, no command words given; the documented installation steps (INSTALL.md:307-310 desktop entry, INSTALL.md:325-329 man pages, INSTALL.md:344-379 shell completions) install files into the system."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "no whole-system start beside the start of alacritty",
+      "why": "The system is one program: the start proposal of the alacritty module (cargo run --release -p alacritty) is the whole system; no file starts several parts together."
+    },
+    {
+      "class": "not_established",
+      "unit": "alacritty",
+      "what": "variables set by Cargo are not listed in environment",
+      "why": "OUT_DIR (alacritty/build.rs:15), CARGO_PKG_VERSION, CARGO_PKG_NAME and CARGO_MANIFEST_DIR are given by Cargo during the build, not by a person."
+    }
+  ]
+}

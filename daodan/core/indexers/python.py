@@ -529,8 +529,8 @@ def _prepared(project_dir: Path, unit: dict, environment: Path | None) -> tuple[
     root, names = (project_dir, unit["manifests"]) if "manifests" in unit else (here, _manifests(here))
     read = rx.python_manifests(root, names)
     gaps = [{"kind": "manifest_unread", "path": name,
-             "detail": "the environment reads pyproject.toml, uv.lock and requirements*.txt: the packages this "
-                       "file declares are not installed"} for name in names if name not in read]
+             "detail": "the environment reads pyproject.toml, uv.lock, poetry.lock and the requirements files "
+                       "the pre-map names: the packages this file declares are not installed"} for name in names if name not in read]
     try:
         used = rx.python_environment(root, names, stated and str(stated["version"]))
         try:

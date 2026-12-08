@@ -79,6 +79,44 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
         "x: login 1: «absent» is not within 3 lines of package.json:2"]
 
 
+def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_why(monkeypatch):
+    said = lambda runnable, kind, what="It.": {"runnable": runnable, "type": kind, "description": what}  # noqa: E731
+    modules = [{"name": "api", "root": "api", **said(True, "service")}, {"name": "shell", "root": "shell", **said(True, "webview")},
+               {"name": "types", "root": "types", **said(False, "library")}, {"name": "core", "root": "core", **said(False, "library")},
+               {"name": "guide", "root": "guide", **said(False, "docs")}, {"name": "tsconfig", "root": "tsconfig", **said(False, "config")},
+               {"name": "root", "root": ".", **said(False, "workspace")}, {"name": "bench", "root": "bench", **said(False, "benchmark")},
+               {"name": "demo", "root": "demo", **said(False, "example")}, {"name": "api.tests", "root": "tests", **said(False, "test")},
+               {"name": "dev", "root": "dev", **said(False, "tooling")}, {"name": "rules", "root": "rules", **said(False, "plugin")},
+               {"name": "docs", "root": "docs", **said(True, "docs")}, {"name": "cfg", "root": "cfg", **said(False, None)},
+               {"name": "tool", "root": "tool", **said(False, "cli")}, {"name": None, "root": "scripts", **said(False, "config", "")},
+               {"name": "old", "root": "old"}]
+    graph = {"schema": real_references.GRAPH_SCHEMA, "case": "x", "modules": modules,
+             **{field: [] for field in real_references.GRAPH_FIELDS - {"schema", "case", "modules", "entry_points", "stores"}},
+             "entry_points": {}, "stores": {}}
+    monkeypatch.setattr(real_references, "_load", lambda case: graph)
+    wrong = "runnable (true or false), a description, and a type among"
+    assert [problem.split(wrong)[0] for problem in real_references.shape("x")] == [  # a support unit never runs; a type is said
+        f"x: module {name}: " for name in ("docs", "cfg", "tool", "scripts", "old")]
+    command = {"root": ".", "argv": ["make"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:1",
+               "has": "all:", "what": "It.", "in_daodan": "not measured"}
+    commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d", "environment": [],
+                "logins": [], "gaps": [{"class": "no_tests", "unit": "api", "what": "w", "why": "y"},
+                                       {"class": "no_tests", "unit": None, "what": "w", "why": "y"},
+                                       {"class": "not_established", "unit": "core", "what": "w", "why": "y"}],
+                "commands": [{**command, "kind": "starts", "unit": "api"}, {**command, "kind": "prepares", "unit": "types"},
+                             {**command, "kind": "tests", "unit": "api.tests", "runner": "xunit", "targets": ["shell"]},
+                             {**command, "kind": "builds", "unit": None, "whole_system": True},
+                             {**command, "kind": "debug", "unit": "guide"}]}
+    graph["modules"] = modules[:12]  # the units whose tags hold
+    monkeypatch.setattr(real_references, "_commands", lambda case: commands)
+    monkeypatch.setattr(real_references, "_system", lambda case: {"nodes": []})
+    # api starts and says why it has no tests; shell is tested through the test unit's targets; core says why it has no
+    # command; the support units need none; a prepare, a debug or a command of the whole system is no module's own
+    assert real_references.commands_shape("x") == [
+        "x: module shell: it runs, with no starts command and no gap of its own that says why",
+        *(f"x: module {name}: no command builds or tests it, and no gap of its own that says why" for name in ("rules", "types"))]
+
+
 def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_lists(monkeypatch):
     commands = {
         "schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",

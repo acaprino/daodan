@@ -8,7 +8,15 @@
       "tool": "deno",
       "manifest": "deno.json",
       "lockfile": null,
-      "languages": ["typescript", "tsx", "css", "dockerfile", "markdown", "yaml", "json"],
+      "languages": [
+        "typescript",
+        "tsx",
+        "css",
+        "dockerfile",
+        "markdown",
+        "yaml",
+        "json"
+      ],
       "toolchains": [],
       "technologies": [
         "deno",
@@ -34,9 +42,24 @@
         "codecov",
         "dependabot"
       ],
-      "start": {"command": "deno task start", "declared_in": "deno.json:10", "port": 8000},
-      "build": {"command": "deno task build", "declared_in": "deno.json:16"},
-      "test": {"command": "deno task test", "declared_in": "deno.json:11", "runner": "deno test", "source": "project"}
+      "start": {
+        "command": "deno task start",
+        "declared_in": "deno.json:10",
+        "port": 8000
+      },
+      "build": {
+        "command": "deno task build",
+        "declared_in": "deno.json:16"
+      },
+      "test": {
+        "command": "deno task test",
+        "declared_in": "deno.json:11",
+        "runner": "deno test",
+        "source": "project"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Deno Fresh SaaS starter web app (Deno Hunt) with Deno KV storage, GitHub OAuth sign-in and optional Stripe billing."
     }
   ],
   "module_edges": [],
@@ -45,22 +68,41 @@
       "name": "GitHub OAuth",
       "registry": "github.oauth",
       "type": "autenticazione",
-      "declared_in": ["deno.json:39", "plugins/kv_oauth.ts:4", ".example.env:1"],
-      "used_by": ["plugins/kv_oauth.ts:34", "plugins/kv_oauth.ts:39", "plugins/kv_oauth.ts:67", "utils/github.ts::isGitHubSetup"]
+      "declared_in": [
+        "deno.json:39",
+        "plugins/kv_oauth.ts:4",
+        ".example.env:1"
+      ],
+      "used_by": [
+        "plugins/kv_oauth.ts:34",
+        "plugins/kv_oauth.ts:39",
+        "plugins/kv_oauth.ts:67",
+        "utils/github.ts::isGitHubSetup"
+      ]
     },
     {
       "name": "GitHub",
       "registry": "github",
       "type": "servizio o API",
       "url": "https://api.github.com",
-      "declared_in": ["utils/github.ts:35", "components/GitHubAvatarImg.tsx:17"],
-      "used_by": ["utils/github.ts::getGitHubUser", "components/GitHubAvatarImg.tsx::GitHubAvatarImg"]
+      "declared_in": [
+        "utils/github.ts:35",
+        "components/GitHubAvatarImg.tsx:17"
+      ],
+      "used_by": [
+        "utils/github.ts::getGitHubUser",
+        "components/GitHubAvatarImg.tsx::GitHubAvatarImg"
+      ]
     },
     {
       "name": "Stripe",
       "registry": "stripe",
       "type": "gateway",
-      "declared_in": ["deno.json:38", "utils/stripe.ts:2", "utils/stripe.ts:17"],
+      "declared_in": [
+        "deno.json:38",
+        "utils/stripe.ts:2",
+        "utils/stripe.ts:17"
+      ],
       "used_by": [
         "plugins/kv_oauth.ts:54",
         "routes/pricing.tsx:166",
@@ -75,419 +117,2035 @@
       "name": "Google Analytics",
       "registry": "google.analytics",
       "type": "servizio o API",
-      "declared_in": ["fresh.config.ts:8", "fresh.config.ts:12"],
-      "used_by": ["fresh.config.ts:12"]
+      "declared_in": [
+        "fresh.config.ts:8",
+        "fresh.config.ts:12"
+      ],
+      "used_by": [
+        "fresh.config.ts:12"
+      ]
     },
     {
       "name": "Hacker News API",
       "type": "servizio o API",
       "url": "https://hacker-news.firebaseio.com/v0",
-      "declared_in": ["tasks/db_seed.ts:7"],
-      "used_by": ["tasks/db_seed.ts:21", "tasks/db_seed.ts:27"]
+      "declared_in": [
+        "tasks/db_seed.ts:7"
+      ],
+      "used_by": [
+        "tasks/db_seed.ts:21",
+        "tasks/db_seed.ts:27"
+      ]
     },
     {
       "name": "Deno Deploy",
       "registry": "denodeploy",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/deploy.yml:31"],
-      "used_by": [".github/workflows/deploy.yml:31"]
+      "declared_in": [
+        ".github/workflows/deploy.yml:31"
+      ],
+      "used_by": [
+        ".github/workflows/deploy.yml:31"
+      ]
     },
     {
       "name": "Github Actions",
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/ci.yml:1", ".github/workflows/deploy.yml:1"],
-      "used_by": [".github/workflows/ci.yml", ".github/workflows/deploy.yml"]
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/deploy.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy.yml"
+      ]
     },
     {
       "name": "Codecov",
       "registry": "codecov",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/ci.yml:35", ".github/codecov.yml:1"],
-      "used_by": [".github/workflows/ci.yml:35"]
+      "declared_in": [
+        ".github/workflows/ci.yml:35",
+        ".github/codecov.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:35"
+      ]
     },
     {
       "name": "Dependabot",
       "registry": "dependabot",
       "type": "servizio o API",
-      "declared_in": [".github/dependabot.yml:3"],
+      "declared_in": [
+        ".github/dependabot.yml:3"
+      ],
       "used_by": []
     },
     {
       "name": "Docker Hub",
       "registry": "docker-hub",
       "type": "altro",
-      "declared_in": ["Dockerfile:1"],
-      "used_by": ["Dockerfile:1"]
+      "declared_in": [
+        "Dockerfile:1"
+      ],
+      "used_by": [
+        "Dockerfile:1"
+      ]
     }
   ],
   "entry_points": {
     "route": [
-      {"module": ".", "method": "GET", "path": "/", "kind": "page", "handler": "routes/index.tsx", "at": "routes/index.tsx:9", "literal": "defineRoute"},
-      {"module": ".", "method": "GET", "path": "/welcome", "kind": "page", "handler": "routes/welcome.tsx", "at": "routes/welcome.tsx:48", "literal": "defineRoute"},
-      {"module": ".", "method": "GET", "path": "/submit", "kind": "page", "handler": "routes/submit.tsx", "at": "routes/submit.tsx:47", "literal": "defineRoute"},
-      {"module": ".", "method": "POST", "path": "/submit", "kind": "form handler", "handler": "routes/submit.tsx::handler", "at": "routes/submit.tsx:20", "literal": "POST", "auth": "assertSignedIn"},
-      {"module": ".", "method": "GET", "path": "/users/:login", "kind": "page", "handler": "routes/users/[login].tsx", "at": "routes/users/[login].tsx:39", "literal": "defineRoute"},
-      {"module": ".", "method": "GET", "path": "/account", "kind": "page", "handler": "routes/account/index.tsx", "at": "routes/account/index.tsx:9", "literal": "defineRoute", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "GET", "path": "/account/upgrade", "kind": "route handler", "handler": "routes/account/upgrade.ts", "at": "routes/account/upgrade.ts:11", "literal": "defineRoute", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "GET", "path": "/account/manage", "kind": "route handler", "handler": "routes/account/manage.ts", "at": "routes/account/manage.ts:7", "literal": "defineRoute", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "GET", "path": "/pricing", "kind": "page", "handler": "routes/pricing.tsx", "at": "routes/pricing.tsx:163", "literal": "defineRoute"},
-      {"module": ".", "method": "GET", "path": "/dashboard", "kind": "redirect", "handler": "routes/dashboard/index.tsx::handler", "at": "routes/dashboard/index.tsx:6", "literal": "GET", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "GET", "path": "/dashboard/stats", "kind": "page", "handler": "routes/dashboard/stats.tsx", "at": "routes/dashboard/stats.tsx:12", "literal": "defineRoute", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "GET", "path": "/dashboard/users", "kind": "page", "handler": "routes/dashboard/users.tsx", "at": "routes/dashboard/users.tsx:8", "literal": "defineRoute", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "GET", "path": "/blog", "kind": "page", "handler": "routes/blog/index.tsx", "at": "routes/blog/index.tsx:31", "literal": "defineRoute"},
-      {"module": ".", "method": "GET", "path": "/blog/:slug", "kind": "page", "handler": "routes/blog/[slug].tsx", "at": "routes/blog/[slug].tsx:8", "literal": "defineRoute"},
-      {"module": ".", "method": "GET", "path": "/feed", "kind": "Atom XML feed", "handler": "routes/feed.ts", "at": "routes/feed.ts:10", "literal": "defineRoute"},
-      {"module": ".", "method": "GET", "path": "/signin", "kind": "plugin route", "handler": "plugins/kv_oauth.ts:34", "at": "plugins/kv_oauth.ts:33"},
-      {"module": ".", "method": "GET", "path": "/callback", "kind": "plugin route", "handler": "plugins/kv_oauth.ts:38", "at": "plugins/kv_oauth.ts:37"},
-      {"module": ".", "method": "GET", "path": "/signout", "kind": "plugin route", "handler": "plugins/kv_oauth.ts:67", "at": "plugins/kv_oauth.ts:66"},
-      {"module": ".", "method": "GET", "path": "/api/items", "kind": "REST API", "handler": "routes/api/items/index.ts::handler", "at": "routes/api/items/index.ts:8", "literal": "GET"},
-      {"module": ".", "method": "GET", "path": "/api/items/:id", "kind": "REST API", "handler": "routes/api/items/[id].ts::handler", "at": "routes/api/items/[id].ts:6", "literal": "GET"},
-      {"module": ".", "method": "GET", "path": "/api/users", "kind": "REST API", "handler": "routes/api/users/index.ts::handler", "at": "routes/api/users/index.ts:7", "literal": "GET"},
-      {"module": ".", "method": "GET", "path": "/api/users/:login", "kind": "REST API", "handler": "routes/api/users/[login]/index.ts::handler", "at": "routes/api/users/[login]/index.ts:6", "literal": "GET"},
-      {"module": ".", "method": "GET", "path": "/api/users/:login/items", "kind": "REST API", "handler": "routes/api/users/[login]/items.ts::handler", "at": "routes/api/users/[login]/items.ts:7", "literal": "GET"},
-      {"module": ".", "method": "GET", "path": "/api/me/votes", "kind": "REST API", "handler": "routes/api/me/votes.ts::handler", "at": "routes/api/me/votes.ts:7", "literal": "GET", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "POST", "path": "/api/vote", "kind": "REST API", "handler": "routes/api/vote.ts::handler", "at": "routes/api/vote.ts:9", "literal": "POST", "auth": "ensureSignedIn", "middleware": "plugins/session.ts::ensureSignedIn"},
-      {"module": ".", "method": "POST", "path": "/api/stripe-webhooks", "kind": "webhook", "handler": "routes/api/stripe-webhooks.ts::handler", "at": "routes/api/stripe-webhooks.ts:18", "literal": "POST", "auth": "Stripe-Signature header"},
-      {"module": ".", "method": "GET", "path": "/*", "kind": "static files served by Fresh", "handler": null, "static": "static", "at": "static"}
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/",
+        "kind": "page",
+        "handler": "routes/index.tsx",
+        "at": "routes/index.tsx:9",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/welcome",
+        "kind": "page",
+        "handler": "routes/welcome.tsx",
+        "at": "routes/welcome.tsx:48",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/submit",
+        "kind": "page",
+        "handler": "routes/submit.tsx",
+        "at": "routes/submit.tsx:47",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "POST",
+        "path": "/submit",
+        "kind": "form handler",
+        "handler": "routes/submit.tsx::handler",
+        "at": "routes/submit.tsx:20",
+        "literal": "POST",
+        "auth": "assertSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/users/:login",
+        "kind": "page",
+        "handler": "routes/users/[login].tsx",
+        "at": "routes/users/[login].tsx:39",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/account",
+        "kind": "page",
+        "handler": "routes/account/index.tsx",
+        "at": "routes/account/index.tsx:9",
+        "literal": "defineRoute",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/account/upgrade",
+        "kind": "route handler",
+        "handler": "routes/account/upgrade.ts",
+        "at": "routes/account/upgrade.ts:11",
+        "literal": "defineRoute",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/account/manage",
+        "kind": "route handler",
+        "handler": "routes/account/manage.ts",
+        "at": "routes/account/manage.ts:7",
+        "literal": "defineRoute",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/pricing",
+        "kind": "page",
+        "handler": "routes/pricing.tsx",
+        "at": "routes/pricing.tsx:163",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/dashboard",
+        "kind": "redirect",
+        "handler": "routes/dashboard/index.tsx::handler",
+        "at": "routes/dashboard/index.tsx:6",
+        "literal": "GET",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/dashboard/stats",
+        "kind": "page",
+        "handler": "routes/dashboard/stats.tsx",
+        "at": "routes/dashboard/stats.tsx:12",
+        "literal": "defineRoute",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/dashboard/users",
+        "kind": "page",
+        "handler": "routes/dashboard/users.tsx",
+        "at": "routes/dashboard/users.tsx:8",
+        "literal": "defineRoute",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/blog",
+        "kind": "page",
+        "handler": "routes/blog/index.tsx",
+        "at": "routes/blog/index.tsx:31",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/blog/:slug",
+        "kind": "page",
+        "handler": "routes/blog/[slug].tsx",
+        "at": "routes/blog/[slug].tsx:8",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/feed",
+        "kind": "Atom XML feed",
+        "handler": "routes/feed.ts",
+        "at": "routes/feed.ts:10",
+        "literal": "defineRoute"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/signin",
+        "kind": "plugin route",
+        "handler": "plugins/kv_oauth.ts:34",
+        "at": "plugins/kv_oauth.ts:33"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/callback",
+        "kind": "plugin route",
+        "handler": "plugins/kv_oauth.ts:38",
+        "at": "plugins/kv_oauth.ts:37"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/signout",
+        "kind": "plugin route",
+        "handler": "plugins/kv_oauth.ts:67",
+        "at": "plugins/kv_oauth.ts:66"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/api/items",
+        "kind": "REST API",
+        "handler": "routes/api/items/index.ts::handler",
+        "at": "routes/api/items/index.ts:8",
+        "literal": "GET"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/api/items/:id",
+        "kind": "REST API",
+        "handler": "routes/api/items/[id].ts::handler",
+        "at": "routes/api/items/[id].ts:6",
+        "literal": "GET"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/api/users",
+        "kind": "REST API",
+        "handler": "routes/api/users/index.ts::handler",
+        "at": "routes/api/users/index.ts:7",
+        "literal": "GET"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/api/users/:login",
+        "kind": "REST API",
+        "handler": "routes/api/users/[login]/index.ts::handler",
+        "at": "routes/api/users/[login]/index.ts:6",
+        "literal": "GET"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/api/users/:login/items",
+        "kind": "REST API",
+        "handler": "routes/api/users/[login]/items.ts::handler",
+        "at": "routes/api/users/[login]/items.ts:7",
+        "literal": "GET"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/api/me/votes",
+        "kind": "REST API",
+        "handler": "routes/api/me/votes.ts::handler",
+        "at": "routes/api/me/votes.ts:7",
+        "literal": "GET",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "POST",
+        "path": "/api/vote",
+        "kind": "REST API",
+        "handler": "routes/api/vote.ts::handler",
+        "at": "routes/api/vote.ts:9",
+        "literal": "POST",
+        "auth": "ensureSignedIn",
+        "middleware": "plugins/session.ts::ensureSignedIn"
+      },
+      {
+        "module": ".",
+        "method": "POST",
+        "path": "/api/stripe-webhooks",
+        "kind": "webhook",
+        "handler": "routes/api/stripe-webhooks.ts::handler",
+        "at": "routes/api/stripe-webhooks.ts:18",
+        "literal": "POST",
+        "auth": "Stripe-Signature header"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/*",
+        "kind": "static files served by Fresh",
+        "handler": null,
+        "static": "static",
+        "at": "static"
+      }
     ],
     "page": [
-      {"module": ".", "template": "routes/index.tsx", "route": "/", "title": "Deno Hunt (Beta)", "layout": "routes/_app.tsx", "islands": ["islands/ItemsList.tsx"]},
-      {"module": ".", "template": "routes/welcome.tsx", "route": "/welcome", "title": "Welcome ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx"},
-      {"module": ".", "template": "routes/submit.tsx", "route": "/submit", "title": "Submit ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx"},
-      {"module": ".", "template": "routes/users/[login].tsx", "route": "/users/:login", "title": "{login} ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx", "islands": ["islands/ItemsList.tsx"]},
-      {"module": ".", "template": "routes/account/index.tsx", "route": "/account", "title": "Account ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx"},
-      {"module": ".", "template": "routes/pricing.tsx", "route": "/pricing", "title": "Pricing ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx"},
-      {"module": ".", "template": "routes/dashboard/stats.tsx", "route": "/dashboard/stats", "title": "Dashboard ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx", "islands": ["islands/Chart.tsx"]},
-      {"module": ".", "template": "routes/dashboard/users.tsx", "route": "/dashboard/users", "title": "Users ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx", "islands": ["islands/UsersTable.tsx"]},
-      {"module": ".", "template": "routes/blog/index.tsx", "route": "/blog", "title": "Blog ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx"},
-      {"module": ".", "template": "routes/blog/[slug].tsx", "route": "/blog/:slug", "title": "{post.title} ▲ Deno Hunt (Beta)", "layout": "routes/_app.tsx"},
-      {"module": ".", "template": "routes/_404.tsx", "route": null, "title": "Page not found", "layout": "routes/_app.tsx"},
-      {"module": ".", "template": "routes/_500.tsx", "route": null, "title": "Server error", "layout": "routes/_app.tsx"}
+      {
+        "module": ".",
+        "template": "routes/index.tsx",
+        "route": "/",
+        "title": "Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx",
+        "islands": [
+          "islands/ItemsList.tsx"
+        ]
+      },
+      {
+        "module": ".",
+        "template": "routes/welcome.tsx",
+        "route": "/welcome",
+        "title": "Welcome ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx"
+      },
+      {
+        "module": ".",
+        "template": "routes/submit.tsx",
+        "route": "/submit",
+        "title": "Submit ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx"
+      },
+      {
+        "module": ".",
+        "template": "routes/users/[login].tsx",
+        "route": "/users/:login",
+        "title": "{login} ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx",
+        "islands": [
+          "islands/ItemsList.tsx"
+        ]
+      },
+      {
+        "module": ".",
+        "template": "routes/account/index.tsx",
+        "route": "/account",
+        "title": "Account ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx"
+      },
+      {
+        "module": ".",
+        "template": "routes/pricing.tsx",
+        "route": "/pricing",
+        "title": "Pricing ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx"
+      },
+      {
+        "module": ".",
+        "template": "routes/dashboard/stats.tsx",
+        "route": "/dashboard/stats",
+        "title": "Dashboard ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx",
+        "islands": [
+          "islands/Chart.tsx"
+        ]
+      },
+      {
+        "module": ".",
+        "template": "routes/dashboard/users.tsx",
+        "route": "/dashboard/users",
+        "title": "Users ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx",
+        "islands": [
+          "islands/UsersTable.tsx"
+        ]
+      },
+      {
+        "module": ".",
+        "template": "routes/blog/index.tsx",
+        "route": "/blog",
+        "title": "Blog ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx"
+      },
+      {
+        "module": ".",
+        "template": "routes/blog/[slug].tsx",
+        "route": "/blog/:slug",
+        "title": "{post.title} ▲ Deno Hunt (Beta)",
+        "layout": "routes/_app.tsx"
+      },
+      {
+        "module": ".",
+        "template": "routes/_404.tsx",
+        "route": null,
+        "title": "Page not found",
+        "layout": "routes/_app.tsx"
+      },
+      {
+        "module": ".",
+        "template": "routes/_500.tsx",
+        "route": null,
+        "title": "Server error",
+        "layout": "routes/_app.tsx"
+      }
     ],
     "layout": [
-      {"module": ".", "template": "routes/_app.tsx", "at": "routes/_app.tsx:7", "components": ["components/Header.tsx", "components/Footer.tsx"]}
+      {
+        "module": ".",
+        "template": "routes/_app.tsx",
+        "at": "routes/_app.tsx:7",
+        "components": [
+          "components/Header.tsx",
+          "components/Footer.tsx"
+        ]
+      }
     ],
     "island": [
-      {"module": ".", "symbol": "islands/ItemsList.tsx::ItemsList", "at": "islands/ItemsList.tsx:130", "used_by": ["routes/index.tsx:36", "routes/users/[login].tsx:70"]},
-      {"module": ".", "symbol": "islands/UsersTable.tsx::UsersTable", "at": "islands/UsersTable.tsx:45", "used_by": ["routes/dashboard/users.tsx:34"]},
-      {"module": ".", "symbol": "islands/Chart.tsx", "at": "islands/Chart.tsx:2", "used_by": ["routes/dashboard/stats.tsx:62"]}
+      {
+        "module": ".",
+        "symbol": "islands/ItemsList.tsx::ItemsList",
+        "at": "islands/ItemsList.tsx:130",
+        "used_by": [
+          "routes/index.tsx:36",
+          "routes/users/[login].tsx:70"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "islands/UsersTable.tsx::UsersTable",
+        "at": "islands/UsersTable.tsx:45",
+        "used_by": [
+          "routes/dashboard/users.tsx:34"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "islands/Chart.tsx",
+        "at": "islands/Chart.tsx:2",
+        "used_by": [
+          "routes/dashboard/stats.tsx:62"
+        ]
+      }
     ],
     "plugin": [
-      {"module": ".", "name": "ga4", "at": "fresh.config.ts:12", "what": "Google Analytics 4 Measurement Protocol plugin"},
-      {"module": ".", "name": "kv-oauth", "symbol": "plugins/kv_oauth.ts", "at": "fresh.config.ts:13", "what": "Registers /signin, /callback, and /signout GitHub OAuth routes"},
-      {"module": ".", "name": "session", "symbol": "plugins/session.ts", "at": "fresh.config.ts:14", "what": "Resolves sessionUser on / and guards /account, /dashboard, /api/me, and /api/vote"},
-      {"module": ".", "name": "tailwind", "at": "fresh.config.ts:15", "what": "Compiles Tailwind CSS classes from routes, islands, and components"},
-      {"module": ".", "name": "error-handling", "symbol": "plugins/error_handling.ts", "at": "fresh.config.ts:16", "what": "Redirects UnauthorizedError on pages to /signin and converts API errors to HTTP status responses"},
-      {"module": ".", "name": "security-headers", "symbol": "plugins/security_headers.ts", "at": "fresh.config.ts:17", "what": "Sets HTTP security headers on non-API HTML routes"}
+      {
+        "module": ".",
+        "name": "ga4",
+        "at": "fresh.config.ts:12",
+        "what": "Google Analytics 4 Measurement Protocol plugin"
+      },
+      {
+        "module": ".",
+        "name": "kv-oauth",
+        "symbol": "plugins/kv_oauth.ts",
+        "at": "fresh.config.ts:13",
+        "what": "Registers /signin, /callback, and /signout GitHub OAuth routes"
+      },
+      {
+        "module": ".",
+        "name": "session",
+        "symbol": "plugins/session.ts",
+        "at": "fresh.config.ts:14",
+        "what": "Resolves sessionUser on / and guards /account, /dashboard, /api/me, and /api/vote"
+      },
+      {
+        "module": ".",
+        "name": "tailwind",
+        "at": "fresh.config.ts:15",
+        "what": "Compiles Tailwind CSS classes from routes, islands, and components"
+      },
+      {
+        "module": ".",
+        "name": "error-handling",
+        "symbol": "plugins/error_handling.ts",
+        "at": "fresh.config.ts:16",
+        "what": "Redirects UnauthorizedError on pages to /signin and converts API errors to HTTP status responses"
+      },
+      {
+        "module": ".",
+        "name": "security-headers",
+        "symbol": "plugins/security_headers.ts",
+        "at": "fresh.config.ts:17",
+        "what": "Sets HTTP security headers on non-API HTML routes"
+      }
     ],
     "hook": [
-      {"module": ".", "symbol": "plugins/session.ts::setSessionState", "at": "plugins/session.ts:23", "runs": "before every route under / to populate ctx.state.sessionUser from site-session cookie"},
-      {"module": ".", "symbol": "plugins/session.ts::ensureSignedIn", "at": "plugins/session.ts:42", "runs": "before /account, /dashboard, /api/me, and /api/vote to enforce authentication"},
-      {"module": ".", "symbol": "plugins/error_handling.ts", "at": "plugins/error_handling.ts:31", "runs": "around every route under / to catch UnauthorizedError and redirect to /signin"},
-      {"module": ".", "symbol": "plugins/error_handling.ts::toErrorStatus", "at": "plugins/error_handling.ts:46", "runs": "around every route under /api to map NotFound, UnauthorizedError, and BadRequestError via toErrorStatus to HTTP status responses"},
-      {"module": ".", "symbol": "middlewares/security_headers.ts", "at": "middlewares/security_headers.ts:4", "runs": "on non-API route responses to add HSTS, Referrer-Policy, X-Content-Type-Options, X-Frame-Options, and X-XSS-Protection"}
+      {
+        "module": ".",
+        "symbol": "plugins/session.ts::setSessionState",
+        "at": "plugins/session.ts:23",
+        "runs": "before every route under / to populate ctx.state.sessionUser from site-session cookie"
+      },
+      {
+        "module": ".",
+        "symbol": "plugins/session.ts::ensureSignedIn",
+        "at": "plugins/session.ts:42",
+        "runs": "before /account, /dashboard, /api/me, and /api/vote to enforce authentication"
+      },
+      {
+        "module": ".",
+        "symbol": "plugins/error_handling.ts",
+        "at": "plugins/error_handling.ts:31",
+        "runs": "around every route under / to catch UnauthorizedError and redirect to /signin"
+      },
+      {
+        "module": ".",
+        "symbol": "plugins/error_handling.ts::toErrorStatus",
+        "at": "plugins/error_handling.ts:46",
+        "runs": "around every route under /api to map NotFound, UnauthorizedError, and BadRequestError via toErrorStatus to HTTP status responses"
+      },
+      {
+        "module": ".",
+        "symbol": "middlewares/security_headers.ts",
+        "at": "middlewares/security_headers.ts:4",
+        "runs": "on non-API route responses to add HSTS, Referrer-Policy, X-Content-Type-Options, X-Frame-Options, and X-XSS-Protection"
+      }
     ],
     "action": [
-      {"label": "Logo", "in": "components/Header.tsx", "at": "components/Header.tsx:28", "does": "GET /"},
-      {"label": "Navigation menu toggle", "in": "components/Header.tsx", "at": "components/Header.tsx:38", "does": "toggles mobile navigation drawer checkbox"},
-      {"label": "Dashboard", "in": "components/Header.tsx", "at": "components/Header.tsx:62", "does": "GET /dashboard"},
-      {"label": "Pricing", "in": "components/Header.tsx", "at": "components/Header.tsx:70", "does": "GET /pricing (when Stripe is enabled)"},
-      {"label": "Account", "in": "components/Header.tsx", "at": "components/Header.tsx:79", "does": "GET /account (signed-in users)"},
-      {"label": "Sign in", "in": "components/Header.tsx", "at": "components/Header.tsx:86", "does": "GET /signin (visitors)"},
-      {"label": "Submit", "in": "components/Header.tsx", "at": "components/Header.tsx:92", "does": "GET /submit"},
-      {"label": "Blog", "in": "components/Footer.tsx", "at": "components/Footer.tsx:58", "does": "GET /blog"},
-      {"label": "RSS Feed", "in": "components/Footer.tsx", "at": "components/Footer.tsx:63", "does": "GET /feed"},
-      {"label": "Discord", "in": "components/Footer.tsx", "at": "components/Footer.tsx:67", "does": "opens https://discord.gg/deno"},
-      {"label": "GitHub repo", "in": "components/Footer.tsx", "at": "components/Footer.tsx:76", "does": "opens https://github.com/denoland/saaskit"},
-      {"label": "Made with Fresh", "in": "components/Footer.tsx", "at": "components/Footer.tsx:84", "does": "opens https://fresh.deno.dev"},
-      {"label": "Submit your project", "in": "islands/ItemsList.tsx", "at": "islands/ItemsList.tsx:23", "does": "GET /submit (when list is empty)"},
-      {"label": "Sign in to vote (▲)", "in": "islands/ItemsList.tsx", "at": "islands/ItemsList.tsx:76", "does": "GET /signin (visitors)"},
-      {"label": "Upvote (▲)", "in": "islands/ItemsList.tsx", "at": "islands/ItemsList.tsx:48", "does": "POST /api/vote?item_id=<id>", "handler": "islands/ItemsList.tsx::VoteButton"},
-      {"label": "Item link", "in": "islands/ItemsList.tsx", "at": "islands/ItemsList.tsx:94", "does": "opens external submitted project URL"},
-      {"label": "Author username", "in": "islands/ItemsList.tsx", "at": "islands/ItemsList.tsx:113", "does": "GET /users/:login"},
-      {"label": "Load more (items)", "in": "islands/ItemsList.tsx", "at": "islands/ItemsList.tsx:188", "does": "GET /api/items?cursor=... or /api/users/:login/items?cursor=...", "handler": "islands/ItemsList.tsx::ItemsList"},
-      {"label": "Sign in to submit", "in": "routes/submit.tsx", "at": "routes/submit.tsx:122", "does": "GET /signin (visitors)"},
-      {"label": "Submit project form", "in": "routes/submit.tsx", "at": "routes/submit.tsx:77", "does": "POST /submit"},
-      {"label": "GitHub profile icon", "in": "routes/users/[login].tsx", "at": "routes/users/[login].tsx:26", "does": "opens https://github.com/{login}"},
-      {"label": "Go to my profile", "in": "routes/account/index.tsx", "at": "routes/account/index.tsx:29", "does": "GET /users/:login"},
-      {"label": "Upgrade / Manage", "in": "routes/account/index.tsx", "at": "routes/account/index.tsx:50", "does": "GET /account/upgrade or GET /account/manage (when Stripe is enabled)"},
-      {"label": "Sign out", "in": "routes/account/index.tsx", "at": "routes/account/index.tsx:60", "does": "GET /signout?success_url=/"},
-      {"label": "Manage (Free card)", "in": "routes/pricing.tsx", "at": "routes/pricing.tsx:46", "does": "GET /account/manage"},
-      {"label": "Manage (Premium card)", "in": "routes/pricing.tsx", "at": "routes/pricing.tsx:102", "does": "GET /account/manage"},
-      {"label": "Upgrade (Premium card)", "in": "routes/pricing.tsx", "at": "routes/pricing.tsx:110", "does": "GET /account/upgrade"},
-      {"label": "Andy / Asher links", "in": "routes/pricing.tsx", "at": "routes/pricing.tsx:142", "does": "GET /users/lambtron and GET /users/iuioiua"},
-      {"label": "Contact us", "in": "routes/pricing.tsx", "at": "routes/pricing.tsx:153", "does": "opens mailto:andy@deno.com"},
-      {"label": "Stats / Users dashboard tabs", "in": "components/TabsBar.tsx", "at": "components/TabsBar.tsx:15", "does": "GET /dashboard/stats or GET /dashboard/users via Fresh Partials"},
-      {"label": "User row link", "in": "islands/UsersTable.tsx", "at": "islands/UsersTable.tsx:19", "does": "GET /users/:login"},
-      {"label": "Load more (users)", "in": "islands/UsersTable.tsx", "at": "islands/UsersTable.tsx:88", "does": "GET /api/users?cursor=...", "handler": "islands/UsersTable.tsx::UsersTable"},
-      {"label": "Blog post card", "in": "routes/blog/index.tsx", "at": "routes/blog/index.tsx:9", "does": "GET /blog/:slug"},
-      {"label": "Share on Facebook / LinkedIn / Reddit / Twitter", "in": "components/Share.tsx", "at": "components/Share.tsx:23", "does": "opens external social share dialogs"},
-      {"label": "Return home (404)", "in": "routes/_404.tsx", "at": "routes/_404.tsx:8", "does": "GET /"},
-      {"label": "Return home (500)", "in": "routes/_500.tsx", "at": "routes/_500.tsx:10", "does": "GET /"}
+      {
+        "label": "Logo",
+        "in": "components/Header.tsx",
+        "at": "components/Header.tsx:28",
+        "does": "GET /"
+      },
+      {
+        "label": "Navigation menu toggle",
+        "in": "components/Header.tsx",
+        "at": "components/Header.tsx:38",
+        "does": "toggles mobile navigation drawer checkbox"
+      },
+      {
+        "label": "Dashboard",
+        "in": "components/Header.tsx",
+        "at": "components/Header.tsx:62",
+        "does": "GET /dashboard"
+      },
+      {
+        "label": "Pricing",
+        "in": "components/Header.tsx",
+        "at": "components/Header.tsx:70",
+        "does": "GET /pricing (when Stripe is enabled)"
+      },
+      {
+        "label": "Account",
+        "in": "components/Header.tsx",
+        "at": "components/Header.tsx:79",
+        "does": "GET /account (signed-in users)"
+      },
+      {
+        "label": "Sign in",
+        "in": "components/Header.tsx",
+        "at": "components/Header.tsx:86",
+        "does": "GET /signin (visitors)"
+      },
+      {
+        "label": "Submit",
+        "in": "components/Header.tsx",
+        "at": "components/Header.tsx:92",
+        "does": "GET /submit"
+      },
+      {
+        "label": "Blog",
+        "in": "components/Footer.tsx",
+        "at": "components/Footer.tsx:58",
+        "does": "GET /blog"
+      },
+      {
+        "label": "RSS Feed",
+        "in": "components/Footer.tsx",
+        "at": "components/Footer.tsx:63",
+        "does": "GET /feed"
+      },
+      {
+        "label": "Discord",
+        "in": "components/Footer.tsx",
+        "at": "components/Footer.tsx:67",
+        "does": "opens https://discord.gg/deno"
+      },
+      {
+        "label": "GitHub repo",
+        "in": "components/Footer.tsx",
+        "at": "components/Footer.tsx:76",
+        "does": "opens https://github.com/denoland/saaskit"
+      },
+      {
+        "label": "Made with Fresh",
+        "in": "components/Footer.tsx",
+        "at": "components/Footer.tsx:84",
+        "does": "opens https://fresh.deno.dev"
+      },
+      {
+        "label": "Submit your project",
+        "in": "islands/ItemsList.tsx",
+        "at": "islands/ItemsList.tsx:23",
+        "does": "GET /submit (when list is empty)"
+      },
+      {
+        "label": "Sign in to vote (▲)",
+        "in": "islands/ItemsList.tsx",
+        "at": "islands/ItemsList.tsx:76",
+        "does": "GET /signin (visitors)"
+      },
+      {
+        "label": "Upvote (▲)",
+        "in": "islands/ItemsList.tsx",
+        "at": "islands/ItemsList.tsx:48",
+        "does": "POST /api/vote?item_id=<id>",
+        "handler": "islands/ItemsList.tsx::VoteButton"
+      },
+      {
+        "label": "Item link",
+        "in": "islands/ItemsList.tsx",
+        "at": "islands/ItemsList.tsx:94",
+        "does": "opens external submitted project URL"
+      },
+      {
+        "label": "Author username",
+        "in": "islands/ItemsList.tsx",
+        "at": "islands/ItemsList.tsx:113",
+        "does": "GET /users/:login"
+      },
+      {
+        "label": "Load more (items)",
+        "in": "islands/ItemsList.tsx",
+        "at": "islands/ItemsList.tsx:188",
+        "does": "GET /api/items?cursor=... or /api/users/:login/items?cursor=...",
+        "handler": "islands/ItemsList.tsx::ItemsList"
+      },
+      {
+        "label": "Sign in to submit",
+        "in": "routes/submit.tsx",
+        "at": "routes/submit.tsx:122",
+        "does": "GET /signin (visitors)"
+      },
+      {
+        "label": "Submit project form",
+        "in": "routes/submit.tsx",
+        "at": "routes/submit.tsx:77",
+        "does": "POST /submit"
+      },
+      {
+        "label": "GitHub profile icon",
+        "in": "routes/users/[login].tsx",
+        "at": "routes/users/[login].tsx:26",
+        "does": "opens https://github.com/{login}"
+      },
+      {
+        "label": "Go to my profile",
+        "in": "routes/account/index.tsx",
+        "at": "routes/account/index.tsx:29",
+        "does": "GET /users/:login"
+      },
+      {
+        "label": "Upgrade / Manage",
+        "in": "routes/account/index.tsx",
+        "at": "routes/account/index.tsx:50",
+        "does": "GET /account/upgrade or GET /account/manage (when Stripe is enabled)"
+      },
+      {
+        "label": "Sign out",
+        "in": "routes/account/index.tsx",
+        "at": "routes/account/index.tsx:60",
+        "does": "GET /signout?success_url=/"
+      },
+      {
+        "label": "Manage (Free card)",
+        "in": "routes/pricing.tsx",
+        "at": "routes/pricing.tsx:46",
+        "does": "GET /account/manage"
+      },
+      {
+        "label": "Manage (Premium card)",
+        "in": "routes/pricing.tsx",
+        "at": "routes/pricing.tsx:102",
+        "does": "GET /account/manage"
+      },
+      {
+        "label": "Upgrade (Premium card)",
+        "in": "routes/pricing.tsx",
+        "at": "routes/pricing.tsx:110",
+        "does": "GET /account/upgrade"
+      },
+      {
+        "label": "Andy / Asher links",
+        "in": "routes/pricing.tsx",
+        "at": "routes/pricing.tsx:142",
+        "does": "GET /users/lambtron and GET /users/iuioiua"
+      },
+      {
+        "label": "Contact us",
+        "in": "routes/pricing.tsx",
+        "at": "routes/pricing.tsx:153",
+        "does": "opens mailto:andy@deno.com"
+      },
+      {
+        "label": "Stats / Users dashboard tabs",
+        "in": "components/TabsBar.tsx",
+        "at": "components/TabsBar.tsx:15",
+        "does": "GET /dashboard/stats or GET /dashboard/users via Fresh Partials"
+      },
+      {
+        "label": "User row link",
+        "in": "islands/UsersTable.tsx",
+        "at": "islands/UsersTable.tsx:19",
+        "does": "GET /users/:login"
+      },
+      {
+        "label": "Load more (users)",
+        "in": "islands/UsersTable.tsx",
+        "at": "islands/UsersTable.tsx:88",
+        "does": "GET /api/users?cursor=...",
+        "handler": "islands/UsersTable.tsx::UsersTable"
+      },
+      {
+        "label": "Blog post card",
+        "in": "routes/blog/index.tsx",
+        "at": "routes/blog/index.tsx:9",
+        "does": "GET /blog/:slug"
+      },
+      {
+        "label": "Share on Facebook / LinkedIn / Reddit / Twitter",
+        "in": "components/Share.tsx",
+        "at": "components/Share.tsx:23",
+        "does": "opens external social share dialogs"
+      },
+      {
+        "label": "Return home (404)",
+        "in": "routes/_404.tsx",
+        "at": "routes/_404.tsx:8",
+        "does": "GET /"
+      },
+      {
+        "label": "Return home (500)",
+        "in": "routes/_500.tsx",
+        "at": "routes/_500.tsx:10",
+        "does": "GET /"
+      }
     ],
     "main": [
-      {"module": ".", "symbol": "main.ts", "at": "main.ts:21", "how": "production entry point (deno task preview, Deno Deploy)"},
-      {"module": ".", "symbol": "dev.ts", "at": "dev.ts:7", "how": "development and build entry point (deno task start, deno task build)"}
+      {
+        "module": ".",
+        "symbol": "main.ts",
+        "at": "main.ts:21",
+        "how": "production entry point (deno task preview, Deno Deploy)"
+      },
+      {
+        "module": ".",
+        "symbol": "dev.ts",
+        "at": "dev.ts:7",
+        "how": "development and build entry point (deno task start, deno task build)"
+      }
     ],
     "command": [
-      {"module": ".", "what": "deno task init:stripe", "symbol": "tasks/init_stripe.ts::main", "at": "tasks/init_stripe.ts:55"},
-      {"module": ".", "what": "deno task db:dump", "symbol": "tasks/db_dump.ts", "at": "tasks/db_dump.ts:18"},
-      {"module": ".", "what": "deno task db:restore", "symbol": "tasks/db_restore.ts", "at": "tasks/db_restore.ts:28"},
-      {"module": ".", "what": "deno task db:seed", "symbol": "tasks/db_seed.ts", "at": "tasks/db_seed.ts:21"},
-      {"module": ".", "what": "deno task db:migrate", "symbol": "tasks/db_migrate.ts", "at": "tasks/db_migrate.ts:1"},
-      {"module": ".", "what": "deno task db:reset", "symbol": "tasks/db_reset.ts", "at": "tasks/db_reset.ts:4"},
-      {"module": ".", "what": "deno task check:license", "symbol": "tasks/check_license.ts", "at": "tasks/check_license.ts:26"}
+      {
+        "module": ".",
+        "what": "deno task init:stripe",
+        "symbol": "tasks/init_stripe.ts::main",
+        "at": "tasks/init_stripe.ts:55"
+      },
+      {
+        "module": ".",
+        "what": "deno task db:dump",
+        "symbol": "tasks/db_dump.ts",
+        "at": "tasks/db_dump.ts:18"
+      },
+      {
+        "module": ".",
+        "what": "deno task db:restore",
+        "symbol": "tasks/db_restore.ts",
+        "at": "tasks/db_restore.ts:28"
+      },
+      {
+        "module": ".",
+        "what": "deno task db:seed",
+        "symbol": "tasks/db_seed.ts",
+        "at": "tasks/db_seed.ts:21"
+      },
+      {
+        "module": ".",
+        "what": "deno task db:migrate",
+        "symbol": "tasks/db_migrate.ts",
+        "at": "tasks/db_migrate.ts:1"
+      },
+      {
+        "module": ".",
+        "what": "deno task db:reset",
+        "symbol": "tasks/db_reset.ts",
+        "at": "tasks/db_reset.ts:4"
+      },
+      {
+        "module": ".",
+        "what": "deno task check:license",
+        "symbol": "tasks/check_license.ts",
+        "at": "tasks/check_license.ts:26"
+      }
     ],
     "event": [
-      {"module": ".", "what": "keydown Space/Enter on mobile navigation label", "symbol": "components/Header.tsx::Header", "at": "components/Header.tsx:52"},
-      {"module": ".", "what": "useEffect on mount loading voted items and first page of items", "symbol": "islands/ItemsList.tsx::ItemsList", "at": "islands/ItemsList.tsx:156"},
-      {"module": ".", "what": "useEffect on mount loading first page of users", "symbol": "islands/UsersTable.tsx::UsersTable", "at": "islands/UsersTable.tsx:67"}
+      {
+        "module": ".",
+        "what": "keydown Space/Enter on mobile navigation label",
+        "symbol": "components/Header.tsx::Header",
+        "at": "components/Header.tsx:52"
+      },
+      {
+        "module": ".",
+        "what": "useEffect on mount loading voted items and first page of items",
+        "symbol": "islands/ItemsList.tsx::ItemsList",
+        "at": "islands/ItemsList.tsx:156"
+      },
+      {
+        "module": ".",
+        "what": "useEffect on mount loading first page of users",
+        "symbol": "islands/UsersTable.tsx::UsersTable",
+        "at": "islands/UsersTable.tsx:67"
+      }
     ],
     "test": [
-      {"module": ".", "at": "utils/db_test.ts:25", "symbol": "utils/db_test.ts", "name": "[db] items", "runner": "deno test"},
-      {"module": ".", "at": "utils/db_test.ts:56", "symbol": "utils/db_test.ts", "name": "[db] user", "runner": "deno test"},
-      {"module": ".", "at": "utils/db_test.ts:96", "symbol": "utils/db_test.ts", "name": "[db] votes", "runner": "deno test"},
-      {"module": ".", "at": "utils/db_test.ts:126", "symbol": "utils/db_test.ts", "name": "[db] getAreVotedByUser()", "runner": "deno test"},
-      {"module": ".", "at": "utils/display_test.ts:6", "symbol": "utils/display_test.ts", "name": "[display] timeAgo()", "runner": "deno test"},
-      {"module": ".", "at": "utils/display_test.ts:28", "symbol": "utils/display_test.ts", "name": "[display] formatCurrency()", "runner": "deno test"},
-      {"module": ".", "at": "utils/github_test.ts:9", "symbol": "utils/github_test.ts", "name": "[plugins] getGitHubUser()", "runner": "deno test"},
-      {"module": ".", "at": "utils/http_test.ts:8", "symbol": "utils/http_test.ts", "name": "[http] redirect() defaults", "runner": "deno test"},
-      {"module": ".", "at": "utils/http_test.ts:18", "symbol": "utils/http_test.ts", "name": "[http] redirect()", "runner": "deno test"},
-      {"module": ".", "at": "utils/http_test.ts:29", "symbol": "utils/http_test.ts", "name": "[http] getCursor()", "runner": "deno test"},
-      {"module": ".", "at": "utils/http_test.ts:34", "symbol": "utils/http_test.ts", "name": "[http] fetchValues()", "runner": "deno test"},
-      {"module": ".", "at": "utils/posts_test.ts:6", "symbol": "utils/posts_test.ts", "name": "[blog] getPost()", "runner": "deno test"},
-      {"module": ".", "at": "utils/posts_test.ts:15", "symbol": "utils/posts_test.ts", "name": "[blog] getPosts()", "runner": "deno test"},
-      {"module": ".", "at": "utils/stripe_test.ts:5", "symbol": "utils/stripe_test.ts", "name": "[stripe] assertIsPrice()", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:101", "symbol": "e2e_test.ts", "name": "[e2e] security headers", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:118", "symbol": "e2e_test.ts", "name": "[e2e] GET /", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:126", "symbol": "e2e_test.ts", "name": "[e2e] GET /callback", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:204", "symbol": "e2e_test.ts", "name": "[e2e] GET /blog", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:214", "symbol": "e2e_test.ts", "name": "[e2e] GET /pricing", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:228", "symbol": "e2e_test.ts", "name": "[e2e] GET /signin", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:240", "symbol": "e2e_test.ts", "name": "[e2e] GET /signout", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:249", "symbol": "e2e_test.ts", "name": "[e2e] GET /dashboard", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:272", "symbol": "e2e_test.ts", "name": "[e2e] GET /dashboard/stats", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:297", "symbol": "e2e_test.ts", "name": "[e2e] GET /dashboard/users", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:322", "symbol": "e2e_test.ts", "name": "[e2e] GET /submit", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:332", "symbol": "e2e_test.ts", "name": "[e2e] GET /feed", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:342", "symbol": "e2e_test.ts", "name": "[e2e] GET /api/items", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:357", "symbol": "e2e_test.ts", "name": "[e2e] POST /submit", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:425", "symbol": "e2e_test.ts", "name": "[e2e] GET /api/items/[id]", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:447", "symbol": "e2e_test.ts", "name": "[e2e] GET /api/users", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:464", "symbol": "e2e_test.ts", "name": "[e2e] GET /api/users/[login]", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:487", "symbol": "e2e_test.ts", "name": "[e2e] GET /api/users/[login]/items", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:516", "symbol": "e2e_test.ts", "name": "[e2e] POST /api/vote", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:592", "symbol": "e2e_test.ts", "name": "[e2e] POST /api/stripe-webhooks", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:767", "symbol": "e2e_test.ts", "name": "[e2e] GET /account", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:808", "symbol": "e2e_test.ts", "name": "[e2e] GET /account/manage", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:854", "symbol": "e2e_test.ts", "name": "[e2e] GET /account/upgrade", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:947", "symbol": "e2e_test.ts", "name": "[e2e] GET /api/me/votes", "runner": "deno test"},
-      {"module": ".", "at": "e2e_test.ts:975", "symbol": "e2e_test.ts", "name": "[e2e] GET /welcome", "runner": "deno test"}
+      {
+        "module": ".",
+        "at": "utils/db_test.ts:25",
+        "symbol": "utils/db_test.ts",
+        "name": "[db] items",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/db_test.ts:56",
+        "symbol": "utils/db_test.ts",
+        "name": "[db] user",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/db_test.ts:96",
+        "symbol": "utils/db_test.ts",
+        "name": "[db] votes",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/db_test.ts:126",
+        "symbol": "utils/db_test.ts",
+        "name": "[db] getAreVotedByUser()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/display_test.ts:6",
+        "symbol": "utils/display_test.ts",
+        "name": "[display] timeAgo()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/display_test.ts:28",
+        "symbol": "utils/display_test.ts",
+        "name": "[display] formatCurrency()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/github_test.ts:9",
+        "symbol": "utils/github_test.ts",
+        "name": "[plugins] getGitHubUser()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/http_test.ts:8",
+        "symbol": "utils/http_test.ts",
+        "name": "[http] redirect() defaults",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/http_test.ts:18",
+        "symbol": "utils/http_test.ts",
+        "name": "[http] redirect()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/http_test.ts:29",
+        "symbol": "utils/http_test.ts",
+        "name": "[http] getCursor()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/http_test.ts:34",
+        "symbol": "utils/http_test.ts",
+        "name": "[http] fetchValues()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/posts_test.ts:6",
+        "symbol": "utils/posts_test.ts",
+        "name": "[blog] getPost()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/posts_test.ts:15",
+        "symbol": "utils/posts_test.ts",
+        "name": "[blog] getPosts()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "utils/stripe_test.ts:5",
+        "symbol": "utils/stripe_test.ts",
+        "name": "[stripe] assertIsPrice()",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:101",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] security headers",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:118",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:126",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /callback",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:204",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /blog",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:214",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /pricing",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:228",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /signin",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:240",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /signout",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:249",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /dashboard",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:272",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /dashboard/stats",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:297",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /dashboard/users",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:322",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /submit",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:332",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /feed",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:342",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /api/items",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:357",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] POST /submit",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:425",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /api/items/[id]",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:447",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /api/users",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:464",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /api/users/[login]",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:487",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /api/users/[login]/items",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:516",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] POST /api/vote",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:592",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] POST /api/stripe-webhooks",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:767",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /account",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:808",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /account/manage",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:854",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /account/upgrade",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:947",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /api/me/votes",
+        "runner": "deno test"
+      },
+      {
+        "module": ".",
+        "at": "e2e_test.ts:975",
+        "symbol": "e2e_test.ts",
+        "name": "[e2e] GET /welcome",
+        "runner": "deno test"
+      }
     ]
   },
   "routes": [
-    {"caller": "components/Header.tsx:28", "module": ".", "method": "GET", "path": "/", "handler": "routes/index.tsx"},
-    {"caller": "components/Header.tsx:32", "module": ".", "method": "GET", "path": "/*", "kind": "static logo /logo.webp"},
-    {"caller": "components/Header.tsx:62", "module": ".", "method": "GET", "path": "/dashboard", "handler": "routes/dashboard/index.tsx::handler"},
-    {"caller": "components/Header.tsx:70", "module": ".", "method": "GET", "path": "/pricing", "handler": "routes/pricing.tsx"},
-    {"caller": "components/Header.tsx:79", "module": ".", "method": "GET", "path": "/account", "handler": "routes/account/index.tsx"},
-    {"caller": "components/Header.tsx:86", "module": ".", "method": "GET", "path": "/signin", "handler": "plugins/kv_oauth.ts:34"},
-    {"caller": "components/Header.tsx:92", "module": ".", "method": "GET", "path": "/submit", "handler": "routes/submit.tsx"},
-    {"caller": "components/Footer.tsx:58", "module": ".", "method": "GET", "path": "/blog", "handler": "routes/blog/index.tsx"},
-    {"caller": "components/Footer.tsx:63", "module": ".", "method": "GET", "path": "/feed", "handler": "routes/feed.ts"},
-    {"caller": "components/Head.tsx:21", "module": ".", "method": "GET", "path": "/*", "kind": "static cover image /cover.png"},
-    {"caller": "routes/_app.tsx:13", "module": ".", "method": "GET", "path": "/*", "kind": "static stylesheet /styles.css"},
-    {"caller": "routes/index.tsx:11", "module": ".", "method": "GET", "path": "/welcome", "handler": "routes/welcome.tsx", "kind": "redirect when GitHub OAuth is not set up"},
-    {"caller": "routes/index.tsx:23", "module": ".", "method": "GET", "path": "/api/items", "handler": "routes/api/items/index.ts::handler", "kind": "fetch preload"},
-    {"caller": "routes/index.tsx:30", "module": ".", "method": "GET", "path": "/api/me/votes", "handler": "routes/api/me/votes.ts::handler", "kind": "fetch preload"},
-    {"caller": "islands/ItemsList.tsx:13", "module": ".", "method": "GET", "path": "/api/me/votes", "handler": "routes/api/me/votes.ts::handler"},
-    {"caller": "islands/ItemsList.tsx:23", "module": ".", "method": "GET", "path": "/submit", "handler": "routes/submit.tsx"},
-    {"caller": "islands/ItemsList.tsx:39", "module": ".", "method": "POST", "path": "/api/vote", "handler": "routes/api/vote.ts::handler"},
-    {"caller": "islands/ItemsList.tsx:76", "module": ".", "method": "GET", "path": "/signin", "handler": "plugins/kv_oauth.ts:34"},
-    {"caller": "islands/ItemsList.tsx:113", "module": ".", "method": "GET", "path": "/users/:login", "handler": "routes/users/[login].tsx"},
-    {"caller": "islands/ItemsList.tsx:143", "module": ".", "method": "GET", "path": "/api/items", "handler": "routes/api/items/index.ts::handler", "through": "utils/http.ts::fetchValues", "from": "routes/index.tsx:36"},
-    {"caller": "islands/ItemsList.tsx:143", "module": ".", "method": "GET", "path": "/api/users/:login/items", "handler": "routes/api/users/[login]/items.ts::handler", "through": "utils/http.ts::fetchValues", "from": "routes/users/[login].tsx:70"},
-    {"caller": "routes/submit.tsx:33", "module": ".", "method": "GET", "path": "/submit", "handler": "routes/submit.tsx", "kind": "redirect with ?error on invalid form input"},
-    {"caller": "routes/submit.tsx:43", "module": ".", "method": "GET", "path": "/", "handler": "routes/index.tsx", "kind": "redirect after item creation"},
-    {"caller": "routes/submit.tsx:77", "module": ".", "method": "POST", "path": "/submit", "handler": "routes/submit.tsx::handler"},
-    {"caller": "routes/submit.tsx:122", "module": ".", "method": "GET", "path": "/signin", "handler": "plugins/kv_oauth.ts:34"},
-    {"caller": "routes/users/[login].tsx:54", "module": ".", "method": "GET", "path": "/api/users/:login/items", "handler": "routes/api/users/[login]/items.ts::handler", "kind": "fetch preload"},
-    {"caller": "routes/users/[login].tsx:61", "module": ".", "method": "GET", "path": "/api/me/votes", "handler": "routes/api/me/votes.ts::handler", "kind": "fetch preload"},
-    {"caller": "routes/account/index.tsx:29", "module": ".", "method": "GET", "path": "/users/:login", "handler": "routes/users/[login].tsx"},
-    {"caller": "routes/account/index.tsx:50", "module": ".", "method": "GET", "path": "/account/upgrade", "handler": "routes/account/upgrade.ts", "kind": "dynamic link when user is not subscribed"},
-    {"caller": "routes/account/index.tsx:50", "module": ".", "method": "GET", "path": "/account/manage", "handler": "routes/account/manage.ts", "kind": "dynamic link when user is subscribed"},
-    {"caller": "routes/account/index.tsx:60", "module": ".", "method": "GET", "path": "/signout", "handler": "plugins/kv_oauth.ts:67"},
-    {"caller": "routes/account/manage.ts:15", "module": ".", "method": "GET", "path": "/account", "handler": "routes/account/index.tsx", "kind": "Stripe Billing Portal return_url"},
-    {"caller": "routes/account/upgrade.ts:21", "module": ".", "method": "GET", "path": "/account", "handler": "routes/account/index.tsx", "kind": "Stripe Checkout success_url"},
-    {"caller": "routes/pricing.tsx:46", "module": ".", "method": "GET", "path": "/account/manage", "handler": "routes/account/manage.ts"},
-    {"caller": "routes/pricing.tsx:102", "module": ".", "method": "GET", "path": "/account/manage", "handler": "routes/account/manage.ts"},
-    {"caller": "routes/pricing.tsx:110", "module": ".", "method": "GET", "path": "/account/upgrade", "handler": "routes/account/upgrade.ts"},
-    {"caller": "routes/pricing.tsx:142", "module": ".", "method": "GET", "path": "/users/:login", "handler": "routes/users/[login].tsx"},
-    {"caller": "routes/pricing.tsx:143", "module": ".", "method": "GET", "path": "/users/:login", "handler": "routes/users/[login].tsx"},
-    {"caller": "routes/dashboard/index.tsx:7", "module": ".", "method": "GET", "path": "/dashboard/stats", "handler": "routes/dashboard/stats.tsx", "kind": "redirect"},
-    {"caller": "routes/dashboard/stats.tsx:52", "module": ".", "method": "GET", "path": "/dashboard/stats", "handler": "routes/dashboard/stats.tsx", "through": "components/TabsBar.tsx:15"},
-    {"caller": "routes/dashboard/stats.tsx:55", "module": ".", "method": "GET", "path": "/dashboard/users", "handler": "routes/dashboard/users.tsx", "through": "components/TabsBar.tsx:15"},
-    {"caller": "routes/dashboard/users.tsx:17", "module": ".", "method": "GET", "path": "/api/users", "handler": "routes/api/users/index.ts::handler", "kind": "fetch preload"},
-    {"caller": "routes/dashboard/users.tsx:25", "module": ".", "method": "GET", "path": "/dashboard/stats", "handler": "routes/dashboard/stats.tsx", "through": "components/TabsBar.tsx:15"},
-    {"caller": "routes/dashboard/users.tsx:28", "module": ".", "method": "GET", "path": "/dashboard/users", "handler": "routes/dashboard/users.tsx", "through": "components/TabsBar.tsx:15"},
-    {"caller": "islands/UsersTable.tsx:19", "module": ".", "method": "GET", "path": "/users/:login", "handler": "routes/users/[login].tsx"},
-    {"caller": "islands/UsersTable.tsx:54", "module": ".", "method": "GET", "path": "/api/users", "handler": "routes/api/users/index.ts::handler", "through": "utils/http.ts::fetchValues", "from": "routes/dashboard/users.tsx:34"},
-    {"caller": "routes/blog/index.tsx:9", "module": ".", "method": "GET", "path": "/blog/:slug", "handler": "routes/blog/[slug].tsx"},
-    {"caller": "routes/_404.tsx:8", "module": ".", "method": "GET", "path": "/", "handler": "routes/index.tsx"},
-    {"caller": "routes/_500.tsx:10", "module": ".", "method": "GET", "path": "/", "handler": "routes/index.tsx"},
-    {"caller": "plugins/error_handling.ts:36", "module": ".", "method": "GET", "path": "/signin", "handler": "plugins/kv_oauth.ts:34", "kind": "redirect on UnauthorizedError for HTML routes"}
+    {
+      "caller": "components/Header.tsx:28",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "routes/index.tsx"
+    },
+    {
+      "caller": "components/Header.tsx:32",
+      "module": ".",
+      "method": "GET",
+      "path": "/*",
+      "kind": "static logo /logo.webp"
+    },
+    {
+      "caller": "components/Header.tsx:62",
+      "module": ".",
+      "method": "GET",
+      "path": "/dashboard",
+      "handler": "routes/dashboard/index.tsx::handler"
+    },
+    {
+      "caller": "components/Header.tsx:70",
+      "module": ".",
+      "method": "GET",
+      "path": "/pricing",
+      "handler": "routes/pricing.tsx"
+    },
+    {
+      "caller": "components/Header.tsx:79",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "routes/account/index.tsx"
+    },
+    {
+      "caller": "components/Header.tsx:86",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "plugins/kv_oauth.ts:34"
+    },
+    {
+      "caller": "components/Header.tsx:92",
+      "module": ".",
+      "method": "GET",
+      "path": "/submit",
+      "handler": "routes/submit.tsx"
+    },
+    {
+      "caller": "components/Footer.tsx:58",
+      "module": ".",
+      "method": "GET",
+      "path": "/blog",
+      "handler": "routes/blog/index.tsx"
+    },
+    {
+      "caller": "components/Footer.tsx:63",
+      "module": ".",
+      "method": "GET",
+      "path": "/feed",
+      "handler": "routes/feed.ts"
+    },
+    {
+      "caller": "components/Head.tsx:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/*",
+      "kind": "static cover image /cover.png"
+    },
+    {
+      "caller": "routes/_app.tsx:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/*",
+      "kind": "static stylesheet /styles.css"
+    },
+    {
+      "caller": "routes/index.tsx:11",
+      "module": ".",
+      "method": "GET",
+      "path": "/welcome",
+      "handler": "routes/welcome.tsx",
+      "kind": "redirect when GitHub OAuth is not set up"
+    },
+    {
+      "caller": "routes/index.tsx:23",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/items",
+      "handler": "routes/api/items/index.ts::handler",
+      "kind": "fetch preload"
+    },
+    {
+      "caller": "routes/index.tsx:30",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/me/votes",
+      "handler": "routes/api/me/votes.ts::handler",
+      "kind": "fetch preload"
+    },
+    {
+      "caller": "islands/ItemsList.tsx:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/me/votes",
+      "handler": "routes/api/me/votes.ts::handler"
+    },
+    {
+      "caller": "islands/ItemsList.tsx:23",
+      "module": ".",
+      "method": "GET",
+      "path": "/submit",
+      "handler": "routes/submit.tsx"
+    },
+    {
+      "caller": "islands/ItemsList.tsx:39",
+      "module": ".",
+      "method": "POST",
+      "path": "/api/vote",
+      "handler": "routes/api/vote.ts::handler"
+    },
+    {
+      "caller": "islands/ItemsList.tsx:76",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "plugins/kv_oauth.ts:34"
+    },
+    {
+      "caller": "islands/ItemsList.tsx:113",
+      "module": ".",
+      "method": "GET",
+      "path": "/users/:login",
+      "handler": "routes/users/[login].tsx"
+    },
+    {
+      "caller": "islands/ItemsList.tsx:143",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/items",
+      "handler": "routes/api/items/index.ts::handler",
+      "through": "utils/http.ts::fetchValues",
+      "from": "routes/index.tsx:36"
+    },
+    {
+      "caller": "islands/ItemsList.tsx:143",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/users/:login/items",
+      "handler": "routes/api/users/[login]/items.ts::handler",
+      "through": "utils/http.ts::fetchValues",
+      "from": "routes/users/[login].tsx:70"
+    },
+    {
+      "caller": "routes/submit.tsx:33",
+      "module": ".",
+      "method": "GET",
+      "path": "/submit",
+      "handler": "routes/submit.tsx",
+      "kind": "redirect with ?error on invalid form input"
+    },
+    {
+      "caller": "routes/submit.tsx:43",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "routes/index.tsx",
+      "kind": "redirect after item creation"
+    },
+    {
+      "caller": "routes/submit.tsx:77",
+      "module": ".",
+      "method": "POST",
+      "path": "/submit",
+      "handler": "routes/submit.tsx::handler"
+    },
+    {
+      "caller": "routes/submit.tsx:122",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "plugins/kv_oauth.ts:34"
+    },
+    {
+      "caller": "routes/users/[login].tsx:54",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/users/:login/items",
+      "handler": "routes/api/users/[login]/items.ts::handler",
+      "kind": "fetch preload"
+    },
+    {
+      "caller": "routes/users/[login].tsx:61",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/me/votes",
+      "handler": "routes/api/me/votes.ts::handler",
+      "kind": "fetch preload"
+    },
+    {
+      "caller": "routes/account/index.tsx:29",
+      "module": ".",
+      "method": "GET",
+      "path": "/users/:login",
+      "handler": "routes/users/[login].tsx"
+    },
+    {
+      "caller": "routes/account/index.tsx:50",
+      "module": ".",
+      "method": "GET",
+      "path": "/account/upgrade",
+      "handler": "routes/account/upgrade.ts",
+      "kind": "dynamic link when user is not subscribed"
+    },
+    {
+      "caller": "routes/account/index.tsx:50",
+      "module": ".",
+      "method": "GET",
+      "path": "/account/manage",
+      "handler": "routes/account/manage.ts",
+      "kind": "dynamic link when user is subscribed"
+    },
+    {
+      "caller": "routes/account/index.tsx:60",
+      "module": ".",
+      "method": "GET",
+      "path": "/signout",
+      "handler": "plugins/kv_oauth.ts:67"
+    },
+    {
+      "caller": "routes/account/manage.ts:15",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "routes/account/index.tsx",
+      "kind": "Stripe Billing Portal return_url"
+    },
+    {
+      "caller": "routes/account/upgrade.ts:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/account",
+      "handler": "routes/account/index.tsx",
+      "kind": "Stripe Checkout success_url"
+    },
+    {
+      "caller": "routes/pricing.tsx:46",
+      "module": ".",
+      "method": "GET",
+      "path": "/account/manage",
+      "handler": "routes/account/manage.ts"
+    },
+    {
+      "caller": "routes/pricing.tsx:102",
+      "module": ".",
+      "method": "GET",
+      "path": "/account/manage",
+      "handler": "routes/account/manage.ts"
+    },
+    {
+      "caller": "routes/pricing.tsx:110",
+      "module": ".",
+      "method": "GET",
+      "path": "/account/upgrade",
+      "handler": "routes/account/upgrade.ts"
+    },
+    {
+      "caller": "routes/pricing.tsx:142",
+      "module": ".",
+      "method": "GET",
+      "path": "/users/:login",
+      "handler": "routes/users/[login].tsx"
+    },
+    {
+      "caller": "routes/pricing.tsx:143",
+      "module": ".",
+      "method": "GET",
+      "path": "/users/:login",
+      "handler": "routes/users/[login].tsx"
+    },
+    {
+      "caller": "routes/dashboard/index.tsx:7",
+      "module": ".",
+      "method": "GET",
+      "path": "/dashboard/stats",
+      "handler": "routes/dashboard/stats.tsx",
+      "kind": "redirect"
+    },
+    {
+      "caller": "routes/dashboard/stats.tsx:52",
+      "module": ".",
+      "method": "GET",
+      "path": "/dashboard/stats",
+      "handler": "routes/dashboard/stats.tsx",
+      "through": "components/TabsBar.tsx:15"
+    },
+    {
+      "caller": "routes/dashboard/stats.tsx:55",
+      "module": ".",
+      "method": "GET",
+      "path": "/dashboard/users",
+      "handler": "routes/dashboard/users.tsx",
+      "through": "components/TabsBar.tsx:15"
+    },
+    {
+      "caller": "routes/dashboard/users.tsx:17",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/users",
+      "handler": "routes/api/users/index.ts::handler",
+      "kind": "fetch preload"
+    },
+    {
+      "caller": "routes/dashboard/users.tsx:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/dashboard/stats",
+      "handler": "routes/dashboard/stats.tsx",
+      "through": "components/TabsBar.tsx:15"
+    },
+    {
+      "caller": "routes/dashboard/users.tsx:28",
+      "module": ".",
+      "method": "GET",
+      "path": "/dashboard/users",
+      "handler": "routes/dashboard/users.tsx",
+      "through": "components/TabsBar.tsx:15"
+    },
+    {
+      "caller": "islands/UsersTable.tsx:19",
+      "module": ".",
+      "method": "GET",
+      "path": "/users/:login",
+      "handler": "routes/users/[login].tsx"
+    },
+    {
+      "caller": "islands/UsersTable.tsx:54",
+      "module": ".",
+      "method": "GET",
+      "path": "/api/users",
+      "handler": "routes/api/users/index.ts::handler",
+      "through": "utils/http.ts::fetchValues",
+      "from": "routes/dashboard/users.tsx:34"
+    },
+    {
+      "caller": "routes/blog/index.tsx:9",
+      "module": ".",
+      "method": "GET",
+      "path": "/blog/:slug",
+      "handler": "routes/blog/[slug].tsx"
+    },
+    {
+      "caller": "routes/_404.tsx:8",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "routes/index.tsx"
+    },
+    {
+      "caller": "routes/_500.tsx:10",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "routes/index.tsx"
+    },
+    {
+      "caller": "plugins/error_handling.ts:36",
+      "module": ".",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "plugins/kv_oauth.ts:34",
+      "kind": "redirect on UnauthorizedError for HTML routes"
+    }
   ],
   "external_calls": [
-    {"caller": "plugins/kv_oauth.ts:34", "to": "github.oauth", "what": "redirects browser to GitHub OAuth authorization endpoint"},
-    {"caller": "plugins/kv_oauth.ts:39", "to": "github.oauth", "what": "exchanges authorization code for GitHub OAuth tokens via deno_kv_oauth"},
-    {"caller": "utils/github.ts:35", "to": "github", "method": "GET", "path": "/user", "what": "fetches authenticated GitHub user login and email with Bearer token", "used_by": ["plugins/kv_oauth.ts:44"]},
-    {"caller": "components/GitHubAvatarImg.tsx:17", "to": "github", "method": "GET", "what": "browser image request to avatars.githubusercontent.com/{login}?s={2*size}", "used_by": ["islands/ItemsList.tsx:108", "islands/UsersTable.tsx:16", "routes/account/index.tsx:17", "routes/users/[login].tsx:19"]},
-    {"caller": "plugins/kv_oauth.ts:54", "to": "stripe", "what": "creates a Stripe customer for a newly signed-in user when Stripe is enabled"},
-    {"caller": "routes/pricing.tsx:166", "to": "stripe", "what": "lists active Stripe products with expanded default_price"},
-    {"caller": "routes/account/upgrade.ts:20", "to": "stripe", "what": "creates a Stripe Checkout subscription session and redirects the browser"},
-    {"caller": "routes/account/manage.ts:13", "to": "stripe", "what": "creates a Stripe Billing Portal session and redirects the browser"},
-    {"caller": "tasks/init_stripe.ts:11", "to": "stripe", "what": "creates the Premium $5/month recurring product and price"},
-    {"caller": "tasks/init_stripe.ts:29", "to": "stripe", "what": "creates the default Stripe Billing Portal configuration"},
-    {"caller": "fresh.config.ts:12", "to": "google.analytics", "what": "sends server-side GA4 Measurement Protocol hits via fresh_ga4 when GA4_MEASUREMENT_ID is set"},
-    {"caller": "tasks/db_seed.ts:21", "to": "Hacker News API", "method": "GET", "path": "/v0/topstories.json", "what": "fetches top story IDs for local database seeding"},
-    {"caller": "tasks/db_seed.ts:27", "to": "Hacker News API", "method": "GET", "path": "/v0/item/{id}.json", "what": "fetches individual Hacker News story payloads for seeding"},
-    {"caller": "Dockerfile:1", "to": "docker-hub", "what": "pulls denoland/deno base image at container build time"},
-    {"caller": ".github/workflows/ci.yml:35", "to": "codecov", "what": "uploads coverage/lcov.info in CI"},
-    {"caller": ".github/workflows/deploy.yml:31", "to": "denodeploy", "what": "deploys ./main.ts bundle to Deno Deploy project saaskit"}
+    {
+      "caller": "plugins/kv_oauth.ts:34",
+      "to": "github.oauth",
+      "what": "redirects browser to GitHub OAuth authorization endpoint"
+    },
+    {
+      "caller": "plugins/kv_oauth.ts:39",
+      "to": "github.oauth",
+      "what": "exchanges authorization code for GitHub OAuth tokens via deno_kv_oauth"
+    },
+    {
+      "caller": "utils/github.ts:35",
+      "to": "github",
+      "method": "GET",
+      "path": "/user",
+      "what": "fetches authenticated GitHub user login and email with Bearer token",
+      "used_by": [
+        "plugins/kv_oauth.ts:44"
+      ]
+    },
+    {
+      "caller": "components/GitHubAvatarImg.tsx:17",
+      "to": "github",
+      "method": "GET",
+      "what": "browser image request to avatars.githubusercontent.com/{login}?s={2*size}",
+      "used_by": [
+        "islands/ItemsList.tsx:108",
+        "islands/UsersTable.tsx:16",
+        "routes/account/index.tsx:17",
+        "routes/users/[login].tsx:19"
+      ]
+    },
+    {
+      "caller": "plugins/kv_oauth.ts:54",
+      "to": "stripe",
+      "what": "creates a Stripe customer for a newly signed-in user when Stripe is enabled"
+    },
+    {
+      "caller": "routes/pricing.tsx:166",
+      "to": "stripe",
+      "what": "lists active Stripe products with expanded default_price"
+    },
+    {
+      "caller": "routes/account/upgrade.ts:20",
+      "to": "stripe",
+      "what": "creates a Stripe Checkout subscription session and redirects the browser"
+    },
+    {
+      "caller": "routes/account/manage.ts:13",
+      "to": "stripe",
+      "what": "creates a Stripe Billing Portal session and redirects the browser"
+    },
+    {
+      "caller": "tasks/init_stripe.ts:11",
+      "to": "stripe",
+      "what": "creates the Premium $5/month recurring product and price"
+    },
+    {
+      "caller": "tasks/init_stripe.ts:29",
+      "to": "stripe",
+      "what": "creates the default Stripe Billing Portal configuration"
+    },
+    {
+      "caller": "fresh.config.ts:12",
+      "to": "google.analytics",
+      "what": "sends server-side GA4 Measurement Protocol hits via fresh_ga4 when GA4_MEASUREMENT_ID is set"
+    },
+    {
+      "caller": "tasks/db_seed.ts:21",
+      "to": "Hacker News API",
+      "method": "GET",
+      "path": "/v0/topstories.json",
+      "what": "fetches top story IDs for local database seeding"
+    },
+    {
+      "caller": "tasks/db_seed.ts:27",
+      "to": "Hacker News API",
+      "method": "GET",
+      "path": "/v0/item/{id}.json",
+      "what": "fetches individual Hacker News story payloads for seeding"
+    },
+    {
+      "caller": "Dockerfile:1",
+      "to": "docker-hub",
+      "what": "pulls denoland/deno base image at container build time"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:35",
+      "to": "codecov",
+      "what": "uploads coverage/lcov.info in CI"
+    },
+    {
+      "caller": ".github/workflows/deploy.yml:31",
+      "to": "denodeploy",
+      "what": "deploys ./main.ts bundle to Deno Deploy project saaskit"
+    }
   ],
   "stores": {
     "deno-kv/items": {
       "node_type": "entità",
       "kind": "Deno KV key prefix [\"items\", id]",
-      "declared_in": ["utils/db.ts:77"],
-      "writes": ["utils/db.ts::createItem", "utils/db.ts::createVote", "tasks/db_restore.ts:38", "tasks/db_reset.ts:8"],
-      "reads": ["utils/db.ts::getItem", "utils/db.ts::listItems", "utils/db.ts::createVote", "tasks/db_dump.ts:19"],
+      "declared_in": [
+        "utils/db.ts:77"
+      ],
+      "writes": [
+        "utils/db.ts::createItem",
+        "utils/db.ts::createVote",
+        "tasks/db_restore.ts:38",
+        "tasks/db_reset.ts:8"
+      ],
+      "reads": [
+        "utils/db.ts::getItem",
+        "utils/db.ts::listItems",
+        "utils/db.ts::createVote",
+        "tasks/db_dump.ts:19"
+      ],
       "through": {
-        "writes": ["routes/submit.tsx::handler", "routes/api/vote.ts::handler", "tasks/db_seed.ts:47"],
-        "reads": ["routes/api/items/index.ts::handler", "routes/api/items/[id].ts::handler", "routes/api/vote.ts::handler"]
+        "writes": [
+          "routes/submit.tsx::handler",
+          "routes/api/vote.ts::handler",
+          "tasks/db_seed.ts:47"
+        ],
+        "reads": [
+          "routes/api/items/index.ts::handler",
+          "routes/api/items/[id].ts::handler",
+          "routes/api/vote.ts::handler"
+        ]
       }
     },
     "deno-kv/items_by_user": {
       "node_type": "entità",
       "kind": "Deno KV secondary index [\"items_by_user\", userLogin, id]",
-      "declared_in": ["utils/db.ts:78"],
-      "writes": ["utils/db.ts::createItem", "utils/db.ts::createVote", "tasks/db_restore.ts:38", "tasks/db_reset.ts:8"],
-      "reads": ["utils/db.ts::listItemsByUser", "tasks/db_dump.ts:19"],
+      "declared_in": [
+        "utils/db.ts:78"
+      ],
+      "writes": [
+        "utils/db.ts::createItem",
+        "utils/db.ts::createVote",
+        "tasks/db_restore.ts:38",
+        "tasks/db_reset.ts:8"
+      ],
+      "reads": [
+        "utils/db.ts::listItemsByUser",
+        "tasks/db_dump.ts:19"
+      ],
       "through": {
-        "writes": ["routes/submit.tsx::handler", "routes/api/vote.ts::handler", "tasks/db_seed.ts:47"],
-        "reads": ["routes/api/users/[login]/items.ts::handler"]
+        "writes": [
+          "routes/submit.tsx::handler",
+          "routes/api/vote.ts::handler",
+          "tasks/db_seed.ts:47"
+        ],
+        "reads": [
+          "routes/api/users/[login]/items.ts::handler"
+        ]
       }
     },
     "deno-kv/users": {
       "node_type": "entità",
       "kind": "Deno KV key prefix [\"users\", login]",
-      "declared_in": ["utils/db.ts:269"],
-      "writes": ["utils/db.ts::createUser", "utils/db.ts::updateUser", "utils/db.ts::updateUserSession", "tasks/db_restore.ts:38", "tasks/db_reset.ts:8"],
-      "reads": ["utils/db.ts::getUser", "utils/db.ts::listUsers", "utils/db.ts::createVote", "tasks/db_dump.ts:19"],
+      "declared_in": [
+        "utils/db.ts:269"
+      ],
+      "writes": [
+        "utils/db.ts::createUser",
+        "utils/db.ts::updateUser",
+        "utils/db.ts::updateUserSession",
+        "tasks/db_restore.ts:38",
+        "tasks/db_reset.ts:8"
+      ],
+      "reads": [
+        "utils/db.ts::getUser",
+        "utils/db.ts::listUsers",
+        "utils/db.ts::createVote",
+        "tasks/db_dump.ts:19"
+      ],
       "through": {
-        "writes": ["plugins/kv_oauth.ts:57", "plugins/kv_oauth.ts:59", "routes/api/stripe-webhooks.ts::handler", "tasks/db_seed.ts:54"],
-        "reads": ["plugins/kv_oauth.ts:45", "routes/users/[login].tsx", "routes/api/users/index.ts::handler", "routes/api/users/[login]/index.ts::handler", "routes/api/users/[login]/items.ts::handler", "routes/api/vote.ts::handler"]
+        "writes": [
+          "plugins/kv_oauth.ts:57",
+          "plugins/kv_oauth.ts:59",
+          "routes/api/stripe-webhooks.ts::handler",
+          "tasks/db_seed.ts:54"
+        ],
+        "reads": [
+          "plugins/kv_oauth.ts:45",
+          "routes/users/[login].tsx",
+          "routes/api/users/index.ts::handler",
+          "routes/api/users/[login]/index.ts::handler",
+          "routes/api/users/[login]/items.ts::handler",
+          "routes/api/vote.ts::handler"
+        ]
       }
     },
     "deno-kv/users_by_session": {
       "node_type": "entità",
       "kind": "Deno KV secondary index [\"users_by_session\", sessionId]",
-      "declared_in": ["utils/db.ts:270"],
-      "writes": ["utils/db.ts::createUser", "utils/db.ts::updateUser", "utils/db.ts::updateUserSession", "tasks/db_restore.ts:38", "tasks/db_reset.ts:8"],
-      "reads": ["utils/db.ts::getUserBySession", "tasks/db_dump.ts:19"],
+      "declared_in": [
+        "utils/db.ts:270"
+      ],
+      "writes": [
+        "utils/db.ts::createUser",
+        "utils/db.ts::updateUser",
+        "utils/db.ts::updateUserSession",
+        "tasks/db_restore.ts:38",
+        "tasks/db_reset.ts:8"
+      ],
+      "reads": [
+        "utils/db.ts::getUserBySession",
+        "tasks/db_dump.ts:19"
+      ],
       "through": {
-        "writes": ["plugins/kv_oauth.ts:57", "plugins/kv_oauth.ts:59", "routes/api/stripe-webhooks.ts::handler", "tasks/db_seed.ts:54"],
-        "reads": ["plugins/session.ts::setSessionState"]
+        "writes": [
+          "plugins/kv_oauth.ts:57",
+          "plugins/kv_oauth.ts:59",
+          "routes/api/stripe-webhooks.ts::handler",
+          "tasks/db_seed.ts:54"
+        ],
+        "reads": [
+          "plugins/session.ts::setSessionState"
+        ]
       }
     },
     "deno-kv/users_by_stripe_customer": {
       "node_type": "entità",
       "kind": "Deno KV secondary index [\"users_by_stripe_customer\", stripeCustomerId]",
-      "declared_in": ["utils/db.ts:280"],
-      "writes": ["utils/db.ts::createUser", "utils/db.ts::updateUser", "utils/db.ts::updateUserSession", "tasks/db_restore.ts:38", "tasks/db_reset.ts:8"],
-      "reads": ["utils/db.ts::getUserByStripeCustomer", "tasks/db_dump.ts:19"],
+      "declared_in": [
+        "utils/db.ts:280"
+      ],
+      "writes": [
+        "utils/db.ts::createUser",
+        "utils/db.ts::updateUser",
+        "utils/db.ts::updateUserSession",
+        "tasks/db_restore.ts:38",
+        "tasks/db_reset.ts:8"
+      ],
+      "reads": [
+        "utils/db.ts::getUserByStripeCustomer",
+        "tasks/db_dump.ts:19"
+      ],
       "through": {
-        "writes": ["plugins/kv_oauth.ts:57", "plugins/kv_oauth.ts:59", "routes/api/stripe-webhooks.ts::handler", "tasks/db_seed.ts:54"],
-        "reads": ["routes/api/stripe-webhooks.ts::handler"]
+        "writes": [
+          "plugins/kv_oauth.ts:57",
+          "plugins/kv_oauth.ts:59",
+          "routes/api/stripe-webhooks.ts::handler",
+          "tasks/db_seed.ts:54"
+        ],
+        "reads": [
+          "routes/api/stripe-webhooks.ts::handler"
+        ]
       }
     },
     "deno-kv/items_voted_by_user": {
       "node_type": "entità",
       "kind": "Deno KV key prefix [\"items_voted_by_user\", userLogin, itemId]",
-      "declared_in": ["utils/db.ts:183"],
-      "writes": ["utils/db.ts::createVote", "tasks/db_restore.ts:38", "tasks/db_reset.ts:8"],
-      "reads": ["utils/db.ts::listItemsVotedByUser", "utils/db.ts::getAreVotedByUser", "tasks/db_dump.ts:19"],
+      "declared_in": [
+        "utils/db.ts:183"
+      ],
+      "writes": [
+        "utils/db.ts::createVote",
+        "tasks/db_restore.ts:38",
+        "tasks/db_reset.ts:8"
+      ],
+      "reads": [
+        "utils/db.ts::listItemsVotedByUser",
+        "utils/db.ts::getAreVotedByUser",
+        "tasks/db_dump.ts:19"
+      ],
       "through": {
-        "writes": ["routes/api/vote.ts::handler"],
-        "reads": ["routes/api/me/votes.ts::handler"]
+        "writes": [
+          "routes/api/vote.ts::handler"
+        ],
+        "reads": [
+          "routes/api/me/votes.ts::handler"
+        ]
       }
     },
     "deno-kv/users_voted_for_item": {
       "node_type": "entità",
       "kind": "Deno KV key prefix [\"users_voted_for_item\", itemId, userLogin]",
-      "declared_in": ["utils/db.ts:188"],
-      "writes": ["utils/db.ts::createVote", "tasks/db_restore.ts:38", "tasks/db_reset.ts:8"],
-      "reads": ["tasks/db_dump.ts:19"],
+      "declared_in": [
+        "utils/db.ts:188"
+      ],
+      "writes": [
+        "utils/db.ts::createVote",
+        "tasks/db_restore.ts:38",
+        "tasks/db_reset.ts:8"
+      ],
+      "reads": [
+        "tasks/db_dump.ts:19"
+      ],
       "through": {
-        "writes": ["routes/api/vote.ts::handler"]
+        "writes": [
+          "routes/api/vote.ts::handler"
+        ]
       }
     },
     "cookie/site-session": {
       "node_type": "entità",
       "kind": "browser session cookie managed by deno_kv_oauth",
-      "declared_in": ["plugins/session.ts:32", "e2e_test.ts:264"],
-      "writes": ["plugins/kv_oauth.ts:39", "plugins/kv_oauth.ts:67"],
-      "reads": ["plugins/session.ts::setSessionState"]
+      "declared_in": [
+        "plugins/session.ts:32",
+        "e2e_test.ts:264"
+      ],
+      "writes": [
+        "plugins/kv_oauth.ts:39",
+        "plugins/kv_oauth.ts:67"
+      ],
+      "reads": [
+        "plugins/session.ts::setSessionState"
+      ]
     },
     "files/posts": {
       "node_type": "filesystem",
       "kind": "Markdown blog posts with YAML front matter in ./posts",
-      "declared_in": ["utils/posts.ts:40", "posts/first-post.md", "posts/second-post.md"],
+      "declared_in": [
+        "utils/posts.ts:40",
+        "posts/first-post.md",
+        "posts/second-post.md"
+      ],
       "writes": [],
-      "reads": ["utils/posts.ts::getPost", "utils/posts.ts::getPosts"],
+      "reads": [
+        "utils/posts.ts::getPost",
+        "utils/posts.ts::getPosts"
+      ],
       "through": {
-        "reads": ["routes/blog/index.tsx", "routes/blog/[slug].tsx", "routes/feed.ts"]
+        "reads": [
+          "routes/blog/index.tsx",
+          "routes/blog/[slug].tsx",
+          "routes/feed.ts"
+        ]
       }
     },
     "files/static": {
       "node_type": "filesystem",
       "kind": "static CSS and image assets in ./static",
-      "declared_in": ["static/styles.css", "static/logo.webp", "static/cover.png", "static/favicon.ico"],
+      "declared_in": [
+        "static/styles.css",
+        "static/logo.webp",
+        "static/cover.png",
+        "static/favicon.ico"
+      ],
       "writes": [],
-      "reads": ["routes/_app.tsx:13", "components/Header.tsx:32", "components/Head.tsx:21", "routes/feed.ts:18"]
+      "reads": [
+        "routes/_app.tsx:13",
+        "components/Header.tsx:32",
+        "components/Head.tsx:21",
+        "routes/feed.ts:18"
+      ]
     },
     "files/backup.json": {
       "node_type": "filesystem",
       "kind": "JSON KV backup file passed on CLI to db:restore (gitignored)",
-      "declared_in": [".gitignore:6", "tasks/db_restore.ts:31"],
-      "writes": ["tasks/db_dump.ts:22"],
-      "reads": ["tasks/db_restore.ts:31"]
+      "declared_in": [
+        ".gitignore:6",
+        "tasks/db_restore.ts:31"
+      ],
+      "writes": [
+        "tasks/db_dump.ts:22"
+      ],
+      "reads": [
+        "tasks/db_restore.ts:31"
+      ]
     }
   },
   "config": [
-    {"key": "GITHUB_CLIENT_ID", "declared_in": [".example.env:1", "docker-compose.yml:10", ".github/workflows/deploy.yml:13"], "reads": ["plugins/kv_oauth.ts:34", "plugins/kv_oauth.ts:41", "utils/github.ts:7"], "note": "read inside deno_kv_oauth createGitHubOAuthConfig()"},
-    {"key": "GITHUB_CLIENT_SECRET", "declared_in": [".example.env:2", "docker-compose.yml:11", ".github/workflows/deploy.yml:14"], "reads": ["plugins/kv_oauth.ts:34", "plugins/kv_oauth.ts:41", "utils/github.ts:7"], "note": "read inside deno_kv_oauth createGitHubOAuthConfig()"},
-    {"key": "STRIPE_SECRET_KEY", "declared_in": ["docker-compose.yml:12", "utils/stripe.ts:5"], "reads": ["utils/stripe.ts:5", "utils/stripe.ts:8"]},
-    {"key": "STRIPE_WEBHOOK_SECRET", "declared_in": ["docker-compose.yml:13", "routes/api/stripe-webhooks.ts:27"], "reads": ["routes/api/stripe-webhooks.ts:27"]},
-    {"key": "STRIPE_PREMIUM_PLAN_PRICE_ID", "declared_in": ["docker-compose.yml:14", "utils/stripe.ts:13"], "reads": ["utils/stripe.ts:12"]},
-    {"key": "DENO_KV_PATH", "declared_in": ["deno.json:11", "utils/db.ts:7"], "reads": ["utils/db.ts:13"]},
-    {"key": "DENO_DEPLOYMENT_ID", "declared_in": ["docker-compose.yml:9", "README.md:243"], "reads": [], "note": "read by Fresh internally for asset caching in Docker deployments"},
-    {"key": "GA4_MEASUREMENT_ID", "declared_in": ["README.md:282"], "reads": ["fresh.config.ts:12"], "note": "read inside fresh_ga4 ga4Plugin()"},
-    {"key": "SITE_NAME", "kind": "literal constant", "value": "Deno Hunt (Beta)", "declared_in": ["utils/constants.ts:2"], "reads": ["components/Head.tsx:18", "components/Header.tsx:33", "components/Footer.tsx:55", "routes/feed.ts:7"]},
-    {"key": "SITE_DESCRIPTION", "kind": "literal constant", "value": "Discover new Deno projects. Share your own.", "declared_in": ["utils/constants.ts:3"], "reads": ["components/Head.tsx:19", "tasks/init_stripe.ts:50"]},
-    {"key": ".env", "kind": "local environment file loaded by Deno --env, gitignored", "declared_in": ["deno.json:4", "deno.json:10", ".gitignore:1"], "reads": []}
+    {
+      "key": "GITHUB_CLIENT_ID",
+      "declared_in": [
+        ".example.env:1",
+        "docker-compose.yml:10",
+        ".github/workflows/deploy.yml:13"
+      ],
+      "reads": [
+        "plugins/kv_oauth.ts:34",
+        "plugins/kv_oauth.ts:41",
+        "utils/github.ts:7"
+      ],
+      "note": "read inside deno_kv_oauth createGitHubOAuthConfig()"
+    },
+    {
+      "key": "GITHUB_CLIENT_SECRET",
+      "declared_in": [
+        ".example.env:2",
+        "docker-compose.yml:11",
+        ".github/workflows/deploy.yml:14"
+      ],
+      "reads": [
+        "plugins/kv_oauth.ts:34",
+        "plugins/kv_oauth.ts:41",
+        "utils/github.ts:7"
+      ],
+      "note": "read inside deno_kv_oauth createGitHubOAuthConfig()"
+    },
+    {
+      "key": "STRIPE_SECRET_KEY",
+      "declared_in": [
+        "docker-compose.yml:12",
+        "utils/stripe.ts:5"
+      ],
+      "reads": [
+        "utils/stripe.ts:5",
+        "utils/stripe.ts:8"
+      ]
+    },
+    {
+      "key": "STRIPE_WEBHOOK_SECRET",
+      "declared_in": [
+        "docker-compose.yml:13",
+        "routes/api/stripe-webhooks.ts:27"
+      ],
+      "reads": [
+        "routes/api/stripe-webhooks.ts:27"
+      ]
+    },
+    {
+      "key": "STRIPE_PREMIUM_PLAN_PRICE_ID",
+      "declared_in": [
+        "docker-compose.yml:14",
+        "utils/stripe.ts:13"
+      ],
+      "reads": [
+        "utils/stripe.ts:12"
+      ]
+    },
+    {
+      "key": "DENO_KV_PATH",
+      "declared_in": [
+        "deno.json:11",
+        "utils/db.ts:7"
+      ],
+      "reads": [
+        "utils/db.ts:13"
+      ]
+    },
+    {
+      "key": "DENO_DEPLOYMENT_ID",
+      "declared_in": [
+        "docker-compose.yml:9",
+        "README.md:243"
+      ],
+      "reads": [],
+      "note": "read by Fresh internally for asset caching in Docker deployments"
+    },
+    {
+      "key": "GA4_MEASUREMENT_ID",
+      "declared_in": [
+        "README.md:282"
+      ],
+      "reads": [
+        "fresh.config.ts:12"
+      ],
+      "note": "read inside fresh_ga4 ga4Plugin()"
+    },
+    {
+      "key": "SITE_NAME",
+      "kind": "literal constant",
+      "value": "Deno Hunt (Beta)",
+      "declared_in": [
+        "utils/constants.ts:2"
+      ],
+      "reads": [
+        "components/Head.tsx:18",
+        "components/Header.tsx:33",
+        "components/Footer.tsx:55",
+        "routes/feed.ts:7"
+      ]
+    },
+    {
+      "key": "SITE_DESCRIPTION",
+      "kind": "literal constant",
+      "value": "Discover new Deno projects. Share your own.",
+      "declared_in": [
+        "utils/constants.ts:3"
+      ],
+      "reads": [
+        "components/Head.tsx:19",
+        "tasks/init_stripe.ts:50"
+      ]
+    },
+    {
+      "key": ".env",
+      "kind": "local environment file loaded by Deno --env, gitignored",
+      "declared_in": [
+        "deno.json:4",
+        "deno.json:10",
+        ".gitignore:1"
+      ],
+      "reads": []
+    }
   ],
   "gaps": [
-    {"what": "Fresh resolves routes from file paths under routes/ (index.tsx, [id].ts, [login].tsx, [slug].tsx) and manifest fresh.gen.ts, while /signin, /callback, and /signout are added dynamically by plugins/kv_oauth.ts", "class": "file_based_routing"},
-    {"what": "ItemsList and UsersTable islands receive their API endpoint via props and call fetchValues(props.endpoint, cursor), so the fetch call site in utils/http.ts:66 serves /api/items, /api/users/:login/items, and /api/users indirectly", "class": "indirect_call"},
-    {"what": "routes/account/index.tsx:50 builds /account/${action.toLowerCase()} dynamically to target either /account/upgrade or /account/manage", "class": "dynamic_url"},
-    {"what": "GET /api/items/:id and GET /api/users/:login have no UI callers in the repository (only README documentation and e2e_test.ts); POST /api/stripe-webhooks and GET /callback are invoked externally by Stripe and GitHub OAuth", "class": "no_caller_in_repository"},
-    {"what": "utils/db.ts::getAreVotedByUser is exported and unit-tested in utils/db_test.ts:126, and users_voted_for_item KV prefix is written in createVote, but neither has a runtime reader in routes/ (the UI reads /api/me/votes instead)", "class": "no_caller_in_repository"},
-    {"what": "deno_kv_oauth@v0.9.1 reads GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET and sets site-session and OAuth state cookies inside the remote dependency; fresh_ga4@0.0.4 reads GA4_MEASUREMENT_ID inside the remote dependency", "class": "address_in_library"},
-    {"what": "fresh.config.ts:8, routes/blog/[slug].tsx:3, and routes/feed.ts:2 import external modules directly by URL/JSR/npm specifier outside deno.json", "class": "dependency_outside_manifest"},
-    {"what": "tasks/db_migrate.ts contains only comments and no executable migration logic at this commit", "class": "note"},
-    {"what": "routes/dashboard/stats.tsx:25 and islands/UsersTable.tsx:34 generate random placeholder numbers rather than reading real analytics or revenue stores", "class": "note"},
-    {"what": "updateUserSession in utils/db.ts:359 writes the old user object (before sessionId update) to users_by_stripe_customer instead of newUser", "class": "note"}
+    {
+      "what": "Fresh resolves routes from file paths under routes/ (index.tsx, [id].ts, [login].tsx, [slug].tsx) and manifest fresh.gen.ts, while /signin, /callback, and /signout are added dynamically by plugins/kv_oauth.ts",
+      "class": "file_based_routing"
+    },
+    {
+      "what": "ItemsList and UsersTable islands receive their API endpoint via props and call fetchValues(props.endpoint, cursor), so the fetch call site in utils/http.ts:66 serves /api/items, /api/users/:login/items, and /api/users indirectly",
+      "class": "indirect_call"
+    },
+    {
+      "what": "routes/account/index.tsx:50 builds /account/${action.toLowerCase()} dynamically to target either /account/upgrade or /account/manage",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "GET /api/items/:id and GET /api/users/:login have no UI callers in the repository (only README documentation and e2e_test.ts); POST /api/stripe-webhooks and GET /callback are invoked externally by Stripe and GitHub OAuth",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "utils/db.ts::getAreVotedByUser is exported and unit-tested in utils/db_test.ts:126, and users_voted_for_item KV prefix is written in createVote, but neither has a runtime reader in routes/ (the UI reads /api/me/votes instead)",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "deno_kv_oauth@v0.9.1 reads GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET and sets site-session and OAuth state cookies inside the remote dependency; fresh_ga4@0.0.4 reads GA4_MEASUREMENT_ID inside the remote dependency",
+      "class": "address_in_library"
+    },
+    {
+      "what": "fresh.config.ts:8, routes/blog/[slug].tsx:3, and routes/feed.ts:2 import external modules directly by URL/JSR/npm specifier outside deno.json",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "tasks/db_migrate.ts contains only comments and no executable migration logic at this commit",
+      "class": "note"
+    },
+    {
+      "what": "routes/dashboard/stats.tsx:25 and islands/UsersTable.tsx:34 generate random placeholder numbers rather than reading real analytics or revenue stores",
+      "class": "note"
+    },
+    {
+      "what": "updateUserSession in utils/db.ts:359 writes the old user object (before sessionId update) to users_by_stripe_customer instead of newUser",
+      "class": "note"
+    }
   ]
 }

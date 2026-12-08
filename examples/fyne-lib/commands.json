@@ -1,0 +1,456 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "fyne-lib",
+  "commit": "da3b739741cbf523c7583af356340f5aaade68bc",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "fyne.io/demo@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:37",
+      "has": "go install fyne.io/demo@latest",
+      "what": "Installs the external current demo, separate from the pinned local demo.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "fyne.io/tools/cmd/fyne@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:124",
+      "has": "go install fyne.io/tools/cmd/fyne@latest",
+      "what": "Installs the external current Fyne tools, separate from the pinned local deprecated CLI.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:23",
+      "has": "go test ./...",
+      "what": "Runs the Go package tests documented for contributors.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      },
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-tags",
+        "no_glfw,ci,wayland",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:67",
+      "has": "go test -race -tags no_glfw,ci,wayland",
+      "what": "Runs the Linux Wayland test configuration.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Linux native graphics build dependencies",
+            "at": ".github/workflows/platform_tests.yml:36"
+          }
+        ]
+      },
+      "env": {
+        "CC": "clang",
+        "CGO_LDFLAGS": "-fuse-ld=lld",
+        "LANG": "en_US.UTF-8"
+      },
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "go",
+        "test",
+        "-race",
+        "-tags",
+        "mobile,ci,migrated_fynedo",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mobile_tests.yml:35",
+      "has": "xvfb-run go test -race",
+      "what": "Runs mobile-tag tests under a virtual Linux display.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Mobile/EGL build dependencies and Xvfb",
+            "at": ".github/workflows/mobile_tests.yml:29"
+          }
+        ]
+      },
+      "env": {
+        "CC": "clang",
+        "CGO_LDFLAGS": "-fuse-ld=lld",
+        "LANG": "en_US.UTF-8"
+      },
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne_demo",
+      "argv": [
+        "go",
+        "build",
+        "-tags",
+        "mobile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mobile_tests.yml:39",
+      "has": "go build -tags mobile",
+      "what": "Compiles the mobile-tagged demo on the Ubuntu CI host.",
+      "in_daodan": "not measured",
+      "env": {
+        "CC": "clang",
+        "CGO_LDFLAGS": "-fuse-ld=lld",
+        "LANG": "en_US.UTF-8"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Go, Linux clang/lld and mobile/EGL development libraries",
+            "at": ".github/workflows/mobile_tests.yml:29"
+          }
+        ]
+      },
+      "note": "This CI job builds the mobile driver configuration on Ubuntu for host-mode testing. It does not create an Android or iOS package."
+    },
+    {
+      "kind": "builds",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne_demo",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web_tests.yml:23",
+      "has": "go build",
+      "what": "Compiles the demo to a browser WebAssembly binary.",
+      "in_daodan": "not measured",
+      "env": {
+        "GOOS": "js",
+        "GOARCH": "wasm"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "go",
+        "test",
+        "-race",
+        "-tags",
+        "ci,migrated_fynedo",
+        "-covermode=atomic",
+        "-coverprofile=coverage.out",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:54",
+      "has": "go test -race",
+      "what": "Runs the CI platform test combination for ubuntu-latest.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain with the CI platform development dependencies",
+            "at": ".github/workflows/platform_tests.yml:33"
+          }
+        ]
+      },
+      "env": {
+        "CC": "clang",
+        "CGO_LDFLAGS": "-fuse-ld=lld",
+        "LANG": "en_US.UTF-8"
+      },
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-tags",
+        "no_glfw,ci,migrated_fynedo",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:54",
+      "has": "go test -race",
+      "what": "Runs the macOS matrix tests with stable Go.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain with the CI platform development dependencies",
+            "at": ".github/workflows/platform_tests.yml:33"
+          }
+        ]
+      },
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-tags",
+        "no_glfw,ci,migrated_fynedo",
+        "-ldflags=-linkmode=external",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:54",
+      "has": "go test -race",
+      "what": "Runs the macOS matrix tests with the minimum Go version, using external linking.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain with the CI platform development dependencies",
+            "at": ".github/workflows/platform_tests.yml:33"
+          }
+        ]
+      },
+      "configured_in": ".github/workflows/platform_tests.yml:50",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-tags",
+        "no_glfw,migrated_fynedo",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:54",
+      "has": "go test -race",
+      "what": "Runs the CI platform test combination for windows-latest.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain with the CI platform development dependencies",
+            "at": ".github/workflows/platform_tests.yml:33"
+          }
+        ]
+      },
+      "scope": "unit"
+    },
+    {
+      "kind": "starts",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/hello"
+      ],
+      "surface": "desktop",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "cmd/hello/main.go:10"
+      ],
+      "why": "This package declares a main entry point in the pinned module.",
+      "what": "Opens the minimal Hello Fyne window.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/fyne_demo"
+      ],
+      "surface": "desktop",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "cmd/fyne_demo/main.go:25"
+      ],
+      "why": "This package declares a main entry point in the pinned module.",
+      "what": "Opens the bundled demo with its migration notice.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/fyne_settings"
+      ],
+      "surface": "desktop",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "cmd/fyne_settings/main.go:10"
+      ],
+      "why": "This package declares a main entry point in the pinned module.",
+      "what": "Opens the local appearance settings editor.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/fyne",
+        "--help"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "cmd/fyne/main.go:15"
+      ],
+      "why": "The repository keeps the deprecated CLI main package for developer tooling.",
+      "what": "Prints the local packaging CLI help.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "FYNE_THEME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "app/settings.go:148"
+      ],
+      "default_in": null,
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "what": "Overrides automatic theme variant selection."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "fyne.io/fyne/v2",
+      "what": "No debugger workflow is established.",
+      "why": "Runnable example packages and a Go test driver are present, but no repository debugger procedure is cited."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "fyne.io/fyne/v2",
+      "what": "The latest demo and packaging tool are separate modules.",
+      "why": "The README uses versioned go install module paths for the migrated tools."
+    }
+  ]
+}

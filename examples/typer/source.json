@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/fastapi/typer",
+  "commit": "6d6383fca42f7f451cc04c49b7bf828e18245a53",
+  "licence": "MIT",
+  "why": "Python toolkit for turning callables into typed command-line interfaces. The package console command can load a user's module, and a distinct Zensical workflow serves the project documentation."
+}

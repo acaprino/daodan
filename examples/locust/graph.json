@@ -1,0 +1,1399 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "locust",
+  "modules": [
+    {
+      "name": "locust",
+      "root": ".",
+      "tool": "uv",
+      "manifest": "pyproject.toml",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python",
+        "shell",
+        "dockerfile",
+        "yaml",
+        "toml",
+        "json",
+        "makefile",
+        "ini"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.11",
+          "declared_in": "pyproject.toml"
+        },
+        {
+          "tool": "python",
+          "version": "py311",
+          "declared_in": "pyproject.toml"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": "pyproject.toml"
+        },
+        {
+          "tool": "python",
+          "version": "3.14-slim",
+          "declared_in": "Dockerfile"
+        },
+        {
+          "tool": "python",
+          "version": "3.14-slim",
+          "declared_in": "Dockerfile.ci"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".readthedocs.yaml"
+        },
+        {
+          "tool": "uv",
+          "version": "0.13.7",
+          "declared_in": ".github/workflows/tests.yml"
+        },
+        {
+          "tool": "uv",
+          "version": "0.13.7",
+          "declared_in": "Dockerfile"
+        }
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "hatch",
+        "hatchling",
+        "hatch-vcs",
+        "flask",
+        "werkzeug",
+        "jinja2",
+        "flask-login",
+        "flask-cors",
+        "gevent",
+        "geventhttpclient",
+        "requests",
+        "urllib3",
+        "pyzmq",
+        "msgpack",
+        "configargparse",
+        "psutil",
+        "python-socketio",
+        "python-engineio",
+        "pytest",
+        "pyquery",
+        "cryptography",
+        "opentelemetry",
+        "pymilvus",
+        "paho-mqtt",
+        "dnspython",
+        "qdrant-client",
+        "psycopg",
+        "pymongo",
+        "openai",
+        "httpx",
+        "ruff",
+        "mypy",
+        "typos",
+        "sphinx",
+        "docker",
+        "docker-compose",
+        "make"
+      ],
+      "start": {
+        "command": "locust",
+        "declared_in": "Dockerfile:52",
+        "port": 8089
+      },
+      "test": {
+        "command": "pytest -vv locust/test",
+        "declared_in": "Makefile:2",
+        "runner": "pytest"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Python load-testing framework: the locust command runs user scenarios written in Python, distributed over master and workers, with a Flask web UI on port 8089."
+    },
+    {
+      "name": "locust-ui",
+      "root": "locust/webui",
+      "tool": "yarn",
+      "manifest": "locust/webui/package.json",
+      "lockfile": "locust/webui/yarn.lock",
+      "languages": [
+        "typescript",
+        "javascript",
+        "html",
+        "json",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=22.12.0",
+          "declared_in": "locust/webui/package.json"
+        },
+        {
+          "tool": "node",
+          "version": "22.x",
+          "declared_in": ".github/workflows/tests.yml"
+        },
+        {
+          "tool": "node",
+          "version": "22.0.0-alpine",
+          "declared_in": "Dockerfile"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.12.0",
+          "declared_in": "locust/webui/package.json"
+        },
+        {
+          "tool": "yarn",
+          "version": "4.12.0",
+          "declared_in": "locust/webui/.yarnrc.yml"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "react",
+        "react-dom",
+        "redux-toolkit",
+        "react-redux",
+        "rtk-query",
+        "mui",
+        "emotion",
+        "echarts",
+        "vite",
+        "rollup",
+        "swc",
+        "terser",
+        "vitest",
+        "testing-library",
+        "jsdom",
+        "msw",
+        "eslint",
+        "prettier",
+        "yarn"
+      ],
+      "start": {
+        "command": "yarn dev",
+        "declared_in": "locust/webui/package.json:18",
+        "port": 4000
+      },
+      "test": {
+        "command": "yarn test",
+        "declared_in": "locust/webui/package.json:30",
+        "runner": "vitest"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React, Redux and Material UI web interface of Locust, also built as an npm library and as the standalone HTML report."
+    },
+    {
+      "name": null,
+      "root": "examples/azure",
+      "tool": "pip",
+      "manifest": "examples/azure/requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "yaml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "python",
+        "pip",
+        "locust",
+        "grpc",
+        "protobuf",
+        "psycopg",
+        "azure-load-testing"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example Azure Load Testing configurations that run Locust scenarios against gRPC and PostgreSQL."
+    },
+    {
+      "name": null,
+      "root": "examples/terraform/aws",
+      "tool": "terraform",
+      "manifest": "examples/terraform/aws/main.tf",
+      "lockfile": null,
+      "languages": [
+        "hcl",
+        "python"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "terraform",
+        "aws",
+        "locust"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example Terraform configuration that provisions a distributed Locust master and workers on AWS."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "locust",
+      "to": "locust-ui",
+      "kind": "build-artifact",
+      "declared_in": "hatch_build.py:16",
+      "note": "Hatchling BuildFrontend hook runs yarn install and yarn build in locust/webui during sdist packaging unless SKIP_PRE_BUILD is set."
+    },
+    {
+      "from": "locust",
+      "to": "locust-ui",
+      "kind": "static-assets",
+      "declared_in": "locust/html.py:13",
+      "note": "WebUI and get_html_report render compiled Jinja2 templates and serve static bundles from locust/webui/dist."
+    },
+    {
+      "from": "locust-ui",
+      "to": "locust",
+      "kind": "http-api",
+      "declared_in": "locust/webui/src/redux/api/swarm.ts:24",
+      "note": "RTK Query API client and Reports links call the Flask HTTP endpoints served by locust/web.py."
+    },
+    {
+      "from": "examples/azure",
+      "to": "locust",
+      "kind": "dependency",
+      "declared_in": "examples/azure/requirements.txt:1"
+    }
+  ],
+  "externals": [
+    {
+      "name": "HTTP target system",
+      "type": "servizio o API",
+      "declared_in": [
+        "locust/clients.py:248",
+        "locust/contrib/fasthttp.py:112"
+      ],
+      "used_by": [
+        "locust/clients.py::HttpSession",
+        "locust/contrib/fasthttp.py::FastHttpSession"
+      ]
+    },
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "locust/contrib/postgres.py:5",
+        "pyproject.toml:118"
+      ],
+      "used_by": [
+        "locust/contrib/postgres.py::PostgresClient",
+        "locust/contrib/postgres.py::PostgresUser"
+      ]
+    },
+    {
+      "registry": "mongodb",
+      "type": "database",
+      "declared_in": [
+        "locust/contrib/mongodb.py:5",
+        "pyproject.toml:134"
+      ],
+      "used_by": [
+        "locust/contrib/mongodb.py::MongoDBClient",
+        "locust/contrib/mongodb.py::MongoDBUser"
+      ]
+    },
+    {
+      "registry": "milvus",
+      "type": "database",
+      "declared_in": [
+        "locust/contrib/milvus.py:14",
+        "pyproject.toml:58"
+      ],
+      "used_by": [
+        "locust/contrib/milvus.py::MilvusV2Client",
+        "locust/contrib/milvus.py::MilvusUser"
+      ]
+    },
+    {
+      "registry": "qdrant",
+      "type": "database",
+      "declared_in": [
+        "locust/contrib/qdrant.py:6",
+        "pyproject.toml:68"
+      ],
+      "used_by": [
+        "locust/contrib/qdrant.py::QdrantLocustClient",
+        "locust/contrib/qdrant.py::QdrantUser"
+      ]
+    },
+    {
+      "name": "MQTT target broker",
+      "type": "coda",
+      "declared_in": [
+        "locust/contrib/mqtt.py:12",
+        "pyproject.toml:59"
+      ],
+      "used_by": [
+        "locust/contrib/mqtt.py::MqttClient",
+        "locust/contrib/mqtt.py::MqttUser"
+      ]
+    },
+    {
+      "name": "DNS target resolver",
+      "type": "servizio o API",
+      "declared_in": [
+        "locust/contrib/dns.py:7",
+        "pyproject.toml:60"
+      ],
+      "used_by": [
+        "locust/contrib/dns.py::DNSClient",
+        "locust/contrib/dns.py::DNSUser"
+      ]
+    },
+    {
+      "registry": "socketio",
+      "type": "servizio o API",
+      "declared_in": [
+        "locust/contrib/socketio.py:7",
+        "pyproject.toml:49"
+      ],
+      "used_by": [
+        "locust/contrib/socketio.py::SocketIOClient",
+        "locust/contrib/socketio.py::SocketIOUser"
+      ]
+    },
+    {
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "locust/contrib/oai.py:11"
+      ],
+      "used_by": [
+        "locust/contrib/oai.py::OpenAIClient",
+        "locust/contrib/oai.py::OpenAIUser"
+      ]
+    },
+    {
+      "registry": "otel-collector",
+      "type": "servizio o API",
+      "declared_in": [
+        "locust/opentelemetry.py:120",
+        "pyproject.toml:61"
+      ],
+      "used_by": [
+        "locust/opentelemetry.py::setup_opentelemetry"
+      ]
+    },
+    {
+      "name": "Remote locustfile HTTP server",
+      "type": "servizio o API",
+      "declared_in": [
+        "locust/argument_parser.py:194"
+      ],
+      "used_by": [
+        "locust/argument_parser.py::download_locustfile_from_url"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/tests.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/tests.yml",
+        ".github/workflows/stale.yml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/tests.yml:426",
+        ".github/workflows/tests.yml:469"
+      ],
+      "used_by": [
+        ".github/workflows/tests.yml"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/tests.yml:519",
+        "Makefile:25"
+      ],
+      "used_by": [
+        ".github/workflows/tests.yml",
+        "Makefile"
+      ]
+    },
+    {
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/tests.yml:547"
+      ],
+      "used_by": [
+        ".github/workflows/tests.yml"
+      ]
+    },
+    {
+      "registry": "readthedocs",
+      "type": "servizio o API",
+      "declared_in": [
+        ".readthedocs.yaml:15"
+      ],
+      "used_by": [
+        ".readthedocs.yaml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/assets/<path:path>",
+        "handler": "locust/web.py::send_assets",
+        "at": "locust/web.py:196"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/",
+        "handler": "locust/web.py::index",
+        "at": "locust/web.py:206",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "POST",
+        "path": "/swarm",
+        "handler": "locust/web.py::swarm",
+        "at": "locust/web.py:221",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "POST",
+        "path": "/stop",
+        "handler": "locust/web.py::stop",
+        "at": "locust/web.py:372",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "POST",
+        "path": "/stats/reset",
+        "handler": "locust/web.py::reset_stats",
+        "at": "locust/web.py:383",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/stats/report",
+        "handler": "locust/web.py::stats_report",
+        "at": "locust/web.py:392",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/stats/requests/csv",
+        "handler": "locust/web.py::request_stats_csv",
+        "at": "locust/web.py:438",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/stats/requests_full_history/csv",
+        "handler": "locust/web.py::request_stats_full_history_csv",
+        "at": "locust/web.py:446",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/stats/failures/csv",
+        "handler": "locust/web.py::failures_stats_csv",
+        "at": "locust/web.py:468",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/stats/requests",
+        "handler": "locust/web.py::request_stats",
+        "at": "locust/web.py:476",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/exceptions",
+        "handler": "locust/web.py::exceptions",
+        "at": "locust/web.py:547",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/exceptions/csv",
+        "handler": "locust/web.py::exceptions_csv",
+        "at": "locust/web.py:564",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/tasks",
+        "handler": "locust/web.py::tasks",
+        "at": "locust/web.py:572",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/logs",
+        "handler": "locust/web.py::logs",
+        "at": "locust/web.py:592",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/login",
+        "handler": "locust/web.py::login",
+        "at": "locust/web.py:597"
+      },
+      {
+        "module": "locust",
+        "method": "POST",
+        "path": "/user",
+        "handler": "locust/web.py::update_user",
+        "at": "locust/web.py:609",
+        "auth": "optional Flask-Login (--web-login)"
+      },
+      {
+        "module": "locust",
+        "method": "GET",
+        "path": "/worker-count",
+        "handler": "locust/web.py::get_worker_count",
+        "at": "locust/web.py:619",
+        "auth": "optional Flask-Login (--web-login)"
+      }
+    ],
+    "page": [
+      {
+        "module": "locust-ui",
+        "template": "locust/webui/index.html",
+        "route": "/",
+        "rendered_by": "locust/web.py::index",
+        "at": "locust/webui/index.html:16"
+      },
+      {
+        "module": "locust-ui",
+        "template": "locust/webui/auth.html",
+        "route": "/login",
+        "rendered_by": "locust/web.py::login",
+        "at": "locust/webui/auth.html:16"
+      },
+      {
+        "module": "locust-ui",
+        "template": "locust/webui/report.html",
+        "route": "/stats/report",
+        "rendered_by": "locust/html.py::get_html_report",
+        "at": "locust/webui/report.html:18"
+      },
+      {
+        "module": "locust-ui",
+        "template": "locust/webui/dev.html",
+        "route": "/dev.html",
+        "at": "locust/webui/dev.html:17"
+      },
+      {
+        "module": "locust-ui",
+        "template": "locust/webui/src/pages/Dashboard.tsx",
+        "route": "/",
+        "at": "locust/webui/src/pages/Dashboard.tsx:24"
+      },
+      {
+        "module": "locust-ui",
+        "template": "locust/webui/src/pages/Auth.tsx",
+        "route": "/login",
+        "at": "locust/webui/src/pages/Auth.tsx:12"
+      },
+      {
+        "module": "locust-ui",
+        "template": "locust/webui/src/pages/HtmlReport.tsx",
+        "route": "/stats/report",
+        "at": "locust/webui/src/pages/HtmlReport.tsx:33"
+      }
+    ],
+    "main": [
+      {
+        "module": "locust",
+        "symbol": "locust/main.py::main",
+        "at": "pyproject.toml:138"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/__main__.py::main",
+        "at": "locust/__main__.py:3"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/debug.py::run_single_user",
+        "at": "locust/debug.py:106"
+      },
+      {
+        "module": "locust",
+        "symbol": "hatch_build.py::BuildFrontend",
+        "at": "hatch_build.py:8"
+      },
+      {
+        "module": "locust-ui",
+        "symbol": "locust/webui/src/index.tsx",
+        "at": "locust/webui/index.html:18"
+      },
+      {
+        "module": "locust-ui",
+        "symbol": "locust/webui/src/HtmlReport.tsx",
+        "at": "locust/webui/report.html:22"
+      },
+      {
+        "module": "locust-ui",
+        "symbol": "locust/webui/src/lib.tsx",
+        "at": "locust/webui/vite.lib.config.ts:30"
+      }
+    ],
+    "plugin": [
+      {
+        "module": "locust",
+        "symbol": "pytest_locust/plugin.py::pytest_configure",
+        "at": "pyproject.toml:299"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "locust",
+        "symbol": "locust/stats.py::stats_history",
+        "at": "locust/main.py:533"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/stats.py::stats_printer",
+        "at": "locust/main.py:530"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/stats.py::StatsCSVFileWriter.stats_writer",
+        "at": "locust/main.py:587"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::Runner.monitor_cpu_and_memory",
+        "at": "locust/runners.py:114"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::Runner.shape_worker",
+        "at": "locust/runners.py:337"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::MasterRunner.heartbeat_worker",
+        "at": "locust/runners.py:694"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::WorkerRunner.heartbeat",
+        "at": "locust/runners.py:1260"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::WorkerRunner.heartbeat_timeout_checker",
+        "at": "locust/runners.py:1261"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::WorkerRunner.stats_reporter",
+        "at": "locust/runners.py:1262"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::WorkerRunner.logs_reporter",
+        "at": "locust/runners.py:1263"
+      }
+    ],
+    "event": [
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::MasterRunner.handle_message",
+        "at": "locust/runners.py:1018"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/runners.py::WorkerRunner.handle_message",
+        "at": "locust/runners.py:1375"
+      },
+      {
+        "module": "locust",
+        "symbol": "locust/event.py::EventHook",
+        "at": "locust/event.py:14"
+      }
+    ],
+    "test": [
+      {
+        "module": "locust",
+        "at": "locust/test/test_main.py"
+      },
+      {
+        "module": "locust",
+        "at": "locust/test/test_web.py"
+      },
+      {
+        "module": "locust",
+        "at": "locust/test/test_runners.py"
+      },
+      {
+        "module": "locust",
+        "at": "locust/test/test_stats.py"
+      },
+      {
+        "module": "locust",
+        "at": "locust/test/test_zmqrpc.py"
+      },
+      {
+        "module": "locust",
+        "at": "locust/test/test_opentelemetry.py"
+      },
+      {
+        "module": "locust",
+        "at": "examples/test_pytest.py"
+      },
+      {
+        "module": "locust-ui",
+        "at": "locust/webui/src/App.test.tsx"
+      },
+      {
+        "module": "locust-ui",
+        "at": "locust/webui/src/pages/tests/Dashboard.test.tsx"
+      },
+      {
+        "module": "locust-ui",
+        "at": "locust/webui/src/pages/tests/Auth.test.tsx"
+      },
+      {
+        "module": "locust-ui",
+        "at": "locust/webui/src/pages/tests/HtmlReport.test.tsx"
+      },
+      {
+        "module": "locust-ui",
+        "at": "locust/webui/src/components/SwarmForm/tests/SwarmForm.test.tsx"
+      },
+      {
+        "module": "locust-ui",
+        "at": "locust/webui/src/components/Reports/Reports.test.tsx"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:29",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/stats/requests",
+      "handler": "locust/web.py::request_stats"
+    },
+    {
+      "caller": "locust/webui/src/hooks/useFetchStats.ts:22",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/stats/requests",
+      "handler": "locust/web.py::request_stats"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:34",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/tasks",
+      "handler": "locust/web.py::tasks"
+    },
+    {
+      "caller": "locust/webui/src/hooks/useFetchTasks.ts:10",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/tasks",
+      "handler": "locust/web.py::tasks"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:38",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/exceptions",
+      "handler": "locust/web.py::exceptions"
+    },
+    {
+      "caller": "locust/webui/src/hooks/useFetchExceptions.ts:10",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/exceptions",
+      "handler": "locust/web.py::exceptions"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:42",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/logs",
+      "handler": "locust/web.py::logs"
+    },
+    {
+      "caller": "locust/webui/src/components/LogViewer/useLogViewer.ts:18",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/logs",
+      "handler": "locust/web.py::logs"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:46",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/worker-count",
+      "handler": "locust/web.py::get_worker_count"
+    },
+    {
+      "caller": "locust/webui/src/hooks/useFetchWorkerCount.ts:12",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/worker-count",
+      "handler": "locust/web.py::get_worker_count"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:52",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/swarm",
+      "handler": "locust/web.py::swarm"
+    },
+    {
+      "caller": "locust/webui/src/components/SwarmForm/SwarmForm.tsx:145",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/swarm",
+      "handler": "locust/web.py::swarm"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:60",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/user",
+      "handler": "locust/web.py::update_user"
+    },
+    {
+      "caller": "locust/webui/src/components/SwarmForm/SwarmUserClassPicker.tsx:100",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/user",
+      "handler": "locust/web.py::update_user"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:67",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/stats/reset",
+      "handler": "locust/web.py::reset_stats"
+    },
+    {
+      "caller": "locust/webui/src/components/StateButtons/ResetButton.tsx:9",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/stats/reset",
+      "handler": "locust/web.py::reset_stats"
+    },
+    {
+      "caller": "locust/webui/src/redux/api/swarm.ts:71",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/stop",
+      "handler": "locust/web.py::stop"
+    },
+    {
+      "caller": "locust/webui/src/components/StateButtons/StopButton.tsx:16",
+      "module": "locust-ui",
+      "method": "POST",
+      "path": "/stop",
+      "handler": "locust/web.py::stop"
+    },
+    {
+      "caller": "locust/webui/src/components/Reports/Reports.tsx:18",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/stats/requests/csv",
+      "handler": "locust/web.py::request_stats_csv"
+    },
+    {
+      "caller": "locust/webui/src/components/Reports/Reports.tsx:22",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/stats/requests_full_history/csv",
+      "handler": "locust/web.py::request_stats_full_history_csv"
+    },
+    {
+      "caller": "locust/webui/src/components/Reports/Reports.tsx:28",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/stats/failures/csv",
+      "handler": "locust/web.py::failures_stats_csv"
+    },
+    {
+      "caller": "locust/webui/src/components/Reports/Reports.tsx:31",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/exceptions/csv",
+      "handler": "locust/web.py::exceptions_csv"
+    },
+    {
+      "caller": "locust/webui/src/components/Reports/Reports.tsx:35",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/stats/report",
+      "handler": "locust/web.py::stats_report"
+    },
+    {
+      "caller": "locust/webui/src/pages/HtmlReport.tsx:70",
+      "module": "locust-ui",
+      "method": "GET",
+      "path": "/stats/report",
+      "handler": "locust/web.py::stats_report"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "locust/clients.py:248",
+      "to": "HTTP target system",
+      "what": "HTTP/HTTPS load request sent via requests.Session"
+    },
+    {
+      "caller": "locust/contrib/fasthttp.py:112",
+      "to": "HTTP target system",
+      "what": "High-throughput HTTP/HTTPS load request via geventhttpclient"
+    },
+    {
+      "caller": "locust/contrib/postgres.py:10",
+      "to": "postgresql",
+      "what": "PostgreSQL connection and SQL execution via psycopg"
+    },
+    {
+      "caller": "locust/contrib/mongodb.py:11",
+      "to": "mongodb",
+      "what": "MongoDB client operations via pymongo"
+    },
+    {
+      "caller": "locust/contrib/milvus.py:73",
+      "to": "milvus",
+      "what": "Milvus vector operations via pymilvus MilvusClient"
+    },
+    {
+      "caller": "locust/contrib/qdrant.py:19",
+      "to": "qdrant",
+      "what": "Qdrant vector operations via QdrantClient"
+    },
+    {
+      "caller": "locust/contrib/mqtt.py:110",
+      "to": "MQTT target broker",
+      "what": "MQTT broker connection and publish/subscribe via paho-mqtt"
+    },
+    {
+      "caller": "locust/contrib/dns.py:17",
+      "to": "DNS target resolver",
+      "what": "DNS query execution via dnspython"
+    },
+    {
+      "caller": "locust/contrib/socketio.py:20",
+      "to": "socketio",
+      "what": "Socket.IO connection and event emission via python-socketio"
+    },
+    {
+      "caller": "locust/contrib/oai.py:47",
+      "to": "openai",
+      "what": "OpenAI SDK requests via instrumented httpx.Client"
+    },
+    {
+      "caller": "locust/opentelemetry.py:134",
+      "to": "otel-collector",
+      "what": "Batched OTLP span export via OTLPSpanExporter"
+    },
+    {
+      "caller": "locust/opentelemetry.py:179",
+      "to": "otel-collector",
+      "what": "Periodic OTLP metrics export via OTLPMetricExporter"
+    },
+    {
+      "caller": "locust/opentelemetry.py:234",
+      "to": "otel-collector",
+      "what": "Batched OTLP log export via OTLPLogExporter"
+    },
+    {
+      "caller": "locust/argument_parser.py:194",
+      "to": "Remote locustfile HTTP server",
+      "what": "Download remote Python locustfile script over HTTP GET"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:442",
+      "to": "docker-hub",
+      "what": "Build and push multi-arch locustio/locust container image"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:485",
+      "to": "docker-hub",
+      "what": "Build and push multi-arch locustio/locust-otel container image"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:519",
+      "to": "PyPI",
+      "what": "Publish wheel and sdist artifacts to PyPI"
+    }
+  ],
+  "stores": {
+    "memory/request_stats": {
+      "node_type": "entità",
+      "kind": "in-memory RequestStats",
+      "declared_in": [
+        "locust/stats.py:203"
+      ],
+      "writes": [
+        "locust/stats.py::RequestStats.log_request",
+        "locust/stats.py::RequestStats.log_error",
+        "locust/stats.py::RequestStats.reset_all",
+        "locust/stats.py::RequestStats.clear_all",
+        "locust/stats.py::setup_distributed_stats_event_listeners"
+      ],
+      "reads": [
+        "locust/web.py::request_stats",
+        "locust/html.py::get_html_report",
+        "locust/stats.py::StatsCSV.requests_csv",
+        "locust/stats.py::StatsCSVFileWriter.stats_writer",
+        "locust/stats.py::stats_history",
+        "locust/stats.py::print_stats"
+      ]
+    },
+    "memory/runner_exceptions": {
+      "node_type": "entità",
+      "kind": "in-memory dict",
+      "declared_in": [
+        "locust/runners.py:115"
+      ],
+      "writes": [
+        "locust/runners.py::Runner.log_exception",
+        "locust/web.py::reset_stats"
+      ],
+      "reads": [
+        "locust/web.py::exceptions",
+        "locust/html.py::get_html_report",
+        "locust/stats.py::StatsCSV.exceptions_csv"
+      ]
+    },
+    "memory/worker_nodes": {
+      "node_type": "entità",
+      "kind": "in-memory WorkerNodes mapping",
+      "declared_in": [
+        "locust/runners.py:677"
+      ],
+      "writes": [
+        "locust/runners.py::MasterRunner.handle_message",
+        "locust/runners.py::MasterRunner.heartbeat_worker"
+      ],
+      "reads": [
+        "locust/runners.py::MasterRunner.start",
+        "locust/web.py::request_stats",
+        "locust/web.py::get_worker_count"
+      ]
+    },
+    "memory/log_buffer": {
+      "node_type": "entità",
+      "kind": "in-memory deque and dict",
+      "declared_in": [
+        "locust/log.py:18",
+        "locust/env.py:109"
+      ],
+      "writes": [
+        "locust/log.py::LogReader.emit",
+        "locust/env.py::Environment.update_worker_logs"
+      ],
+      "reads": [
+        "locust/log.py::get_logs",
+        "locust/web.py::logs",
+        "locust/runners.py::WorkerRunner.logs_reporter"
+      ]
+    },
+    "filesystem/csv_stats": {
+      "node_type": "entità",
+      "kind": "CSV files on disk",
+      "declared_in": [
+        "locust/stats.py:1121"
+      ],
+      "writes": [
+        "locust/stats.py::StatsCSVFileWriter.stats_writer"
+      ],
+      "reads": [
+        "locust/web.py::request_stats_full_history_csv"
+      ]
+    },
+    "filesystem/csv_request_log": {
+      "node_type": "entità",
+      "kind": "per-request CSV file on disk",
+      "declared_in": [
+        "locust/contrib/csv_request_logger.py:142"
+      ],
+      "writes": [
+        "locust/contrib/csv_request_logger.py::CsvRequestLogger._on_request"
+      ],
+      "reads": []
+    },
+    "filesystem/json_stats": {
+      "node_type": "entità",
+      "kind": "JSON stats file on disk",
+      "declared_in": [
+        "locust/stats.py:871"
+      ],
+      "writes": [
+        "locust/stats.py::save_stats_json"
+      ],
+      "reads": []
+    },
+    "filesystem/html_report": {
+      "node_type": "entità",
+      "kind": "standalone HTML report file on disk",
+      "declared_in": [
+        "locust/main.py:684"
+      ],
+      "writes": [
+        "locust/main.py::main"
+      ],
+      "reads": []
+    },
+    "filesystem/config_files": {
+      "node_type": "entità",
+      "kind": "INI/TOML configuration files on disk",
+      "declared_in": [
+        "locust/argument_parser.py:36"
+      ],
+      "writes": [],
+      "reads": [
+        "locust/argument_parser.py::LocustConfigParser.parse"
+      ]
+    },
+    "filesystem/temp_locustfile": {
+      "node_type": "entità",
+      "kind": "temporary Python locustfile on disk",
+      "declared_in": [
+        "locust/argument_parser.py:208",
+        "locust/argument_parser.py:374"
+      ],
+      "writes": [
+        "locust/argument_parser.py::download_locustfile_from_url",
+        "locust/argument_parser.py::parse_locustfiles_from_master"
+      ],
+      "reads": [
+        "locust/util/load_locustfile.py::load_locustfile"
+      ]
+    },
+    "filesystem/log_file": {
+      "node_type": "entità",
+      "kind": "plain-text log file on disk",
+      "declared_in": [
+        "locust/log.py:72"
+      ],
+      "writes": [
+        "locust/log.py::setup_logging"
+      ],
+      "reads": []
+    },
+    "localStorage/theme": {
+      "node_type": "entità",
+      "kind": "browser localStorage key",
+      "declared_in": [
+        "locust/webui/src/constants/theme.ts:9"
+      ],
+      "writes": [
+        "locust/webui/src/components/Layout/Navbar/DarkLightToggle.tsx"
+      ],
+      "reads": [
+        "locust/webui/src/constants/theme.ts"
+      ]
+    },
+    "localStorage/notifications": {
+      "node_type": "entità",
+      "kind": "browser localStorage keys",
+      "declared_in": [
+        "locust/webui/src/hooks/useNotifications.ts:18"
+      ],
+      "writes": [
+        "locust/webui/src/hooks/useNotifications.ts",
+        "locust/webui/src/components/LogViewer/WorkerLogs.tsx"
+      ],
+      "reads": [
+        "locust/webui/src/hooks/useNotifications.ts",
+        "locust/webui/src/components/LogViewer/useLogViewer.ts",
+        "locust/webui/src/components/LogViewer/WorkerLogs.tsx"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "LOCUST_LOCUSTFILE",
+      "declared_in": [
+        "locust/argument_parser.py:246"
+      ],
+      "reads": [
+        "locust/argument_parser.py:246"
+      ]
+    },
+    {
+      "key": "LOCUST_HOST",
+      "declared_in": [
+        "locust/argument_parser.py:480"
+      ],
+      "reads": [
+        "locust/argument_parser.py:480"
+      ]
+    },
+    {
+      "key": "LOCUST_WEB_PORT",
+      "declared_in": [
+        "locust/argument_parser.py:543"
+      ],
+      "reads": [
+        "locust/argument_parser.py:543"
+      ]
+    },
+    {
+      "key": "LOCUST_WEB_LOGIN",
+      "declared_in": [
+        "locust/argument_parser.py:589"
+      ],
+      "reads": [
+        "locust/argument_parser.py:589"
+      ]
+    },
+    {
+      "key": "LOCUST_TLS_CERT",
+      "declared_in": [
+        "locust/argument_parser.py:596"
+      ],
+      "reads": [
+        "locust/argument_parser.py:596"
+      ]
+    },
+    {
+      "key": "LOCUST_TLS_KEY",
+      "declared_in": [
+        "locust/argument_parser.py:603"
+      ],
+      "reads": [
+        "locust/argument_parser.py:603"
+      ]
+    },
+    {
+      "key": "LOCUST_MODE_MASTER",
+      "declared_in": [
+        "locust/argument_parser.py:334",
+        "locust/argument_parser.py:637"
+      ],
+      "reads": [
+        "locust/argument_parser.py:637"
+      ]
+    },
+    {
+      "key": "LOCUST_MODE_WORKER",
+      "declared_in": [
+        "locust/argument_parser.py:329",
+        "locust/argument_parser.py:693"
+      ],
+      "reads": [
+        "locust/argument_parser.py:693"
+      ]
+    },
+    {
+      "key": "LOCUST_MASTER_NODE_HOST",
+      "declared_in": [
+        "locust/argument_parser.py:339",
+        "locust/argument_parser.py:712"
+      ],
+      "reads": [
+        "locust/argument_parser.py:712"
+      ]
+    },
+    {
+      "key": "LOCUST_MASTER_NODE_PORT",
+      "declared_in": [
+        "locust/argument_parser.py:345",
+        "locust/argument_parser.py:721"
+      ],
+      "reads": [
+        "locust/argument_parser.py:721"
+      ]
+    },
+    {
+      "key": "LOCUST_ENABLE_OPENTELEMETRY",
+      "declared_in": [
+        "locust/argument_parser.py:887"
+      ],
+      "reads": [
+        "locust/argument_parser.py:887"
+      ]
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_PROTOCOL",
+      "declared_in": [
+        "locust/opentelemetry.py:114"
+      ],
+      "reads": [
+        "locust/opentelemetry.py:114",
+        "locust/opentelemetry.py:159",
+        "locust/opentelemetry.py:214"
+      ]
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "declared_in": [
+        "locust/contrib/oai.py:13"
+      ],
+      "reads": [
+        "locust/contrib/oai.py:13"
+      ]
+    },
+    {
+      "key": "SKIP_PRE_BUILD",
+      "declared_in": [
+        "hatch_build.py:12",
+        "Dockerfile:22",
+        ".readthedocs.yaml:13"
+      ],
+      "reads": [
+        "hatch_build.py:12"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Root package.json declares name \"locust\" at root \".\" with zero dependencies and only Yarn forwarding scripts for locust/webui; omitted as a duplicate (name, root) module in graph.json",
+      "class": "shared_root_wrapper"
+    },
+    {
+      "what": "Only representative test files are enumerated in entry_points.test (33 Python test files in locust/test/test_*.py and 40 Vitest test files under locust/webui/src/)",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "User locustfiles can dynamically mount custom Flask routes (@web_ui.app.route), auth blueprints (/login_submit), and custom ZeroMQ RPC messages at runtime",
+      "class": "dynamic_extension_point"
+    },
+    {
+      "what": "Full list of 50+ LOCUST_* and OTEL_* environment variables is enumerated in commands.json; graph.json config lists the primary runtime keys",
+      "class": "subset_for_readability"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/tqdm/tqdm",
+  "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
+  "licence": "MPL-2.0 AND MIT",
+  "why": "Python progress library with an independent stream-filter command and an optional Jupyter widget backend. The command keeps data and progress streams separate."
+}

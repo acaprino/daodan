@@ -1,0 +1,263 @@
+{
+  "case": "typer",
+  "root": "typer",
+  "scope": "sistema",
+  "commit": "6d6383fca42f7f451cc04c49b7bf828e18245a53",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "CLI developer or user",
+      "type": "attore",
+      "what": "Invokes a generated CLI or opens the documentation locally.",
+      "proof": [
+        {
+          "at": "README.md:107",
+          "has": "typer main.py run Camila"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Typer wrapper command",
+      "type": "applicazione",
+      "what": "Loads the user-selected module and mounts its generated command.",
+      "proof": [
+        {
+          "at": "typer/cli.py:146",
+          "has": "typer.main.get_command(obj)"
+        }
+      ],
+      "members": [
+        "typer/cli.py",
+        "typer/__main__.py"
+      ]
+    },
+    {
+      "name": "Typed command compiler",
+      "type": "funzionalità",
+      "what": "Maps Python function signatures to Typer arguments and options.",
+      "proof": [
+        {
+          "at": "typer/main.py:1358",
+          "has": "get_params_from_function(callback)"
+        }
+      ],
+      "members": [
+        "typer/main.py"
+      ]
+    },
+    {
+      "name": "Application callback",
+      "type": "funzionalità",
+      "what": "Runs the application callback after resolving and converting parsed parameters.",
+      "proof": [
+        {
+          "at": "typer/main.py:1445",
+          "has": "return callback(**use_params)"
+        }
+      ],
+      "members": [
+        "docs_src/first_steps"
+      ]
+    },
+    {
+      "name": "Documentation server",
+      "type": "applicazione",
+      "what": "Builds and serves project documentation through Zensical.",
+      "proof": [
+        {
+          "at": "scripts/docs.py:85",
+          "has": "127.0.0.1:8008"
+        }
+      ],
+      "members": [
+        "docs",
+        "scripts/docs.py"
+      ]
+    },
+    {
+      "name": "CI test suite",
+      "type": "altro",
+      "what": "Runs pytest to exercise the CLI wrapper and library.",
+      "proof": [
+        {
+          "at": "scripts/test.sh:13",
+          "has": "pytest --cov"
+        }
+      ],
+      "members": [
+        "scripts/test.sh",
+        "tests"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Run a function as a CLI",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CLI developer or user",
+        "Typer wrapper command",
+        "Typed command compiler",
+        "Application callback"
+      ],
+      "entries": [
+        {
+          "node": "CLI developer or user",
+          "kind": "comando",
+          "what": "Invokes the documented typer file command."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application callback",
+          "what": "Dispatches to the selected function with parsed values."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "CLI developer or user",
+          "to": "Typer wrapper command",
+          "kind": "attiva",
+          "data": "Select a file and run the generated command",
+          "cite": "README.md:107",
+          "has": "typer main.py run Camila"
+        },
+        {
+          "from": "Typer wrapper command",
+          "to": "Typed command compiler",
+          "kind": "chiama",
+          "data": "Build the command from the loaded app or function",
+          "cite": "typer/cli.py:146",
+          "has": "typer.main.get_command(obj)"
+        },
+        {
+          "from": "Typed command compiler",
+          "to": "Application callback",
+          "kind": "chiama",
+          "data": "Pass converted parameters to the callable",
+          "cite": "typer/main.py:1445",
+          "has": "callback(**use_params)"
+        }
+      ]
+    },
+    {
+      "name": "Preview the project documentation",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CLI developer or user",
+        "Documentation server"
+      ],
+      "entries": [
+        {
+          "node": "CLI developer or user",
+          "kind": "comando",
+          "what": "Invokes the docs helper's live command."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation server",
+          "what": "Serves documentation with live reload on loopback."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "CLI developer or user",
+          "to": "Documentation server",
+          "kind": "attiva",
+          "data": "Expose local preview through the helper",
+          "cite": "scripts/docs.py:85",
+          "has": "127.0.0.1:8008"
+        }
+      ]
+    },
+    {
+      "name": "Test the command-line interface",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CLI developer or user",
+        "CI test suite"
+      ],
+      "entries": [
+        {
+          "node": "CLI developer or user",
+          "kind": "comando",
+          "what": "Starts the test wrapper in the prepared environment."
+        }
+      ],
+      "effects": [
+        {
+          "node": "CI test suite",
+          "what": "Exercises file loading and help rendering."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "CLI developer or user",
+          "to": "CI test suite",
+          "kind": "attiva",
+          "data": "Run the test wrapper",
+          "cite": ".github/workflows/test.yml:69",
+          "has": "uv run bash scripts/test.sh"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Repository root does not supply the README main.py.",
+      "why": "The README provides code to put into a consumer script. Checked-in tutorial examples live in docs_src."
+    }
+  ]
+}

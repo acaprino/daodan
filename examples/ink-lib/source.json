@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/vadimdemedes/ink",
+  "commit": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
+  "licence": "MIT",
+  "why": "React custom renderer for terminal interfaces. It covers Yoga layout, stream and raw keyboard lifecycles, headless string rendering, optional local React DevTools and PTY-backed CI coverage."
+}

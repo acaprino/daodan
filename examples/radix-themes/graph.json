@@ -1,0 +1,114 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "radix-themes",
+  "modules": [
+    {
+      "name": "monorepo",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "Turborepo"
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "pnpm and Turborepo workspace root that builds, lints and tests the package and the playground."
+    },
+    {
+      "name": "playground",
+      "root": "apps/playground",
+      "manifest": "apps/playground/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "Next.js",
+        "Playwright"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Next.js playground that renders the Radix Themes components and their variants for development and the Playwright visual regression suite."
+    },
+    {
+      "name": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "manifest": "packages/radix-ui-themes/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "React",
+        "esbuild",
+        "PostCSS"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React component library with its CSS themes, tokens and layout utilities, built with esbuild and PostCSS."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "playground",
+      "to": "@radix-ui/themes",
+      "kind": "workspace-dependency",
+      "at": "apps/playground/package.json:17"
+    }
+  ],
+  "externals": [],
+  "entry_points": {
+    "server": [
+      {
+        "module": "playground",
+        "at": "apps/playground/package.json:6",
+        "name": "Next.js dev server",
+        "port": 3000
+      }
+    ],
+    "test": [
+      {
+        "module": "playground",
+        "at": "apps/playground/tests/visual-regression.spec.ts:267",
+        "name": "Button screenshot case"
+      }
+    ],
+    "pages": [
+      {
+        "module": "playground",
+        "at": "apps/playground/app/(themeable)/sink/button/page.tsx:8",
+        "path": "/sink/button"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "name": "Build dependency ordering",
+      "at": "turbo.json:6"
+    },
+    {
+      "name": "Playwright production server",
+      "at": "apps/playground/playwright.config.ts:29"
+    },
+    {
+      "name": "Theme accent data attribute",
+      "at": "packages/radix-ui-themes/src/components/theme.tsx:197"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "The component library is imported by a consumer.",
+      "why": "A running playground is provided in a separate workspace."
+    }
+  ]
+}

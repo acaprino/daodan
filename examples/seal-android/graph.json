@@ -1,0 +1,968 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "seal-android",
+  "modules": [
+    {
+      "name": ":",
+      "root": ".",
+      "tool": "gradle",
+      "manifest": "build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "yaml",
+        "toml",
+        "shell",
+        "batchfile",
+        "properties"
+      ],
+      "toolchains": [
+        {
+          "tool": "gradle",
+          "version": "8.10.2",
+          "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"
+        },
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/android_ci.yml:18"
+        },
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/android.yml:17"
+        }
+      ],
+      "technologies": [
+        "gradle",
+        "kotlin",
+        "android-gradle-plugin",
+        "ksp",
+        "compose-compiler",
+        "room",
+        "ktfmt",
+        "github-actions"
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root Gradle build that declares the plugin aliases and the modules of the Seal app."
+    },
+    {
+      "name": ":app",
+      "root": "app",
+      "tool": "gradle",
+      "manifest": "app/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml",
+        "json",
+        "proguard"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "app/build.gradle.kts:159"
+        },
+        {
+          "tool": "android-sdk",
+          "version": "35",
+          "declared_in": "app/build.gradle.kts:29"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.0.20",
+          "declared_in": "gradle/libs.versions.toml:23"
+        }
+      ],
+      "technologies": [
+        "kotlin",
+        "android",
+        "jetpack-compose",
+        "material3",
+        "androidx-navigation-compose",
+        "androidx-room",
+        "ksp",
+        "koin",
+        "kotlinx-serialization",
+        "kotlinx-coroutines",
+        "okhttp",
+        "coil",
+        "accompanist",
+        "mmkv",
+        "youtubedl-android",
+        "ffmpeg",
+        "aria2c",
+        "junit4",
+        "espresso",
+        "ktfmt"
+      ],
+      "runnable": true,
+      "type": "android",
+      "description": "Jetpack Compose Android app that downloads video and audio with an embedded yt-dlp, FFmpeg and aria2c."
+    },
+    {
+      "name": ":color",
+      "root": "color",
+      "tool": "gradle",
+      "manifest": "color/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "proguard"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "color/build.gradle.kts:12"
+        },
+        {
+          "tool": "java",
+          "version": "1.8",
+          "declared_in": "color/build.gradle.kts:8"
+        },
+        {
+          "tool": "android-sdk",
+          "version": "34",
+          "declared_in": "color/build.gradle.kts:15"
+        }
+      ],
+      "technologies": [
+        "kotlin",
+        "android",
+        "jetpack-compose",
+        "material3",
+        "monet",
+        "material-color-utilities"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Android library generating Material You dynamic color schemes for the app's Compose theme."
+    },
+    {
+      "name": ":buildSrc",
+      "root": "buildSrc",
+      "tool": "gradle",
+      "manifest": "buildSrc/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "buildSrc/build.gradle.kts:13"
+        }
+      ],
+      "technologies": [
+        "kotlin",
+        "gradle-kotlin-dsl"
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Gradle build logic holding the app's version definitions used at configuration time."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": ":",
+      "to": ":app",
+      "kind": "gradle-workspace-member",
+      "declared_in": "settings.gradle.kts:20"
+    },
+    {
+      "from": ":",
+      "to": ":color",
+      "kind": "gradle-workspace-member",
+      "declared_in": "settings.gradle.kts:21"
+    },
+    {
+      "from": ":app",
+      "to": ":color",
+      "kind": "gradle-project-dependency",
+      "declared_in": "app/build.gradle.kts:162"
+    },
+    {
+      "from": ":app",
+      "to": ":buildSrc",
+      "kind": "gradle-buildsrc-convention",
+      "declared_in": "app/build.gradle.kts:25"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt:11",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:380"
+      ],
+      "used_by": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::getCookieListFromDatabase"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:49",
+        "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:31"
+      ],
+      "used_by": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::UpdateUtil",
+        "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt::SponsorUtil",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt::AboutPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt::TroubleShootingPage"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/android_ci.yml:1",
+        ".github/workflows/android.yml:1",
+        ".github/workflows/sponsor.yml:1",
+        ".github/workflows/close-stale-issues.yml:1",
+        ".github/workflows/Issue-Handler.yaml:1"
+      ],
+      "used_by": [
+        ".github/workflows/android_ci.yml",
+        ".github/workflows/android.yml",
+        ".github/workflows/sponsor.yml"
+      ]
+    },
+    {
+      "registry": "telegram",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:62"
+      ],
+      "used_by": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt::AboutPage"
+      ]
+    },
+    {
+      "registry": "matrix",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:63"
+      ],
+      "used_by": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt::AboutPage"
+      ]
+    },
+    {
+      "name": "Media hosting platforms",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:135",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt:88"
+      ],
+      "used_by": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::DownloadUtil",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt::WebViewPage"
+      ]
+    },
+    {
+      "name": "SponsorBlock API",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:752"
+      ],
+      "used_by": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::downloadVideo"
+      ]
+    },
+    {
+      "name": "Weblate",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:59"
+      ],
+      "used_by": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt:174"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": ":app",
+        "kind": "android-application",
+        "symbol": "app/src/main/java/com/junkfood/seal/App.kt::App",
+        "at": "app/src/main/AndroidManifest.xml:32"
+      },
+      {
+        "module": ":app",
+        "kind": "android-activity",
+        "symbol": "app/src/main/java/com/junkfood/seal/MainActivity.kt::MainActivity",
+        "at": "app/src/main/AndroidManifest.xml:81"
+      },
+      {
+        "module": ":app",
+        "kind": "android-activity",
+        "symbol": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt::QuickDownloadActivity",
+        "at": "app/src/main/AndroidManifest.xml:48"
+      },
+      {
+        "module": ":app",
+        "kind": "android-activity",
+        "symbol": "app/src/main/java/com/junkfood/seal/CrashReportActivity.kt::CrashReportActivity",
+        "at": "app/src/main/AndroidManifest.xml:43"
+      },
+      {
+        "module": ":app",
+        "kind": "android-service",
+        "symbol": "app/src/main/java/com/junkfood/seal/DownloadService.kt::DownloadService",
+        "at": "app/src/main/AndroidManifest.xml:75"
+      },
+      {
+        "module": ":app",
+        "kind": "android-receiver",
+        "symbol": "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt::NotificationActionReceiver",
+        "at": "app/src/main/AndroidManifest.xml:131"
+      },
+      {
+        "module": ":app",
+        "kind": "android-provider",
+        "at": "app/src/main/AndroidManifest.xml:121"
+      }
+    ],
+    "page": [
+      {
+        "module": ":app",
+        "route": "home",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt::DownloadPageV2",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:146"
+      },
+      {
+        "module": ":app",
+        "route": "download_history",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListPage.kt::VideoListPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:155"
+      },
+      {
+        "module": ":app",
+        "route": "task_list",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/command/TaskListPage.kt::TaskListPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:156"
+      },
+      {
+        "module": ":app",
+        "route": "task_log/{task_hashcode}",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/command/TaskLogPage.kt::TaskLogPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:162"
+      },
+      {
+        "module": ":app",
+        "route": "settings_page",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/SettingsPage.kt::SettingsPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:196"
+      },
+      {
+        "module": ":app",
+        "route": "download_directory",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt::DownloadDirectoryPreferences",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:193"
+      },
+      {
+        "module": ":app",
+        "route": "general_download_preferences",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/general/GeneralDownloadPreferences.kt::GeneralDownloadPreferences",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:199"
+      },
+      {
+        "module": ":app",
+        "route": "download_format",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/format/DownloadFormatPreferences.kt::DownloadFormatPreferences",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:204"
+      },
+      {
+        "module": ":app",
+        "route": "subtitle_preferences",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/format/SubtitlePreference.kt::SubtitlePreference",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:209"
+      },
+      {
+        "module": ":app",
+        "route": "about",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt::AboutPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:210"
+      },
+      {
+        "module": ":app",
+        "route": "donate",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt::SponsorsPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:218"
+      },
+      {
+        "module": ":app",
+        "route": "credits",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/CreditsPage.kt::CreditsPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:219"
+      },
+      {
+        "module": ":app",
+        "route": "auto_update",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt::UpdatePage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:220"
+      },
+      {
+        "module": ":app",
+        "route": "appearance",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt::AppearancePreferences",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:221"
+      },
+      {
+        "module": ":app",
+        "route": "interaction",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/interaction/InteractionPreferencePage.kt::InteractionPreferencePage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:224"
+      },
+      {
+        "module": ":app",
+        "route": "languages",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt::LanguagePage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:225"
+      },
+      {
+        "module": ":app",
+        "route": "template",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt::TemplateListPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:229"
+      },
+      {
+        "module": ":app",
+        "route": "template_edit/{template_id}",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateEditPage.kt::TemplateEditPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:234"
+      },
+      {
+        "module": ":app",
+        "route": "dark_theme",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/DarkThemePreferences.kt::DarkThemePreferences",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:240"
+      },
+      {
+        "module": ":app",
+        "route": "network_preferences",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/NetworkPreferences.kt::NetworkPreferences",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:241"
+      },
+      {
+        "module": ":app",
+        "route": "cookie_profile",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt::CookieProfilePage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:248"
+      },
+      {
+        "module": ":app",
+        "route": "cookie_webview",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt::WebViewPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:256"
+      },
+      {
+        "module": ":app",
+        "route": "troubleshooting",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt::TroubleShootingPage",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:262"
+      },
+      {
+        "module": ":app",
+        "route": "modal:format_selection",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt::FormatPage",
+        "at": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt:146"
+      },
+      {
+        "module": ":app",
+        "route": "modal:playlist_selection",
+        "symbol": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/PlaylistSelectionPage.kt::PlaylistSelectionPage",
+        "at": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt:156"
+      }
+    ],
+    "event": [
+      {
+        "module": ":app",
+        "name": "ACTION_SEND / ACTION_VIEW (QuickDownloadActivity)",
+        "handler": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt::QuickDownloadActivity.onCreate",
+        "at": "app/src/main/AndroidManifest.xml:55"
+      },
+      {
+        "module": ":app",
+        "name": "ACTION_SEND / ACTION_VIEW (MainActivity)",
+        "handler": "app/src/main/java/com/junkfood/seal/MainActivity.kt::MainActivity.onNewIntent",
+        "at": "app/src/main/AndroidManifest.xml:93"
+      },
+      {
+        "module": ":app",
+        "name": "NotificationActionReceiver broadcast",
+        "handler": "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt::NotificationActionReceiver.onReceive",
+        "at": "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt:33"
+      },
+      {
+        "module": ":app",
+        "name": "UncaughtExceptionHandler",
+        "handler": "app/src/main/java/com/junkfood/seal/App.kt::App.startCrashReportActivity",
+        "at": "app/src/main/java/com/junkfood/seal/App.kt:111"
+      },
+      {
+        "module": ":app",
+        "name": "AppUpdater startup check",
+        "handler": "app/src/main/java/com/junkfood/seal/ui/page/AppUpdater.kt::AppUpdater",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:181"
+      },
+      {
+        "module": ":app",
+        "name": "YtdlpUpdater periodic check",
+        "handler": "app/src/main/java/com/junkfood/seal/ui/page/YtdlpUpdater.kt::YtdlpUpdater",
+        "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:182"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": ":",
+        "schedule": "30 15 25 * *",
+        "name": "Generate Sponsors README",
+        "at": ".github/workflows/sponsor.yml:5"
+      },
+      {
+        "module": ":",
+        "schedule": "0 0 1 * *",
+        "name": "Close stale issues and PRs",
+        "at": ".github/workflows/close-stale-issues.yml:4"
+      }
+    ],
+    "test": [
+      {
+        "module": ":app",
+        "runner": "junit4",
+        "scope": "unit",
+        "symbol": "app/src/test/java/com/junkfood/seal/ExampleUnitTest.kt::ExampleUnitTest",
+        "at": "app/src/test/java/com/junkfood/seal/ExampleUnitTest.kt:12"
+      },
+      {
+        "module": ":app",
+        "runner": "androidx-test",
+        "scope": "ui",
+        "symbol": "app/src/androidTest/java/com/junkfood/seal/ExampleInstrumentedTest.kt::ExampleInstrumentedTest",
+        "at": "app/src/androidTest/java/com/junkfood/seal/ExampleInstrumentedTest.kt:15"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:78",
+      "to": "github",
+      "what": "OkHttp GET https://api.github.com/repos/JunkFood02/Seal/releases to check for newer Seal APK releases"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:172",
+      "to": "github",
+      "what": "OkHttp download of ABI-matched Seal release APK from GitHub Releases browser_download_url"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:65",
+      "to": "github",
+      "what": "YoutubeDL.updateYoutubeDL downloading latest stable or nightly yt-dlp binary from GitHub Releases"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:47",
+      "to": "github",
+      "what": "OkHttp POST https://api.github.com/graphql querying maintainer sponsorships"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:120",
+      "to": "Media hosting platforms",
+      "what": "yt-dlp --flat-playlist --dump-single-json metadata extraction"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:135",
+      "to": "Media hosting platforms",
+      "what": "yt-dlp single video metadata and stream format inspection"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:801",
+      "to": "Media hosting platforms",
+      "what": "yt-dlp and optional aria2c media, subtitle, and thumbnail download"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:912",
+      "to": "Media hosting platforms",
+      "what": "yt-dlp custom command template execution (DownloaderV2)"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:954",
+      "to": "Media hosting platforms",
+      "what": "yt-dlp custom command template execution (legacy background runner)"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:752",
+      "to": "SponsorBlock API",
+      "what": "yt-dlp --sponsorblock-remove API lookup for sponsor segments"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt:88",
+      "to": "Media hosting platforms",
+      "what": "Embedded WebView navigation for third-party site login to capture session cookies"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:154",
+      "to": "telegram",
+      "what": "External URI open to https://t.me/seal_app"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:163",
+      "to": "matrix",
+      "what": "External URI open to https://matrix.to/#/#seal-space:matrix.org"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt:174",
+      "to": "Weblate",
+      "what": "External URI open to https://hosted.weblate.org/engage/seal/"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt:260",
+      "to": "github",
+      "what": "External URI open to https://github.com/sponsors/JunkFood02"
+    },
+    {
+      "caller": "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt:78",
+      "to": "github",
+      "what": "External URI open to Seal and yt-dlp GitHub issue trackers"
+    }
+  ],
+  "stores": {
+    "app_database/DownloadedVideoInfo": {
+      "node_type": "entità",
+      "kind": "SQLite table (Room)",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/database/objects/DownloadedVideoInfo.kt:11",
+        "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt:14"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.insertInfo",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteInfoList",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteInfoById",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getDownloadHistoryFlow",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getInfoById",
+        "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListViewModel.kt::VideoListViewModel"
+      ]
+    },
+    "app_database/CommandTemplate": {
+      "node_type": "entità",
+      "kind": "SQLite table (Room)",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/database/objects/CommandTemplate.kt:9",
+        "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt:15"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.insertTemplate",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.updateTemplate",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteTemplateById",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteTemplates",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getTemplateFlow",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getTemplateList",
+        "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt::BackupUtil.exportTemplatesToJson"
+      ]
+    },
+    "app_database/CookieProfile": {
+      "node_type": "entità",
+      "kind": "SQLite table (Room)",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/database/objects/CookieProfile.kt:9",
+        "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt:16"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.insertCookieProfile",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.updateCookieProfile",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteCookieProfile"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getCookiesFlow",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getCookieById",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookiesViewModel.kt::CookiesViewModel"
+      ]
+    },
+    "app_database/OptionShortcut": {
+      "node_type": "entità",
+      "kind": "SQLite table (Room)",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/database/objects/OptionShortcut.kt:9",
+        "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt:17"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.insertShortcut",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.deleteShortcut",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.importBackup"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getShortcuts",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt::DatabaseUtil.getShortcutList",
+        "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt::BackupUtil.exportTemplatesToJson"
+      ]
+    },
+    "mmkv/preferences": {
+      "node_type": "entità",
+      "kind": "MMKV key-value store",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/App.kt:60",
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:35"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/App.kt::App.updateDownloadDir",
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::UpdateUtil.updateYtDlp",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt::ColorButton",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt::UpdatePage"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::createFromPreferences",
+        "app/src/main/java/com/junkfood/seal/MainActivity.kt::MainActivity.onCreate",
+        "app/src/main/java/com/junkfood/seal/ui/page/YtdlpUpdater.kt::YtdlpUpdater"
+      ]
+    },
+    "mmkv/task_list": {
+      "node_type": "entità",
+      "kind": "MMKV JSON entry",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:185"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt::DownloaderV2Impl"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt::DownloaderV2Impl.enqueueFromBackup"
+      ]
+    },
+    "mmkv/saved_links": {
+      "node_type": "entità",
+      "kind": "MMKV string set",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:186"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::updateSavedLinks"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt::getSavedLinks"
+      ]
+    },
+    "webview_sqlite/cookies": {
+      "node_type": "filesystem",
+      "kind": "Chromium WebView SQLite database",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:381"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt::WebViewPage",
+        "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt::settingsGraph"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::getCookieListFromDatabase"
+      ]
+    },
+    "filesystem/downloads_seal": {
+      "node_type": "filesystem",
+      "kind": "Android external downloads folder",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:197",
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:201"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::downloadVideo",
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::deleteFile"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::scanFileToMediaLibraryPostDownload",
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::openFile"
+      ]
+    },
+    "filesystem/sdcard_saf": {
+      "node_type": "filesystem",
+      "kind": "Android SAF DocumentTree",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:130"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::moveFilesToSdcard",
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::deleteFile"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt::openFile"
+      ]
+    },
+    "filesystem/cache_cookies_txt": {
+      "node_type": "filesystem",
+      "kind": "Netscape cookie file in cacheDir",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:182"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/App.kt::App.onCreate",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt::CookieProfilePage"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::enableCookies"
+      ]
+    },
+    "filesystem/cache_config_txt": {
+      "node_type": "filesystem",
+      "kind": "Temporary yt-dlp config file in cacheDir",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:180"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCustomCommandTask",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCommandInBackground",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::addOptionsForAudioDownloads"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCustomCommandTask",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::executeCommandInBackground"
+      ]
+    },
+    "filesystem/archive_txt": {
+      "node_type": "filesystem",
+      "kind": "yt-dlp download archive file",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:193"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::useDownloadArchive"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt::downloadVideo"
+      ]
+    },
+    "filesystem/latest_apk": {
+      "node_type": "filesystem",
+      "kind": "Cached release APK in external files dir",
+      "declared_in": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:105"
+      ],
+      "writes": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::downloadApk",
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::deleteOutdatedApk"
+      ],
+      "reads": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt::installLatestApk"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "ABI_FILTERS",
+      "declared_in": [
+        "gradle.properties:24"
+      ],
+      "reads": [
+        "app/build.gradle.kts:21"
+      ]
+    },
+    {
+      "key": "noSplits",
+      "declared_in": [
+        "app/build.gradle.kts:19"
+      ],
+      "reads": [
+        "app/build.gradle.kts:19"
+      ]
+    },
+    {
+      "key": "keystore.properties (keyAlias, keyPassword, storeFile, storePassword)",
+      "declared_in": [
+        "app/build.gradle.kts:17"
+      ],
+      "reads": [
+        "app/build.gradle.kts:36",
+        "app/build.gradle.kts:37",
+        "app/build.gradle.kts:38",
+        "app/build.gradle.kts:39"
+      ]
+    },
+    {
+      "key": "SIGNING_KEY",
+      "declared_in": [
+        ".github/workflows/android.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:33"
+      ]
+    },
+    {
+      "key": "ALIAS",
+      "declared_in": [
+        ".github/workflows/android.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:34"
+      ]
+    },
+    {
+      "key": "KEY_STORE_PASSWORD",
+      "declared_in": [
+        ".github/workflows/android.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:35"
+      ]
+    },
+    {
+      "key": "KEY_PASSWORD",
+      "declared_in": [
+        ".github/workflows/android.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:36"
+      ]
+    },
+    {
+      "key": "PAT",
+      "declared_in": [
+        ".github/workflows/sponsor.yml:18",
+        ".github/workflows/sponsor.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/sponsor.yml:18",
+        ".github/workflows/sponsor.yml:26"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/Issue-Handler.yaml:32"
+      ],
+      "reads": [
+        ".github/workflows/Issue-Handler.yaml:32"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "routes is empty because Seal is a native Android client application with no HTTP server endpoints; in-app navigation uses Jetpack Compose Navigation routes (listed under entry_points.page) and Android intents (listed under entry_points.event).",
+      "class": "client_only_app"
+    },
+    {
+      "what": "Over 60 individual MMKV preference keys declared in PreferenceUtil.kt are grouped under the single store entry mmkv/preferences rather than enumerated individually.",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "Internal HTTP calls performed by embedded Python/yt-dlp, FFmpeg, and aria2c inside io.github.junkfood02.youtubedl-android live in external prebuilt Maven dependencies outside this checkout.",
+      "class": "external_binary_internals"
+    },
+    {
+      "what": "Legacy DownloadPage (app/src/main/java/com/junkfood/seal/ui/page/download/DownloadPage.kt) is not registered in AppEntry.kt NavHost and is therefore omitted from active entry_points.page.",
+      "class": "unreachable_code"
+    }
+  ]
+}

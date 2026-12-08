@@ -1,0 +1,137 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ink-lib",
+  "modules": [
+    {
+      "name": "ink",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "typescript",
+        "node.js",
+        "npm",
+        "react",
+        "react-reconciler",
+        "yoga-layout",
+        "tsx",
+        "node-pty"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "React DevTools",
+      "type": "servizio o API",
+      "used_by": [
+        "src/devtools.ts:38"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/test.yml:1",
+        ".github/workflows/windows.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "ink",
+        "at": "src/index.ts:2",
+        "symbol": "src/index.ts::render",
+        "name": "Render a mounted terminal tree"
+      },
+      {
+        "module": "ink",
+        "at": "src/index.ts:4",
+        "symbol": "src/index.ts::renderToString",
+        "name": "Render a tree to a string"
+      },
+      {
+        "module": "ink",
+        "at": "examples/use-input/use-input.tsx:41",
+        "name": "Interactive keyboard example"
+      }
+    ],
+    "test": [
+      {
+        "module": "ink",
+        "at": "test/render-to-string.tsx:19"
+      },
+      {
+        "module": "ink",
+        "at": "test/build-output.ts:30"
+      },
+      {
+        "module": "ink",
+        "at": "test/devtools.tsx:16"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/devtools.ts:38",
+      "to": "React DevTools",
+      "kind": "WebSocket",
+      "operation": "Connect to the local inspector on ws://localhost:8097"
+    }
+  ],
+  "stores": {
+    "Mounted instances by stdout": {
+      "kind": "in-memory WeakMap",
+      "declared_in": "src/instances.ts:9",
+      "reads": [
+        "src/render.ts:268"
+      ],
+      "writes": [
+        "src/render.ts:272",
+        "src/ink.tsx:1499"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Node engine range",
+      "at": "package.json:15"
+    },
+    {
+      "name": "Build export and declaration paths",
+      "at": "package.json:9"
+    },
+    {
+      "name": "Emit path for compiled package",
+      "at": "tsconfig.json:4"
+    },
+    {
+      "name": "Interactive default and stream support",
+      "at": "src/ink.tsx:914"
+    },
+    {
+      "name": "Screen-reader option and env fallback",
+      "at": "src/ink.tsx:576"
+    },
+    {
+      "name": "Optional inspector DEV flag",
+      "at": "src/ink.tsx:700"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No library inbound routes or managed data store",
+      "why": "Ink exposes functions, React components and hooks. The mount registry is process-local and the optional inspector is an outbound development connection."
+    }
+  ]
+}

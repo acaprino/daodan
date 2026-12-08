@@ -1,0 +1,108 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "lipgloss-lib",
+  "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "charm.land/lipgloss/v2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:34",
+      "has": "go get charm.land/lipgloss/v2",
+      "what": "Adds the published library dependency to a consuming Go module.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:11",
+      "has": "test:",
+      "what": "Runs tests of the root module.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "test:table"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:16",
+      "has": "test:table:",
+      "what": "Runs the table package tests.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "test:tree"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:21",
+      "has": "test:tree:",
+      "what": "Runs the tree package tests.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-covermode",
+        "atomic",
+        "-coverprofile=profile.cov",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:30",
+      "has": "go test -race",
+      "what": "Runs the root Go tests with race detection and emits a coverage profile.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "unit": "charm.land/lipgloss/v2",
+      "what": "Release and build workflow implementations are shared.",
+      "why": "The pinned workflow delegates to charmbracelet/meta."
+    }
+  ]
+}

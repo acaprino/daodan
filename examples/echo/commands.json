@@ -1,0 +1,624 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "echo",
+  "commit": "59aacddc4a13904b8a80a76f1ec838c495b5feca",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "--coverprofile=coverage.coverprofile",
+        "--covermode=atomic",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:82",
+      "has": "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci.yml:53"
+          }
+        ]
+      },
+      "what": "Runs the tests of the three packages with the race detector and writes a coverage profile, on ubuntu, macos and windows with Go 1.25, 1.26 and 1.27.",
+      "note": "The ubuntu job on Go 1.27 then uploads the profile to Codecov (.github/workflows/ci.yml:95). Several tests read files under _fixture/ and middleware/testdata/ relative to the package folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-run=\"-\"",
+        "-bench=\".*\"",
+        "-benchtime=100ms",
+        "-count=8",
+        "./...",
+        ">",
+        "benchmark.txt"
+      ],
+      "shell": true,
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:138",
+      "has": "go test -run=\"-\" -bench=\".*\" -benchtime=100ms -count=8 ./... > benchmark.txt",
+      "also_in": [
+        ".github/workflows/ci.yml:133"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "golang.org/x/perf/cmd/benchstat@latest"
+          ],
+          "declared_in": ".github/workflows/ci.yml:126"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci.yml:120"
+          }
+        ]
+      },
+      "what": "Runs only the benchmarks, eight times each for 100ms, and saves the output for a benchstat comparison.",
+      "note": "Pull requests only: CI runs it in a checkout of the base branch (previous/) and of the pull request (new/), then compares them with benchstat (.github/workflows/ci.yml:142); the comparison never fails the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "check"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:5",
+      "has": "check: lint vet race",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:2"
+          },
+          {
+            "name": "staticcheck",
+            "at": "Makefile:12"
+          },
+          {
+            "name": "golint",
+            "at": "Makefile:13"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make init",
+            "at": "Makefile:7"
+          }
+        ]
+      },
+      "what": "The default goal: staticcheck and golint, go vet, then the race-enabled tests of every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:18",
+      "has": "test: ## Run tests",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:19"
+          }
+        ]
+      },
+      "what": "Runs the tests of every package of the module in short mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-short",
+        "${PKG_LIST}"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "@go test -short ${PKG_LIST}",
+      "inside": "Makefile:18",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:19"
+          }
+        ]
+      },
+      "what": "The line of make test: go test -short over the packages that go list returns.",
+      "note": "${PKG_LIST} is a make variable (Makefile:2, go list over github.com/labstack/echo/...), not an environment variable; no test checks testing.Short, so -short runs every test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "race"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "race: ## Run tests with data race detector",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:21"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:22"
+          }
+        ]
+      },
+      "what": "Runs the tests of every package with the race detector.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "${PKG_LIST}"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "@go test -race ${PKG_LIST}",
+      "inside": "Makefile:21",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:22"
+          }
+        ]
+      },
+      "what": "The line of make race: go test -race over the module's packages.",
+      "note": "${PKG_LIST} is a make variable (Makefile:2), not an environment variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "benchmark"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:24",
+      "has": "benchmark: ## Run benchmarks",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:24"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:25"
+          }
+        ]
+      },
+      "what": "Runs only the benchmarks of every package, with memory statistics.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-run=\"-\"",
+        "-benchmem",
+        "-bench=\".*\"",
+        "${PKG_LIST}"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "@go test -run=\"-\" -benchmem -bench=\".*\" ${PKG_LIST}",
+      "inside": "Makefile:24",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:25"
+          }
+        ]
+      },
+      "what": "The line of make benchmark.",
+      "note": "${PKG_LIST} is a make variable (Makefile:2), not an environment variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "test_version"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:31",
+      "has": "test_version:",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:31"
+          },
+          {
+            "name": "docker",
+            "at": "Makefile:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "goversion",
+            "at": "Makefile:30"
+          }
+        ]
+      },
+      "what": "Runs make init check inside the golang Docker image of the chosen Go version (1.25 by default).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "$(shell pwd):/project",
+        "golang:$(goversion)",
+        "/bin/sh",
+        "-c",
+        "cd /project && make init check"
+      ],
+      "shell": true,
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:32",
+      "has": "docker run --rm -it -v $(shell pwd):/project golang:$(goversion)",
+      "inside": "Makefile:31",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "goversion",
+            "at": "Makefile:30"
+          }
+        ]
+      },
+      "what": "The line of make test_version: mounts the checkout into a golang container and runs make init check there.",
+      "note": "$(shell pwd) and $(goversion) are make expansions; -it asks for a terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./middleware/..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:30",
+      "has": "go test ./middleware/...",
+      "configured_in": "go.mod:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Runs the tests of the middleware package only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:31",
+      "has": "go test -race ./...",
+      "configured_in": "go.mod:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Runs the tests of every package with the race detector, without coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:7",
+      "has": "init:",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:7"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ]
+      },
+      "what": "Installs golint and staticcheck, which make check and make lint need.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "golang.org/x/lint/golint@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:8",
+      "has": "@go install golang.org/x/lint/golint@latest",
+      "inside": "Makefile:7",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ]
+      },
+      "what": "Installs the latest golint into GOBIN.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "honnef.co/go/tools/cmd/staticcheck@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:9",
+      "has": "@go install honnef.co/go/tools/cmd/staticcheck@latest",
+      "inside": "Makefile:7",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:9"
+          }
+        ]
+      },
+      "what": "Installs the latest staticcheck into GOBIN.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "golang.org/x/perf/cmd/benchstat@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:126",
+      "has": "go install golang.org/x/perf/cmd/benchstat@latest",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci.yml:120"
+          }
+        ]
+      },
+      "what": "Installs benchstat before the benchmark comparison of a pull request.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "LATEST_GO_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:94",
+        ".github/workflows/ci.yml:122",
+        ".github/workflows/checks.yml:43"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:21",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/checks.yml:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Go version of the checks job and of the benchmark job, and the matrix entry whose ubuntu job uploads coverage."
+    },
+    {
+      "name": "goversion",
+      "secret": false,
+      "units": [
+        "github.com/labstack/echo/v5"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "Makefile:32",
+      "required": false,
+      "default_in": "Makefile:30",
+      "set_in": [],
+      "what": "Tag of the golang Docker image that make test_version runs in; given on the make command line or in the environment."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": null,
+      "what": "no whole-system start",
+      "why": "the system is a library used by host applications outside the repository; there is nothing to start together"
+    },
+    {
+      "class": "no_debug",
+      "unit": "github.com/labstack/echo/v5",
+      "what": "no debug command or configuration",
+      "why": "no .vscode/launch.json, dlv or similar is in the repository, and the module is not started, so no debug start can rest on a starts entry"
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/labstack/echo/v5",
+      "what": "make lint (Makefile:11, staticcheck and golint), make vet (Makefile:15, go vet), make help (Makefile:27); in CI golint, staticcheck and govulncheck (.github/workflows/checks.yml:73, 78, 84), benchstat (.github/workflows/ci.yml:142) and the Codecov upload (.github/workflows/ci.yml:95)",
+      "why": "lint, vet, vulnerability scan, help text, benchmark comparison and coverage upload are none of the five kinds"
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the system has no login",
+      "why": "BasicAuth and KeyAuth (middleware/basic_auth.go:87, middleware/key_auth.go:122) are library middleware that a host application mounts with its own validator; the repository runs no server that asks for credentials"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/labstack/echo/v5",
+      "what": "a test certificate and private key are committed under _fixture/certs (read at server_test.go:289) and test credentials are written in middleware/basic_auth_test.go and middleware/key_auth_test.go",
+      "why": "test fixtures; the .pem files and the credential values were not opened or copied"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/labstack/echo/v5",
+      "what": "no builds command is declared",
+      "why": "neither the workflows nor the Makefile run go build; go test and go vet compile the packages as part of the tests and checks"
+    }
+  ]
+}

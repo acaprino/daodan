@@ -1,0 +1,1730 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "supersonic",
+ "modules": [
+  {
+   "name": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "tool": "go",
+   "manifest": "go.mod",
+   "lockfile": "go.sum",
+   "languages": [
+    "go",
+    "c",
+    "objective-c",
+    "shell",
+    "makefile",
+    "toml",
+    "yaml",
+    "json",
+    "inno-setup",
+    "dockerfile",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "go",
+     "version": "1.24.0",
+     "declared_in": "go.mod:3"
+    },
+    {
+     "tool": "go",
+     "version": "stable",
+     "declared_in": ".github/workflows/ci.yml:22"
+    },
+    {
+     "tool": "go",
+     "version": "stable",
+     "declared_in": ".github/workflows/release.yml:31"
+    },
+    {
+     "tool": "go",
+     "version": "1.24",
+     "declared_in": ".github/workflows/release.yml:144"
+    },
+    {
+     "tool": "go",
+     "version": "1.24",
+     "declared_in": ".golangci.yml:3"
+    },
+    {
+     "tool": "go",
+     "version": "1.24",
+     "declared_in": ".devcontainer/Dockerfile:1"
+    },
+    {
+     "tool": "golangci-lint",
+     "version": "v2.8",
+     "declared_in": ".github/workflows/ci.yml:28"
+    },
+    {
+     "tool": "fyne",
+     "version": "latest",
+     "declared_in": ".github/workflows/ci.yml:57"
+    },
+    {
+     "tool": "fyne",
+     "version": "latest",
+     "declared_in": ".github/workflows/release.yml:37"
+    },
+    {
+     "tool": "fyne",
+     "version": "latest",
+     "declared_in": ".devcontainer/Dockerfile:7"
+    },
+    {
+     "tool": "xcode",
+     "version": "latest",
+     "declared_in": ".github/workflows/ci.yml:96"
+    },
+    {
+     "tool": "xcode",
+     "version": "latest",
+     "declared_in": ".github/workflows/release.yml:76"
+    }
+   ],
+   "technologies": [
+    "go",
+    "cgo",
+    "fyne",
+    "fyne-cli",
+    "libmpv",
+    "go-mpv",
+    "go-subsonic",
+    "opensubsonic",
+    "go-jellyfin",
+    "go-upnpcast",
+    "upnp",
+    "dlna",
+    "ssdp",
+    "go-mpris-server",
+    "mpris",
+    "dbus",
+    "go-keyring",
+    "go-toml",
+    "go-retryablehttp",
+    "go-winio",
+    "windows-named-pipe",
+    "unix-socket",
+    "smtc",
+    "mediaplayer-framework",
+    "cocoa",
+    "objective-c",
+    "go-audio-wav",
+    "configdir",
+    "net-http",
+    "golangci-lint",
+    "github-actions",
+    "msys2",
+    "inno-setup",
+    "appimage",
+    "dylibbundler",
+    "homebrew",
+    "devcontainer",
+    "vnc",
+    "fyne-lyrics",
+    "fyne-tooltip",
+    "fyne-advanced-list",
+    "imaging",
+    "dominantcolor",
+    "google-uuid",
+    "make"
+   ],
+   "start": {
+    "command": "./supersonic",
+    "declared_in": ".devcontainer/DEVCONTAINER.md:3",
+    "port": null
+   },
+   "test": {
+    "command": "go test ./...",
+    "declared_in": "go.mod",
+    "runner": "go test",
+    "source": "convention"
+   },
+   "runnable": true,
+   "type": "desktop",
+   "description": "Supersonic: a cross-platform Go and Fyne desktop music player for Subsonic-compatible and Jellyfin servers, with libmpv playback, DLNA casting and command-line options that control a running instance."
+  }
+ ],
+ "module_edges": [],
+ "externals": [
+  {
+   "name": "Subsonic-compatible server",
+   "type": "servizio o API",
+   "url": "configured per server (Hostname, AltHostname in config.toml)",
+   "declared_in": [
+    "backend/servermanager.go:216",
+    "backend/servermanager.go:228"
+   ],
+   "used_by": [
+    "backend/mediaprovider/subsonic/subsonicmediaprovider.go",
+    "backend/mediaprovider/subsonic/subsonicserver.go",
+    "backend/mediaprovider/subsonic/jukebox.go"
+   ]
+  },
+  {
+   "name": "Jellyfin server",
+   "registry": "jellyfin",
+   "type": "servizio o API",
+   "url": "configured per server (Hostname, AltHostname in config.toml)",
+   "declared_in": [
+    "backend/servermanager.go:192",
+    "backend/servermanager.go:203"
+   ],
+   "used_by": [
+    "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go"
+   ]
+  },
+  {
+   "name": "LRCLIB",
+   "type": "servizio o API",
+   "url": "https://lrclib.net/api/get",
+   "declared_in": [
+    "backend/lrclib.go:127"
+   ],
+   "used_by": [
+    "backend/lrclib.go::fetchFromServer"
+   ]
+  },
+  {
+   "name": "GitHub releases",
+   "registry": "github",
+   "type": "servizio o API",
+   "url": "https://github.com/supersonic-app/supersonic/releases/latest",
+   "declared_in": [
+    "res/metadata.go:11"
+   ],
+   "used_by": [
+    "backend/updatechecker.go::CheckLatestVersionTag"
+   ]
+  },
+  {
+   "name": "GitHub raw content (AutoEq)",
+   "registry": "github",
+   "type": "servizio o API",
+   "url": "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/",
+   "declared_in": [
+    "backend/autoeq.go:27",
+    "backend/autoeq.go:28"
+   ],
+   "used_by": [
+    "backend/autoeq.go::fetchIndexFromNetwork",
+    "backend/autoeq.go::fetchProfileFromNetwork"
+   ]
+  },
+  {
+   "name": "DLNA media renderer",
+   "type": "dispositivo",
+   "url": "discovered by SSDP",
+   "declared_in": [
+    "backend/playbackmanager.go:257"
+   ],
+   "used_by": [
+    "backend/player/dlna/dlnaplayer.go"
+   ]
+  },
+  {
+   "name": "OS media controls",
+   "type": "servizio o API",
+   "url": "MPRIS on the D-Bus session bus; smtc.dll; MediaPlayer framework",
+   "declared_in": [
+    "backend/mpris.go:60",
+    "backend/windows/smtc.go:52",
+    "backend/mpmediabridge.m:59"
+   ],
+   "used_by": [
+    "backend/mpris.go",
+    "backend/windows/smtc.go",
+    "backend/mpmedia_mac.go"
+   ]
+  },
+  {
+   "name": "OS keyring",
+   "type": "autenticazione",
+   "url": "Secret Service, macOS Keychain or Windows Credential Manager through go-keyring",
+   "declared_in": [
+    "backend/servermanager.go:20"
+   ],
+   "used_by": [
+    "backend/servermanager.go",
+    "backend/app.go::LoginToDefaultServer"
+   ]
+  },
+  {
+   "name": "Artist image host",
+   "type": "servizio o API",
+   "url": "artist image URL returned by the music server's artist info",
+   "declared_in": [
+    "backend/imagemanager.go:218"
+   ],
+   "used_by": [
+    "backend/imagemanager.go::fetchRemoteArtistImage"
+   ]
+  },
+  {
+   "name": "MusicBrainz",
+   "registry": "musicbrainz",
+   "type": "servizio o API",
+   "url": "https://musicbrainz.org/release",
+   "declared_in": [
+    "ui/dialogs/albuminfodialog.go:21"
+   ],
+   "used_by": [
+    "ui/dialogs/albuminfodialog.go"
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "url": "https://github.com/features/actions",
+   "declared_in": [
+    ".github/workflows/ci.yml:19",
+    ".github/workflows/release.yml:27"
+   ],
+   "used_by": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml"
+   ]
+  }
+ ],
+ "entry_points": {
+  "main": [
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "symbol": "main.go::main",
+    "at": "main.go:30"
+   }
+  ],
+  "cli": [
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic",
+    "role": "start the GUI, or reactivate the running instance",
+    "handler": "main.go::main",
+    "at": "main.go:52"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -play",
+    "role": "unpause or begin playback",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:26",
+    "via": "Client.Play"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -pause",
+    "role": "pause playback",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:27",
+    "via": "Client.Pause"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -play-pause",
+    "role": "toggle play/pause",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:28",
+    "via": "Client.PlayPause"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -previous",
+    "role": "previous track or start of current",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:29",
+    "via": "Client.SeekBackOrPrevious"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -next",
+    "role": "next track",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:30",
+    "via": "Client.SeekNext"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -stop",
+    "role": "stop playback",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:31",
+    "via": "Client.Stop"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -pause-after-current",
+    "role": "pause after the current track",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:32",
+    "via": "Client.PauseAfterCurrent"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -start-minimized",
+    "role": "start the app minimized and log in to the default server",
+    "handler": "main.go::main",
+    "at": "backend/cmdlineoptions.go:33",
+    "via": "main"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -show",
+    "role": "show the minimized app",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:34",
+    "via": "Client.Show"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -reload-theme",
+    "role": "reload the current theme",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:35",
+    "via": "Client.ReloadTheme"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -shuffle",
+    "role": "shuffle with -play-album-by-id or -play-playlist-by-id",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:36",
+    "via": "Client.PlayAlbum"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -current-track",
+    "role": "print the current track as JSON",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:37",
+    "via": "Client.CurrentTrack"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -version",
+    "role": "print the version and exit",
+    "handler": "main.go::main",
+    "at": "backend/cmdlineoptions.go:38",
+    "via": "main"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -help",
+    "role": "print the options and exit",
+    "handler": "main.go::main",
+    "at": "backend/cmdlineoptions.go:39",
+    "via": "main"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -volume",
+    "role": "set the volume 0-100",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:47",
+    "via": "Client.SetVolume"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -seek-to",
+    "role": "seek to a position in seconds",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:53",
+    "via": "Client.SeekSeconds"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -seek-by",
+    "role": "seek by a number of seconds",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:58",
+    "via": "Client.SeekBySeconds"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -volume-adjust-pct",
+    "role": "adjust the volume by a percentage",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:63",
+    "via": "Client.AdjustVolumePct"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -play-album-by-id",
+    "role": "play an album by ID (also from standard input)",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:71",
+    "via": "Client.PlayAlbum"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -play-playlist-by-id",
+    "role": "play a playlist by ID (also from standard input)",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:75",
+    "via": "Client.PlayPlaylist"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -play-track-by-id",
+    "role": "play a track by ID (also from standard input)",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:79",
+    "via": "Client.PlayTrack"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -first-track",
+    "role": "first track index with -play-album-by-id or -play-playlist-by-id",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:88",
+    "via": "Client.PlayAlbum"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -search-album",
+    "role": "search albums, print JSON",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:96",
+    "via": "Client.SearchAlbum"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -search-playlist",
+    "role": "search playlists, print JSON",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:100",
+    "via": "Client.SearchPlaylist"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -search-track",
+    "role": "search tracks, print JSON",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:104",
+    "via": "Client.SearchTrack"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "command": "supersonic -rate-current",
+    "role": "rate the current track 0-5",
+    "handler": "backend/app.go::checkFlagsAndSendIPCMsg",
+    "at": "backend/cmdlineoptions.go:108",
+    "via": "Client.RateCurrentTrack"
+   }
+  ],
+  "route": [
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/ping",
+    "handler": "backend/ipc/server.go:83",
+    "at": "backend/ipc/api.go:10",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/play",
+    "handler": "backend/ipc/server.go:91",
+    "at": "backend/ipc/api.go:11",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/play-album",
+    "handler": "backend/ipc/server.go:116",
+    "at": "backend/ipc/api.go:12",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/play-playlist",
+    "handler": "backend/ipc/server.go:117",
+    "at": "backend/ipc/api.go:13",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/play-track",
+    "handler": "backend/ipc/server.go:118",
+    "at": "backend/ipc/api.go:14",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/search-album",
+    "handler": "backend/ipc/server.go:123",
+    "at": "backend/ipc/api.go:15",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/search-playlist",
+    "handler": "backend/ipc/server.go:141",
+    "at": "backend/ipc/api.go:16",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/search-track",
+    "handler": "backend/ipc/server.go:167",
+    "at": "backend/ipc/api.go:17",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/playpause",
+    "handler": "backend/ipc/server.go:93",
+    "at": "backend/ipc/api.go:18",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/pause",
+    "handler": "backend/ipc/server.go:92",
+    "at": "backend/ipc/api.go:19",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/stop",
+    "handler": "backend/ipc/server.go:94",
+    "at": "backend/ipc/api.go:20",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/pause-after-current",
+    "handler": "backend/ipc/server.go:95",
+    "at": "backend/ipc/api.go:21",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/previous",
+    "handler": "backend/ipc/server.go:98",
+    "at": "backend/ipc/api.go:22",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/next",
+    "handler": "backend/ipc/server.go:99",
+    "at": "backend/ipc/api.go:23",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/timepos",
+    "handler": "backend/ipc/server.go:100",
+    "at": "backend/ipc/api.go:24",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/transport/seek-by",
+    "handler": "backend/ipc/server.go:101",
+    "at": "backend/ipc/api.go:25",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/volume",
+    "handler": "backend/ipc/server.go:102",
+    "at": "backend/ipc/api.go:26",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/volume/adjust",
+    "handler": "backend/ipc/server.go:111",
+    "at": "backend/ipc/api.go:27",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/window/show",
+    "handler": "backend/ipc/server.go:84",
+    "at": "backend/ipc/api.go:28",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/window/reload-theme",
+    "handler": "backend/ipc/server.go:87",
+    "at": "backend/ipc/api.go:29",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/window/quit",
+    "handler": "backend/ipc/server.go:88",
+    "at": "backend/ipc/api.go:30",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/current_track",
+    "handler": "backend/ipc/server.go:184",
+    "at": "backend/ipc/api.go:31",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/current_track/rate",
+    "handler": "backend/ipc/server.go:191",
+    "at": "backend/ipc/api.go:32",
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/{key}",
+    "literal": "TrimPrefix(r.URL.Path",
+    "handler": "backend/player/dlna/dlnaplayer.go::handleRequest",
+    "at": "backend/player/dlna/dlnaplayer.go:589",
+    "transport": "HTTP on an ephemeral TCP port of the LAN address",
+    "note": "proxy that serves a cached file or forwards the request to the music server for the DLNA renderer"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "method": "GET",
+    "path": "/",
+    "literal": "handler{fs}",
+    "handler": "backend/util/filestreamer.go::handler",
+    "at": "backend/util/filestreamer.go:36",
+    "transport": "HTTP on an ephemeral TCP port of 127.0.0.1",
+    "note": "streams a still-downloading audio file to mpv for the waveform conversion"
+   }
+  ],
+  "screen": [
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewAlbumsPage",
+    "title": "Albums",
+    "symbol": "ui/browsing/albumspage.go::NewAlbumsPage",
+    "at": "ui/browsing/router.go:41"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewAlbumPage",
+    "title": "Album",
+    "symbol": "ui/browsing/albumpage.go::NewAlbumPage",
+    "at": "ui/browsing/router.go:39"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewArtistsPage",
+    "title": "Artists",
+    "symbol": "ui/browsing/artistspage.go::NewArtistsPage",
+    "at": "ui/browsing/router.go:45"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewArtistPage",
+    "title": "Artist",
+    "symbol": "ui/browsing/artistpage.go::NewArtistPage",
+    "at": "ui/browsing/router.go:43"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewFavoritesPage",
+    "title": "Favorites",
+    "symbol": "ui/browsing/favoritespage.go::NewFavoritesPage",
+    "at": "ui/browsing/router.go:47"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewGenrePage",
+    "title": "Genre",
+    "symbol": "ui/browsing/genrepage.go::NewGenrePage",
+    "at": "ui/browsing/router.go:49"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewGenresPage",
+    "title": "Genres",
+    "symbol": "ui/browsing/genrespage.go::NewGenresPage",
+    "at": "ui/browsing/router.go:51"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewNowPlayingPage",
+    "title": "Now Playing",
+    "symbol": "ui/browsing/nowplayingpage.go::NewNowPlayingPage",
+    "at": "ui/browsing/router.go:53"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewPlaylistPage",
+    "title": "Playlist",
+    "symbol": "ui/browsing/playlistpage.go::NewPlaylistPage",
+    "at": "ui/browsing/router.go:55"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewPlaylistsPage",
+    "title": "Playlists",
+    "symbol": "ui/browsing/playlistspage.go::NewPlaylistsPage",
+    "at": "ui/browsing/router.go:57"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewTracksPage",
+    "title": "All Tracks",
+    "symbol": "ui/browsing/trackspage.go::NewTracksPage",
+    "at": "ui/browsing/router.go:59"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewRadiosPage",
+    "title": "Internet Radio Stations",
+    "symbol": "ui/browsing/radiospage.go::NewRadiosPage",
+    "at": "ui/browsing/router.go:63"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewMainWindow",
+    "title": "Main window",
+    "symbol": "ui/mainwindow.go::NewMainWindow",
+    "at": "ui/mainwindow.go:58"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewLoginDialog",
+    "title": "Login",
+    "symbol": "ui/dialogs/logindialog.go::NewLoginDialog",
+    "at": "ui/dialogs/logindialog.go:38"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewAddEditServerDialog",
+    "title": "Connect to Server / Add Server / Edit server",
+    "symbol": "ui/dialogs/addeditserverdialog.go::NewAddEditServerDialog",
+    "at": "ui/controller/serverconnection.go:19"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewSettingsDialog",
+    "title": "Settings",
+    "symbol": "ui/dialogs/settingsdialog.go::NewSettingsDialog",
+    "at": "ui/dialogs/settingsdialog.go:66"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewGraphicEqualizer",
+    "title": "Graphic equalizer",
+    "symbol": "ui/dialogs/graphicequalizer.go::NewGraphicEqualizer",
+    "at": "ui/dialogs/graphicequalizer.go:51"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewAutoEQBrowser",
+    "title": "AutoEQ browser",
+    "symbol": "ui/dialogs/autoeqbrowser.go::NewAutoEQBrowser",
+    "at": "ui/dialogs/autoeqbrowser.go:28"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewQuickSearch",
+    "title": "Quick search",
+    "symbol": "ui/dialogs/quicksearch.go::NewQuickSearch",
+    "at": "ui/dialogs/quicksearch.go:31"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewSelectPlaylistDialog",
+    "title": "Add to playlist",
+    "symbol": "ui/dialogs/selectplaylist.go::NewSelectPlaylistDialog",
+    "at": "ui/dialogs/selectplaylist.go:28"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "NewEditPlaylistDialog",
+    "title": "Edit playlist / Create playlist",
+    "symbol": "ui/dialogs/editplaylistdialog.go::NewEditPlaylistDialog",
+    "at": "ui/dialogs/editplaylistdialog.go:28"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "albuminfodialog.go",
+    "title": "Album info",
+    "symbol": "ui/dialogs/albuminfodialog.go",
+    "at": "ui/dialogs/albuminfodialog.go:21"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "trackinfodialog.go",
+    "title": "Track info",
+    "symbol": "ui/dialogs/trackinfodialog.go",
+    "at": "ui/dialogs/trackinfodialog.go:1"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "aboutdialog.go",
+    "title": "About",
+    "symbol": "ui/dialogs/aboutdialog.go",
+    "at": "ui/dialogs/aboutdialog.go:91"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "whatsnewdialog.go",
+    "title": "What's new",
+    "symbol": "ui/dialogs/whatsnewdialog.go",
+    "at": "ui/dialogs/whatsnewdialog.go:1"
+   }
+  ],
+  "scheduled": [
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "Update check",
+    "every": "24h, and once at startup",
+    "symbol": "backend/updatechecker.go::Start",
+    "at": "backend/app.go:143"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "Remote player scan",
+    "every": "5m, and a fast then slow scan at startup",
+    "symbol": "backend/playbackmanager.go::ScanRemotePlayers",
+    "at": "backend/app.go:190"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "Periodic configuration save",
+    "every": "2m",
+    "symbol": "backend/app.go::startConfigWriter",
+    "at": "backend/app.go:331"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "In-memory image cache eviction",
+    "symbol": "backend/imagecache.go::periodicallyEvict",
+    "at": "backend/imagecache.go:205"
+   }
+  ],
+  "event": [
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "MPRIS D-Bus player methods",
+    "source": "D-Bus session bus",
+    "handler": "backend/mpris.go::PlayPause",
+    "at": "backend/mpris.go:194"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "Windows SMTC button press",
+    "source": "smtc.dll callback",
+    "handler": "backend/windows/smtc.go::btnCallback",
+    "at": "backend/windows/smtc.go:198"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "macOS remote command",
+    "source": "MPRemoteCommandCenter",
+    "handler": "backend/mpmedia_mac.go::os_remote_command_callback",
+    "at": "backend/mpmedia_mac.go:29"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "System tray and dock menu",
+    "source": "Fyne system tray",
+    "handler": "ui/mainwindow.go::createSystemTrayAndDockMenu",
+    "at": "ui/mainwindow.go:420"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "Keyboard shortcuts",
+    "source": "window canvas",
+    "handler": "ui/mainwindow.go::addShortcuts",
+    "at": "ui/mainwindow.go:484"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "Player track change",
+    "source": "local or remote player",
+    "handler": "backend/playbackengine.go::handleOnTrackChange",
+    "at": "backend/playbackengine.go:177"
+   }
+  ],
+  "test": [
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "backend/eq_interpolate_test.go",
+    "at": "backend/eq_interpolate_test.go:1",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "backend/servermanager_test.go",
+    "at": "backend/servermanager_test.go:1",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "backend/util/stopwatch_test.go",
+    "at": "backend/util/stopwatch_test.go:1",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "sharedutil/sharedutil_test.go",
+    "at": "sharedutil/sharedutil_test.go:1",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "ui/util/util_test.go",
+    "at": "ui/util/util_test.go:1",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/supersonic-app/supersonic",
+    "name": "ui/util/widgetpool_test.go",
+    "at": "ui/util/widgetpool_test.go:1",
+    "runner": "go test"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "caller": "backend/ipc/client.go:33",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/ping",
+   "handler": "backend/ipc/server.go:83",
+   "via": "Client.Ping"
+  },
+  {
+   "caller": "backend/ipc/client.go:40",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/play",
+   "handler": "backend/ipc/server.go:91",
+   "via": "Client.Play"
+  },
+  {
+   "caller": "backend/ipc/client.go:50",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/play-album",
+   "handler": "backend/ipc/server.go:116",
+   "via": "Client.PlayAlbum"
+  },
+  {
+   "caller": "backend/ipc/client.go:55",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/play-playlist",
+   "handler": "backend/ipc/server.go:117",
+   "via": "Client.PlayPlaylist"
+  },
+  {
+   "caller": "backend/ipc/client.go:72",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/play-track",
+   "handler": "backend/ipc/server.go:118",
+   "via": "Client.PlayTrack"
+  },
+  {
+   "caller": "backend/ipc/client.go:60",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/search-album",
+   "handler": "backend/ipc/server.go:123",
+   "via": "Client.SearchAlbum"
+  },
+  {
+   "caller": "backend/ipc/client.go:64",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/search-playlist",
+   "handler": "backend/ipc/server.go:141",
+   "via": "Client.SearchPlaylist"
+  },
+  {
+   "caller": "backend/ipc/client.go:68",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/search-track",
+   "handler": "backend/ipc/server.go:167",
+   "via": "Client.SearchTrack"
+  },
+  {
+   "caller": "backend/ipc/client.go:77",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/playpause",
+   "handler": "backend/ipc/server.go:93",
+   "via": "Client.PlayPause"
+  },
+  {
+   "caller": "backend/ipc/client.go:45",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/pause",
+   "handler": "backend/ipc/server.go:92",
+   "via": "Client.Pause"
+  },
+  {
+   "caller": "backend/ipc/client.go:82",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/stop",
+   "handler": "backend/ipc/server.go:94",
+   "via": "Client.Stop"
+  },
+  {
+   "caller": "backend/ipc/client.go:87",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/pause-after-current",
+   "handler": "backend/ipc/server.go:95",
+   "via": "Client.PauseAfterCurrent"
+  },
+  {
+   "caller": "backend/ipc/client.go:97",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/previous",
+   "handler": "backend/ipc/server.go:98",
+   "via": "Client.SeekBackOrPrevious"
+  },
+  {
+   "caller": "backend/ipc/client.go:92",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/next",
+   "handler": "backend/ipc/server.go:99",
+   "via": "Client.SeekNext"
+  },
+  {
+   "caller": "backend/ipc/client.go:102",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/timepos",
+   "handler": "backend/ipc/server.go:100",
+   "via": "Client.SeekSeconds"
+  },
+  {
+   "caller": "backend/ipc/client.go:107",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/transport/seek-by",
+   "handler": "backend/ipc/server.go:101",
+   "via": "Client.SeekBySeconds"
+  },
+  {
+   "caller": "backend/ipc/client.go:112",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/volume",
+   "handler": "backend/ipc/server.go:102",
+   "via": "Client.SetVolume"
+  },
+  {
+   "caller": "backend/ipc/client.go:117",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/volume/adjust",
+   "handler": "backend/ipc/server.go:111",
+   "via": "Client.AdjustVolumePct"
+  },
+  {
+   "caller": "backend/ipc/client.go:131",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/window/show",
+   "handler": "backend/ipc/server.go:84",
+   "via": "Client.Show"
+  },
+  {
+   "caller": "backend/ipc/client.go:136",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/window/reload-theme",
+   "handler": "backend/ipc/server.go:87",
+   "via": "Client.ReloadTheme"
+  },
+  {
+   "caller": "backend/ipc/client.go:141",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/window/quit",
+   "handler": "backend/ipc/server.go:88",
+   "via": "Client.Quit"
+  },
+  {
+   "caller": "backend/ipc/client.go:122",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/current_track",
+   "handler": "backend/ipc/server.go:184",
+   "via": "Client.CurrentTrack"
+  },
+  {
+   "caller": "backend/ipc/client.go:126",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/current_track/rate",
+   "handler": "backend/ipc/server.go:191",
+   "via": "Client.RateCurrentTrack"
+  },
+  {
+   "caller": "backend/player/dlna/dlnaplayer.go:585",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/{key}",
+   "handler": "backend/player/dlna/dlnaplayer.go::handleRequest",
+   "via": "URL given to the renderer as AVTransport URI"
+  },
+  {
+   "caller": "backend/waveformimage.go:189",
+   "module": "github.com/supersonic-app/supersonic",
+   "method": "GET",
+   "path": "/",
+   "handler": "backend/util/filestreamer.go::handler",
+   "via": "srv.Addr() passed as the input path of the WAV conversion"
+  }
+ ],
+ "external_calls": [
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicserver.go::Login",
+   "at": "backend/mediaprovider/subsonic/subsonicserver.go:15",
+   "what": "ping",
+   "note": "go-subsonic; JSON API switched to XML for Funkwhale"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicserver.go::Login",
+   "at": "backend/mediaprovider/subsonic/subsonicserver.go:27",
+   "what": "authentication with the password (token or legacy auth)"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetAlbum",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:131",
+   "what": "getAlbum"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetCoverArt",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:197",
+   "what": "getCoverArt"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetStreamURL",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:293",
+   "what": "stream URL handed to mpv, the audio cache or the DLNA proxy"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::TrackBeganPlayback",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:323",
+   "what": "now-playing scrobble"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::TrackEndedPlayback",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:333",
+   "what": "scrobble submission"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::SetFavorite",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:347",
+   "what": "star and unstar"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::AddPlaylistTracks",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:114",
+   "what": "updatePlaylist"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::DownloadTrack",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:401",
+   "what": "download"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::RescanLibrary",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:405",
+   "what": "startScan"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetLyrics",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:419",
+   "what": "getLyricsBySongId"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::SavePlayQueue",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:498",
+   "what": "savePlayQueue"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetPlayQueue",
+   "at": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:502",
+   "what": "getPlayQueue"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/searchall.go::SearchAll",
+   "at": "backend/mediaprovider/subsonic/searchall.go:34",
+   "what": "search3"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/subsonic/jukebox.go::JukeboxStart",
+   "at": "backend/mediaprovider/subsonic/jukebox.go:13",
+   "what": "jukeboxControl",
+   "note": "unreachable: no code constructs the jukebox player"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "http",
+   "method": "GET",
+   "caller": "backend/audiocache.go::cacheFile",
+   "at": "backend/audiocache.go:131",
+   "what": "download of an upcoming track by stream URL"
+  },
+  {
+   "external": "Subsonic-compatible server",
+   "kind": "http",
+   "caller": "backend/player/dlna/dlnaplayer.go::handleRequest",
+   "at": "backend/player/dlna/dlnaplayer.go:616",
+   "what": "stream request proxied for the DLNA renderer"
+  },
+  {
+   "external": "Jellyfin server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::Login",
+   "at": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:30",
+   "what": "user login",
+   "note": "go-jellyfin"
+  },
+  {
+   "external": "Jellyfin server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::GetAlbum",
+   "at": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:124",
+   "what": "album"
+  },
+  {
+   "external": "Jellyfin server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::GetStreamURL",
+   "at": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:371",
+   "what": "stream URL"
+  },
+  {
+   "external": "Jellyfin server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::TrackBeganPlayback",
+   "at": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:389",
+   "what": "playback start report"
+  },
+  {
+   "external": "Jellyfin server",
+   "kind": "sdk",
+   "caller": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::TrackEndedPlayback",
+   "at": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:393",
+   "what": "playback stop report"
+  },
+  {
+   "external": "LRCLIB",
+   "kind": "http",
+   "method": "GET",
+   "url": "https://lrclib.net/api/get",
+   "caller": "backend/lrclib.go::fetchFromServer",
+   "at": "backend/lrclib.go:106",
+   "what": "lyrics by track name, artist, album and duration"
+  },
+  {
+   "external": "GitHub releases",
+   "kind": "http",
+   "method": "HEAD",
+   "url": "https://github.com/supersonic-app/supersonic/releases/latest",
+   "caller": "backend/updatechecker.go::CheckLatestVersionTag",
+   "at": "backend/updatechecker.go:69",
+   "what": "latest release tag from the redirect"
+  },
+  {
+   "external": "GitHub raw content (AutoEq)",
+   "kind": "http",
+   "method": "GET",
+   "url": "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/INDEX.md",
+   "caller": "backend/autoeq.go::fetchIndexFromNetwork",
+   "at": "backend/autoeq.go:177",
+   "what": "AutoEq INDEX.md"
+  },
+  {
+   "external": "GitHub raw content (AutoEq)",
+   "kind": "http",
+   "method": "GET",
+   "caller": "backend/autoeq.go::fetchProfileFromNetwork",
+   "at": "backend/autoeq.go:372",
+   "what": "headphone profile"
+  },
+  {
+   "external": "Artist image host",
+   "kind": "http",
+   "method": "GET",
+   "caller": "backend/imagemanager.go::fetchRemoteArtistImage",
+   "at": "backend/imagemanager.go:220",
+   "what": "artist image"
+  },
+  {
+   "external": "DLNA media renderer",
+   "kind": "ssdp",
+   "caller": "backend/playbackmanager.go::scanRemotePlayers",
+   "at": "backend/playbackmanager.go:257",
+   "what": "search for AVTransport and RenderingControl renderers"
+  },
+  {
+   "external": "DLNA media renderer",
+   "kind": "upnp",
+   "caller": "backend/player/dlna/dlnaplayer.go::playAVTransportMedia",
+   "at": "backend/player/dlna/dlnaplayer.go:244",
+   "what": "AVTransport Play"
+  },
+  {
+   "external": "OS media controls",
+   "kind": "dbus",
+   "caller": "backend/mpris.go::Start",
+   "at": "backend/mpris.go:123",
+   "what": "MPRIS server on the session bus"
+  },
+  {
+   "external": "OS media controls",
+   "kind": "dll",
+   "caller": "backend/windows/smtc.go::InitSMTCForWindow",
+   "at": "backend/windows/smtc.go:52",
+   "what": "load smtc.dll"
+  },
+  {
+   "external": "OS keyring",
+   "kind": "keyring",
+   "caller": "backend/servermanager.go::SetServerPassword",
+   "at": "backend/servermanager.go:174",
+   "what": "store a server password"
+  },
+  {
+   "external": "OS keyring",
+   "kind": "keyring",
+   "caller": "backend/servermanager.go::GetServerPassword",
+   "at": "backend/servermanager.go:167",
+   "what": "read a server password"
+  },
+  {
+   "external": "MusicBrainz",
+   "kind": "browser_open",
+   "url": "https://musicbrainz.org/release",
+   "caller": "ui/dialogs/albuminfodialog.go",
+   "at": "ui/dialogs/albuminfodialog.go:21",
+   "what": "release page link"
+  }
+ ],
+ "stores": {
+  "config.toml": {
+   "kind": "filesystem",
+   "path_note": "<user config dir>/supersonic/config.toml, or supersonic_portable/config/config.toml next to the executable",
+   "declared_in": "backend/app.go:32",
+   "writes": [
+    "backend/config.go:348",
+    "backend/app.go:339",
+    "backend/app.go:701",
+    ".devcontainer/devcontainer.json:29"
+   ],
+   "reads": [
+    "backend/config.go:318",
+    "backend/app.go:316"
+   ]
+  },
+  "saved_queue.json": {
+   "kind": "filesystem",
+   "path_note": "<config dir>/saved_queue.json, saved_unshuffled_queue.json and saved_shuffled_queue.json",
+   "declared_in": "backend/app.go:34",
+   "writes": [
+    "backend/savedplayqueue.go:53"
+   ],
+   "reads": [
+    "backend/savedplayqueue.go:83"
+   ]
+  },
+  "Cover art cache": {
+   "kind": "filesystem",
+   "path_note": "<cache dir>/<server ID>/covers and artistimages, JPEG files",
+   "declared_in": "backend/imagemanager.go:207",
+   "writes": [
+    "backend/imagemanager.go:273",
+    "backend/imagemanager.go:182"
+   ],
+   "reads": [
+    "backend/imagemanager.go:239",
+    "backend/imagemanager.go:172"
+   ]
+  },
+  "Audio cache": {
+   "kind": "filesystem",
+   "path_note": "<cache dir>/audio/<track ID>",
+   "declared_in": "backend/app.go:38",
+   "writes": [
+    "backend/audiocache.go:131"
+   ],
+   "reads": [
+    "backend/playbackengine.go:1010"
+   ]
+  },
+  "Lyrics cache": {
+   "kind": "filesystem",
+   "path_note": "<cache dir>/lrclib/<hash>.txt for LRCLIB lyrics",
+   "declared_in": "backend/lrclib.go:40",
+   "writes": [
+    "backend/lrclib.go:62"
+   ],
+   "reads": [
+    "backend/lrclib.go:44"
+   ]
+  },
+  "AutoEQ cache": {
+   "kind": "filesystem",
+   "path_note": "<cache dir>/autoeq/index.json and <profile>.json",
+   "declared_in": "backend/autoeq.go:103",
+   "writes": [
+    "backend/autoeq.go:328"
+   ],
+   "reads": [
+    "backend/autoeq.go:292"
+   ]
+  },
+  "Equalizer presets": {
+   "kind": "filesystem",
+   "path_note": "<config dir>/eq_presets/<name>.json",
+   "declared_in": "backend/eqpresets.go:31",
+   "writes": [
+    "backend/eqpresets.go:122"
+   ],
+   "reads": [
+    "backend/eqpresets.go:77"
+   ]
+  },
+  "Themes": {
+   "kind": "filesystem",
+   "path_note": "<config dir>/themes/*.toml",
+   "declared_in": "backend/app.go:280",
+   "writes": [],
+   "reads": [
+    "ui/theme/theme.go:131",
+    "ui/theme/theme.go:260"
+   ]
+  },
+  "supersonic.log": {
+   "kind": "filesystem",
+   "path_note": "<config dir>/supersonic.log, Windows GUI build only",
+   "declared_in": "backend/app.go:106",
+   "writes": [
+    "backend/app.go:106"
+   ],
+   "reads": []
+  },
+  "Downloaded tracks": {
+   "kind": "filesystem",
+   "path_note": "path chosen by the user in the save dialog",
+   "declared_in": "ui/controller/controller.go:491",
+   "writes": [
+    "ui/controller/controller.go:519"
+   ],
+   "reads": []
+  },
+  "OS keyring": {
+   "kind": "os_keyring",
+   "path_note": "service supersonic, account the server UUID",
+   "declared_in": "backend/servermanager.go:20",
+   "writes": [
+    "backend/servermanager.go:174",
+    "backend/servermanager.go:151"
+   ],
+   "reads": [
+    "backend/servermanager.go:167",
+    "backend/app.go:563"
+   ]
+  },
+  "IPC socket": {
+   "kind": "socket",
+   "path_note": "$XDG_RUNTIME_DIR/supersonic.sock, ~/Library/Caches/supersonic/supersonic.sock or /tmp/supersonic-<uid>.sock; \\\\.\\pipe\\supersonic<user> on Windows",
+   "declared_in": "backend/ipc/conn_other.go:20",
+   "writes": [
+    "backend/ipc/conn_other.go:48",
+    "backend/ipc/conn_windows.go:26"
+   ],
+   "reads": [
+    "backend/ipc/conn_other.go:41",
+    "backend/ipc/conn_windows.go:22"
+   ]
+  }
+ },
+ "config": [
+  {
+   "name": "config.toml sections",
+   "at": "backend/config.go:178",
+   "keys": [
+    "Application",
+    "Servers",
+    "AlbumPage",
+    "AlbumsPage",
+    "ArtistPage",
+    "ArtistsPage",
+    "FavoritesPage",
+    "GridView",
+    "PlaylistPage",
+    "PlaylistsPage",
+    "TracksPage",
+    "NowPlayingConfig",
+    "Playback",
+    "LocalPlayback",
+    "Scrobbling",
+    "ReplayGain",
+    "Transcoding",
+    "Theme",
+    "PeakMeter"
+   ]
+  },
+  {
+   "name": "FyneApp.toml",
+   "at": "FyneApp.toml:1",
+   "keys": [
+    "Details.Icon",
+    "Details.Name",
+    "Details.ID",
+    "Details.Version",
+    "LinuxAndBSD.Categories",
+    "LinuxAndBSD.Comment"
+   ],
+   "note": "read by fyne package"
+  },
+  {
+   "name": "res/metadata.go constants",
+   "at": "res/metadata.go:3",
+   "keys": [
+    "AppName",
+    "AppID",
+    "DisplayName",
+    "AppVersion",
+    "ConfigFile",
+    "GithubURL",
+    "LatestReleaseURL",
+    "KofiURL"
+   ]
+  },
+  {
+   "name": "environment set or read at runtime",
+   "at": "main.go:65",
+   "keys": [
+    "FYNE_SCALE",
+    "FYNE_DISABLE_DPI_DETECTION",
+    "XCURSOR_THEME",
+    "XCURSOR_SIZE",
+    "XDG_RUNTIME_DIR"
+   ],
+   "note": "FYNE_* are set from config.toml before Fyne starts; XCURSOR_* are set on Linux only if missing (ui/cursortheme_linux.go:21); XDG_RUNTIME_DIR places the IPC socket (backend/ipc/conn_other.go:30)"
+  },
+  {
+   "name": "build constraints",
+   "at": "backend/mpmedia_mac.go:1",
+   "keys": [
+    "darwin",
+    "windows",
+    "linux",
+    "!darwin",
+    "!windows",
+    "!linux"
+   ],
+   "note": "platform files; Makefile passes -tags migrated_fynedo, consumed by the Fyne fork"
+  },
+  {
+   "name": "golangci-lint",
+   "at": ".golangci.yml:1",
+   "keys": [
+    "run.go",
+    "run.tests",
+    "linters.disable"
+   ]
+  },
+  {
+   "name": "development container",
+   "at": ".devcontainer/devcontainer.json:14",
+   "keys": [
+    "VNC_RESOLUTION",
+    "APPIMAGE_EXTRACT_AND_RUN"
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "what": "no HTTP route faces the network: the 23 IPC routes are served on a Unix socket or Windows named pipe, the DLNA proxy and the file streamer on ephemeral TCP ports",
+   "why": "backend/ipc/conn_other.go:48, backend/player/dlna/dlnaplayer.go:483, backend/util/filestreamer.go:23"
+  },
+  {
+   "what": "IPC route /window/quit has no caller in the project",
+   "why": "backend/ipc/client.go:141 Client.Quit is called by no file; the other 22 routes are reached from backend/app.go checkFlagsAndSendIPCMsg (or Show at backend/app.go:133, Ping at backend/ipc/client.go:27)"
+  },
+  {
+   "what": "external calls to the music servers are listed only for the calls used by the flows",
+   "why": "there are 58 s.client calls in backend/mediaprovider/subsonic and 51 j.client calls in backend/mediaprovider/jellyfin; the rest are listing, iterator and playlist calls of the same SDKs"
+  },
+  {
+   "what": "the Subsonic jukebox player is unreachable",
+   "why": "backend/player/jukebox/jukeboxplayer.go is constructed nowhere at this commit"
+  },
+  {
+   "what": "screen entry points list the pages of the router and the main dialogs only",
+   "why": "context menus, popups (image popup, track context menu) and toasts of ui/widgets and ui/util are not enumerated"
+  }
+ ]
+}

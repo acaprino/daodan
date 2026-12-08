@@ -1,0 +1,106 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "make",
+      "docker.run"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:39",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 5000,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "docker.fiber.build"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:45",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/create-go-app/fiber-go-template": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:20",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "go test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/create-go-app/fiber-go-template": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: Makefile: syntax error: line 85. .env.test not read: its values are read in Daodan's container alone, their variable names not known"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "github.com/create-go-app/fiber-go-template"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 16496,
+  "repeated": 0,
+  "received": 1457,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    ".env.example"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"Makefile:docker.run\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The README's quick start runs `make docker.run`, which starts the Fiber API container on port 5000 with Postgres, Redis and migrations. The module has no UI, so surface is null. Needs the Docker daemon and the golang-migrate `migrate` CLI on the host (README step 3). The Makefile hardcodes DATABASE_URL, so the .env values from README step 2 do not feed the migrations.\",\"surface\":null,\"port\":5000,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:docker.fiber.build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"docker.run depends on docker.fiber, which depends on docker.fiber.build (`docker build -t fiber .`), so the image must be built first.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"Makefile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The project's test target. It runs `go test -v -timeout 30s -coverprofile=cover.out -cover ./...` and then `go tool cover -func=cover.out`. It depends on clean, critic, lint and security, so gocritic, golangci-lint and gosec must be installed locally (README step 3) or the target fails before the tests run.\",\"surface\":null,\"port\":null,\"runner\":\"go test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

@@ -1,0 +1,318 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "fd",
+  "commit": "c74413f5015d0f99006592321321e96521e5168b",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "--path",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:763",
+      "has": "cargo install --path .",
+      "what": "Builds and installs the pinned local fd binary in Cargo's bin directory.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:56",
+      "has": "install: $(EXE) completions",
+      "what": "Installs the compiled binary, manual page, and completions into the configured installation directories.",
+      "note": "The default prefix is /usr/local, which may need elevated write access. The Makefile accepts a different prefix or a staging DESTDIR.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Make, Cargo, and Unix install utility",
+            "at": "Makefile:56"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:757",
+      "has": "cargo build",
+      "what": "Builds the local development binary.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--no-default-features"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:466",
+      "has": "cargo build --release --no-default-features",
+      "what": "Builds the release binary without optional default features.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "make"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:15",
+      "has": "$(EXE): Cargo.toml",
+      "what": "Builds the default release binary through Cargo with the lockfile enforced.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "$BUILD_CMD build --locked --release --target=\"${target}\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:184",
+      "has": "build --locked --release",
+      "what": "Builds the release binary for the matrix target with Cargo or cross.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Stable Rust with the selected target",
+            "at": ".github/workflows/CICD.yml:152"
+          },
+          {
+            "name": "cross (matrix entries marked use-cross)",
+            "at": ".github/workflows/CICD.yml:158"
+          },
+          {
+            "name": "Target linker when required by the matrix",
+            "at": ".github/workflows/CICD.yml:144"
+          }
+        ]
+      },
+      "env": {
+        "BUILD_CMD": "${{ matrix.job.use-cross && 'cross' || 'cargo' }}",
+        "target": "${{ matrix.job.target }}"
+      },
+      "note": "GitHub Actions expands the values from the target matrix before running Bash."
+    },
+    {
+      "kind": "tests",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:760",
+      "has": "cargo test",
+      "what": "Runs Rust unit tests and the binary integration suite.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "cargo test"
+    },
+    {
+      "kind": "tests",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:84",
+      "has": "cargo test --locked",
+      "what": "Runs the feature-enabled test suite using the minimum supported Rust toolchain.",
+      "in_daodan": "not measured",
+      "runner": "cargo test"
+    },
+    {
+      "kind": "tests",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "$BUILD_CMD test --locked --target=\"${target}\" \"${cargo_test_options}\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:220",
+      "has": "test --locked --target",
+      "what": "Tests binaries for CI targets where the workflow enables testing. Some targets run binary unit tests only.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "env": {
+        "BUILD_CMD": "${{ matrix.job.use-cross && 'cross' || 'cargo' }}",
+        "target": "${{ matrix.job.target }}",
+        "cargo_test_options": "${{ steps.test-options.outputs.CARGO_TEST_OPTIONS}}"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Stable Rust with the selected target",
+            "at": ".github/workflows/CICD.yml:152"
+          },
+          {
+            "name": "cross (matrix entries marked use-cross)",
+            "at": ".github/workflows/CICD.yml:158"
+          },
+          {
+            "name": "Target linker when required by the matrix",
+            "at": ".github/workflows/CICD.yml:144"
+          }
+        ]
+      },
+      "note": "GitHub Actions expands the values from the target matrix before running Bash. The workflow selects narrower test options for some ARM targets.",
+      "configured_in": ".github/workflows/CICD.yml:204"
+    },
+    {
+      "kind": "debug",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "rust-gdb",
+        "target/debugging/fd"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "Cargo.toml:86",
+        "README.md:757"
+      ],
+      "why": "The repository provides a custom debugging profile and the standard Rust launcher can use its local binary.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--profile",
+            "debugging"
+          ]
+        }
+      ],
+      "what": "Opens the debug-profile binary in GDB on a supported host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "Cargo.toml:30",
+      "has": "name = \"fd\"",
+      "what": "Runs the fd binary from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/main.rs:279"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "what": "Disables automatic color selection when non-empty."
+    },
+    {
+      "name": "LS_COLORS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/main.rs:285"
+      ],
+      "default_in": "src/main.rs:63",
+      "units": [
+        "fd-find"
+      ],
+      "what": "Overrides default path colors when color output is active."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/main.rs:269"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "what": "Contributes to automatic ANSI color support detection on Windows."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "fd-find",
+      "what": "File search has no login step.",
+      "why": "The CLI works on local files and standard streams."
+    },
+    {
+      "class": "other_kind",
+      "unit": "fd-find",
+      "what": "The project also generates shell completions, lints, and publishes artifacts.",
+      "why": "The Makefile completions target and CI release packaging operate after compiling the binary."
+    }
+  ]
+}

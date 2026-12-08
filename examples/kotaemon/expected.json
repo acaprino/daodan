@@ -1,0 +1,959 @@
+{
+ "languages": [
+  {
+   "path": "app.py",
+   "language": "Python"
+  },
+  {
+   "path": "libs/ktem/ktem/main.py",
+   "language": "Python"
+  },
+  {
+   "path": "libs/ktem/ktem/pages/chat/__init__.py",
+   "language": "Python"
+  },
+  {
+   "path": "libs/kotaemon/kotaemon/indices/vectorindex.py",
+   "language": "Python"
+  },
+  {
+   "path": "pyproject.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".github/workflows/unit-test.yaml",
+   "language": "YAML"
+  },
+  {
+   "path": "launch.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "README.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE.txt",
+   "why": "documentation"
+  },
+  {
+   "path": "libs/kotaemon/README.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "kotaemon-app",
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [],
+   "depends_on": [
+    "kotaemon",
+    "ktem"
+   ],
+   "config": {
+    "entry_files": [
+     "app.py"
+    ]
+   }
+  },
+  {
+   "name": "kotaemon",
+   "kind": "python-project",
+   "root": "libs/kotaemon",
+   "manifest": "libs/kotaemon/pyproject.toml",
+   "source_roots": [
+    "libs/kotaemon/kotaemon"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "libs/kotaemon/kotaemon/cli.py"
+    ]
+   }
+  },
+  {
+   "name": "ktem",
+   "kind": "python-project",
+   "root": "libs/ktem",
+   "manifest": "libs/ktem/pyproject.toml",
+   "source_roots": [
+    "libs/ktem/ktem"
+   ],
+   "depends_on": [
+    "kotaemon"
+   ],
+   "config": {
+    "entry_files": [
+     "libs/ktem/ktem/main.py"
+    ]
+   }
+  }
+ ],
+ "workspace": {
+  "tool": "uv",
+  "root": ".",
+  "members": [
+   ".",
+   "libs/kotaemon",
+   "libs/ktem"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "python",
+   "version": ">=3.10",
+   "declared_in": "pyproject.toml#project.requires-python"
+  },
+  {
+   "tool": "python",
+   "version": "3.10",
+   "declared_in": ".github/workflows/unit-test.yaml#L24"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/unit-test.yaml#L24"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "kotaemon-app",
+   "name": "setuptools",
+   "declared": ">=61.0",
+   "resolved": "80.9.0",
+   "scope": "build",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "wheel",
+   "declared": null,
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "setuptools-git-versioning",
+   "declared": "<3,>=2.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "black",
+   "declared": null,
+   "resolved": "25.9.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "coverage",
+   "declared": null,
+   "resolved": "7.10.7",
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "flake8",
+   "declared": null,
+   "resolved": "7.3.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "ipython",
+   "declared": null,
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "pre-commit",
+   "declared": null,
+   "resolved": "4.3.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "pytest",
+   "declared": null,
+   "resolved": "8.4.2",
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "pytest-mock",
+   "declared": null,
+   "resolved": "3.15.1",
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon-app",
+   "name": "sphinx",
+   "declared": null,
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "azure-ai-documentintelligence",
+   "declared": null,
+   "resolved": "1.0.2",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "beautifulsoup4",
+   "declared": "<4.13,>=4.12.3",
+   "resolved": "4.12.3",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "click",
+   "declared": "<9,>=8.1.7",
+   "resolved": "8.3.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "cohere",
+   "declared": "<6,>=5.3.2",
+   "resolved": "5.18.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "cookiecutter",
+   "declared": "<2.7,>=2.6.0",
+   "resolved": "2.6.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "fast-langdetect",
+   "declared": null,
+   "resolved": "1.0.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "fastapi",
+   "declared": "<=0.112.1",
+   "resolved": "0.112.1",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "gradio",
+   "declared": "<5,>=4.31.0",
+   "resolved": "4.39.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "html2text",
+   "declared": "==2024.2.26",
+   "resolved": "2024.2.26",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain",
+   "declared": "<2",
+   "resolved": "0.2.15",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain-community",
+   "declared": "<1",
+   "resolved": "0.2.11",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain-openai",
+   "declared": "<2",
+   "resolved": "0.1.25",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain-google-genai",
+   "declared": "<5",
+   "resolved": "1.0.10",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain-anthropic",
+   "declared": "<2",
+   "resolved": "0.1.23",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain-ollama",
+   "declared": "<2",
+   "resolved": "0.1.3",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain-mistralai",
+   "declared": "<2",
+   "resolved": "0.1.13",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "langchain-cohere",
+   "declared": "<1",
+   "resolved": "0.2.4",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-hub",
+   "declared": "<0.1.0,>=0.0.79",
+   "resolved": "0.0.79.post1",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-index",
+   "declared": "<0.11.0,>=0.10.40",
+   "resolved": "0.10.68",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "chromadb",
+   "declared": "<=0.5.16",
+   "resolved": "0.5.16",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-index-vector-stores-chroma",
+   "declared": ">=0.1.9",
+   "resolved": "0.1.10",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-index-vector-stores-lancedb",
+   "declared": null,
+   "resolved": "0.1.7",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "openai",
+   "declared": "<2,>=1.23.6",
+   "resolved": "1.109.1",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "matplotlib",
+   "declared": null,
+   "resolved": "3.10.6",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "matplotlib-inline",
+   "declared": null,
+   "resolved": "0.1.7",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "openpyxl",
+   "declared": "<3.2,>=3.1.2",
+   "resolved": "3.1.5",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "opentelemetry-exporter-otlp-proto-grpc",
+   "declared": ">=1.25.0",
+   "resolved": "1.27.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pandas",
+   "declared": "<2.3,>=2.2.2",
+   "resolved": "2.2.3",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "plotly",
+   "declared": "<6.0.0",
+   "resolved": "5.24.1",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pymupdf",
+   "declared": "<=1.24.11,>=1.23",
+   "resolved": "1.24.11",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pypdf",
+   "declared": "<4.3,>=4.2.0",
+   "resolved": "4.2.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pylance",
+   "declared": null,
+   "resolved": "0.38.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "python-decouple",
+   "declared": null,
+   "resolved": "3.8",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "python-docx",
+   "declared": "<1.2,>=1.1.0",
+   "resolved": "1.1.2",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "python-dotenv",
+   "declared": "<1.1,>=1.0.1",
+   "resolved": "1.0.1",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "tenacity",
+   "declared": "<8.3,>=8.2.3",
+   "resolved": "8.2.3",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "theflow",
+   "declared": "<0.9.0,>=0.8.6",
+   "resolved": "0.8.6",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "trogon",
+   "declared": "<0.6,>=0.5.0",
+   "resolved": "0.5.0",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "umap-learn",
+   "declared": "==0.5.5",
+   "resolved": "0.5.5",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "tavily-python",
+   "declared": ">=0.4.0",
+   "resolved": "0.7.12",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pydantic",
+   "declared": "<=2.10.6",
+   "resolved": "2.10.6",
+   "scope": "runtime",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "setuptools",
+   "declared": ">=61.0",
+   "resolved": "80.9.0",
+   "scope": "build",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "wheel",
+   "declared": null,
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "setuptools-git-versioning",
+   "declared": "<3,>=2.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "duckduckgo-search",
+   "declared": "<6.2,>=6.1.0",
+   "resolved": "6.1.12",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "elasticsearch",
+   "declared": "<8.14,>=8.13.0",
+   "resolved": "8.13.2",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "fastembed",
+   "declared": null,
+   "resolved": "0.4.2",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "onnxruntime",
+   "declared": "<v1.20",
+   "resolved": "1.19.2",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "googlesearch-python",
+   "declared": "<1.3,>=1.2.4",
+   "resolved": "1.2.5",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-cpp-python",
+   "declared": "<0.2.8",
+   "resolved": "0.2.7",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-index",
+   "declared": "<0.11.0,>=0.10.40",
+   "resolved": "0.10.68",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-index-vector-stores-milvus",
+   "declared": null,
+   "resolved": "0.1.23",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "llama-index-vector-stores-qdrant",
+   "declared": null,
+   "resolved": "0.2.17",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "mcp",
+   "declared": ">=1.0.0",
+   "resolved": "1.12.4",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "sentence-transformers",
+   "declared": null,
+   "resolved": "5.1.1",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "tabulate",
+   "declared": null,
+   "resolved": "0.9.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "unstructured",
+   "declared": "<0.16,>=0.15.8",
+   "resolved": "0.15.14",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "wikipedia",
+   "declared": "<1.5,>=1.4.0",
+   "resolved": "1.4.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "voyageai",
+   "declared": ">=0.3.0",
+   "resolved": "0.3.2",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "black",
+   "declared": null,
+   "resolved": "25.9.0",
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "coverage",
+   "declared": null,
+   "resolved": "7.10.7",
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "flake8",
+   "declared": null,
+   "resolved": "7.3.0",
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "ipython",
+   "declared": null,
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pre-commit",
+   "declared": null,
+   "resolved": "4.3.0",
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pytest",
+   "declared": null,
+   "resolved": "8.4.2",
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "pytest-mock",
+   "declared": null,
+   "resolved": "3.15.1",
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "sphinx",
+   "declared": null,
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "docling",
+   "declared": "<=2.5.2",
+   "resolved": "1.11.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "paddleocr",
+   "declared": null,
+   "resolved": "3.6.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "aioboto3",
+   "declared": null,
+   "resolved": "15.5.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "nano-vectordb",
+   "declared": null,
+   "resolved": "0.0.4.3",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "ollama",
+   "declared": null,
+   "resolved": "0.6.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "xxhash",
+   "declared": null,
+   "resolved": "3.7.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "kotaemon",
+   "name": "lightrag-hku",
+   "declared": "<=1.3.0",
+   "resolved": "1.3.0",
+   "scope": "optional",
+   "declared_in": "libs/kotaemon/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "click",
+   "declared": "<9,>=8.1.7",
+   "resolved": "8.3.0",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "platformdirs",
+   "declared": "<5,>=4.2.1",
+   "resolved": "4.4.0",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "pluggy",
+   "declared": "<2,>=1.5.0",
+   "resolved": "1.6.0",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "python-decouple",
+   "declared": "<4,>=3.8",
+   "resolved": "3.8",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "sqlalchemy",
+   "declared": "<3,>=2.0.29",
+   "resolved": "2.0.43",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "sqlmodel",
+   "declared": "<0.1,>=0.0.16",
+   "resolved": "0.0.25",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "tiktoken",
+   "declared": "<1,>=0.6.0",
+   "resolved": "0.11.0",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "gradio",
+   "declared": "<5,>=4.31.0",
+   "resolved": "4.39.0",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "gradiologin",
+   "declared": null,
+   "resolved": "0.1.0",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "python-multipart",
+   "declared": "==0.0.12",
+   "resolved": "0.0.12",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "markdown",
+   "declared": "<4,>=3.6",
+   "resolved": "3.9",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "tzlocal",
+   "declared": ">=5.0",
+   "resolved": "5.3.1",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "mcp",
+   "declared": ">=1.0.0",
+   "resolved": "1.12.4",
+   "scope": "runtime",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "setuptools",
+   "declared": ">=61.0",
+   "resolved": "80.9.0",
+   "scope": "build",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "wheel",
+   "declared": null,
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "libs/ktem/pyproject.toml"
+  },
+  {
+   "unit": "ktem",
+   "name": "setuptools-git-versioning",
+   "declared": "<3,>=2.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "libs/ktem/pyproject.toml"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Gradio",
+   "unit": "ktem",
+   "evidence": "libs/ktem/ktem/main.py#L1"
+  },
+  {
+   "name": "SQLAlchemy",
+   "unit": "ktem",
+   "evidence": "libs/ktem/ktem/db/engine.py#L4"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": "The app can run natively in the pinned uv workspace. The Docker flavors are optional."
+ },
+ "traps": [
+  "Root startup is app.py, separate from the core kotaemon package CLI.",
+  "The uv workspace includes packages in libs/kotaemon and libs/ktem. Docker runs frozen sync and has optional image flavors.",
+  "Document chunk and vector storage defaults are local LanceDB and Chroma, alongside SQLite for app records.",
+  "Tests use a separate working directory and require OS document-processing tools in CI."
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "run"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "build.zig:210",
+      "build.zig:217",
+      "CONTRIBUTING.md:13",
+      "CONTRIBUTING.md:31"
+     ],
+     "why": "ZLS is a language server (no interface of its own). build.zig has no `run` step, so the only documented way to start it is to build with `zig build` and run the installed binary zig-out/bin/zls (it serves LSP on stdio). `--help`/`--version` is the command-line start.",
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "zig",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "CONTRIBUTING.md:13",
+      "has": "`zig build`: compile and install zls executable to `zig-out/bin/zls`",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "CONTRIBUTING.md:21",
+     "has": "Use `zig build test` to run the ZLS test suite.",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "zig test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: build.zig: /work/build.zig.zon:26:20: error: bad HTTP response code: '403 Forbidden'\n            .url = \"https://github.com/zigtools/lsp-kit/archive/3e1058db66079911fdde82f833fdce6856e0a706.tar.gz\",\n                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "zls",
+     "unit": "zls",
+     "runnable": true,
+     "type": "service",
+     "description": "ZLS is a Zig package, built with the zig tool, with CI workflows for artifacts, coverage and main builds."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "zls"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 63390,
+  "repeated": 3642,
+  "received": 1441,
+  "selection_calls": 1,
+  "selection_sent": 2563,
+  "selection_received": 184
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"zls\",\"runnable\":true,\"type\":\"service\",\"description\":\"ZLS is a Zig package, built with the zig tool, with CI workflows for artifacts, coverage and main builds.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"build.zig\",\"from\":null,\"to\":null},{\"path\":\"CONTRIBUTING.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "build.zig",
+    "CONTRIBUTING.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"run\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"build.zig:210\",\"build.zig:217\",\"CONTRIBUTING.md:13\",\"CONTRIBUTING.md:31\"],\"why\":\"ZLS is a language server (no interface of its own). build.zig has no `run` step, so the only documented way to start it is to build with `zig build` and run the installed binary zig-out/bin/zls (it serves LSP on stdio). `--help`/`--version` is the command-line start.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\"],\"source\":\"project\",\"declared_in\":\"CONTRIBUTING.md:13\",\"has\":\"`zig build`: compile and install zls executable to `zig-out/bin/zls`\",\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"project\",\"declared_in\":\"CONTRIBUTING.md:21\",\"has\":\"Use `zig build test` to run the ZLS test suite.\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"zig test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

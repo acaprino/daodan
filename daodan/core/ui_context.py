@@ -16,11 +16,10 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import tempfile
 
-from daodan import ui
+from daodan import secrets, ui
 from daodan.ui import packet as ui_packet
 from daodan.core import confinement
 from daodan.core import modules
-from daodan.core import source_files
 from daodan.core import stack_recognition
 from daodan.core import technologies
 from daodan.core.module_inventory import StaleSource, _Inventory
@@ -70,7 +69,7 @@ def recorded(manifest: Path) -> dict[str, object]:
 
 
 def _is_secret_path(rel: str) -> bool:
-    return ui_packet.is_secret_path(rel) or bool(source_files.is_forbidden(PurePosixPath(rel).name))
+    return secrets.is_forbidden(rel)
 
 
 def _path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -> int | None:
@@ -301,6 +300,22 @@ def build_packet(
     )
 
 
+def packet_digest(
+    manifest: Path,
+    *,
+    graph: Mapping[str, object] | None = None,
+    tech_record: Mapping[str, object] | None = None,
+    stack_record: Mapping[str, object] | None = None,
+) -> str:
+    """The digest of what `build_packet` reads beside `manifest`: the same packet while it is the same."""
+    manifest = Path(manifest).resolve()
+    graph_data = _load_graph_optional(manifest) if graph is None else graph
+    stack_data = stack_recognition.recorded(manifest) if stack_record is None else stack_record
+    tech_data = technologies.recorded(manifest) if tech_record is None else tech_record
+    with open_snapshot(manifest) as store:
+        return _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
+
+
 def state(
     manifest: Path,
     *,
@@ -315,12 +330,8 @@ def state(
     current = recorded(manifest)
     if current.get("state") not in ui.STATES:
         return "stale"
-    graph_data = _load_graph_optional(manifest) if graph is None else graph
-    stack_data = stack_recognition.recorded(manifest) if stack_record is None else stack_record
-    tech_data = technologies.recorded(manifest) if tech_record is None else tech_record
     try:
-        with open_snapshot(manifest) as store:
-            digest = _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
+        digest = packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
     except (OSError, ValueError):
         return "stale"
     return "fresh" if current.get("inputs_digest") == digest else "stale"

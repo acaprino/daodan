@@ -1,0 +1,93 @@
+{
+  "case": "simplenote-electron",
+  "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
+  "needs": [
+    {
+      "units": ["simplenote @."],
+      "kind": "starts",
+      "surface": "webview",
+      "root": ".",
+      "argv": ["npm", "run", "dev"],
+      "port": 4000,
+      "declared_in": "package.json:14"
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "starts",
+      "surface": "webview",
+      "root": ".",
+      "argv": ["make", "dev"],
+      "port": 4000,
+      "declared_in": "Makefile:69"
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "starts",
+      "surface": "webview",
+      "root": ".",
+      "argv": ["npm", "start"],
+      "port": null,
+      "declared_in": "package.json:15",
+      "build": {
+        "root": ".",
+        "argv": ["npm", "run", "build"],
+        "declared_in": "package.json:19"
+      }
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["npm", "run", "dev"],
+      "port": 4000,
+      "declared_in": "package.json:14"
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["make", "dev"],
+      "port": 4000,
+      "declared_in": "Makefile:69"
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["make", "dev-server"],
+      "port": 4000,
+      "declared_in": "Makefile:73"
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["npm", "test"],
+      "port": null,
+      "declared_in": "package.json:16"
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["make", "test"],
+      "port": null,
+      "declared_in": "Makefile:79"
+    },
+    {
+      "units": ["simplenote @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["npx", "jest", "--config=./jest.config.js"],
+      "port": null,
+      "declared_in": "Makefile:80"
+    }
+  ],
+  "gaps": []
+}

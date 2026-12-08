@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/reflex-dev/reflex-chat",
+  "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
+  "licence": "MIT",
+  "why": "pure-Python Reflex full-stack chat web app with server-side reactive state, streaming OpenAI chat completions, and no JavaScript source files"
+}

@@ -1,4 +1,9 @@
 {
   "after": ["npm ci --prefix viewer", "npm run build --prefix viewer"],
-  "verify": ["viewer.yml", "desktop.yml"]
+  "pins": [
+    "viewer/package.json", "viewer/package-lock.json",
+    "apps/desktop/src-tauri/Cargo.toml", "apps/desktop/src-tauri/Cargo.lock"
+  ],
+  "publish": ["daodan/assets", "docs/pipeline"],
+  "verify": ["verify.yml"]
 }

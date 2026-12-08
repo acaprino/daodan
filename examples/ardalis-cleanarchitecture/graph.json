@@ -34,7 +34,10 @@
         "short_name": "clean-arch",
         "declared_in": ".template.config/template.json",
         "package": "CleanArchitecture.nuspec"
-      }
+      },
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root solution and dotnet new template (clean-arch) that groups the projects of the full Clean Architecture template."
     },
     {
       "name": "Clean.Architecture.Core",
@@ -73,7 +76,10 @@
         "Ardalis.Specification",
         "Mediator",
         "Vogen"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Domain layer of the full template: aggregates, value objects, domain events and specifications."
     },
     {
       "name": "Clean.Architecture.UseCases",
@@ -104,7 +110,10 @@
       ],
       "libraries": [
         "Ardalis.Result"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Application layer of the full template: commands, queries and their Mediator handlers."
     },
     {
       "name": "Clean.Architecture.Infrastructure",
@@ -145,7 +154,10 @@
         "MailKit",
         "NimblePros.Metronome",
         "Vogen"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Infrastructure layer of the full template: EF Core data access, repositories and email sending."
     },
     {
       "name": "Clean.Architecture.Web",
@@ -187,7 +199,10 @@
         "Scalar.AspNetCore",
         "Serilog.AspNetCore",
         "Ardalis.ListStartupServices"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "ASP.NET Core API of the full template, with FastEndpoints endpoints and a Scalar API reference."
     },
     {
       "name": "Clean.Architecture.AspireHost",
@@ -221,7 +236,10 @@
         "Aspire",
         "Microsoft SQL Server",
         "MessagePack"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Aspire AppHost that starts the full template's API with its SQL Server and Papercut containers."
     },
     {
       "name": "Clean.Architecture.ServiceDefaults",
@@ -257,7 +275,10 @@
         "OpenTelemetry",
         "Microsoft.Extensions.ServiceDiscovery",
         "Microsoft.Extensions.Http.Resilience"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared Aspire service defaults: OpenTelemetry, health checks, service discovery and HTTP resilience."
     },
     {
       "name": "Clean.Architecture.UnitTests",
@@ -296,7 +317,10 @@
         "coverlet.collector",
         "ReportGenerator",
         "Mediator.SourceGenerator"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit unit tests of the Core and UseCases projects."
     },
     {
       "name": "Clean.Architecture.IntegrationTests",
@@ -337,7 +361,10 @@
         "NSubstitute",
         "coverlet.collector",
         "Microsoft.AspNetCore.Mvc.Testing"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit integration tests of the Infrastructure data access."
     },
     {
       "name": "Clean.Architecture.FunctionalTests",
@@ -378,7 +405,10 @@
         "Shouldly",
         "Ardalis.HttpClientTestExtensions",
         "coverlet.collector"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit functional tests that call the Web API's endpoints over HTTP."
     },
     {
       "name": "Clean.Architecture.AspireTests",
@@ -407,7 +437,10 @@
         "Aspire",
         "xUnit",
         "Coverlet"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Test project for the Aspire AppHost, holding only an empty test class."
     },
     {
       "name": "MinimalClean.Architecture",
@@ -435,7 +468,10 @@
         "short_name": "min-clean",
         "declared_in": "MinimalClean/.template.config/template.json",
         "package": "MinimalClean.nuspec"
-      }
+      },
+      "runnable": false,
+      "type": "workspace",
+      "description": "Solution and dotnet new template (min-clean) of the minimal Clean Architecture variant."
     },
     {
       "name": "MinimalClean.Architecture.Web",
@@ -495,7 +531,10 @@
         "NsDepCop",
         "NimblePros.Metronome",
         "Ardalis.Specification.EntityFrameworkCore"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Single-project ASP.NET Core API of the minimal template, organized by vertical slices with FastEndpoints and EF Core."
     },
     {
       "name": "MinimalClean.Architecture.AspireHost",
@@ -531,7 +570,10 @@
         "OpenTelemetry",
         "Microsoft.Extensions.Http.Resilience",
         "Microsoft.Extensions.ServiceDiscovery"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Aspire AppHost that starts the minimal template's API with its supporting containers."
     },
     {
       "name": "MinimalClean.Architecture.ServiceDefaults",
@@ -567,7 +609,10 @@
         "OpenTelemetry",
         "Microsoft.Extensions.ServiceDiscovery",
         "Microsoft.Extensions.Http.Resilience"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared Aspire service defaults of the minimal template: OpenTelemetry, health checks, service discovery and resilience."
     },
     {
       "name": "NimblePros.SampleToDo",
@@ -596,7 +641,10 @@
         }
       ],
       "technologies": [],
-      "package_versions": "sample/Directory.Packages.props"
+      "package_versions": "sample/Directory.Packages.props",
+      "runnable": false,
+      "type": "example",
+      "description": "Solution of the ToDo sample application built on the Clean Architecture template."
     },
     {
       "name": "NimblePros.SampleToDo.Core",
@@ -639,7 +687,10 @@
         "Vogen",
         "Microsoft.Extensions.Localization",
         "NsDepCop"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Domain layer of the ToDo sample application."
     },
     {
       "name": "NimblePros.SampleToDo.UseCases",
@@ -675,7 +726,10 @@
         "Ardalis.Result",
         "NimblePros.SharedKernel",
         "NsDepCop"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Use cases of the ToDo sample application."
     },
     {
       "name": "NimblePros.SampleToDo.Infrastructure",
@@ -714,7 +768,10 @@
         "MailKit",
         "NimblePros.Metronome",
         "Vogen"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Infrastructure layer of the ToDo sample application: EF Core data access and email."
     },
     {
       "name": "NimblePros.SampleToDo.Web",
@@ -767,7 +824,10 @@
         "FluentValidation",
         "NimblePros.Metronome",
         "Ardalis.ListStartupServices"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "ASP.NET Core API of the ToDo sample application."
     },
     {
       "name": "NimblePros.SampleToDo.AspireHost",
@@ -799,7 +859,10 @@
       ],
       "technologies": [
         "Aspire"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Aspire AppHost of the ToDo sample application."
     },
     {
       "name": "NimblePros.SampleToDo.ServiceDefaults",
@@ -835,7 +898,10 @@
         "OpenTelemetry",
         "Microsoft.Extensions.ServiceDiscovery",
         "Microsoft.Extensions.Http.Resilience"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Shared Aspire service defaults of the ToDo sample application."
     },
     {
       "name": "NimblePros.SampleToDo.UnitTests",
@@ -873,7 +939,10 @@
         "NSubstitute",
         "coverlet.collector",
         "ReportGenerator"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit unit tests of the sample's Core and UseCases."
     },
     {
       "name": "NimblePros.SampleToDo.IntegrationTests",
@@ -909,7 +978,10 @@
       "libraries": [
         "Microsoft.AspNetCore.Mvc.Testing",
         "coverlet.collector"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit integration tests of the sample's Infrastructure."
     },
     {
       "name": "NimblePros.SampleToDo.FunctionalTests",
@@ -950,7 +1022,10 @@
         "Shouldly",
         "Ardalis.HttpClientTestExtensions",
         "coverlet.collector"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "xUnit functional tests of the sample's Web API over HTTP."
     },
     {
       "name": null,
@@ -975,7 +1050,10 @@
       "theme": {
         "name": "hugo-book",
         "pinned_in": "docs/build.sh"
-      }
+      },
+      "runnable": false,
+      "type": "docs",
+      "description": "Hugo documentation site of the templates, published at cleanarchitecture.ardalis.com."
     }
   ],
   "module_edges": [

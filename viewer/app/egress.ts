@@ -3,6 +3,18 @@
 import type { HostGroup, HostRequest } from './server.ts';
 
 export type Reply = 'always' | 'once' | 'no' | 'block';
+export type ReplyScope = 'once' | 'always';
+
+// The two durations shown by `PermissionRequest`, paired with Allow/Deny (kept short so each segment stays on one line).
+export const REPLY_SCOPES: readonly { id: ReplyScope; label: string }[] = [
+  { id: 'once', label: 'Solo ora' },
+  { id: 'always', label: 'Sempre' },
+];
+export const replyFor = (allowed: boolean, scope: string | undefined): Reply =>
+  (allowed ? (scope === 'always' ? 'always' : 'once') : (scope === 'always' ? 'block' : 'no'));
+export const busyFor = (replying: { key: string; reply: Reply } | null, key: string): 'allow' | 'deny' | null =>
+  (replying?.key !== key ? null : replying.reply === 'once' || replying.reply === 'always' ? 'allow' : 'deny');
+export const LOCAL_NETWORK_CAUTION = { title: 'È nella tua rete locale.', text: 'Consentirlo apre al container la tua rete.' } as const;
 
 // The four answers, in the order the drawer shows them, the word of their button and what is said once the server has them.
 export const REPLIES: readonly { reply: Reply; label: string; said: string }[] = [

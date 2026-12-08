@@ -76,13 +76,16 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
-        "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
+        "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
-        "uv": "not_needed",
-        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "cmake": "not_needed",
+        "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed", "tox": "not_needed",
+        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "nx": "not_needed", "lerna": "not_needed", "turbo": "not_needed", "cmake": "not_needed",
         "meson": "not_needed", "bazel": "not_needed",
-        "make": "not_needed", "project-files": "not_needed", "gradle": "not_needed", "maven": "not_needed",
+        "make": "not_needed", "autotools-model": "not_needed", "ant": "not_needed", "zig": "not_needed", "clojure": "not_needed",
+        "project-files": "not_needed",
+        "gradle": "not_needed", "maven": "not_needed",
+        "just": "not_needed", "mise": "not_needed", "task": "not_needed",
         "sbt": "not_needed", "dotnet": "not_needed"}
     assert all(u["run"] == {"executes_project_code": False, "reason": ""} for u in record["units"])
     assert "needs" not in record
@@ -96,6 +99,30 @@ def test_fresh_until_the_snapshot_changes(tmp_path):
     assert premap.state(manifest)["state"] == "stale"
     assert premap.ensure(manifest)["schema"] == premap.SCHEMA
     assert premap.state(manifest)["state"] == "fresh"
+
+
+def test_a_lockfile_edit_invalidates_the_pre_map(tmp_path):
+    project, manifest, _ = build(tmp_path, "mixed", extra={"web/yarn.lock": "# first\n"})
+    assert premap.state(manifest)["state"] == "fresh"
+    (project / "web/yarn.lock").write_text("# second\n", encoding="utf-8")
+    snapshot.read_project(project, manifest)
+    assert premap.state(manifest)["state"] == "stale"
+
+
+def test_a_failed_source_is_retried_with_a_runner(tmp_path):
+    attempts = []
+
+    def read(_context):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise TimeoutError("temporary failure")
+        return {"facts": {}}
+
+    sources = [fake("reader", "reader", read)]
+    _, manifest, before = build(tmp_path, "mixed", sources=sources)
+    assert before["sources"][0]["state"] == "failed"
+    after = premap.ensure(manifest, sources=sources, runner=lambda _commands: [])
+    assert after["sources"][0]["state"] == "ran"
 
 
 def test_an_added_file_no_reader_reads_makes_the_premap_stale(tmp_path):
@@ -298,7 +325,8 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
         assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
 
 
-def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch):
+@pytest.mark.parametrize("port", [None, "80"])
+def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch, port):
     """`egress.begin` empties the requests when an analysis starts, and a pre-map whose request still waits is kept as it
     is: `ensure` with a runner makes the request pending again, under the tool of the source that asked, so MCP and the
     app show it until the user answers."""
@@ -306,6 +334,8 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
     gap = {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}
+    if port:
+        gap["requests"] = [{"host": "api.github.com", "port": port, "tool": "model-tool"}]
     sources = [fake("asker", "reader", lambda context: {"facts": {}, "gaps": [gap]})]
     project, manifest, record = build(tmp_path, "mixed", sources=sources)
     name = str(project.resolve())
@@ -313,7 +343,10 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     assert egress.pending(name) == []
     kept = premap.ensure(manifest, sources=sources, runner=lambda commands: pytest.fail("ran again"))
     assert kept == record
-    assert [row["host"] for row in egress.pending(name)] == ["api.github.com"]
+    [pending] = egress.pending(name)
+    assert (pending["host"], pending["port"]) == ("api.github.com", port or "443")
+    if port:
+        assert pending["tool"] == "model-tool"
     assert premap.ensure(manifest, sources=sources) == record  # without a runner nothing is asked
     assert len(egress.pending(name)) == 1
 
@@ -906,8 +939,8 @@ def test_the_maven_wrapper_gives_maven_and_not_its_own_version(tmp_path):
 
 
 def test_the_packages_a_file_declares_give_no_fact_and_its_runtime_is_a_toolchain(tmp_path):
-    """A Bazel module, a Conan file, a Helm chart, a Terraform module: their packages are each analyzer's; the
-    Terraform release a file requires is a toolchain."""
+    """A Bazel module, a Helm chart, a Terraform module: their packages are each analyzer's; the Terraform release a
+    file requires is a toolchain. A Conan file's requirements are packages of ecosystem `conan`."""
     files = {"MODULE.bazel": 'bazel_dep(name = "rules_cc", version = "0.0.9")\n', "conanfile.txt": "[requires]\nfmt/10.2.1\n",
              "main.tf": 'terraform {\n  required_version = ">= 1.6.0"\n}\n', "charts/shop/Chart.yaml": "name: shop\n"}
     facts = _renovate(tmp_path, files, {
@@ -917,7 +950,9 @@ def test_the_packages_a_file_declares_give_no_fact_and_its_runtime_is_a_toolchai
             {"depName": "cloudposse/label/null", "currentValue": "0.25.0", "depType": "module"},
             {"depName": "hashicorp/terraform", "currentValue": ">= 1.6.0", "depType": "required_version"}]}],
         "helmv3": [{"packageFile": "charts/shop/Chart.yaml", "deps": [{"depName": "postgresql", "currentValue": "16.2.1"}]}]})
-    assert facts == {"toolchains": [{"tool": "terraform", "version": ">= 1.6.0", "declared_in": "main.tf"}]}
+    assert facts == {"toolchains": [{"tool": "terraform", "version": ">= 1.6.0", "declared_in": "main.tf"}],
+                     "packages": [{"ecosystem": "conan", "name": "fmt", "version": "10.2.1",
+                                   "declared_in": "conanfile.txt"}]}
 
 
 def test_an_image_tag_gives_the_version_renovates_docker_versioning_reads_and_one_without_stays_a_gap(tmp_path):
@@ -1251,7 +1286,7 @@ def test_the_unit_kinds_able_to_index_a_language_are_the_ones_its_analyzer_decla
         for language in analyzer.LANGUAGES:
             name = suffix_table.NAMES.get(language, language)
             assert table.get(name, frozenset()) == frozenset(analyzer.UNIT_KINDS), name
-    assert "SQL" not in table and table["Vue"] == table["Svelte"] == frozenset({"npm-package"})
+    assert "SQL" not in table and table["Vue"] == table["Svelte"] == frozenset({"npm-package", "nx-project"})
     _, _, record = build(tmp_path, "mixed", extra={"legacy/build.sbt": 'name := "legacy"\n',
                                                    "legacy/src/main/java/A.java": "class A {}\n"})
     assert "legacy" in by_root(record, "sbt-project")
@@ -1303,7 +1338,7 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
 
 
 # The sources with model commands that no build tool of the registry names, each with why.
-NOT_A_BUILD_TOOL = {
+STACK_INDEPENDENT_MODELS = {
     "renovate": "the declared files of every manager, not one build tool's model",
     "compose": "the services Compose declares, not a build",
     "profiles": "deployment and runtime profiles (Skaffold, Kustomize, Helm), not a build tool",
@@ -1312,20 +1347,30 @@ NOT_A_BUILD_TOOL = {
     "meson": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "bazel": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "make": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "autotools-model": "configure.ac/configure.in selects Autotools without a stack entry",
+    "just": "the command file selects the runner without a stack entry",
+    "mise": "the command file selects the runner without a stack entry",
+    "task": "the command file selects the runner without a stack entry",
+    "ant": "the build.xml selects the runner without a stack entry in the pinned catalogue",
+    "zig": "build.zig selects the compiler even when the stack has no Zig evidence",
+    "clojure": "deps.edn selects the CLI before the checkout supplies any Clojure source evidence",
+    "nx": "nx.json selects the workspace CLI even when the stack has no Nx evidence",
+    "lerna": "lerna.json selects the workspace CLI even when the stack has no Lerna evidence",
+    "turbo": "turbo.json/turbo.jsonc selects the workspace CLI even when the stack has no Turborepo evidence",
     "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "angular-workspace": "the workspace of a framework (Angular, a `framework` of the registry), read where angular.json is",
 }
 
 
-def test_build_tools_names_registry_tools_and_pre_map_sources_and_every_model_source_has_a_tool():
+def test_premap_model_sources_have_a_stack_route_or_run_independently():
     from daodan.core import service_registry
     tools = {e["id"] for e in service_registry.load()["entries"] if service_registry.entry_category(e) == "tool"}
     named = {name for names in premap.BUILD_TOOLS.values() for name in names}
     assert set(premap.BUILD_TOOLS) <= tools
     assert named <= {source.NAME for source in premap.SOURCES}
     modelled = {source.NAME for source in premap.SOURCES if hasattr(source, "commands")}
-    assert modelled - named == set(NOT_A_BUILD_TOOL)
+    assert modelled - named == set(STACK_INDEPENDENT_MODELS)
 
 
 def test_a_source_build_tools_names_runs_only_for_a_tool_the_stack_found():
@@ -1364,6 +1409,24 @@ def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventor
     assert premap.state(manifest)["state"] == "stale"  # every source again
 
 
+def test_an_inventoried_pyproject_declares_its_cli_when_the_stack_only_finds_setuptools(tmp_path, real_stack):
+    from daodan.core import file_inventory, stack_recognition
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "pyproject.toml").write_text(
+        '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n'
+        '[project]\nname = "sample"\nversion = "1"\n[project.scripts]\nsample = "sample.cli:main"\n',
+        encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    file_inventory.write(project, manifest)
+    assert stack_recognition.ensure(manifest)["tools"] == ["setuptools"]
+
+    [start] = premap.ensure(manifest)["starts"]
+    assert start["argv"] == ["sample"]
+    assert start["declared_in"] == "pyproject.toml#project.scripts.sample"
+    assert start["sources"] == [premap.label(premap.python_build)]
+
+
 def test_a_bom_and_a_pom_parent_are_dependencies_with_their_role(tmp_path):
     """Renovate's maven depTypes: `import` is a BOM of `dependencyManagement`, `parent` and `parent-root` the POM parent;
     both stay dependencies, with `role`; a dependency to compile with has none."""
@@ -1390,3 +1453,16 @@ def test_a_composer_platform_requirement_is_no_package(tmp_path):
         {"depName": "phpunit/phpunit", "currentValue": "^11", "depType": "require-dev"},
         {"depName": "php-http/client", "currentValue": "^1", "depType": "require"}]}]})
     assert [p["name"] for p in facts["packages"]] == ["phpunit/phpunit", "php-http/client"]
+
+
+def test_what_the_inventory_could_not_read_is_a_gap_of_the_premap(tmp_path, monkeypatch):
+    from daodan.core import file_inventory
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "app.py").write_text("x = 1\n", encoding="utf-8")
+    (project / "big.py").write_text("y = 1\n" + "# padding\n" * 50, encoding="utf-8")
+    monkeypatch.setattr(file_inventory, "MAX_FILE_BYTES", 200)
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    [gap] = gaps(premap.write(manifest, sources=[]), "file_too_large")
+    assert (gap["path"], gap["source"], gap["limit_bytes"]) == ("big.py", premap.LISTED, 200)

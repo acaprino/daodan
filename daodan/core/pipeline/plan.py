@@ -200,14 +200,14 @@ DOWNLOADS = {"kind": "download_size_unknown",
              "detail": "how much a run downloads is not known before it runs: no source gives its size"}
 
 
-def current(manifest) -> dict:
+def current(manifest, *, recorded=None) -> dict:
     """The one plan of the snapshot `manifest`, computed at each call from its owners (no file of its own):
 
     - `steps`: the eight ids in order, each `{id, state, executes, stops}`, `state` one of `STATES` (with `cause` and
       `remedy` when failed, and `started_at` and `ended_at` where the journal has them): `list_files` and `read_code`
       from the store's header (`reading`), the others from the journal (`events.read`); `executes` is the step's
       `EXECUTES`, `stops` whether the steps after it need it (`WITHOUT is None`).
-    - `policy`: what a run may reach (`egress`) and the container engine (`DAODAN_CONTAINER`).
+    - `policy`: what a run may reach (`egress`) and the container engine (`container.unavailable`).
     - `actions`: each `{id, step, kind, target, project_code, container, state}`, `kind` one of `ACTIONS`: the nodes
       of the plan of the store (`plan(stored(store))`, `target` their `on`); those the steps 3–5 find in their fresh
       records (`_found`: `recognize`, `model` and `entries` per source, with its `tools` and `network`, `explore` per
@@ -222,6 +222,7 @@ def current(manifest) -> dict:
       fresh pre-map (`_found`).
     - `gaps`: the plan's, and the size of the downloads, which no source gives."""
     from pathlib import Path
+    from daodan.core import dynamic
     from daodan.core.pipeline import events
     manifest = Path(manifest).resolve()
     header, rows, unparsed, unreadable = None, [], {}, None
@@ -236,7 +237,10 @@ def current(manifest) -> dict:
                                 for language, reason in engine_pass.unparsed(store.connection).items()}
         except (OSError, ValueError) as error:  # a refused or broken store: the plan says why, and holds no node
             header, unreadable = None, f"{type(error).__name__}: {error}"
-    recorded = events.read(manifest.with_name(events.JOURNAL))[0] if header is not None else []
+    if header is None:
+        recorded = []
+    elif recorded is None:
+        recorded, _ = events.read(manifest.with_name(events.JOURNAL))
     steps, begun = _steps(header, unreadable, recorded)
     planned = plan(rows) if header is not None else {"nodes": [], "gaps": []}
     by_step = {step["id"]: step for step in steps}
@@ -248,6 +252,12 @@ def current(manifest) -> dict:
     actions = [_node_action(node, by_step, begun, recorded, unparsed, asked,
                             _listed(_alternatives(offered.get(node["adapter"]) or [], units, choices), choices, env_ctx)
                             if node["step"] == RUN_AND_OBSERVE else None) for node in planned["nodes"]]
+    stages = offered.get(dynamic.STAGES, [])
+    if stages:
+        state = asked({dynamic.STAGES}) or _events(RUN_AND_OBSERVE, dynamic.STAGES, begun, recorded)
+        actions.append(_action(f"{RUN_AND_OBSERVE}:{dynamic.STAGES}", RUN_AND_OBSERVE, "observe",
+                               {"languages": ["Dockerfile"]}, True, True,
+                               {**state, "tools": ["BuildKit"], **_listed(_alternatives(stages, units, choices), choices)}))
     found = _found(manifest, by_step, begun, recorded, asked, project, offers, env_ctx) if header is not None else {}
     for kind in STEPWIDE:
         if found.get(kind) is not None:  # the actions the step's fresh record shows
@@ -397,6 +407,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     from daodan.core import stack_recognition
     from daodan.core import ui_context
     from daodan.core import dynamic
+    from daodan.core.boxes import commands as box_commands
     from daodan.core.dynamic import APP, app
     found = {}
     try:
@@ -419,6 +430,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 ui_record = ui_context.recorded(manifest)
                 record = commands.merged(record, project) if project else record
                 record = ui_context.merge_proposed_starts(record, ui_record)
+                record = box_commands.merged(record, box_commands.recorded(manifest))
                 starts = record.get("starts", ())
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
@@ -604,15 +616,13 @@ def _policy(project: str | None) -> dict:
     """What a run may reach and where it runs: the canonical hosts of `package-managers.json` and the project's approved
     ones are open, one the project blocked is refused, every other asks (`egress.load`: the lists of its project file),
     and only the app answers (`egress.reply`); the container
-    engine is off with `DAODAN_CONTAINER=off`, else Daodan's own on Windows and the user's elsewhere
-    (`container.find_engine`, asked when a run starts)."""
-    import os
+    engine is Daodan's own, its Kiri, else off with the cause and remedy of `container.unavailable` (asked again by
+    `container.find_engine` when a run starts)."""
     from daodan.core import container
     from daodan.core import egress
     state = egress.load(project)
-    off = os.environ.get("DAODAN_CONTAINER") == "off"
+    gap = container.unavailable()
     return {"network": {"canonical": list(container.REGISTRIES), "approved": state["always"],
                         "blocked": state["block"], "other": "ask", "answered_in": "app"},
-            "container": ({"engine": "off", "cause": container.OFF_CAUSE,
-                           "remedy": "unset DAODAN_CONTAINER to run in a container"} if off else
-                          {"engine": "daodan" if os.name == "nt" else "user"})}
+            "container": ({"engine": "off", "cause": gap.cause, "remedy": gap.remedy} if gap else
+                          {"engine": "daodan"})}

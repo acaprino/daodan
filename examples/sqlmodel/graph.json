@@ -1,0 +1,166 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "sqlmodel",
+  "modules": [
+    {
+      "name": "sqlmodel",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.11",
+          "declared_in": "pyproject.toml:11"
+        }
+      ],
+      "technologies": [
+        "Python",
+        "SQLAlchemy",
+        "Pydantic",
+        "pytest",
+        "Zensical",
+        "FastAPI tutorials"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Python library for defining SQL database models and queries that are both SQLAlchemy tables and Pydantic models."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "SQLAlchemy engine",
+      "type": "servizio o API",
+      "declared_in": "sqlmodel/__init__.py:8"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/test.yml:107"
+    },
+    {
+      "name": "PostgreSQL test database",
+      "type": "database",
+      "declared_in": "compose.yml:3"
+    },
+    {
+      "name": "MySQL test database",
+      "type": "database",
+      "declared_in": "compose.yml:17"
+    },
+    {
+      "name": "MariaDB test database",
+      "type": "database",
+      "declared_in": "compose.yml:32"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "sqlmodel",
+        "symbol": "sqlmodel/main.py::SQLModel.__init__",
+        "at": "sqlmodel/main.py:866"
+      },
+      {
+        "module": "sqlmodel",
+        "symbol": "sqlmodel/orm/session.py::Session.exec",
+        "at": "sqlmodel/orm/session.py:64"
+      }
+    ],
+    "example": [
+      {
+        "module": "sqlmodel",
+        "symbol": "docs_src/tutorial/insert/tutorial002.py::main",
+        "at": "docs_src/tutorial/insert/tutorial002.py:34"
+      }
+    ],
+    "server": [
+      {
+        "module": "sqlmodel",
+        "at": "scripts/docs.py:105",
+        "name": "Zensical documentation preview",
+        "port": 8008,
+        "port_in": "scripts/docs.py:105"
+      },
+      {
+        "module": "sqlmodel",
+        "symbol": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py::app",
+        "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:23",
+        "name": "FastAPI tutorial app",
+        "port": 8000,
+        "port_in": "docs/tutorial/fastapi/simple-hero-api.md:150"
+      }
+    ],
+    "test": [
+      {
+        "module": "sqlmodel",
+        "symbol": "tests/test_main.py::test_sa_relationship_property",
+        "at": "tests/test_main.py:101"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "module": "sqlmodel",
+      "method": "POST",
+      "path": "/heroes/",
+      "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:31",
+      "handler": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:32"
+    },
+    {
+      "module": "sqlmodel",
+      "method": "GET",
+      "path": "/heroes/",
+      "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:40",
+      "handler": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:41"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "sqlmodel/orm/session.py:64",
+      "at": "sqlmodel/orm/session.py:81",
+      "to": "SQLAlchemy engine",
+      "kind": "SQLAlchemy session call",
+      "what": "Delegates typed statement execution through the underlying session."
+    }
+  ],
+  "stores": {
+    "Tutorial SQLite file": {
+      "kind": "SQLite database file",
+      "declared_in": "docs_src/tutorial/insert/tutorial002.py:11",
+      "writes": [
+        "docs_src/tutorial/insert/tutorial002.py:31"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "tests/conftest.py:35",
+      "what": "Uses DATABASE_URL for test fixtures, defaulting to in-memory SQLite."
+    },
+    {
+      "at": "compose.yml:9",
+      "what": "PostgreSQL test database host port 15432 on loopback."
+    },
+    {
+      "at": "compose.yml:24",
+      "what": "MySQL test database host port 13306 on loopback."
+    },
+    {
+      "at": "compose.yml:39",
+      "what": "MariaDB test database host port 13307 on loopback."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative SQLite insert and FastAPI tutorial",
+      "why": "SQLModel is an importable library. The HTTP routes and SQLite database file in this reference belong to the examples. External database processes are declared only as test fixtures."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "tqdm",
+  "modules": [
+    {
+      "name": "tqdm",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "pip",
+      "lockfile": null,
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "setuptools",
+        "tox",
+        "pytest",
+        "IPython",
+        "ipywidgets",
+        "Matplotlib",
+        "Tkinter"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe."
+    }
+  ],
+  "module_edges": [],
+  "externals": [],
+  "entry_points": {
+    "main": [
+      {
+        "module": "tqdm",
+        "at": "tqdm/__main__.py:3",
+        "name": "Module launcher"
+      },
+      {
+        "module": "tqdm",
+        "at": "tqdm/cli.py:156",
+        "name": "Stream filter",
+        "symbol": "tqdm/cli.py::main"
+      },
+      {
+        "module": "tqdm",
+        "at": "tqdm/notebook.py:92",
+        "name": "IPython/Jupyter progress widget"
+      },
+      {
+        "module": "tqdm",
+        "at": "tqdm/gui.py:24",
+        "name": "Experimental Matplotlib window"
+      },
+      {
+        "module": "tqdm",
+        "at": "tqdm/tk.py:22",
+        "name": "Experimental Tk widget"
+      }
+    ],
+    "test": [
+      {
+        "module": "tqdm",
+        "at": "tests/tests_main.py:20"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "name": "Installed tqdm launcher",
+      "at": "pyproject.toml:90"
+    },
+    {
+      "name": "Stream delimiter and buffer defaults",
+      "at": "tqdm/cli.py:55"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Application server startup",
+      "why": "The project exposes a library, a command-line stream filter and notebook widgets."
+    }
+  ]
+}

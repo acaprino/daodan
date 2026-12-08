@@ -1,0 +1,155 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "k9s",
+  "modules": [
+    {
+      "name": "github.com/derailed/k9s",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": "go.sum",
+      "languages": [
+        "go"
+      ],
+      "technologies": [
+        "go",
+        "cobra",
+        "tview",
+        "tcell",
+        "kubernetes",
+        "client-go",
+        "make"
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "K9s, a terminal interface in Go (tview and tcell) to navigate, observe and manage the resources of Kubernetes clusters."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Kubernetes API server",
+      "type": "servizio o API",
+      "used_by": [
+        "internal/client/client.go:530",
+        "internal/client/client.go:630",
+        "internal/watch/factory.go:299"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/test.yml:1",
+        ".github/workflows/lint.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "main.go:44",
+        "name": "K9s binary",
+        "symbol": "main.go::main"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "cmd/root.go:83",
+        "name": "Cobra terminal launch",
+        "symbol": "cmd/root.go::run"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "cmd/root_test.go:13"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/client/switch_context_test.go:116"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/watch/factory_test.go:29"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "internal/client/client.go:630",
+      "to": "Kubernetes API server",
+      "kind": "Kubernetes discovery",
+      "operation": "List server API groups"
+    },
+    {
+      "caller": "internal/watch/factory.go:299",
+      "to": "Kubernetes API server",
+      "kind": "client-go informer",
+      "operation": "List and watch namespaced resources through the dynamic informer"
+    },
+    {
+      "caller": "internal/dao/generic.go:60",
+      "to": "Kubernetes API server",
+      "kind": "client-go dynamic client",
+      "operation": "List a collection in a selected namespace"
+    }
+  ],
+  "stores": {
+    "Local K9s configuration": {
+      "kind": "YAML files",
+      "declared_in": "internal/config/files.go:174",
+      "reads": [
+        "cmd/root.go:153",
+        "internal/config/data/dir.go:85"
+      ],
+      "writes": [
+        "internal/config/config.go:324",
+        "internal/config/data/dir.go:78"
+      ]
+    },
+    "Resource informer cache": {
+      "kind": "client-go informer cache",
+      "declared_in": "internal/watch/factory.go:299",
+      "reads": [
+        "internal/watch/factory.go:88",
+        "internal/watch/factory.go:90"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "name": "Kubeconfig path flag",
+      "at": "cmd/root.go:293"
+    },
+    {
+      "name": "Read-only interface mode",
+      "at": "cmd/root.go:269"
+    },
+    {
+      "name": "K9s configuration directory override",
+      "at": "internal/config/files.go:125"
+    },
+    {
+      "name": "Discovery cache directory override",
+      "at": "internal/client/client.go:503"
+    },
+    {
+      "name": "Local build defaults",
+      "at": "Makefile:4"
+    },
+    {
+      "name": "Release preparation hooks",
+      "at": ".goreleaser.yml:5"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No inbound application HTTP routes",
+      "why": "The terminal program calls the external Kubernetes API, and selects views through local terminal actions."
+    }
+  ]
+}

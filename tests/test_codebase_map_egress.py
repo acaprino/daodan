@@ -305,6 +305,7 @@ def test_an_approval_gap_names_the_hosts_and_the_files_that_declare_them():
     [gap] = egress.approval_gap([{"host": "a.example.com", "port": "443", "declared_in": ["pom.xml"]},
                                  {"host": "b.example.com", "port": "80", "declared_in": []}])
     assert gap["kind"] == "approval_required" and gap["hosts"] == ["a.example.com", "b.example.com"]
+    assert gap["requests"] == [{"host": "a.example.com", "port": "443"}, {"host": "b.example.com", "port": "80"}]
     assert "a.example.com:443 (declared in pom.xml)" in gap["detail"] and "b.example.com:80" in gap["detail"]
 
 

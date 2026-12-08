@@ -1,0 +1,154 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "indicatif",
+  "commit": "e42a8031e837efa55642c410b20be83738d9f304",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:44",
+      "has": "cargo test",
+      "what": "Runs all feature-gated tests, including the in-memory terminal renderer suite.",
+      "env": {
+        "CLICOLOR_FORCE": "1"
+      },
+      "in_daodan": "not measured",
+      "runner": "cargo test"
+    },
+    {
+      "kind": "tests",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:44",
+      "has": "cargo test",
+      "what": "Runs the default-feature tests in the Linux stable leg.",
+      "env": {
+        "CLICOLOR_FORCE": "1"
+      },
+      "in_daodan": "not measured",
+      "runner": "cargo test"
+    },
+    {
+      "kind": "tests",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--no-default-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:44",
+      "has": "cargo test",
+      "what": "Tests the library without defaults in the Linux stable leg.",
+      "env": {
+        "CLICOLOR_FORCE": "1"
+      },
+      "in_daodan": "not measured",
+      "runner": "cargo test"
+    },
+    {
+      "kind": "builds",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cross",
+        "build",
+        "--target",
+        "armv5te-unknown-linux-gnueabi",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:59",
+      "has": "cross build --target",
+      "what": "Cross-compiles the library for the ARM target with all features.",
+      "env": {
+        "CLICOLOR_FORCE": "1"
+      },
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust armv5te-unknown-linux-gnueabi target and cross",
+            "at": ".github/workflows/rust.yml:58"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--lib",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:68",
+      "has": "cargo check --lib --all-features",
+      "what": "Checks the feature-enabled library with the minimum Rust compiler.",
+      "env": {
+        "CLICOLOR_FORCE": "1"
+      },
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85",
+            "at": ".github/workflows/rust.yml:67"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "CLICOLOR_FORCE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/rust.yml:11"
+      ],
+      "default_in": null,
+      "units": [
+        "indicatif"
+      ],
+      "what": "CI forces console color output for reproducible progress rendering."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "indicatif",
+      "what": "No debugger workflow is declared.",
+      "why": "CI covers tests and compatibility; examples provide local interactive targets."
+    },
+    {
+      "class": "other_kind",
+      "unit": "indicatif",
+      "what": "Formatting, clippy, documentation and dependency audit run separately.",
+      "why": "These workflow jobs are analysis and documentation, outside application startup and executable tests."
+    }
+  ]
+}

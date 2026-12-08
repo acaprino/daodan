@@ -1,0 +1,137 @@
+{
+  "args": "tests/test_real_package_build_tools.py -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "npm",
+      "repository": "nicolargo/glances",
+      "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
+      "phase": "discovery",
+      "cwd": "glances/outputs/static",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "build, clean, lint, lint-fix, start, watch",
+      "gap": ""
+    },
+    {
+      "tool": "webpack",
+      "repository": "nicolargo/glances",
+      "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
+      "phase": "build",
+      "cwd": "glances/outputs/static",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "s!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[3].use[0]!./js/BrowserPage.vue?vue&type=style&index=0&id=e5d94ada&lang=css 1.29 KiB [built] [code generated]\n    ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[3].use[0]!./js/PluginNetwork.vue?vue&type=style&index=0&id=eaa79f12&scoped=true&lang=css 583 bytes [built] [code generated]\n    + 18 modules\n  modules by path ./js/*.js 1.35 MiB\n    ./js/app.js + 219 modules 920 KiB [built] [code generated]\n    ./js/browser_app.js + 22 modules 460 KiB [built] [code generated]\n  modules by path ./node_modules/ 2.31 KiB\n    ./node_modules/css-loader/dist/runtime/noSourceMaps.js 64 bytes [built] [code generated]\n    ./node_modules/css-loader/dist/runtime/api.js 2.25 KiB [built] [code generated]\n  ./node_modules/css-loader/dist/cjs.js!./css/glances.css 24.8 KiB [built] [code generated]\nglances (webpack 5.112.2) compiled successfully in 1932 ms",
+      "gap": ""
+    },
+    {
+      "tool": "webpack",
+      "repository": "nicolargo/glances",
+      "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
+      "phase": "start",
+      "cwd": "glances/outputs/static",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "port 61209 ready",
+      "gap": ""
+    },
+    {
+      "tool": "pnpm",
+      "repository": "pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "build, build-watch, build:base, build:middleware, build:middleware:immer, build:react, build:react:shallow, build:shallow, build:traditional, build:vanilla, build:vanilla:shallow, copy, fix, fix:format, fix:lint, patch-d-ts, patch-esm-ts, patch-old-ts, postbuild, prebuild, test, test:format, test:lint, test:spec, test:types",
+      "gap": ""
+    },
+    {
+      "tool": "typescript",
+      "repository": "pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "tsc",
+        "--showConfig"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "tsc@6.0.3",
+      "gap": "[{'detail': 'its packages are not installed: no workspace above names this folder', 'kind': 'restore_failed', 'manager': 'pnpm', 'path': 'examples/demo', 'source': 'tsc@6.0.3'}, {'detail': 'its packages are not installed: no workspace above names this folder', 'kind': 'restore_failed', 'manager': 'pnpm', 'path': 'examples/starter', 'source': 'tsc@6.0.3'}, {'detail': \"/usr/bin/env: 'node': No such file or directory\", 'kind': 'generation_failed', 'manager': 'pnpm', 'path': '.', 'source': 'tsc@6.0.3'}]"
+    },
+    {
+      "tool": "typescript",
+      "repository": "pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "phase": "check",
+      "cwd": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:types"
+      ],
+      "returncode": 127,
+      "status": "failed",
+      "evidence": "env: 'pnpm': No such file or directory",
+      "gap": ""
+    },
+    {
+      "tool": "uv",
+      "repository": "python-semver/python-semver",
+      "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "uv",
+        "export",
+        "--frozen",
+        "--all-packages",
+        "--no-hashes",
+        "--format",
+        "pylock.toml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "semver",
+      "gap": ""
+    },
+    {
+      "tool": "uv",
+      "repository": "python-semver/python-semver",
+      "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "uv",
+        "build",
+        "--wheel"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "/wheel/./semver\ncopying build/lib/semver/__about__.py -> build/bdist.linux-x86_64/wheel/./semver\nrunning install_egg_info\nCopying src/semver.egg-info to build/bdist.linux-x86_64/wheel/./semver-3.1.1-py3.12.egg-info\nrunning install_scripts\ncreating build/bdist.linux-x86_64/wheel/semver-3.1.1.dist-info/WHEEL\ncreating '/work/dist/.tmp-rufi6dnk/semver-3.1.1-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it\nadding 'semver/__about__.py'\nadding 'semver/__init__.py'\nadding 'semver/__main__.py'\nadding 'semver/_deprecated.py'\nadding 'semver/_types.py'\nadding 'semver/cli.py'\nadding 'semver/py.typed'\nadding 'semver/version.py'\nadding 'semver-3.1.1.dist-info/licenses/LICENSE.txt'\nadding 'semver-3.1.1.dist-info/METADATA'\nadding 'semver-3.1.1.dist-info/WHEEL'\nadding 'semver-3.1.1.dist-info/entry_points.txt'\nadding 'semver-3.1.1.dist-info/top_level.txt'\nadding 'semver-3.1.1.dist-info/RECORD'\nremoving build/bdist.linux-x86_64/wheel\nSuccessfully built dist/semver-3.1.1-py3-none-any.whl",
+      "gap": ""
+    }
+  ]
+}

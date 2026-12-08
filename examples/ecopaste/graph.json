@@ -1,0 +1,315 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ecopaste",
+  "modules": [
+    {
+      "name": "eco-paste",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript",
+        "scss",
+        "html"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=20",
+          "declared_in": "package.json:19"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/pr-check.yml:70"
+        },
+        {
+          "tool": "pnpm",
+          "version": "10.33.1",
+          "declared_in": "package.json:17"
+        }
+      ],
+      "technologies": [
+        "pnpm",
+        "React",
+        "Ant Design",
+        "Valtio",
+        "UnoCSS",
+        "Vite",
+        "TypeScript"
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview."
+    },
+    {
+      "name": "EcoPaste",
+      "root": "src-tauri",
+      "manifest": "src-tauri/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "src-tauri/Cargo.lock",
+      "languages": [
+        "rust",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96.0",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "Tauri",
+        "Tokio",
+        "SQLx",
+        "SQLite",
+        "clipboard-rs"
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "eco-paste",
+      "to": "EcoPaste",
+      "kind": "invoke",
+      "at": "src/commands/index.ts:832",
+      "what": "Typed frontend wrappers invoke Tauri handlers."
+    }
+  ],
+  "externals": [
+    {
+      "name": "OS clipboard",
+      "type": "servizio o API",
+      "declared_in": "src-tauri/src/clipboard/watcher.rs:261",
+      "used_by": [
+        "src-tauri/src/clipboard/watcher.rs:301",
+        "src-tauri/src/commands/clipboard.rs:423"
+      ]
+    },
+    {
+      "name": "EcoPaste release feed",
+      "type": "servizio o API",
+      "declared_in": "src-tauri/src/update.rs:16",
+      "used_by": [
+        "src-tauri/src/update.rs:175"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/release.yml:260",
+      "used_by": [
+        ".github/workflows/release.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "eco-paste",
+        "symbol": "src/main.tsx",
+        "at": "src/main.tsx:10",
+        "what": "Mounts the React app."
+      },
+      {
+        "module": "EcoPaste",
+        "symbol": "src-tauri/src/main.rs::main",
+        "at": "src-tauri/src/main.rs:4",
+        "what": "Native binary entry point."
+      },
+      {
+        "module": "EcoPaste",
+        "symbol": "src-tauri/src/lib.rs::run",
+        "at": "src-tauri/src/lib.rs:25",
+        "what": "Sets up the Rust desktop app and command registrations."
+      }
+    ],
+    "event": [
+      {
+        "module": "EcoPaste",
+        "symbol": "src-tauri/src/clipboard/watcher.rs::on_clipboard_change",
+        "at": "src-tauri/src/clipboard/watcher.rs:261",
+        "what": "Handles changes from the platform clipboard watcher."
+      },
+      {
+        "module": "EcoPaste",
+        "at": "src-tauri/src/clipboard/watcher.rs:146",
+        "what": "Emits clipboard://updated when history changes."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "EcoPaste",
+        "symbol": "src-tauri/src/update.rs::schedule_auto_check",
+        "at": "src-tauri/src/update.rs:264",
+        "what": "Starts the automatic release-check loop according to local settings."
+      }
+    ],
+    "test": [
+      {
+        "module": "EcoPaste",
+        "at": "src-tauri/src/clipboard/watcher.rs:428",
+        "runner": "cargo test",
+        "scope": "integration",
+        "what": "Rust test exercises capture and deduplication."
+      },
+      {
+        "module": "EcoPaste",
+        "at": "src-tauri/src/update.rs:427",
+        "runner": "cargo test",
+        "scope": "unit",
+        "what": "Updater unit tests."
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "INVOKE",
+      "path": "update_settings",
+      "caller": "src/commands/index.ts:461",
+      "handler": "src-tauri/src/commands/settings.rs:31",
+      "what": "Updates persistent application settings."
+    },
+    {
+      "method": "INVOKE",
+      "path": "check_for_updates",
+      "caller": "src/commands/index.ts:506",
+      "handler": "src-tauri/src/commands/update.rs:13",
+      "what": "Checks configured updater channels."
+    },
+    {
+      "method": "INVOKE",
+      "path": "export_history_backup",
+      "caller": "src/commands/index.ts:638",
+      "handler": "src-tauri/src/commands/backup.rs:42",
+      "what": "Exports a local history backup archive."
+    },
+    {
+      "method": "INVOKE",
+      "path": "import_history_backup",
+      "caller": "src/commands/index.ts:720",
+      "handler": "src-tauri/src/commands/backup.rs:79",
+      "what": "Imports a local history backup archive."
+    },
+    {
+      "method": "INVOKE",
+      "path": "list_clipboard_items",
+      "caller": "src/commands/index.ts:832",
+      "handler": "src-tauri/src/commands/clipboard.rs:520",
+      "what": "Reads a filtered page from local history."
+    },
+    {
+      "method": "INVOKE",
+      "path": "paste_clipboard_item",
+      "caller": "src/commands/index.ts:998",
+      "handler": "src-tauri/src/commands/clipboard.rs:402",
+      "what": "Pastes a chosen history item into the foreground application."
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src-tauri/src/clipboard/watcher.rs:301",
+      "to": "OS clipboard",
+      "kind": "native read",
+      "at": "src-tauri/src/clipboard/watcher.rs:301"
+    },
+    {
+      "caller": "src-tauri/src/commands/clipboard.rs:423",
+      "to": "OS clipboard",
+      "kind": "native write",
+      "at": "src-tauri/src/clipboard/write.rs:92"
+    },
+    {
+      "caller": "src-tauri/src/update.rs:175",
+      "to": "EcoPaste release feed",
+      "method": "GET",
+      "at": "src-tauri/src/update.rs:16",
+      "what": "Fetches update metadata from one or more channels selected by the user."
+    }
+  ],
+  "stores": {
+    "clipboard.db": {
+      "kind": "sqlite",
+      "declared_in": "src-tauri/src/db/path.rs:8",
+      "reads": [
+        "src-tauri/src/db/items.rs:155",
+        "src-tauri/src/commands/clipboard.rs:411"
+      ],
+      "writes": [
+        "src-tauri/src/db/items.rs:106"
+      ]
+    },
+    "settings.json": {
+      "kind": "json",
+      "declared_in": "src-tauri/src/settings/store.rs:22",
+      "reads": [
+        "src-tauri/src/settings/store.rs:155"
+      ],
+      "writes": [
+        "src-tauri/src/settings/store.rs:90"
+      ]
+    },
+    "Clipboard images": {
+      "kind": "filesystem",
+      "declared_in": "src-tauri/src/clipboard/storage.rs:85",
+      "reads": [
+        "src-tauri/src/clipboard/storage.rs:112"
+      ],
+      "writes": [
+        "src-tauri/src/clipboard/storage.rs:90",
+        "src-tauri/src/clipboard/storage.rs:115"
+      ]
+    },
+    "Backup archive": {
+      "kind": "filesystem",
+      "declared_in": "src-tauri/tauri.conf.json:54",
+      "reads": [
+        "src-tauri/src/backup/mod.rs:263"
+      ],
+      "writes": [
+        "src-tauri/src/backup/mod.rs:741"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "vite.config.ts:32",
+      "what": "Vite development server uses port 1420 with strict port binding."
+    },
+    {
+      "at": "src-tauri/tauri.conf.json:36",
+      "what": "Tauri delegates renderer compilation and icon generation to pnpm build."
+    },
+    {
+      "at": "src-tauri/tauri.conf.json:37",
+      "what": "Tauri launches pnpm dev for the development renderer."
+    },
+    {
+      "at": "src-tauri/tauri.conf.json:69",
+      "what": "Desktop packaging declares NSIS, DMG and app bundles."
+    },
+    {
+      "at": "src-tauri/migrations/0001_init.sql:20",
+      "what": "SQLite migration declares clipboard_items."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Tauri route coverage is representative.",
+      "why": "Six exact command links cover history, settings, backups and updater; the complete registration is in src-tauri/src/lib.rs."
+    },
+    {
+      "what": "Actual system clipboard content and backups are runtime data.",
+      "why": "Only static boundaries and persistence structures are modeled."
+    }
+  ]
+}

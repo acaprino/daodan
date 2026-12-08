@@ -1,0 +1,157 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "responsively-app",
+  "modules": [
+    {
+      "name": "Responsively-App",
+      "root": "desktop-app",
+      "manifest": "desktop-app/package.json",
+      "tool": "yarn",
+      "lockfile": "desktop-app/yarn.lock",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "Electron",
+        "React",
+        "Webpack",
+        "Vitest",
+        "Playwright",
+        "Electron Builder"
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Electron desktop browser that shows a web page in many device viewports at once for responsive development."
+    },
+    {
+      "name": "Responsively-Helper",
+      "root": "browser-extension",
+      "manifest": "browser-extension/package.json",
+      "tool": "npm",
+      "lockfile": "browser-extension/package-lock.json",
+      "languages": [
+        "javascript"
+      ],
+      "technologies": [
+        "Manifest V3",
+        "React",
+        "Webpack"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Browser extension that opens the current page in Responsively App."
+    },
+    {
+      "name": "@responsively/mcp",
+      "root": "responsively-mcp",
+      "manifest": "responsively-mcp/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "javascript"
+      ],
+      "technologies": [
+        "Node.js",
+        "MCP stdio"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Stdio MCP server bootstrap that finds the installed Responsively App and runs its bundled MCP bridge."
+    },
+    {
+      "name": "ResponsivelyApp",
+      "root": "desktop-app/release/app",
+      "manifest": "desktop-app/release/app/package.json",
+      "tool": "yarn",
+      "lockfile": "desktop-app/release/app/yarn.lock",
+      "languages": [
+        "javascript"
+      ],
+      "technologies": [
+        "Electron Builder"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Release manifest of the packaged Electron app, holding its native dependencies for electron-builder."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "Responsively-App",
+      "to": "ResponsivelyApp",
+      "kind": "packaging",
+      "at": "desktop-app/package.json:33"
+    },
+    {
+      "from": "Responsively-Helper",
+      "to": "Responsively-App",
+      "kind": "native protocol",
+      "at": "browser-extension/src/popup.js:37"
+    },
+    {
+      "from": "@responsively/mcp",
+      "to": "Responsively-App",
+      "kind": "loads bundled bridge",
+      "at": "responsively-mcp/index.js:61"
+    }
+  ],
+  "externals": [],
+  "entry_points": {
+    "main": [
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/package.json:25",
+        "name": "Desktop main entry"
+      },
+      {
+        "module": "Responsively-Helper",
+        "at": "browser-extension/src/popup.js:28",
+        "name": "Extension popup"
+      },
+      {
+        "module": "@responsively/mcp",
+        "at": "responsively-mcp/index.js:45",
+        "name": "Stdio bootstrap"
+      }
+    ],
+    "server": [
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
+        "port": 1212,
+        "name": "Local renderer development server"
+      }
+    ],
+    "test": [
+      {
+        "module": "@responsively/mcp",
+        "at": "responsively-mcp/test/resolve.test.mjs",
+        "name": "Bridge resolution tests"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "name": "Renderer dev port override",
+      "at": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20"
+    },
+    {
+      "name": "Electron native startup orchestrated by webpack",
+      "at": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:219"
+    },
+    {
+      "name": "Custom install path",
+      "at": "responsively-mcp/lib/resolve.js:48"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Published integration bootstrap requires a desktop install.",
+      "why": "The bootstrap resolves a bridge distributed with the installed desktop app. The standalone npm package does not contain the bridge."
+    }
+  ]
+}

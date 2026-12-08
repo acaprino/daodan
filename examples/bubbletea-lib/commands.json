@@ -1,0 +1,722 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "bubbletea-lib",
+  "commit": "61462ec8dab90dc853fcbe9de2c1316db4b1e8dc",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-count",
+        "4",
+        "-cpu",
+        "1,4",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:14",
+      "has": "go test -race -count 4 -cpu 1,4 ./...",
+      "what": "Run the root Bubble Tea Go unit test suite four times with the race detector across 1 and 4 CPUs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-covermode=atomic",
+        "-coverprofile=coverage.txt",
+        "./..."
+      ],
+      "env": {
+        "GO111MODULE": "on"
+      },
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:24",
+      "has": "go test -race -covermode=atomic -coverprofile=coverage.txt ./...",
+      "what": "Run the root Bubble Tea unit tests with race detection and write an atomic coverage profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "env": {
+        "GOOS": "wasip1",
+        "GOARCH": "wasm"
+      },
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:44",
+      "has": "go test ./...",
+      "needs": {
+        "tools": [
+          {
+            "name": "wasmtime",
+            "at": ".github/workflows/build.yml:36"
+          }
+        ]
+      },
+      "what": "Run the Bubble Tea WebAssembly unit tests targeting wasip1/wasm using Go's wasm exec wrapper and wasmtime.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "-c",
+            "echo \"$(go env GOROOT)/lib/wasm\" >> \"$GITHUB_PATH\""
+          ],
+          "declared_in": ".github/workflows/build.yml:39"
+        }
+      ],
+      "note": "The PATH preparation is a GitHub Actions step using GITHUB_PATH. The workflow installs wasmtime before that step."
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "env": {
+        "GOOS": "js",
+        "GOARCH": "wasm"
+      },
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:44",
+      "has": "go test ./...",
+      "what": "Run the Bubble Tea WebAssembly unit tests targeting js/wasm using Go's wasm exec wrapper.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "-c",
+            "echo \"$(go env GOROOT)/lib/wasm\" >> \"$GITHUB_PATH\""
+          ],
+          "declared_in": ".github/workflows/build.yml:39"
+        }
+      ],
+      "note": "The PATH preparation is a GitHub Actions step using GITHUB_PATH."
+    },
+    {
+      "kind": "prepares",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:64",
+      "has": "go mod tidy",
+      "also_in": [
+        ".github/workflows/examples.yml:30"
+      ],
+      "what": "Synchronize examples/go.mod and examples/go.sum dependencies against the local Bubble Tea module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "examples",
+      "root": "examples/progress-download",
+      "argv": [
+        "go",
+        "build",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "examples/progress-download/README.md:11",
+      "has": "go build .",
+      "what": "Compile the progress-download example TUI binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "bash",
+        "-e",
+        "-c",
+        "fail=0\nfor d in */; do\n  d=\"${d%/}\"\n  ls \"$d\"/*.go >/dev/null 2>&1 || continue\n  # atotto/clipboard has no wasm implementation, so examples that\n  # depend on it (e.g. via bubbles/textinput) cannot build.\n  if go list -deps ./\"$d\" | grep -qx github.com/atotto/clipboard; then\n    echo \"skip $d (depends on atotto/clipboard)\"\n    continue\n  fi\n  echo \"build $d\"\n  if ! go build -o /dev/null ./\"$d\"; then\n    fail=1\n  fi\ndone\nexit $fail"
+      ],
+      "env": {
+        "GOOS": "wasip1",
+        "GOARCH": "wasm"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:73",
+      "has": "for d in */; do",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "declared_in": ".github/workflows/build.yml:64"
+        },
+        {
+          "root": "examples",
+          "argv": [
+            "git",
+            "diff",
+            "--exit-code",
+            "--",
+            "go.mod",
+            "go.sum"
+          ],
+          "declared_in": ".github/workflows/build.yml:65"
+        }
+      ],
+      "what": "Checks that each eligible example builds for wasip1/wasm, skipping packages that depend on atotto/clipboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "bash",
+        "-e",
+        "-c",
+        "fail=0\nfor d in */; do\n  d=\"${d%/}\"\n  ls \"$d\"/*.go >/dev/null 2>&1 || continue\n  # atotto/clipboard has no wasm implementation, so examples that\n  # depend on it (e.g. via bubbles/textinput) cannot build.\n  if go list -deps ./\"$d\" | grep -qx github.com/atotto/clipboard; then\n    echo \"skip $d (depends on atotto/clipboard)\"\n    continue\n  fi\n  echo \"build $d\"\n  if ! go build -o /dev/null ./\"$d\"; then\n    fail=1\n  fi\ndone\nexit $fail"
+      ],
+      "env": {
+        "GOOS": "js",
+        "GOARCH": "wasm"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:73",
+      "has": "for d in */; do",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "declared_in": ".github/workflows/build.yml:64"
+        },
+        {
+          "root": "examples",
+          "argv": [
+            "git",
+            "diff",
+            "--exit-code",
+            "--",
+            "go.mod",
+            "go.sum"
+          ],
+          "declared_in": ".github/workflows/build.yml:65"
+        }
+      ],
+      "what": "Checks that each eligible example builds for js/wasm, skipping packages that depend on atotto/clipboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "examples",
+      "root": "examples/program-resume",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "counter",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "examples/program-resume/main.go:5",
+      "has": "go build -o counter .",
+      "what": "Build the persistent counter binary for testing the OSC 7577 program resume protocol.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "root": "examples/program-resume",
+      "argv": [
+        "./counter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "examples/program-resume/main.go:5",
+      "has": "go build -o counter . && ./counter",
+      "before": [
+        {
+          "root": "examples/program-resume",
+          "argv": [
+            "go",
+            "build",
+            "-o",
+            "counter",
+            "."
+          ],
+          "declared_in": "examples/program-resume/main.go:5"
+        }
+      ],
+      "what": "Starts the counter TUI used to exercise program resume.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./isbn-form"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/isbn-form/isbn-form.tape:1",
+      "has": "go run ./isbn-form",
+      "what": "Run the isbn-form interactive Bubble Tea TUI example as recorded in its VHS tape.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "root": "examples/progress-download",
+      "argv": [
+        "./progress-download",
+        "--url=https://download.blender.org/demo/color_vortex.blend"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "examples/progress-download/README.md:15",
+      "has": "./progress-download --url=",
+      "before": [
+        {
+          "root": "examples/progress-download",
+          "argv": [
+            "go",
+            "build",
+            "."
+          ],
+          "declared_in": "examples/progress-download/README.md:11"
+        }
+      ],
+      "what": "Start the compiled progress-download TUI example to download a remote file with a progress bar.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tutorial",
+      "root": "tutorials",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/examples.yml:31",
+      "has": "go mod tidy",
+      "what": "Synchronize tutorials/go.mod and tutorials/go.sum dependencies against the local Bubble Tea module.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "TEA_TRACE",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": "tea.go:701",
+      "required": false,
+      "feature": "runtime output and event trace log file",
+      "default_in": null,
+      "set_in": [],
+      "what": "File path to which Program appends internal input and ANSI output trace logs when set."
+    },
+    {
+      "name": "TEA_DEBUG",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "tea.go:1495",
+        "tea.go:1527"
+      ],
+      "required": false,
+      "feature": "panic stack dump files",
+      "default_in": null,
+      "set_in": [],
+      "what": "Boolean flag enabling writing bubbletea-panic-<unix>.log files on recovered panics."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "cursed_renderer.go:52",
+        "tea.go:1070",
+        "tty.go:77",
+        "tty.go:207"
+      ],
+      "required": false,
+      "feature": "terminal capability and input decoder selection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal type used by Ultraviolet's input reader, renderer, and synchronized-output capability probe."
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "tea.go:1071",
+      "required": false,
+      "feature": "synchronized output capability heuristic",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal emulator identifier checked to avoid synchronized-output probes on Apple Terminal."
+    },
+    {
+      "name": "SSH_TTY",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "tea.go:1072",
+      "required": false,
+      "feature": "SSH synchronized output heuristic",
+      "default_in": null,
+      "set_in": [],
+      "what": "SSH TTY marker used to suppress automatic synchronized-output probing over SSH unless overridden by terminal type."
+    },
+    {
+      "name": "WT_SESSION",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "tea.go:1073",
+      "required": false,
+      "feature": "Windows Terminal synchronized output detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows Terminal session marker indicating synchronized output mode 2026 can be queried."
+    },
+    {
+      "name": "COLUMNS",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "tty.go:244",
+        "tty.go:246"
+      ],
+      "required": false,
+      "feature": "fallback terminal width",
+      "default_in": "tty.go:234",
+      "set_in": [],
+      "what": "Fallback terminal column width used when TTY size reporting returns non-positive width or under WASM (defaults to 80)."
+    },
+    {
+      "name": "LINES",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "tty.go:257",
+        "tty.go:259"
+      ],
+      "required": false,
+      "feature": "fallback terminal height",
+      "default_in": "tty.go:235",
+      "set_in": [],
+      "what": "Fallback terminal row height used when TTY size reporting returns non-positive height or under WASM (defaults to 24)."
+    },
+    {
+      "name": "OSC7577_TOKEN",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2",
+        "examples"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "cursed_renderer.go:53",
+        "examples/program-resume/main.go:32"
+      ],
+      "required": false,
+      "feature": "OSC 7577 program resume protocol",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal-provided session token enabling OSC 7577 Program Resume reporting (read via ansi.ProgramResumeTokenEnv in cursed_renderer.go)."
+    },
+    {
+      "name": "BUBBLETEA_LOG",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "examples/simple/main.go:17",
+      "required": false,
+      "feature": "simple example file logging",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional log file path passed to tea.LogToFile by examples/simple."
+    },
+    {
+      "name": "TEA_LOGFILE",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "examples/clickable/main.go:345",
+      "required": false,
+      "feature": "clickable example file logging",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional log file path passed to tea.LogToFile by examples/clickable."
+    },
+    {
+      "name": "HELP_DEBUG",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "examples/help/main.go:134",
+      "required": false,
+      "feature": "help example debug.log output",
+      "default_in": null,
+      "set_in": [],
+      "what": "Non-empty flag causing examples/help to write logs to debug.log via tea.LogToFile."
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/exec/main.go:15",
+      "required": false,
+      "feature": "external editor binary for exec example",
+      "default_in": "examples/exec/main.go:15",
+      "set_in": [],
+      "what": "Editor executable launched via tea.ExecProcess in examples/exec (defaults to vim)."
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/coverage.yml:12",
+      "required": false,
+      "feature": "explicit Go module mode in CI coverage job",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/coverage.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces Go module mode on during the coverage GitHub Actions workflow."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2",
+        "examples"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:42",
+        ".github/workflows/build.yml:69"
+      ],
+      "required": false,
+      "feature": "cross-compilation OS target (wasip1, js)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:42",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:69",
+          "how": "variable"
+        }
+      ],
+      "what": "Go target operating system set to wasip1 or js in WebAssembly CI test and build jobs."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2",
+        "examples"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:43",
+        ".github/workflows/build.yml:70"
+      ],
+      "required": false,
+      "feature": "cross-compilation architecture target (wasm)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:43",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:70",
+          "how": "variable"
+        }
+      ],
+      "what": "Go target architecture set to wasm in WebAssembly CI test and build jobs."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "charm.land/bubbletea/v2",
+      "what": "No standalone debug launch command for the root library",
+      "why": "The root module is a library without a runnable main package; debugging happens through go test or a host application."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "No authentication or user login flows",
+      "why": "Bubble Tea and its bundled example/tutorial apps require no login or user accounts (GitHub API and charm.sh calls are unauthenticated GET requests)."
+    },
+    {
+      "class": "other_kind",
+      "unit": "charm.land/bubbletea/v2",
+      "what": "Non-lifecycle Taskfile tasks: lint (golangci-lint run), release (semver git tag/push), and fetch-tags (git fetch --tags)",
+      "why": "Declared in Taskfile.yaml lines 6-38; linting and git tag release tasks fall outside tests, starts, builds, prepares, and debug."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "charm.land/bubbletea/v2",
+      "what": "Reusable CI workflows and GoReleaser configuration in charmbracelet/meta",
+      "why": ".github/workflows/build.yml, lint.yml, release.yml, dependabot-sync.yml, lint-sync.yml, and .goreleaser.yml delegate native build, lint, sync, and release steps to charmbracelet/meta outside this checkout."
+    }
+  ]
+}

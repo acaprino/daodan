@@ -11,7 +11,7 @@ from pathlib import Path
 from daodan.core import snapshot
 from daodan.core.snapshot_store import file_headers, logical_digest, _pack, _unpack
 from daodan.core.semantic_store import semantic_reader, install_edge_view
-from daodan.core.store_graph_metrics import build_metrics, metric_metadata
+from daodan.core.store_graph_metrics import build_pagerank_and_cycles, pagerank_metadata
 
 NOTES = [
     "The graph traverses resolved bindings and each recorded project destination in either direction. A runtime destination is specific to its observation.",
@@ -37,6 +37,20 @@ def source_stamp(path):
                 ctypes.c_void_p(msvcrt.get_osfhandle(handle.fileno())), 0, ctypes.byref(info), ctypes.sizeof(info))
             change = info[3] if ok else 0
     return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, change)
+
+
+def database_stamp(path):
+    """The database and each sidecar that can change the bytes SQLite reads."""
+    stamps = []
+    for candidate in (path, path.with_name(path.name + "-wal"), path.with_name(path.name + "-journal")):
+        try:
+            stamp = source_stamp(candidate)
+        except FileNotFoundError:
+            stamp = None
+        if stamp is not None and not (stamp[1] and stamp[-1]):
+            return None
+        stamps.append(stamp)
+    return tuple(stamps) if stamps[0] is not None else None
 
 
 def _identity(data):
@@ -171,6 +185,7 @@ def _packet(store, db, selected, hops, limit, digest):
     db.execute("CREATE INDEX temp.q_links_target ON q_links(target_id)")
     db.execute("CREATE INDEX temp.q_links_caller ON q_links(caller)")
     db.execute("CREATE INDEX temp.q_links_id ON q_links(id)")
+    # Breadth-first search (BFS) on SQLite tables, one level per pass, along call edges both ways, `hops` levels deep.
     for depth in range(hops):
         db.execute("""INSERT OR IGNORE INTO q_dist SELECT r.target_id,? FROM q_links r
             JOIN q_dist d ON d.node=r.caller AND d.depth=? ORDER BY r.target_id""", (depth + 1, depth))
@@ -219,7 +234,8 @@ def _packet(store, db, selected, hops, limit, digest):
         "files": bounded("coverage", "SELECT count(*) FROM q_cover",
             """SELECT c.file,c.payload FROM q_cover c LEFT JOIN q_related r ON r.file=c.file
                ORDER BY r.file IS NULL,c.file""", lambda row: {"path": row[0], **_unpack(row[1])})}
-    # Reverse BFS keeps SQL queue order, preserving the existing deterministic witness.
+    # Breadth-first search (BFS) over reversed import edges, with the queue in a SQLite table: its order keeps
+    # the witness (`via`) deterministic.
     db.execute("CREATE TEMP TABLE q_reach(seq INTEGER PRIMARY KEY AUTOINCREMENT,file TEXT UNIQUE,seed TEXT,via TEXT,depth INTEGER)")
     db.executemany("INSERT INTO q_reach(file,seed,via,depth) VALUES(?,?,NULL,0)", ((path, path) for path in selected))
     previous = 0
@@ -237,7 +253,7 @@ def _packet(store, db, selected, hops, limit, digest):
                             WHERE q.verified<>s.verified LIMIT 1""").fetchone()
     if changed:
         prefix = "q"
-        build_metrics(db, prefix="q", temporary=True,
+        build_pagerank_and_cycles(db, prefix="q", temporary=True,
             nodes="SELECT file FROM q_cover WHERE verified=1",
             edges="""SELECT e.source,e.target FROM sem_edges e JOIN q_cover a ON a.file=e.source AND a.verified=1
                      JOIN q_cover b ON b.file=e.target AND b.verified=1""")
@@ -258,7 +274,7 @@ def _packet(store, db, selected, hops, limit, digest):
             lambda row: {"file": row[0], "depth": row[1], "seed": row[2], "via": row[3]}),
         "pagerank": bounded("pagerank", f"SELECT count(*) FROM {prefix}_rank", f"SELECT node,score FROM {prefix}_rank ORDER BY score DESC,node",
                             lambda row: {"file": row[0], "score": row[1]}),
-        **metric_metadata(db, prefix),
+        **pagerank_metadata(db, prefix),
     }
     packet["totals"]["cycle_members"] = db.execute(f"SELECT count(*) FROM {prefix}_cycles").fetchone()[0]
     ranges = {path: [] for (path,) in db.execute("SELECT s.file FROM q_seed s JOIN q_cover c ON s.file=c.file AND c.verified=1 ORDER BY s.file")}
@@ -289,6 +305,44 @@ def _packet(store, db, selected, hops, limit, digest):
     return packet
 
 
+@contextmanager
+def _prepared_graph(store, selected, explicit, engine_store=None, limit=100):
+    with semantic_reader(store) as db:
+        rebuild, digest = _preflight(store, db, selected, explicit)
+        if rebuild:
+            with semantic_reader(store, rebuild=True) as current:
+                _, digest = _preflight(store, current, selected, explicit)
+                edge_summary = install_edge_view(current, store, engine_store=engine_store, limit=limit)
+                yield current, digest, edge_summary
+        else:
+            edge_summary = install_edge_view(db, store, engine_store=engine_store, limit=limit)
+            yield db, digest, edge_summary
+
+
+def project_relations(store):
+    """Stream verified relations from one effective graph for the whole-project envelope."""
+    from daodan.core.edge_view import call_ends
+
+    with _prepared_graph(store, set(), False) as (db, _, _):
+        for source, target in db.execute("""SELECT e.source,e.target FROM sem_edges e
+                JOIN q_cover a ON a.file=e.source AND a.verified=1
+                JOIN q_cover b ON b.file=e.target AND b.verified=1 ORDER BY e.source,e.target"""):
+            yield "imports", source, target, None
+        verified = {file for (file,) in db.execute("SELECT file FROM q_cover WHERE verified=1")}
+        for (payload,) in db.execute("""SELECT r.payload FROM effective_references r
+                JOIN q_cover c ON c.file=r.file AND c.verified=1 WHERE r.kind='call'
+                AND (r.target_id IS NOT NULL OR EXISTS (SELECT 1 FROM effective_observations o WHERE o.id=r.id))
+                ORDER BY r.file,r.l0,r.c0,r.l1,r.c1,r.id"""):
+            call = _unpack(payload)
+            seen = set()
+            for end in call_ends(call):
+                target = end["target_id"].split("::", 1)[0]
+                key = (end["target_id"], end["confidence"], end["resolver"])
+                if target in verified and target != call["file"] and key not in seen:
+                    yield "calls", call["file"], target, {**call, **end}
+                    seen.add(key)
+
+
 def query_graph(store, paths=None, hops=2, limit=100, *, engine_store=None):
     from daodan.core.source_reader import _relative
     if type(hops) is not int or not 1 <= hops <= 3:
@@ -300,16 +354,8 @@ def query_graph(store, paths=None, hops=2, limit=100, *, engine_store=None):
     selected = sorted(set(store.iter_paths() if paths is None else [_relative(path) for path in paths]))
     if any(not store.has_file(path) for path in selected):
         raise ValueError("graph seed path is not inventoried")
-    with semantic_reader(store) as db:
-        rebuild, digest = _preflight(store, db, set(selected), paths is not None)
-        if rebuild:
-            with semantic_reader(store, rebuild=True) as current:
-                _, digest = _preflight(store, current, set(selected), paths is not None)
-                edge_summary = install_edge_view(current, store, engine_store=engine_store, limit=limit)
-                packet = _packet(store, current, selected, hops, limit, digest)
-        else:
-            edge_summary = install_edge_view(db, store, engine_store=engine_store, limit=limit)
-            packet = _packet(store, db, selected, hops, limit, digest)
+    with _prepared_graph(store, set(selected), paths is not None, engine_store, limit) as (db, digest, edge_summary):
+        packet = _packet(store, db, selected, hops, limit, digest)
     packet["edge_view"] = edge_summary
     packet["query"]["whole_inventory"] = paths is None
     return packet

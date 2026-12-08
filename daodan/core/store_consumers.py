@@ -8,7 +8,7 @@ import tempfile
 
 from daodan.core.snapshot_store import open_snapshot, _pack, _unpack
 from daodan.core.semantic_store import semantic_reader, install_edge_view
-from daodan.core.store_graph_metrics import metric_metadata
+from daodan.core.store_graph_metrics import pagerank_metadata
 
 
 @contextmanager
@@ -88,7 +88,8 @@ def file_analysis(store, db, rel, limit=100):
     modules = {}
     for module, target in db.execute("SELECT module,target FROM sem_modules WHERE file=? AND target<>? ORDER BY module,target", (rel, rel)):
         modules.setdefault(module, []).append(target)
-    # Keep reverse reachability on disk even when the transitive closure is large.
+    # Breadth-first search (BFS) over reversed import edges, one level per pass, on a SQLite table: the closure
+    # stays on disk even when it is large.
     db.execute("CREATE TEMP TABLE consumer_reach(file TEXT PRIMARY KEY,depth INTEGER,seed TEXT,via TEXT)")
     db.execute("INSERT INTO consumer_reach VALUES(?,0,?,NULL)", (rel, rel))
     depth = 0
@@ -117,7 +118,7 @@ def file_analysis(store, db, rel, limit=100):
         "import_cycles": cycles,
         "project_cycle_count": db.execute("SELECT count(DISTINCT component) FROM sem_cycles").fetchone()[0],
         "transitive_importers": reach, "pagerank": rank[0] if rank else 0.0,
-        **metric_metadata(db),
+        **pagerank_metadata(db),
         "totals": {"import_cycles": own_cycles, "transitive_importers": reach_total},
         "limit": limit, "truncated": (["transitive_importers"] if reach_total > limit else [])
                                     + (["import_cycles"] if own_cycles > limit else [])

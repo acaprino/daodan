@@ -19,6 +19,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import container  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.dynamic import python as observer  # noqa: E402
 
@@ -278,6 +279,22 @@ def observe(tmp_path, played: Played, tests=(PYTEST,), files=("pyproject.toml", 
     planned = plan(tests, files)
     with mock.patch.object(container, "run_in_container", side_effect=played):
         return observer.observe(tmp_path / "project", planned, tmp_path / "out", engine="the engine")
+
+
+def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_path, monkeypatch):
+    """The project's processes write in the output folder: a file there is not always the recorder's."""
+    callee = SITE["callees"][0]
+    forged = [{**SITE, "line": "3"}, {**SITE, "file": ["tests/test_a.py"]}, {**SITE, "callees": "f"},
+              {**SITE, "callees": [{**callee, "column": "0"}]}, {**SITE, "callees": [{**callee, "wraps": "f"}]},
+              {key: value for key, value in SITE.items() if key != "role"}, "site", None]
+    result = observe(tmp_path, Played(observations=(SITE, *forged)))
+    assert result["state"] == "ran" and result["sites"] == [SITE]
+    out = tmp_path / "out" / "out"
+    for number, whole in enumerate(("[]", '"sites"', '{"sites": {"file": 1}}')):
+        (out / f"observed-0-9{number}.json").write_text(whole, encoding="utf-8")
+    assert observer.sites(out) == [SITE]
+    monkeypatch.setattr(dynamic, "RECORD_BYTES", 16)  # a file above the cap is not read
+    assert observer.sites(out) == []
 
 
 def test_the_tests_run_only_in_the_container_prepared_with_the_registries_and_run_with_no_network(tmp_path):

@@ -3,6 +3,7 @@ import { FLOW_ICON, iconFor } from './icons.ts';
 import type { NodeIcon } from './icons.ts';
 import { isOpenGroup, thingById } from './projection.ts';
 import type { FlowStep, FlowSummary, Thing, View, ViewNode } from './projection.ts';
+import { divergenceSummary } from './profiles.ts';
 import { ENTRY_LABEL, proofLabel, STATUS_LABEL, TYPE_LABEL } from './words.ts';
 
 export const nodeName = (thing: { kind?: string; name: string }): string =>
@@ -34,6 +35,10 @@ export function thingName(view: View | null, id: string): string {
 }
 
 export const entryName = (entryKind: string): string => ENTRY_LABEL[entryKind] ?? entryKind;
+// The line under a flow's name in a list: where it starts, then what it lacks or where its profiles differ. In the line, not in badges,
+// so the name keeps the row's width.
+export const flowLine = (flow: Pick<FlowSummary, 'entry_kind' | 'complete' | 'divergences'>): string =>
+  [entryName(flow.entry_kind), !flow.complete && 'incompleto', divergenceSummary(flow.divergences)].filter(Boolean).join(' · ');
 
 export const kindOf = (thing: Thing): string =>
   (!isOpenGroup(thing) && thing.node_type) || TYPE_LABEL[thing.kind ?? ''] || thing.kind || 'gruppo';

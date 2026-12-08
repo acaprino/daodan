@@ -1,0 +1,1384 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "flower",
+  "modules": [
+    {
+      "name": "flower",
+      "root": ".",
+      "tool": "setuptools",
+      "manifest": "setup.py",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "javascript",
+        "html",
+        "css",
+        "scss",
+        "shell",
+        "yaml",
+        "json",
+        "restructuredtext",
+        "dockerfile",
+        "makefile",
+        "xml",
+        "nginx",
+        "ini"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.10",
+          "declared_in": "setup.py"
+        },
+        {
+          "tool": "python",
+          "version": "3.10",
+          "declared_in": ".github/workflows/build.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/build.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/build.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.13",
+          "declared_in": ".github/workflows/build.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.14",
+          "declared_in": ".github/workflows/build.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.15",
+          "declared_in": ".github/workflows/build.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".readthedocs.yaml"
+        }
+      ],
+      "technologies": [
+        "python",
+        "setuptools",
+        "pip",
+        "celery",
+        "kombu",
+        "tornado",
+        "click",
+        "prometheus-client",
+        "humanize",
+        "pytz",
+        "redis",
+        "bootstrap",
+        "jquery",
+        "datatables",
+        "moment",
+        "scss",
+        "sass",
+        "sphinx",
+        "tox",
+        "pylint",
+        "unittest",
+        "docker",
+        "docker-compose",
+        "prometheus",
+        "grafana",
+        "nginx"
+      ],
+      "start": {
+        "command": "celery flower",
+        "declared_in": "Dockerfile:36",
+        "port": 5555
+      },
+      "test": {
+        "command": "python -m tests.unit",
+        "declared_in": ".github/workflows/build.yml:60",
+        "runner": "unittest",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Tornado web application and REST API that monitors and administers Celery clusters in real time."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "celery",
+      "type": "coda",
+      "declared_in": [
+        "requirements/default.txt:1",
+        "flower/events.py:11",
+        "flower/inspector.py:80"
+      ],
+      "used_by": [
+        "flower/events.py::Events",
+        "flower/inspector.py::Inspector",
+        "flower/api/control.py::ControlHandler",
+        "flower/api/tasks.py::BaseTaskHandler"
+      ]
+    },
+    {
+      "registry": "rabbitmq",
+      "type": "coda",
+      "declared_in": [
+        "flower/utils/broker.py:47",
+        "flower/options.py:40"
+      ],
+      "used_by": [
+        "flower/utils/broker.py::RabbitMQ",
+        "flower/views/broker.py::BrokerView",
+        "flower/api/tasks.py::GetQueueLengths"
+      ]
+    },
+    {
+      "registry": "redis",
+      "type": "database",
+      "declared_in": [
+        "requirements/dev.txt:3",
+        "flower/utils/broker.py:10",
+        "docker-compose.yml:3",
+        "examples/tasks.py:9"
+      ],
+      "used_by": [
+        "flower/utils/broker.py::RedisBase",
+        "flower/utils/broker.py::Redis",
+        "flower/utils/broker.py::RedisSentinel",
+        "flower/utils/broker.py::RedisSocket",
+        "flower/utils/broker.py::RedisSsl",
+        "examples/tasks.py::app"
+      ]
+    },
+    {
+      "registry": "google.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "flower/views/auth.py:53",
+        "flower/views/auth.py:83"
+      ],
+      "used_by": [
+        "flower/views/auth.py::GoogleAuth2LoginHandler"
+      ]
+    },
+    {
+      "registry": "github.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "flower/views/auth.py:110",
+        "flower/views/auth.py:161"
+      ],
+      "used_by": [
+        "flower/views/auth.py::GithubLoginHandler"
+      ]
+    },
+    {
+      "registry": "gitlab.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "flower/views/auth.py:198",
+        "flower/views/auth.py:254"
+      ],
+      "used_by": [
+        "flower/views/auth.py::GitLabLoginHandler"
+      ]
+    },
+    {
+      "registry": "okta.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "flower/views/auth.py:289",
+        "flower/views/auth.py:307"
+      ],
+      "used_by": [
+        "flower/views/auth.py::OktaLoginHandler"
+      ]
+    },
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": [
+        "prometheus.yml:6",
+        "docker-compose.yml:7",
+        "requirements/default.txt:3"
+      ],
+      "used_by": [
+        "flower/views/monitor.py::Metrics",
+        "flower/events.py::PrometheusMetrics"
+      ]
+    },
+    {
+      "registry": "grafana",
+      "type": "servizio o API",
+      "declared_in": [
+        "docker-compose.yml:13",
+        "grafana/provisioning/datasources/prometheus.yml:4",
+        "grafana/provisioning/dashboards/flower.yml:4"
+      ],
+      "used_by": [
+        "grafana/provisioning/datasources/prometheus.yml",
+        "grafana/provisioning/dashboards/flower.yml"
+      ]
+    },
+    {
+      "registry": "nginx",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/nginx.conf:1"
+      ],
+      "used_by": [
+        "examples/nginx.conf"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yml:1",
+        ".github/workflows/docker.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/build.yml",
+        ".github/workflows/docker.yml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/docker.yml:38"
+      ],
+      "used_by": [
+        ".github/workflows/docker.yml"
+      ]
+    },
+    {
+      "registry": "readthedocs",
+      "type": "schermata",
+      "declared_in": [
+        ".readthedocs.yaml:12",
+        "flower/templates/navbar.html:83"
+      ],
+      "used_by": [
+        ".readthedocs.yaml",
+        "docs/conf.py"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/",
+        "handler": "flower/views/workers.py::WorkersView.get",
+        "at": "flower/urls.py:25",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/workers",
+        "handler": "flower/views/workers.py::WorkersView.get",
+        "at": "flower/urls.py:26",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/worker/(.+)",
+        "handler": "flower/views/workers.py::WorkerView.get",
+        "at": "flower/urls.py:27",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/task/(.+)",
+        "handler": "flower/views/tasks.py::TaskView.get",
+        "at": "flower/urls.py:28",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/tasks",
+        "handler": "flower/views/tasks.py::TasksView.get",
+        "at": "flower/urls.py:29",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/tasks/datatable",
+        "handler": "flower/views/tasks.py::TasksDataTable.get",
+        "at": "flower/urls.py:30",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/tasks/datatable",
+        "handler": "flower/views/tasks.py::TasksDataTable.post",
+        "at": "flower/urls.py:30",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/broker",
+        "handler": "flower/views/broker.py::BrokerView.get",
+        "at": "flower/urls.py:31",
+        "auth": "optional"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/api/workers",
+        "handler": "flower/api/workers.py::ListWorkers.get",
+        "at": "flower/urls.py:33",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/worker/shutdown/(.+)",
+        "handler": "flower/api/control.py::WorkerShutDown.post",
+        "at": "flower/urls.py:34",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/worker/pool/restart/(.+)",
+        "handler": "flower/api/control.py::WorkerPoolRestart.post",
+        "at": "flower/urls.py:35",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/worker/pool/grow/(.+)",
+        "handler": "flower/api/control.py::WorkerPoolGrow.post",
+        "at": "flower/urls.py:36",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/worker/pool/shrink/(.+)",
+        "handler": "flower/api/control.py::WorkerPoolShrink.post",
+        "at": "flower/urls.py:37",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/worker/pool/autoscale/(.+)",
+        "handler": "flower/api/control.py::WorkerPoolAutoscale.post",
+        "at": "flower/urls.py:38",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/worker/queue/add-consumer/(.+)",
+        "handler": "flower/api/control.py::WorkerQueueAddConsumer.post",
+        "at": "flower/urls.py:39",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/worker/queue/cancel-consumer/(.+)",
+        "handler": "flower/api/control.py::WorkerQueueCancelConsumer.post",
+        "at": "flower/urls.py:40",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/api/tasks",
+        "handler": "flower/api/tasks.py::ListTasks.get",
+        "at": "flower/urls.py:43",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/api/task/types",
+        "handler": "flower/api/tasks.py::ListTaskTypes.get",
+        "at": "flower/urls.py:44",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/api/queues/length",
+        "handler": "flower/api/tasks.py::GetQueueLengths.get",
+        "at": "flower/urls.py:45",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/api/task/info/(.*)",
+        "handler": "flower/api/tasks.py::TaskInfo.get",
+        "at": "flower/urls.py:46",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/task/apply/(.+)",
+        "handler": "flower/api/tasks.py::TaskApply.post",
+        "at": "flower/urls.py:47",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/task/async-apply/(.+)",
+        "handler": "flower/api/tasks.py::TaskAsyncApply.post",
+        "at": "flower/urls.py:48",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/task/send-task/(.+)",
+        "handler": "flower/api/tasks.py::TaskSend.post",
+        "at": "flower/urls.py:49",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/api/task/result/(.+)",
+        "handler": "flower/api/tasks.py::TaskResult.get",
+        "at": "flower/urls.py:50",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/task/abort/(.+)",
+        "handler": "flower/api/tasks.py::TaskAbort.post",
+        "at": "flower/urls.py:51",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/task/timeout/(.+)",
+        "handler": "flower/api/control.py::TaskTimout.post",
+        "at": "flower/urls.py:52",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/task/rate-limit/(.+)",
+        "handler": "flower/api/control.py::TaskRateLimit.post",
+        "at": "flower/urls.py:53",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": "/api/task/revoke/(.+)",
+        "handler": "flower/api/control.py::TaskRevoke.post",
+        "at": "flower/urls.py:54",
+        "auth": "required_unless_unauthenticated_api"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/metrics",
+        "handler": "flower/views/monitor.py::Metrics.get",
+        "at": "flower/urls.py:56",
+        "auth": "none"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/healthcheck",
+        "handler": "flower/views/monitor.py::Healthcheck.get",
+        "at": "flower/urls.py:57",
+        "auth": "none"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/static/(.*)",
+        "handler": "flower/urls.py::StaticFileHandler",
+        "at": "flower/urls.py:59",
+        "auth": "none"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/login/?",
+        "handler": "flower/views/auth.py::LoginHandler",
+        "at": "flower/urls.py:62",
+        "auth": "none"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": "/logout",
+        "handler": "flower/views/auth.py::LogoutHandler.get",
+        "at": "flower/urls.py:63",
+        "auth": "none"
+      },
+      {
+        "module": "flower",
+        "method": "GET",
+        "path": ".*",
+        "literal": ".*",
+        "handler": "flower/views/error.py::NotFoundErrorHandler.get",
+        "at": "flower/urls.py:66",
+        "auth": "none"
+      },
+      {
+        "module": "flower",
+        "method": "POST",
+        "path": ".*",
+        "literal": ".*",
+        "handler": "flower/views/error.py::NotFoundErrorHandler.post",
+        "at": "flower/urls.py:66",
+        "auth": "none"
+      }
+    ],
+    "page": [
+      {
+        "module": "flower",
+        "template": "flower/templates/workers.html",
+        "title": "Workers · Flower",
+        "rendered_by": "flower/views/workers.py::WorkersView.get",
+        "at": "flower/templates/workers.html:3",
+        "route": "/workers"
+      },
+      {
+        "module": "flower",
+        "template": "flower/templates/worker.html",
+        "title": "Worker details",
+        "rendered_by": "flower/views/workers.py::WorkerView.get",
+        "at": "flower/templates/worker.html:3",
+        "route": "/worker/(.+)"
+      },
+      {
+        "module": "flower",
+        "template": "flower/templates/tasks.html",
+        "title": "Tasks · Flower",
+        "rendered_by": "flower/views/tasks.py::TasksView.get",
+        "at": "flower/templates/tasks.html:3",
+        "route": "/tasks"
+      },
+      {
+        "module": "flower",
+        "template": "flower/templates/task.html",
+        "title": "Task details",
+        "rendered_by": "flower/views/tasks.py::TaskView.get",
+        "at": "flower/templates/task.html:3",
+        "route": "/task/(.+)"
+      },
+      {
+        "module": "flower",
+        "template": "flower/templates/broker.html",
+        "title": "Broker · Flower",
+        "rendered_by": "flower/views/broker.py::BrokerView.get",
+        "at": "flower/templates/broker.html:3",
+        "route": "/broker"
+      },
+      {
+        "module": "flower",
+        "template": "flower/templates/logout.html",
+        "title": "Logged out · Flower",
+        "rendered_by": "flower/views/auth.py::LogoutHandler.get",
+        "at": "flower/templates/logout.html:3",
+        "route": "/logout"
+      },
+      {
+        "module": "flower",
+        "template": "flower/templates/404.html",
+        "title": "Error, page not found",
+        "rendered_by": "flower/views/__init__.py::BaseHandler.write_error",
+        "at": "flower/templates/404.html:1",
+        "route": ".*"
+      },
+      {
+        "module": "flower",
+        "template": "flower/templates/error.html",
+        "title": "Error",
+        "rendered_by": "flower/views/__init__.py::BaseHandler.write_error",
+        "at": "flower/templates/error.html:1",
+        "route": ".*"
+      }
+    ],
+    "main": [
+      {
+        "module": "flower",
+        "symbol": "flower/__main__.py::main",
+        "at": "flower/__main__.py:9"
+      },
+      {
+        "module": "flower",
+        "symbol": "flower/command.py::flower",
+        "at": "flower/command.py:36"
+      },
+      {
+        "module": "flower",
+        "symbol": "examples/tasks.py::app",
+        "at": "examples/tasks.py:36"
+      },
+      {
+        "module": "flower",
+        "symbol": "tests/load.py::main",
+        "at": "tests/load.py:13"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "flower",
+        "symbol": "flower/events.py::Events.on_enable_events",
+        "at": "flower/events.py:186",
+        "interval_ms": 5000
+      },
+      {
+        "module": "flower",
+        "symbol": "flower/events.py::Events.save_state",
+        "at": "flower/events.py:180",
+        "interval_option": "state_save_interval"
+      }
+    ],
+    "event": [
+      {
+        "module": "flower",
+        "symbol": "flower/events.py::Events.on_event",
+        "at": "flower/events.py:219",
+        "source": "celery"
+      }
+    ],
+    "test": [
+      {
+        "module": "flower",
+        "symbol": "tests/unit/__main__.py::all",
+        "at": "tests/unit/__main__.py:7"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/test_app.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/test_command.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/test_events.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/test_inspector.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/api/test_auth.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/api/test_control.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/api/test_tasks.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/api/test_workers.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/utils/test_blocking.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/utils/test_broker.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/utils/test_search.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/utils/test_template.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/utils/test_utils.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_auth.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_broker.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_cookies.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_error.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_headers.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_monitor.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_tasks.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_url_handlers.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_workers.py"
+      },
+      {
+        "module": "flower",
+        "at": "tests/unit/views/test_xsrf.py"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "flower/templates/navbar.html:3",
+      "module": "flower",
+      "method": "GET",
+      "path": "/",
+      "handler": "flower/views/workers.py::WorkersView.get"
+    },
+    {
+      "caller": "flower/templates/logout.html:14",
+      "module": "flower",
+      "method": "GET",
+      "path": "/",
+      "handler": "flower/views/workers.py::WorkersView.get"
+    },
+    {
+      "caller": "flower/templates/navbar.html:16",
+      "module": "flower",
+      "method": "GET",
+      "path": "/workers",
+      "handler": "flower/views/workers.py::WorkersView.get"
+    },
+    {
+      "caller": "flower/static/js/flower.js:786",
+      "module": "flower",
+      "method": "GET",
+      "path": "/workers",
+      "handler": "flower/views/workers.py::WorkersView.get"
+    },
+    {
+      "caller": "flower/templates/navbar.html:21",
+      "module": "flower",
+      "method": "GET",
+      "path": "/tasks",
+      "handler": "flower/views/tasks.py::TasksView.get"
+    },
+    {
+      "caller": "flower/templates/task.html:32",
+      "module": "flower",
+      "method": "GET",
+      "path": "/tasks",
+      "handler": "flower/views/tasks.py::TasksView.get"
+    },
+    {
+      "caller": "flower/static/js/flower.js:110",
+      "module": "flower",
+      "method": "GET",
+      "path": "/tasks",
+      "handler": "flower/views/tasks.py::TasksView.get"
+    },
+    {
+      "caller": "flower/templates/navbar.html:26",
+      "module": "flower",
+      "method": "GET",
+      "path": "/broker",
+      "handler": "flower/views/broker.py::BrokerView.get"
+    },
+    {
+      "caller": "flower/templates/navbar.html:105",
+      "module": "flower",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "flower/views/auth.py::LogoutHandler.get"
+    },
+    {
+      "caller": "flower/static/js/flower.js:142",
+      "module": "flower",
+      "method": "GET",
+      "path": "/worker/(.+)",
+      "handler": "flower/views/workers.py::WorkerView.get"
+    },
+    {
+      "caller": "flower/templates/task.html:90",
+      "module": "flower",
+      "method": "GET",
+      "path": "/worker/(.+)",
+      "handler": "flower/views/workers.py::WorkerView.get"
+    },
+    {
+      "caller": "flower/static/js/flower.js:591",
+      "module": "flower",
+      "method": "GET",
+      "path": "/task/(.+)",
+      "handler": "flower/views/tasks.py::TaskView.get"
+    },
+    {
+      "caller": "flower/templates/worker.html:252",
+      "module": "flower",
+      "method": "GET",
+      "path": "/task/(.+)",
+      "handler": "flower/views/tasks.py::TaskView.get"
+    },
+    {
+      "caller": "flower/templates/task.html:104",
+      "module": "flower",
+      "method": "GET",
+      "path": "/task/(.+)",
+      "handler": "flower/views/tasks.py::TaskView.get"
+    },
+    {
+      "caller": "flower/static/js/flower.js:954",
+      "module": "flower",
+      "method": "POST",
+      "path": "/tasks/datatable",
+      "handler": "flower/views/tasks.py::TasksDataTable.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:194",
+      "module": "flower",
+      "method": "GET",
+      "path": "/api/workers",
+      "handler": "flower/api/workers.py::ListWorkers.get"
+    },
+    {
+      "caller": "flower/static/js/flower.js:216",
+      "module": "flower",
+      "method": "GET",
+      "path": "/api/workers",
+      "handler": "flower/api/workers.py::ListWorkers.get"
+    },
+    {
+      "caller": "flower/static/js/flower.js:239",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/worker/pool/restart/(.+)",
+      "handler": "flower/api/control.py::WorkerPoolRestart.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:262",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/worker/shutdown/(.+)",
+      "handler": "flower/api/control.py::WorkerShutDown.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:285",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/worker/pool/grow/(.+)",
+      "handler": "flower/api/control.py::WorkerPoolGrow.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:309",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/worker/pool/shrink/(.+)",
+      "handler": "flower/api/control.py::WorkerPoolShrink.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:334",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/worker/pool/autoscale/(.+)",
+      "handler": "flower/api/control.py::WorkerPoolAutoscale.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:359",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/worker/queue/add-consumer/(.+)",
+      "handler": "flower/api/control.py::WorkerQueueAddConsumer.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:387",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/worker/queue/cancel-consumer/(.+)",
+      "handler": "flower/api/control.py::WorkerQueueCancelConsumer.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:419",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/task/timeout/(.+)",
+      "handler": "flower/api/control.py::TaskTimout.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:438",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/task/rate-limit/(.+)",
+      "handler": "flower/api/control.py::TaskRateLimit.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:462",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/task/revoke/(.+)",
+      "handler": "flower/api/control.py::TaskRevoke.post"
+    },
+    {
+      "caller": "flower/static/js/flower.js:486",
+      "module": "flower",
+      "method": "POST",
+      "path": "/api/task/revoke/(.+)",
+      "handler": "flower/api/control.py::TaskRevoke.post"
+    },
+    {
+      "caller": "prometheus.yml:8",
+      "module": "flower",
+      "method": "GET",
+      "path": "/metrics",
+      "handler": "flower/views/monitor.py::Metrics.get"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "flower/events.py:218",
+      "to": "celery",
+      "what": "EventReceiver captures real-time Celery worker and task events from the configured broker"
+    },
+    {
+      "caller": "flower/events.py:276",
+      "to": "celery",
+      "what": "Periodic broadcast of capp.control.enable_events every 5 seconds"
+    },
+    {
+      "caller": "flower/inspector.py:80",
+      "to": "celery",
+      "what": "Remote-control inspection (stats, active_queues, registered, scheduled, active, reserved, revoked, conf)"
+    },
+    {
+      "caller": "flower/api/control.py:65",
+      "to": "celery",
+      "what": "Broadcast shutdown, pool_restart, pool_grow, pool_shrink, autoscale, add_consumer, cancel_consumer, revoke, time_limit, rate_limit"
+    },
+    {
+      "caller": "flower/api/tasks.py:156",
+      "to": "celery",
+      "what": "Publish tasks with apply_async/send_task and read/abort AsyncResult via Celery backend"
+    },
+    {
+      "caller": "flower/utils/broker.py:71",
+      "to": "rabbitmq",
+      "what": "AsyncHTTPClient GET to RabbitMQ Management API /api/{vhost}/queues/{vhost}"
+    },
+    {
+      "caller": "flower/utils/broker.py:146",
+      "to": "redis",
+      "what": "Async redis-py pipeline LLEN across Celery priority queues (standalone, SSL, Unix socket, Sentinel)"
+    },
+    {
+      "caller": "flower/views/auth.py:82",
+      "to": "google.oauth",
+      "what": "OAuth2 authorization/token exchange and GET https://www.googleapis.com/userinfo/v2/me"
+    },
+    {
+      "caller": "flower/views/auth.py:128",
+      "to": "github.oauth",
+      "what": "OAuth2 token exchange and GET /user/emails on GitHub or GitHub Enterprise"
+    },
+    {
+      "caller": "flower/views/auth.py:214",
+      "to": "gitlab.oauth",
+      "what": "OAuth2 token exchange and GET /api/v4/user and /api/v4/groups on GitLab"
+    },
+    {
+      "caller": "flower/views/auth.py:318",
+      "to": "okta.oauth",
+      "what": "OAuth2 token exchange and GET /v1/userinfo on Okta base URL"
+    },
+    {
+      "caller": "grafana/provisioning/datasources/prometheus.yml:8",
+      "to": "prometheus",
+      "what": "Grafana Prometheus datasource pointing to http://prometheus:9090"
+    },
+    {
+      "caller": ".github/workflows/docker.yml:38",
+      "to": "docker-hub",
+      "what": "Docker Buildx push of multi-arch mher/flower images"
+    }
+  ],
+  "stores": {
+    "memory/workers": {
+      "node_type": "entità",
+      "kind": "in-memory Celery State workers dict",
+      "declared_in": [
+        "flower/events.py:109"
+      ],
+      "writes": [
+        "flower/events.py::EventsState.event"
+      ],
+      "reads": [
+        "flower/views/workers.py::WorkersView.get",
+        "flower/api/workers.py::ListWorkers.get",
+        "flower/app.py::Flower.purge_offline_worker_metrics"
+      ]
+    },
+    "memory/worker_counters": {
+      "node_type": "entità",
+      "kind": "in-memory defaultdict(Counter)",
+      "declared_in": [
+        "flower/events.py:114"
+      ],
+      "writes": [
+        "flower/events.py::EventsState.event",
+        "flower/events.py::Events.load_state"
+      ],
+      "reads": [
+        "flower/views/workers.py::WorkersView.get",
+        "flower/events.py::Events.save_state",
+        "flower/app.py::Flower.purge_offline_worker_metrics"
+      ]
+    },
+    "memory/inspector_workers": {
+      "node_type": "entità",
+      "kind": "in-memory defaultdict(dict) cache",
+      "declared_in": [
+        "flower/inspector.py:23"
+      ],
+      "writes": [
+        "flower/inspector.py::Inspector._on_update"
+      ],
+      "reads": [
+        "flower/views/workers.py::WorkerView.get",
+        "flower/views/__init__.py::BaseHandler.get_active_queue_names",
+        "flower/api/workers.py::ListWorkers.get",
+        "flower/api/control.py::ControlHandler.is_worker"
+      ]
+    },
+    "memory/tasks": {
+      "node_type": "entità",
+      "kind": "in-memory bounded Celery State tasks LRU dict",
+      "declared_in": [
+        "flower/events.py:109"
+      ],
+      "writes": [
+        "flower/events.py::EventsState.event",
+        "flower/events.py::EventsState._clear_tasks"
+      ],
+      "reads": [
+        "flower/utils/tasks.py::get_task_by_id",
+        "flower/utils/tasks.py::iter_tasks",
+        "flower/utils/tasks.py::search_tasks",
+        "flower/views/tasks.py::TasksDataTable.get",
+        "flower/api/tasks.py::ListTaskTypes.get"
+      ]
+    },
+    "memory/task_search_index": {
+      "node_type": "entità",
+      "kind": "in-memory inverted search index",
+      "declared_in": [
+        "flower/events.py:116",
+        "flower/utils/search.py"
+      ],
+      "writes": [
+        "flower/events.py::EventsState._index_task",
+        "flower/events.py::EventsState._clear_tasks"
+      ],
+      "reads": [
+        "flower/utils/tasks.py::search_tasks"
+      ]
+    },
+    "prometheus/metrics": {
+      "node_type": "entità",
+      "kind": "prometheus_client default registry metrics",
+      "declared_in": [
+        "flower/events.py:34"
+      ],
+      "writes": [
+        "flower/events.py::PrometheusMetrics.observe_task",
+        "flower/events.py::PrometheusMetrics.observe_worker",
+        "flower/events.py::PrometheusMetrics.remove_workers"
+      ],
+      "reads": [
+        "flower/views/monitor.py::Metrics.get"
+      ]
+    },
+    "shelve/events": {
+      "node_type": "filesystem",
+      "kind": "Python shelve DBM key",
+      "declared_in": [
+        "flower/events.py:240",
+        "flower/events.py:258"
+      ],
+      "writes": [
+        "flower/events.py::Events.save_state"
+      ],
+      "reads": [
+        "flower/events.py::Events.load_state"
+      ]
+    },
+    "shelve/counter": {
+      "node_type": "filesystem",
+      "kind": "Python shelve DBM key",
+      "declared_in": [
+        "flower/events.py:241",
+        "flower/events.py:259"
+      ],
+      "writes": [
+        "flower/events.py::Events.save_state"
+      ],
+      "reads": [
+        "flower/events.py::Events.load_state"
+      ]
+    },
+    "cookie/user": {
+      "node_type": "autenticazione",
+      "kind": "Tornado signed HttpOnly cookie",
+      "declared_in": [
+        "flower/views/__init__.py:148"
+      ],
+      "writes": [
+        "flower/views/auth.py::GoogleAuth2LoginHandler._on_auth",
+        "flower/views/auth.py::GithubLoginHandler._on_auth",
+        "flower/views/auth.py::GitLabLoginHandler._on_auth",
+        "flower/views/auth.py::OktaLoginHandler._on_auth",
+        "flower/views/auth.py::LogoutHandler.get"
+      ],
+      "reads": [
+        "flower/views/__init__.py::BaseHandler.get_current_user"
+      ]
+    },
+    "cookie/oauth_state": {
+      "node_type": "autenticazione",
+      "kind": "Tornado signed HttpOnly CSRF state cookie",
+      "declared_in": [
+        "flower/views/auth.py:42"
+      ],
+      "writes": [
+        "flower/views/auth.py::OAuth2StateMixin.set_oauth_state",
+        "flower/views/auth.py::OAuth2StateMixin.verify_oauth_state"
+      ],
+      "reads": [
+        "flower/views/auth.py::OAuth2StateMixin.verify_oauth_state"
+      ]
+    },
+    "cookie/_xsrf": {
+      "node_type": "autenticazione",
+      "kind": "Tornado XSRF token cookie",
+      "declared_in": [
+        "flower/urls.py:19",
+        "flower/views/__init__.py:43"
+      ],
+      "writes": [
+        "flower/views/__init__.py::BaseHandler.render"
+      ],
+      "reads": [
+        "flower/views/__init__.py::BaseHandler.check_xsrf_cookie",
+        "flower/static/js/flower.js:90"
+      ]
+    },
+    "localStorage/flower-theme": {
+      "node_type": "filesystem",
+      "kind": "browser localStorage key",
+      "declared_in": [
+        "flower/static/js/theme.js:4"
+      ],
+      "writes": [
+        "flower/static/js/theme.js:26"
+      ],
+      "reads": [
+        "flower/static/js/theme.js:13"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "FLOWER_UNAUTHENTICATED_API",
+      "declared_in": [
+        "flower/views/__init__.py:23",
+        "docker-compose.yml:50"
+      ],
+      "reads": [
+        "flower/views/__init__.py:23"
+      ]
+    },
+    {
+      "key": "FLOWER_OAUTH2_KEY",
+      "declared_in": [
+        "flower/options.py:24",
+        "flower/command.py:133"
+      ],
+      "reads": [
+        "flower/command.py:66",
+        "flower/command.py:133"
+      ]
+    },
+    {
+      "key": "FLOWER_OAUTH2_SECRET",
+      "declared_in": [
+        "flower/options.py:26",
+        "flower/command.py:134"
+      ],
+      "reads": [
+        "flower/command.py:66",
+        "flower/command.py:134"
+      ]
+    },
+    {
+      "key": "FLOWER_OAUTH2_REDIRECT_URI",
+      "declared_in": [
+        "flower/options.py:28",
+        "flower/command.py:135"
+      ],
+      "reads": [
+        "flower/command.py:66",
+        "flower/command.py:135"
+      ]
+    },
+    {
+      "key": "FLOWER_GITHUB_OAUTH_DOMAIN",
+      "declared_in": [
+        "flower/views/auth.py:113"
+      ],
+      "reads": [
+        "flower/views/auth.py:112"
+      ]
+    },
+    {
+      "key": "FLOWER_GITLAB_OAUTH_DOMAIN",
+      "declared_in": [
+        "flower/views/auth.py:201"
+      ],
+      "reads": [
+        "flower/views/auth.py:200"
+      ]
+    },
+    {
+      "key": "FLOWER_GITLAB_AUTH_ALLOWED_GROUPS",
+      "declared_in": [
+        "flower/views/auth.py:248"
+      ],
+      "reads": [
+        "flower/views/auth.py:248"
+      ]
+    },
+    {
+      "key": "FLOWER_GITLAB_MIN_ACCESS_LEVEL",
+      "declared_in": [
+        "flower/views/auth.py:267"
+      ],
+      "reads": [
+        "flower/views/auth.py:267"
+      ]
+    },
+    {
+      "key": "FLOWER_OAUTH2_OKTA_BASE_URL",
+      "declared_in": [
+        "flower/views/auth.py:295"
+      ],
+      "reads": [
+        "flower/views/auth.py:295"
+      ]
+    },
+    {
+      "key": "FLOWER_DATA_DIR",
+      "declared_in": [
+        "Dockerfile:21"
+      ],
+      "reads": [
+        "Dockerfile:22",
+        "Dockerfile:24",
+        "Dockerfile:34"
+      ]
+    },
+    {
+      "key": "PWD",
+      "declared_in": [
+        "flower/utils/__init__.py:34"
+      ],
+      "reads": [
+        "flower/utils/__init__.py:34"
+      ]
+    },
+    {
+      "key": "CELERY_BROKER_URL",
+      "declared_in": [
+        "examples/tasks.py:9",
+        "docker-compose.yml:34"
+      ],
+      "reads": [
+        "examples/tasks.py:9"
+      ]
+    },
+    {
+      "key": "CELERY_RESULT_BACKEND",
+      "declared_in": [
+        "examples/tasks.py:10",
+        "docker-compose.yml:35"
+      ],
+      "reads": [
+        "examples/tasks.py:10"
+      ]
+    },
+    {
+      "key": "flowerconfig.py",
+      "declared_in": [
+        "flower/options.py:7"
+      ],
+      "reads": [
+        "flower/command.py:87"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "All 32 Tornado options defined in flower/options.py are dynamically mapped to FLOWER_<OPTION_NAME> environment variables by flower/command.py:61-78 (apply_env_options); graph.json config lists the explicit os.environ/os.getenv keys while commands.json enumerates every FLOWER_* variable.",
+      "class": "dynamic_config_mapping"
+    },
+    {
+      "what": "BaseHandler.options (flower/views/__init__.py:36) handles HTTP OPTIONS preflight requests with status 204 on every Tornado handler; only primary GET/POST methods are enumerated in entry_points.route.",
+      "class": "inherited_http_method"
+    },
+    {
+      "what": "When --url_prefix is set, Flower.__init__ (flower/app.py:43-44) dynamically rewrites every Tornado route regex with /<url_prefix>.",
+      "class": "dynamic_route_prefix"
+    },
+    {
+      "what": "External REST API routes (/api/tasks, /api/task/types, /api/queues/length, /api/task/info/(.*), /api/task/apply/(.+), /api/task/async-apply/(.+), /api/task/send-task/(.+), /api/task/result/(.+), /api/task/abort/(.+)) and /healthcheck have no in-repo browser callers because they are invoked by external HTTP clients.",
+      "class": "external_api_callers"
+    }
+  ]
+}

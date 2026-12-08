@@ -1,0 +1,472 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "winui-gallery",
+  "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": "WinUIGallery",
+      "kind": "prepares",
+      "argv": [
+        "winget",
+        "install",
+        "--id",
+        "Microsoft.WinAppCli",
+        "--exact",
+        "--source",
+        "winget"
+      ],
+      "declared_in": "README.md:69",
+      "has": "winget install --id Microsoft.WinAppCli --exact --source winget",
+      "what": "Installs the alternative Windows App CLI launcher.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": null,
+      "kind": "prepares",
+      "argv": [
+        "dotnet",
+        "restore",
+        "WinUIGallery.slnx"
+      ],
+      "declared_in": ".github/copilot-instructions.md:9",
+      "has": "dotnet restore WinUIGallery.slnx",
+      "what": "Restores packages for all projects of the solution.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "whole_system": true
+    },
+    {
+      "unit": "WinUIGallery",
+      "kind": "starts",
+      "argv": [
+        "winapp",
+        "run",
+        "WinUIGallery\\WinUIGallery.csproj"
+      ],
+      "declared_in": "README.md:85",
+      "has": "winapp run",
+      "what": "Builds and launches the Windows app using the documented CLI path.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "windows",
+      "interface": "WinUI Gallery app",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "winget",
+            "install",
+            "--id",
+            "Microsoft.WinAppCli",
+            "--exact",
+            "--source",
+            "winget"
+          ],
+          "declared_in": "README.md:69"
+        }
+      ],
+      "note": "Requires Windows with Developer Mode and the .NET 10 SDK.",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          },
+          {
+            "name": "Windows App CLI",
+            "at": "README.md:69"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Windows desktop and development mode",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "also_in": [
+        "README.md:80"
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "builds",
+      "argv": [
+        "msbuild",
+        "WinUIGallery.slnx",
+        "/p:Configuration=Debug",
+        "/p:Platform=x64"
+      ],
+      "declared_in": ".github/copilot-instructions.md:10",
+      "has": "msbuild WinUIGallery.slnx",
+      "what": "Builds the x64 Debug solution in the Visual Studio developer environment.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "WinUIGallery.slnx"
+          ],
+          "declared_in": ".github/copilot-instructions.md:9"
+        }
+      ]
+    },
+    {
+      "unit": "WinUIGallery.UnitTests",
+      "kind": "tests",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests\\WinUIGallery.UnitTests\\WinUIGallery.UnitTests.csproj"
+      ],
+      "declared_in": ".github/copilot-instructions.md:13",
+      "has": "dotnet test tests\\WinUIGallery.UnitTests",
+      "what": "Runs the local Windows WinUI unit-test project independently of the Azure packaged-gallery UI test step.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "MSTest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "WinUIGallery.slnx"
+          ],
+          "declared_in": ".github/copilot-instructions.md:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Windows desktop and development mode",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "targets": [
+        "WinUIGallery"
+      ]
+    },
+    {
+      "unit": "WinUIGallery.UITests",
+      "kind": "tests",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests\\WinUIGallery.UITests\\WinUIGallery.UITests.csproj"
+      ],
+      "declared_in": ".github/copilot-instructions.md:19",
+      "has": "dotnet test tests\\WinUIGallery.UITests",
+      "what": "Runs the documented WinUI UI tests after preparing the installed app and driver.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "MSTest / WinAppDriver",
+      "scope": "ui",
+      "surface": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet.exe",
+            "publish",
+            "WinUIGallery.slnx",
+            "/p:AppxPackageDir=AppxPackages\\",
+            "/p:platform=x64",
+            "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          },
+          {
+            "name": "WinAppDriver running on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:38"
+          }
+        ],
+        "services": [
+          {
+            "name": "Published WinUI Gallery test package installed on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:26"
+          }
+        ]
+      },
+      "also_in": [
+        "tests/WinUIGallery.UITests/README.md:64"
+      ],
+      "targets": [
+        "WinUIGallery"
+      ]
+    },
+    {
+      "unit": "WinUIGallery.CatalogExporter.Tests",
+      "kind": "tests",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj"
+      ],
+      "declared_in": ".pipelines/azure-pipelines.yml:36",
+      "has": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
+      "what": "Checks that the generated site-independent catalog matches the sources and contract.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "MSTest",
+      "scope": "integration"
+    },
+    {
+      "unit": "CatalogExporter",
+      "kind": "prepares",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "tools/CatalogExporter",
+        "--",
+        "generate"
+      ],
+      "declared_in": "catalog/README.md:31",
+      "has": "dotnet run --project tools/CatalogExporter -- generate",
+      "what": "Regenerates the separate sample catalog.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "dotnet",
+        "restore",
+        "WinUIGallery.slnx",
+        "--configfile",
+        "$(System.DefaultWorkingDirectory)\\nuget.config"
+      ],
+      "declared_in": ".pipelines/azure-pipelines.yml:29",
+      "has": "--configfile",
+      "what": "Restore the solution in Azure Pipelines with the checkout NuGet config.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": null,
+      "whole_system": true,
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:27",
+        ".pipelines/azure-pipelines.yml:28"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "dotnet.exe",
+        "publish",
+        "WinUIGallery.slnx",
+        "/p:AppxPackageDir=AppxPackages\\",
+        "/p:platform=x64",
+        "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+      ],
+      "declared_in": "tests/WinUIGallery.UITests/README.md:20",
+      "has": "dotnet.exe publish WinUIGallery.slnx",
+      "what": "Publish the local x64 package that the UI test guide installs before running WinAppDriver.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": null,
+      "whole_system": true,
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          },
+          {
+            "name": "Windows App SDK build tooling",
+            "at": "README.md:64"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "dotnet",
+        "publish",
+        "WinUIGallery.slnx",
+        "/p:AppxPackageDir=$(appxPackageDir)",
+        "/p:platform=x64",
+        "/p:configuration=Debug",
+        "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+      ],
+      "declared_in": ".pipelines/azure-pipelines.yml:47",
+      "has": "command: 'publish'",
+      "what": "Publish the Debug x64 solution and stage its packaged gallery with the x64 publish profile in Azure.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": null,
+      "whole_system": true,
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:9",
+        ".pipelines/azure-pipelines.yml:10",
+        ".pipelines/azure-pipelines.yml:50"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "WinUIGallery.slnx",
+            "--configfile",
+            "$(System.DefaultWorkingDirectory)\\nuget.config"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:29"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          }
+        ],
+        "files": [
+          {
+            "name": "Pipeline-generated test signing material",
+            "at": ".pipelines/azure-pipelines.yml:42"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "argv": [],
+      "declared_in": ".pipelines/azure-pipelines.yml:97",
+      "has": "VSTest@2",
+      "what": "Run the published UI test assembly after the pipeline installs the gallery app package and starts WinAppDriver.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "WinUIGallery.UITests",
+      "launcher": "Azure Pipelines VSTest@2",
+      "runner": "VSTest with WinAppDriver",
+      "scope": "ui",
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:86",
+        ".pipelines/azure-pipelines.yml:91",
+        ".pipelines/azure-pipelines.yml:102"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "WinUIGallery.slnx",
+            "/p:AppxPackageDir=$(appxPackageDir)",
+            "/p:platform=x64",
+            "/p:configuration=Debug",
+            "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:47"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "WinAppDriver running on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:38"
+          }
+        ],
+        "services": [
+          {
+            "name": "Published WinUI Gallery test package installed on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "WinUIGallery.SourceGenerator",
+      "root": "WinUIGallery.SourceGenerator",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\"",
+      "what": "Builds the Roslyn source generator.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "what": "Windows UI automation prerequisites",
+      "why": "The Windows App Driver and interactive desktop session are provided by the configured runner."
+    },
+    {
+      "class": "other_kind",
+      "what": "Catalog verification CLI",
+      "why": "The standalone index check is declared at catalog/README.md:34. The CatalogExporter MSTest project separately exercises conformance and drift in Azure."
+    }
+  ]
+}

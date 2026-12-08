@@ -1,0 +1,39 @@
+{
+  "args": "tests/test_real_native_task_tools.py -k containerfile -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "buildkit",
+      "repository": "jelmer/xandikos",
+      "commit": "2e5e3c583558506beafdbbfcd3c265f7d0430181",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "daodan-dockerfile",
+        "Containerfile",
+        "{}"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Containerfile read as `docker build -f Containerfile .`",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "jelmer/xandikos",
+      "commit": "2e5e3c583558506beafdbbfcd3c265f7d0430181",
+      "phase": "image-start",
+      "cwd": ".",
+      "argv": [
+        "buildctl",
+        "build",
+        "--opt",
+        "filename=Containerfile"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Built, imported and started; port 8000 answered; on this checkout only: registry-1.docker.io, auth.docker.io, production.cloudfront.docker.com, docker-images-prod.s3.dualstack.us-east-1.amazonaws.com, deb.debian.org, pypi.org, files.pythonhosted.org",
+      "gap": ""
+    }
+  ]
+}

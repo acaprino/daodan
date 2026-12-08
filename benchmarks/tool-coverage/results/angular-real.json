@@ -1,0 +1,60 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k angular -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "angular",
+      "repository": "gothinkster/angular-realworld-example-app",
+      "commit": "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "daodan-angular-workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[{'argv': ['npx', '--no', 'ng', 'build', '--project', 'angular-conduit'], 'declared_in': 'angular.json#projects.angular-conduit.targets.build', 'root': '.', 'runner': 'npx', 'sources': ['angular-workspace@daodan/premap/v1']}]",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "gothinkster/angular-realworld-example-app",
+      "commit": "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "build",
+        "--project",
+        "angular-conduit",
+        "--configuration",
+        "development"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "routes              |  11.05 kB | \neditor.component-H2OXWH35.js            | editor-component            |  10.47 kB | \nauth.component-ELBP3MQ7.js              | auth-component              |   9.53 kB | \nsettings.component-OSZB4HCJ.js          | settings-component          |   9.01 kB | \nchunk-6LKIX4N5.js                       | -                           |   7.76 kB | \nchunk-ZKGWWY6F.js                       | -                           |   4.43 kB | \nprofile-favorites.component-FJQ4SFT2.js | profile-favorites-component |   3.55 kB | \nprofile-articles.component-NIO2MEYT.js  | profile-articles-component  |   3.52 kB | \nchunk-5NUHQ3X4.js                       | -                           |   2.90 kB | \nchunk-C4NFCAWK.js                       | -                           |   2.43 kB | \n...and 3 more lazy chunks files. Use \"--verbose\" to show all the files.\n\nApplication bundle generation complete. [2.940 seconds] - 2026-12-06T11:36:05.873Z\n\nOutput location: /work/dist/angular-conduit",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "gothinkster/angular-realworld-example-app",
+      "commit": "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "serve",
+        "--project",
+        "angular-conduit"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "[{'kind': 'app_not_started', 'path': 'angular.json#projects.angular-conduit.targets.serve', 'detail': 'npx --no ng serve --project angular-conduit in . exited with code 1 before its port answered: npm error could not determine executable to run | npm error A complete log of this run can be found in: /daodan/state/npm-cache/_logs/2026-12-06T11_36_11_786Z-debug-0.log'}]"
+    }
+  ]
+}

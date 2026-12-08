@@ -8,7 +8,13 @@
       "kind": "tests",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "pytest", "-n", "auto"],
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "-n",
+        "auto"
+      ],
       "runner": "pytest",
       "scope": "integration",
       "source": "ci",
@@ -17,17 +23,52 @@
       "has": "uv run pytest -n auto",
       "configured_in": "pytest.ini:1",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/main.yaml:27"},
-        {"root": ".", "argv": ["uv", "sync"], "declared_in": ".github/workflows/main.yaml:30"},
-        {"root": ".", "argv": ["mkdir", "data"], "declared_in": ".github/workflows/main.yaml:31"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/main.yaml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/main.yaml:30"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "data"
+          ],
+          "declared_in": ".github/workflows/main.yaml:31"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "python", "at": ".github/workflows/main.yaml:18"},
-          {"name": "uv", "at": ".github/workflows/main.yaml:20"},
-          {"name": "node", "at": ".github/workflows/main.yaml:24"}
+          {
+            "name": "python",
+            "at": ".github/workflows/main.yaml:18"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/main.yaml:20"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yaml:24"
+          }
         ],
-        "files": [{"name": "pytest.ini", "at": "pytest.ini:1"}]
+        "files": [
+          {
+            "name": "pytest.ini",
+            "at": "pytest.ini:1"
+          }
+        ]
       },
       "what": "Runs the Django unit and integration test suite in parallel under pytest in CI.",
       "in_daodan": "not measured"
@@ -37,7 +78,16 @@
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["uv", "run", "pytest", "bookmarks/tests_e2e", "-n", "auto", "-o", "python_files=e2e_test_*.py"],
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "bookmarks/tests_e2e",
+        "-n",
+        "auto",
+        "-o",
+        "python_files=e2e_test_*.py"
+      ],
       "runner": "pytest",
       "scope": "ui",
       "surface": "web",
@@ -48,20 +98,82 @@
       "has": "uv run pytest bookmarks/tests_e2e -n auto",
       "configured_in": "pytest.ini:1",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/main.yaml:51"},
-        {"root": ".", "argv": ["uv", "sync"], "declared_in": ".github/workflows/main.yaml:54"},
-        {"root": ".", "argv": ["uv", "run", "playwright", "install", "chromium"], "declared_in": ".github/workflows/main.yaml:55"},
-        {"root": ".", "argv": ["mkdir", "data"], "declared_in": ".github/workflows/main.yaml:56"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/main.yaml:59"},
-        {"root": ".", "argv": ["uv", "run", "manage.py", "collectstatic"], "declared_in": ".github/workflows/main.yaml:60"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/main.yaml:51"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/main.yaml:54"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "playwright",
+            "install",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/main.yaml:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "data"
+          ],
+          "declared_in": ".github/workflows/main.yaml:56"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/main.yaml:59"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "manage.py",
+            "collectstatic"
+          ],
+          "declared_in": ".github/workflows/main.yaml:60"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "python", "at": ".github/workflows/main.yaml:42"},
-          {"name": "uv", "at": ".github/workflows/main.yaml:44"},
-          {"name": "node", "at": ".github/workflows/main.yaml:48"}
+          {
+            "name": "python",
+            "at": ".github/workflows/main.yaml:42"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/main.yaml:44"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yaml:48"
+          }
         ],
-        "env": [{"name": "DJANGO_ALLOW_ASYNC_UNSAFE", "at": "bookmarks/tests_e2e/helpers.py:11"}]
+        "env": [
+          {
+            "name": "DJANGO_ALLOW_ASYNC_UNSAFE",
+            "at": "bookmarks/tests_e2e/helpers.py:11"
+          }
+        ]
       },
       "what": "Runs the 15 Playwright headless Chromium E2E browser test files in CI against Django LiveServerTestCase.",
       "note": "LiveServerTestCase binds an ephemeral localhost port per worker.",
@@ -71,7 +183,10 @@
       "kind": "tests",
       "unit": "linkding",
       "root": ".",
-      "argv": ["make", "test"],
+      "argv": [
+        "make",
+        "test"
+      ],
       "runner": "pytest",
       "scope": "integration",
       "source": "project",
@@ -80,10 +195,26 @@
       "has": "test:",
       "configured_in": "pytest.ini:1",
       "before": [
-        {"root": ".", "argv": ["make", "init"], "declared_in": "Makefile:5"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "init"
+          ],
+          "declared_in": "Makefile:5"
+        }
       ],
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:17"}, {"name": "uv", "at": "Makefile:18"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:17"
+          },
+          {
+            "name": "uv",
+            "at": "Makefile:18"
+          }
+        ]
       },
       "what": "Makefile target running the unit and integration pytest suite.",
       "in_daodan": "not measured"
@@ -92,7 +223,13 @@
       "kind": "tests",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "pytest", "-n", "auto"],
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "-n",
+        "auto"
+      ],
       "runner": "pytest",
       "scope": "integration",
       "source": "project",
@@ -102,8 +239,18 @@
       "inside": "Makefile",
       "configured_in": "pytest.ini:1",
       "needs": {
-        "tools": [{"name": "uv", "at": "Makefile:18"}],
-        "commands": [{"name": "uv sync", "at": "Makefile:6"}]
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:18"
+          }
+        ],
+        "commands": [
+          {
+            "name": "uv sync",
+            "at": "Makefile:6"
+          }
+        ]
       },
       "what": "Runs all 80 unit and integration test files in parallel using pytest-django and pytest-xdist.",
       "in_daodan": "not measured"
@@ -113,7 +260,10 @@
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["make", "e2e"],
+      "argv": [
+        "make",
+        "e2e"
+      ],
       "runner": "pytest",
       "scope": "ui",
       "surface": "web",
@@ -124,7 +274,16 @@
       "has": "e2e:",
       "configured_in": "pytest.ini:1",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:35"}, {"name": "uv", "at": "Makefile:37"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:35"
+          },
+          {
+            "name": "uv",
+            "at": "Makefile:37"
+          }
+        ]
       },
       "what": "Makefile target that runs make prepare-e2e (static assets and Chromium) then runs Playwright E2E browser tests.",
       "in_daodan": "not measured"
@@ -134,7 +293,16 @@
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["uv", "run", "pytest", "bookmarks/tests_e2e", "-n", "auto", "-o", "python_files=e2e_test_*.py"],
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "bookmarks/tests_e2e",
+        "-n",
+        "auto",
+        "-o",
+        "python_files=e2e_test_*.py"
+      ],
       "runner": "pytest",
       "scope": "ui",
       "surface": "web",
@@ -146,13 +314,51 @@
       "inside": "Makefile",
       "configured_in": "pytest.ini:1",
       "before": [
-        {"root": ".", "argv": ["uv", "run", "playwright", "install", "chromium"], "declared_in": "Makefile:30"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "Makefile:32"},
-        {"root": ".", "argv": ["uv", "run", "manage.py", "collectstatic", "--no-input"], "declared_in": "Makefile:33"}
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "playwright",
+            "install",
+            "chromium"
+          ],
+          "declared_in": "Makefile:30"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "Makefile:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "manage.py",
+            "collectstatic",
+            "--no-input"
+          ],
+          "declared_in": "Makefile:33"
+        }
       ],
       "needs": {
-        "tools": [{"name": "uv", "at": "Makefile:37"}],
-        "env": [{"name": "DJANGO_ALLOW_ASYNC_UNSAFE", "at": "bookmarks/tests_e2e/helpers.py:11"}]
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:37"
+          }
+        ],
+        "env": [
+          {
+            "name": "DJANGO_ALLOW_ASYNC_UNSAFE",
+            "at": "bookmarks/tests_e2e/helpers.py:11"
+          }
+        ]
       },
       "what": "Runs Playwright Chromium browser E2E tests against LiveServerTestCase.",
       "in_daodan": "not measured"
@@ -161,7 +367,9 @@
       "kind": "tests",
       "unit": "linkding",
       "root": ".",
-      "argv": ["./scripts/coverage.sh"],
+      "argv": [
+        "./scripts/coverage.sh"
+      ],
       "runner": "django",
       "scope": "integration",
       "source": "project",
@@ -170,7 +378,12 @@
       "has": "uv run coverage run manage.py test",
       "configured_in": ".coveragerc:1",
       "needs": {
-        "tools": [{"name": "uv", "at": "scripts/coverage.sh:4"}]
+        "tools": [
+          {
+            "name": "uv",
+            "at": "scripts/coverage.sh:4"
+          }
+        ]
       },
       "what": "Runs the Django test suite under coverage.py and prints a sorted coverage report.",
       "in_daodan": "not measured"
@@ -179,7 +392,14 @@
       "kind": "tests",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "coverage", "run", "manage.py", "test"],
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "run",
+        "manage.py",
+        "test"
+      ],
       "runner": "django",
       "scope": "integration",
       "source": "project",
@@ -189,8 +409,18 @@
       "inside": "scripts/coverage.sh",
       "configured_in": ".coveragerc:1",
       "needs": {
-        "tools": [{"name": "uv", "at": "scripts/coverage.sh:4"}],
-        "commands": [{"name": "uv sync", "at": "Makefile:6"}]
+        "tools": [
+          {
+            "name": "uv",
+            "at": "scripts/coverage.sh:4"
+          }
+        ],
+        "commands": [
+          {
+            "name": "uv sync",
+            "at": "Makefile:6"
+          }
+        ]
       },
       "what": "Runs Django's manage.py test runner under coverage.",
       "in_daodan": "not measured"
@@ -201,7 +431,9 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["./scripts/test-postgres.sh"],
+      "argv": [
+        "./scripts/test-postgres.sh"
+      ],
       "runner": "pytest",
       "scope": "ui",
       "surface": "web",
@@ -211,34 +443,80 @@
       "declared_in": "scripts/test-postgres.sh:26",
       "has": "make test",
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/test-postgres.sh:9"}, {"name": "make", "at": "scripts/test-postgres.sh:26"}],
-        "services": [{"name": "postgres", "at": "scripts/test-postgres.sh:15"}],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/test-postgres.sh:9"
+          },
+          {
+            "name": "make",
+            "at": "scripts/test-postgres.sh:26"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgres",
+            "at": "scripts/test-postgres.sh:15"
+          }
+        ],
         "env": [
-          {"name": "POSTGRES_DB", "at": "scripts/test-postgres.sh:10"},
-          {"name": "POSTGRES_USER", "at": "scripts/test-postgres.sh:11"},
-          {"name": "POSTGRES_PASSWORD", "at": "scripts/test-postgres.sh:12"},
-          {"name": "LD_DB_ENGINE", "at": "scripts/test-postgres.sh:22"},
-          {"name": "LD_DB_USER", "at": "scripts/test-postgres.sh:23"},
-          {"name": "LD_DB_PASSWORD", "at": "scripts/test-postgres.sh:24"}
+          {
+            "name": "POSTGRES_DB",
+            "at": "scripts/test-postgres.sh:10"
+          },
+          {
+            "name": "POSTGRES_USER",
+            "at": "scripts/test-postgres.sh:11"
+          },
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "scripts/test-postgres.sh:12"
+          },
+          {
+            "name": "LD_DB_ENGINE",
+            "at": "scripts/test-postgres.sh:22"
+          },
+          {
+            "name": "LD_DB_USER",
+            "at": "scripts/test-postgres.sh:23"
+          },
+          {
+            "name": "LD_DB_PASSWORD",
+            "at": "scripts/test-postgres.sh:24"
+          }
         ]
       },
       "what": "Starts a temporary PostgreSQL Docker container and runs both make test and make e2e against PostgreSQL.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "prepares",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["npm", "ci"],
+      "argv": [
+        "npm",
+        "ci"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yaml:27",
       "has": "run: npm ci",
-      "also_in": [".github/workflows/main.yaml:51"],
+      "also_in": [
+        ".github/workflows/main.yaml:51"
+      ],
       "needs": {
-        "files": [{"name": "package-lock.json", "at": ".github/workflows/main.yaml:25"}],
-        "tools": [{"name": "node", "at": ".github/workflows/main.yaml:24"}]
+        "files": [
+          {
+            "name": "package-lock.json",
+            "at": ".github/workflows/main.yaml:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yaml:24"
+          }
+        ]
       },
       "what": "Installs locked frontend Node dependencies in CI.",
       "in_daodan": "not measured"
@@ -247,15 +525,34 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "sync"],
+      "argv": [
+        "uv",
+        "sync"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yaml:30",
       "has": "uv sync",
-      "also_in": [".github/workflows/main.yaml:54"],
+      "also_in": [
+        ".github/workflows/main.yaml:54"
+      ],
       "needs": {
-        "files": [{"name": "uv.lock", "at": "pyproject.toml:1"}],
-        "tools": [{"name": "python", "at": ".github/workflows/main.yaml:18"}, {"name": "uv", "at": ".github/workflows/main.yaml:20"}]
+        "files": [
+          {
+            "name": "uv.lock",
+            "at": "pyproject.toml:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/main.yaml:18"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/main.yaml:20"
+          }
+        ]
       },
       "what": "Installs locked Python dependencies including dev group via uv in CI.",
       "in_daodan": "not measured"
@@ -264,12 +561,17 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["mkdir", "data"],
+      "argv": [
+        "mkdir",
+        "data"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yaml:31",
       "has": "mkdir data",
-      "also_in": [".github/workflows/main.yaml:56"],
+      "also_in": [
+        ".github/workflows/main.yaml:56"
+      ],
       "what": "Creates the data directory required for SQLite and asset storage in CI.",
       "in_daodan": "not measured"
     },
@@ -277,13 +579,24 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "playwright", "install", "chromium"],
+      "argv": [
+        "uv",
+        "run",
+        "playwright",
+        "install",
+        "chromium"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yaml:55",
       "has": "uv run playwright install chromium",
       "needs": {
-        "commands": [{"name": "uv sync", "at": ".github/workflows/main.yaml:54"}]
+        "commands": [
+          {
+            "name": "uv sync",
+            "at": ".github/workflows/main.yaml:54"
+          }
+        ]
       },
       "what": "Downloads the Chromium browser binary for Playwright E2E tests in CI.",
       "in_daodan": "not measured"
@@ -292,15 +605,26 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "collectstatic"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "collectstatic"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yaml:60",
       "has": "uv run manage.py collectstatic",
       "needs": {
         "commands": [
-          {"name": "uv sync", "at": ".github/workflows/main.yaml:54"},
-          {"name": "npm run build", "at": ".github/workflows/main.yaml:59"}
+          {
+            "name": "uv sync",
+            "at": ".github/workflows/main.yaml:54"
+          },
+          {
+            "name": "npm run build",
+            "at": ".github/workflows/main.yaml:59"
+          }
         ]
       },
       "what": "Collects built JS/CSS bundles and static assets into static/ before E2E tests in CI.",
@@ -309,15 +633,34 @@
     {
       "kind": "prepares",
       "unit": "linkding",
-      "targets": ["linkding", "linkding-frontend"],
+      "targets": [
+        "linkding",
+        "linkding-frontend"
+      ],
       "root": ".",
-      "argv": ["make", "init"],
+      "argv": [
+        "make",
+        "init"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:5",
       "has": "init:",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:5"}, {"name": "uv", "at": "Makefile:6"}, {"name": "npm", "at": "Makefile:9"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:5"
+          },
+          {
+            "name": "uv",
+            "at": "Makefile:6"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:9"
+          }
+        ]
       },
       "what": "Initializes the local development environment: syncs Python deps, creates data dirs, migrates SQLite, and installs npm deps.",
       "in_daodan": "not measured"
@@ -326,15 +669,32 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "sync"],
+      "argv": [
+        "uv",
+        "sync"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:6",
       "has": "uv sync",
       "inside": "Makefile",
       "needs": {
-        "files": [{"name": "pyproject.toml", "at": "pyproject.toml:1"}, {"name": "uv.lock", "at": "uv.lock:1"}],
-        "tools": [{"name": "uv", "at": "Makefile:6"}]
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:1"
+          },
+          {
+            "name": "uv.lock",
+            "at": "uv.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:6"
+          }
+        ]
       },
       "what": "Creates the local virtual environment and installs Python dependencies with uv.",
       "in_daodan": "not measured"
@@ -343,7 +703,18 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["[", "-d", "data", "]", "||", "mkdir", "data", "data/assets", "data/favicons", "data/previews"],
+      "argv": [
+        "[",
+        "-d",
+        "data",
+        "]",
+        "||",
+        "mkdir",
+        "data",
+        "data/assets",
+        "data/favicons",
+        "data/previews"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -357,15 +728,27 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "migrate"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "migrate"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:8",
       "has": "uv run manage.py migrate",
-      "also_in": ["scripts/run-postgres.sh:28"],
+      "also_in": [
+        "scripts/run-postgres.sh:28"
+      ],
       "inside": "Makefile",
       "needs": {
-        "commands": [{"name": "uv sync", "at": "Makefile:6"}]
+        "commands": [
+          {
+            "name": "uv sync",
+            "at": "Makefile:6"
+          }
+        ]
       },
       "what": "Applies Django database migrations.",
       "in_daodan": "not measured"
@@ -374,15 +757,28 @@
       "kind": "prepares",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["npm", "install"],
+      "argv": [
+        "npm",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:9",
       "has": "npm install",
       "inside": "Makefile",
       "needs": {
-        "files": [{"name": "package.json", "at": "package.json:1"}],
-        "tools": [{"name": "npm", "at": "Makefile:9"}]
+        "files": [
+          {
+            "name": "package.json",
+            "at": "package.json:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "npm",
+            "at": "Makefile:9"
+          }
+        ]
       },
       "what": "Installs frontend Node dependencies for esbuild and Lit components.",
       "in_daodan": "not measured"
@@ -390,15 +786,34 @@
     {
       "kind": "prepares",
       "unit": "linkding",
-      "targets": ["linkding", "linkding-frontend"],
+      "targets": [
+        "linkding",
+        "linkding-frontend"
+      ],
       "root": ".",
-      "argv": ["make", "prepare-e2e"],
+      "argv": [
+        "make",
+        "prepare-e2e"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:29",
       "has": "prepare-e2e:",
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:29"}, {"name": "uv", "at": "Makefile:30"}, {"name": "npm", "at": "Makefile:32"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:29"
+          },
+          {
+            "name": "uv",
+            "at": "Makefile:30"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:32"
+          }
+        ]
       },
       "what": "Installs Playwright Chromium, rebuilds frontend JS/CSS assets, and runs Django collectstatic.",
       "in_daodan": "not measured"
@@ -407,14 +822,25 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "playwright", "install", "chromium"],
+      "argv": [
+        "uv",
+        "run",
+        "playwright",
+        "install",
+        "chromium"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:30",
       "has": "uv run playwright install chromium",
       "inside": "Makefile",
       "needs": {
-        "commands": [{"name": "uv sync", "at": "Makefile:6"}]
+        "commands": [
+          {
+            "name": "uv sync",
+            "at": "Makefile:6"
+          }
+        ]
       },
       "what": "Installs Chromium for local Playwright E2E tests.",
       "in_daodan": "not measured"
@@ -423,14 +849,25 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "collectstatic", "--no-input"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "collectstatic",
+        "--no-input"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:33",
       "has": "uv run manage.py collectstatic --no-input",
       "inside": "Makefile",
       "needs": {
-        "commands": [{"name": "npm run build", "at": "Makefile:32"}]
+        "commands": [
+          {
+            "name": "npm run build",
+            "at": "Makefile:32"
+          }
+        ]
       },
       "what": "Collects static files into static/ without prompting.",
       "in_daodan": "not measured"
@@ -438,9 +875,33 @@
     {
       "kind": "prepares",
       "unit": "linkding",
-      "targets": ["linkding", "linkding-frontend"],
+      "targets": [
+        "linkding",
+        "linkding-frontend"
+      ],
       "root": ".",
-      "argv": ["pip", "install", "uv", "&&", "uv", "sync", "--group", "dev", "&&", "npm", "install", "&&", "mkdir", "-p", "data", "&&", "uv", "run", "manage.py", "migrate"],
+      "argv": [
+        "pip",
+        "install",
+        "uv",
+        "&&",
+        "uv",
+        "sync",
+        "--group",
+        "dev",
+        "&&",
+        "npm",
+        "install",
+        "&&",
+        "mkdir",
+        "-p",
+        "data",
+        "&&",
+        "uv",
+        "run",
+        "manage.py",
+        "migrate"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -453,15 +914,34 @@
       "kind": "prepares",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["npm", "ci"],
+      "argv": [
+        "npm",
+        "ci"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/default.Dockerfile:6",
       "has": "RUN npm ci",
-      "also_in": ["docker/alpine.Dockerfile:6"],
+      "also_in": [
+        "docker/alpine.Dockerfile:6"
+      ],
       "needs": {
-        "files": [{"name": "package.json", "at": "docker/default.Dockerfile:5"}, {"name": "package-lock.json", "at": "docker/default.Dockerfile:5"}],
-        "tools": [{"name": "node", "at": "docker/default.Dockerfile:2"}]
+        "files": [
+          {
+            "name": "package.json",
+            "at": "docker/default.Dockerfile:5"
+          },
+          {
+            "name": "package-lock.json",
+            "at": "docker/default.Dockerfile:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "docker/default.Dockerfile:2"
+          }
+        ]
       },
       "what": "Installs locked frontend Node dependencies inside the node-build Docker stage.",
       "in_daodan": "not measured"
@@ -470,15 +950,41 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["/root/.local/bin/uv", "sync", "--no-dev", "--group", "postgres"],
+      "argv": [
+        "/root/.local/bin/uv",
+        "sync",
+        "--no-dev",
+        "--group",
+        "postgres"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/default.Dockerfile:27",
       "has": "uv sync --no-dev --group postgres",
-      "also_in": ["docker/alpine.Dockerfile:28"],
+      "also_in": [
+        "docker/alpine.Dockerfile:28"
+      ],
       "needs": {
-        "files": [{"name": "pyproject.toml", "at": "docker/default.Dockerfile:26"}, {"name": "uv.lock", "at": "docker/default.Dockerfile:26"}],
-        "tools": [{"name": "python", "at": "docker/default.Dockerfile:14"}, {"name": "uv", "at": "docker/default.Dockerfile:23"}]
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "docker/default.Dockerfile:26"
+          },
+          {
+            "name": "uv.lock",
+            "at": "docker/default.Dockerfile:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "docker/default.Dockerfile:14"
+          },
+          {
+            "name": "uv",
+            "at": "docker/default.Dockerfile:23"
+          }
+        ]
       },
       "what": "Installs production Python dependencies plus compiled psycopg[c] inside the build-deps Docker stage.",
       "in_daodan": "not measured"
@@ -487,14 +993,25 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["python", "manage.py", "collectstatic"],
+      "argv": [
+        "python",
+        "manage.py",
+        "collectstatic"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/default.Dockerfile:69",
       "has": "python manage.py collectstatic",
-      "also_in": ["docker/alpine.Dockerfile:74"],
+      "also_in": [
+        "docker/alpine.Dockerfile:74"
+      ],
       "needs": {
-        "commands": [{"name": "npm run build", "at": "docker/default.Dockerfile:11"}]
+        "commands": [
+          {
+            "name": "npm run build",
+            "at": "docker/default.Dockerfile:11"
+          }
+        ]
       },
       "what": "Collects static assets into static/ during the container image build.",
       "in_daodan": "not measured"
@@ -503,15 +1020,34 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["sh", "setup-ublock.sh"],
+      "argv": [
+        "sh",
+        "setup-ublock.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/default.Dockerfile:92",
       "has": "sh setup-ublock.sh",
-      "also_in": ["docker/alpine.Dockerfile:97"],
+      "also_in": [
+        "docker/alpine.Dockerfile:97"
+      ],
       "needs": {
-        "files": [{"name": "scripts/setup-ublock.sh", "at": "docker/default.Dockerfile:88"}],
-        "tools": [{"name": "curl", "at": "docker/default.Dockerfile:91"}, {"name": "jq", "at": "docker/default.Dockerfile:91"}]
+        "files": [
+          {
+            "name": "scripts/setup-ublock.sh",
+            "at": "docker/default.Dockerfile:88"
+          }
+        ],
+        "tools": [
+          {
+            "name": "curl",
+            "at": "docker/default.Dockerfile:91"
+          },
+          {
+            "name": "jq",
+            "at": "docker/default.Dockerfile:91"
+          }
+        ]
       },
       "what": "Downloads and patches uBlock Origin Lite for Chromium HTML snapshot capture in the linkding-plus image.",
       "in_daodan": "not measured"
@@ -520,14 +1056,26 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["npm", "install", "-g", "single-file-cli@2.0.75"],
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "single-file-cli@2.0.75"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/default.Dockerfile:107",
       "has": "npm install -g single-file-cli@2.0.75",
-      "also_in": ["docker/alpine.Dockerfile:105"],
+      "also_in": [
+        "docker/alpine.Dockerfile:105"
+      ],
       "needs": {
-        "tools": [{"name": "node", "at": "docker/default.Dockerfile:103"}]
+        "tools": [
+          {
+            "name": "node",
+            "at": "docker/default.Dockerfile:103"
+          }
+        ]
       },
       "what": "Installs single-file-cli globally in the linkding-plus image for local HTML snapshotting.",
       "note": "Followed by pinning simple-cdp@1.8.6 inside single-file-cli (docker/default.Dockerfile:108).",
@@ -537,7 +1085,11 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["python", "manage.py", "generate_secret_key"],
+      "argv": [
+        "python",
+        "manage.py",
+        "generate_secret_key"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "bootstrap.sh:17",
@@ -550,7 +1102,11 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["python", "manage.py", "migrate"],
+      "argv": [
+        "python",
+        "manage.py",
+        "migrate"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "bootstrap.sh:19",
@@ -563,7 +1119,11 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["python", "manage.py", "enable_wal"],
+      "argv": [
+        "python",
+        "manage.py",
+        "enable_wal"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "bootstrap.sh:21",
@@ -576,7 +1136,11 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["python", "manage.py", "create_initial_superuser"],
+      "argv": [
+        "python",
+        "manage.py",
+        "create_initial_superuser"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "bootstrap.sh:23",
@@ -584,8 +1148,14 @@
       "inside": "bootstrap.sh",
       "needs": {
         "env": [
-          {"name": "LD_SUPERUSER_NAME", "at": "bookmarks/management/commands/create_initial_superuser.py:15"},
-          {"name": "LD_SUPERUSER_PASSWORD", "at": "bookmarks/management/commands/create_initial_superuser.py:16"}
+          {
+            "name": "LD_SUPERUSER_NAME",
+            "at": "bookmarks/management/commands/create_initial_superuser.py:15"
+          },
+          {
+            "name": "LD_SUPERUSER_PASSWORD",
+            "at": "bookmarks/management/commands/create_initial_superuser.py:16"
+          }
         ]
       },
       "what": "Creates an initial superuser from LD_SUPERUSER_NAME and LD_SUPERUSER_PASSWORD if not already present.",
@@ -595,7 +1165,11 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["python", "manage.py", "migrate_tasks"],
+      "argv": [
+        "python",
+        "manage.py",
+        "migrate_tasks"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "bootstrap.sh:25",
@@ -608,7 +1182,12 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "create_initial_superuser"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "create_initial_superuser"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run-postgres.sh:29",
@@ -616,8 +1195,14 @@
       "inside": "scripts/run-postgres.sh",
       "needs": {
         "env": [
-          {"name": "LD_SUPERUSER_NAME", "at": "scripts/run-postgres.sh:25"},
-          {"name": "LD_SUPERUSER_PASSWORD", "at": "scripts/run-postgres.sh:26"}
+          {
+            "name": "LD_SUPERUSER_NAME",
+            "at": "scripts/run-postgres.sh:25"
+          },
+          {
+            "name": "LD_SUPERUSER_PASSWORD",
+            "at": "scripts/run-postgres.sh:26"
+          }
         ]
       },
       "what": "Seeds the initial admin superuser in the local PostgreSQL development database.",
@@ -627,16 +1212,30 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "createsuperuser", "--username=joe", "--email=joe@example.com"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "createsuperuser",
+        "--username=joe",
+        "--email=joe@example.com"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "interactive": true,
       "declared_in": "README.md:78",
       "has": "uv run manage.py createsuperuser --username=joe",
-      "also_in": ["README.md:122"],
+      "also_in": [
+        "README.md:122"
+      ],
       "needs": {
-        "commands": [{"name": "make init", "at": "README.md:72"}]
+        "commands": [
+          {
+            "name": "make init",
+            "at": "README.md:72"
+          }
+        ]
       },
       "what": "Interactively creates a local development superuser account.",
       "in_daodan": "not measured"
@@ -645,14 +1244,21 @@
       "kind": "prepares",
       "unit": "linkding",
       "root": "scripts/test-environments/authelia-oidc",
-      "argv": ["./setup.sh"],
+      "argv": [
+        "./setup.sh"
+      ],
       "interactive": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/test-environments/authelia-oidc/setup.sh:27",
       "has": "authelia crypto certificate rsa generate",
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/test-environments/authelia-oidc/setup.sh:27"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/test-environments/authelia-oidc/setup.sh:27"
+          }
+        ]
       },
       "what": "Adds *.example.com entries to /etc/hosts and generates a self-signed TLS certificate for the local Authelia OIDC test stack.",
       "in_daodan": "not measured"
@@ -661,30 +1267,48 @@
       "kind": "prepares",
       "unit": "linkding-docs",
       "root": "docs",
-      "argv": ["npm", "install"],
+      "argv": [
+        "npm",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "docs/README.md:46",
       "has": "npm install",
       "needs": {
-        "files": [{"name": "docs/package.json", "at": "docs/package.json:1"}]
+        "files": [
+          {
+            "name": "docs/package.json",
+            "at": "docs/package.json:1"
+          }
+        ]
       },
       "what": "Installs Astro and Starlight dependencies for the documentation site.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "builds",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yaml:59",
       "has": "npm run build",
       "before": [
-        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/main.yaml:51"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/main.yaml:51"
+        }
       ],
       "what": "Builds minified production JS and light/dark CSS bundles via esbuild in CI.",
       "in_daodan": "not measured"
@@ -693,14 +1317,27 @@
       "kind": "builds",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:4",
       "has": "\"build\": \"npm run build-js && npm run build-theme-light && npm run build-theme-dark\"",
-      "also_in": ["Makefile:32", "docker/default.Dockerfile:11", "docker/alpine.Dockerfile:11"],
+      "also_in": [
+        "Makefile:32",
+        "docker/default.Dockerfile:11",
+        "docker/alpine.Dockerfile:11"
+      ],
       "needs": {
-        "commands": [{"name": "npm install", "at": "Makefile:9"}]
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "Makefile:9"
+          }
+        ]
       },
       "what": "Builds production bundle.js, theme-light.css, and theme-dark.css into bookmarks/static/.",
       "in_daodan": "not measured"
@@ -709,7 +1346,15 @@
       "kind": "builds",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["esbuild", "bookmarks/frontend/index.js", "--bundle", "--minify", "--sourcemap", "--format=iife", "--outfile=bookmarks/static/bundle.js"],
+      "argv": [
+        "esbuild",
+        "bookmarks/frontend/index.js",
+        "--bundle",
+        "--minify",
+        "--sourcemap",
+        "--format=iife",
+        "--outfile=bookmarks/static/bundle.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:5",
@@ -722,7 +1367,15 @@
       "kind": "builds",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["esbuild", "bookmarks/styles/theme-light.css", "--bundle", "--minify", "--external:*.svg", "--target=chrome109,firefox115,safari16", "--outfile=bookmarks/static/theme-light.css"],
+      "argv": [
+        "esbuild",
+        "bookmarks/styles/theme-light.css",
+        "--bundle",
+        "--minify",
+        "--external:*.svg",
+        "--target=chrome109,firefox115,safari16",
+        "--outfile=bookmarks/static/theme-light.css"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:6",
@@ -735,7 +1388,15 @@
       "kind": "builds",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["esbuild", "bookmarks/styles/theme-dark.css", "--bundle", "--minify", "--external:*.svg", "--target=chrome109,firefox115,safari16", "--outfile=bookmarks/static/theme-dark.css"],
+      "argv": [
+        "esbuild",
+        "bookmarks/styles/theme-dark.css",
+        "--bundle",
+        "--minify",
+        "--external:*.svg",
+        "--target=chrome109,firefox115,safari16",
+        "--outfile=bookmarks/static/theme-dark.css"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:7",
@@ -748,7 +1409,10 @@
       "kind": "builds",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["make", "frontend"],
+      "argv": [
+        "make",
+        "frontend"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:39",
@@ -760,12 +1424,18 @@
       "kind": "builds",
       "unit": "linkding-frontend",
       "root": ".",
-      "argv": ["npm", "run", "dev"],
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:8",
       "has": "\"dev\": \"esbuild bookmarks/frontend/dev.js",
-      "also_in": ["Makefile:40"],
+      "also_in": [
+        "Makefile:40"
+      ],
       "what": "Runs esbuild in watch mode on bookmarks/frontend/dev.js to emit bookmarks/static/bundle.js with dev-tool.",
       "note": "Long-running file watcher, not an HTTP server; Django runserver serves bookmarks/static/bundle.js.",
       "in_daodan": "not measured"
@@ -774,13 +1444,23 @@
       "kind": "builds",
       "unit": "linkding",
       "root": ".",
-      "argv": ["gcc", "-fPIC", "-shared", "icu.c", "`pkg-config --libs --cflags icu-uc icu-io`", "-o", "libicu.so"],
+      "argv": [
+        "gcc",
+        "-fPIC",
+        "-shared",
+        "icu.c",
+        "`pkg-config --libs --cflags icu-uc icu-io`",
+        "-o",
+        "libicu.so"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/default.Dockerfile:48",
       "has": "gcc -fPIC -shared icu.c",
-      "also_in": ["docker/alpine.Dockerfile:49"],
+      "also_in": [
+        "docker/alpine.Dockerfile:49"
+      ],
       "what": "Compiles the SQLite ICU shared library extension libicu.so during Docker image builds.",
       "in_daodan": "not measured"
     },
@@ -788,7 +1468,17 @@
       "kind": "builds",
       "unit": "linkding",
       "root": ".",
-      "argv": ["docker", "build", "-f", "docker/$variant.Dockerfile", "--target", "linkding", "-t", "sissbruecker/linkding:local", "."],
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "docker/$variant.Dockerfile",
+        "--target",
+        "linkding",
+        "-t",
+        "sissbruecker/linkding:local",
+        "."
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -796,7 +1486,12 @@
       "has": "docker build -f \"docker/$variant.Dockerfile\"",
       "inside": "scripts/run-docker.sh",
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/run-docker.sh:5"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/run-docker.sh:5"
+          }
+        ]
       },
       "what": "Builds a local linkding container image from docker/default.Dockerfile or docker/alpine.Dockerfile.",
       "in_daodan": "not measured"
@@ -805,14 +1500,26 @@
       "kind": "builds",
       "unit": "linkding",
       "root": ".",
-      "argv": ["./scripts/build-docker.sh"],
+      "argv": [
+        "./scripts/build-docker.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/build-docker.sh:6",
       "has": "docker buildx build --target linkding",
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/build-docker.sh:6"}],
-        "files": [{"name": "version.txt", "at": "scripts/build-docker.sh:3"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/build-docker.sh:6"
+          }
+        ],
+        "files": [
+          {
+            "name": "version.txt",
+            "at": "scripts/build-docker.sh:3"
+          }
+        ]
       },
       "what": "Builds and pushes multi-architecture default, alpine, plus, and plus-alpine Docker images via docker buildx.",
       "in_daodan": "not measured"
@@ -821,24 +1528,39 @@
       "kind": "builds",
       "unit": "linkding-docs",
       "root": "docs",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docs/package.json:8",
       "has": "\"build\": \"rm -rf dist && astro check && astro build\"",
       "needs": {
-        "files": [{"name": "docs/astro.config.mjs", "at": "docs/astro.config.mjs:6"}, {"name": "docs/tsconfig.json", "at": "docs/tsconfig.json:1"}]
+        "files": [
+          {
+            "name": "docs/astro.config.mjs",
+            "at": "docs/astro.config.mjs:6"
+          },
+          {
+            "name": "docs/tsconfig.json",
+            "at": "docs/tsconfig.json:1"
+          }
+        ]
       },
       "what": "Type-checks and builds the static Astro/Starlight documentation site into docs/dist/.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "starts",
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["make", "serve"],
+      "argv": [
+        "make",
+        "serve"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:11",
@@ -847,12 +1569,41 @@
       "port_in": "Makefile:3",
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["make", "init"], "declared_in": "Makefile:5"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "package.json:4"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "init"
+          ],
+          "declared_in": "Makefile:5"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:4"
+        }
       ],
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:11"}, {"name": "uv", "at": "Makefile:12"}],
-        "env": [{"name": "BIND", "at": "Makefile:3"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:11"
+          },
+          {
+            "name": "uv",
+            "at": "Makefile:12"
+          }
+        ],
+        "env": [
+          {
+            "name": "BIND",
+            "at": "Makefile:3"
+          }
+        ]
       },
       "what": "Makefile target starting the Django development server on 127.0.0.1:8000 (configurable via BIND).",
       "note": "For live JS rebuilding during development, README.md:83 runs make frontend (esbuild --watch) concurrently in a separate terminal.",
@@ -863,7 +1614,13 @@
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "runserver", "$(BIND)"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "runserver",
+        "$(BIND)"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -874,8 +1631,22 @@
       "port_in": "Makefile:3",
       "surface": "web",
       "needs": {
-        "commands": [{"name": "uv sync", "at": "Makefile:6"}, {"name": "uv run manage.py migrate", "at": "Makefile:8"}],
-        "env": [{"name": "BIND", "at": "Makefile:12"}]
+        "commands": [
+          {
+            "name": "uv sync",
+            "at": "Makefile:6"
+          },
+          {
+            "name": "uv run manage.py migrate",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "BIND",
+            "at": "Makefile:12"
+          }
+        ]
       },
       "what": "Starts the Django development HTTP server for the Web app, REST API, RSS feeds, and Admin panel.",
       "in_daodan": "not measured"
@@ -884,14 +1655,26 @@
       "kind": "starts",
       "unit": "linkding",
       "root": ".",
-      "argv": ["make", "tasks"],
+      "argv": [
+        "make",
+        "tasks"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:14",
       "has": "tasks:",
       "port": null,
       "needs": {
-        "tools": [{"name": "make", "at": "Makefile:14"}, {"name": "uv", "at": "Makefile:15"}]
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:14"
+          },
+          {
+            "name": "uv",
+            "at": "Makefile:15"
+          }
+        ]
       },
       "what": "Makefile target starting the local Huey background task consumer.",
       "in_daodan": "not measured"
@@ -900,7 +1683,13 @@
       "kind": "starts",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "run_huey", "-f"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "run_huey",
+        "-f"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:15",
@@ -908,7 +1697,16 @@
       "inside": "Makefile",
       "port": null,
       "needs": {
-        "commands": [{"name": "uv sync", "at": "Makefile:6"}, {"name": "uv run manage.py migrate", "at": "Makefile:8"}]
+        "commands": [
+          {
+            "name": "uv sync",
+            "at": "Makefile:6"
+          },
+          {
+            "name": "uv run manage.py migrate",
+            "at": "Makefile:8"
+          }
+        ]
       },
       "what": "Runs the Huey background worker consuming queued tasks from data/tasks.sqlite3.",
       "in_daodan": "not measured"
@@ -917,15 +1715,27 @@
       "kind": "starts",
       "unit": "linkding",
       "root": ".",
-      "argv": ["python", "manage.py", "run_huey", "-f"],
+      "argv": [
+        "python",
+        "manage.py",
+        "run_huey",
+        "-f"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "supervisord-tasks.conf:9",
       "has": "command=python manage.py run_huey -f",
-      "also_in": ["supervisord-all.conf:21"],
+      "also_in": [
+        "supervisord-all.conf:21"
+      ],
       "port": null,
       "needs": {
-        "tools": [{"name": "supervisor", "at": "supervisord-tasks.conf:1"}]
+        "tools": [
+          {
+            "name": "supervisor",
+            "at": "supervisord-tasks.conf:1"
+          }
+        ]
       },
       "what": "Runs the Huey background worker process under supervisord inside the container.",
       "in_daodan": "not measured"
@@ -934,7 +1744,11 @@
       "kind": "starts",
       "unit": "linkding",
       "root": ".",
-      "argv": ["supervisord", "-c", "supervisord-tasks.conf"],
+      "argv": [
+        "supervisord",
+        "-c",
+        "supervisord-tasks.conf"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "bootstrap.sh:37",
@@ -942,7 +1756,12 @@
       "inside": "bootstrap.sh",
       "port": null,
       "needs": {
-        "files": [{"name": "supervisord-tasks.conf", "at": "supervisord-tasks.conf:1"}]
+        "files": [
+          {
+            "name": "supervisord-tasks.conf",
+            "at": "supervisord-tasks.conf:1"
+          }
+        ]
       },
       "what": "Starts supervisord as a daemon managing only the Huey background task worker.",
       "in_daodan": "not measured"
@@ -952,7 +1771,13 @@
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["exec", "uwsgi", "--http", "$LD_SERVER_HOST:$LD_SERVER_PORT", "uwsgi.ini"],
+      "argv": [
+        "exec",
+        "uwsgi",
+        "--http",
+        "$LD_SERVER_HOST:$LD_SERVER_PORT",
+        "uwsgi.ini"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -963,15 +1788,34 @@
       "port": 9090,
       "port_in": "bootstrap.sh:5",
       "ports": [
-        {"service": "uwsgi-http", "port": 9090, "port_in": "bootstrap.sh:5"},
-        {"service": "uwsgi-stats", "port": 9191, "port_in": "uwsgi.ini:13"}
+        {
+          "service": "uwsgi-http",
+          "port": 9090,
+          "port_in": "bootstrap.sh:5"
+        },
+        {
+          "service": "uwsgi-stats",
+          "port": 9191,
+          "port_in": "uwsgi.ini:13"
+        }
       ],
       "surface": "web",
       "needs": {
-        "files": [{"name": "uwsgi.ini", "at": "uwsgi.ini:1"}],
+        "files": [
+          {
+            "name": "uwsgi.ini",
+            "at": "uwsgi.ini:1"
+          }
+        ],
         "env": [
-          {"name": "LD_SERVER_HOST", "at": "bootstrap.sh:4"},
-          {"name": "LD_SERVER_PORT", "at": "bootstrap.sh:5"}
+          {
+            "name": "LD_SERVER_HOST",
+            "at": "bootstrap.sh:4"
+          },
+          {
+            "name": "LD_SERVER_PORT",
+            "at": "bootstrap.sh:5"
+          }
         ]
       },
       "what": "Starts the production uWSGI HTTP server for linkding using bookmarks.settings.prod.",
@@ -982,7 +1826,11 @@
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["/bin/bash", "-c", "uwsgi --http ${LD_SERVER_HOST:-[::]}:${LD_SERVER_PORT:-9090} uwsgi.ini"],
+      "argv": [
+        "/bin/bash",
+        "-c",
+        "uwsgi --http ${LD_SERVER_HOST:-[::]}:${LD_SERVER_PORT:-9090} uwsgi.ini"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -992,15 +1840,34 @@
       "port": 9090,
       "port_in": "supervisord-all.conf:9",
       "ports": [
-        {"service": "uwsgi-http", "port": 9090, "port_in": "supervisord-all.conf:9"},
-        {"service": "uwsgi-stats", "port": 9191, "port_in": "uwsgi.ini:13"}
+        {
+          "service": "uwsgi-http",
+          "port": 9090,
+          "port_in": "supervisord-all.conf:9"
+        },
+        {
+          "service": "uwsgi-stats",
+          "port": 9191,
+          "port_in": "uwsgi.ini:13"
+        }
       ],
       "surface": "web",
       "needs": {
-        "files": [{"name": "uwsgi.ini", "at": "uwsgi.ini:1"}],
+        "files": [
+          {
+            "name": "uwsgi.ini",
+            "at": "uwsgi.ini:1"
+          }
+        ],
         "env": [
-          {"name": "LD_SERVER_HOST", "at": "supervisord-all.conf:9"},
-          {"name": "LD_SERVER_PORT", "at": "supervisord-all.conf:9"}
+          {
+            "name": "LD_SERVER_HOST",
+            "at": "supervisord-all.conf:9"
+          },
+          {
+            "name": "LD_SERVER_PORT",
+            "at": "supervisord-all.conf:9"
+          }
         ]
       },
       "what": "Runs uWSGI under supervisord when LD_SUPERVISOR_MANAGED=True.",
@@ -1012,7 +1879,12 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["exec", "supervisord", "-c", "supervisord-all.conf"],
+      "argv": [
+        "exec",
+        "supervisord",
+        "-c",
+        "supervisord-all.conf"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -1023,13 +1895,35 @@
       "port": 9090,
       "port_in": "supervisord-all.conf:9",
       "ports": [
-        {"service": "uwsgi-http", "port": 9090, "port_in": "supervisord-all.conf:9"},
-        {"service": "uwsgi-stats", "port": 9191, "port_in": "uwsgi.ini:13"}
+        {
+          "service": "uwsgi-http",
+          "port": 9090,
+          "port_in": "supervisord-all.conf:9"
+        },
+        {
+          "service": "uwsgi-stats",
+          "port": 9191,
+          "port_in": "uwsgi.ini:13"
+        }
       ],
       "surface": "web",
       "needs": {
-        "files": [{"name": "supervisord-all.conf", "at": "supervisord-all.conf:1"}, {"name": "uwsgi.ini", "at": "uwsgi.ini:1"}],
-        "env": [{"name": "LD_SUPERVISOR_MANAGED", "at": "bootstrap.sh:32"}]
+        "files": [
+          {
+            "name": "supervisord-all.conf",
+            "at": "supervisord-all.conf:1"
+          },
+          {
+            "name": "uwsgi.ini",
+            "at": "uwsgi.ini:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_SUPERVISOR_MANAGED",
+            "at": "bootstrap.sh:32"
+          }
+        ]
       },
       "what": "Starts supervisord in foreground managing both uWSGI and the Huey background worker together.",
       "in_daodan": "not measured"
@@ -1040,26 +1934,59 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["./bootstrap.sh"],
+      "argv": [
+        "./bootstrap.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/default.Dockerfile:82",
       "has": "CMD [\"./bootstrap.sh\"]",
-      "also_in": ["docker/alpine.Dockerfile:87"],
+      "also_in": [
+        "docker/alpine.Dockerfile:87"
+      ],
       "port": 9090,
       "port_in": "docker/default.Dockerfile:74",
       "ports": [
-        {"service": "uwsgi-http", "port": 9090, "port_in": "docker/default.Dockerfile:74"},
-        {"service": "uwsgi-stats", "port": 9191, "port_in": "uwsgi.ini:13"}
+        {
+          "service": "uwsgi-http",
+          "port": 9090,
+          "port_in": "docker/default.Dockerfile:74"
+        },
+        {
+          "service": "uwsgi-stats",
+          "port": 9191,
+          "port_in": "uwsgi.ini:13"
+        }
       ],
       "surface": "web",
       "needs": {
-        "files": [{"name": "bootstrap.sh", "at": "bootstrap.sh:1"}, {"name": "uwsgi.ini", "at": "uwsgi.ini:1"}],
+        "files": [
+          {
+            "name": "bootstrap.sh",
+            "at": "bootstrap.sh:1"
+          },
+          {
+            "name": "uwsgi.ini",
+            "at": "uwsgi.ini:1"
+          }
+        ],
         "env": [
-          {"name": "LD_SERVER_HOST", "at": "bootstrap.sh:4"},
-          {"name": "LD_SERVER_PORT", "at": "bootstrap.sh:5"},
-          {"name": "LD_DISABLE_BACKGROUND_TASKS", "at": "bootstrap.sh:36"},
-          {"name": "LD_SUPERVISOR_MANAGED", "at": "bootstrap.sh:32"}
+          {
+            "name": "LD_SERVER_HOST",
+            "at": "bootstrap.sh:4"
+          },
+          {
+            "name": "LD_SERVER_PORT",
+            "at": "bootstrap.sh:5"
+          },
+          {
+            "name": "LD_DISABLE_BACKGROUND_TASKS",
+            "at": "bootstrap.sh:36"
+          },
+          {
+            "name": "LD_SUPERVISOR_MANAGED",
+            "at": "bootstrap.sh:32"
+          }
         ]
       },
       "what": "Container entrypoint script that initializes data directories, secret key, migrations, WAL, and superuser, then starts Huey and uWSGI.",
@@ -1071,7 +1998,11 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "docker-compose.yml:2",
@@ -1081,11 +2012,25 @@
       "port_in": "docker-compose.yml:6",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "docker-compose.yml:1"}],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yml:1"
+          }
+        ],
         "env": [
-          {"name": "LD_CONTAINER_NAME", "at": "docker-compose.yml:3"},
-          {"name": "LD_HOST_PORT", "at": "docker-compose.yml:6"},
-          {"name": "LD_HOST_DATA_DIR", "at": "docker-compose.yml:8"}
+          {
+            "name": "LD_CONTAINER_NAME",
+            "at": "docker-compose.yml:3"
+          },
+          {
+            "name": "LD_HOST_PORT",
+            "at": "docker-compose.yml:6"
+          },
+          {
+            "name": "LD_HOST_DATA_DIR",
+            "at": "docker-compose.yml:8"
+          }
         ]
       },
       "what": "Starts the containerized linkding web server and background worker via Docker Compose.",
@@ -1098,7 +2043,9 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["./scripts/run-docker.sh"],
+      "argv": [
+        "./scripts/run-docker.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run-docker.sh:9",
@@ -1107,11 +2054,25 @@
       "port_in": "scripts/run-docker.sh:9",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/run-docker.sh:5"}],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/run-docker.sh:5"
+          }
+        ],
         "env": [
-          {"name": "LD_SUPERUSER_NAME", "at": "scripts/run-docker.sh:10"},
-          {"name": "LD_SUPERUSER_PASSWORD", "at": "scripts/run-docker.sh:11"},
-          {"name": "LD_SUPERVISOR_MANAGED", "at": "scripts/run-docker.sh:12"}
+          {
+            "name": "LD_SUPERUSER_NAME",
+            "at": "scripts/run-docker.sh:10"
+          },
+          {
+            "name": "LD_SUPERUSER_PASSWORD",
+            "at": "scripts/run-docker.sh:11"
+          },
+          {
+            "name": "LD_SUPERVISOR_MANAGED",
+            "at": "scripts/run-docker.sh:12"
+          }
         ]
       },
       "what": "Builds and runs a local linkding container on port 9090 with supervisor-managed uWSGI and Huey.",
@@ -1123,28 +2084,72 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["./scripts/run-postgres.sh"],
+      "argv": [
+        "./scripts/run-postgres.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run-postgres.sh:30",
       "has": "uv run manage.py runserver",
       "port": null,
       "ports": [
-        {"service": "postgres", "port": 5432, "port_in": "scripts/run-postgres.sh:11"}
+        {
+          "service": "postgres",
+          "port": 5432,
+          "port_in": "scripts/run-postgres.sh:11"
+        }
       ],
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/run-postgres.sh:7"}, {"name": "uv", "at": "scripts/run-postgres.sh:28"}],
-        "services": [{"name": "postgres", "at": "scripts/run-postgres.sh:14"}],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/run-postgres.sh:7"
+          },
+          {
+            "name": "uv",
+            "at": "scripts/run-postgres.sh:28"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgres",
+            "at": "scripts/run-postgres.sh:14"
+          }
+        ],
         "env": [
-          {"name": "POSTGRES_DB", "at": "scripts/run-postgres.sh:8"},
-          {"name": "POSTGRES_USER", "at": "scripts/run-postgres.sh:9"},
-          {"name": "POSTGRES_PASSWORD", "at": "scripts/run-postgres.sh:10"},
-          {"name": "LD_DB_ENGINE", "at": "scripts/run-postgres.sh:21"},
-          {"name": "LD_DB_USER", "at": "scripts/run-postgres.sh:22"},
-          {"name": "LD_DB_PASSWORD", "at": "scripts/run-postgres.sh:23"},
-          {"name": "LD_SUPERUSER_NAME", "at": "scripts/run-postgres.sh:25"},
-          {"name": "LD_SUPERUSER_PASSWORD", "at": "scripts/run-postgres.sh:26"}
+          {
+            "name": "POSTGRES_DB",
+            "at": "scripts/run-postgres.sh:8"
+          },
+          {
+            "name": "POSTGRES_USER",
+            "at": "scripts/run-postgres.sh:9"
+          },
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "scripts/run-postgres.sh:10"
+          },
+          {
+            "name": "LD_DB_ENGINE",
+            "at": "scripts/run-postgres.sh:21"
+          },
+          {
+            "name": "LD_DB_USER",
+            "at": "scripts/run-postgres.sh:22"
+          },
+          {
+            "name": "LD_DB_PASSWORD",
+            "at": "scripts/run-postgres.sh:23"
+          },
+          {
+            "name": "LD_SUPERUSER_NAME",
+            "at": "scripts/run-postgres.sh:25"
+          },
+          {
+            "name": "LD_SUPERUSER_PASSWORD",
+            "at": "scripts/run-postgres.sh:26"
+          }
         ]
       },
       "what": "Starts a local PostgreSQL Docker container, migrates, creates admin superuser, and starts the Django dev server.",
@@ -1156,7 +2161,9 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["./install-linkding.sh"],
+      "argv": [
+        "./install-linkding.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "install-linkding.sh:38",
@@ -1165,11 +2172,25 @@
       "port_in": "install-linkding.sh:20",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "install-linkding.sh:36"}],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "install-linkding.sh:36"
+          }
+        ],
         "env": [
-          {"name": "LD_CONTAINER_NAME", "at": "install-linkding.sh:16"},
-          {"name": "LD_HOST_PORT", "at": "install-linkding.sh:19"},
-          {"name": "LD_HOST_DATA_DIR", "at": "install-linkding.sh:22"}
+          {
+            "name": "LD_CONTAINER_NAME",
+            "at": "install-linkding.sh:16"
+          },
+          {
+            "name": "LD_HOST_PORT",
+            "at": "install-linkding.sh:19"
+          },
+          {
+            "name": "LD_HOST_DATA_DIR",
+            "at": "install-linkding.sh:22"
+          }
         ]
       },
       "what": "Pulls sissbruecker/linkding:latest and starts or recreates the Docker container on LD_HOST_PORT.",
@@ -1181,7 +2202,11 @@
       "whole_system": true,
       "interface": "Web app",
       "root": "scripts/test-environments/postgres",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "scripts/test-environments/postgres/compose.yml:5",
@@ -1191,8 +2216,18 @@
       "port_in": "scripts/test-environments/postgres/compose.yml:30",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/test-environments/postgres/compose.yml:5"}],
-        "services": [{"name": "postgres", "at": "scripts/test-environments/postgres/compose.yml:7"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/test-environments/postgres/compose.yml:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgres",
+            "at": "scripts/test-environments/postgres/compose.yml:7"
+          }
+        ]
       },
       "what": "Starts the local PostgreSQL + linkding Docker Compose test environment on port 9090.",
       "in_daodan": "not measured"
@@ -1203,7 +2238,11 @@
       "whole_system": true,
       "interface": "Web app",
       "root": "scripts/test-environments/authelia-oidc",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/test-environments/authelia-oidc/setup.sh:34",
@@ -1212,18 +2251,43 @@
       "port": 443,
       "port_in": "scripts/test-environments/authelia-oidc/compose.yml:58",
       "ports": [
-        {"service": "traefik-http", "port": 80, "port_in": "scripts/test-environments/authelia-oidc/compose.yml:57"},
-        {"service": "traefik-https", "port": 443, "port_in": "scripts/test-environments/authelia-oidc/compose.yml:58"}
+        {
+          "service": "traefik-http",
+          "port": 80,
+          "port_in": "scripts/test-environments/authelia-oidc/compose.yml:57"
+        },
+        {
+          "service": "traefik-https",
+          "port": 443,
+          "port_in": "scripts/test-environments/authelia-oidc/compose.yml:58"
+        }
       ],
       "surface": "web",
       "before": [
-        {"root": "scripts/test-environments/authelia-oidc", "argv": ["./setup.sh"], "declared_in": "scripts/test-environments/authelia-oidc/setup.sh:27"}
+        {
+          "root": "scripts/test-environments/authelia-oidc",
+          "argv": [
+            "./setup.sh"
+          ],
+          "declared_in": "scripts/test-environments/authelia-oidc/setup.sh:27"
+        }
       ],
       "needs": {
-        "tools": [{"name": "docker", "at": "scripts/test-environments/authelia-oidc/compose.yml:9"}],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/test-environments/authelia-oidc/compose.yml:9"
+          }
+        ],
         "services": [
-          {"name": "authelia", "at": "scripts/test-environments/authelia-oidc/compose.yml:31"},
-          {"name": "traefik", "at": "scripts/test-environments/authelia-oidc/compose.yml:43"}
+          {
+            "name": "authelia",
+            "at": "scripts/test-environments/authelia-oidc/compose.yml:31"
+          },
+          {
+            "name": "traefik",
+            "at": "scripts/test-environments/authelia-oidc/compose.yml:43"
+          }
         ]
       },
       "what": "Starts the local linkding + Authelia + Traefik HTTPS OIDC testing stack.",
@@ -1234,17 +2298,28 @@
       "unit": "linkding-docs",
       "interface": "Documentation site",
       "root": "docs",
-      "argv": ["npm", "run", "dev"],
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docs/package.json:6",
       "has": "\"dev\": \"astro dev\"",
-      "also_in": ["docs/package.json:7"],
+      "also_in": [
+        "docs/package.json:7"
+      ],
       "port": 4321,
       "port_in": "docs/README.md:47",
       "surface": "web",
       "needs": {
-        "files": [{"name": "docs/astro.config.mjs", "at": "docs/astro.config.mjs:6"}]
+        "files": [
+          {
+            "name": "docs/astro.config.mjs",
+            "at": "docs/astro.config.mjs:6"
+          }
+        ]
       },
       "what": "Starts the Astro/Starlight documentation development server on localhost:4321.",
       "in_daodan": "not measured"
@@ -1254,7 +2329,11 @@
       "unit": "linkding-docs",
       "interface": "Documentation site",
       "root": "docs",
-      "argv": ["npm", "run", "preview"],
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docs/package.json:9",
@@ -1262,7 +2341,15 @@
       "port": null,
       "surface": "web",
       "before": [
-        {"root": "docs", "argv": ["npm", "run", "build"], "declared_in": "docs/package.json:8"}
+        {
+          "root": "docs",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "docs/package.json:8"
+        }
       ],
       "what": "Serves the built Astro documentation site from docs/dist/ locally for preview.",
       "in_daodan": "not measured"
@@ -1273,39 +2360,109 @@
       "whole_system": true,
       "interface": "Web app",
       "root": ".",
-      "argv": ["uv", "run", "manage.py", "runserver", "127.0.0.1:8000"],
+      "argv": [
+        "uv",
+        "run",
+        "manage.py",
+        "runserver",
+        "127.0.0.1:8000"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8000,
       "port_in": "Makefile:3",
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["make", "init"], "declared_in": "Makefile:5"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "package.json:4"},
-        {"root": ".", "argv": ["uv", "run", "manage.py", "run_huey", "-f"], "declared_in": "Makefile:15"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "init"
+          ],
+          "declared_in": "Makefile:5"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:4"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "manage.py",
+            "run_huey",
+            "-f"
+          ],
+          "declared_in": "Makefile:15"
+        }
       ],
-      "rests_on": ["Makefile:5", "Makefile:12", "Makefile:15", "package.json:4", "README.md:72"],
+      "rests_on": [
+        "Makefile:5",
+        "Makefile:12",
+        "Makefile:15",
+        "package.json:4",
+        "README.md:72"
+      ],
       "why": "Outside Docker, no single command starts the Django server, Huey worker, and built frontend assets together; run make init, build frontend assets, start Huey in a background terminal, and start runserver on port 8000.",
       "what": "Starts the full linkding web app and background worker locally without Docker.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "debug",
       "unit": "linkding",
       "interface": "Web app",
       "root": ".",
-      "argv": ["uv", "run", "--with", "debugpy", "python", "-m", "debugpy", "--listen", "5678", "manage.py", "runserver", "127.0.0.1:8000", "--noreload"],
+      "argv": [
+        "uv",
+        "run",
+        "--with",
+        "debugpy",
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "manage.py",
+        "runserver",
+        "127.0.0.1:8000",
+        "--noreload"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8000,
       "port_in": "Makefile:3",
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["make", "init"], "declared_in": "Makefile:5"},
-        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "package.json:4"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "init"
+          ],
+          "declared_in": "Makefile:5"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:4"
+        }
       ],
-      "rests_on": ["Makefile:12", "manage.py:7", "pyproject.toml:11", "bookmarks/settings/dev.py:12"],
+      "rests_on": [
+        "Makefile:12",
+        "manage.py:7",
+        "pyproject.toml:11",
+        "bookmarks/settings/dev.py:12"
+      ],
       "why": "No debug launcher is declared; debugpy is the standard Python DAP debugger attached to manage.py runserver with --noreload so one process accepts debugger connections.",
       "what": "Starts the Django web server under debugpy listening on port 5678.",
       "in_daodan": "not measured"
@@ -1314,105 +2471,1516 @@
       "kind": "debug",
       "unit": "linkding",
       "root": ".",
-      "argv": ["uv", "run", "--with", "debugpy", "python", "-m", "debugpy", "--listen", "5679", "manage.py", "run_huey", "-f"],
+      "argv": [
+        "uv",
+        "run",
+        "--with",
+        "debugpy",
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5679",
+        "manage.py",
+        "run_huey",
+        "-f"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "before": [
-        {"root": ".", "argv": ["make", "init"], "declared_in": "Makefile:5"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "init"
+          ],
+          "declared_in": "Makefile:5"
+        }
       ],
-      "rests_on": ["Makefile:15", "manage.py:7", "bookmarks/settings/base.py:178"],
+      "rests_on": [
+        "Makefile:15",
+        "manage.py:7",
+        "bookmarks/settings/base.py:178"
+      ],
       "why": "No debug launcher is declared for the Huey consumer; debugpy attaches to the Python worker process.",
       "what": "Starts the Huey background worker under debugpy listening on port 5679.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "linkding-docs",
-      "interface": "Documentation site",
-      "root": "docs",
-      "argv": ["node", "--inspect", "./node_modules/.bin/astro", "dev"],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": 4321,
-      "port_in": "docs/README.md:47",
-      "surface": "web",
-      "before": [
-        {"root": "docs", "argv": ["npm", "install"], "declared_in": "docs/README.md:46"}
-      ],
-      "rests_on": ["docs/package.json:6", "docs/astro.config.mjs:6"],
-      "why": "No debug launcher is declared for docs/; node --inspect is the standard Node.js debugger convention wrapping astro dev.",
-      "what": "Starts the Astro documentation dev server with Node.js inspector enabled.",
       "in_daodan": "not measured"
     }
   ],
   "environment": [
-    {"name": "BIND", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "Makefile:12", "required": false, "default_in": "Makefile:3", "set_in": [], "what": "Host and port binding for make serve / manage.py runserver (default 127.0.0.1:8000)."},
-    {"name": "DJANGO_SETTINGS_MODULE", "secret": false, "units": ["linkding"], "used_for": ["starts", "tests", "prepares", "debug"], "read_in": ["manage.py:8", "bookmarks/wsgi.py:11"], "required": false, "default_in": "manage.py:8", "set_in": [{"where": "script", "at": "uwsgi.ini:3", "how": "literal"}, {"where": "script", "at": "pytest.ini:2", "how": "literal"}], "what": "Selects the Django settings module (bookmarks.settings.dev in pytest/dev, bookmarks.settings.prod in uWSGI)."},
-    {"name": "DJANGO_ALLOW_ASYNC_UNSAFE", "secret": false, "units": ["linkding"], "used_for": ["tests"], "read_in": "bookmarks/tests_e2e/helpers.py:11", "required": false, "default_in": "bookmarks/tests_e2e/helpers.py:11", "set_in": [{"where": "script", "at": "bookmarks/tests_e2e/helpers.py:11", "how": "literal"}], "what": "Allows Django ORM calls inside Playwright's sync/async event loop during E2E tests."},
-    {"name": "HOST_NAME", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/prod.py:26", "required": false, "feature": "restrict ALLOWED_HOSTS in production", "default_in": "bookmarks/settings/prod.py:30", "set_in": [], "what": "Optional production hostname for Django ALLOWED_HOSTS (defaults to '*')."},
-    {"name": "TZ", "secret": false, "units": ["linkding"], "used_for": ["starts", "tests", "prepares"], "read_in": "bookmarks/settings/base.py:130", "required": false, "default_in": "bookmarks/settings/base.py:130", "set_in": [], "what": "Django TIME_ZONE setting (defaults to UTC)."},
-    {"name": "LD_USE_X_FORWARDED_HOST", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:32", "required": false, "feature": "honor X-Forwarded-Host behind reverse proxy", "default_in": "bookmarks/settings/base.py:32", "set_in": [], "what": "Enables Django USE_X_FORWARDED_HOST."},
-    {"name": "LD_CONTEXT_PATH", "secret": false, "units": ["linkding"], "used_for": ["starts", "prepares"], "read_in": ["bookmarks/settings/base.py:111", "bookmarks/admin.py:94", "uwsgi.ini:19", "docker/default.Dockerfile:80", "docker/alpine.Dockerfile:85"], "required": false, "feature": "serve linkding under a URL subpath", "default_in": "bookmarks/settings/base.py:111", "set_in": [{"where": "template", "at": ".env.sample:10", "how": "empty"}], "what": "Optional URL prefix ending with a slash (e.g. linkding/) for all routes, cookies, and static maps."},
-    {"name": "LD_SESSION_COOKIE_AGE", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:199", "required": false, "default_in": "bookmarks/settings/base.py:199", "set_in": [], "what": "Session cookie lifetime in seconds (default 1209600 / 2 weeks)."},
-    {"name": "LD_SUPERUSER_NAME", "secret": false, "units": ["linkding"], "used_for": ["prepares", "starts"], "read_in": "bookmarks/management/commands/create_initial_superuser.py:15", "required": false, "feature": "automatic initial superuser creation", "default_in": "bookmarks/management/commands/create_initial_superuser.py:15", "set_in": [{"where": "template", "at": ".env.sample:12", "how": "empty"}, {"where": "script", "at": "scripts/run-docker.sh:10", "how": "literal"}, {"where": "script", "at": "scripts/run-postgres.sh:25", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:21", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:13", "how": "literal"}], "what": "Username of the initial Django superuser created by create_initial_superuser."},
-    {"name": "LD_SUPERUSER_PASSWORD", "secret": true, "units": ["linkding"], "used_for": ["prepares", "starts"], "read_in": "bookmarks/management/commands/create_initial_superuser.py:16", "required": false, "feature": "password for automatic initial superuser", "default_in": "bookmarks/management/commands/create_initial_superuser.py:16", "set_in": [{"where": "template", "at": ".env.sample:14", "how": "empty"}, {"where": "script", "at": "scripts/run-docker.sh:11", "how": "literal"}, {"where": "script", "at": "scripts/run-postgres.sh:26", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:22", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:14", "how": "literal"}], "what": "Password for the initial superuser; leaving empty creates an unusable password for proxy auth."},
-    {"name": "LD_DISABLE_LOGIN_FORM", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:202", "required": false, "feature": "hide username/password login form to enforce OIDC", "default_in": "bookmarks/settings/base.py:202", "set_in": [{"where": "template", "at": ".env.sample:28", "how": "literal"}], "what": "Hides the standard Django username/password login form."},
-    {"name": "LD_ENABLE_OIDC", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:210", "required": false, "feature": "OpenID Connect SSO login", "default_in": "bookmarks/settings/base.py:210", "set_in": [{"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:15", "how": "literal"}], "what": "Enables mozilla-django-oidc authentication backend and /oidc/ routes."},
-    {"name": "OIDC_OP_AUTHORIZATION_ENDPOINT", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:218", "required": false, "feature": "OpenID Connect SSO login", "default_in": null, "set_in": [{"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:18", "how": "literal"}], "what": "OIDC provider authorization URL."},
-    {"name": "OIDC_OP_TOKEN_ENDPOINT", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:219", "required": false, "feature": "OpenID Connect SSO login", "default_in": null, "set_in": [{"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:19", "how": "literal"}], "what": "OIDC provider token exchange URL."},
-    {"name": "OIDC_OP_USER_ENDPOINT", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:220", "required": false, "feature": "OpenID Connect SSO login", "default_in": null, "set_in": [{"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:20", "how": "literal"}], "what": "OIDC provider userinfo URL."},
-    {"name": "OIDC_OP_JWKS_ENDPOINT", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:221", "required": false, "feature": "OpenID Connect SSO login", "default_in": null, "set_in": [{"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:21", "how": "literal"}], "what": "OIDC provider JWKS key set URL."},
-    {"name": "OIDC_RP_CLIENT_ID", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:222", "required": false, "feature": "OpenID Connect SSO login", "default_in": null, "set_in": [{"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:16", "how": "literal"}], "what": "OIDC relying-party client ID."},
-    {"name": "OIDC_RP_CLIENT_SECRET", "secret": true, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:223", "required": false, "feature": "OpenID Connect SSO login", "default_in": null, "set_in": [{"where": "compose", "at": "scripts/test-environments/authelia-oidc/compose.yml:17", "how": "literal"}], "what": "OIDC relying-party client secret."},
-    {"name": "OIDC_RP_SIGN_ALGO", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:224", "required": false, "feature": "OpenID Connect SSO login", "default_in": "bookmarks/settings/base.py:224", "set_in": [], "what": "OIDC JWT signature algorithm (default RS256)."},
-    {"name": "OIDC_RP_SCOPES", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:225", "required": false, "feature": "OpenID Connect SSO login", "default_in": "bookmarks/settings/base.py:225", "set_in": [], "what": "OIDC requested scopes (default 'openid email profile')."},
-    {"name": "OIDC_USE_PKCE", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:226", "required": false, "feature": "OpenID Connect SSO login", "default_in": "bookmarks/settings/base.py:226", "set_in": [], "what": "Enables PKCE in OIDC login (default True)."},
-    {"name": "OIDC_VERIFY_SSL", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:227", "required": false, "feature": "OpenID Connect SSO login", "default_in": "bookmarks/settings/base.py:227", "set_in": [], "what": "Verifies TLS certificates on OIDC provider requests (default True)."},
-    {"name": "OIDC_USERNAME_CLAIM", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:228", "required": false, "feature": "OpenID Connect SSO login", "default_in": "bookmarks/settings/base.py:228", "set_in": [], "what": "OIDC claim used to derive Django usernames (default email)."},
-    {"name": "LD_ENABLE_AUTH_PROXY", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:231", "required": false, "feature": "reverse proxy header authentication", "default_in": "bookmarks/settings/base.py:231", "set_in": [{"where": "template", "at": ".env.sample:20", "how": "literal"}], "what": "Enables CustomRemoteUserMiddleware and RemoteUserBackend."},
-    {"name": "LD_AUTH_PROXY_USERNAME_HEADER", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:238", "required": false, "feature": "reverse proxy header authentication", "default_in": "bookmarks/settings/base.py:238", "set_in": [{"where": "template", "at": ".env.sample:23", "how": "empty"}], "what": "Request meta header carrying the authenticated username from an auth proxy (default REMOTE_USER)."},
-    {"name": "LD_AUTH_PROXY_LOGOUT_URL", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:240", "required": false, "feature": "reverse proxy logout redirect", "default_in": "bookmarks/settings/base.py:240", "set_in": [{"where": "template", "at": ".env.sample:26", "how": "empty"}], "what": "Redirect URL after logout when using an authentication proxy."},
-    {"name": "LD_CSRF_TRUSTED_ORIGINS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:253", "required": false, "feature": "CSRF trusted origins for reverse proxies", "default_in": "bookmarks/settings/base.py:253", "set_in": [{"where": "template", "at": ".env.sample:31", "how": "empty"}], "what": "Comma-separated list of trusted origins for Django CSRF_TRUSTED_ORIGINS."},
-    {"name": "LD_CORS_ALLOWED_ORIGINS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:258", "required": false, "feature": "CORS headers on /api/ endpoints", "default_in": "bookmarks/settings/base.py:258", "set_in": [], "what": "Comma-separated allowed cross-origin API origins for CorsMiddleware."},
-    {"name": "LD_DISABLE_URL_VALIDATION", "secret": false, "units": ["linkding"], "used_for": ["starts", "tests"], "read_in": "bookmarks/settings/base.py:156", "required": false, "feature": "skip bookmark URL format validation", "default_in": "bookmarks/settings/base.py:156", "set_in": [{"where": "template", "at": ".env.sample:18", "how": "literal"}], "what": "Disables BookmarkURLValidator checks when saving bookmarks."},
-    {"name": "LD_ALLOWED_INTERNAL_HOSTS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:167", "required": false, "feature": "SSRF allowlist for private/local bookmark URLs", "default_in": "bookmarks/settings/base.py:167", "set_in": [], "what": "Comma-separated hostnames, IPs, CIDRs, or '*' exempted from http_client SSRF blocking."},
-    {"name": "LD_DISABLE_BACKGROUND_TASKS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": ["bookmarks/settings/base.py:170", "bootstrap.sh:36"], "required": false, "feature": "disable Huey background worker and tasks", "default_in": "bookmarks/settings/base.py:170", "set_in": [{"where": "template", "at": ".env.sample:16", "how": "literal"}], "what": "Disables enqueuing background tasks and skips starting supervisord-tasks in bootstrap.sh."},
-    {"name": "LD_SUPERVISOR_MANAGED", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bootstrap.sh:32", "required": false, "feature": "supervisord managing both uWSGI and Huey with stdout logs", "default_in": null, "set_in": [{"where": "script", "at": "scripts/run-docker.sh:12", "how": "literal"}], "what": "When 'True', bootstrap.sh runs supervisord-all.conf to manage both uWSGI and Huey."},
-    {"name": "LD_DB_ENGINE", "secret": false, "units": ["linkding"], "used_for": ["starts", "prepares", "tests"], "read_in": "bookmarks/settings/base.py:263", "required": false, "feature": "PostgreSQL database backend", "default_in": "bookmarks/settings/base.py:263", "set_in": [{"where": "template", "at": ".env.sample:38", "how": "empty"}, {"where": "script", "at": "scripts/run-postgres.sh:21", "how": "literal"}, {"where": "script", "at": "scripts/test-postgres.sh:22", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:23", "how": "literal"}], "what": "Database backend selector: sqlite (default) or postgres."},
-    {"name": "LD_DB_HOST", "secret": false, "units": ["linkding"], "used_for": ["starts", "prepares", "tests"], "read_in": "bookmarks/settings/base.py:264", "required": false, "feature": "PostgreSQL database backend", "default_in": "bookmarks/settings/base.py:264", "set_in": [{"where": "template", "at": ".env.sample:46", "how": "empty"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:24", "how": "literal"}], "what": "PostgreSQL hostname (default localhost)."},
-    {"name": "LD_DB_DATABASE", "secret": false, "units": ["linkding"], "used_for": ["starts", "prepares", "tests"], "read_in": "bookmarks/settings/base.py:265", "required": false, "feature": "PostgreSQL database backend", "default_in": "bookmarks/settings/base.py:265", "set_in": [{"where": "template", "at": ".env.sample:40", "how": "empty"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:26", "how": "literal"}], "what": "PostgreSQL database name (default linkding)."},
-    {"name": "LD_DB_USER", "secret": false, "units": ["linkding"], "used_for": ["starts", "prepares", "tests"], "read_in": "bookmarks/settings/base.py:266", "required": false, "feature": "PostgreSQL database backend", "default_in": "bookmarks/settings/base.py:266", "set_in": [{"where": "template", "at": ".env.sample:42", "how": "empty"}, {"where": "script", "at": "scripts/run-postgres.sh:22", "how": "literal"}, {"where": "script", "at": "scripts/test-postgres.sh:23", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:27", "how": "literal"}], "what": "PostgreSQL username (default linkding)."},
-    {"name": "LD_DB_PASSWORD", "secret": true, "units": ["linkding"], "used_for": ["starts", "prepares", "tests"], "read_in": "bookmarks/settings/base.py:267", "required": false, "feature": "PostgreSQL database backend", "default_in": "bookmarks/settings/base.py:267", "set_in": [{"where": "template", "at": ".env.sample:44", "how": "empty"}, {"where": "script", "at": "scripts/run-postgres.sh:23", "how": "literal"}, {"where": "script", "at": "scripts/test-postgres.sh:24", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:28", "how": "literal"}], "what": "PostgreSQL database password."},
-    {"name": "LD_DB_PORT", "secret": false, "units": ["linkding"], "used_for": ["starts", "prepares", "tests"], "read_in": "bookmarks/settings/base.py:268", "required": false, "feature": "PostgreSQL database backend", "default_in": "bookmarks/settings/base.py:268", "set_in": [{"where": "template", "at": ".env.sample:49", "how": "empty"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:25", "how": "literal"}], "what": "PostgreSQL port (uses PostgreSQL default 5432 when unset)."},
-    {"name": "LD_DB_OPTIONS", "secret": false, "units": ["linkding"], "used_for": ["starts", "prepares"], "read_in": "bookmarks/settings/base.py:269", "required": false, "feature": "custom Django DATABASES OPTIONS", "default_in": "bookmarks/settings/base.py:269", "set_in": [{"where": "template", "at": ".env.sample:51", "how": "empty"}], "what": "JSON-encoded dictionary passed as Django DATABASES['default']['OPTIONS']."},
-    {"name": "LD_FAVICON_PROVIDER", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:301", "required": false, "feature": "custom favicon provider URL", "default_in": "bookmarks/settings/base.py:300", "set_in": [], "what": "URL template used by favicon_loader (defaults to Google faviconV2)."},
-    {"name": "LD_ENABLE_REFRESH_FAVICONS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:303", "required": false, "feature": "manual favicon refresh button", "default_in": "bookmarks/settings/base.py:303", "set_in": [], "what": "Enables scheduling bulk favicon refreshes (default True)."},
-    {"name": "LD_PREVIEW_MAX_SIZE", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:312", "required": false, "default_in": "bookmarks/settings/base.py:312", "set_in": [], "what": "Maximum preview image download size in bytes (default 5242880)."},
-    {"name": "LD_ENABLE_SNAPSHOTS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:325", "required": false, "feature": "local HTML and PDF snapshot archiving", "default_in": "bookmarks/settings/base.py:325", "set_in": [{"where": "dockerfile", "at": "docker/default.Dockerfile:116", "how": "literal"}, {"where": "dockerfile", "at": "docker/alpine.Dockerfile:114", "how": "literal"}], "what": "Enables local HTML/PDF snapshot capture (enabled in linkding-plus images)."},
-    {"name": "LD_DISABLE_ASSET_UPLOAD", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:331", "required": false, "feature": "disable user asset and SingleFile uploads", "default_in": "bookmarks/settings/base.py:331", "set_in": [], "what": "Disables uploading bookmark assets and SingleFile snapshots via UI and API."},
-    {"name": "LD_SINGLEFILE_PATH", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:337", "required": false, "feature": "local HTML snapshot capture", "default_in": "bookmarks/settings/base.py:337", "set_in": [], "what": "Executable path for single-file CLI (default 'single-file')."},
-    {"name": "LD_SINGLEFILE_UBLOCK_OPTIONS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:339", "required": false, "feature": "local HTML snapshot capture", "default_in": "bookmarks/settings/base.py:340", "set_in": [], "what": "Chromium/uBlock CLI options passed to single-file."},
-    {"name": "LD_SINGLEFILE_OPTIONS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:349", "required": false, "feature": "local HTML snapshot capture", "default_in": "bookmarks/settings/base.py:349", "set_in": [], "what": "Additional user CLI options passed to single-file."},
-    {"name": "LD_SINGLEFILE_TIMEOUT_SEC", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:350", "required": false, "feature": "local HTML snapshot capture", "default_in": "bookmarks/settings/base.py:350", "set_in": [], "what": "Timeout in seconds for single-file snapshot capture (default 120)."},
-    {"name": "LD_SNAPSHOT_PDF_MAX_SIZE", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "bookmarks/settings/base.py:351", "required": false, "feature": "local PDF snapshot capture", "default_in": "bookmarks/settings/base.py:351", "set_in": [], "what": "Maximum PDF snapshot download size in bytes (default 15MB)."},
-    {"name": "LD_MONOLITH_PATH", "secret": false, "units": ["linkding"], "used_for": ["tests"], "read_in": "bookmarks/settings/base.py:356", "required": false, "feature": "legacy unused monolith snapshot prototype", "default_in": "bookmarks/settings/base.py:356", "set_in": [], "what": "Executable path for the unused legacy monolith snapshot module."},
-    {"name": "LD_MONOLITH_OPTIONS", "secret": false, "units": ["linkding"], "used_for": ["tests"], "read_in": "bookmarks/settings/base.py:357", "required": false, "feature": "legacy unused monolith snapshot prototype", "default_in": "bookmarks/settings/base.py:357", "set_in": [], "what": "CLI flags for the unused legacy monolith snapshot module."},
-    {"name": "LD_SERVER_HOST", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": ["bootstrap.sh:4", "supervisord-all.conf:9"], "required": false, "default_in": "bootstrap.sh:4", "set_in": [], "what": "uWSGI bind host inside the container (default [::])."},
-    {"name": "LD_SERVER_PORT", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": ["bootstrap.sh:5", "supervisord-all.conf:9", "docker/default.Dockerfile:80", "docker/alpine.Dockerfile:85"], "required": false, "default_in": "bootstrap.sh:5", "set_in": [], "what": "uWSGI HTTP listening port inside the container (default 9090)."},
-    {"name": "LD_REQUEST_TIMEOUT", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "uwsgi.ini:27", "required": false, "feature": "uWSGI request/harakiri timeout override", "default_in": null, "set_in": [], "what": "Sets uWSGI http-timeout, socket-timeout, and harakiri."},
-    {"name": "LD_REQUEST_MAX_CONTENT_LENGTH", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "uwsgi.ini:33", "required": false, "feature": "uWSGI POST body size limit", "default_in": null, "set_in": [], "what": "Sets uWSGI limit-post maximum request size."},
-    {"name": "LD_LOG_X_FORWARDED_FOR", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "uwsgi.ini:37", "required": false, "feature": "log client X-Forwarded-For IP in uWSGI", "default_in": null, "set_in": [], "what": "Enables uWSGI log-x-forwarded-for logging."},
-    {"name": "LD_DISABLE_REQUEST_LOGS", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "uwsgi.ini:41", "required": false, "feature": "suppress 2xx/3xx uWSGI access logs", "default_in": null, "set_in": [], "what": "When 'true', disables normal uWSGI access logs while keeping 4xx/5xx."},
-    {"name": "UWSGI_MAX_FD", "secret": false, "units": ["linkding"], "used_for": ["starts"], "read_in": "docker/default.Dockerfile:72", "required": false, "default_in": "docker/default.Dockerfile:72", "set_in": [{"where": "dockerfile", "at": "docker/default.Dockerfile:72", "how": "literal"}, {"where": "dockerfile", "at": "docker/alpine.Dockerfile:77", "how": "literal"}], "what": "Caps file descriptors used by uWSGI inside containers (4096)."},
-    {"name": "LD_CONTAINER_NAME", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["docker-compose.yml:3", "install-linkding.sh:16"], "required": false, "default_in": "docker-compose.yml:3", "set_in": [{"where": "template", "at": ".env.sample:2", "how": "literal"}], "what": "Docker container name used by docker-compose.yml and install-linkding.sh."},
-    {"name": "LD_HOST_PORT", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["docker-compose.yml:6", "install-linkding.sh:19"], "required": false, "default_in": "docker-compose.yml:6", "set_in": [{"where": "template", "at": ".env.sample:4", "how": "literal"}], "what": "Host TCP port published to container port 9090."},
-    {"name": "LD_HOST_DATA_DIR", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["docker-compose.yml:8", "install-linkding.sh:22"], "required": false, "default_in": "docker-compose.yml:8", "set_in": [{"where": "template", "at": ".env.sample:6", "how": "literal"}], "what": "Host data directory bind-mounted to /etc/linkding/data."},
-    {"name": "POSTGRES_DB", "secret": false, "units": [], "used_for": ["starts", "tests"], "read_in": ["scripts/run-postgres.sh:8", "scripts/test-postgres.sh:10", "scripts/test-environments/postgres/compose.yml:9"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "scripts/run-postgres.sh:8", "how": "literal"}, {"where": "script", "at": "scripts/test-postgres.sh:10", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:9", "how": "literal"}], "what": "Database name passed to the local PostgreSQL test container."},
-    {"name": "POSTGRES_USER", "secret": false, "units": [], "used_for": ["starts", "tests"], "read_in": ["scripts/run-postgres.sh:9", "scripts/test-postgres.sh:11", "scripts/test-environments/postgres/compose.yml:10"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "scripts/run-postgres.sh:9", "how": "literal"}, {"where": "script", "at": "scripts/test-postgres.sh:11", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:10", "how": "literal"}], "what": "Database user passed to the local PostgreSQL test container."},
-    {"name": "POSTGRES_PASSWORD", "secret": true, "units": [], "used_for": ["starts", "tests"], "read_in": ["scripts/run-postgres.sh:10", "scripts/test-postgres.sh:12", "scripts/test-environments/postgres/compose.yml:11"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "scripts/run-postgres.sh:10", "how": "literal"}, {"where": "script", "at": "scripts/test-postgres.sh:12", "how": "literal"}, {"where": "compose", "at": "scripts/test-environments/postgres/compose.yml:11", "how": "literal"}], "what": "Superuser password for the local PostgreSQL test container."},
-    {"name": "DOCKERHUB_USERNAME", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/build.yaml:19", ".github/workflows/build-test.yaml:15"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/build.yaml:19", "how": "variable"}, {"where": "ci", "at": ".github/workflows/build-test.yaml:15", "how": "variable"}], "what": "Docker Hub username for pushing multi-architecture release images in GitHub Actions."},
-    {"name": "DOCKERHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/build.yaml:20", ".github/workflows/build-test.yaml:16"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/build.yaml:20", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-test.yaml:16", "how": "secret"}], "what": "Docker Hub access token secret for pushing release images in GitHub Actions."}
+    {
+      "name": "BIND",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Makefile:12",
+      "required": false,
+      "default_in": "Makefile:3",
+      "set_in": [],
+      "what": "Host and port binding for make serve / manage.py runserver (default 127.0.0.1:8000)."
+    },
+    {
+      "name": "DJANGO_SETTINGS_MODULE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares",
+        "debug"
+      ],
+      "read_in": [
+        "manage.py:8",
+        "bookmarks/wsgi.py:11"
+      ],
+      "required": false,
+      "default_in": "manage.py:8",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "uwsgi.ini:3",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "pytest.ini:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects the Django settings module (bookmarks.settings.dev in pytest/dev, bookmarks.settings.prod in uWSGI)."
+    },
+    {
+      "name": "DJANGO_ALLOW_ASYNC_UNSAFE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "bookmarks/tests_e2e/helpers.py:11",
+      "required": false,
+      "default_in": "bookmarks/tests_e2e/helpers.py:11",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "bookmarks/tests_e2e/helpers.py:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Allows Django ORM calls inside Playwright's sync/async event loop during E2E tests."
+    },
+    {
+      "name": "HOST_NAME",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/prod.py:26",
+      "required": false,
+      "feature": "restrict ALLOWED_HOSTS in production",
+      "default_in": "bookmarks/settings/prod.py:30",
+      "set_in": [],
+      "what": "Optional production hostname for Django ALLOWED_HOSTS (defaults to '*')."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": "bookmarks/settings/base.py:130",
+      "required": false,
+      "default_in": "bookmarks/settings/base.py:130",
+      "set_in": [],
+      "what": "Django TIME_ZONE setting (defaults to UTC)."
+    },
+    {
+      "name": "LD_USE_X_FORWARDED_HOST",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:32",
+      "required": false,
+      "feature": "honor X-Forwarded-Host behind reverse proxy",
+      "default_in": "bookmarks/settings/base.py:32",
+      "set_in": [],
+      "what": "Enables Django USE_X_FORWARDED_HOST."
+    },
+    {
+      "name": "LD_CONTEXT_PATH",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "bookmarks/settings/base.py:111",
+        "bookmarks/admin.py:94",
+        "uwsgi.ini:19",
+        "docker/default.Dockerfile:80",
+        "docker/alpine.Dockerfile:85"
+      ],
+      "required": false,
+      "feature": "serve linkding under a URL subpath",
+      "default_in": "bookmarks/settings/base.py:111",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:10",
+          "how": "empty"
+        }
+      ],
+      "what": "Optional URL prefix ending with a slash (e.g. linkding/) for all routes, cookies, and static maps."
+    },
+    {
+      "name": "LD_SESSION_COOKIE_AGE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:199",
+      "required": false,
+      "default_in": "bookmarks/settings/base.py:199",
+      "set_in": [],
+      "what": "Session cookie lifetime in seconds (default 1209600 / 2 weeks)."
+    },
+    {
+      "name": "LD_SUPERUSER_NAME",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "read_in": "bookmarks/management/commands/create_initial_superuser.py:15",
+      "required": false,
+      "feature": "automatic initial superuser creation",
+      "default_in": "bookmarks/management/commands/create_initial_superuser.py:15",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:12",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-docker.sh:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:25",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:21",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Username of the initial Django superuser created by create_initial_superuser."
+    },
+    {
+      "name": "LD_SUPERUSER_PASSWORD",
+      "secret": true,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "read_in": "bookmarks/management/commands/create_initial_superuser.py:16",
+      "required": false,
+      "feature": "password for automatic initial superuser",
+      "default_in": "bookmarks/management/commands/create_initial_superuser.py:16",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:14",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-docker.sh:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:26",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:22",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Password for the initial superuser; leaving empty creates an unusable password for proxy auth."
+    },
+    {
+      "name": "LD_DISABLE_LOGIN_FORM",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:202",
+      "required": false,
+      "feature": "hide username/password login form to enforce OIDC",
+      "default_in": "bookmarks/settings/base.py:202",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Hides the standard Django username/password login form."
+    },
+    {
+      "name": "LD_ENABLE_OIDC",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:210",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": "bookmarks/settings/base.py:210",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables mozilla-django-oidc authentication backend and /oidc/ routes."
+    },
+    {
+      "name": "OIDC_OP_AUTHORIZATION_ENDPOINT",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:218",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "OIDC provider authorization URL."
+    },
+    {
+      "name": "OIDC_OP_TOKEN_ENDPOINT",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:219",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:19",
+          "how": "literal"
+        }
+      ],
+      "what": "OIDC provider token exchange URL."
+    },
+    {
+      "name": "OIDC_OP_USER_ENDPOINT",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:220",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:20",
+          "how": "literal"
+        }
+      ],
+      "what": "OIDC provider userinfo URL."
+    },
+    {
+      "name": "OIDC_OP_JWKS_ENDPOINT",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:221",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:21",
+          "how": "literal"
+        }
+      ],
+      "what": "OIDC provider JWKS key set URL."
+    },
+    {
+      "name": "OIDC_RP_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:222",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:16",
+          "how": "literal"
+        }
+      ],
+      "what": "OIDC relying-party client ID."
+    },
+    {
+      "name": "OIDC_RP_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:223",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/authelia-oidc/compose.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "OIDC relying-party client secret."
+    },
+    {
+      "name": "OIDC_RP_SIGN_ALGO",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:224",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": "bookmarks/settings/base.py:224",
+      "set_in": [],
+      "what": "OIDC JWT signature algorithm (default RS256)."
+    },
+    {
+      "name": "OIDC_RP_SCOPES",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:225",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": "bookmarks/settings/base.py:225",
+      "set_in": [],
+      "what": "OIDC requested scopes (default 'openid email profile')."
+    },
+    {
+      "name": "OIDC_USE_PKCE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:226",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": "bookmarks/settings/base.py:226",
+      "set_in": [],
+      "what": "Enables PKCE in OIDC login (default True)."
+    },
+    {
+      "name": "OIDC_VERIFY_SSL",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:227",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": "bookmarks/settings/base.py:227",
+      "set_in": [],
+      "what": "Verifies TLS certificates on OIDC provider requests (default True)."
+    },
+    {
+      "name": "OIDC_USERNAME_CLAIM",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:228",
+      "required": false,
+      "feature": "OpenID Connect SSO login",
+      "default_in": "bookmarks/settings/base.py:228",
+      "set_in": [],
+      "what": "OIDC claim used to derive Django usernames (default email)."
+    },
+    {
+      "name": "LD_ENABLE_AUTH_PROXY",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:231",
+      "required": false,
+      "feature": "reverse proxy header authentication",
+      "default_in": "bookmarks/settings/base.py:231",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables CustomRemoteUserMiddleware and RemoteUserBackend."
+    },
+    {
+      "name": "LD_AUTH_PROXY_USERNAME_HEADER",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:238",
+      "required": false,
+      "feature": "reverse proxy header authentication",
+      "default_in": "bookmarks/settings/base.py:238",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:23",
+          "how": "empty"
+        }
+      ],
+      "what": "Request meta header carrying the authenticated username from an auth proxy (default REMOTE_USER)."
+    },
+    {
+      "name": "LD_AUTH_PROXY_LOGOUT_URL",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:240",
+      "required": false,
+      "feature": "reverse proxy logout redirect",
+      "default_in": "bookmarks/settings/base.py:240",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:26",
+          "how": "empty"
+        }
+      ],
+      "what": "Redirect URL after logout when using an authentication proxy."
+    },
+    {
+      "name": "LD_CSRF_TRUSTED_ORIGINS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:253",
+      "required": false,
+      "feature": "CSRF trusted origins for reverse proxies",
+      "default_in": "bookmarks/settings/base.py:253",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:31",
+          "how": "empty"
+        }
+      ],
+      "what": "Comma-separated list of trusted origins for Django CSRF_TRUSTED_ORIGINS."
+    },
+    {
+      "name": "LD_CORS_ALLOWED_ORIGINS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:258",
+      "required": false,
+      "feature": "CORS headers on /api/ endpoints",
+      "default_in": "bookmarks/settings/base.py:258",
+      "set_in": [],
+      "what": "Comma-separated allowed cross-origin API origins for CorsMiddleware."
+    },
+    {
+      "name": "LD_DISABLE_URL_VALIDATION",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:156",
+      "required": false,
+      "feature": "skip bookmark URL format validation",
+      "default_in": "bookmarks/settings/base.py:156",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Disables BookmarkURLValidator checks when saving bookmarks."
+    },
+    {
+      "name": "LD_ALLOWED_INTERNAL_HOSTS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:167",
+      "required": false,
+      "feature": "SSRF allowlist for private/local bookmark URLs",
+      "default_in": "bookmarks/settings/base.py:167",
+      "set_in": [],
+      "what": "Comma-separated hostnames, IPs, CIDRs, or '*' exempted from http_client SSRF blocking."
+    },
+    {
+      "name": "LD_DISABLE_BACKGROUND_TASKS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "bookmarks/settings/base.py:170",
+        "bootstrap.sh:36"
+      ],
+      "required": false,
+      "feature": "disable Huey background worker and tasks",
+      "default_in": "bookmarks/settings/base.py:170",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Disables enqueuing background tasks and skips starting supervisord-tasks in bootstrap.sh."
+    },
+    {
+      "name": "LD_SUPERVISOR_MANAGED",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bootstrap.sh:32",
+      "required": false,
+      "feature": "supervisord managing both uWSGI and Huey with stdout logs",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/run-docker.sh:12",
+          "how": "literal"
+        }
+      ],
+      "what": "When 'True', bootstrap.sh runs supervisord-all.conf to manage both uWSGI and Huey."
+    },
+    {
+      "name": "LD_DB_ENGINE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:263",
+      "required": false,
+      "feature": "PostgreSQL database backend",
+      "default_in": "bookmarks/settings/base.py:263",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:38",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-postgres.sh:22",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Database backend selector: sqlite (default) or postgres."
+    },
+    {
+      "name": "LD_DB_HOST",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:264",
+      "required": false,
+      "feature": "PostgreSQL database backend",
+      "default_in": "bookmarks/settings/base.py:264",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:46",
+          "how": "empty"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "PostgreSQL hostname (default localhost)."
+    },
+    {
+      "name": "LD_DB_DATABASE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:265",
+      "required": false,
+      "feature": "PostgreSQL database backend",
+      "default_in": "bookmarks/settings/base.py:265",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:40",
+          "how": "empty"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:26",
+          "how": "literal"
+        }
+      ],
+      "what": "PostgreSQL database name (default linkding)."
+    },
+    {
+      "name": "LD_DB_USER",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:266",
+      "required": false,
+      "feature": "PostgreSQL database backend",
+      "default_in": "bookmarks/settings/base.py:266",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:42",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-postgres.sh:23",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:27",
+          "how": "literal"
+        }
+      ],
+      "what": "PostgreSQL username (default linkding)."
+    },
+    {
+      "name": "LD_DB_PASSWORD",
+      "secret": true,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:267",
+      "required": false,
+      "feature": "PostgreSQL database backend",
+      "default_in": "bookmarks/settings/base.py:267",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:44",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-postgres.sh:24",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:28",
+          "how": "literal"
+        }
+      ],
+      "what": "PostgreSQL database password."
+    },
+    {
+      "name": "LD_DB_PORT",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:268",
+      "required": false,
+      "feature": "PostgreSQL database backend",
+      "default_in": "bookmarks/settings/base.py:268",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:49",
+          "how": "empty"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "PostgreSQL port (uses PostgreSQL default 5432 when unset)."
+    },
+    {
+      "name": "LD_DB_OPTIONS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "bookmarks/settings/base.py:269",
+      "required": false,
+      "feature": "custom Django DATABASES OPTIONS",
+      "default_in": "bookmarks/settings/base.py:269",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:51",
+          "how": "empty"
+        }
+      ],
+      "what": "JSON-encoded dictionary passed as Django DATABASES['default']['OPTIONS']."
+    },
+    {
+      "name": "LD_FAVICON_PROVIDER",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:301",
+      "required": false,
+      "feature": "custom favicon provider URL",
+      "default_in": "bookmarks/settings/base.py:300",
+      "set_in": [],
+      "what": "URL template used by favicon_loader (defaults to Google faviconV2)."
+    },
+    {
+      "name": "LD_ENABLE_REFRESH_FAVICONS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:303",
+      "required": false,
+      "feature": "manual favicon refresh button",
+      "default_in": "bookmarks/settings/base.py:303",
+      "set_in": [],
+      "what": "Enables scheduling bulk favicon refreshes (default True)."
+    },
+    {
+      "name": "LD_PREVIEW_MAX_SIZE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:312",
+      "required": false,
+      "default_in": "bookmarks/settings/base.py:312",
+      "set_in": [],
+      "what": "Maximum preview image download size in bytes (default 5242880)."
+    },
+    {
+      "name": "LD_ENABLE_SNAPSHOTS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:325",
+      "required": false,
+      "feature": "local HTML and PDF snapshot archiving",
+      "default_in": "bookmarks/settings/base.py:325",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/default.Dockerfile:116",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/alpine.Dockerfile:114",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables local HTML/PDF snapshot capture (enabled in linkding-plus images)."
+    },
+    {
+      "name": "LD_DISABLE_ASSET_UPLOAD",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:331",
+      "required": false,
+      "feature": "disable user asset and SingleFile uploads",
+      "default_in": "bookmarks/settings/base.py:331",
+      "set_in": [],
+      "what": "Disables uploading bookmark assets and SingleFile snapshots via UI and API."
+    },
+    {
+      "name": "LD_SINGLEFILE_PATH",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:337",
+      "required": false,
+      "feature": "local HTML snapshot capture",
+      "default_in": "bookmarks/settings/base.py:337",
+      "set_in": [],
+      "what": "Executable path for single-file CLI (default 'single-file')."
+    },
+    {
+      "name": "LD_SINGLEFILE_UBLOCK_OPTIONS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:339",
+      "required": false,
+      "feature": "local HTML snapshot capture",
+      "default_in": "bookmarks/settings/base.py:340",
+      "set_in": [],
+      "what": "Chromium/uBlock CLI options passed to single-file."
+    },
+    {
+      "name": "LD_SINGLEFILE_OPTIONS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:349",
+      "required": false,
+      "feature": "local HTML snapshot capture",
+      "default_in": "bookmarks/settings/base.py:349",
+      "set_in": [],
+      "what": "Additional user CLI options passed to single-file."
+    },
+    {
+      "name": "LD_SINGLEFILE_TIMEOUT_SEC",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:350",
+      "required": false,
+      "feature": "local HTML snapshot capture",
+      "default_in": "bookmarks/settings/base.py:350",
+      "set_in": [],
+      "what": "Timeout in seconds for single-file snapshot capture (default 120)."
+    },
+    {
+      "name": "LD_SNAPSHOT_PDF_MAX_SIZE",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bookmarks/settings/base.py:351",
+      "required": false,
+      "feature": "local PDF snapshot capture",
+      "default_in": "bookmarks/settings/base.py:351",
+      "set_in": [],
+      "what": "Maximum PDF snapshot download size in bytes (default 15MB)."
+    },
+    {
+      "name": "LD_MONOLITH_PATH",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:356",
+      "required": false,
+      "feature": "legacy unused monolith snapshot prototype",
+      "default_in": "bookmarks/settings/base.py:356",
+      "set_in": [],
+      "what": "Executable path for the unused legacy monolith snapshot module."
+    },
+    {
+      "name": "LD_MONOLITH_OPTIONS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "bookmarks/settings/base.py:357",
+      "required": false,
+      "feature": "legacy unused monolith snapshot prototype",
+      "default_in": "bookmarks/settings/base.py:357",
+      "set_in": [],
+      "what": "CLI flags for the unused legacy monolith snapshot module."
+    },
+    {
+      "name": "LD_SERVER_HOST",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "bootstrap.sh:4",
+        "supervisord-all.conf:9"
+      ],
+      "required": false,
+      "default_in": "bootstrap.sh:4",
+      "set_in": [],
+      "what": "uWSGI bind host inside the container (default [::])."
+    },
+    {
+      "name": "LD_SERVER_PORT",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "bootstrap.sh:5",
+        "supervisord-all.conf:9",
+        "docker/default.Dockerfile:80",
+        "docker/alpine.Dockerfile:85"
+      ],
+      "required": false,
+      "default_in": "bootstrap.sh:5",
+      "set_in": [],
+      "what": "uWSGI HTTP listening port inside the container (default 9090)."
+    },
+    {
+      "name": "LD_REQUEST_TIMEOUT",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "uwsgi.ini:27",
+      "required": false,
+      "feature": "uWSGI request/harakiri timeout override",
+      "default_in": null,
+      "set_in": [],
+      "what": "Sets uWSGI http-timeout, socket-timeout, and harakiri."
+    },
+    {
+      "name": "LD_REQUEST_MAX_CONTENT_LENGTH",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "uwsgi.ini:33",
+      "required": false,
+      "feature": "uWSGI POST body size limit",
+      "default_in": null,
+      "set_in": [],
+      "what": "Sets uWSGI limit-post maximum request size."
+    },
+    {
+      "name": "LD_LOG_X_FORWARDED_FOR",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "uwsgi.ini:37",
+      "required": false,
+      "feature": "log client X-Forwarded-For IP in uWSGI",
+      "default_in": null,
+      "set_in": [],
+      "what": "Enables uWSGI log-x-forwarded-for logging."
+    },
+    {
+      "name": "LD_DISABLE_REQUEST_LOGS",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "uwsgi.ini:41",
+      "required": false,
+      "feature": "suppress 2xx/3xx uWSGI access logs",
+      "default_in": null,
+      "set_in": [],
+      "what": "When 'true', disables normal uWSGI access logs while keeping 4xx/5xx."
+    },
+    {
+      "name": "UWSGI_MAX_FD",
+      "secret": false,
+      "units": [
+        "linkding"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/default.Dockerfile:72",
+      "required": false,
+      "default_in": "docker/default.Dockerfile:72",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/default.Dockerfile:72",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/alpine.Dockerfile:77",
+          "how": "literal"
+        }
+      ],
+      "what": "Caps file descriptors used by uWSGI inside containers (4096)."
+    },
+    {
+      "name": "LD_CONTAINER_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:3",
+        "install-linkding.sh:16"
+      ],
+      "required": false,
+      "default_in": "docker-compose.yml:3",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Docker container name used by docker-compose.yml and install-linkding.sh."
+    },
+    {
+      "name": "LD_HOST_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:6",
+        "install-linkding.sh:19"
+      ],
+      "required": false,
+      "default_in": "docker-compose.yml:6",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Host TCP port published to container port 9090."
+    },
+    {
+      "name": "LD_HOST_DATA_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:8",
+        "install-linkding.sh:22"
+      ],
+      "required": false,
+      "default_in": "docker-compose.yml:8",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.sample:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Host data directory bind-mounted to /etc/linkding/data."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "scripts/run-postgres.sh:8",
+        "scripts/test-postgres.sh:10",
+        "scripts/test-environments/postgres/compose.yml:9"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-postgres.sh:10",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Database name passed to the local PostgreSQL test container."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "scripts/run-postgres.sh:9",
+        "scripts/test-postgres.sh:11",
+        "scripts/test-environments/postgres/compose.yml:10"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-postgres.sh:11",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Database user passed to the local PostgreSQL test container."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "scripts/run-postgres.sh:10",
+        "scripts/test-postgres.sh:12",
+        "scripts/test-environments/postgres/compose.yml:11"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/run-postgres.sh:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-postgres.sh:12",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "scripts/test-environments/postgres/compose.yml:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Superuser password for the local PostgreSQL test container."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build.yaml:19",
+        ".github/workflows/build-test.yaml:15"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yaml:19",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-test.yaml:15",
+          "how": "variable"
+        }
+      ],
+      "what": "Docker Hub username for pushing multi-architecture release images in GitHub Actions."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build.yaml:20",
+        ".github/workflows/build-test.yaml:16"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yaml:20",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-test.yaml:16",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub access token secret for pushing release images in GitHub Actions."
+    }
   ],
   "logins": [
     {
@@ -1424,7 +3992,10 @@
       "checked_at": "bookmarks/settings/base.py:212",
       "account": {
         "from": "seed",
-        "env": ["LD_SUPERUSER_NAME", "LD_SUPERUSER_PASSWORD"],
+        "env": [
+          "LD_SUPERUSER_NAME",
+          "LD_SUPERUSER_PASSWORD"
+        ],
         "at": "bookmarks/management/commands/create_initial_superuser.py:15",
         "user": "admin",
         "documented_in": "docs/src/content/docs/options.md:27"
@@ -1457,7 +4028,9 @@
         "env": [],
         "at": "bookmarks/tests/helpers.py:281"
       },
-      "needed_for": ["tests of linkding"],
+      "needed_for": [
+        "tests of linkding"
+      ],
       "what": "Unit and Playwright E2E tests create an in-test Django user and inject the ld_sessionid cookie via force_login."
     },
     {
@@ -1470,11 +4043,16 @@
       "checked_at": "bookmarks/settings/base.py:215",
       "account": {
         "from": "external",
-        "env": ["OIDC_RP_CLIENT_ID", "OIDC_RP_CLIENT_SECRET"],
+        "env": [
+          "OIDC_RP_CLIENT_ID",
+          "OIDC_RP_CLIENT_SECRET"
+        ],
         "at": "scripts/test-environments/authelia-oidc/authelia/users_database.yml:10",
         "user": "admin"
       },
-      "needed_for": ["OpenID Connect sign-in"],
+      "needed_for": [
+        "OpenID Connect sign-in"
+      ],
       "what": "Optional OpenID Connect SSO via mozilla-django-oidc when LD_ENABLE_OIDC=True; local test stack uses Authelia user 'admin'."
     },
     {
@@ -1487,10 +4065,15 @@
       "checked_at": "bookmarks/settings/base.py:247",
       "account": {
         "from": "external",
-        "env": ["LD_ENABLE_AUTH_PROXY", "LD_AUTH_PROXY_USERNAME_HEADER"],
+        "env": [
+          "LD_ENABLE_AUTH_PROXY",
+          "LD_AUTH_PROXY_USERNAME_HEADER"
+        ],
         "at": "bookmarks/settings/base.py:231"
       },
-      "needed_for": ["Authentication proxy sign-in"],
+      "needed_for": [
+        "Authentication proxy sign-in"
+      ],
       "what": "Optional passwordless login authenticating requests from the trusted LD_AUTH_PROXY_USERNAME_HEADER header."
     },
     {
@@ -1502,11 +4085,17 @@
       "checked_at": "bookmarks/admin.py:77",
       "account": {
         "from": "seed",
-        "env": ["LD_SUPERUSER_NAME", "LD_SUPERUSER_PASSWORD"],
+        "env": [
+          "LD_SUPERUSER_NAME",
+          "LD_SUPERUSER_PASSWORD"
+        ],
         "at": "bookmarks/management/commands/create_initial_superuser.py:31",
         "user": "admin"
       },
-      "needed_for": ["Admin data and background task queue inspection", "Global settings configuration"],
+      "needed_for": [
+        "Admin data and background task queue inspection",
+        "Global settings configuration"
+      ],
       "what": "Staff/superuser Django Admin sign-in using the seeded superuser account."
     },
     {
@@ -1521,7 +4110,9 @@
         "env": [],
         "at": "bookmarks/tests/helpers.py:383"
       },
-      "needed_for": ["REST API bookmark and asset operations"],
+      "needed_for": [
+        "REST API bookmark and asset operations"
+      ],
       "what": "REST API Authorization header accepting 'Token <key>' or 'Bearer <key>' backed by bookmarks.models.ApiToken (or Django session auth)."
     },
     {
@@ -1536,7 +4127,9 @@
         "env": [],
         "at": "bookmarks/views/settings.py:178"
       },
-      "needed_for": ["RSS feed syndication"],
+      "needed_for": [
+        "RSS feed syndication"
+      ],
       "what": "Per-user 40-character FeedToken embedded in /feeds/<feed_key>/{all,unread,shared} URLs, auto-created on visiting /settings/integrations."
     }
   ],
@@ -1546,24 +4139,6 @@
       "unit": "linkding-frontend",
       "what": "No JavaScript unit test runner or JS test files are declared in package.json.",
       "why": "Frontend web components and Turbo interactions are tested end-to-end through Python Playwright tests in linkding (bookmarks/tests_e2e/)."
-    },
-    {
-      "class": "no_tests",
-      "unit": "linkding-docs",
-      "what": "No test suite is declared in docs/package.json.",
-      "why": "docs/ only runs astro check during npm run build."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "linkding-docs",
-      "what": "Documentation site has no browser UI tests.",
-      "why": "No Playwright or Cypress tests exist under docs/."
-    },
-    {
-      "class": "not_started",
-      "unit": "linkding-frontend",
-      "what": "linkding-frontend has no standalone start command.",
-      "why": "package.json only runs esbuild to compile bookmarks/static/bundle.js and theme CSS served by the Django/uWSGI server."
     },
     {
       "class": "no_debug",
@@ -1576,12 +4151,6 @@
       "unit": "linkding",
       "what": "Port of uv run manage.py runserver inside scripts/run-postgres.sh:30 and of Django LiveServerTestCase during Playwright E2E tests.",
       "why": "scripts/run-postgres.sh omits a host:port argument (relying on Django's default 8000) and LiveServerTestCase binds an ephemeral OS port."
-    },
-    {
-      "class": "port_not_declared",
-      "unit": "linkding-docs",
-      "what": "Port of astro preview (docs/package.json:9).",
-      "why": "docs/package.json and docs/README.md do not name the preview server port."
     },
     {
       "class": "secret_in_source",
@@ -1606,12 +4175,6 @@
       "unit": "linkding-frontend",
       "what": "npx prettier bookmarks/frontend --write and npx prettier bookmarks/styles --write (Makefile:26-27).",
       "why": "Code formatting commands fall outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "linkding-docs",
-      "what": "npm run astro (docs/package.json:10).",
-      "why": "Generic Astro CLI passthrough script."
     },
     {
       "class": "external_account_required",

@@ -182,6 +182,25 @@ def test_without_the_recorders_files_nothing_is_read(tmp_path):
     assert observer.read(tmp_path) == ([], {})
 
 
+def test_what_a_project_process_forged_in_the_table_or_the_calls_is_counted_and_never_placed(tmp_path, monkeypatch):
+    """The project's processes write in the output folder: the two files are not always the recorder's."""
+    forged = len(TABLE["functions"])
+    table = {**TABLE, "functions": [*TABLE["functions"], [GO, "3", 1, "Forged"], "f"],
+             "files": {**TABLE["files"], "bad.go": {"lines": "none", "calls": 3},
+                       "odd.go": {"lines": 0, "calls": [[1, 2]]}},
+             "skipped": {GO_TEST: ["no reason"]}}
+    calls = [*CALLS, (forged, f"/work/{GO}", 27), (forged + 1, f"/work/{GO}", 27), (AREA, "/work/bad.go", 1),
+             (AREA, "/work/odd.go", 1), (AREA, f"/work/{GO}", "9" * 5000)]
+    sites, facts = observer.read(observation(tmp_path / "forged", table, calls))
+    assert sites == observer.read(observation(tmp_path / "plain"))[0]
+    assert facts["unplaced"][observer.MALFORMED] == 5 and facts["skipped"] == {}
+    for whole in ([], {**TABLE, "modules": []}, {**TABLE, "modules": {".": 1}}, {**TABLE, "functions": {}},
+                  {key: value for key, value in TABLE.items() if key != "files"}):
+        assert observer.read(observation(tmp_path / "whole", whole)) == ([], {})
+    monkeypatch.setattr(dynamic, "RECORD_BYTES", 64)  # a file above the cap is not read
+    assert observer.read(tmp_path / "plain") == ([], {})
+
+
 # ------------------------------------------------------------------ the join
 
 def test_the_sites_join_the_snapshots_references_and_close_what_only_a_run_shows(tmp_path):
@@ -425,13 +444,26 @@ class ObserveTest(unittest.TestCase):
                          observer.RECORDER.read_bytes())
         self.assertEqual((carried / "work/shapes/shapes.go").read_text(encoding="utf-8"), SOURCE)
 
-    def test_a_go_version_the_pre_map_states_is_installed_by_the_preparation(self):
+    def test_a_go_version_the_pre_map_pins_is_installed_by_the_preparation(self):
         self.play_run()
-        self.observe(record(".", toolchains=[{"tool": "go", "version": "1.22.4", "declared_in": "go.mod"},
+        self.observe(record(".", toolchains=[{"tool": "go", "version": "1.22.4", "declared_in": ".go-version"},
                                              {"tool": "node", "version": "20.1.0", "declared_in": ".nvmrc"}]))
         self.assertIn("install go@1.22.4", self.script("prepare"))
         self.assertNotIn("node@", self.script("prepare"))
         self.assertIn("go.dev", self.created()[1])  # after `own`: the proxy
+
+    def test_the_bundled_go_is_kept_for_older_module_and_workspace_minimums(self):
+        stated = [{"tool": "go", "version": "1.16", "declared_in": "go.mod"},
+                  {"tool": "go", "version": "go1.22.4", "declared_in": "go.work"}]
+        script, _, needs = observer.scripts({"runs": [], "toolchains": stated})
+        self.assertNotIn("install go@", script)
+        self.assertNotIn(preparation.MISE, needs["files"])
+
+    def test_a_newer_go_minimum_is_installed(self):
+        script, _, needs = observer.scripts({"runs": [], "toolchains": [
+            {"tool": "go", "version": "99.1.0", "declared_in": "go.mod"}]})
+        self.assertIn("install go@99.1.0", script)
+        self.assertIn(preparation.MISE, needs["files"])
 
     def test_each_module_runs_in_its_folder_and_one_recorder_run_rewrites_them_all(self):
         write_project(self.project / "tools", {"go.mod": "module example.com/tools\n", "t.go": "package tools\n",

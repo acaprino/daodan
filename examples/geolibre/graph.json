@@ -52,7 +52,10 @@
     "zensical",
     "mkdocstrings"
    ],
-   "note": "Virtual root of the npm workspace (apps/*, packages/*, workers/*); also holds shared unit/E2E test suites, packaging scripts, root Dockerfile, docker-compose.yml, and Zensical docs config (requirements-docs.txt, zensical.toml). The Python package under python/ shares the manifest name geolibre."
+   "note": "Virtual root of the npm workspace (apps/*, packages/*, workers/*); also holds shared unit/E2E test suites, packaging scripts, root Dockerfile, docker-compose.yml, and Zensical docs config (requirements-docs.txt, zensical.toml). The Python package under python/ shares the manifest name geolibre.",
+   "runnable": false,
+   "type": "workspace",
+   "description": "npm workspace root of GeoLibre: scripts, Playwright and Node test suites, Docker and CI configuration for the apps, packages and workers."
   },
   {
    "name": "geolibre-desktop",
@@ -110,7 +113,10 @@
     "zod",
     "@modelcontextprotocol/sdk"
    ],
-   "note": "Primary React + Vite GIS web application, also loaded inside the Tauri WebView and static Docker/GitHub Pages/Cloudflare Pages builds. The Rust Tauri shell under apps/geolibre-desktop/src-tauri shares the manifest name geolibre-desktop."
+   "note": "Primary React + Vite GIS web application, also loaded inside the Tauri WebView and static Docker/GitHub Pages/Cloudflare Pages builds. The Rust Tauri shell under apps/geolibre-desktop/src-tauri shares the manifest name geolibre-desktop.",
+   "runnable": true,
+   "type": "web",
+   "description": "The GeoLibre GIS application in React and Vite, served in the browser and loaded by the Tauri desktop and mobile shell."
   },
   {
    "name": "geolibre-mcp-app",
@@ -133,7 +139,10 @@
     "pmtiles",
     "geotiff"
    ],
-   "note": "Single-file HTML MCP App map preview UI (show-map.html) embedded into python/src/geolibre/static/ by scripts/build-mcp-app.mjs."
+   "note": "Single-file HTML MCP App map preview UI (show-map.html) embedded into python/src/geolibre/static/ by scripts/build-mcp-app.mjs.",
+   "runnable": false,
+   "type": "plugin",
+   "description": "Single-file map preview page built with Vite and staged into the Python package as the UI resource of the GeoLibre MCP server."
   },
   {
    "name": "@geolibre/collab-core",
@@ -149,7 +158,10 @@
     "yjs",
     "lib0",
     "typescript"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Shared collaboration protocol, Yjs CRDT documents and relay logic used by the app and the collaboration servers."
   },
   {
    "name": "@geolibre/core",
@@ -169,7 +181,10 @@
     "@maplibre/maplibre-gl-style-spec",
     "geographiclib-geodesic",
     "uuid"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "GeoLibre domain types, project schema and Zustand store."
   },
   {
    "name": "@geolibre/embed",
@@ -184,7 +199,10 @@
    "technologies": [
     "typescript",
     "postMessage"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Typed client for GeoLibre's iframe embed API."
   },
   {
    "name": "@geolibre/layer-limiter",
@@ -199,7 +217,10 @@
    "technologies": [
     "maplibre-gl",
     "typescript"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Area-priority viewport feature limiter for GeoLibre and MapLibre GL JS."
   },
   {
    "name": "@geolibre/map",
@@ -231,7 +252,10 @@
     "cog-tiler-wasm",
     "@protomaps/basemaps",
     "@turf/turf"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Headless MapLibre layer synchronization and style engine of GeoLibre."
   },
   {
    "name": "@geolibre/plugins",
@@ -261,7 +285,10 @@
     "hyparquet",
     "shpjs",
     "mapillary-js"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The built-in GeoLibre plugins (data formats, analysis and map tools) imported by the app."
   },
   {
    "name": "@geolibre/processing",
@@ -277,7 +304,10 @@
     "@turf/turf",
     "wasm",
     "typescript"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Geoprocessing tools and the HTTP client of the Python processing sidecar."
   },
   {
    "name": "@geolibre/ui",
@@ -297,7 +327,10 @@
     "tailwindcss",
     "lucide-react",
     "class-variance-authority"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "React UI components of GeoLibre built on Radix UI and Tailwind CSS."
   },
   {
    "name": "geolibre-ai-proxy-worker",
@@ -313,7 +346,10 @@
     "cloudflare-workers",
     "wrangler",
     "typescript"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Cloudflare Worker that proxies AI model and web search requests for GeoLibre."
   },
   {
    "name": "geolibre-collab-worker",
@@ -332,7 +368,10 @@
     "yjs",
     "wrangler",
     "typescript"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Cloudflare Worker with Durable Objects that relays real-time collaboration sessions."
   },
   {
    "name": "geolibre-collab-node",
@@ -362,7 +401,10 @@
     "tsx",
     "docker",
     "typescript"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Self-hosted Node.js WebSocket relay for GeoLibre collaboration sessions, stored in SQLite."
   },
   {
    "name": "geolibre-tiles-worker",
@@ -378,7 +420,10 @@
     "cloudflare-workers",
     "wrangler",
     "typescript"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Cloudflare Worker that serves and proxies map tiles for GeoLibre."
   },
   {
    "name": "geolibre-viewer-worker",
@@ -394,7 +439,10 @@
     "cloudflare-workers",
     "wrangler",
     "typescript"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Cloudflare Worker that proxies the legacy viewer.geolibre.app domain to the web app."
   },
   {
    "name": "geolibre-desktop",
@@ -432,7 +480,10 @@
     "zip",
     "serde"
    ],
-   "note": "Tauri v2 native desktop (Windows/macOS/MAS/Linux), Android, and iOS shell. Shares the manifest name geolibre-desktop with the npm frontend under apps/geolibre-desktop."
+   "note": "Tauri v2 native desktop (Windows/macOS/MAS/Linux), Android, and iOS shell. Shares the manifest name geolibre-desktop with the npm frontend under apps/geolibre-desktop.",
+   "runnable": true,
+   "type": "webview",
+   "description": "Tauri 2 shell of GeoLibre Desktop for desktop, Android and iOS, with native file, database and geolocation commands."
   },
   {
    "name": "tauri-plugin-gnss-bluetooth",
@@ -448,7 +499,10 @@
     "tauri-plugin",
     "rust"
    ],
-   "note": "Path dependency of apps/geolibre-desktop/src-tauri; Rust bridge to the Android Kotlin Bluetooth SPP GNSS & NTRIP plugin."
+   "note": "Path dependency of apps/geolibre-desktop/src-tauri; Rust bridge to the Android Kotlin Bluetooth SPP GNSS & NTRIP plugin.",
+   "runnable": false,
+   "type": "plugin",
+   "description": "Tauri plugin that streams NMEA from a paired Bluetooth GNSS receiver on Android."
   },
   {
    "name": "tauri-plugin-dialog",
@@ -464,7 +518,10 @@
     "tauri-plugin",
     "rust"
    ],
-   "note": "Patched vendored Tauri dialog plugin compiled via Cargo path dependency; shares the name tauri-plugin-dialog with its iOS SwiftPM package."
+   "note": "Patched vendored Tauri dialog plugin compiled via Cargo path dependency; shares the name tauri-plugin-dialog with its iOS SwiftPM package.",
+   "runnable": false,
+   "type": "plugin",
+   "description": "Vendored and patched Tauri plugin for native open, save and message dialogs."
   },
   {
    "name": "tauri-plugin-geolocation",
@@ -480,7 +537,10 @@
     "tauri-plugin",
     "rust"
    ],
-   "note": "Patched vendored Tauri geolocation plugin compiled via Cargo path dependency; shares root with @tauri-apps/plugin-geolocation package.json and shares name with its iOS SwiftPM package."
+   "note": "Patched vendored Tauri geolocation plugin compiled via Cargo path dependency; shares root with @tauri-apps/plugin-geolocation package.json and shares name with its iOS SwiftPM package.",
+   "runnable": false,
+   "type": "plugin",
+   "description": "Vendored and patched Tauri plugin that gets and tracks the device's position."
   },
   {
    "name": "@tauri-apps/plugin-geolocation",
@@ -497,7 +557,10 @@
     "tauri-plugin",
     "rollup"
    ],
-   "note": "Vendored JS bindings manifest sharing root with the Cargo crate tauri-plugin-geolocation; excluded from root npm workspaces."
+   "note": "Vendored JS bindings manifest sharing root with the Cargo crate tauri-plugin-geolocation; excluded from root npm workspaces.",
+   "runnable": false,
+   "type": "plugin",
+   "description": "JavaScript bindings of the vendored Tauri geolocation plugin."
   },
   {
    "name": "laz-encoder",
@@ -514,7 +577,10 @@
     "laz",
     "rust"
    ],
-   "note": "Standalone Rust/WASM crate compiled to laz_encoder_bg.wasm consumed by the point-cloud-annotation plugin."
+   "note": "Standalone Rust/WASM crate compiled to laz_encoder_bg.wasm consumed by the point-cloud-annotation plugin.",
+   "runnable": false,
+   "type": "library",
+   "description": "Minimal WebAssembly LAZ encoder built on laz-rs for the point cloud annotator."
   },
   {
    "name": "geolibre-native-document-copy-tests",
@@ -530,7 +596,10 @@
     "cargo-test",
     "rust"
    ],
-   "note": "Standalone Linux Rust test crate exercising apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/src/ios_data_copy.rs without UIKit."
+   "note": "Standalone Linux Rust test crate exercising apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/src/ios_data_copy.rs without UIKit.",
+   "runnable": false,
+   "type": "test",
+   "description": "Cargo test crate that runs the iOS document copy code of the dialog plugin on Linux."
   },
   {
    "name": null,
@@ -560,7 +629,10 @@
     "bluetooth-spp",
     "ntrip",
     "junit"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Android Kotlin side of the GNSS Bluetooth Tauri plugin (Bluetooth SPP and NTRIP)."
   },
   {
    "name": null,
@@ -588,7 +660,10 @@
     "kotlin",
     "gradle",
     "junit"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Android Kotlin side of the vendored Tauri dialog plugin."
   },
   {
    "name": null,
@@ -616,7 +691,10 @@
     "kotlin",
     "gradle",
     "google-play-services-location"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Android Kotlin side of the vendored Tauri geolocation plugin."
   },
   {
    "name": "tauri-plugin-dialog",
@@ -640,7 +718,10 @@
     "uikit",
     "ios"
    ],
-   "note": "iOS SwiftPM package for patched tauri-plugin-dialog; shares the name tauri-plugin-dialog with its parent Cargo crate."
+   "note": "iOS SwiftPM package for patched tauri-plugin-dialog; shares the name tauri-plugin-dialog with its parent Cargo crate.",
+   "runnable": false,
+   "type": "plugin",
+   "description": "iOS Swift side of the vendored Tauri dialog plugin."
   },
   {
    "name": "tauri-plugin-geolocation",
@@ -664,7 +745,10 @@
     "corelocation",
     "ios"
    ],
-   "note": "iOS SwiftPM package for patched tauri-plugin-geolocation; shares the name tauri-plugin-geolocation with its parent Cargo crate."
+   "note": "iOS SwiftPM package for patched tauri-plugin-geolocation; shares the name tauri-plugin-geolocation with its parent Cargo crate.",
+   "runnable": false,
+   "type": "plugin",
+   "description": "iOS Swift side of the vendored Tauri geolocation plugin."
   },
   {
    "name": "geolibre-server",
@@ -711,7 +795,10 @@
     "httpx",
     "jupyterlab",
     "pytest"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Optional FastAPI processing sidecar of GeoLibre Desktop for raster, vector and database operations."
   },
   {
    "name": "geolibre-server-api",
@@ -748,7 +835,10 @@
     "hatchling",
     "pytest",
     "docker"
-   ]
+   ],
+   "runnable": true,
+   "type": "service",
+   "description": "Reference FastAPI API for GeoLibre projects, sharing and identity."
   },
   {
    "name": "geolibre",
@@ -785,7 +875,10 @@
     "h5py",
     "pytest"
    ],
-   "note": "Python Jupyter widget, Dash component, Tornado static server extension, and geolibre-mcp MCP server. Shares the manifest name geolibre with the root npm workspace package.json."
+   "note": "Python Jupyter widget, Dash component, Tornado static server extension, and geolibre-mcp MCP server. Shares the manifest name geolibre with the root npm workspace package.json.",
+   "runnable": true,
+   "type": "service",
+   "description": "GeoLibre in Jupyter as an anywidget with a Python map API, and the geolibre-mcp MCP server."
   },
   {
    "name": null,
@@ -809,7 +902,10 @@
     "jupyterlab",
     "notebook"
    ],
-   "note": "Build-time Python environment for scripts/build-jupyterlite.mjs generating the static JupyterLite WASM notebook bundle."
+   "note": "Build-time Python environment for scripts/build-jupyterlite.mjs generating the static JupyterLite WASM notebook bundle.",
+   "runnable": false,
+   "type": "config",
+   "description": "Build-time requirements and configuration of the JupyterLite bundle served by the app."
   },
   {
    "name": null,
@@ -826,7 +922,10 @@
    "technologies": [
     "chrome-extension-mv3",
     "webextensions"
-   ]
+   ],
+   "runnable": false,
+   "type": "plugin",
+   "description": "Browser extension that finds geospatial datasets on the current page and opens them in GeoLibre."
   },
   {
    "name": null,
@@ -855,7 +954,10 @@
     "pytest",
     "bash"
    ],
-   "note": "Self-hosted container runtime configuration: Nginx template, entrypoint.sh policy/auth generator, Python policy validators (deployment_policy.py, sidecar_policy.py) and their pytest suite."
+   "note": "Self-hosted container runtime configuration: Nginx template, entrypoint.sh policy/auth generator, Python policy validators (deployment_policy.py, sidecar_policy.py) and their pytest suite.",
+   "runnable": true,
+   "type": "service",
+   "description": "Runtime of the GeoLibre Docker image: the entrypoint that writes the runtime configuration and starts the Python sidecar and Nginx serving the web app."
   }
  ],
  "module_edges": [

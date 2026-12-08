@@ -313,6 +313,7 @@ def _run_tools_probe(out: str) -> None:
         src_file.write_text(json.dumps(sources), encoding="utf-8")
         sb_image = tools_image.add_local_file(src_file, "/work/sources.json", copy=True)
         boxes = modal.App.lookup("daodan-t2f-tools-boxes", create_if_missing=True)
+        # A measurement stand-in, not Daodan's engine: the driver calls this Docker directly, never `find_engine`.
         box = modal.Sandbox.create(
             image=sb_image,
             app=boxes,

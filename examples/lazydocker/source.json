@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/jesseduffield/lazydocker",
+  "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
+  "licence": "MIT",
+  "why": "Go terminal interface for local Docker resource status, logs and statistics, with a Compose view, vendored dependencies, and separate native, CI and container builds."
+}

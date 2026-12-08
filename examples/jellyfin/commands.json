@@ -75,7 +75,11 @@
       },
       "what": "Runs the one test that writes the OpenAPI document of the server.",
       "note": "Its product, openapi.json, is what the OpenAPI workflows compare and publish.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.Server",
+        "Jellyfin.Api"
+      ]
     },
     {
       "kind": "tests",
@@ -93,7 +97,10 @@
       "declared_in": ".vscode/tasks.json:20",
       "has": "Jellyfin.Api.Tests.csproj",
       "what": "The editor task that runs the tests of the API.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.Api"
+      ]
     },
     {
       "kind": "tests",
@@ -130,7 +137,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Common.Tests/Crc32Tests.cs:10",
       "what": "Tests of MediaBrowser.Common and of the external id parsers.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "MediaBrowser.Common"
+      ]
     },
     {
       "kind": "tests",
@@ -148,7 +158,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Controller.Tests/BaseItemManagerTests.cs:14",
       "what": "Tests of MediaBrowser.Controller.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "MediaBrowser.Controller"
+      ]
     },
     {
       "kind": "tests",
@@ -166,7 +179,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Drawing.Skia.Tests/SkiaEncoderResizeTests.cs:59",
       "what": "Tests of the Skia encoder.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.Drawing.Skia"
+      ]
     },
     {
       "kind": "tests",
@@ -184,7 +200,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Extensions.Tests/CopyToExtensionsTests.cs:20",
       "what": "Tests of Jellyfin.Extensions.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.Extensions"
+      ]
     },
     {
       "kind": "tests",
@@ -202,7 +221,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.LiveTv.Tests/HdHomerunHostTests.cs:47",
       "what": "Tests of Jellyfin.LiveTv.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.LiveTv"
+      ]
     },
     {
       "kind": "tests",
@@ -220,7 +242,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.MediaEncoding.Hls.Tests/Playlist/DynamicHlsPlaylistGeneratorTests.cs:10",
       "what": "Tests of the HLS playlist generator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.MediaEncoding.Hls"
+      ]
     },
     {
       "kind": "tests",
@@ -238,7 +263,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.MediaEncoding.Keyframes.Tests/FfProbe/FfProbeKeyframeExtractorTests.cs:9",
       "what": "Tests of the keyframe extractors.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.MediaEncoding.Keyframes"
+      ]
     },
     {
       "kind": "tests",
@@ -256,7 +284,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.MediaEncoding.Tests/Encoder/ApplePlatformHelperTests.cs:11",
       "what": "Tests of MediaBrowser.MediaEncoding.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "MediaBrowser.MediaEncoding"
+      ]
     },
     {
       "kind": "tests",
@@ -274,7 +305,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Model.Tests/Cryptography/PasswordHashTests.cs:10",
       "what": "Tests of MediaBrowser.Model.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "MediaBrowser.Model"
+      ]
     },
     {
       "kind": "tests",
@@ -292,7 +326,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Naming.Tests/AudioBook/AudioBookFileInfoTests.cs:8",
       "what": "Tests of Emby.Naming.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Emby.Naming"
+      ]
     },
     {
       "kind": "tests",
@@ -310,7 +347,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Networking.Tests/Configuration/NetworkConfigurationTests.cs:8",
       "what": "Tests of Jellyfin.Networking.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.Networking"
+      ]
     },
     {
       "kind": "tests",
@@ -328,7 +368,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Providers.Tests/Books/ComicBookInfoProviderTests.cs:35",
       "what": "Tests of MediaBrowser.Providers.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "MediaBrowser.Providers"
+      ]
     },
     {
       "kind": "tests",
@@ -346,7 +389,11 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Server.Implementations.Tests/Cryptography/CryptographyProviderTests.cs:12",
       "what": "Tests of Emby.Server.Implementations and of Jellyfin.Server.Implementations.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Emby.Server.Implementations",
+        "Jellyfin.Server.Implementations"
+      ]
     },
     {
       "kind": "tests",
@@ -365,7 +412,11 @@
       "evidence": "tests/Jellyfin.Server.Integration.Tests/Controllers/ActivityLogControllerTests.cs:18",
       "what": "Starts the server in process and calls its routes.",
       "note": "The factory sets JELLYFIN_FFMPEG__NOVALIDATION itself and uses a folder of the temporary directory.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.Server",
+        "Jellyfin.Api"
+      ]
     },
     {
       "kind": "tests",
@@ -383,7 +434,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Server.Tests/Migrations/CodeMigrationTests.cs:15",
       "what": "Tests of Jellyfin.Server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Jellyfin.Server"
+      ]
     },
     {
       "kind": "tests",
@@ -401,7 +455,10 @@
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.XbmcMetadata.Tests/Location/MovieNfoLocationTests.cs:13",
       "what": "Tests of MediaBrowser.XbmcMetadata.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "MediaBrowser.XbmcMetadata"
+      ]
     },
     {
       "kind": "starts",
@@ -2550,27 +2607,9 @@
   "gaps": [
     {
       "class": "no_tests",
-      "unit": "Emby.Naming",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Naming.Tests"
-    },
-    {
-      "class": "no_tests",
       "unit": "Emby.Photos",
       "what": "no test inside the project",
       "why": "no test project references it"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Emby.Server.Implementations",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Server.Implementations.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Api",
-      "what": "no test inside the project",
-      "why": "its tests are the projects Jellyfin.Api.Tests and Jellyfin.Server.Integration.Tests"
     },
     {
       "class": "no_tests",
@@ -2580,57 +2619,9 @@
     },
     {
       "class": "no_tests",
-      "unit": "Jellyfin.Server",
-      "what": "no test inside the project",
-      "why": "its tests are the projects Jellyfin.Server.Tests and Jellyfin.Server.Integration.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Server.Implementations",
-      "what": "no test inside the project",
-      "why": "its tests are the projects Jellyfin.Server.Implementations.Tests and Jellyfin.Api.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "MediaBrowser.Common",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Common.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "MediaBrowser.Controller",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Controller.Tests"
-    },
-    {
-      "class": "no_tests",
       "unit": "MediaBrowser.LocalMetadata",
       "what": "no test inside the project",
       "why": "no test project references it directly"
-    },
-    {
-      "class": "no_tests",
-      "unit": "MediaBrowser.MediaEncoding",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.MediaEncoding.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "MediaBrowser.Model",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Model.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "MediaBrowser.Providers",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Providers.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "MediaBrowser.XbmcMetadata",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.XbmcMetadata.Tests"
     },
     {
       "class": "no_tests",
@@ -2655,306 +2646,6 @@
       "unit": "Jellyfin.Drawing",
       "what": "no test inside the project",
       "why": "no test project references it directly"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Drawing.Skia",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Drawing.Skia.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Extensions",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Extensions.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.LiveTv",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.LiveTv.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.MediaEncoding.Hls",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.MediaEncoding.Hls.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.MediaEncoding.Keyframes",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.MediaEncoding.Keyframes.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Networking",
-      "what": "no test inside the project",
-      "why": "its tests are the project Jellyfin.Networking.Tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Emby.Server.Implementations.Fuzz",
-      "what": "no test",
-      "why": "a fuzz harness"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Api.Fuzz",
-      "what": "no test",
-      "why": "a fuzz harness"
-    },
-    {
-      "class": "not_started",
-      "unit": "Emby.Naming",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Emby.Photos",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Emby.Server.Implementations",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Api",
-      "what": "not started",
-      "why": "a library of the server: its controllers run in Jellyfin.Server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Data",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Server.Implementations",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "MediaBrowser.Common",
-      "what": "not started",
-      "why": "a library of the server and of the plugins"
-    },
-    {
-      "class": "not_started",
-      "unit": "MediaBrowser.Controller",
-      "what": "not started",
-      "why": "a library of the server and of the plugins"
-    },
-    {
-      "class": "not_started",
-      "unit": "MediaBrowser.LocalMetadata",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "MediaBrowser.MediaEncoding",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "MediaBrowser.Model",
-      "what": "not started",
-      "why": "a library of the server and of the plugins"
-    },
-    {
-      "class": "not_started",
-      "unit": "MediaBrowser.Providers",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "MediaBrowser.XbmcMetadata",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.CodeAnalysis",
-      "what": "not started",
-      "why": "an analyzer the compiler loads in a Debug build"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Database.Implementations",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Database.Providers.Sqlite",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Drawing",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Drawing.Skia",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Extensions",
-      "what": "not started",
-      "why": "a library of the server and of the plugins"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.LiveTv",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.MediaEncoding.Hls",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.MediaEncoding.Keyframes",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Networking",
-      "what": "not started",
-      "why": "a library of the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Api.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Common.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Controller.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Drawing.Skia.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Extensions.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.LiveTv.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.MediaEncoding.Hls.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.MediaEncoding.Keyframes.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.MediaEncoding.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Model.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Naming.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Networking.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Providers.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Server.Implementations.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Server.Integration.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.Server.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "not_started",
-      "unit": "Jellyfin.XbmcMetadata.Tests",
-      "what": "not started",
-      "why": "a test project"
-    },
-    {
-      "class": "no_debug",
-      "unit": "Emby.Server.Implementations.Fuzz",
-      "what": "no debug command",
-      "why": "none is declared and the runtime has no documented attach flag"
-    },
-    {
-      "class": "no_debug",
-      "unit": "Jellyfin.Api.Fuzz",
-      "what": "no debug command",
-      "why": "none is declared and the runtime has no documented attach flag"
     },
     {
       "class": "no_ui_tests",

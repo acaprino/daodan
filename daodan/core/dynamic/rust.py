@@ -15,8 +15,9 @@ callee, the call site's position) in an unprivileged container (no ptrace, perf 
 - rustc's stable options: `-C instrument-coverage` counts regions, not calls; `#[track_caller]` gives a callee
   its caller's place but would need a rewrite of every function and is refused on closures (nightly) and on
   `extern` functions. A recorder of Daodan's would see less than Callgrind.
-- perf, the sampler the toolchain documents, needs `perf_event_open`, which Docker's default seccomp profile
-  blocks, and misses short calls: no second source is needed beside an exact one.
+- perf, the sampler the toolchain documents, needs `perf_event_open`, which the engine's default seccomp profile
+  blocks (measured on Docker, not yet on Kiri), and misses short calls: no second source is needed beside an
+  exact one.
 
 `plan` reads the pre-map alone: `cargo test --workspace --no-fail-fast` at the root of each Cargo workspace,
 and of each crate outside one, whose crates hold a test (a `#[test]`-like attribute, or a file in `tests/`); the

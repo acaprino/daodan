@@ -1,0 +1,381 @@
+{
+  "cases": [
+    {
+      "case": "actual",
+      "start_modules": 5,
+      "start_modules_covered": 1,
+      "surfaces": 7,
+      "surfaces_covered": 1,
+      "test_modules": 5,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 2,
+      "starts_given": 30,
+      "starts_stray": 12,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [
+          {
+            "units": [
+              "@actual-app/sync-server"
+            ],
+            "kind": "starts",
+            "surface": "web",
+            "root": ".",
+            "argv": [
+              "yarn",
+              "start:server-dev"
+            ],
+            "port": 5006,
+            "declared_in": "package.json:24"
+          }
+        ],
+        "launcher": []
+      }
+    },
+    {
+      "case": "biff",
+      "start_modules": 1,
+      "start_modules_covered": 0,
+      "surfaces": 1,
+      "surfaces_covered": 0,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 0,
+      "starts_stray": 0,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "czkawka",
+      "start_modules": 4,
+      "start_modules_covered": 0,
+      "surfaces": 4,
+      "surfaces_covered": 0,
+      "test_modules": 4,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 0,
+      "starts_stray": 0,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "fiber-go-template",
+      "start_modules": 1,
+      "start_modules_covered": 0,
+      "surfaces": 1,
+      "surfaces_covered": 0,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 0,
+      "starts_stray": 0,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "healthchecks",
+      "start_modules": 1,
+      "start_modules_covered": 0,
+      "surfaces": 1,
+      "surfaces_covered": 0,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 3,
+      "starts_stray": 2,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "javapoet",
+      "start_modules": 0,
+      "start_modules_covered": 0,
+      "surfaces": 0,
+      "surfaces_covered": 0,
+      "test_modules": 0,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 0,
+      "starts_stray": 0,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "linkding",
+      "start_modules": 1,
+      "start_modules_covered": 0,
+      "surfaces": 1,
+      "surfaces_covered": 0,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 9,
+      "starts_stray": 7,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "mealie",
+      "start_modules": 2,
+      "start_modules_covered": 0,
+      "surfaces": 2,
+      "surfaces_covered": 0,
+      "test_modules": 2,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 7,
+      "starts_stray": 3,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "otel-demo",
+      "start_modules": 14,
+      "start_modules_covered": 0,
+      "surfaces": 14,
+      "surfaces_covered": 0,
+      "test_modules": 14,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 1,
+      "starts_given": 23,
+      "starts_stray": 22,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "python-semver",
+      "start_modules": 1,
+      "start_modules_covered": 0,
+      "surfaces": 1,
+      "surfaces_covered": 0,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 1,
+      "starts_stray": 0,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "simplenote-electron",
+      "start_modules": 1,
+      "start_modules_covered": 0,
+      "surfaces": 2,
+      "surfaces_covered": 0,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 3,
+      "starts_stray": 1,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    },
+    {
+      "case": "tududi",
+      "start_modules": 1,
+      "start_modules_covered": 1,
+      "surfaces": 1,
+      "surfaces_covered": 1,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 1,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 18,
+      "starts_stray": 1,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [
+          {
+            "units": [
+              "tududi"
+            ],
+            "kind": "starts",
+            "surface": "web",
+            "root": ".",
+            "argv": [
+              "npm",
+              "start"
+            ],
+            "port": 8080,
+            "declared_in": "package.json:9",
+            "prepare": {
+              "root": ".",
+              "argv": [
+                "docker",
+                "compose",
+                "-f",
+                "docker-compose.dev.yml",
+                "up",
+                "-d",
+                "db"
+              ],
+              "declared_in": "README.md:263"
+            }
+          }
+        ],
+        "launcher": [
+          {
+            "units": [
+              "tududi"
+            ],
+            "kind": "starts",
+            "surface": "web",
+            "root": ".",
+            "argv": [
+              "npm",
+              "start"
+            ],
+            "port": 8080,
+            "declared_in": "package.json:9",
+            "prepare": {
+              "root": ".",
+              "argv": [
+                "docker",
+                "compose",
+                "-f",
+                "docker-compose.dev.yml",
+                "up",
+                "-d",
+                "db"
+              ],
+              "declared_in": "README.md:263"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case": "zls",
+      "start_modules": 1,
+      "start_modules_covered": 0,
+      "surfaces": 1,
+      "surfaces_covered": 0,
+      "test_modules": 1,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 0,
+      "starts_given": 0,
+      "starts_stray": 0,
+      "tests_given": 0,
+      "exclusive": {
+        "declared": [],
+        "launcher": []
+      }
+    }
+  ],
+  "all": {
+    "start_modules": 33,
+    "start_modules_covered": 2,
+    "surfaces": 36,
+    "surfaces_covered": 2,
+    "test_modules": 33,
+    "test_modules_covered": 0,
+    "builds": 0,
+    "builds_right": 0,
+    "prepares": 1,
+    "prepares_right": 0,
+    "start_gap_only": 3,
+    "starts_given": 94,
+    "starts_stray": 48,
+    "tests_given": 0
+  },
+  "exclusive_projects": {
+    "declared": [
+      "actual",
+      "tududi"
+    ],
+    "launcher": [
+      "tududi"
+    ]
+  },
+  "threshold_met": {
+    "declared": true,
+    "launcher": false
+  },
+  "unimplemented": [
+    "entry_point",
+    "framework_default"
+  ]
+}

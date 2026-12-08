@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/JunkFood02/Seal",
+  "commit": "5a4f5fb920e668424b4ffffa321d36f269c2e019",
+  "licence": "GPL-3.0-only (root LICENSE; README.md also states a name/trademark restriction for derivative downloader apps); vendored color/src/main/java/io/material/ and app/src/main/java/com/junkfood/seal/ui/common/motion/{MaterialSharedAxis,MotionConstants}.kt are Apache-2.0",
+  "why": "Native Android Jetpack Compose and Material 3 video/audio downloader wrapping embedded yt-dlp, FFmpeg, and aria2c via youtubedl-android; multi-module Gradle build (:app, :color, :buildSrc) with version catalog, product flavors, KSP Room SQLite database, MMKV store, foreground service, share-intent overlay activity, and WebView cookie extraction."
+}

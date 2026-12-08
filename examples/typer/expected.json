@@ -1,0 +1,128 @@
+{
+  "languages": [
+    {
+      "path": "typer/cli.py",
+      "language": "Python"
+    },
+    {
+      "path": "typer/main.py",
+      "language": "Python"
+    },
+    {
+      "path": "scripts/docs.py",
+      "language": "Python"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "typer",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "typer"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "typer/__main__.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "Python",
+      "version": "3.11",
+      "declared_in": ".python-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "typer",
+      "name": "pydantic",
+      "declared": ">=2.5.3",
+      "resolved": "2.14.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "shellingham",
+      "declared": ">=1.3.0",
+      "resolved": "1.5.4",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "rich",
+      "declared": ">=13.8.0",
+      "resolved": "15.0.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "annotated-doc",
+      "declared": ">=0.0.2",
+      "resolved": "0.0.5",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "colorama",
+      "declared": null,
+      "resolved": "0.4.6",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml",
+      "marker": "platform_system == 'Windows'"
+    },
+    {
+      "unit": "typer",
+      "name": "pytest",
+      "declared": ">=9.0.0",
+      "resolved": "9.1.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "zensical",
+      "declared": ">=0.0.42",
+      "resolved": "0.0.67",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "frameworks": [],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The declared workflows use the native package toolchain."
+  },
+  "traps": [
+    "The installed typer console script executes a file/module chosen by the user. README main.py examples are snippets supplied by the user.",
+    "The CLI and imported Python library have no service port. Port 8008 belongs to the developer documentation preview."
+  ]
+}

@@ -80,7 +80,10 @@
         "declared_in": "build.zig:256",
         "runner": "zig test",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "The Zig Language Server, which answers Language Server Protocol requests from editors over stdio."
     }
   ],
   "module_edges": [],

@@ -1,588 +1,1211 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "fluent-m3u8",
- "modules": [
-  {
-   "name": null,
-   "root": ".",
-   "tool": "pip",
-   "manifest": "requirements.txt",
-   "lockfile": null,
-   "languages": ["python", "xml", "qmake", "inno-setup", "yaml", "svg", "markdown"],
-   "toolchains": [
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/build-Windows.yml:19"},
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/build-Linux.yml:19"},
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/build-macOS-Apple.yml:20"},
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/build-macOS-Intel.yml:24"},
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/release.yml:20"}
-   ],
-   "technologies": [
-    "python",
-    "pyside6",
-    "qt6",
-    "qfluentwidgets",
-    "qframelesswindow",
-    "sqlite",
-    "m3u8",
-    "mpegdash",
-    "requests",
-    "ffmpeg-python",
-    "ffmpeg",
-    "n_m3u8dl-re",
-    "mp4decrypt",
-    "shaka-packager",
-    "nuitka",
-    "pyinstaller",
-    "inno-setup",
-    "qmake",
-    "unittest",
-    "pyobjc",
-    "github-actions",
-    "pip",
-    "homebrew"
-   ],
-   "start": {"command": "python Fluent-M3U8.py", "declared_in": "README.md:56"},
-   "test": {"command": "python -m unittest discover -s tests", "declared_in": "requirements.txt:1", "runner": "unittest", "source": "convention"}
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "registry": "sqlite",
-   "type": "database",
-   "declared_in": ["app/common/database/db_initializer.py:20", "app/common/setting.py:30"],
-   "used_by": [
-    "app/common/database/db_initializer.py::DBInitializer.init",
-    "app/common/database/dao/dao_base.py::DaoBase",
-    "app/common/database/dao/task_dao.py::TaskDao",
-    "app/common/database/service/task_service.py::TaskService",
-    "app/view/main_window.py::MainWindow.initDatabase",
-    "app/view/main_window.py::MainWindow.onExit"
-   ]
-  },
-  {
-   "name": "N_m3u8DL-RE",
-   "type": "altro",
-   "declared_in": ["app/common/config.py:43", "tools/README.md:3"],
-   "used_by": [
-    "app/service/m3u8dl_service.py::M3U8DLService.download",
-    "app/service/m3u8dl_service.py::M3U8DLService.terminateTask",
-    "app/service/m3u8dl_service.py::M3U8DLService.stopLiveTask",
-    "app/service/m3u8dl_service.py::M3U8DLService.clearTasks"
-   ]
-  },
-  {
-   "registry": "ffmpeg",
-   "type": "altro",
-   "declared_in": ["app/common/config.py:44", "requirements.txt:6", "tools/README.md:3"],
-   "used_by": [
-    "app/service/ffmpeg_service.py::FFmpegService.saveVideoCover",
-    "app/service/ffmpeg_service.py::patched_run_async",
-    "app/components/config_card.py::DecryptionConfigCard"
-   ]
-  },
-  {
-   "name": "Media stream servers",
-   "type": "servizio o API",
-   "declared_in": ["app/common/media_parser.py:83", "app/common/media_parser.py:122", "app/service/m3u8dl_service.py:233"],
-   "used_by": [
-    "app/common/media_parser.py::M3U8MediaParser._parse",
-    "app/common/media_parser.py::MPDMediaParser._parse",
-    "app/service/m3u8dl_service.py::M3U8DLService.download"
-   ]
-  },
-  {
-   "registry": "github",
-   "type": "servizio o API",
-   "url": "https://api.github.com/repos/zhiyiYo/Fluent-M3U8/releases/latest",
-   "declared_in": [
-    "app/service/version_service.py:23",
-    "app/common/setting.py:15",
-    "app/common/setting.py:16",
-    "app/common/setting.py:17",
-    "app/components/info_card.py:26",
-    ".github/workflows/release.yml:34",
-    ".github/workflows/release.yml:67",
-    ".github/workflows/release.yml:75"
-   ],
-   "used_by": [
-    "app/service/version_service.py::VersionService.getLatestVersion",
-    "app/view/main_window.py::MainWindow.onVersionInfoFetched",
-    "app/view/main_window.py::MainWindow.onAppError",
-    "app/view/main_window.py::MainWindow.initMenuBar",
-    "app/view/setting_interface.py::SettingInterface._connectSignalToSlot",
-    "app/components/info_card.py::M3U8DLInfoCard",
-    ".github/workflows/build-Windows.yml",
-    ".github/workflows/build-Linux.yml",
-    ".github/workflows/build-macOS-Apple.yml",
-    ".github/workflows/build-macOS-Intel.yml",
-    ".github/workflows/release.yml"
-   ]
-  },
-  {
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/build-Windows.yml:1",
-    ".github/workflows/build-Linux.yml:1",
-    ".github/workflows/build-macOS-Apple.yml:1",
-    ".github/workflows/build-macOS-Intel.yml:1",
-    ".github/workflows/release.yml:1"
-   ],
-   "used_by": [
-    ".github/workflows/build-Windows.yml",
-    ".github/workflows/build-Linux.yml",
-    ".github/workflows/build-macOS-Apple.yml",
-    ".github/workflows/build-macOS-Intel.yml",
-    ".github/workflows/release.yml"
-   ]
-  },
-  {
-   "name": "PyPI",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/build-Windows.yml:23",
-    ".github/workflows/build-Linux.yml:23",
-    ".github/workflows/build-macOS-Apple.yml:24",
-    ".github/workflows/build-macOS-Intel.yml:28",
-    ".github/workflows/release.yml:24"
-   ],
-   "used_by": [
-    ".github/workflows/build-Windows.yml",
-    ".github/workflows/build-Linux.yml",
-    ".github/workflows/build-macOS-Apple.yml",
-    ".github/workflows/build-macOS-Intel.yml",
-    ".github/workflows/release.yml"
-   ]
-  },
-  {
-   "name": "Fluent M3U8 website",
-   "type": "servizio o API",
-   "url": "https://fluent-m3u8.org",
-   "declared_in": ["app/common/setting.py:14", "app/common/setting.py:18", "Fluent-M3U8.iss:7"],
-   "used_by": [
-    "app/view/setting_interface.py::SettingInterface",
-    "app/view/main_window.py::MainWindow.initMenuBar"
-   ]
-  },
-  {
-   "name": "Afdian",
-   "type": "servizio o API",
-   "url": "https://afdian.com/a/zhiyiYo",
-   "declared_in": ["app/common/setting.py:19", ".github/FUNDING.yml:13"],
-   "used_by": ["app/view/main_window.py::MainWindow.support"]
-  },
-  {
-   "name": "Ko-fi",
-   "type": "servizio o API",
-   "url": "https://ko-fi.com/zhiyiyo",
-   "declared_in": ["app/common/setting.py:21", ".github/FUNDING.yml:6"],
-   "used_by": ["app/view/main_window.py::MainWindow.support"]
-  },
-  {
-   "name": "Bilibili",
-   "type": "servizio o API",
-   "url": "https://www.bilibili.com/video/BV1SHNDebE2d",
-   "declared_in": ["app/common/setting.py:20"],
-   "used_by": ["app/view/main_window.py::MainWindow.initMenuBar"]
-  },
-  {
-   "name": "Homebrew",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/build-macOS-Intel.yml:18",
-    ".github/workflows/build-macOS-Intel.yml:40",
-    ".github/workflows/release.yml:165",
-    ".github/workflows/release.yml:187"
-   ],
-   "used_by": [
-    ".github/workflows/build-macOS-Intel.yml",
-    ".github/workflows/release.yml"
-   ]
-  }
- ],
- "entry_points": {
-  "main": [
-   {"module": ".", "symbol": "Fluent-M3U8.py::app", "at": "Fluent-M3U8.py:25", "how": "python Fluent-M3U8.py (README.md:56); starts SingletonApplication and MainWindow"},
-   {"module": ".", "symbol": "deploy.py", "at": "deploy.py:52", "how": "python deploy.py (README.md:64, CI workflows); invokes Nuitka on Windows/macOS and PyInstaller on Linux"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "fluent-m3u8",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pip",
+      "manifest": "requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "xml",
+        "qmake",
+        "inno-setup",
+        "yaml",
+        "svg",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/build-Windows.yml:19"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/build-Linux.yml:19"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:20"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:24"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/release.yml:20"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pyside6",
+        "qt6",
+        "qfluentwidgets",
+        "qframelesswindow",
+        "sqlite",
+        "m3u8",
+        "mpegdash",
+        "requests",
+        "ffmpeg-python",
+        "ffmpeg",
+        "n_m3u8dl-re",
+        "mp4decrypt",
+        "shaka-packager",
+        "nuitka",
+        "pyinstaller",
+        "inno-setup",
+        "qmake",
+        "unittest",
+        "pyobjc",
+        "github-actions",
+        "pip",
+        "homebrew"
+      ],
+      "start": {
+        "command": "python Fluent-M3U8.py",
+        "declared_in": "README.md:56"
+      },
+      "test": {
+        "command": "python -m unittest discover -s tests",
+        "declared_in": "requirements.txt:1",
+        "runner": "unittest",
+        "source": "convention"
+      },
+      "runnable": true,
+      "type": "desktop",
+      "description": "Fluent M3U8, a PySide6 and QFluentWidgets desktop app that downloads M3U8 and DASH streams by driving N_m3u8DL-RE and FFmpeg, with its task history in SQLite."
+    }
   ],
-  "screen": [
-   {"module": ".", "title": "Fluent M3U8", "symbol": "app/view/main_window.py::MainWindow", "at": "app/view/main_window.py:29", "kind": "MSFluentWindow shell hosting navigation, splash screen, system tray, and macOS menu bar"},
-   {"module": ".", "title": "Home", "symbol": "app/view/home_interface.py::HomeInterface", "at": "app/view/home_interface.py:18", "kind": "sub-interface for stream URL/batch input and download configuration cards"},
-   {"module": ".", "title": "Task", "symbol": "app/view/task_interface.py::TaskInterface", "at": "app/view/task_interface.py:24", "kind": "sub-interface with Downloading, Finished, and Failed tabs"},
-   {"module": ".", "title": "Settings", "symbol": "app/view/setting_interface.py::SettingInterface", "at": "app/view/setting_interface.py:30", "kind": "sub-interface for personalization, binary paths, updates, and about links"}
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "app/common/database/db_initializer.py:20",
+        "app/common/setting.py:30"
+      ],
+      "used_by": [
+        "app/common/database/db_initializer.py::DBInitializer.init",
+        "app/common/database/dao/dao_base.py::DaoBase",
+        "app/common/database/dao/task_dao.py::TaskDao",
+        "app/common/database/service/task_service.py::TaskService",
+        "app/view/main_window.py::MainWindow.initDatabase",
+        "app/view/main_window.py::MainWindow.onExit"
+      ]
+    },
+    {
+      "name": "N_m3u8DL-RE",
+      "type": "altro",
+      "declared_in": [
+        "app/common/config.py:43",
+        "tools/README.md:3"
+      ],
+      "used_by": [
+        "app/service/m3u8dl_service.py::M3U8DLService.download",
+        "app/service/m3u8dl_service.py::M3U8DLService.terminateTask",
+        "app/service/m3u8dl_service.py::M3U8DLService.stopLiveTask",
+        "app/service/m3u8dl_service.py::M3U8DLService.clearTasks"
+      ]
+    },
+    {
+      "registry": "ffmpeg",
+      "type": "altro",
+      "declared_in": [
+        "app/common/config.py:44",
+        "requirements.txt:6",
+        "tools/README.md:3"
+      ],
+      "used_by": [
+        "app/service/ffmpeg_service.py::FFmpegService.saveVideoCover",
+        "app/service/ffmpeg_service.py::patched_run_async",
+        "app/components/config_card.py::DecryptionConfigCard"
+      ]
+    },
+    {
+      "name": "Media stream servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/common/media_parser.py:83",
+        "app/common/media_parser.py:122",
+        "app/service/m3u8dl_service.py:233"
+      ],
+      "used_by": [
+        "app/common/media_parser.py::M3U8MediaParser._parse",
+        "app/common/media_parser.py::MPDMediaParser._parse",
+        "app/service/m3u8dl_service.py::M3U8DLService.download"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com/repos/zhiyiYo/Fluent-M3U8/releases/latest",
+      "declared_in": [
+        "app/service/version_service.py:23",
+        "app/common/setting.py:15",
+        "app/common/setting.py:16",
+        "app/common/setting.py:17",
+        "app/components/info_card.py:26",
+        ".github/workflows/release.yml:34",
+        ".github/workflows/release.yml:67",
+        ".github/workflows/release.yml:75"
+      ],
+      "used_by": [
+        "app/service/version_service.py::VersionService.getLatestVersion",
+        "app/view/main_window.py::MainWindow.onVersionInfoFetched",
+        "app/view/main_window.py::MainWindow.onAppError",
+        "app/view/main_window.py::MainWindow.initMenuBar",
+        "app/view/setting_interface.py::SettingInterface._connectSignalToSlot",
+        "app/components/info_card.py::M3U8DLInfoCard",
+        ".github/workflows/build-Windows.yml",
+        ".github/workflows/build-Linux.yml",
+        ".github/workflows/build-macOS-Apple.yml",
+        ".github/workflows/build-macOS-Intel.yml",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-Windows.yml:1",
+        ".github/workflows/build-Linux.yml:1",
+        ".github/workflows/build-macOS-Apple.yml:1",
+        ".github/workflows/build-macOS-Intel.yml:1",
+        ".github/workflows/release.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/build-Windows.yml",
+        ".github/workflows/build-Linux.yml",
+        ".github/workflows/build-macOS-Apple.yml",
+        ".github/workflows/build-macOS-Intel.yml",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-Windows.yml:23",
+        ".github/workflows/build-Linux.yml:23",
+        ".github/workflows/build-macOS-Apple.yml:24",
+        ".github/workflows/build-macOS-Intel.yml:28",
+        ".github/workflows/release.yml:24"
+      ],
+      "used_by": [
+        ".github/workflows/build-Windows.yml",
+        ".github/workflows/build-Linux.yml",
+        ".github/workflows/build-macOS-Apple.yml",
+        ".github/workflows/build-macOS-Intel.yml",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "Fluent M3U8 website",
+      "type": "servizio o API",
+      "url": "https://fluent-m3u8.org",
+      "declared_in": [
+        "app/common/setting.py:14",
+        "app/common/setting.py:18",
+        "Fluent-M3U8.iss:7"
+      ],
+      "used_by": [
+        "app/view/setting_interface.py::SettingInterface",
+        "app/view/main_window.py::MainWindow.initMenuBar"
+      ]
+    },
+    {
+      "name": "Afdian",
+      "type": "servizio o API",
+      "url": "https://afdian.com/a/zhiyiYo",
+      "declared_in": [
+        "app/common/setting.py:19",
+        ".github/FUNDING.yml:13"
+      ],
+      "used_by": [
+        "app/view/main_window.py::MainWindow.support"
+      ]
+    },
+    {
+      "name": "Ko-fi",
+      "type": "servizio o API",
+      "url": "https://ko-fi.com/zhiyiyo",
+      "declared_in": [
+        "app/common/setting.py:21",
+        ".github/FUNDING.yml:6"
+      ],
+      "used_by": [
+        "app/view/main_window.py::MainWindow.support"
+      ]
+    },
+    {
+      "name": "Bilibili",
+      "type": "servizio o API",
+      "url": "https://www.bilibili.com/video/BV1SHNDebE2d",
+      "declared_in": [
+        "app/common/setting.py:20"
+      ],
+      "used_by": [
+        "app/view/main_window.py::MainWindow.initMenuBar"
+      ]
+    },
+    {
+      "name": "Homebrew",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-macOS-Intel.yml:18",
+        ".github/workflows/build-macOS-Intel.yml:40",
+        ".github/workflows/release.yml:165",
+        ".github/workflows/release.yml:187"
+      ],
+      "used_by": [
+        ".github/workflows/build-macOS-Intel.yml",
+        ".github/workflows/release.yml"
+      ]
+    }
   ],
-  "action": [
-   {"module": ".", "label": "Download URL input", "in": "app/components/config_card.py", "at": "app/components/config_card.py:192", "handler": "app/components/config_card.py::BasicConfigCard._onUrlChanged", "does": "parses M3U8/MPD stream metadata asynchronously and toggles Download button state"},
-   {"module": ".", "label": "File Name input", "in": "app/components/config_card.py", "at": "app/components/config_card.py:194", "handler": "app/components/config_card.py::BasicConfigCard._onTextChanged", "does": "enables or disables the Download button"},
-   {"module": ".", "label": "Save Folder Choose button", "in": "app/components/config_card.py", "at": "app/components/config_card.py:195", "handler": "app/components/config_card.py::BasicConfigCard._chooseSaveFolder", "does": "opens folder picker and saves cfg.saveFolder"},
-   {"module": ".", "label": "Download Threads spinbox", "in": "app/components/config_card.py", "at": "app/components/config_card.py:196", "does": "persists cfg.threadCount"},
-   {"module": ".", "label": "Download button", "in": "app/view/home_interface.py", "at": "app/view/home_interface.py:152", "handler": "app/view/home_interface.py::HomeInterface._onDownloadButtonClicked", "does": "collects CLI options from all six config cards and calls m3u8Service.download"},
-   {"module": ".", "label": "Drag-and-drop .txt batch file", "in": "app/view/home_interface.py", "at": "app/view/home_interface.py:138", "handler": "app/view/home_interface.py::HomeInterface.dropEvent", "does": "populates Download URL input with dropped .txt batch file path"},
-   {"module": ".", "label": "Nilaoda hyperlink", "in": "app/components/info_card.py", "at": "app/components/info_card.py:25", "does": "opens https://github.com/nilaoda/N_m3u8DL-RE in default browser"},
-   {"module": ".", "label": "Advance Settings controls", "in": "app/components/config_card.py", "at": "app/components/config_card.py:415", "handler": "app/components/config_card.py::AdvanceConfigCard._connectSignalToSlot", "does": "persists speed limit, timeout, retry count, subtitle format, HTTP headers, and switch toggles to QConfig"},
-   {"module": ".", "label": "System Proxy switch", "in": "app/components/config_card.py", "at": "app/components/config_card.py:462", "does": "enables or disables Custom Proxy input and persists cfg.useSystemProxy"},
-   {"module": ".", "label": "Decryption Engine selector", "in": "app/components/config_card.py", "at": "app/components/config_card.py:679", "handler": "app/components/config_card.py::DecryptionConfigCard._onEngineChanged", "does": "switches engine icon and persists cfg.decryptionEngine"},
-   {"module": ".", "label": "Choose decryption engine binary", "in": "app/components/config_card.py", "at": "app/components/config_card.py:680", "handler": "app/components/config_card.py::DecryptionConfigCard._onChooseEngineButtonClicked", "does": "opens file dialog and persists cfg.decryptionBinaryPath"},
-   {"module": ".", "label": "Choose key text file", "in": "app/components/config_card.py", "at": "app/components/config_card.py:681", "handler": "app/components/config_card.py::DecryptionConfigCard._onChooseKeyTextFileButtonClicked", "does": "selects a KID:KEY text file for --key-text-file"},
-   {"module": ".", "label": "Live Settings switches and record limit", "in": "app/components/config_card.py", "at": "app/components/config_card.py:535", "handler": "app/components/config_card.py::LiveConfigCard.parseOptions", "does": "persists live merge/segment/mux/VTT toggles to QConfig and supplies live recording CLI flags"},
-   {"module": ".", "label": "Mux Settings inputs", "in": "app/components/config_card.py", "at": "app/components/config_card.py:730", "handler": "app/components/config_card.py::MuxConfigCard.parseOptions", "does": "persists cfg.muxAfterDone and collects --mux-after-done / --mux-import flags"},
-   {"module": ".", "label": "Task status tabs (Downloading / Finished / Failed)", "in": "app/view/task_interface.py", "at": "app/view/task_interface.py:98", "handler": "app/view/task_interface.py::TaskInterface._onCurrentWidgetChanged", "does": "switches stacked task view and clears selection mode"},
-   {"module": ".", "label": "Batch Restart selected tasks", "in": "app/view/task_interface.py", "at": "app/view/task_interface.py:277", "handler": "app/view/task_interface.py::TaskCardView._restartSelectedTasks", "does": "re-queues all checked finished or failed tasks"},
-   {"module": ".", "label": "Batch Delete selected tasks", "in": "app/view/task_interface.py", "at": "app/view/task_interface.py:278", "handler": "app/view/task_interface.py::TaskCardView._removeSelectedTasks", "does": "confirms deletion and removes all checked tasks"},
-   {"module": ".", "label": "Batch Select All / Cancel", "in": "app/view/task_interface.py", "at": "app/view/task_interface.py:279", "handler": "app/view/task_interface.py::TaskCardView.selectAll", "does": "selects all cards in current view or exits selection mode"},
-   {"module": ".", "label": "VOD task Show in folder / Remove task", "in": "app/components/task_card.py", "at": "app/components/task_card.py:168", "handler": "app/components/task_card.py::VODDownloadingTaskCard._onOpenButtonClicked", "does": "reveals temporary download folder or terminates and deletes running VOD task"},
-   {"module": ".", "label": "Live task Show in folder / Stop recording / Remove task", "in": "app/components/task_card.py", "at": "app/components/task_card.py:504", "handler": "app/components/task_card.py::LiveDownloadingTaskCard._onStopButtonClicked", "does": "stops live recording cleanly, reveals temp folder, or removes active live task"},
-   {"module": ".", "label": "Finished task Restart / Show in folder / Remove task", "in": "app/components/task_card.py", "at": "app/components/task_card.py:293", "handler": "app/components/task_card.py::SuccessTaskCard._onOpenButtonClicked", "does": "re-downloads, opens saved video in OS file manager, or deletes task row and optional video file"},
-   {"module": ".", "label": "Failed task Restart / View log / Remove task", "in": "app/components/task_card.py", "at": "app/components/task_card.py:384", "handler": "app/components/task_card.py::FailedTaskCard._onLogButtonClicked", "does": "re-downloads, opens per-task log file, or deletes failed task row and optional temp folder"},
-   {"module": ".", "label": "Personalization and preference cards", "in": "app/view/setting_interface.py", "at": "app/view/setting_interface.py:243", "handler": "app/view/setting_interface.py::SettingInterface._onAccentColorChanged", "does": "updates theme, accent color, interface zoom, language, auto-reset link, and startup update check in QConfig"},
-   {"module": ".", "label": "Choose N_m3u8DL-RE binary", "in": "app/view/setting_interface.py", "at": "app/view/setting_interface.py:239", "handler": "app/view/setting_interface.py::SettingInterface._onM3U8DLPathCardClicked", "does": "selects N_m3u8DL-RE executable and saves cfg.m3u8dlPath"},
-   {"module": ".", "label": "Choose FFmpeg binary", "in": "app/view/setting_interface.py", "at": "app/view/setting_interface.py:240", "handler": "app/view/setting_interface.py::SettingInterface._onFFmpegPathCardClicked", "does": "selects ffmpeg executable and saves cfg.ffmpegPath"},
-   {"module": ".", "label": "Check update button", "in": "app/view/setting_interface.py", "at": "app/view/setting_interface.py:247", "does": "emits signalBus.checkUpdateSig to query GitHub Releases"},
-   {"module": ".", "label": "Open help page / Provide feedback", "in": "app/view/setting_interface.py", "at": "app/view/setting_interface.py:250", "does": "opens https://fluent-m3u8.org or GitHub Issues in browser"},
-   {"module": ".", "label": "Sponsor navigation item", "in": "app/view/main_window.py", "at": "app/view/main_window.py:69", "handler": "app/view/main_window.py::MainWindow.support", "does": "opens Afdian (zh_CN) or Ko-fi (other locales) in browser"},
-   {"module": ".", "label": "System tray Show panel / Exit", "in": "app/components/system_tray_icon.py", "at": "app/components/system_tray_icon.py:21", "does": "restores main window via signalBus.appMessageSig or exits QApplication"},
-   {"module": ".", "label": "System tray notification click", "in": "app/view/main_window.py", "at": "app/view/main_window.py:62", "handler": "app/view/main_window.py::MainWindow.onSystemTrayMessageClicked", "does": "switches to Task interface Finished tab"},
-   {"module": ".", "label": "macOS menu bar File and Help actions", "in": "app/view/main_window.py", "at": "app/view/main_window.py:108", "handler": "app/view/main_window.py::MainWindow.openFile", "does": "opens local txt/m3u8/mpd file, switches to Settings, closes window, or opens docs/video/feedback/sponsor URLs"}
-  ],
-  "event": [
-   {"module": ".", "what": "QLocalServer newConnection from second process", "symbol": "app/common/application.py::SingletonApplication.__onNewConnection", "at": "app/common/application.py:42"},
-   {"module": ".", "what": "QProcess readyRead stdout progress output from N_m3u8DL-RE", "symbol": "app/service/m3u8dl_service.py::M3U8DLService._onDownloadMessage", "at": "app/service/m3u8dl_service.py:231"},
-   {"module": ".", "what": "QProcess finished exit callback for N_m3u8DL-RE", "symbol": "app/service/m3u8dl_service.py::M3U8DLService._onDownloadFinished", "at": "app/service/m3u8dl_service.py:232"},
-   {"module": ".", "what": "QApplication aboutToQuit cleanup", "symbol": "app/view/main_window.py::MainWindow.onExit", "at": "Fluent-M3U8.py:43"},
-   {"module": ".", "what": "MainWindow closeEvent hides window instead of quitting", "symbol": "app/view/main_window.py::MainWindow.closeEvent", "at": "app/view/main_window.py:207"},
-   {"module": ".", "what": "sqlSignalBus.fetchDataSig queues async database call on DatabaseThread", "symbol": "app/common/database/__init__.py::DatabaseThread.onFetchData", "at": "app/common/database/__init__.py:95"},
-   {"module": ".", "what": "sqlSignalBus.dataFetched delivers SQL query results to GUI slots", "symbol": "app/view/main_window.py::MainWindow.onDataFetched", "at": "app/view/main_window.py:101"},
-   {"module": ".", "what": "signalBus.appMessageSig restores window or switches to Home", "symbol": "app/view/main_window.py::MainWindow.onAppMessage", "at": "app/view/main_window.py:57"},
-   {"module": ".", "what": "signalBus.appErrorSig copies traceback to clipboard and shows report dialog", "symbol": "app/view/main_window.py::MainWindow.onAppError", "at": "app/view/main_window.py:56"},
-   {"module": ".", "what": "signalBus.checkUpdateSig launches GitHub update check", "symbol": "app/view/main_window.py::MainWindow.checkUpdate", "at": "app/view/main_window.py:58"},
-   {"module": ".", "what": "m3u8Service download lifecycle signals update TaskInterface and SystemTrayIcon", "symbol": "app/view/task_interface.py::TaskInterface._connectSignalToSlot", "at": "app/view/task_interface.py:107"}
-  ],
-  "hook": [
-   {"module": ".", "symbol": "app/common/application.py::exception_hook", "at": "app/common/application.py:82", "runs": "installed on sys.excepthook to log unhandled exceptions and emit signalBus.appErrorSig"},
-   {"module": ".", "symbol": "app/service/ffmpeg_service.py::patched_run_async", "at": "app/service/ffmpeg_service.py:38", "runs": "monkey-patches ffmpeg._run.run_async to pass CREATE_NO_WINDOW on Windows"}
-  ],
-  "workflow": [
-   {"module": ".", "what": "manual Windows x86_64 Nuitka + Inno Setup build", "at": ".github/workflows/build-Windows.yml:4"},
-   {"module": ".", "what": "manual Linux x86_64/arm64 PyInstaller build", "at": ".github/workflows/build-Linux.yml:4"},
-   {"module": ".", "what": "manual macOS Apple Silicon Nuitka + DMG build", "at": ".github/workflows/build-macOS-Apple.yml:4"},
-   {"module": ".", "what": "manual macOS Intel Nuitka + DMG build", "at": ".github/workflows/build-macOS-Intel.yml:4"},
-   {"module": ".", "what": "release published multi-platform build and GitHub Release upload", "at": ".github/workflows/release.yml:5"}
-  ],
-  "test": [
-   {"module": ".", "at": "tests/test_command_line_parser.py:13", "symbol": "tests/test_command_line_parser.py::TestCommandLineParser.test_binary_merge", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_ffmpeg_service.py:13", "symbol": "tests/test_ffmpeg_service.py::TestFFmpegService.test_get_stream_infos", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_media_parser.py:11", "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_stream_infos", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_media_parser.py:16", "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_empty_stream_infos", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_media_parser.py:21", "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_timer_stream_infos", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_media_parser.py:26", "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_live_stream_infos", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_media_parser.py:31", "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_encrypted_live_stream_infos", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_media_parser.py:37", "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_mpd_stream_infos", "runner": "unittest"},
-   {"module": ".", "at": "tests/test_version_manager.py:13", "symbol": "tests/test_version_manager.py::TestVersionService.test_has_new_version", "runner": "unittest"}
-  ]
- },
- "routes": [],
- "external_calls": [
-  {
-   "caller": "app/service/version_service.py:34",
-   "to": "github",
-   "method": "GET",
-   "path": "/repos/zhiyiYo/Fluent-M3U8/releases/latest",
-   "what": "fetches latest GitHub release tag JSON using OS/env proxy",
-   "used_by": ["app/view/main_window.py:162", "tests/test_version_manager.py:14"]
-  },
-  {
-   "caller": "app/common/media_parser.py:83",
-   "to": "Media stream servers",
-   "method": "GET",
-   "what": "loads remote .m3u8/.m3u playlist via m3u8.load with 3s timeout",
-   "used_by": ["app/components/config_card.py:155", "app/service/m3u8dl_service.py:207", "tests/test_media_parser.py:13"]
-  },
-  {
-   "caller": "app/common/media_parser.py:122",
-   "to": "Media stream servers",
-   "method": "GET",
-   "what": "loads remote .mpd MPEG-DASH manifest via MPEGDASHParser.parse",
-   "used_by": ["app/components/config_card.py:155", "app/service/m3u8dl_service.py:207", "tests/test_media_parser.py:39"]
-  },
-  {
-   "caller": "app/service/m3u8dl_service.py:233",
-   "to": "N_m3u8DL-RE",
-   "what": "spawns local N_m3u8DL-RE executable via QProcess with assembled download options",
-   "used_by": ["app/view/home_interface.py:102", "app/service/download_task_service.py:23"]
-  },
-  {
-   "caller": "app/service/ffmpeg_service.py:50",
-   "to": "ffmpeg",
-   "what": "spawns local ffmpeg executable via ffmpeg-python to extract first video frame as JPEG cover",
-   "used_by": ["app/service/m3u8dl_service.py:305", "tests/test_ffmpeg_service.py:16"]
-  },
-  {
-   "caller": "app/view/main_window.py:171",
-   "to": "github",
-   "what": "opens Fluent-M3U8 GitHub Releases page in default browser when user confirms update"
-  },
-  {
-   "caller": "app/view/main_window.py:127",
-   "to": "github",
-   "what": "opens GitHub Issues page in default browser from unhandled exception dialog"
-  },
-  {
-   "caller": "app/view/main_window.py:114",
-   "to": "github",
-   "what": "opens GitHub Issues page in default browser from macOS Help menu"
-  },
-  {
-   "caller": "app/view/setting_interface.py:251",
-   "to": "github",
-   "what": "opens GitHub Issues page in default browser from Settings Provide feedback card"
-  },
-  {
-   "caller": "app/components/info_card.py:26",
-   "to": "github",
-   "what": "hyperlink to nilaoda/N_m3u8DL-RE GitHub repository on Home info card"
-  },
-  {
-   "caller": "app/view/setting_interface.py:124",
-   "to": "Fluent M3U8 website",
-   "what": "opens https://fluent-m3u8.org from Settings Help HyperlinkCard"
-  },
-  {
-   "caller": "app/view/main_window.py:111",
-   "to": "Fluent M3U8 website",
-   "what": "opens https://fluent-m3u8.org from macOS Help menu Documentation item"
-  },
-  {
-   "caller": "app/view/main_window.py:221",
-   "to": "Afdian",
-   "what": "opens https://afdian.com/a/zhiyiYo in browser when UI language is zh_CN"
-  },
-  {
-   "caller": "app/view/main_window.py:223",
-   "to": "Ko-fi",
-   "what": "opens https://ko-fi.com/zhiyiyo in browser when UI language is not zh_CN"
-  },
-  {
-   "caller": "app/view/main_window.py:113",
-   "to": "Bilibili",
-   "what": "opens Bilibili video tutorial in browser from macOS Help menu"
-  },
-  {
-   "caller": ".github/workflows/build-Windows.yml:23",
-   "to": "PyPI",
-   "what": "installs requirements.txt packages during CI builds"
-  },
-  {
-   "caller": ".github/workflows/build-Linux.yml:23",
-   "to": "PyPI",
-   "what": "installs requirements.txt packages including pyinstaller during Linux CI build"
-  },
-  {
-   "caller": ".github/workflows/build-macOS-Apple.yml:24",
-   "to": "PyPI",
-   "what": "installs requirements.txt packages during macOS Apple Silicon CI build"
-  },
-  {
-   "caller": ".github/workflows/build-macOS-Intel.yml:28",
-   "to": "PyPI",
-   "what": "installs requirements.txt packages during macOS Intel CI build"
-  },
-  {
-   "caller": ".github/workflows/release.yml:24",
-   "to": "PyPI",
-   "what": "installs requirements.txt packages across Windows, macOS, and Linux release jobs"
-  },
-  {
-   "caller": ".github/workflows/release.yml:39",
-   "to": "github",
-   "method": "GET",
-   "what": "downloads zhiyiYo/Fluent-M3U8-Tools v0.2.0 prebuilt archives for Windows, macOS, and Linux"
-  },
-  {
-   "caller": ".github/workflows/release.yml:67",
-   "to": "github",
-   "method": "GET",
-   "what": "downloads Inno Setup ChineseSimplified.isl translation file from raw.githubusercontent.com/jrsoftware/issrc"
-  },
-  {
-   "caller": ".github/workflows/release.yml:75",
-   "to": "github",
-   "what": "uploads Windows ZIP/Setup EXE, macOS DMG, and Linux ZIP release assets via softprops/action-gh-release@v2"
-  },
-  {
-   "caller": ".github/workflows/build-macOS-Intel.yml:40",
-   "to": "Homebrew",
-   "what": "removes and reinstalls openssl@3 around Nuitka build on macOS Intel runner"
-  }
- ],
- "stores": {
-  "sqlite/tbl_task": {
-   "node_type": "entità",
-   "kind": "SQLite table in AppData/database.db",
-   "declared_in": [
-    "app/common/database/dao/task_dao.py:8",
-    "app/common/database/entity/task.py:22",
-    "app/common/database/db_initializer.py:20"
-   ],
-   "writes": [
-    "app/common/database/dao/task_dao.py::TaskDao.createTable",
-    "app/common/database/service/task_service.py::TaskService.add",
-    "app/common/database/service/task_service.py::TaskService.removeById"
-   ],
-   "reads": [
-    "app/common/database/service/task_service.py::TaskService.listBy"
-   ],
-   "through": {
-    "writes": [
-     "app/service/m3u8dl_service.py::M3U8DLService._onDownloadFinished",
-     "app/service/download_task_service.py::DownloadTaskService.removedSuccessTask",
-     "app/service/download_task_service.py::DownloadTaskService.removeFailedTask"
+  "entry_points": {
+    "main": [
+      {
+        "module": ".",
+        "symbol": "Fluent-M3U8.py::app",
+        "at": "Fluent-M3U8.py:25",
+        "how": "python Fluent-M3U8.py (README.md:56); starts SingletonApplication and MainWindow"
+      },
+      {
+        "module": ".",
+        "symbol": "deploy.py",
+        "at": "deploy.py:52",
+        "how": "python deploy.py (README.md:64, CI workflows); invokes Nuitka on Windows/macOS and PyInstaller on Linux"
+      }
     ],
-    "reads": [
-     "app/view/task_interface.py::SuccessTaskView.__init__",
-     "app/view/task_interface.py::FailedTaskView.__init__"
+    "screen": [
+      {
+        "module": ".",
+        "title": "Fluent M3U8",
+        "symbol": "app/view/main_window.py::MainWindow",
+        "at": "app/view/main_window.py:29",
+        "kind": "MSFluentWindow shell hosting navigation, splash screen, system tray, and macOS menu bar"
+      },
+      {
+        "module": ".",
+        "title": "Home",
+        "symbol": "app/view/home_interface.py::HomeInterface",
+        "at": "app/view/home_interface.py:18",
+        "kind": "sub-interface for stream URL/batch input and download configuration cards"
+      },
+      {
+        "module": ".",
+        "title": "Task",
+        "symbol": "app/view/task_interface.py::TaskInterface",
+        "at": "app/view/task_interface.py:24",
+        "kind": "sub-interface with Downloading, Finished, and Failed tabs"
+      },
+      {
+        "module": ".",
+        "title": "Settings",
+        "symbol": "app/view/setting_interface.py::SettingInterface",
+        "at": "app/view/setting_interface.py:30",
+        "kind": "sub-interface for personalization, binary paths, updates, and about links"
+      }
+    ],
+    "action": [
+      {
+        "module": ".",
+        "label": "Download URL input",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:192",
+        "handler": "app/components/config_card.py::BasicConfigCard._onUrlChanged",
+        "does": "parses M3U8/MPD stream metadata asynchronously and toggles Download button state"
+      },
+      {
+        "module": ".",
+        "label": "File Name input",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:194",
+        "handler": "app/components/config_card.py::BasicConfigCard._onTextChanged",
+        "does": "enables or disables the Download button"
+      },
+      {
+        "module": ".",
+        "label": "Save Folder Choose button",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:195",
+        "handler": "app/components/config_card.py::BasicConfigCard._chooseSaveFolder",
+        "does": "opens folder picker and saves cfg.saveFolder"
+      },
+      {
+        "module": ".",
+        "label": "Download Threads spinbox",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:196",
+        "does": "persists cfg.threadCount"
+      },
+      {
+        "module": ".",
+        "label": "Download button",
+        "in": "app/view/home_interface.py",
+        "at": "app/view/home_interface.py:152",
+        "handler": "app/view/home_interface.py::HomeInterface._onDownloadButtonClicked",
+        "does": "collects CLI options from all six config cards and calls m3u8Service.download"
+      },
+      {
+        "module": ".",
+        "label": "Drag-and-drop .txt batch file",
+        "in": "app/view/home_interface.py",
+        "at": "app/view/home_interface.py:138",
+        "handler": "app/view/home_interface.py::HomeInterface.dropEvent",
+        "does": "populates Download URL input with dropped .txt batch file path"
+      },
+      {
+        "module": ".",
+        "label": "Nilaoda hyperlink",
+        "in": "app/components/info_card.py",
+        "at": "app/components/info_card.py:25",
+        "does": "opens https://github.com/nilaoda/N_m3u8DL-RE in default browser"
+      },
+      {
+        "module": ".",
+        "label": "Advance Settings controls",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:415",
+        "handler": "app/components/config_card.py::AdvanceConfigCard._connectSignalToSlot",
+        "does": "persists speed limit, timeout, retry count, subtitle format, HTTP headers, and switch toggles to QConfig"
+      },
+      {
+        "module": ".",
+        "label": "System Proxy switch",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:462",
+        "does": "enables or disables Custom Proxy input and persists cfg.useSystemProxy"
+      },
+      {
+        "module": ".",
+        "label": "Decryption Engine selector",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:679",
+        "handler": "app/components/config_card.py::DecryptionConfigCard._onEngineChanged",
+        "does": "switches engine icon and persists cfg.decryptionEngine"
+      },
+      {
+        "module": ".",
+        "label": "Choose decryption engine binary",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:680",
+        "handler": "app/components/config_card.py::DecryptionConfigCard._onChooseEngineButtonClicked",
+        "does": "opens file dialog and persists cfg.decryptionBinaryPath"
+      },
+      {
+        "module": ".",
+        "label": "Choose key text file",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:681",
+        "handler": "app/components/config_card.py::DecryptionConfigCard._onChooseKeyTextFileButtonClicked",
+        "does": "selects a KID:KEY text file for --key-text-file"
+      },
+      {
+        "module": ".",
+        "label": "Live Settings switches and record limit",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:535",
+        "handler": "app/components/config_card.py::LiveConfigCard.parseOptions",
+        "does": "persists live merge/segment/mux/VTT toggles to QConfig and supplies live recording CLI flags"
+      },
+      {
+        "module": ".",
+        "label": "Mux Settings inputs",
+        "in": "app/components/config_card.py",
+        "at": "app/components/config_card.py:730",
+        "handler": "app/components/config_card.py::MuxConfigCard.parseOptions",
+        "does": "persists cfg.muxAfterDone and collects --mux-after-done / --mux-import flags"
+      },
+      {
+        "module": ".",
+        "label": "Task status tabs (Downloading / Finished / Failed)",
+        "in": "app/view/task_interface.py",
+        "at": "app/view/task_interface.py:98",
+        "handler": "app/view/task_interface.py::TaskInterface._onCurrentWidgetChanged",
+        "does": "switches stacked task view and clears selection mode"
+      },
+      {
+        "module": ".",
+        "label": "Batch Restart selected tasks",
+        "in": "app/view/task_interface.py",
+        "at": "app/view/task_interface.py:277",
+        "handler": "app/view/task_interface.py::TaskCardView._restartSelectedTasks",
+        "does": "re-queues all checked finished or failed tasks"
+      },
+      {
+        "module": ".",
+        "label": "Batch Delete selected tasks",
+        "in": "app/view/task_interface.py",
+        "at": "app/view/task_interface.py:278",
+        "handler": "app/view/task_interface.py::TaskCardView._removeSelectedTasks",
+        "does": "confirms deletion and removes all checked tasks"
+      },
+      {
+        "module": ".",
+        "label": "Batch Select All / Cancel",
+        "in": "app/view/task_interface.py",
+        "at": "app/view/task_interface.py:279",
+        "handler": "app/view/task_interface.py::TaskCardView.selectAll",
+        "does": "selects all cards in current view or exits selection mode"
+      },
+      {
+        "module": ".",
+        "label": "VOD task Show in folder / Remove task",
+        "in": "app/components/task_card.py",
+        "at": "app/components/task_card.py:168",
+        "handler": "app/components/task_card.py::VODDownloadingTaskCard._onOpenButtonClicked",
+        "does": "reveals temporary download folder or terminates and deletes running VOD task"
+      },
+      {
+        "module": ".",
+        "label": "Live task Show in folder / Stop recording / Remove task",
+        "in": "app/components/task_card.py",
+        "at": "app/components/task_card.py:504",
+        "handler": "app/components/task_card.py::LiveDownloadingTaskCard._onStopButtonClicked",
+        "does": "stops live recording cleanly, reveals temp folder, or removes active live task"
+      },
+      {
+        "module": ".",
+        "label": "Finished task Restart / Show in folder / Remove task",
+        "in": "app/components/task_card.py",
+        "at": "app/components/task_card.py:293",
+        "handler": "app/components/task_card.py::SuccessTaskCard._onOpenButtonClicked",
+        "does": "re-downloads, opens saved video in OS file manager, or deletes task row and optional video file"
+      },
+      {
+        "module": ".",
+        "label": "Failed task Restart / View log / Remove task",
+        "in": "app/components/task_card.py",
+        "at": "app/components/task_card.py:384",
+        "handler": "app/components/task_card.py::FailedTaskCard._onLogButtonClicked",
+        "does": "re-downloads, opens per-task log file, or deletes failed task row and optional temp folder"
+      },
+      {
+        "module": ".",
+        "label": "Personalization and preference cards",
+        "in": "app/view/setting_interface.py",
+        "at": "app/view/setting_interface.py:243",
+        "handler": "app/view/setting_interface.py::SettingInterface._onAccentColorChanged",
+        "does": "updates theme, accent color, interface zoom, language, auto-reset link, and startup update check in QConfig"
+      },
+      {
+        "module": ".",
+        "label": "Choose N_m3u8DL-RE binary",
+        "in": "app/view/setting_interface.py",
+        "at": "app/view/setting_interface.py:239",
+        "handler": "app/view/setting_interface.py::SettingInterface._onM3U8DLPathCardClicked",
+        "does": "selects N_m3u8DL-RE executable and saves cfg.m3u8dlPath"
+      },
+      {
+        "module": ".",
+        "label": "Choose FFmpeg binary",
+        "in": "app/view/setting_interface.py",
+        "at": "app/view/setting_interface.py:240",
+        "handler": "app/view/setting_interface.py::SettingInterface._onFFmpegPathCardClicked",
+        "does": "selects ffmpeg executable and saves cfg.ffmpegPath"
+      },
+      {
+        "module": ".",
+        "label": "Check update button",
+        "in": "app/view/setting_interface.py",
+        "at": "app/view/setting_interface.py:247",
+        "does": "emits signalBus.checkUpdateSig to query GitHub Releases"
+      },
+      {
+        "module": ".",
+        "label": "Open help page / Provide feedback",
+        "in": "app/view/setting_interface.py",
+        "at": "app/view/setting_interface.py:250",
+        "does": "opens https://fluent-m3u8.org or GitHub Issues in browser"
+      },
+      {
+        "module": ".",
+        "label": "Sponsor navigation item",
+        "in": "app/view/main_window.py",
+        "at": "app/view/main_window.py:69",
+        "handler": "app/view/main_window.py::MainWindow.support",
+        "does": "opens Afdian (zh_CN) or Ko-fi (other locales) in browser"
+      },
+      {
+        "module": ".",
+        "label": "System tray Show panel / Exit",
+        "in": "app/components/system_tray_icon.py",
+        "at": "app/components/system_tray_icon.py:21",
+        "does": "restores main window via signalBus.appMessageSig or exits QApplication"
+      },
+      {
+        "module": ".",
+        "label": "System tray notification click",
+        "in": "app/view/main_window.py",
+        "at": "app/view/main_window.py:62",
+        "handler": "app/view/main_window.py::MainWindow.onSystemTrayMessageClicked",
+        "does": "switches to Task interface Finished tab"
+      },
+      {
+        "module": ".",
+        "label": "macOS menu bar File and Help actions",
+        "in": "app/view/main_window.py",
+        "at": "app/view/main_window.py:108",
+        "handler": "app/view/main_window.py::MainWindow.openFile",
+        "does": "opens local txt/m3u8/mpd file, switches to Settings, closes window, or opens docs/video/feedback/sponsor URLs"
+      }
+    ],
+    "event": [
+      {
+        "module": ".",
+        "what": "QLocalServer newConnection from second process",
+        "symbol": "app/common/application.py::SingletonApplication.__onNewConnection",
+        "at": "app/common/application.py:42"
+      },
+      {
+        "module": ".",
+        "what": "QProcess readyRead stdout progress output from N_m3u8DL-RE",
+        "symbol": "app/service/m3u8dl_service.py::M3U8DLService._onDownloadMessage",
+        "at": "app/service/m3u8dl_service.py:231"
+      },
+      {
+        "module": ".",
+        "what": "QProcess finished exit callback for N_m3u8DL-RE",
+        "symbol": "app/service/m3u8dl_service.py::M3U8DLService._onDownloadFinished",
+        "at": "app/service/m3u8dl_service.py:232"
+      },
+      {
+        "module": ".",
+        "what": "QApplication aboutToQuit cleanup",
+        "symbol": "app/view/main_window.py::MainWindow.onExit",
+        "at": "Fluent-M3U8.py:43"
+      },
+      {
+        "module": ".",
+        "what": "MainWindow closeEvent hides window instead of quitting",
+        "symbol": "app/view/main_window.py::MainWindow.closeEvent",
+        "at": "app/view/main_window.py:207"
+      },
+      {
+        "module": ".",
+        "what": "sqlSignalBus.fetchDataSig queues async database call on DatabaseThread",
+        "symbol": "app/common/database/__init__.py::DatabaseThread.onFetchData",
+        "at": "app/common/database/__init__.py:95"
+      },
+      {
+        "module": ".",
+        "what": "sqlSignalBus.dataFetched delivers SQL query results to GUI slots",
+        "symbol": "app/view/main_window.py::MainWindow.onDataFetched",
+        "at": "app/view/main_window.py:101"
+      },
+      {
+        "module": ".",
+        "what": "signalBus.appMessageSig restores window or switches to Home",
+        "symbol": "app/view/main_window.py::MainWindow.onAppMessage",
+        "at": "app/view/main_window.py:57"
+      },
+      {
+        "module": ".",
+        "what": "signalBus.appErrorSig copies traceback to clipboard and shows report dialog",
+        "symbol": "app/view/main_window.py::MainWindow.onAppError",
+        "at": "app/view/main_window.py:56"
+      },
+      {
+        "module": ".",
+        "what": "signalBus.checkUpdateSig launches GitHub update check",
+        "symbol": "app/view/main_window.py::MainWindow.checkUpdate",
+        "at": "app/view/main_window.py:58"
+      },
+      {
+        "module": ".",
+        "what": "m3u8Service download lifecycle signals update TaskInterface and SystemTrayIcon",
+        "symbol": "app/view/task_interface.py::TaskInterface._connectSignalToSlot",
+        "at": "app/view/task_interface.py:107"
+      }
+    ],
+    "hook": [
+      {
+        "module": ".",
+        "symbol": "app/common/application.py::exception_hook",
+        "at": "app/common/application.py:82",
+        "runs": "installed on sys.excepthook to log unhandled exceptions and emit signalBus.appErrorSig"
+      },
+      {
+        "module": ".",
+        "symbol": "app/service/ffmpeg_service.py::patched_run_async",
+        "at": "app/service/ffmpeg_service.py:38",
+        "runs": "monkey-patches ffmpeg._run.run_async to pass CREATE_NO_WINDOW on Windows"
+      }
+    ],
+    "workflow": [
+      {
+        "module": ".",
+        "what": "manual Windows x86_64 Nuitka + Inno Setup build",
+        "at": ".github/workflows/build-Windows.yml:4"
+      },
+      {
+        "module": ".",
+        "what": "manual Linux x86_64/arm64 PyInstaller build",
+        "at": ".github/workflows/build-Linux.yml:4"
+      },
+      {
+        "module": ".",
+        "what": "manual macOS Apple Silicon Nuitka + DMG build",
+        "at": ".github/workflows/build-macOS-Apple.yml:4"
+      },
+      {
+        "module": ".",
+        "what": "manual macOS Intel Nuitka + DMG build",
+        "at": ".github/workflows/build-macOS-Intel.yml:4"
+      },
+      {
+        "module": ".",
+        "what": "release published multi-platform build and GitHub Release upload",
+        "at": ".github/workflows/release.yml:5"
+      }
+    ],
+    "test": [
+      {
+        "module": ".",
+        "at": "tests/test_command_line_parser.py:13",
+        "symbol": "tests/test_command_line_parser.py::TestCommandLineParser.test_binary_merge",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_ffmpeg_service.py:13",
+        "symbol": "tests/test_ffmpeg_service.py::TestFFmpegService.test_get_stream_infos",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_media_parser.py:11",
+        "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_stream_infos",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_media_parser.py:16",
+        "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_empty_stream_infos",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_media_parser.py:21",
+        "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_timer_stream_infos",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_media_parser.py:26",
+        "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_live_stream_infos",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_media_parser.py:31",
+        "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_get_encrypted_live_stream_infos",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_media_parser.py:37",
+        "symbol": "tests/test_media_parser.py::TestM3U8DLService.test_mpd_stream_infos",
+        "runner": "unittest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_version_manager.py:13",
+        "symbol": "tests/test_version_manager.py::TestVersionService.test_has_new_version",
+        "runner": "unittest"
+      }
     ]
-   }
   },
-  "filesystem/database.db": {
-   "node_type": "database",
-   "kind": "local SQLite file at CONFIG_FOLDER/database.db",
-   "declared_in": ["app/common/setting.py:30", "app/common/database/db_initializer.py:15"],
-   "writes": ["app/common/database/db_initializer.py::DBInitializer.init"],
-   "reads": ["app/common/database/db_initializer.py::DBInitializer.init"]
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "app/service/version_service.py:34",
+      "to": "github",
+      "method": "GET",
+      "path": "/repos/zhiyiYo/Fluent-M3U8/releases/latest",
+      "what": "fetches latest GitHub release tag JSON using OS/env proxy",
+      "used_by": [
+        "app/view/main_window.py:162",
+        "tests/test_version_manager.py:14"
+      ]
+    },
+    {
+      "caller": "app/common/media_parser.py:83",
+      "to": "Media stream servers",
+      "method": "GET",
+      "what": "loads remote .m3u8/.m3u playlist via m3u8.load with 3s timeout",
+      "used_by": [
+        "app/components/config_card.py:155",
+        "app/service/m3u8dl_service.py:207",
+        "tests/test_media_parser.py:13"
+      ]
+    },
+    {
+      "caller": "app/common/media_parser.py:122",
+      "to": "Media stream servers",
+      "method": "GET",
+      "what": "loads remote .mpd MPEG-DASH manifest via MPEGDASHParser.parse",
+      "used_by": [
+        "app/components/config_card.py:155",
+        "app/service/m3u8dl_service.py:207",
+        "tests/test_media_parser.py:39"
+      ]
+    },
+    {
+      "caller": "app/service/m3u8dl_service.py:233",
+      "to": "N_m3u8DL-RE",
+      "what": "spawns local N_m3u8DL-RE executable via QProcess with assembled download options",
+      "used_by": [
+        "app/view/home_interface.py:102",
+        "app/service/download_task_service.py:23"
+      ]
+    },
+    {
+      "caller": "app/service/ffmpeg_service.py:50",
+      "to": "ffmpeg",
+      "what": "spawns local ffmpeg executable via ffmpeg-python to extract first video frame as JPEG cover",
+      "used_by": [
+        "app/service/m3u8dl_service.py:305",
+        "tests/test_ffmpeg_service.py:16"
+      ]
+    },
+    {
+      "caller": "app/view/main_window.py:171",
+      "to": "github",
+      "what": "opens Fluent-M3U8 GitHub Releases page in default browser when user confirms update"
+    },
+    {
+      "caller": "app/view/main_window.py:127",
+      "to": "github",
+      "what": "opens GitHub Issues page in default browser from unhandled exception dialog"
+    },
+    {
+      "caller": "app/view/main_window.py:114",
+      "to": "github",
+      "what": "opens GitHub Issues page in default browser from macOS Help menu"
+    },
+    {
+      "caller": "app/view/setting_interface.py:251",
+      "to": "github",
+      "what": "opens GitHub Issues page in default browser from Settings Provide feedback card"
+    },
+    {
+      "caller": "app/components/info_card.py:26",
+      "to": "github",
+      "what": "hyperlink to nilaoda/N_m3u8DL-RE GitHub repository on Home info card"
+    },
+    {
+      "caller": "app/view/setting_interface.py:124",
+      "to": "Fluent M3U8 website",
+      "what": "opens https://fluent-m3u8.org from Settings Help HyperlinkCard"
+    },
+    {
+      "caller": "app/view/main_window.py:111",
+      "to": "Fluent M3U8 website",
+      "what": "opens https://fluent-m3u8.org from macOS Help menu Documentation item"
+    },
+    {
+      "caller": "app/view/main_window.py:221",
+      "to": "Afdian",
+      "what": "opens https://afdian.com/a/zhiyiYo in browser when UI language is zh_CN"
+    },
+    {
+      "caller": "app/view/main_window.py:223",
+      "to": "Ko-fi",
+      "what": "opens https://ko-fi.com/zhiyiyo in browser when UI language is not zh_CN"
+    },
+    {
+      "caller": "app/view/main_window.py:113",
+      "to": "Bilibili",
+      "what": "opens Bilibili video tutorial in browser from macOS Help menu"
+    },
+    {
+      "caller": ".github/workflows/build-Windows.yml:23",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages during CI builds"
+    },
+    {
+      "caller": ".github/workflows/build-Linux.yml:23",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages including pyinstaller during Linux CI build"
+    },
+    {
+      "caller": ".github/workflows/build-macOS-Apple.yml:24",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages during macOS Apple Silicon CI build"
+    },
+    {
+      "caller": ".github/workflows/build-macOS-Intel.yml:28",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages during macOS Intel CI build"
+    },
+    {
+      "caller": ".github/workflows/release.yml:24",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages across Windows, macOS, and Linux release jobs"
+    },
+    {
+      "caller": ".github/workflows/release.yml:39",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads zhiyiYo/Fluent-M3U8-Tools v0.2.0 prebuilt archives for Windows, macOS, and Linux"
+    },
+    {
+      "caller": ".github/workflows/release.yml:67",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads Inno Setup ChineseSimplified.isl translation file from raw.githubusercontent.com/jrsoftware/issrc"
+    },
+    {
+      "caller": ".github/workflows/release.yml:75",
+      "to": "github",
+      "what": "uploads Windows ZIP/Setup EXE, macOS DMG, and Linux ZIP release assets via softprops/action-gh-release@v2"
+    },
+    {
+      "caller": ".github/workflows/build-macOS-Intel.yml:40",
+      "to": "Homebrew",
+      "what": "removes and reinstalls openssl@3 around Nuitka build on macOS Intel runner"
+    }
+  ],
+  "stores": {
+    "sqlite/tbl_task": {
+      "node_type": "entità",
+      "kind": "SQLite table in AppData/database.db",
+      "declared_in": [
+        "app/common/database/dao/task_dao.py:8",
+        "app/common/database/entity/task.py:22",
+        "app/common/database/db_initializer.py:20"
+      ],
+      "writes": [
+        "app/common/database/dao/task_dao.py::TaskDao.createTable",
+        "app/common/database/service/task_service.py::TaskService.add",
+        "app/common/database/service/task_service.py::TaskService.removeById"
+      ],
+      "reads": [
+        "app/common/database/service/task_service.py::TaskService.listBy"
+      ],
+      "through": {
+        "writes": [
+          "app/service/m3u8dl_service.py::M3U8DLService._onDownloadFinished",
+          "app/service/download_task_service.py::DownloadTaskService.removedSuccessTask",
+          "app/service/download_task_service.py::DownloadTaskService.removeFailedTask"
+        ],
+        "reads": [
+          "app/view/task_interface.py::SuccessTaskView.__init__",
+          "app/view/task_interface.py::FailedTaskView.__init__"
+        ]
+      }
+    },
+    "filesystem/database.db": {
+      "node_type": "database",
+      "kind": "local SQLite file at CONFIG_FOLDER/database.db",
+      "declared_in": [
+        "app/common/setting.py:30",
+        "app/common/database/db_initializer.py:15"
+      ],
+      "writes": [
+        "app/common/database/db_initializer.py::DBInitializer.init"
+      ],
+      "reads": [
+        "app/common/database/db_initializer.py::DBInitializer.init"
+      ]
+    },
+    "config/config.json": {
+      "node_type": "filesystem",
+      "kind": "QConfig JSON preferences file at CONFIG_FOLDER/config.json",
+      "declared_in": [
+        "app/common/setting.py:29",
+        "app/common/config.py:89"
+      ],
+      "writes": [
+        "app/view/setting_interface.py::SettingInterface._onM3U8DLPathCardClicked",
+        "app/view/setting_interface.py::SettingInterface._onFFmpegPathCardClicked",
+        "app/components/config_card.py::M3U8GroupHeaderCardWidget.addSwitchOption",
+        "app/components/config_card.py::BasicConfigCard._chooseSaveFolder",
+        "app/components/config_card.py::BasicConfigCard._connectSignalToSlot",
+        "app/components/config_card.py::AdvanceConfigCard._connectSignalToSlot",
+        "app/components/config_card.py::ProxyConfigCard.parseOptions",
+        "app/components/config_card.py::DecryptionConfigCard._onEngineChanged",
+        "app/components/config_card.py::DecryptionConfigCard._onChooseEngineButtonClicked",
+        "app/components/config_card.py::MuxConfigCard.parseOptions"
+      ],
+      "reads": [
+        "app/common/config.py::cfg",
+        "Fluent-M3U8.py:20",
+        "Fluent-M3U8.py:33",
+        "app/view/main_window.py::MainWindow.onInitFinished",
+        "app/view/main_window.py::MainWindow.support",
+        "app/view/main_window.py::MainWindow.openFile",
+        "app/view/home_interface.py::HomeInterface._onDownloadButtonClicked",
+        "app/view/setting_interface.py::SettingInterface",
+        "app/components/config_card.py::M3U8GroupHeaderCardWidget.addSwitchOption",
+        "app/components/config_card.py::BasicConfigCard._initWidgets",
+        "app/components/config_card.py::BasicConfigCard._initLayout",
+        "app/components/config_card.py::AdvanceConfigCard._initWidgets",
+        "app/components/config_card.py::ProxyConfigCard._initWidgets",
+        "app/components/config_card.py::DecryptionConfigCard._initWidgets",
+        "app/components/config_card.py::DecryptionConfigCard._initLayout",
+        "app/components/config_card.py::DecryptionConfigCard.parseOptions",
+        "app/components/config_card.py::MuxConfigCard._initWidgets",
+        "app/service/m3u8dl_service.py::M3U8DLService._setupEnv",
+        "app/service/m3u8dl_service.py::M3U8DLService.downloaderPath",
+        "app/service/ffmpeg_service.py::FFmpegService.path"
+      ]
+    },
+    "filesystem/save_folder": {
+      "node_type": "filesystem",
+      "kind": "user-selected download folder holding merged MP4/TS videos and temporary segment directories",
+      "declared_in": [
+        "app/common/config.py:42",
+        "app/common/database/entity/task.py:48"
+      ],
+      "writes": [
+        "app/service/m3u8dl_service.py::M3U8DLService.download",
+        "app/service/download_task_service.py::DownloadTaskService.removedSuccessTask",
+        "app/service/download_task_service.py::DownloadTaskService._removeTmpFolder"
+      ],
+      "reads": [
+        "app/common/database/entity/task.py::Task.hasAvailableVideo",
+        "app/service/ffmpeg_service.py::FFmpegService.saveVideoCover",
+        "app/service/download_task_service.py::DownloadTaskService.showInFolder",
+        "app/components/task_card.py::VODDownloadingTaskCard._onOpenButtonClicked",
+        "app/components/task_card.py::LiveDownloadingTaskCard._onOpenButtonClicked"
+      ]
+    },
+    "filesystem/cover_folder": {
+      "node_type": "filesystem",
+      "kind": "AppData/Cover folder holding JPEG thumbnails generated by FFmpeg",
+      "declared_in": [
+        "app/common/setting.py:32",
+        "app/common/database/entity/task.py:70"
+      ],
+      "writes": [
+        "app/service/ffmpeg_service.py::FFmpegService.saveVideoCover"
+      ],
+      "reads": [
+        "app/components/task_card.py::SuccessTaskCard._initWidget",
+        "app/components/task_card.py::SuccessTaskCard.updateCover"
+      ]
+    },
+    "filesystem/log_folder": {
+      "node_type": "filesystem",
+      "kind": "AppData/Log folder holding application, database, cache, download, version, and Tasks/<timestamp>.log files",
+      "declared_in": [
+        "app/common/logger.py:9",
+        "app/service/m3u8dl_service.py:218"
+      ],
+      "writes": [
+        "app/common/logger.py::Logger",
+        "app/common/application.py::SingletonApplication.sendMessage",
+        "app/common/application.py::exception_hook",
+        "app/common/database/db_initializer.py::DBInitializer.init",
+        "app/common/database/dao/sql_query.py::SqlQuery.check",
+        "app/common/exception_handler.py::exceptionHandler",
+        "app/common/exception_handler.py::exceptionTracebackHandler",
+        "app/common/media_parser.py::MediaParser.parse",
+        "app/service/m3u8dl_service.py::M3U8DLService.download",
+        "app/service/m3u8dl_service.py::M3U8DLService._onDownloadMessage"
+      ],
+      "reads": [
+        "app/service/m3u8dl_service.py::M3U8DLService.showDownloadLog",
+        "app/components/task_card.py::FailedTaskCard._onLogButtonClicked"
+      ]
+    },
+    "filesystem/batch_txt": {
+      "node_type": "filesystem",
+      "kind": "user-provided .txt file with FileName,URL lines for batch downloads",
+      "declared_in": [
+        "app/service/m3u8dl_service.py:113",
+        "app/view/home_interface.py:145"
+      ],
+      "writes": [],
+      "reads": [
+        "app/service/m3u8dl_service.py::BatchM3U8FileParser.parse"
+      ]
+    },
+    "filesystem/tools": {
+      "node_type": "filesystem",
+      "kind": "tools/ folder expected to hold external N_m3u8DL-RE and ffmpeg executables (gitignored)",
+      "declared_in": [
+        "app/common/config.py:43",
+        "app/common/config.py:44",
+        "tools/README.md:3"
+      ],
+      "writes": [],
+      "reads": [
+        "app/service/m3u8dl_service.py::M3U8DLService.isAvailable",
+        "app/service/m3u8dl_service.py::M3U8DLService.download",
+        "app/service/ffmpeg_service.py::FFmpegService.saveVideoCover"
+      ]
+    },
+    "ipc/Fluent-M3U8": {
+      "node_type": "altro",
+      "kind": "QSharedMemory and QLocalServer/QLocalSocket single-instance IPC channel named Fluent-M3U8",
+      "declared_in": [
+        "Fluent-M3U8.py:25",
+        "app/common/application.py:24"
+      ],
+      "writes": [
+        "app/common/application.py::SingletonApplication.sendMessage"
+      ],
+      "reads": [
+        "app/common/application.py::SingletonApplication.__onNewConnection"
+      ]
+    }
   },
-  "config/config.json": {
-   "node_type": "filesystem",
-   "kind": "QConfig JSON preferences file at CONFIG_FOLDER/config.json",
-   "declared_in": ["app/common/setting.py:29", "app/common/config.py:89"],
-   "writes": [
-    "app/view/setting_interface.py::SettingInterface._onM3U8DLPathCardClicked",
-    "app/view/setting_interface.py::SettingInterface._onFFmpegPathCardClicked",
-    "app/components/config_card.py::M3U8GroupHeaderCardWidget.addSwitchOption",
-    "app/components/config_card.py::BasicConfigCard._chooseSaveFolder",
-    "app/components/config_card.py::BasicConfigCard._connectSignalToSlot",
-    "app/components/config_card.py::AdvanceConfigCard._connectSignalToSlot",
-    "app/components/config_card.py::ProxyConfigCard.parseOptions",
-    "app/components/config_card.py::DecryptionConfigCard._onEngineChanged",
-    "app/components/config_card.py::DecryptionConfigCard._onChooseEngineButtonClicked",
-    "app/components/config_card.py::MuxConfigCard.parseOptions"
-   ],
-   "reads": [
-    "app/common/config.py::cfg",
-    "Fluent-M3U8.py:20",
-    "Fluent-M3U8.py:33",
-    "app/view/main_window.py::MainWindow.onInitFinished",
-    "app/view/main_window.py::MainWindow.support",
-    "app/view/main_window.py::MainWindow.openFile",
-    "app/view/home_interface.py::HomeInterface._onDownloadButtonClicked",
-    "app/view/setting_interface.py::SettingInterface",
-    "app/components/config_card.py::M3U8GroupHeaderCardWidget.addSwitchOption",
-    "app/components/config_card.py::BasicConfigCard._initWidgets",
-    "app/components/config_card.py::BasicConfigCard._initLayout",
-    "app/components/config_card.py::AdvanceConfigCard._initWidgets",
-    "app/components/config_card.py::ProxyConfigCard._initWidgets",
-    "app/components/config_card.py::DecryptionConfigCard._initWidgets",
-    "app/components/config_card.py::DecryptionConfigCard._initLayout",
-    "app/components/config_card.py::DecryptionConfigCard.parseOptions",
-    "app/components/config_card.py::MuxConfigCard._initWidgets",
-    "app/service/m3u8dl_service.py::M3U8DLService._setupEnv",
-    "app/service/m3u8dl_service.py::M3U8DLService.downloaderPath",
-    "app/service/ffmpeg_service.py::FFmpegService.path"
-   ]
-  },
-  "filesystem/save_folder": {
-   "node_type": "filesystem",
-   "kind": "user-selected download folder holding merged MP4/TS videos and temporary segment directories",
-   "declared_in": ["app/common/config.py:42", "app/common/database/entity/task.py:48"],
-   "writes": [
-    "app/service/m3u8dl_service.py::M3U8DLService.download",
-    "app/service/download_task_service.py::DownloadTaskService.removedSuccessTask",
-    "app/service/download_task_service.py::DownloadTaskService._removeTmpFolder"
-   ],
-   "reads": [
-    "app/common/database/entity/task.py::Task.hasAvailableVideo",
-    "app/service/ffmpeg_service.py::FFmpegService.saveVideoCover",
-    "app/service/download_task_service.py::DownloadTaskService.showInFolder",
-    "app/components/task_card.py::VODDownloadingTaskCard._onOpenButtonClicked",
-    "app/components/task_card.py::LiveDownloadingTaskCard._onOpenButtonClicked"
-   ]
-  },
-  "filesystem/cover_folder": {
-   "node_type": "filesystem",
-   "kind": "AppData/Cover folder holding JPEG thumbnails generated by FFmpeg",
-   "declared_in": ["app/common/setting.py:32", "app/common/database/entity/task.py:70"],
-   "writes": ["app/service/ffmpeg_service.py::FFmpegService.saveVideoCover"],
-   "reads": [
-    "app/components/task_card.py::SuccessTaskCard._initWidget",
-    "app/components/task_card.py::SuccessTaskCard.updateCover"
-   ]
-  },
-  "filesystem/log_folder": {
-   "node_type": "filesystem",
-   "kind": "AppData/Log folder holding application, database, cache, download, version, and Tasks/<timestamp>.log files",
-   "declared_in": ["app/common/logger.py:9", "app/service/m3u8dl_service.py:218"],
-   "writes": [
-    "app/common/logger.py::Logger",
-    "app/common/application.py::SingletonApplication.sendMessage",
-    "app/common/application.py::exception_hook",
-    "app/common/database/db_initializer.py::DBInitializer.init",
-    "app/common/database/dao/sql_query.py::SqlQuery.check",
-    "app/common/exception_handler.py::exceptionHandler",
-    "app/common/exception_handler.py::exceptionTracebackHandler",
-    "app/common/media_parser.py::MediaParser.parse",
-    "app/service/m3u8dl_service.py::M3U8DLService.download",
-    "app/service/m3u8dl_service.py::M3U8DLService._onDownloadMessage"
-   ],
-   "reads": [
-    "app/service/m3u8dl_service.py::M3U8DLService.showDownloadLog",
-    "app/components/task_card.py::FailedTaskCard._onLogButtonClicked"
-   ]
-  },
-  "filesystem/batch_txt": {
-   "node_type": "filesystem",
-   "kind": "user-provided .txt file with FileName,URL lines for batch downloads",
-   "declared_in": ["app/service/m3u8dl_service.py:113", "app/view/home_interface.py:145"],
-   "writes": [],
-   "reads": ["app/service/m3u8dl_service.py::BatchM3U8FileParser.parse"]
-  },
-  "filesystem/tools": {
-   "node_type": "filesystem",
-   "kind": "tools/ folder expected to hold external N_m3u8DL-RE and ffmpeg executables (gitignored)",
-   "declared_in": ["app/common/config.py:43", "app/common/config.py:44", "tools/README.md:3"],
-   "writes": [],
-   "reads": [
-    "app/service/m3u8dl_service.py::M3U8DLService.isAvailable",
-    "app/service/m3u8dl_service.py::M3U8DLService.download",
-    "app/service/ffmpeg_service.py::FFmpegService.saveVideoCover"
-   ]
-  },
-  "ipc/Fluent-M3U8": {
-   "node_type": "altro",
-   "kind": "QSharedMemory and QLocalServer/QLocalSocket single-instance IPC channel named Fluent-M3U8",
-   "declared_in": ["Fluent-M3U8.py:25", "app/common/application.py:24"],
-   "writes": ["app/common/application.py::SingletonApplication.sendMessage"],
-   "reads": ["app/common/application.py::SingletonApplication.__onNewConnection"]
-  }
- },
- "config": [
-  {"key": "http_proxy", "kind": "environment variable", "declared_in": ["app/common/utils.py:131"], "reads": ["app/common/utils.py:131"], "note": "fallback HTTP proxy on Linux or when Windows registry / macOS scutil returns no proxy"},
-  {"key": "QT_ENABLE_HIGHDPI_SCALING", "kind": "environment variable set by application", "declared_in": ["Fluent-M3U8.py:21"], "reads": [], "writes": ["Fluent-M3U8.py:21"], "note": "set to '0' before QApplication creation when cfg.dpiScale != 'Auto'"},
-  {"key": "QT_SCALE_FACTOR", "kind": "environment variable set by application", "declared_in": ["Fluent-M3U8.py:22"], "reads": [], "writes": ["Fluent-M3U8.py:22"], "note": "set from cfg.dpiScale before QApplication creation"},
-  {"key": "RE_KEEP_IMAGE_SEGMENTS", "kind": "child process environment variable", "declared_in": ["app/service/m3u8dl_service.py:81"], "reads": [], "writes": ["app/service/m3u8dl_service.py:245"], "note": "passed as RE_KEEP_IMAGE_SEGMENTS=1 to N_m3u8DL-RE when cfg.keepImageSegments is enabled"},
-  {"key": "CONFIG_FILE", "kind": "JSON file path", "value": "AppData/config.json", "declared_in": ["app/common/setting.py:29"], "reads": ["app/common/config.py:89"], "note": "switches to QStandardPaths.AppDataLocation/Fluent-M3U8 on compiled Windows builds (app/common/setting.py:25-26)"},
-  {"key": "DB_PATH", "kind": "SQLite file path", "value": "AppData/database.db", "declared_in": ["app/common/setting.py:30"], "reads": ["app/common/database/db_initializer.py:15"]},
-  {"key": "COVER_FOLDER", "kind": "directory path", "value": "AppData/Cover", "declared_in": ["app/common/setting.py:32"], "reads": ["app/common/database/entity/task.py:71"]},
-  {"key": "VERSION", "kind": "literal constant and CI env var", "value": "0.11.0", "declared_in": ["app/common/setting.py:12", "Fluent-M3U8.iss:5"], "reads": ["app/service/version_service.py:16", "app/view/setting_interface.py:144", "deploy.py:20", "deploy.py:37", ".github/workflows/build-Windows.yml:27"]},
-  {"key": "OS Proxy (Windows registry / macOS scutil)", "kind": "OS setting", "declared_in": ["app/common/utils.py:115", "app/common/utils.py:123"], "reads": ["app/service/version_service.py:28"]}
- ],
- "gaps": [
-  {"what": "native PySide6 desktop application with no HTTP server or web routes; UI interactions flow through Qt signals, slots, and SignalBus rather than HTTP routes", "class": "framework_callback"},
-  {"what": "DatabaseThread.onFetchData (app/common/database/__init__.py:104-105) resolves service and method names dynamically with getattr from sqlRequest('taskService', method, ...)", "class": "dynamic_dispatch"},
-  {"what": "N_m3u8DL-RE and ffmpeg binaries are external executables expected under gitignored tools/ and fetched from zhiyiYo/Fluent-M3U8-Tools in CI; MP4Decrypt and Shaka Packager are optional engines forwarded only via CLI flags to N_m3u8DL-RE", "class": "dependency_outside_manifest"},
-  {"what": "macOS-only AppKit and Foundation imports (Fluent-M3U8.py:29, app/common/speed_badge/mac.py:3-4) and transitive qframelesswindow import (app/view/setting_interface.py:10) are not declared in requirements.txt", "class": "dependency_outside_manifest"},
-  {"what": "M3U8DLInfoCard.updateButton and shareButton (app/components/info_card.py:24, 37, 54), StyleSheet (app/common/style_sheet.py), and HintWidget (app/components/hint_widget.py) are unreferenced or have no connected handlers", "class": "no_caller_in_repository"},
-  {"what": "MainWindow.onAppMessage (app/view/main_window.py:137-141) receives CLI arguments from second instances over QLocalSocket but leaves parsing as a TODO", "class": "note"},
-  {"what": "MuxConfigCard.parseOptions (app/components/config_card.py:752-755) mutates and iterates the same list variable `options`, which would loop indefinitely whenever muxImportEdit is non-empty", "class": "note"},
-  {"what": "tests/test_media_parser.py and tests/test_version_manager.py issue live network requests to public M3U8/MPD test streams and api.github.com, and tests/test_ffmpeg_service.py:14 hardcodes a developer-local macOS video path", "class": "needs_live_service"}
- ]
+  "config": [
+    {
+      "key": "http_proxy",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/common/utils.py:131"
+      ],
+      "reads": [
+        "app/common/utils.py:131"
+      ],
+      "note": "fallback HTTP proxy on Linux or when Windows registry / macOS scutil returns no proxy"
+    },
+    {
+      "key": "QT_ENABLE_HIGHDPI_SCALING",
+      "kind": "environment variable set by application",
+      "declared_in": [
+        "Fluent-M3U8.py:21"
+      ],
+      "reads": [],
+      "writes": [
+        "Fluent-M3U8.py:21"
+      ],
+      "note": "set to '0' before QApplication creation when cfg.dpiScale != 'Auto'"
+    },
+    {
+      "key": "QT_SCALE_FACTOR",
+      "kind": "environment variable set by application",
+      "declared_in": [
+        "Fluent-M3U8.py:22"
+      ],
+      "reads": [],
+      "writes": [
+        "Fluent-M3U8.py:22"
+      ],
+      "note": "set from cfg.dpiScale before QApplication creation"
+    },
+    {
+      "key": "RE_KEEP_IMAGE_SEGMENTS",
+      "kind": "child process environment variable",
+      "declared_in": [
+        "app/service/m3u8dl_service.py:81"
+      ],
+      "reads": [],
+      "writes": [
+        "app/service/m3u8dl_service.py:245"
+      ],
+      "note": "passed as RE_KEEP_IMAGE_SEGMENTS=1 to N_m3u8DL-RE when cfg.keepImageSegments is enabled"
+    },
+    {
+      "key": "CONFIG_FILE",
+      "kind": "JSON file path",
+      "value": "AppData/config.json",
+      "declared_in": [
+        "app/common/setting.py:29"
+      ],
+      "reads": [
+        "app/common/config.py:89"
+      ],
+      "note": "switches to QStandardPaths.AppDataLocation/Fluent-M3U8 on compiled Windows builds (app/common/setting.py:25-26)"
+    },
+    {
+      "key": "DB_PATH",
+      "kind": "SQLite file path",
+      "value": "AppData/database.db",
+      "declared_in": [
+        "app/common/setting.py:30"
+      ],
+      "reads": [
+        "app/common/database/db_initializer.py:15"
+      ]
+    },
+    {
+      "key": "COVER_FOLDER",
+      "kind": "directory path",
+      "value": "AppData/Cover",
+      "declared_in": [
+        "app/common/setting.py:32"
+      ],
+      "reads": [
+        "app/common/database/entity/task.py:71"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "literal constant and CI env var",
+      "value": "0.11.0",
+      "declared_in": [
+        "app/common/setting.py:12",
+        "Fluent-M3U8.iss:5"
+      ],
+      "reads": [
+        "app/service/version_service.py:16",
+        "app/view/setting_interface.py:144",
+        "deploy.py:20",
+        "deploy.py:37",
+        ".github/workflows/build-Windows.yml:27"
+      ]
+    },
+    {
+      "key": "OS Proxy (Windows registry / macOS scutil)",
+      "kind": "OS setting",
+      "declared_in": [
+        "app/common/utils.py:115",
+        "app/common/utils.py:123"
+      ],
+      "reads": [
+        "app/service/version_service.py:28"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "native PySide6 desktop application with no HTTP server or web routes; UI interactions flow through Qt signals, slots, and SignalBus rather than HTTP routes",
+      "class": "framework_callback"
+    },
+    {
+      "what": "DatabaseThread.onFetchData (app/common/database/__init__.py:104-105) resolves service and method names dynamically with getattr from sqlRequest('taskService', method, ...)",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "N_m3u8DL-RE and ffmpeg binaries are external executables expected under gitignored tools/ and fetched from zhiyiYo/Fluent-M3U8-Tools in CI; MP4Decrypt and Shaka Packager are optional engines forwarded only via CLI flags to N_m3u8DL-RE",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "macOS-only AppKit and Foundation imports (Fluent-M3U8.py:29, app/common/speed_badge/mac.py:3-4) and transitive qframelesswindow import (app/view/setting_interface.py:10) are not declared in requirements.txt",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "M3U8DLInfoCard.updateButton and shareButton (app/components/info_card.py:24, 37, 54), StyleSheet (app/common/style_sheet.py), and HintWidget (app/components/hint_widget.py) are unreferenced or have no connected handlers",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "MainWindow.onAppMessage (app/view/main_window.py:137-141) receives CLI arguments from second instances over QLocalSocket but leaves parsing as a TODO",
+      "class": "note"
+    },
+    {
+      "what": "MuxConfigCard.parseOptions (app/components/config_card.py:752-755) mutates and iterates the same list variable `options`, which would loop indefinitely whenever muxImportEdit is non-empty",
+      "class": "note"
+    },
+    {
+      "what": "tests/test_media_parser.py and tests/test_version_manager.py issue live network requests to public M3U8/MPD test streams and api.github.com, and tests/test_ffmpeg_service.py:14 hardcodes a developer-local macOS video path",
+      "class": "needs_live_service"
+    }
+  ]
 }

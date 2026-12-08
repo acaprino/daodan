@@ -657,6 +657,18 @@ def test_skipped_alternative_build_tool_is_reused_without_counting_another_test_
     assert all(execution_cache.finished(test) for test in tests)
 
 
+def test_a_suite_that_ran_to_its_end_with_a_failing_test_is_finished_and_an_interrupted_one_is_not():
+    """Only an interrupted run, or one a gap of the environment marked, runs again on the same snapshot: a suite
+    with a failing test would fail again, an hour at a time, into a new `retry-N` folder."""
+    from daodan.core.dynamic import execution_cache
+    ran = {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 1}
+    assert execution_cache.finished(ran) and execution_cache.finished({**ran, "exit_code": 0})
+    assert not execution_cache.finished({**ran, "retried": True})
+    for state in ("timeout", "killed", "not_started"):
+        assert not execution_cache.finished({**ran, "state": state}), state
+    assert not execution_cache.finished(None)
+
+
 @pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required"])
 def test_one_rule_says_a_run_failed_for_the_environment_is_not_reused_and_a_gap_of_its_plan_does_not_count(kind):
     """The owner's decision (28 November 2026, T3.B.36), for the observers and the app alike: the next analysis tries
@@ -822,6 +834,29 @@ def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observe
     assert union(manifest, result)[-1]["kind"] == "graph.ready"
 
 
+def test_an_observer_that_raises_is_a_failed_language_with_its_cause_and_the_other_observers_run(tmp_path):
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
+    store = static_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _ = rx.read_edge_store(store, snap.store)
+        binding["languages"]["javascript"] = {"engine": "fixture@1", "state": "fresh", "coverage": {}}
+        rx.write_edge_store(store, edges, binding, rx.read_edge_holes(store))
+    broken = fake({})
+    broken.observe = mock.Mock(side_effect=RuntimeError("the recorder's file is not what it wrote"))
+    other = fake({"state": "ran", "sites": [], "runs": [{"root": ".", "runner": "pytest", "state": "ran"}],
+                  "gaps": []}, "dynamic-fake-javascript")
+    other.LANGUAGES = ("javascript",)
+    other.observe = mock.Mock(wraps=other.observe)
+    with mock.patch.object(dynamic, "observers", return_value=[broken, other]):
+        result, seen, _asked = step(manifest)
+    assert broken.observe.call_count == other.observe.call_count == 1
+    [gap] = gaps(seen, "observer-failed")
+    assert "dynamic-fake-python" in gap["detail"] and "RuntimeError: the recorder's file" in gap["detail"]
+    assert result["languages"]["python"]["state"] == "failed"
+    assert "RuntimeError" in result["languages"]["python"]["reason"]
+    assert result["languages"]["javascript"]["state"] == "not-observed"
+
+
 def test_the_union_ends_the_run_whatever_one_language_holds(tmp_path):
     """A store an older observer wrote, with a test entry that names no state: the union says it and goes on."""
     _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
@@ -829,9 +864,10 @@ def test_the_union_ends_the_run_whatever_one_language_holds(tmp_path):
     with code_graph.Snapshot(manifest) as snap:
         code_graph.write_observed(snap, out, "python", [], {"resolver": "old@1", "tests": [{"root": "."}]})
     seen = union(manifest, {"languages": {}})
-    [said] = [event for event in seen if event["level"] == "error"]
-    assert said["step"] == "assemble_graph" and said["data"]["language"] == "python" and "KeyError" in said["data"]["cause"]
-    assert seen[-1]["kind"] == "graph.ready"
+    [said] = [event for event in seen if event["kind"] == "gap" and event["step"] == "assemble_graph"
+              and event["data"]["gap"]["kind"] == "unreadable-language-report"]
+    assert said["data"]["language"] == "python" and "KeyError" in said["data"]["gap"]["detail"]
+    assert seen[-1]["kind"] == "graph.ready" and seen[-1]["data"]["assembly"]["state"] == "partial"
 
 
 @pytest.mark.parametrize("observed, state, why", [
@@ -1077,6 +1113,71 @@ def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run
     assert (gap["path"], gap["source"], gap["declared_in"]) == ("svc", "ci", gone["declared_in"])
     assert "choose again in the App" in gap["detail"]
     assert ran == [] and asked.call_count == 0
+
+
+def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
+    from daodan.core import commands, premap
+
+    manifest, project, stub, _ = chooser(tmp_path)
+    second = {**PROJECT, "source": "ci", "declared_in": "ci.yml#jobs.svc.steps.2"}
+    record = go_record(CI, second)
+    steps = [{"tests": run["declared_in"], "declared_in": run["declared_in"].removesuffix("2") + "1",
+              "run": "true"} for run in (CI, second)]
+    record["ci_steps"] = [*steps, *[{"tests": run["declared_in"], "declared_in": run["declared_in"],
+                                   "test": True, "env": {"PROFILE": name}}
+                                  for run, name in ((CI, "root"), (second, "svc"))]]
+    received = {}
+    observe = stub.observe
+
+    def inspect(project, planned, out_dir, engine):
+        [run] = planned["runs"]
+        _, env, before, _ = container.BESIDE.get()
+        _, secret = container.BESIDE_ENV.get()
+        received[run["declared_in"]] = (env, secret, [item["declared_in"] for item in before])
+        return observe(project, planned, out_dir, engine)
+
+    stub.observe = inspect
+    stored = {commands.env_slot_key("tests", ".", "go test"): {"PRIVATE": "test-private-value"}}
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(commands, "env_values", return_value=stored), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        alternatives = dynamic.offered_of(manifest)[stub.NAME]
+        root, svc = (next(one for one in alternatives if one["declared_in"] == run["declared_in"])
+                     for run in (CI, second))
+        commands.choose(project, [{**root, "env": {"PRIVATE": "user"}, "ci_steps": []}, svc])
+        step(manifest, run_commands="chosen")
+
+    assert received == {CI["declared_in"]: ({"PROFILE": "root"}, {"PRIVATE": "test-private-value"}, []),
+                        second["declared_in"]: ({"PROFILE": "svc"}, {}, [steps[1]["declared_in"]])}
+
+
+def test_stage_builds_follow_saved_test_choices(tmp_path):
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import runner
+    from daodan.core.pipeline import plan
+
+    manifest, project, stub, _ = chooser(tmp_path)
+    first = {"root": ".", "runner": "buildkit", "source": "ci", "declared_in": "ci.yml#jobs.test.steps.1",
+             "image": {"dockerfile": "Dockerfile", "context": ".", "target": "test"}}
+    second = {**first, "declared_in": "ci.yml#jobs.test.steps.2", "image": {**first["image"], "target": "lint"}}
+    record = go_record(first, second)
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]), \
+            mock.patch.object(runner, "stage_tests", return_value={"runs": [], "gaps": []}) as staged:
+        step(manifest, run_commands="none")
+        [action] = [item for item in plan.current(manifest)["actions"] if item["id"] == "run_and_observe:stages"]
+        assert [item["declared_in"] for item in action["alternatives"]] == [first["declared_in"], second["declared_in"]]
+        commands.choose(project, [])
+        step(manifest, run_commands="chosen")
+        staged.assert_not_called()
+        commands.choose(project, [action["alternatives"][1]])
+        step(manifest, run_commands="chosen")
+        assert staged.call_args.args[1]["tests"] == [second]
+        staged.reset_mock()
+        second["image"]["target"] = "other"
+        step(manifest, run_commands="chosen")
+        staged.assert_not_called()
 
 
 SCRIPT = {"root": ".", "runner": "./scripts/check.sh", "argv": ["./scripts/check.sh", "-q"],

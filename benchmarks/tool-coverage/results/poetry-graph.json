@@ -1,0 +1,42 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k poetry -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "poetry",
+      "repository": "python-poetry/poetry",
+      "commit": "3cc663a738522c90dc2b50fcadc74e39ada4b73a",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "poetry",
+        "build",
+        "--format",
+        "wheel"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Poetry (version 2.5.0)\nImported poetry.core\nBuilding poetry (2.6.0.dev0)\nBuilding wheel\n  - Building wheel\n  - Built poetry-2.6.0.dev0-py3-none-any.whl",
+      "gap": "tests/fixtures/deleted_directory_dependency: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/deleted_file_dependency: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/incompatible_lock: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/invalid_lock: Creating virtualenv foobar-uBgkk7e7-py3.12 in /daodan/state/home/.cache/pypoetry/virtualenvs | Installing dependencies from lock file | Expected '=' after a key in a key/value pair (at line 1, column 6)\ntests/fixtures/missing_directory_dependency: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/missing_file_dependency: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/old_lock: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/old_lock_path_dependency: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/outdated_lock: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/up_to_date_lock_non_package: pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.\ntests/fixtures/with_path_dependency: |     with self.open(mode='r', encoding=encoding, errors=errors) as f: | |     return io.open(self, mode, buffering, encoding, errors, newline) | | FileNotFoundError: [Errno 2] No such file or directory: '/work/tests/fixtures/with_path_dependency/bazz/README.md' | |     raise FileNotFoundError( | | FileNotFoundError: Readme path `/work/tests/fixtures/with_path_dependency/bazz/README.md` does not exist. | Note: This error originates from the build backend, and is likely not a problem with poetry but one of the following issues with bazz (1 /work/tests/fixtures/with_path_dependency/bazz)"
+    },
+    {
+      "tool": "poetry",
+      "repository": "python-poetry/poetry",
+      "commit": "3cc663a738522c90dc2b50fcadc74e39ada4b73a",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "poetry",
+        "show",
+        "--format",
+        "json",
+        "--all",
+        "--why"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "77 locked packages, 32 the project requires, 112 edges; poetry-core: True",
+      "gap": ""
+    }
+  ]
+}

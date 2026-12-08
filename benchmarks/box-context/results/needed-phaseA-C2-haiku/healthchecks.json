@@ -1,0 +1,158 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "./manage.py",
+      "runserver"
+     ],
+     "source": "project",
+     "declared_in": "README.md:132",
+     "has": "./manage.py runserver",
+     "rests_on": [
+      "README.md:132",
+      "README.md:135"
+     ],
+     "why": "The README's development setup starts the Django dev server, which serves the site at http://localhost:8000. The database needs `./manage.py migrate` first (README.md:116), and the prepare step installs the requirements.",
+     "port": 8000,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "pip",
+       "install",
+       "-r",
+       "healthchecks/requirements.txt",
+       "-r",
+       "healthchecks/requirements-dev.txt"
+      ],
+      "source": "project",
+      "declared_in": "README.md:97",
+      "has": "pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt",
+      "rests_on": [
+       "README.md:97"
+      ],
+      "why": "Installs Django and the dev requirements into the virtualenv. The README runs this from the directory above the checkout, so the paths include `healthchecks/`."
+     },
+     "status": "added",
+     "modules": {
+      "project": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "./manage.py",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "README.md:126",
+     "has": "./manage.py test",
+     "rests_on": [
+      "README.md:126"
+     ],
+     "why": "The README's development setup runs the Django test suite through manage.py. The CI workflow .github/workflows/tests.yml is not read here, so it may run the tests differently.",
+     "port": null,
+     "runner": "django",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "pip",
+       "install",
+       "-r",
+       "healthchecks/requirements.txt",
+       "-r",
+       "healthchecks/requirements-dev.txt"
+      ],
+      "source": "project",
+      "declared_in": "README.md:97",
+      "has": "pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt",
+      "rests_on": [
+       "README.md:97"
+      ],
+      "why": "Installs Django and the dev requirements into the virtualenv. The README runs this from the directory above the checkout, so the paths include `healthchecks/`."
+     },
+     "status": "added",
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: docker/docker-compose.yml: docker/docker-compose.yml: docker compose config: time=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_NAME\\\" variable is not set. Defaulting to a blank string.\"\ntime=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_PASSWORD\\\" variable is"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "project",
+     "unit": "project",
+     "runnable": true,
+     "type": "web",
+     "description": null
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "project"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 40037,
+  "repeated": 0,
+  "received": 2033,
+  "selection_calls": 1,
+  "selection_sent": 2667,
+  "selection_received": 81
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"project\",\"runnable\":true,\"type\":\"web\",\"description\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"runserver\"],\"source\":\"project\",\"declared_in\":\"README.md:132\",\"has\":\"./manage.py runserver\",\"rests_on\":[\"README.md:132\",\"README.md:135\"],\"why\":\"The README's development setup starts the Django dev server, which serves the site at http://localhost:8000. The database needs `./manage.py migrate` first (README.md:116), and the prepare step installs the requirements.\",\"surface\":\"web\",\"port\":8000,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"pip\",\"install\",\"-r\",\"healthchecks/requirements.txt\",\"-r\",\"healthchecks/requirements-dev.txt\"],\"source\":\"project\",\"declared_in\":\"README.md:97\",\"has\":\"pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt\",\"rests_on\":[\"README.md:97\"],\"why\":\"Installs Django and the dev requirements into the virtualenv. The README runs this from the directory above the checkout, so the paths include `healthchecks/`.\"}},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"test\"],\"source\":\"project\",\"declared_in\":\"README.md:126\",\"has\":\"./manage.py test\",\"rests_on\":[\"README.md:126\"],\"why\":\"The README's development setup runs the Django test suite through manage.py. The CI workflow .github/workflows/tests.yml is not read here, so it may run the tests differently.\",\"surface\":null,\"port\":null,\"runner\":\"django\",\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"pip\",\"install\",\"-r\",\"healthchecks/requirements.txt\",\"-r\",\"healthchecks/requirements-dev.txt\"],\"source\":\"project\",\"declared_in\":\"README.md:97\",\"has\":\"pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt\",\"rests_on\":[\"README.md:97\"],\"why\":\"Installs Django and the dev requirements into the virtualenv. The README runs this from the directory above the checkout, so the paths include `healthchecks/`.\"}}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

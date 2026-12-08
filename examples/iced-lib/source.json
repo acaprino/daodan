@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/iced-rs/iced",
+  "commit": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
+  "licence": "MIT AND Apache-2.0 (Druid-derived layout material; core/src/layout/DRUID_LICENSE) AND OFL-1.1 (Fira Sans; embedded notice permits later versions)",
+  "why": "Rust cross-platform Elm-inspired GUI library and Cargo workspace, with separate widget, window, runtime and rendering crates, runnable desktop and WASM examples, native/browser persistence in Todos, and a headless snapshot test backend."
+}

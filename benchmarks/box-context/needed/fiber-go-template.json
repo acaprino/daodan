@@ -1,0 +1,52 @@
+{
+  "case": "fiber-go-template",
+  "commit": "286d0d84d3373668634fcc30a3cec60740a8f4dc",
+  "needs": [
+    {
+      "units": ["github.com/create-go-app/fiber-go-template"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["make", "run"],
+      "port": 5000,
+      "declared_in": "Makefile:27"
+    },
+    {
+      "units": ["github.com/create-go-app/fiber-go-template"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["go", "run", "."],
+      "port": 5000,
+      "declared_in": "go.mod:1"
+    },
+    {
+      "units": ["github.com/create-go-app/fiber-go-template"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["make", "docker.run"],
+      "port": 5000,
+      "declared_in": "Makefile:39"
+    },
+    {
+      "units": ["github.com/create-go-app/fiber-go-template"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["make", "test"],
+      "port": null,
+      "declared_in": "Makefile:20"
+    },
+    {
+      "units": ["github.com/create-go-app/fiber-go-template"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["go", "test", "-v", "-timeout", "30s", "-coverprofile=cover.out", "-cover", "./..."],
+      "port": null,
+      "declared_in": "Makefile:21"
+    }
+  ],
+  "gaps": []
+}

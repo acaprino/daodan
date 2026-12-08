@@ -1,0 +1,608 @@
+{
+ "languages": [
+  {
+   "path": "lib/application.js",
+   "language": "JavaScript"
+  },
+  {
+   "path": "examples/auth/views/login.ejs",
+   "language": "EJS"
+  },
+  {
+   "path": "examples/ejs/views/users.html",
+   "language": "EJS"
+  },
+  {
+   "path": "examples/mvc/controllers/user/views/list.hbs",
+   "language": "Handlebars"
+  },
+  {
+   "path": "examples/search/public/index.html",
+   "language": "HTML"
+  },
+  {
+   "path": "examples/mvc/public/style.css",
+   "language": "CSS"
+  },
+  {
+   "path": "examples/markdown/views/index.md",
+   "language": "Markdown"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "language": "YAML"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "Readme.md",
+   "why": "documentation"
+  },
+  {
+   "path": "History.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/README.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "express",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "lib",
+    "examples",
+    "test"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "index.js",
+     "examples/auth/index.js",
+     "examples/content-negotiation/index.js",
+     "examples/cookie-sessions/index.js",
+     "examples/cookies/index.js",
+     "examples/downloads/index.js",
+     "examples/ejs/index.js",
+     "examples/error-pages/index.js",
+     "examples/error/index.js",
+     "examples/hello-world/index.js",
+     "examples/markdown/index.js",
+     "examples/multi-router/index.js",
+     "examples/mvc/index.js",
+     "examples/online/index.js",
+     "examples/params/index.js",
+     "examples/resource/index.js",
+     "examples/route-map/index.js",
+     "examples/route-middleware/index.js",
+     "examples/route-separation/index.js",
+     "examples/search/index.js",
+     "examples/session/index.js",
+     "examples/static-files/index.js",
+     "examples/vhost/index.js",
+     "examples/view-constructor/index.js",
+     "examples/view-locals/index.js",
+     "examples/web-service/index.js",
+     "examples/session/redis.js"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "node",
+   "version": ">= 18",
+   "declared_in": "package.json#engines"
+  },
+  {
+   "tool": "node",
+   "version": "18",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "19",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "20",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "21",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "22",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "23",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "24",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "25",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "26",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "lts/*",
+   "declared_in": ".github/workflows/ci.yml#jobs.lint.steps[1].with.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "16",
+   "declared_in": ".github/workflows/legacy.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "17",
+   "declared_in": ".github/workflows/legacy.yml#jobs.test.strategy.matrix.node-version"
+  },
+  {
+   "tool": "node",
+   "version": "lts/*",
+   "declared_in": ".github/workflows/npm-publish.yml#jobs.publish.steps[1].with.node-version"
+  },
+  {
+   "tool": "npm",
+   "version": "latest",
+   "declared_in": ".github/workflows/npm-publish.yml#jobs.publish.steps[2].run"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "express",
+   "name": "accepts",
+   "declared": "^2.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "body-parser",
+   "declared": "^2.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "content-disposition",
+   "declared": "^2.0.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "content-type",
+   "declared": "^2.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "cookie",
+   "declared": "^0.7.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "cookie-signature",
+   "declared": "^1.2.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "debug",
+   "declared": "^4.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "depd",
+   "declared": "^2.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "encodeurl",
+   "declared": "^2.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "escape-html",
+   "declared": "^1.0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "etag",
+   "declared": "^1.8.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "finalhandler",
+   "declared": "^2.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "fresh",
+   "declared": "^2.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "http-errors",
+   "declared": "^2.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "merge-descriptors",
+   "declared": "^2.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "mime-types",
+   "declared": "^3.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "on-finished",
+   "declared": "^2.4.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "once",
+   "declared": "^1.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "parseurl",
+   "declared": "^1.3.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "proxy-addr",
+   "declared": "^2.0.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "qs",
+   "declared": "^6.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "range-parser",
+   "declared": "^1.2.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "router",
+   "declared": "^2.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "send",
+   "declared": "^1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "serve-static",
+   "declared": "^2.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "statuses",
+   "declared": "^2.0.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "type-is",
+   "declared": "^2.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "vary",
+   "declared": "^1.1.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "after",
+   "declared": "0.8.2",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "connect-redis",
+   "declared": "^8.0.1",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "cookie-parser",
+   "declared": "1.4.7",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "cookie-session",
+   "declared": "2.1.1",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "ejs",
+   "declared": "^3.1.10",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "eslint",
+   "declared": "8.47.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "express-session",
+   "declared": "^1.18.1",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "hbs",
+   "declared": "4.4.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "marked",
+   "declared": "^15.0.3",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "method-override",
+   "declared": "3.0.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "mocha",
+   "declared": "^11.7.5",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "morgan",
+   "declared": "1.12.1",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "nyc",
+   "declared": "^17.1.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "pbkdf2-password",
+   "declared": "1.2.1",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "supertest",
+   "declared": "^6.3.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "express",
+   "name": "vhost",
+   "declared": "~3.0.2",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "package.json"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Mocha",
+   "unit": "express",
+   "evidence": "package.json#L94"
+  },
+  {
+   "name": "SuperTest",
+   "unit": "express",
+   "evidence": "test/acceptance/auth.js#L2"
+  },
+  {
+   "name": "EJS",
+   "unit": "express",
+   "evidence": "examples/auth/index.js#L16"
+  },
+  {
+   "name": "Handlebars",
+   "unit": "express",
+   "evidence": "examples/mvc/controllers/user/index.js#L9"
+  }
+ ],
+ "services": [
+  {
+   "name": "Redis",
+   "kind": "database",
+   "evidence": "examples/search/index.js#L18"
+  },
+  {
+   "name": "GitHub",
+   "kind": "file hosting",
+   "evidence": "examples/view-constructor/github-view.js#L39"
+  },
+  {
+   "name": "Coveralls",
+   "kind": "coverage",
+   "evidence": ".github/workflows/ci.yml#L115"
+  },
+  {
+   "name": "npm",
+   "kind": "package registry",
+   "evidence": ".github/workflows/npm-publish.yml#L78"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "this is the Express framework itself: lib/ is the package, and the examples require it by relative path (require('../..'), require('../../lib/express')), never by name, so express is not a dependency of anything here",
+  "package.json has no main field: npm resolves the package to the root index.js, which only re-exports lib/express.js",
+  ".npmrc sets package-lock=false, so there is no lockfile and no resolved version; it also sets ignore-scripts=true and allow-git=none",
+  "one npm package holds the library, 25 example servers under examples/ (none has its own package.json) and the test suite; all example dependencies (ejs, hbs, express-session, connect-redis, morgan, ...) are devDependencies of the root",
+  "examples/online and examples/search require the packages redis and online, which no manifest declares (their comments say npm install redis online), and they need a running Redis server",
+  "examples/session/redis.js calls require('connect-redis')(session), the factory form of older connect-redis majors, while package.json asks for connect-redis ^8.0.1",
+  "the template engines ejs and hbs are never required by the code that uses them: lib/view.js:81 requires the module named after the view file's extension, and examples/ejs registers ejs for .html files, so its views/*.html are EJS templates",
+  "examples/search/index.js:70 sends examples/search/client.js, a file that does not exist; the earlier express.static(public) serves public/client.js before that route is reached",
+  "the test script runs mocha over test/ and test/acceptance/ with --require test/support/env, which sets NODE_ENV=test; the acceptance tests load the example apps with require and drive them with SuperTest, so no example listens during tests (each listens only when !module.parent)",
+  "test-ci and test-cov wrap npm test in nyc and exclude examples, test and a benchmarks folder that does not exist at this commit",
+  "two CI matrices: ci.yml tests Node.js 18 to 26 and legacy.yml 16 and 17, both on ubuntu-latest and windows-latest, while package.json#engines asks for >= 18",
+  "the lint job installs with --ignore-scripts --include=dev; the publish job upgrades npm to latest and runs npm stage publish with a dist-tag computed from package.json",
+  "every example listens on the same port 3000, so they cannot run together"
+ ],
+ "cases": [
+  "no-lockfile",
+  "version-matrix",
+  "version-range",
+  "version-disagree",
+  "dot-folder-facts",
+  "one-unit-many-parts",
+  "test-only-framework",
+  "documentation-tree",
+  "missing-file",
+  "undeclared-imports",
+  "ambiguous-extension",
+  "saas-service"
+ ]
+}

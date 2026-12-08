@@ -1,0 +1,779 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "axum",
+  "commit": "216d1aebdd00e94fcd0ca0af8561dcdc42a899de",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "update",
+        "-Z",
+        "minimal-versions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:133",
+      "has": "cargo +nightly update -Z minimal-versions",
+      "what": "Resolve Cargo.lock to minimal compatible dependency versions before the CI MSRV test run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "examples",
+      "root": "examples/auto-reload",
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-watch",
+        "systemfd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/auto-reload/README.md:11",
+      "has": "cargo install cargo-watch systemfd",
+      "from_docs": true,
+      "what": "Install cargo-watch and systemfd required by the auto-reload example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "hack",
+        "check",
+        "--each-feature",
+        "--no-dev-deps",
+        "--all"
+      ],
+      "env": {
+        "RUSTFLAGS": "-D warnings"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:66",
+      "has": "cargo hack check --each-feature --no-dev-deps --all",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-hack",
+            "at": ".github/workflows/CI.yml:64"
+          }
+        ]
+      },
+      "what": "Type-check every core workspace crate across each individual Cargo feature with warnings denied.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--all-targets",
+        "--all-features",
+        "--target",
+        "armv5te-unknown-linux-musleabi"
+      ],
+      "env": {
+        "CC": "clang"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:180",
+      "has": "cargo check --all-targets --all-features --target armv5te-unknown-linux-musleabi",
+      "needs": {
+        "tools": [
+          {
+            "name": "clang",
+            "at": ".github/workflows/CI.yml:179"
+          }
+        ]
+      },
+      "what": "Cross-check the core workspace for the 32-bit armv5te-unknown-linux-musleabi target without 64-bit atomics.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--manifest-path",
+        "./examples/simple-router-wasm/Cargo.toml",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:198",
+      "has": "--manifest-path ./examples/simple-router-wasm/Cargo.toml",
+      "what": "Check that axum and axum-extra compile for wasm32-unknown-unknown via the simple-router-wasm example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "axum",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "axum"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum/Cargo.toml:2",
+      "has": "name = \"axum\"",
+      "what": "Build the axum library crate with default features.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "axum-core",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "axum-core"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum-core/Cargo.toml:9",
+      "has": "name = \"axum-core\"",
+      "what": "Build the axum-core library crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "axum-extra",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "axum-extra",
+        "--all-features"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum-extra/Cargo.toml:9",
+      "has": "name = \"axum-extra\"",
+      "what": "Build the axum-extra library crate with all optional features enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "axum-macros",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "axum-macros"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum-macros/Cargo.toml:9",
+      "has": "name = \"axum-macros\"",
+      "what": "Build the axum-macros procedural macro crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tower-serve",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "tower-serve",
+        "--all-features"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tower-serve/Cargo.toml:2",
+      "has": "name = \"tower-serve\"",
+      "what": "Build the tower-serve library crate with all features enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--workspace",
+        "--all-features",
+        "--all-targets",
+        "--manifest-path",
+        "${{ matrix.workspace }}/Cargo.toml"
+      ],
+      "shell": true,
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:102",
+      "has": "cargo test --locked --workspace --all-features --all-targets --manifest-path ${{ matrix.workspace }}/Cargo.toml",
+      "what": "Run all unit and integration tests across the root and examples Cargo workspaces on stable and beta toolchains.",
+      "note": "CI matrix expands matrix.workspace over '.' and 'examples' across stable and beta Rust.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "axum-macros",
+      "root": "axum-macros",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:121",
+      "has": "run: cargo test",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust nightly-2026-05-04",
+            "at": "axum-macros/rust-toolchain:1"
+          }
+        ]
+      },
+      "what": "Run axum-macros unit and nightly trybuild compile-pass/compile-fail diagnostic UI tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+${{ env.MSRV }}",
+        "test",
+        "--locked",
+        "--all-features"
+      ],
+      "shell": true,
+      "env": {
+        "MSRV": "1.85"
+      },
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:147",
+      "has": "cargo +${{ env.MSRV }} test --locked --all-features",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "+nightly",
+            "update",
+            "-Z",
+            "minimal-versions"
+          ],
+          "declared_in": ".github/workflows/CI.yml:133"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "+nightly",
+            "update",
+            "-p",
+            "crc32fast",
+            "--precise",
+            "1.1.1"
+          ],
+          "declared_in": ".github/workflows/CI.yml:135"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "+nightly",
+            "update",
+            "-p",
+            "version_check@0.1.0",
+            "--precise",
+            "0.1.4"
+          ],
+          "declared_in": ".github/workflows/CI.yml:137"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "+nightly",
+            "update",
+            "-p",
+            "lazy_static",
+            "--precise",
+            "1.1.0"
+          ],
+          "declared_in": ".github/workflows/CI.yml:139"
+        }
+      ],
+      "what": "Run core workspace tests on MSRV 1.85 against minimal dependency versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--doc"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:125",
+      "has": "cargo test --doc",
+      "from_docs": true,
+      "what": "Run Rust doctests across the workspace crates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "axum",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "axum",
+        "--all-features"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum/Cargo.toml:2",
+      "has": "name = \"axum\"",
+      "evidence": [
+        "axum/src/routing/tests/mod.rs:49",
+        "axum/tests/panic_location.rs:11"
+      ],
+      "what": "Run axum unit and integration tests with all features enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "axum-core",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "axum-core",
+        "--all-features"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum-core/Cargo.toml:9",
+      "has": "name = \"axum-core\"",
+      "evidence": [
+        "axum-core/src/body.rs:241"
+      ],
+      "what": "Run axum-core unit tests with all features enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "axum-extra",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "axum-extra",
+        "--all-features"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum-extra/Cargo.toml:9",
+      "has": "name = \"axum-extra\"",
+      "evidence": [
+        "axum-extra/src/extract/cookie/mod.rs:242"
+      ],
+      "what": "Run axum-extra unit tests across all feature-gated modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tower-serve",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "tower-serve",
+        "--all-features"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tower-serve/Cargo.toml:2",
+      "has": "name = \"tower-serve\"",
+      "evidence": [
+        "tower-serve/src/serve.rs:934",
+        "tower-serve/src/listener.rs:278"
+      ],
+      "what": "Run tower-serve unit tests covering listeners, connection limits, and graceful shutdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-features",
+        "--all-targets"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/Cargo.toml:2",
+      "has": "members = [\"*\"]",
+      "evidence": [
+        "examples/testing/src/main.rs:54",
+        "examples/compression/src/tests.rs:15"
+      ],
+      "what": "Run unit tests across the examples Cargo workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-compression"
+      ],
+      "port": 3000,
+      "port_in": "examples/compression/src/main.rs:22",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/compression/README.md:10",
+      "has": "cargo run -p example-compression",
+      "from_docs": true,
+      "what": "Start the example-compression demonstration HTTP server on 127.0.0.1:3000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-customize-extractor-error"
+      ],
+      "port": 3000,
+      "port_in": "examples/customize-extractor-error/src/main.rs:31",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/customize-extractor-error/README.md:15",
+      "has": "cargo run -p example-customize-extractor-error",
+      "from_docs": true,
+      "what": "Start the example-customize-extractor-error demonstration HTTP server on 127.0.0.1:3000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples/auto-reload",
+      "argv": [
+        "systemfd",
+        "--no-pid",
+        "-s",
+        "http::3000",
+        "--",
+        "cargo",
+        "watch",
+        "-x",
+        "run"
+      ],
+      "port": 3000,
+      "port_in": "examples/auto-reload/README.md:17",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/auto-reload/README.md:17",
+      "has": "systemfd --no-pid -s http::3000 -- cargo watch -x run",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "systemfd",
+            "at": "examples/auto-reload/README.md:11"
+          },
+          {
+            "name": "cargo-watch",
+            "at": "examples/auto-reload/README.md:11"
+          }
+        ]
+      },
+      "what": "Start the auto-reload example server under systemfd and cargo-watch on port 3000.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "AXUM_MACROS_DEBUG",
+      "secret": false,
+      "units": [
+        "axum-macros"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "debug"
+      ],
+      "read_in": "axum-macros/src/lib.rs:749",
+      "required": false,
+      "feature": "proc-macro expanded token stream stderr dump",
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, prints expanded token streams produced by axum-macros to stderr during compilation."
+    },
+    {
+      "name": "AXUM_TEST_ONLY",
+      "secret": false,
+      "units": [
+        "axum-macros"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "axum-macros/src/lib.rs:802",
+      "required": false,
+      "feature": "single-file filter for trybuild UI tests",
+      "default_in": null,
+      "set_in": [],
+      "what": "Filters axum-macros nightly trybuild UI tests to run only the specified pass/fail test file."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "axum"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "axum/benches/benches.rs:249",
+      "required": false,
+      "feature": "CI benchmark duration and rewrk auto-install",
+      "default_in": null,
+      "set_in": [],
+      "what": "When set in GitHub Actions, causes axum/benches/benches.rs to auto-install rewrk and shorten benchmark runs from 10s to 1s."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/CI.yml:4",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces colored Cargo terminal output in GitHub Actions CI logs."
+    },
+    {
+      "name": "MSRV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/CI.yml:142",
+        ".github/workflows/CI.yml:147"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Specifies the minimum supported Rust version (1.85) tested by the CI test-msrv job."
+    },
+    {
+      "name": "RUSTDOCFLAGS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/CI.yml:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:51",
+          "how": "literal"
+        }
+      ],
+      "what": "Configures rustdoc lint flags (-D rustdoc::all -A rustdoc::private-doc-tests) during CI doc checks."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/CI.yml:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:57",
+          "how": "literal"
+        }
+      ],
+      "what": "Denies rustc warnings during the CI cargo-hack feature-matrix check."
+    },
+    {
+      "name": "CC",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/CI.yml:179",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:179",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects clang as the C cross-compiler for the CI armv5te-unknown-linux-musleabi check."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-plz.yml:36",
+        ".github/workflows/release-plz.yml:57"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-plz.yml:36",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-plz.yml:57",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token used by release-plz to create release PRs and publish releases."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "axum has no application login or user authentication",
+      "why": "axum is a Rust HTTP framework library workspace; standalone OAuth and JWT demos inside examples/oauth and examples/jwt are optional consumer demonstrations rather than logins of axum itself."
+    },
+    {
+      "class": "no_debug",
+      "unit": "axum",
+      "what": "No debug launcher or IDE debug configuration is declared for axum",
+      "why": "contrib/ide/vscode/settings.json only sets rust-analyzer.linkedProjects and the repo has no .vscode/launch.json; debugging requires rust-gdb or rust-lldb."
+    },
+    {
+      "class": "no_debug",
+      "unit": "axum-core",
+      "what": "No debug launcher is declared for axum-core",
+      "why": "axum-core is a pure Rust library crate without a debug configuration."
+    },
+    {
+      "class": "no_debug",
+      "unit": "axum-extra",
+      "what": "No debug launcher is declared for axum-extra",
+      "why": "axum-extra is a pure Rust library crate without a debug configuration."
+    },
+    {
+      "class": "no_debug",
+      "unit": "axum-macros",
+      "what": "No debug launcher is declared for axum-macros",
+      "why": "axum-macros is a proc-macro crate; macro expansion output can be inspected via AXUM_MACROS_DEBUG rather than a runtime debugger."
+    },
+    {
+      "class": "no_debug",
+      "unit": "tower-serve",
+      "what": "No debug launcher is declared for tower-serve",
+      "why": "tower-serve is a pure Rust library crate without a debug configuration."
+    },
+    {
+      "class": "other_kind",
+      "unit": "axum",
+      "what": "Linting, formatting, rustdoc, external-type auditing, dependency sorting/denying, spell-checking, benchmarks, and release automation outside the 5 command kinds: cargo clippy (.github/workflows/CI.yml:30), cargo fmt --all --check (.github/workflows/CI.yml:32), cargo doc (.github/workflows/CI.yml:43-49), cargo hack check-external-types (.github/workflows/CI.yml:83), cargo-deny (.github/workflows/CI.yml:162), cargo-sort (.github/workflows/CI.yml:210), typos (.github/workflows/CI.yml:221), release-plz (.github/workflows/release-plz.yml:34,55), and cargo bench (axum/benches/benches.rs:15)",
+      "why": "Static checks, documentation builds, dependency audits, benchmarks, and crate publishing fall outside tests, starts, builds, prepares, and debug."
+    }
+  ]
+}

@@ -37,10 +37,10 @@ from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
-from daodan.core.premap import (angular_workspace, autotools, bazel, cargo, cmake, compose, dockerfile, dotnet,  # noqa: E402
-                    gitmodules, go, gradle, jvm_files, make, maven, meson, module_graph, npm, npm_lock, npm_start,
+from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
+                    gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_lock, npm_start, nx,
                     npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
-                    suffix_table, tsc, uv)
+                    poetry, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
@@ -48,8 +48,9 @@ RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
-           gitmodules, autotools, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, tsc,
-           angular_workspace, npm, cmake, meson, bazel, make, gradle, maven, sbt, dotnet)
+           gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
+           angular_workspace, npm, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
+           sbt, dotnet)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
 # names runs only for a tool the stack found (`_chosen`); the others run on every project.
@@ -64,11 +65,13 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     # `dotnet`, `python_build`)
     "starts": (("root", "declared_in"),),
     "builds": (("root", "declared_in"),),  # how a module builds: what a start that reads compiled output needs
+    "command_files": (("path",),),  # the native command nodes of an invocation file, for the commands boxes
     "targets": (("root", "surface"),),  # declared platform targets of an app whose surface may wait (e.g. Tauri mobile)
     "services": (("declared_in",),),  # a service container a CI job starts beside its steps: the dynamic step's too
     "configured_services": (("declared_in", "name"),),  # Compose declarations; not instructions to start containers
     "workflow_triggers": (("declared_in", "event"),),
     "compose": (("declared_in",),),  # a CI step that starts Docker Compose: what `compose` reads
+    "ci_builds": (("declared_in", "argv"),),  # a `docker` command a CI step runs: what `dockerfile` reads
     "ci_steps": (("declared_in", "tests"),),  # a step a CI job runs before the tests of an entry: the dynamic step's
     "docker_builds": (("dockerfile", "context"),),  # a Dockerfile's stages as BuildKit reads them (`dockerfile`)
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
@@ -84,6 +87,7 @@ EXECUTES = {  # unit kinds whose model or index exists only when the build runs 
     "cmake-target": "the compile commands come from cmake configure, which runs the project's CMake scripts",
     "meson-target": "the compile commands come from meson setup, which runs meson.build",
     "make-target": "the compile commands come from running make",
+    "zig-package": "Zig evaluates build.zig to list its targets",
     "autotools-project": "the compile commands come from autoreconf, configure and make, which run its scripts",
     "bazel-target": "Bazel evaluates the BUILD files and runs the repository rules",
     "bazel-module": "Bazel evaluates the BUILD files and runs the repository rules",
@@ -149,6 +153,11 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
         entry["_from"][where] = source
     elif (facet, where) == ("units", "registries"):  # each source states where some dependencies come from
         holder[name] = sorted({*holder[name], *value})
+    elif (facet, where) == ("command_files", "nodes"):  # package scripts and workspace tool targets can share a manifest
+        held = {node["id"] for node in holder[name]}
+        holder[name] = [*holder[name], *(node for node in value if node["id"] not in held)]
+    elif (facet, where) == ("command_files", "partial"):
+        holder[name] = holder[name] or value
     elif (facet, where) == ("packages", "used_in"):  # each source states some of the files that use the package
         holder[name] = _places([*holder[name], *value])
     elif (facet, where) == ("packages", "declared_in") and _same(facet, field, holder[name], value) and (
@@ -439,6 +448,14 @@ def _inputs(digest, root, sources) -> str:
         value.append("cargo-starts-v1")
     if go in sources:
         value.append("go-starts-v1")
+    if make in sources:
+        value.append("make-command-files-v1")
+    if npm in sources:
+        value.append("npm-command-files-v1")
+    if compose in sources:
+        value.append("compose-command-files-v2")
+    if dockerfile in sources:
+        value.append("buildkit-command-files-v1")
     if dotnet in sources:
         value.append("dotnet-starts-v1")
     if renovate in sources:
@@ -572,6 +589,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
         parts.append({"source": LISTED, "rank": "reader", "facts": {"excluded": listed}})
     if store.get("excluded_unknown"):
         gaps.append({"kind": "attributes_unread", "path": ".", "detail": store["excluded_unknown"], "source": LISTED})
+    gaps.extend({**gap, "source": LISTED} for gap in store.get("gaps") or ())  # what the inventory could not read
     digest = inventory_digest(store)
     record = {"schema": SCHEMA,
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
@@ -624,9 +642,7 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
     if not target.is_file():
         return {**report, "state": "missing", "reason": "no pre-map beside the manifest"}
     try:
-        record = json.loads(target.read_text(encoding="utf-8"))
-        if record.get("schema") != SCHEMA:
-            raise ValueError(f"schema {record.get('schema')!r}")
+        record = load_record(manifest)
     except (OSError, ValueError) as error:
         return {**report, "state": "corrupt", "reason": str(error)}
     binding = record.get("binding") or {}
@@ -637,6 +653,19 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
     return {**report, **freshness(record, runner)}
 
 
+def load_record(manifest: Path) -> dict:
+    """Read the pre-map's shape before any caller interprets it."""
+    target = path(manifest)
+    confinement.reject_link_chain(target)
+    record = json.loads(target.read_text(encoding="utf-8"))
+    if not isinstance(record, dict) or record.get("schema") != SCHEMA or not isinstance(record.get("binding"), dict):
+        raise ValueError("invalid pre-map record")
+    for key in ("sources", "gaps", "units"):
+        if not isinstance(items := record.get(key), list) or not all(isinstance(item, dict) for item in items):
+            raise ValueError(f"invalid pre-map {key}")
+    return record
+
+
 def _told(record: dict) -> list[dict]:
     return [gap for gap in record.get("gaps", ()) if gap.get("kind") in ("approval_required", "host_denied")]
 
@@ -645,7 +674,8 @@ def egress_state(record: dict) -> dict:
     """What `egress.decide` says now of each host the record's sources asked about (the hosts its `approval_required`
     and `host_denied` gaps name): "ask", "allow" or "deny". The record keeps it when written (`egress`, its fingerprint
     of the answers)."""
-    hosts = sorted({host for gap in _told(record) for host in (gap.get("hosts") or [gap.get("host")]) if host})
+    hosts = sorted({("http://" + row["host"] if str(row["port"]) == "80" else row["host"])
+                    for gap in _told(record) for row in _approval_requests(gap)})
     root = (record.get("binding") or {}).get("root")
     if not hosts or not root:
         return {}
@@ -664,6 +694,14 @@ def _asked(record: dict) -> bool:
     return (record.get("egress") or {}) != egress_state(record)
 
 
+def _approval_requests(gap: dict):
+    rows = gap.get("requests")
+    if isinstance(rows, list):
+        return [row for row in rows if isinstance(row, dict) and isinstance(row.get("host"), str)
+                and "port" in row]
+    return [{"host": host, "port": "443"} for host in gap.get("hosts") or [gap.get("host")] if host]
+
+
 def ask_again(record: dict) -> None:
     """The requests of a record kept as it is that still wait for an answer, pending again under the tool of the source
     that asked (`egress.begin` emptied them when the analysis began): the app shows them, and MCP and the command line
@@ -676,10 +714,17 @@ def ask_again(record: dict) -> None:
     tools = {status.get("source"): status.get("tools") or [""] for status in record.get("sources", ())}
     state, said = egress.load(project), egress.session(project)
     for gap in _told(record):
-        hosts = [host for host in gap.get("hosts") or () if egress.decide(host, project, state, said) == "ask"]
-        if hosts:  # an `approval_required` gap's (a `host_denied` one names its `host` alone)
-            with egress.asking((tools.get(gap.get("source")) or [""])[0]):
-                egress.collect(project, [{"host": host, "port": "443"} for host in hosts])
+        if gap["kind"] != "approval_required":
+            continue
+        by_tool: dict[str, list[dict]] = {}
+        for row in _approval_requests(gap):
+            origin = "http://" + row["host"] if str(row["port"]) == "80" else row["host"]
+            if egress.decide(origin, project, state, said) == "ask":
+                tool = row.get("tool") or (tools.get(gap.get("source")) or [""])[0]
+                by_tool.setdefault(tool, []).append({"host": row["host"], "port": row["port"]})
+        for tool, requests in by_tool.items():
+            with egress.asking(tool):
+                egress.collect(project, requests)
 
 
 def freshness(record: dict, runner) -> dict:
@@ -688,6 +733,8 @@ def freshness(record: dict, runner) -> dict:
     cause, and once the answer about a host a source asked for changed (`_asked`)."""
     if runner is not None and _asked(record):
         return {"state": "stale", "reason": "the answer about a host a run asked for changed: it runs again with it"}
+    if runner is not None and any(s.get("state") in ("failed", "unavailable") for s in record.get("sources", [])):
+        return {"state": "stale", "reason": "a model source failed or was unavailable"}
     unrun = [s for s in record.get("sources", []) if s.get("state") == "not_run"]
     if runner is not None and unrun:
         from daodan.core.container import OFF_CAUSE
@@ -711,7 +758,7 @@ def ensure(manifest: Path, sources=None, runner=None, report=None) -> dict:
     left `not_run` (the whole pre-map again: the join needs every source's part). One kept with a runner asks again what
     still waits for an answer (`ask_again`)."""
     if state(manifest, sources, runner)["state"] == "fresh":
-        record = json.loads(path(manifest).read_text(encoding="utf-8"))
+        record = load_record(manifest)
         if runner is not None:
             ask_again(record)
         return record

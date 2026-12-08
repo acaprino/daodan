@@ -1,0 +1,196 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "typer",
+  "commit": "6d6383fca42f7f451cc04c49b7bf828e18245a53",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync",
+        "--no-dev",
+        "--group",
+        "tests"
+      ],
+      "declared_in": ".github/workflows/test.yml:65",
+      "has": "uv sync --no-dev --group tests",
+      "what": "Prepares the pinned test dependencies.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "docs"
+      ],
+      "declared_in": ".github/workflows/build-docs.yml:67",
+      "has": "uv sync --locked --no-dev --group docs",
+      "what": "Prepares the locked Zensical documentation environment.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "typer",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "typer",
+        "docs_src/first_steps/tutorial002.py",
+        "run",
+        "Camila"
+      ],
+      "what": "Runs the checked-in tutorial function with Camila as its typed argument.",
+      "source": "proposal",
+      "root": ".",
+      "grade": "proposto",
+      "in_daodan": "not measured",
+      "note": "Run from the checkout root. The README main.py command is for a consumer-created file.",
+      "rests_on": [
+        "README.md:107",
+        "docs_src/first_steps/tutorial002.py:4",
+        "typer/cli.py:146"
+      ],
+      "why": "The installed wrapper accepts a file path and creates its generated run command."
+    },
+    {
+      "unit": "typer",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "live"
+      ],
+      "what": "Serves the project documentation locally with live reload.",
+      "source": "proposal",
+      "root": ".",
+      "grade": "proposto",
+      "in_daodan": "not measured",
+      "rests_on": [
+        ".github/workflows/build-docs.yml:69",
+        "scripts/docs.py:74",
+        "scripts/docs.py:85"
+      ],
+      "why": "The same checked-in helper is invoked for CI builds and declares live as a CLI subcommand.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--locked",
+            "--no-dev",
+            "--group",
+            "docs"
+          ],
+          "declared_in": ".github/workflows/build-docs.yml:67"
+        }
+      ],
+      "surface": "web",
+      "port": 8008,
+      "port_in": "scripts/docs.py:85",
+      "interface": "Documentation server"
+    },
+    {
+      "unit": "typer",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "build"
+      ],
+      "declared_in": ".github/workflows/build-docs.yml:69",
+      "has": "uv run ./scripts/docs.py build",
+      "what": "Builds the Zensical documentation site.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--locked",
+            "--no-dev",
+            "--group",
+            "docs"
+          ],
+          "declared_in": ".github/workflows/build-docs.yml:67"
+        }
+      ]
+    },
+    {
+      "unit": "typer",
+      "kind": "tests",
+      "argv": [
+        "uv",
+        "run",
+        "bash",
+        "scripts/test.sh"
+      ],
+      "declared_in": ".github/workflows/test.yml:69",
+      "has": "uv run bash scripts/test.sh",
+      "what": "Runs the test suite with pytest, coverage, and xdist.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--no-dev",
+            "--group",
+            "tests"
+          ],
+          "declared_in": ".github/workflows/test.yml:65"
+        }
+      ],
+      "scope": "integration"
+    },
+    {
+      "unit": "typer",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "build"
+      ],
+      "declared_in": ".github/workflows/publish.yml:35",
+      "has": "uv build",
+      "what": "Builds wheel and source distribution with the PDM backend.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "typer",
+      "what": "CI verifies tutorial snippets before running pytest.",
+      "why": "The command in .github/workflows/test.yml:67 runs grep checks from scripts/test-files.sh. The actual pytest suite is declared separately at line 69."
+    }
+  ]
+}

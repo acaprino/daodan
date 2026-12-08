@@ -1,0 +1,263 @@
+{
+  "actual": {
+    "modes": {
+      "image": 1,
+      "start": 5
+    },
+    "without_argv": {
+      "image": 1
+    },
+    "image_declarations": [
+      {
+        "declared_in": "docker-compose.yml#services.actual-development",
+        "service": "actual-development"
+      }
+    ]
+  },
+  "biff": {
+    "modes": {},
+    "without_argv": {},
+    "image_declarations": []
+  },
+  "czkawka": {
+    "modes": {
+      "image": 1,
+      "run": 9
+    },
+    "without_argv": {
+      "image": 1
+    },
+    "image_declarations": [
+      {
+        "declared_in": "misc/docker/Dockerfile",
+        "service": null
+      }
+    ]
+  },
+  "fiber-go-template": {
+    "modes": {
+      "image": 1
+    },
+    "without_argv": {
+      "image": 1
+    },
+    "image_declarations": [
+      {
+        "declared_in": "Dockerfile",
+        "service": null
+      }
+    ]
+  },
+  "healthchecks": {
+    "modes": {
+      "image": 1
+    },
+    "without_argv": {
+      "image": 1
+    },
+    "image_declarations": [
+      {
+        "declared_in": "docker/Dockerfile",
+        "service": null
+      }
+    ]
+  },
+  "javapoet": {
+    "modes": {},
+    "without_argv": {},
+    "image_declarations": []
+  },
+  "linkding": {
+    "modes": {
+      "dev": 2,
+      "start": 1
+    },
+    "without_argv": {},
+    "image_declarations": []
+  },
+  "mealie": {
+    "modes": {
+      "image": 2,
+      "run": 1,
+      "dev": 1,
+      "start": 1
+    },
+    "without_argv": {
+      "image": 2
+    },
+    "image_declarations": [
+      {
+        "declared_in": "docker/docker-compose.yml#services.mealie",
+        "service": "mealie"
+      },
+      {
+        "declared_in": "tests/e2e/docker/docker-compose.yml#services.mealie",
+        "service": "mealie"
+      }
+    ]
+  },
+  "otel-demo": {
+    "modes": {
+      "image": 29,
+      "start": 6,
+      "run": 2,
+      "dev": 1
+    },
+    "without_argv": {
+      "image": 29
+    },
+    "image_declarations": [
+      {
+        "declared_in": "compose.yaml#services.ad",
+        "service": "ad"
+      },
+      {
+        "declared_in": "compose.yaml#services.cart",
+        "service": "cart"
+      },
+      {
+        "declared_in": "compose.yaml#services.checkout",
+        "service": "checkout"
+      },
+      {
+        "declared_in": "compose.yaml#services.currency",
+        "service": "currency"
+      },
+      {
+        "declared_in": "compose.yaml#services.email",
+        "service": "email"
+      },
+      {
+        "declared_in": "compose.yaml#services.flagd-ui",
+        "service": "flagd-ui"
+      },
+      {
+        "declared_in": "compose.yaml#services.frontend",
+        "service": "frontend"
+      },
+      {
+        "declared_in": "compose.yaml#services.frontend-proxy",
+        "service": "frontend-proxy"
+      },
+      {
+        "declared_in": "compose.yaml#services.image-provider",
+        "service": "image-provider"
+      },
+      {
+        "declared_in": "compose.yaml#services.load-generator",
+        "service": "load-generator"
+      },
+      {
+        "declared_in": "compose.yaml#services.payment",
+        "service": "payment"
+      },
+      {
+        "declared_in": "compose.yaml#services.product-catalog",
+        "service": "product-catalog"
+      },
+      {
+        "declared_in": "compose.yaml#services.quote",
+        "service": "quote"
+      },
+      {
+        "declared_in": "compose.yaml#services.recommendation",
+        "service": "recommendation"
+      },
+      {
+        "declared_in": "compose.yaml#services.shipping",
+        "service": "shipping"
+      },
+      {
+        "declared_in": "compose.yaml#services.telemetry-docs",
+        "service": "telemetry-docs"
+      },
+      {
+        "declared_in": "src/accounting/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/agent/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/chatbot/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/checkout/genproto/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/currency/genproto/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/fraud-detection/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/frontend/genproto/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/kafka/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/mcp/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/opamp-server/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/opensearch/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "src/product-catalog/genproto/Dockerfile",
+        "service": null
+      },
+      {
+        "declared_in": "test/telemetry/Dockerfile",
+        "service": null
+      }
+    ]
+  },
+  "python-semver": {
+    "modes": {
+      "run": 1
+    },
+    "without_argv": {},
+    "image_declarations": []
+  },
+  "simplenote-electron": {
+    "modes": {
+      "start": 3,
+      "dev": 1
+    },
+    "without_argv": {},
+    "image_declarations": []
+  },
+  "tududi": {
+    "modes": {
+      "image": 1,
+      "start": 1
+    },
+    "without_argv": {
+      "image": 1
+    },
+    "image_declarations": [
+      {
+        "declared_in": "Dockerfile",
+        "service": null
+      }
+    ]
+  },
+  "zls": {
+    "modes": {},
+    "without_argv": {},
+    "image_declarations": []
+  }
+}

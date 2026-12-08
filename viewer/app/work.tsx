@@ -1,5 +1,6 @@
 // What the pages of the steps are made of: what came out of the step, in words; the filters, beside the list that takes the rest; and
 // what is chosen of them, kept by step.
+import { useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { useFocusKept } from '@acaprino/imago';
 import { useMedia } from '@acaprino/sigrid';
@@ -7,6 +8,7 @@ import { Button, Cell, Cluster, Column, Grid, Icon, ScrollArea, Section, Text } 
 import type { IconName } from '@acaprino/sigrid/primitives';
 import { ItemList, ItemRow, SearchField } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
+import { Fold } from '../src/listed.tsx';
 import { number } from '../src/words.ts';
 import { ALL } from './facet.ts';
 import type { FacetRow } from './facet.ts';
@@ -23,7 +25,7 @@ export function useColumns<Column extends { id: string }>(columns: readonly Colu
 // The relations of the graph as a list, and back to the drawing.
 export function ListButton({ disabled = false }: { disabled?: boolean } = {}) {
   const list = useModelSlice(s => s.kept.graphList);
-  return <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label="Elenco dei collegamenti" aria-pressed={list} onClick={() => model.keep({ graphList: !list })}>
+  return <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label="Elenco delle relazioni" aria-pressed={list} onClick={() => model.keep({ graphList: !list })}>
     <Icon name="bulletList" /></Button>;
 }
 // The graph alone in the window, and back.
@@ -39,7 +41,8 @@ export function Board({ name, start, startLabel, endLabel, size, first, children
   name: string; start: ReactNode; startLabel: string; endLabel: string; size: number; first?: boolean; children: ReactNode;
 }) {
   const tight = useTight();
-  useFocusKept(tight);
+  const [panes, setPanes] = useState<1 | 2>(2);
+  useFocusKept(tight, panes);
   if (tight) {
     const filters = <Grid min="md" gap="xl">{start}</Grid>;
     return <Column gap="xl">
@@ -50,7 +53,12 @@ export function Board({ name, start, startLabel, endLabel, size, first, children
   }
   return <Cell grow>
     <SplitPane start={<Column gap="xl" pad="sm">{start}</Column>} startLabel={startLabel} endLabel={endLabel} label={`Ridimensiona: ${startLabel.toLowerCase()}`}
-      defaultSize={size} minStart={220} minEnd={280} show="end" storageKey={`daodan.split.${name}`}><Column fill gap="md" pad="sm">{children}</Column></SplitPane>
+      defaultSize={size} minStart={220} minEnd={460} show="end" storageKey={`daodan.split.${name}`} onPanesChange={setPanes}>
+      <Column fill gap="md" pad="sm">
+        {panes === 1 && <Fold label={startLabel}><Grid min="sm" gap="md">{start}</Grid></Fold>}
+        {children}
+      </Column>
+    </SplitPane>
   </Cell>;
 }
 

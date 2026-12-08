@@ -1,0 +1,30 @@
+{
+  "command": [
+    "zig",
+    "build",
+    "--list-steps"
+  ],
+  "platform": "linux-x86_64",
+  "seconds": 27.05,
+  "modal": "https://modal.com/apps/alfio-caprino/main/ap-YHUsyFv7rLmBCzlj02MSnz",
+  "projects": [
+    {
+      "repository": "mitchellh/libxev",
+      "commit": "05c89fbbb140254510fa812dce1a35c289bec4ca",
+      "version": "0.16.0",
+      "stdout": "  install (default)            Copy build artifacts to prefix path\n  uninstall                    Remove build artifacts from prefix path\n  test                         Run tests\n",
+      "stderr": "",
+      "returncode": 0,
+      "zig_out_absent": true
+    },
+    {
+      "repository": "ziglibs/ini",
+      "commit": "d5b82337a2a61fd5c985e126ab5e8739660a0e94",
+      "version": "0.16.0",
+      "stdout": "  install (default)            Copy build artifacts to prefix path\n  uninstall                    Remove build artifacts from prefix path\n  example                      Build examples\n  test                         Run library tests\n",
+      "stderr": "",
+      "returncode": 0,
+      "zig_out_absent": true
+    }
+  ]
+}

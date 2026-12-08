@@ -1,0 +1,126 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "requests",
+  "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements-dev.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:3",
+      "has": "python -m pip install -r requirements-dev.txt",
+      "what": "Installs editable Requests with SOCKS extras and the Make-based test dependencies.",
+      "in_daodan": "not measured",
+      "note": "Run with Python 3.10 or later in an environment for the checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run-tests.yml:36",
+      "has": "make",
+      "what": "Installs development requirements through the default Make target.",
+      "in_daodan": "not measured",
+      "note": "The workflow sets PYO3_USE_ABI3_FORWARD_COMPATIBILITY for Python 3.15-dev."
+    },
+    {
+      "kind": "tests",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:5",
+      "has": "python -m pytest tests",
+      "what": "Runs the local unit and HTTP fixture tests.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "integration",
+      "note": "Install requirements-dev.txt first."
+    },
+    {
+      "kind": "tests",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run-tests.yml:39",
+      "has": "make ci",
+      "what": "Runs the test suite and writes report.xml.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "integration",
+      "note": "Make CI calls python -m pytest tests --junitxml=report.xml. The workflow tests supported CPython variants and PyPy across its declared OS matrix."
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "build==1.4.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:36",
+      "has": "python -m pip install build==1.4.0",
+      "what": "Installs the CI package build frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:41",
+      "has": "python -m build",
+      "what": "Builds the source distribution and wheel in dist.",
+      "in_daodan": "not measured",
+      "note": "CI sets SOURCE_DATE_EPOCH from the Git commit timestamp."
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "requests",
+      "what": "No declared UV workflow or lockfile at this revision.",
+      "why": "Declared setup and tests use pip and Make. The distribution workflow uses python -m build."
+    }
+  ]
+}

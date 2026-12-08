@@ -1,0 +1,109 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "frontend:dev"
+     ],
+     "source": "project",
+     "declared_in": "package.json:19",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "-f",
+       "docker-compose.dev.yml",
+       "up",
+       "db"
+      ],
+      "source": "project",
+      "declared_in": "docker-compose.dev.yml:11",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "added",
+     "modules": {
+      "tududi": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "package.json:13",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "jest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "tududi": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "tududi"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 45262,
+  "repeated": 0,
+  "received": 1286,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    ".env.example"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:frontend:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the webpack dev server for the web UI on :8080 (README.md:268). The API backend (`package.json:backend:dev`, :3001) must run alongside it, and it needs PostgreSQL reachable through DATABASE_URL (README.md:262-268). The text does not show how the frontend proxies to the backend.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":\"docker-compose.dev.yml:db\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the local PostgreSQL that the backend needs (README.md:263, DATABASE_URL at README.md:264).\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Root test script; it runs `npm run backend:test`, which is jest with NODE_ENV=test in backend/ (package.json:13 and :30). The backend integration tests look like they use a database, but the text does not confirm that, so no prepare step is given.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

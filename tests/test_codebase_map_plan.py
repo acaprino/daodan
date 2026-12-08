@@ -347,6 +347,20 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
     assert planned["policy"]["container"]["engine"] == "off" and planned["policy"]["container"]["remedy"]
 
 
+def test_the_policy_names_daodan_s_engine_on_windows_and_no_engine_with_the_cause_elsewhere(monkeypatch):
+    """The plan's engine is what `container.unavailable` says, never the user's: Daodan's Kiri on Windows, and
+    elsewhere none with the cause and remedy of `NO_KIRI_HERE`; the plan looks for no engine to say it."""
+    monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
+    policy = {}
+    with mock.patch.object(container, "find_engine", side_effect=AssertionError("an engine was looked for")):
+        _planning()._policy(None)  # imports plan, egress and project_file first: no Path is made under the patch
+        for system in ("nt", "posix"):
+            with mock.patch.object(container.os, "name", system):  # `_policy` alone: a Path is not made under it
+                policy[system] = _planning()._policy(None)["container"]
+    cause, remedy = container.NO_KIRI_HERE
+    assert policy == {"nt": {"engine": "daodan"}, "posix": {"engine": "off", "cause": cause, "remedy": remedy}}
+
+
 def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shared):
     """The steps to `find_entry_points` are done, the store is read, the nodes wait for the steps after; an approved host
     is in the policy, and an analysis started again leaves the steps after it to do."""
@@ -442,7 +456,7 @@ def test_a_request_of_gradle_waits_for_its_model_action_alone_and_a_no_makes_it_
             if commands[0]["tool"] == "gradle":
                 _waiting, said = egress.preflight(project, ("repo.example.com",))
                 raise container.Gap(said[0]["detail"], "answer in the app, then analyze again", said)
-        raise container.Gap("no container engine answers", "start Docker or Podman")
+        raise container.Gap(*container.NO_KIRI_HERE)
 
     looked = lambda rows, *args, **kwargs: [{**row, "address": None, "network": False} for row in rows]  # noqa: E731
     with mock.patch.object(egress, "resolve", side_effect=looked):

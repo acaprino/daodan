@@ -1,0 +1,796 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "react-email",
+  "commit": "02cbb444c3a8ba1d338ea20ad82fdfada0852b46",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": null,
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--prefer-offline"
+      ],
+      "declared_in": ".github/workflows/tests.yml:34",
+      "has": "pnpm install --frozen-lockfile --prefer-offline",
+      "what": "Installs the pinned monorepo dependencies.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "unit": null,
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "declared_in": ".github/workflows/tests.yml:36",
+      "has": "pnpm build",
+      "what": "Builds workspace packages and apps in Turbo dependency order.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "REDIS_URL"
+          }
+        ]
+      }
+    },
+    {
+      "unit": null,
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "declared_in": ".github/workflows/tests.yml:44",
+      "has": "pnpm test",
+      "what": "Runs the workspace test scripts through Turbo.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "Vitest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "scope": "unit"
+    },
+    {
+      "unit": null,
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "vitest",
+        "run",
+        "scripts/release.spec.mts",
+        "scripts/publish-tarballs.spec.mts"
+      ],
+      "declared_in": ".github/workflows/tests.yml:55",
+      "has": "pnpm vitest run scripts/release.spec.mts",
+      "what": "Runs the release helper's unit tests separately from the workspaces.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "Vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "targets": [
+        "react-email-monorepo"
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "install",
+        "chromium",
+        "--with-deps"
+      ],
+      "declared_in": ".github/workflows/e2e.yml:36",
+      "has": "pnpm exec playwright install chromium --with-deps",
+      "what": "Installs Chromium and system dependencies for integration tests.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:34"
+        }
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "turbo",
+        "test:e2e"
+      ],
+      "declared_in": ".github/workflows/e2e.yml:46",
+      "has": "pnpm turbo test:e2e",
+      "what": "Runs browser-driven integration tests for Tailwind and rendering.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "Vitest and Playwright",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "chromium",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:38"
+        }
+      ],
+      "targets": [
+        "react-email",
+        "@react-email/render"
+      ]
+    },
+    {
+      "unit": "demo",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "declared_in": "apps/demo/package.json:7",
+      "has": "email-dev dev",
+      "what": "Starts the checked-in template demo with live reload.",
+      "source": "project",
+      "root": "apps/demo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Template preview server",
+      "port": 3000,
+      "port_in": "packages/react-email/src/cli/index.ts:76",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports."
+    },
+    {
+      "unit": "demo",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "declared_in": "apps/demo/package.json:6",
+      "has": "email-dev build",
+      "what": "Builds the production demo preview.",
+      "source": "project",
+      "root": "apps/demo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports."
+    },
+    {
+      "unit": "demo",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "start"
+      ],
+      "declared_in": "apps/demo/package.json:8",
+      "has": "email-dev start",
+      "what": "Serves the built demo preview.",
+      "source": "project",
+      "root": "apps/demo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Template preview server",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": "apps/demo",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "apps/demo/package.json:6"
+        }
+      ]
+    },
+    {
+      "unit": "demo",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "export"
+      ],
+      "declared_in": "apps/demo/package.json:9",
+      "has": "email-dev export",
+      "what": "Exports demo templates into generated files.",
+      "source": "project",
+      "root": "apps/demo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports."
+    },
+    {
+      "unit": "playground",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "declared_in": "playground/package.json:7",
+      "has": "email-dev dev",
+      "what": "Starts the isolated playground preview.",
+      "source": "project",
+      "root": "playground",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Template preview server",
+      "port": 3000,
+      "port_in": "packages/react-email/src/cli/index.ts:76",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports."
+    },
+    {
+      "unit": "playground",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "export"
+      ],
+      "declared_in": "playground/package.json:8",
+      "has": "email-dev export",
+      "what": "Exports the playground's local templates into files.",
+      "source": "project",
+      "root": "playground",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports."
+    },
+    {
+      "unit": "web",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "declared_in": "apps/web/package.json:6",
+      "has": "next dev",
+      "what": "Starts the React Email website developer server.",
+      "source": "project",
+      "root": "apps/web",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
+      "needs": {
+        "env": [
+          {
+            "name": "REDIS_URL"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "web",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "declared_in": "apps/web/package.json:7",
+      "has": "next build",
+      "what": "Builds the Next.js website.",
+      "source": "project",
+      "root": "apps/web",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
+      "needs": {
+        "env": [
+          {
+            "name": "REDIS_URL"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "docs",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "declared_in": "apps/docs/package.json:6",
+      "has": "npx mint@4.2.1158 dev",
+      "what": "Starts the independent Mintlify documentation development server.",
+      "source": "project",
+      "root": "apps/docs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ]
+    },
+    {
+      "unit": "@react-email/render",
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "declared_in": "packages/render/package.json:101",
+      "has": "vitest run",
+      "what": "Runs the renderer package's tests once.",
+      "source": "project",
+      "root": "packages/render",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "Vitest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "apps/web/package.json:11",
+      "has": "vitest run --bail 1",
+      "what": "Runs the website's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "create-email",
+      "root": "packages/create-email",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/create-email/package.json:16",
+      "has": "vitest run",
+      "what": "Runs the scaffolder's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "create-email",
+      "root": "packages/create-email",
+      "argv": [
+        "node",
+        "src/index.js"
+      ],
+      "source": "proposal",
+      "rests_on": [
+        "packages/create-email/package.json:36"
+      ],
+      "why": "No script starts it; its bin is the plain JavaScript file src/index.js, which Node runs from source.",
+      "what": "Runs the create-email command line from source.",
+      "grade": "proposto",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/editor/package.json:84",
+      "has": "vitest run",
+      "what": "Runs the editor's Vitest projects (unit and browser) once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/react-email/package.json:18",
+      "has": "vitest run",
+      "what": "Runs the Vitest tests of the CLI and the components once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "email-dev",
+      "root": "packages/react-email/dev",
+      "argv": [
+        "pnpm",
+        "start"
+      ],
+      "targets": [
+        "react-email"
+      ],
+      "source": "project",
+      "declared_in": "packages/react-email/dev/package.json:8",
+      "has": "node .",
+      "what": "Runs the email command line from its TypeScript source (../src/cli/index.ts) through tsx.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "surface": "web",
+      "source": "project",
+      "declared_in": "packages/ui/package.json:9",
+      "has": "tsx ./scripts/dev.mts",
+      "what": "Starts the Next.js development server of the preview app alone, without the CLI.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/ui/package.json:11",
+      "has": "vitest run",
+      "what": "Runs the preview app's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@benchmarks/tailwind-component",
+      "root": "benchmarks/tailwind",
+      "argv": [
+        "pnpm",
+        "with-vs-without"
+      ],
+      "source": "project",
+      "declared_in": "benchmarks/tailwind/package.json:7",
+      "has": "tsx ./src/benchmark-with-vs-without",
+      "what": "Runs the benchmark of rendering with and without the Tailwind component.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@benchmarks/ui",
+      "root": "benchmarks/ui",
+      "argv": [
+        "pnpm",
+        "email-previews"
+      ],
+      "source": "project",
+      "declared_in": "benchmarks/ui/package.json:7",
+      "has": "tsx ./src/email-previews.ts",
+      "what": "Runs the benchmark of hot email previews against a preview server it starts.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "REDIS_URL",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "apps/web/src/lib/rate-limiter.ts:6"
+      ],
+      "default_in": null,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "what": "Configures Redis for the website test-send API rate limiter. The web module rejects an unset value. CI supplies its own endpoint.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:38"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/e2e.yml:40"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "what": "Independent mail provider examples",
+      "why": "These examples are tracked but outside the pnpm workspace globs and require separate provider setup."
+    }
+  ]
+}

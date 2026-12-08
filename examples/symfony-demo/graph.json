@@ -1,467 +1,2886 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "symfony-demo",
- "modules": [
-  {
-   "name": "symfony/symfony-demo",
-   "root": ".",
-   "tool": "composer",
-   "manifest": "composer.json",
-   "lockfile": "composer.lock",
-   "languages": ["php", "twig", "javascript", "scss", "css"],
-   "toolchains": [
-    {"tool": "php", "version": ">=8.4", "declared_in": "composer.json"},
-    {"tool": "php", "version": "8.4.1", "declared_in": "composer.json"},
-    {"tool": "php", "version": "8.4", "declared_in": ".devcontainer/devcontainer.json"},
-    {"tool": "php", "version": "8.4, 8.5", "declared_in": ".github/workflows/tests.yaml"},
-    {"tool": "composer", "version": "v2", "declared_in": ".github/workflows/tests.yaml"},
-    {"tool": "symfony-cli", "version": null, "declared_in": ".devcontainer/devcontainer.json"}
-   ],
-   "technologies": ["symfony", "doctrinephp", "twigphp", "bootstrap", "bootswatch", "stimulus", "phpunit", "phpstan", "phpcomposer", "sqlite", "symfony asset mapper", "symfony flex", "symfony ux twig component", "symfony ux live component", "symfony ux icons", "tablericons", "symfonycasts sass bundle", "monolog", "league commonmark", "jquery", "@popperjs/core", "flatpickr", "highlight.js", "typeahead.js", "bloodhound-js", "bootstrap-tagsinput", "lato-font", "php-cs-fixer", "dama doctrine test bundle", "doctrine fixtures bundle"],
-   "javascript": {"declared_in": "importmap.php", "entrypoints": ["app", "admin"], "packages_by_version": 20, "note": "no package.json and no Node toolchain: the packages are downloaded by importmap:install at installation"},
-   "start": {"command": "symfony server:start", "declared_in": ".devcontainer/devcontainer.json", "port": 8000},
-   "test": {"command": "vendor/bin/phpunit", "declared_in": ".github/workflows/tests.yaml"},
-   "lint": {"command": "vendor/bin/phpstan analyze --no-progress", "declared_in": ".github/workflows/lint.yaml"}
-  }
- ],
- "module_edges": [],
- "externals": [
-  {"registry": "sqlite", "type": "database", "declared_in": ["composer.json:12", "config/packages/doctrine.yaml:3", ".env", ".env.test"], "used_by": ["src/Repository/PostRepository.php::PostRepository", "src/Repository/TagRepository.php::TagRepository", "src/Repository/UserRepository.php::UserRepository", "src/EventSubscriber/CheckRequirementsSubscriber.php::CheckRequirementsSubscriber.isSQLitePlatform"], "note": "an embedded engine: the store is a file of the project"},
-  {"name": "jsDelivr", "type": "servizio o API", "declared_in": ["templates/base.html.twig:30", "templates/base.html.twig:31"], "used_by": ["templates/base.html.twig:30", "templates/base.html.twig:31"], "note": "development only, while FRANKENPHP_HOT_RELOAD is set"},
-  {"registry": "github", "type": "servizio o API", "declared_in": [".github/workflows/end_to_end_tests.yaml:124", ".github/workflows/end_to_end_tests.yaml:164"], "used_by": [".github/workflows/end_to_end_tests.yaml:124", ".github/workflows/end_to_end_tests.yaml:221"], "note": "repository cloned by the daily workflow and issues it opens; never called by the program"},
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/tests.yaml", ".github/workflows/lint.yaml", ".github/workflows/end_to_end_tests.yaml"], "used_by": []},
-  {"name": "GitHub Container Registry", "type": "servizio o API", "declared_in": [".github/workflows/lint.yaml:24", ".devcontainer/devcontainer.json:4", ".devcontainer/devcontainer.json:5"], "used_by": [], "note": "tooling only: the PHP-CS-Fixer image and two dev container features"},
-  {"name": "Microsoft Container Registry", "type": "servizio o API", "declared_in": [".devcontainer/devcontainer.json:2"], "used_by": [], "note": "tooling only: the base image of the dev container"}
- ],
- "entry_points": {
-  "route": [
-   {"module": "symfony/symfony-demo", "name": "homepage", "method": "ANY", "path": "/{_locale}", "kind": "yaml route", "handler": "config/routes.yaml:16", "template": "templates/default/homepage.html.twig", "at": "config/routes.yaml:15", "note": "no controller of the project: the framework's TemplateController; _locale defaults to app.locale, so / matches too"},
-   {"module": "symfony/symfony-demo", "name": "blog_index", "method": "GET", "path": "/{_locale}/blog/", "kind": "attribute", "handler": "src/Controller/BlogController.php::BlogController.index", "at": "src/Controller/BlogController.php:48", "literal": "#[Route('/', name: 'blog_index'", "prefixed_at": "src/Controller/BlogController.php:39", "cache": "shared, 10 seconds"},
-   {"module": "symfony/symfony-demo", "name": "blog_rss", "method": "GET", "path": "/{_locale}/blog/rss.xml", "kind": "attribute", "handler": "src/Controller/BlogController.php::BlogController.index", "at": "src/Controller/BlogController.php:49", "literal": "/rss.xml", "prefixed_at": "src/Controller/BlogController.php:39", "cache": "shared, 10 seconds"},
-   {"module": "symfony/symfony-demo", "name": "blog_index_paginated", "method": "GET", "path": "/{_locale}/blog/page/{page}", "kind": "attribute", "handler": "src/Controller/BlogController.php::BlogController.index", "at": "src/Controller/BlogController.php:50", "literal": "/page/{page}", "prefixed_at": "src/Controller/BlogController.php:39", "cache": "shared, 10 seconds"},
-   {"module": "symfony/symfony-demo", "name": "blog_post", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "kind": "attribute", "handler": "src/Controller/BlogController.php::BlogController.postShow", "at": "src/Controller/BlogController.php:80", "literal": "/posts/{slug:post}", "prefixed_at": "src/Controller/BlogController.php:39"},
-   {"module": "symfony/symfony-demo", "name": "comment_new", "method": "POST", "path": "/{_locale}/blog/comment/{postSlug}/new", "kind": "attribute", "handler": "src/Controller/BlogController.php::BlogController.commentNew", "at": "src/Controller/BlogController.php:106", "literal": "/comment/{postSlug}/new", "prefixed_at": "src/Controller/BlogController.php:39", "middleware": ["src/Controller/BlogController.php:107"], "requires": "IS_AUTHENTICATED"},
-   {"module": "symfony/symfony-demo", "name": "blog_search", "method": "GET", "path": "/{_locale}/blog/search", "kind": "attribute", "handler": "src/Controller/BlogController.php::BlogController.search", "at": "src/Controller/BlogController.php:161", "literal": "/search", "prefixed_at": "src/Controller/BlogController.php:39"},
-   {"module": "symfony/symfony-demo", "name": "security_login", "method": "ANY", "path": "/{_locale}/login", "kind": "attribute", "handler": "src/Controller/SecurityController.php::SecurityController.login", "at": "src/Controller/SecurityController.php:38", "literal": "/login", "note": "no methods declared; the firewall intercepts the POST (config/packages/security.yaml:32), so the action answers the GET"},
-   {"module": "symfony/symfony-demo", "name": "user_edit", "method": "GET", "path": "/{_locale}/profile/edit", "kind": "attribute", "handler": "src/Controller/UserController.php::UserController.edit", "at": "src/Controller/UserController.php:37", "literal": "/edit", "prefixed_at": "src/Controller/UserController.php:34", "middleware": ["src/Controller/UserController.php:34"], "requires": "ROLE_USER"},
-   {"module": "symfony/symfony-demo", "name": "user_edit", "method": "POST", "path": "/{_locale}/profile/edit", "kind": "attribute", "handler": "src/Controller/UserController.php::UserController.edit", "at": "src/Controller/UserController.php:37", "literal": "/edit", "prefixed_at": "src/Controller/UserController.php:34", "middleware": ["src/Controller/UserController.php:34"], "requires": "ROLE_USER"},
-   {"module": "symfony/symfony-demo", "name": "user_change_password", "method": "GET", "path": "/{_locale}/profile/change-password", "kind": "attribute", "handler": "src/Controller/UserController.php::UserController.changePassword", "at": "src/Controller/UserController.php:60", "literal": "/change-password", "prefixed_at": "src/Controller/UserController.php:34", "middleware": ["src/Controller/UserController.php:34"], "requires": "ROLE_USER"},
-   {"module": "symfony/symfony-demo", "name": "user_change_password", "method": "POST", "path": "/{_locale}/profile/change-password", "kind": "attribute", "handler": "src/Controller/UserController.php::UserController.changePassword", "at": "src/Controller/UserController.php:60", "literal": "/change-password", "prefixed_at": "src/Controller/UserController.php:34", "middleware": ["src/Controller/UserController.php:34"], "requires": "ROLE_USER"},
-   {"module": "symfony/symfony-demo", "name": "admin_index", "method": "GET", "path": "/{_locale}/admin/post/", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "at": "src/Controller/Admin/BlogController.php:56", "literal": "#[Route('/', name: 'admin_index'", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42"], "requires": "ROLE_ADMIN"},
-   {"module": "symfony/symfony-demo", "name": "admin_post_index", "method": "GET", "path": "/{_locale}/admin/post/", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "at": "src/Controller/Admin/BlogController.php:57", "literal": "#[Route('/', name: 'admin_post_index'", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42"], "requires": "ROLE_ADMIN", "note": "same path as admin_index: used to generate URLs, the first of the two matches a request"},
-   {"module": "symfony/symfony-demo", "name": "admin_post_new", "method": "GET", "path": "/{_locale}/admin/post/new", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "at": "src/Controller/Admin/BlogController.php:74", "literal": "/new", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42"], "requires": "ROLE_ADMIN"},
-   {"module": "symfony/symfony-demo", "name": "admin_post_new", "method": "POST", "path": "/{_locale}/admin/post/new", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "at": "src/Controller/Admin/BlogController.php:74", "literal": "/new", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42"], "requires": "ROLE_ADMIN"},
-   {"module": "symfony/symfony-demo", "name": "admin_post_show", "method": "GET", "path": "/{_locale}/admin/post/{id}", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.show", "at": "src/Controller/Admin/BlogController.php:122", "literal": "/{id:post}", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42", "src/Controller/Admin/BlogController.php:127"], "requires": "ROLE_ADMIN and the vote show of PostVoter"},
-   {"module": "symfony/symfony-demo", "name": "admin_post_edit", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "at": "src/Controller/Admin/BlogController.php:137", "literal": "/{id:post}/edit", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42", "src/Controller/Admin/BlogController.php:138"], "requires": "ROLE_ADMIN and the vote edit of PostVoter"},
-   {"module": "symfony/symfony-demo", "name": "admin_post_edit", "method": "POST", "path": "/{_locale}/admin/post/{id}/edit", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "at": "src/Controller/Admin/BlogController.php:137", "literal": "/{id:post}/edit", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42", "src/Controller/Admin/BlogController.php:138"], "requires": "ROLE_ADMIN and the vote edit of PostVoter"},
-   {"module": "symfony/symfony-demo", "name": "admin_post_delete", "method": "POST", "path": "/{_locale}/admin/post/{id}/delete", "kind": "attribute", "handler": "src/Controller/Admin/BlogController.php::BlogController.delete", "at": "src/Controller/Admin/BlogController.php:160", "literal": "/{id:post}/delete", "prefixed_at": "src/Controller/Admin/BlogController.php:41", "middleware": ["src/Controller/Admin/BlogController.php:42", "src/Controller/Admin/BlogController.php:161"], "requires": "ROLE_ADMIN, the vote delete of PostVoter and a valid CSRF token (line 167)"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "symfony-demo",
+  "modules": [
+    {
+      "name": "symfony/symfony-demo",
+      "root": ".",
+      "tool": "composer",
+      "manifest": "composer.json",
+      "lockfile": "composer.lock",
+      "languages": [
+        "php",
+        "twig",
+        "javascript",
+        "scss",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "php",
+          "version": ">=8.4",
+          "declared_in": "composer.json"
+        },
+        {
+          "tool": "php",
+          "version": "8.4.1",
+          "declared_in": "composer.json"
+        },
+        {
+          "tool": "php",
+          "version": "8.4",
+          "declared_in": ".devcontainer/devcontainer.json"
+        },
+        {
+          "tool": "php",
+          "version": "8.4, 8.5",
+          "declared_in": ".github/workflows/tests.yaml"
+        },
+        {
+          "tool": "composer",
+          "version": "v2",
+          "declared_in": ".github/workflows/tests.yaml"
+        },
+        {
+          "tool": "symfony-cli",
+          "version": null,
+          "declared_in": ".devcontainer/devcontainer.json"
+        }
+      ],
+      "technologies": [
+        "symfony",
+        "doctrinephp",
+        "twigphp",
+        "bootstrap",
+        "bootswatch",
+        "stimulus",
+        "phpunit",
+        "phpstan",
+        "phpcomposer",
+        "sqlite",
+        "symfony asset mapper",
+        "symfony flex",
+        "symfony ux twig component",
+        "symfony ux live component",
+        "symfony ux icons",
+        "tablericons",
+        "symfonycasts sass bundle",
+        "monolog",
+        "league commonmark",
+        "jquery",
+        "@popperjs/core",
+        "flatpickr",
+        "highlight.js",
+        "typeahead.js",
+        "bloodhound-js",
+        "bootstrap-tagsinput",
+        "lato-font",
+        "php-cs-fixer",
+        "dama doctrine test bundle",
+        "doctrine fixtures bundle"
+      ],
+      "javascript": {
+        "declared_in": "importmap.php",
+        "entrypoints": [
+          "app",
+          "admin"
+        ],
+        "packages_by_version": 20,
+        "note": "no package.json and no Node toolchain: the packages are downloaded by importmap:install at installation"
+      },
+      "start": {
+        "command": "symfony server:start",
+        "declared_in": ".devcontainer/devcontainer.json",
+        "port": 8000
+      },
+      "test": {
+        "command": "vendor/bin/phpunit",
+        "declared_in": ".github/workflows/tests.yaml"
+      },
+      "lint": {
+        "command": "vendor/bin/phpstan analyze --no-progress",
+        "declared_in": ".github/workflows/lint.yaml"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Symfony Demo Application: a blog with an admin back end, on Doctrine and SQLite, with Twig pages and assets from the import map."
+    }
   ],
-  "imported_routes": [
-   {"module": "symfony/symfony-demo", "what": "every #[Route] attribute of the controllers, under the prefix /{_locale}", "at": "config/routes.yaml:22", "prefix": "/{_locale}"},
-   {"module": "symfony/symfony-demo", "what": "the logout route of the firewall main", "at": "config/routes/security.yaml:2", "prefix": null},
-   {"module": "symfony/symfony-demo", "what": "the route of the live components", "at": "config/routes/ux_live_component.yaml:2", "prefix": "/{_locale}/_components"},
-   {"module": "symfony/symfony-demo", "what": "the previews of the error pages, dev only", "at": "config/routes/framework.yaml:3", "prefix": "/_error"},
-   {"module": "symfony/symfony-demo", "what": "the web debug toolbar, dev only", "at": "config/routes/web_profiler.yaml:3", "prefix": "/_wdt"},
-   {"module": "symfony/symfony-demo", "what": "the profiler, dev only", "at": "config/routes/web_profiler.yaml:7", "prefix": "/_profiler"}
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "composer.json:12",
+        "config/packages/doctrine.yaml:3",
+        ".env",
+        ".env.test"
+      ],
+      "used_by": [
+        "src/Repository/PostRepository.php::PostRepository",
+        "src/Repository/TagRepository.php::TagRepository",
+        "src/Repository/UserRepository.php::UserRepository",
+        "src/EventSubscriber/CheckRequirementsSubscriber.php::CheckRequirementsSubscriber.isSQLitePlatform"
+      ],
+      "note": "an embedded engine: the store is a file of the project"
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "declared_in": [
+        "templates/base.html.twig:30",
+        "templates/base.html.twig:31"
+      ],
+      "used_by": [
+        "templates/base.html.twig:30",
+        "templates/base.html.twig:31"
+      ],
+      "note": "development only, while FRANKENPHP_HOT_RELOAD is set"
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:124",
+        ".github/workflows/end_to_end_tests.yaml:164"
+      ],
+      "used_by": [
+        ".github/workflows/end_to_end_tests.yaml:124",
+        ".github/workflows/end_to_end_tests.yaml:221"
+      ],
+      "note": "repository cloned by the daily workflow and issues it opens; never called by the program"
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/tests.yaml",
+        ".github/workflows/lint.yaml",
+        ".github/workflows/end_to_end_tests.yaml"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/lint.yaml:24",
+        ".devcontainer/devcontainer.json:4",
+        ".devcontainer/devcontainer.json:5"
+      ],
+      "used_by": [],
+      "note": "tooling only: the PHP-CS-Fixer image and two dev container features"
+    },
+    {
+      "name": "Microsoft Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:2"
+      ],
+      "used_by": [],
+      "note": "tooling only: the base image of the dev container"
+    }
   ],
-  "page": [
-   {"module": "symfony/symfony-demo", "template": "templates/default/homepage.html.twig", "title": "Welcome to the Symfony Demo application", "rendered_by": "config/routes.yaml:16", "at": "config/routes.yaml:18", "route": "/{_locale}", "extends": "templates/base.html.twig", "includes": ["templates/default/_language_selector.html.twig"], "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/blog/index.html.twig", "title": null, "menu": "Homepage", "rendered_by": "src/Controller/BlogController.php::BlogController.index", "at": "src/Controller/BlogController.php:65", "route": "/{_locale}/blog/", "also": "/{_locale}/blog/page/{page}", "extends": "templates/base.html.twig", "includes": ["templates/blog/_post.html.twig", "templates/blog/_post_tags.html.twig", "templates/blog/_rss.html.twig"], "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/blog/index.xml.twig", "title": "Symfony Demo blog", "rendered_by": "src/Controller/BlogController.php::BlogController.index", "at": "src/Controller/BlogController.php:65", "route": "/{_locale}/blog/rss.xml", "format": "xml"},
-   {"module": "symfony/symfony-demo", "template": "templates/blog/post_show.html.twig", "title": "{{ post.title }}", "rendered_by": "src/Controller/BlogController.php::BlogController.postShow", "at": "src/Controller/BlogController.php:97", "route": "/{_locale}/blog/posts/{slug}", "extends": "templates/base.html.twig", "includes": ["templates/blog/_post_tags.html.twig", "templates/blog/_comment_form.html.twig", "templates/blog/_rss.html.twig"], "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/blog/comment_form_error.html.twig", "title": "There was an error publishing your comment", "rendered_by": "src/Controller/BlogController.php::BlogController.commentNew", "at": "src/Controller/BlogController.php:140", "route": "/{_locale}/blog/comment/{postSlug}/new", "extends": "templates/base.html.twig", "includes": ["templates/blog/_comment_form.html.twig"], "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/blog/search.html.twig", "title": null, "menu": "Search", "rendered_by": "src/Controller/BlogController.php::BlogController.search", "at": "src/Controller/BlogController.php:164", "route": "/{_locale}/blog/search", "extends": "templates/base.html.twig", "includes": ["templates/components/BlogSearch.html.twig"], "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/security/login.html.twig", "title": "Secure Sign in", "rendered_by": "src/Controller/SecurityController.php::SecurityController.login", "at": "src/Controller/SecurityController.php:55", "route": "/{_locale}/login", "extends": "templates/base.html.twig", "scripts": ["assets/app.js", "assets/controllers/login-controller.js", "assets/controllers/csrf_protection_controller.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/user/edit.html.twig", "title": "Edit user", "rendered_by": "src/Controller/UserController.php::UserController.edit", "at": "src/Controller/UserController.php:54", "route": "/{_locale}/profile/edit", "extends": "templates/base.html.twig", "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/user/change_password.html.twig", "title": "Change password", "rendered_by": "src/Controller/UserController.php::UserController.changePassword", "at": "src/Controller/UserController.php:78", "route": "/{_locale}/profile/change-password", "extends": "templates/base.html.twig", "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/admin/blog/index.html.twig", "title": "Post List", "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.index", "at": "src/Controller/Admin/BlogController.php:64", "route": "/{_locale}/admin/post/", "extends": "templates/admin/layout.html.twig", "scripts": ["assets/app.js", "assets/admin.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/admin/blog/new.html.twig", "title": "Post creation", "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.new", "at": "src/Controller/Admin/BlogController.php:113", "route": "/{_locale}/admin/post/new", "extends": "templates/admin/layout.html.twig", "includes": ["templates/form/fields.html.twig"], "scripts": ["assets/app.js", "assets/admin.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/admin/blog/show.html.twig", "title": "{{ post.title }}", "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.show", "at": "src/Controller/Admin/BlogController.php:129", "route": "/{_locale}/admin/post/{id}", "extends": "templates/admin/layout.html.twig", "includes": ["templates/blog/_post_tags.html.twig", "templates/admin/blog/_delete_form.html.twig", "templates/blog/_delete_post_confirmation.html.twig"], "scripts": ["assets/app.js", "assets/admin.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/admin/blog/edit.html.twig", "title": "Edit post #{id, number}", "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.edit", "at": "src/Controller/Admin/BlogController.php:151", "route": "/{_locale}/admin/post/{id}/edit", "extends": "templates/admin/layout.html.twig", "includes": ["templates/admin/blog/_form.html.twig", "templates/form/fields.html.twig", "templates/admin/blog/_delete_form.html.twig", "templates/blog/_delete_post_confirmation.html.twig"], "scripts": ["assets/app.js", "assets/admin.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/bundles/TwigBundle/Exception/error403.html.twig", "title_key": "http_error.name", "route": null, "shown_for": "HTTP 403", "extends": "templates/base.html.twig", "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/bundles/TwigBundle/Exception/error404.html.twig", "title_key": "http_error.name", "route": null, "shown_for": "HTTP 404", "extends": "templates/base.html.twig", "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/bundles/TwigBundle/Exception/error500.html.twig", "title_key": "http_error.name", "route": null, "shown_for": "HTTP 500", "extends": "templates/base.html.twig", "scripts": ["assets/app.js"]},
-   {"module": "symfony/symfony-demo", "template": "templates/bundles/TwigBundle/Exception/error.html.twig", "title_key": "http_error.name", "route": null, "shown_for": "any other HTTP error", "extends": "templates/base.html.twig", "scripts": ["assets/app.js"]}
+  "entry_points": {
+    "route": [
+      {
+        "module": "symfony/symfony-demo",
+        "name": "homepage",
+        "method": "ANY",
+        "path": "/{_locale}",
+        "kind": "yaml route",
+        "handler": "config/routes.yaml:16",
+        "template": "templates/default/homepage.html.twig",
+        "at": "config/routes.yaml:15",
+        "note": "no controller of the project: the framework's TemplateController; _locale defaults to app.locale, so / matches too"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "blog_index",
+        "method": "GET",
+        "path": "/{_locale}/blog/",
+        "kind": "attribute",
+        "handler": "src/Controller/BlogController.php::BlogController.index",
+        "at": "src/Controller/BlogController.php:48",
+        "literal": "#[Route('/', name: 'blog_index'",
+        "prefixed_at": "src/Controller/BlogController.php:39",
+        "cache": "shared, 10 seconds"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "blog_rss",
+        "method": "GET",
+        "path": "/{_locale}/blog/rss.xml",
+        "kind": "attribute",
+        "handler": "src/Controller/BlogController.php::BlogController.index",
+        "at": "src/Controller/BlogController.php:49",
+        "literal": "/rss.xml",
+        "prefixed_at": "src/Controller/BlogController.php:39",
+        "cache": "shared, 10 seconds"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "blog_index_paginated",
+        "method": "GET",
+        "path": "/{_locale}/blog/page/{page}",
+        "kind": "attribute",
+        "handler": "src/Controller/BlogController.php::BlogController.index",
+        "at": "src/Controller/BlogController.php:50",
+        "literal": "/page/{page}",
+        "prefixed_at": "src/Controller/BlogController.php:39",
+        "cache": "shared, 10 seconds"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "blog_post",
+        "method": "GET",
+        "path": "/{_locale}/blog/posts/{slug}",
+        "kind": "attribute",
+        "handler": "src/Controller/BlogController.php::BlogController.postShow",
+        "at": "src/Controller/BlogController.php:80",
+        "literal": "/posts/{slug:post}",
+        "prefixed_at": "src/Controller/BlogController.php:39"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "comment_new",
+        "method": "POST",
+        "path": "/{_locale}/blog/comment/{postSlug}/new",
+        "kind": "attribute",
+        "handler": "src/Controller/BlogController.php::BlogController.commentNew",
+        "at": "src/Controller/BlogController.php:106",
+        "literal": "/comment/{postSlug}/new",
+        "prefixed_at": "src/Controller/BlogController.php:39",
+        "middleware": [
+          "src/Controller/BlogController.php:107"
+        ],
+        "requires": "IS_AUTHENTICATED"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "blog_search",
+        "method": "GET",
+        "path": "/{_locale}/blog/search",
+        "kind": "attribute",
+        "handler": "src/Controller/BlogController.php::BlogController.search",
+        "at": "src/Controller/BlogController.php:161",
+        "literal": "/search",
+        "prefixed_at": "src/Controller/BlogController.php:39"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "security_login",
+        "method": "ANY",
+        "path": "/{_locale}/login",
+        "kind": "attribute",
+        "handler": "src/Controller/SecurityController.php::SecurityController.login",
+        "at": "src/Controller/SecurityController.php:38",
+        "literal": "/login",
+        "note": "no methods declared; the firewall intercepts the POST (config/packages/security.yaml:32), so the action answers the GET"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "user_edit",
+        "method": "GET",
+        "path": "/{_locale}/profile/edit",
+        "kind": "attribute",
+        "handler": "src/Controller/UserController.php::UserController.edit",
+        "at": "src/Controller/UserController.php:37",
+        "literal": "/edit",
+        "prefixed_at": "src/Controller/UserController.php:34",
+        "middleware": [
+          "src/Controller/UserController.php:34"
+        ],
+        "requires": "ROLE_USER"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "user_edit",
+        "method": "POST",
+        "path": "/{_locale}/profile/edit",
+        "kind": "attribute",
+        "handler": "src/Controller/UserController.php::UserController.edit",
+        "at": "src/Controller/UserController.php:37",
+        "literal": "/edit",
+        "prefixed_at": "src/Controller/UserController.php:34",
+        "middleware": [
+          "src/Controller/UserController.php:34"
+        ],
+        "requires": "ROLE_USER"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "user_change_password",
+        "method": "GET",
+        "path": "/{_locale}/profile/change-password",
+        "kind": "attribute",
+        "handler": "src/Controller/UserController.php::UserController.changePassword",
+        "at": "src/Controller/UserController.php:60",
+        "literal": "/change-password",
+        "prefixed_at": "src/Controller/UserController.php:34",
+        "middleware": [
+          "src/Controller/UserController.php:34"
+        ],
+        "requires": "ROLE_USER"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "user_change_password",
+        "method": "POST",
+        "path": "/{_locale}/profile/change-password",
+        "kind": "attribute",
+        "handler": "src/Controller/UserController.php::UserController.changePassword",
+        "at": "src/Controller/UserController.php:60",
+        "literal": "/change-password",
+        "prefixed_at": "src/Controller/UserController.php:34",
+        "middleware": [
+          "src/Controller/UserController.php:34"
+        ],
+        "requires": "ROLE_USER"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_index",
+        "method": "GET",
+        "path": "/{_locale}/admin/post/",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+        "at": "src/Controller/Admin/BlogController.php:56",
+        "literal": "#[Route('/', name: 'admin_index'",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42"
+        ],
+        "requires": "ROLE_ADMIN"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_post_index",
+        "method": "GET",
+        "path": "/{_locale}/admin/post/",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+        "at": "src/Controller/Admin/BlogController.php:57",
+        "literal": "#[Route('/', name: 'admin_post_index'",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42"
+        ],
+        "requires": "ROLE_ADMIN",
+        "note": "same path as admin_index: used to generate URLs, the first of the two matches a request"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_post_new",
+        "method": "GET",
+        "path": "/{_locale}/admin/post/new",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+        "at": "src/Controller/Admin/BlogController.php:74",
+        "literal": "/new",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42"
+        ],
+        "requires": "ROLE_ADMIN"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_post_new",
+        "method": "POST",
+        "path": "/{_locale}/admin/post/new",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+        "at": "src/Controller/Admin/BlogController.php:74",
+        "literal": "/new",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42"
+        ],
+        "requires": "ROLE_ADMIN"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_post_show",
+        "method": "GET",
+        "path": "/{_locale}/admin/post/{id}",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.show",
+        "at": "src/Controller/Admin/BlogController.php:122",
+        "literal": "/{id:post}",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42",
+          "src/Controller/Admin/BlogController.php:127"
+        ],
+        "requires": "ROLE_ADMIN and the vote show of PostVoter"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_post_edit",
+        "method": "GET",
+        "path": "/{_locale}/admin/post/{id}/edit",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+        "at": "src/Controller/Admin/BlogController.php:137",
+        "literal": "/{id:post}/edit",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42",
+          "src/Controller/Admin/BlogController.php:138"
+        ],
+        "requires": "ROLE_ADMIN and the vote edit of PostVoter"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_post_edit",
+        "method": "POST",
+        "path": "/{_locale}/admin/post/{id}/edit",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+        "at": "src/Controller/Admin/BlogController.php:137",
+        "literal": "/{id:post}/edit",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42",
+          "src/Controller/Admin/BlogController.php:138"
+        ],
+        "requires": "ROLE_ADMIN and the vote edit of PostVoter"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "admin_post_delete",
+        "method": "POST",
+        "path": "/{_locale}/admin/post/{id}/delete",
+        "kind": "attribute",
+        "handler": "src/Controller/Admin/BlogController.php::BlogController.delete",
+        "at": "src/Controller/Admin/BlogController.php:160",
+        "literal": "/{id:post}/delete",
+        "prefixed_at": "src/Controller/Admin/BlogController.php:41",
+        "middleware": [
+          "src/Controller/Admin/BlogController.php:42",
+          "src/Controller/Admin/BlogController.php:161"
+        ],
+        "requires": "ROLE_ADMIN, the vote delete of PostVoter and a valid CSRF token (line 167)"
+      }
+    ],
+    "imported_routes": [
+      {
+        "module": "symfony/symfony-demo",
+        "what": "every #[Route] attribute of the controllers, under the prefix /{_locale}",
+        "at": "config/routes.yaml:22",
+        "prefix": "/{_locale}"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the logout route of the firewall main",
+        "at": "config/routes/security.yaml:2",
+        "prefix": null
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the route of the live components",
+        "at": "config/routes/ux_live_component.yaml:2",
+        "prefix": "/{_locale}/_components"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the previews of the error pages, dev only",
+        "at": "config/routes/framework.yaml:3",
+        "prefix": "/_error"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the web debug toolbar, dev only",
+        "at": "config/routes/web_profiler.yaml:3",
+        "prefix": "/_wdt"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the profiler, dev only",
+        "at": "config/routes/web_profiler.yaml:7",
+        "prefix": "/_profiler"
+      }
+    ],
+    "page": [
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/default/homepage.html.twig",
+        "title": "Welcome to the Symfony Demo application",
+        "rendered_by": "config/routes.yaml:16",
+        "at": "config/routes.yaml:18",
+        "route": "/{_locale}",
+        "extends": "templates/base.html.twig",
+        "includes": [
+          "templates/default/_language_selector.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/blog/index.html.twig",
+        "title": null,
+        "menu": "Homepage",
+        "rendered_by": "src/Controller/BlogController.php::BlogController.index",
+        "at": "src/Controller/BlogController.php:65",
+        "route": "/{_locale}/blog/",
+        "also": "/{_locale}/blog/page/{page}",
+        "extends": "templates/base.html.twig",
+        "includes": [
+          "templates/blog/_post.html.twig",
+          "templates/blog/_post_tags.html.twig",
+          "templates/blog/_rss.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/blog/index.xml.twig",
+        "title": "Symfony Demo blog",
+        "rendered_by": "src/Controller/BlogController.php::BlogController.index",
+        "at": "src/Controller/BlogController.php:65",
+        "route": "/{_locale}/blog/rss.xml",
+        "format": "xml"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/blog/post_show.html.twig",
+        "title": "{{ post.title }}",
+        "rendered_by": "src/Controller/BlogController.php::BlogController.postShow",
+        "at": "src/Controller/BlogController.php:97",
+        "route": "/{_locale}/blog/posts/{slug}",
+        "extends": "templates/base.html.twig",
+        "includes": [
+          "templates/blog/_post_tags.html.twig",
+          "templates/blog/_comment_form.html.twig",
+          "templates/blog/_rss.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/blog/comment_form_error.html.twig",
+        "title": "There was an error publishing your comment",
+        "rendered_by": "src/Controller/BlogController.php::BlogController.commentNew",
+        "at": "src/Controller/BlogController.php:140",
+        "route": "/{_locale}/blog/comment/{postSlug}/new",
+        "extends": "templates/base.html.twig",
+        "includes": [
+          "templates/blog/_comment_form.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/blog/search.html.twig",
+        "title": null,
+        "menu": "Search",
+        "rendered_by": "src/Controller/BlogController.php::BlogController.search",
+        "at": "src/Controller/BlogController.php:164",
+        "route": "/{_locale}/blog/search",
+        "extends": "templates/base.html.twig",
+        "includes": [
+          "templates/components/BlogSearch.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/security/login.html.twig",
+        "title": "Secure Sign in",
+        "rendered_by": "src/Controller/SecurityController.php::SecurityController.login",
+        "at": "src/Controller/SecurityController.php:55",
+        "route": "/{_locale}/login",
+        "extends": "templates/base.html.twig",
+        "scripts": [
+          "assets/app.js",
+          "assets/controllers/login-controller.js",
+          "assets/controllers/csrf_protection_controller.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/user/edit.html.twig",
+        "title": "Edit user",
+        "rendered_by": "src/Controller/UserController.php::UserController.edit",
+        "at": "src/Controller/UserController.php:54",
+        "route": "/{_locale}/profile/edit",
+        "extends": "templates/base.html.twig",
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/user/change_password.html.twig",
+        "title": "Change password",
+        "rendered_by": "src/Controller/UserController.php::UserController.changePassword",
+        "at": "src/Controller/UserController.php:78",
+        "route": "/{_locale}/profile/change-password",
+        "extends": "templates/base.html.twig",
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/admin/blog/index.html.twig",
+        "title": "Post List",
+        "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.index",
+        "at": "src/Controller/Admin/BlogController.php:64",
+        "route": "/{_locale}/admin/post/",
+        "extends": "templates/admin/layout.html.twig",
+        "scripts": [
+          "assets/app.js",
+          "assets/admin.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/admin/blog/new.html.twig",
+        "title": "Post creation",
+        "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.new",
+        "at": "src/Controller/Admin/BlogController.php:113",
+        "route": "/{_locale}/admin/post/new",
+        "extends": "templates/admin/layout.html.twig",
+        "includes": [
+          "templates/form/fields.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js",
+          "assets/admin.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/admin/blog/show.html.twig",
+        "title": "{{ post.title }}",
+        "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.show",
+        "at": "src/Controller/Admin/BlogController.php:129",
+        "route": "/{_locale}/admin/post/{id}",
+        "extends": "templates/admin/layout.html.twig",
+        "includes": [
+          "templates/blog/_post_tags.html.twig",
+          "templates/admin/blog/_delete_form.html.twig",
+          "templates/blog/_delete_post_confirmation.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js",
+          "assets/admin.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/admin/blog/edit.html.twig",
+        "title": "Edit post #{id, number}",
+        "rendered_by": "src/Controller/Admin/BlogController.php::BlogController.edit",
+        "at": "src/Controller/Admin/BlogController.php:151",
+        "route": "/{_locale}/admin/post/{id}/edit",
+        "extends": "templates/admin/layout.html.twig",
+        "includes": [
+          "templates/admin/blog/_form.html.twig",
+          "templates/form/fields.html.twig",
+          "templates/admin/blog/_delete_form.html.twig",
+          "templates/blog/_delete_post_confirmation.html.twig"
+        ],
+        "scripts": [
+          "assets/app.js",
+          "assets/admin.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/bundles/TwigBundle/Exception/error403.html.twig",
+        "title_key": "http_error.name",
+        "route": null,
+        "shown_for": "HTTP 403",
+        "extends": "templates/base.html.twig",
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/bundles/TwigBundle/Exception/error404.html.twig",
+        "title_key": "http_error.name",
+        "route": null,
+        "shown_for": "HTTP 404",
+        "extends": "templates/base.html.twig",
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/bundles/TwigBundle/Exception/error500.html.twig",
+        "title_key": "http_error.name",
+        "route": null,
+        "shown_for": "HTTP 500",
+        "extends": "templates/base.html.twig",
+        "scripts": [
+          "assets/app.js"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "template": "templates/bundles/TwigBundle/Exception/error.html.twig",
+        "title_key": "http_error.name",
+        "route": null,
+        "shown_for": "any other HTTP error",
+        "extends": "templates/base.html.twig",
+        "scripts": [
+          "assets/app.js"
+        ]
+      }
+    ],
+    "fragment": [
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the About box of the sidebar, rendered through ESI with a shared age of 600 seconds by the framework's TemplateController",
+        "template": "templates/blog/about.html.twig",
+        "at": "templates/base.html.twig:110"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the comment form, a sub-request to a controller action that has no route",
+        "template": "templates/blog/_comment_form.html.twig",
+        "handler": "src/Controller/BlogController.php::BlogController.commentForm",
+        "at": "templates/blog/post_show.html.twig:30"
+      }
+    ],
+    "live_component": [
+      {
+        "module": "symfony/symfony-demo",
+        "name": "BlogSearch",
+        "symbol": "src/Twig/Components/BlogSearch.php::BlogSearch",
+        "at": "src/Twig/Components/BlogSearch.php:27",
+        "template": "templates/components/BlogSearch.html.twig",
+        "state": [
+          "query (writable)"
+        ],
+        "used_by": [
+          "templates/blog/search.html.twig:10"
+        ],
+        "loaded_in": "assets/controllers.json"
+      }
+    ],
+    "stimulus_controller": [
+      {
+        "module": "symfony/symfony-demo",
+        "name": "login",
+        "symbol": "assets/controllers/login-controller.js",
+        "at": "assets/controllers/login-controller.js:13",
+        "used_by": [
+          "templates/security/login.html.twig:17"
+        ],
+        "actions": [
+          "togglePasswordInputType",
+          "prefillJohnUser",
+          "prefillJaneAdmin"
+        ],
+        "loading": "lazy"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "csrf-protection",
+        "symbol": "assets/controllers/csrf_protection_controller.js",
+        "at": "assets/controllers/csrf_protection_controller.js:81",
+        "used_by": [
+          "templates/security/login.html.twig:42"
+        ],
+        "loading": "lazy"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "live (@symfony/ux-live-component)",
+        "symbol": "assets/controllers.json",
+        "at": "assets/controllers.json:3",
+        "used_by": [
+          "templates/components/BlogSearch.html.twig:2"
+        ],
+        "loading": "eager"
+      }
+    ],
+    "action": [
+      {
+        "label": "Browse application",
+        "in": "templates/default/homepage.html.twig",
+        "at": "templates/default/homepage.html.twig:27",
+        "does": "GET /{_locale}/blog/"
+      },
+      {
+        "label": "Browse backend",
+        "in": "templates/default/homepage.html.twig",
+        "at": "templates/default/homepage.html.twig:40",
+        "does": "GET /{_locale}/admin/post/"
+      },
+      {
+        "label": "Symfony Demo (brand)",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:42",
+        "does": "GET /{_locale}"
+      },
+      {
+        "label": "Homepage",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:52",
+        "does": "GET /{_locale}/blog/"
+      },
+      {
+        "label": "Backend (administrators only)",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:58",
+        "does": "GET /{_locale}/admin/post/"
+      },
+      {
+        "label": "Search",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:66",
+        "does": "GET /{_locale}/blog/search"
+      },
+      {
+        "label": "Account",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:77",
+        "does": "GET /{_locale}/profile/edit"
+      },
+      {
+        "label": "Logout",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:81",
+        "does": "GET of the firewall's logout path, with a CSRF token"
+      },
+      {
+        "label": "Choose your language (opens the dialog)",
+        "in": "templates/default/_language_selector.html.twig",
+        "at": "templates/default/_language_selector.html.twig:2",
+        "does": "opens the Bootstrap modal #locale-selector-modal"
+      },
+      {
+        "label": "a language of the dialog",
+        "in": "templates/default/_language_selector.html.twig",
+        "at": "templates/default/_language_selector.html.twig:24",
+        "does": "GET of the current route with another _locale"
+      },
+      {
+        "label": "the cross of a flash message",
+        "in": "templates/default/_flash_messages.html.twig",
+        "at": "templates/default/_flash_messages.html.twig:24",
+        "does": "dismisses the Bootstrap alert"
+      },
+      {
+        "label": "X/Twitter",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:131",
+        "does": "opens https://twitter.com/symfony"
+      },
+      {
+        "label": "RSS feed (footer)",
+        "in": "templates/base.html.twig",
+        "at": "templates/base.html.twig:134",
+        "does": "opens https://symfony.com/blog/"
+      },
+      {
+        "label": "title of a post",
+        "in": "templates/blog/_post.html.twig",
+        "at": "templates/blog/_post.html.twig:3",
+        "does": "GET /{_locale}/blog/posts/{slug}"
+      },
+      {
+        "label": "a tag",
+        "in": "templates/blog/_post_tags.html.twig",
+        "at": "templates/blog/_post_tags.html.twig:4",
+        "does": "GET /{_locale}/blog/?tag=, or without the tag when it is the chosen one"
+      },
+      {
+        "label": "Previous",
+        "in": "templates/blog/index.html.twig",
+        "at": "templates/blog/index.html.twig:18",
+        "does": "GET /{_locale}/blog/page/{page}"
+      },
+      {
+        "label": "a page number",
+        "in": "templates/blog/index.html.twig",
+        "at": "templates/blog/index.html.twig:34",
+        "does": "GET /{_locale}/blog/page/{page}"
+      },
+      {
+        "label": "Next",
+        "in": "templates/blog/index.html.twig",
+        "at": "templates/blog/index.html.twig:40",
+        "does": "GET /{_locale}/blog/page/{page}"
+      },
+      {
+        "label": "Blog Posts RSS",
+        "in": "templates/blog/_rss.html.twig",
+        "at": "templates/blog/_rss.html.twig:2",
+        "does": "GET /{_locale}/blog/rss.xml with the query string of the page"
+      },
+      {
+        "label": "Sign in (under a post)",
+        "in": "templates/blog/post_show.html.twig",
+        "at": "templates/blog/post_show.html.twig:33",
+        "does": "GET /{_locale}/login?redirect_to="
+      },
+      {
+        "label": "Publish comment",
+        "in": "templates/blog/_comment_form.html.twig",
+        "at": "templates/blog/_comment_form.html.twig:36",
+        "does": "POST /{_locale}/blog/comment/{postSlug}/new",
+        "form": "templates/blog/_comment_form.html.twig:9"
+      },
+      {
+        "label": "Edit post (under an own post)",
+        "in": "templates/blog/post_show.html.twig",
+        "at": "templates/blog/post_show.html.twig:71",
+        "does": "GET /{_locale}/admin/post/{id}/edit"
+      },
+      {
+        "label": "search field",
+        "in": "templates/components/BlogSearch.html.twig",
+        "at": "templates/components/BlogSearch.html.twig:12",
+        "does": "re-renders the live component BlogSearch with the typed query",
+        "handler": "src/Twig/Components/BlogSearch.php::BlogSearch.getPosts"
+      },
+      {
+        "label": "Show code",
+        "in": "templates/debug/source_code.html.twig",
+        "at": "templates/debug/source_code.html.twig:6",
+        "does": "opens the Bootstrap modal #sourceCodeModal"
+      },
+      {
+        "label": "Controller code (tab)",
+        "in": "templates/debug/source_code.html.twig",
+        "at": "templates/debug/source_code.html.twig:21",
+        "does": "shows the code of the controller"
+      },
+      {
+        "label": "Twig template code (tab)",
+        "in": "templates/debug/source_code.html.twig",
+        "at": "templates/debug/source_code.html.twig:24",
+        "does": "shows the code of the template"
+      },
+      {
+        "label": "Sign in",
+        "in": "templates/security/login.html.twig",
+        "at": "templates/security/login.html.twig:43",
+        "does": "POST /{_locale}/login",
+        "form": "templates/security/login.html.twig:20"
+      },
+      {
+        "label": "Toggle password visibility",
+        "in": "templates/security/login.html.twig",
+        "at": "templates/security/login.html.twig:32",
+        "does": "shows or hides the password typed",
+        "handler": "assets/controllers/login-controller.js:29"
+      },
+      {
+        "label": "Log in as the user John",
+        "in": "templates/security/login.html.twig",
+        "at": "templates/security/login.html.twig:72",
+        "does": "fills the form with the sample account john_user",
+        "handler": "assets/controllers/login-controller.js:19"
+      },
+      {
+        "label": "Log in as the user Jane",
+        "in": "templates/security/login.html.twig",
+        "at": "templates/security/login.html.twig:82",
+        "does": "fills the form with the sample account jane_admin",
+        "handler": "assets/controllers/login-controller.js:24"
+      },
+      {
+        "label": "Save changes (profile)",
+        "in": "templates/user/edit.html.twig",
+        "at": "templates/user/edit.html.twig:11",
+        "does": "POST /{_locale}/profile/edit",
+        "form": "templates/user/edit.html.twig:8"
+      },
+      {
+        "label": "Change password",
+        "in": "templates/user/edit.html.twig",
+        "at": "templates/user/edit.html.twig:19",
+        "does": "GET /{_locale}/profile/change-password"
+      },
+      {
+        "label": "Save changes (password)",
+        "in": "templates/user/change_password.html.twig",
+        "at": "templates/user/change_password.html.twig:13",
+        "does": "POST /{_locale}/profile/change-password",
+        "form": "templates/user/change_password.html.twig:10"
+      },
+      {
+        "label": "Edit user",
+        "in": "templates/user/change_password.html.twig",
+        "at": "templates/user/change_password.html.twig:21",
+        "does": "GET /{_locale}/profile/edit"
+      },
+      {
+        "label": "Post list (menu)",
+        "in": "templates/admin/layout.html.twig",
+        "at": "templates/admin/layout.html.twig:17",
+        "does": "GET /{_locale}/admin/post/"
+      },
+      {
+        "label": "Back to blog",
+        "in": "templates/admin/layout.html.twig",
+        "at": "templates/admin/layout.html.twig:22",
+        "does": "GET /{_locale}/blog/"
+      },
+      {
+        "label": "Show",
+        "in": "templates/admin/blog/index.html.twig",
+        "at": "templates/admin/blog/index.html.twig:28",
+        "does": "GET /{_locale}/admin/post/{id}"
+      },
+      {
+        "label": "Edit",
+        "in": "templates/admin/blog/index.html.twig",
+        "at": "templates/admin/blog/index.html.twig:32",
+        "does": "GET /{_locale}/admin/post/{id}/edit"
+      },
+      {
+        "label": "Create a new post",
+        "in": "templates/admin/blog/index.html.twig",
+        "at": "templates/admin/blog/index.html.twig:49",
+        "does": "GET /{_locale}/admin/post/new"
+      },
+      {
+        "label": "Create post",
+        "in": "templates/admin/blog/new.html.twig",
+        "at": "templates/admin/blog/new.html.twig:15",
+        "does": "POST /{_locale}/admin/post/new",
+        "form": "templates/admin/blog/new.html.twig:8"
+      },
+      {
+        "label": "Save and create new",
+        "in": "templates/admin/blog/new.html.twig",
+        "at": "templates/admin/blog/new.html.twig:18",
+        "does": "POST /{_locale}/admin/post/new, then the empty form again",
+        "form": "templates/admin/blog/new.html.twig:8"
+      },
+      {
+        "label": "Back to the post list (creation)",
+        "in": "templates/admin/blog/new.html.twig",
+        "at": "templates/admin/blog/new.html.twig:19",
+        "does": "GET /{_locale}/admin/post/"
+      },
+      {
+        "label": "Edit contents",
+        "in": "templates/admin/blog/show.html.twig",
+        "at": "templates/admin/blog/show.html.twig:24",
+        "does": "GET /{_locale}/admin/post/{id}/edit"
+      },
+      {
+        "label": "Save changes (post)",
+        "in": "templates/admin/blog/_form.html.twig",
+        "at": "templates/admin/blog/_form.html.twig:17",
+        "does": "POST /{_locale}/admin/post/{id}/edit",
+        "form": "templates/admin/blog/_form.html.twig:14"
+      },
+      {
+        "label": "Back to the post list (editing)",
+        "in": "templates/admin/blog/_form.html.twig",
+        "at": "templates/admin/blog/_form.html.twig:22",
+        "does": "GET /{_locale}/admin/post/"
+      },
+      {
+        "label": "Show post",
+        "in": "templates/admin/blog/edit.html.twig",
+        "at": "templates/admin/blog/edit.html.twig:17",
+        "does": "GET /{_locale}/admin/post/{id}"
+      },
+      {
+        "label": "Delete post",
+        "in": "templates/admin/blog/_delete_form.html.twig",
+        "at": "templates/admin/blog/_delete_form.html.twig:4",
+        "does": "opens the confirmation dialog",
+        "handler": "assets/admin.js:34",
+        "form": "templates/admin/blog/_delete_form.html.twig:2"
+      },
+      {
+        "label": "Cancel (confirmation)",
+        "in": "templates/blog/_delete_post_confirmation.html.twig",
+        "at": "templates/blog/_delete_post_confirmation.html.twig:10",
+        "does": "closes the dialog"
+      },
+      {
+        "label": "Delete post (confirmation)",
+        "in": "templates/blog/_delete_post_confirmation.html.twig",
+        "at": "templates/blog/_delete_post_confirmation.html.twig:13",
+        "does": "POST /{_locale}/admin/post/{id}/delete",
+        "handler": "assets/admin.js:44"
+      },
+      {
+        "label": "calendar button of the publication date",
+        "in": "templates/form/fields.html.twig",
+        "at": "templates/form/fields.html.twig:13",
+        "does": "opens the flatpickr calendar",
+        "handler": "assets/js/flatpicker.js:8"
+      },
+      {
+        "label": "clear button of the publication date",
+        "in": "templates/form/fields.html.twig",
+        "at": "templates/form/fields.html.twig:14",
+        "does": "clears the date",
+        "handler": "assets/js/flatpicker.js:8"
+      },
+      {
+        "label": "tags field with autocomplete",
+        "in": "templates/form/fields.html.twig",
+        "at": "templates/form/fields.html.twig:20",
+        "does": "suggests the existing tags and keeps the typed ones as a comma-separated list",
+        "handler": "assets/admin.js:22"
+      }
+    ],
+    "form": [
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "src/Form/CommentType.php::CommentType",
+        "data": "Comment",
+        "fields": [
+          "content"
+        ],
+        "used_by": [
+          "src/Controller/BlogController.php:119",
+          "src/Controller/BlogController.php:153"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "src/Form/PostType.php::PostType",
+        "data": "Post",
+        "fields": [
+          "title",
+          "summary",
+          "content",
+          "publishedAt",
+          "tags"
+        ],
+        "used_by": [
+          "src/Controller/Admin/BlogController.php:84",
+          "src/Controller/Admin/BlogController.php:141"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "src/Form/UserType.php::UserType",
+        "data": "User",
+        "fields": [
+          "username (disabled)",
+          "fullName",
+          "email"
+        ],
+        "used_by": [
+          "src/Controller/UserController.php:43"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "src/Form/ChangePasswordType.php::ChangePasswordType",
+        "data": "User",
+        "fields": [
+          "currentPassword (unmapped)",
+          "newPassword (unmapped, hashed into password)"
+        ],
+        "used_by": [
+          "src/Controller/UserController.php:67"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "src/Form/Type/TagsInputType.php::TagsInputType",
+        "data": "Tag collection as text",
+        "used_by": [
+          "src/Form/PostType.php:69"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "src/Form/Type/DateTimePickerType.php::DateTimePickerType",
+        "data": "DatePoint",
+        "used_by": [
+          "src/Form/PostType.php:65"
+        ]
+      }
+    ],
+    "twig_function": [
+      {
+        "module": "symfony/symfony-demo",
+        "name": "locales",
+        "symbol": "src/Twig/AppExtension.php::AppExtension.getLocales",
+        "at": "src/Twig/AppExtension.php:47",
+        "used_by": [
+          "templates/default/_language_selector.html.twig:21"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "is_rtl",
+        "symbol": "src/Twig/AppExtension.php::AppExtension.isRtl",
+        "at": "src/Twig/AppExtension.php:66",
+        "used_by": [
+          "templates/base.html.twig:7",
+          "templates/base.html.twig:35",
+          "templates/default/_language_selector.html.twig:23"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "link_source_file",
+        "symbol": "src/Twig/SourceCodeExtension.php::SourceCodeExtension.linkSourceFile",
+        "at": "src/Twig/SourceCodeExtension.php:54",
+        "used_by": [
+          "templates/debug/source_code.html.twig:31",
+          "templates/debug/source_code.html.twig:39"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "show_source_code",
+        "symbol": "src/Twig/SourceCodeExtension.php::SourceCodeExtension.showSourceCode",
+        "at": "src/Twig/SourceCodeExtension.php:74",
+        "used_by": [
+          "templates/blog/index.html.twig:57",
+          "templates/blog/post_show.html.twig:84",
+          "templates/blog/search.html.twig:16",
+          "templates/security/login.html.twig:112",
+          "templates/user/edit.html.twig:26",
+          "templates/user/change_password.html.twig:28",
+          "templates/admin/blog/index.html.twig:56",
+          "templates/admin/blog/new.html.twig:28",
+          "templates/admin/blog/show.html.twig:35",
+          "templates/admin/blog/edit.html.twig:28",
+          "templates/bundles/TwigBundle/Exception/error.html.twig:29",
+          "templates/bundles/TwigBundle/Exception/error403.html.twig:29",
+          "templates/bundles/TwigBundle/Exception/error404.html.twig:29",
+          "templates/bundles/TwigBundle/Exception/error500.html.twig:29"
+        ]
+      }
+    ],
+    "guard": [
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the firewall main: login form, remember me, logout, on every path",
+        "at": "config/packages/security.yaml:23"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the firewall dev: security off for the profiler, the toolbar and the assets",
+        "at": "config/packages/security.yaml:18"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "the voter of show, edit and delete of a Post: only its author",
+        "symbol": "src/Security/PostVoter.php::PostVoter.voteOnAttribute",
+        "at": "src/Security/PostVoter.php:47"
+      }
+    ],
+    "main": [
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "public/index.php:7",
+        "how": "front controller of every web request: the Symfony Runtime calls the returned closure and serves the Kernel"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "bin/console:17",
+        "how": "console application: php bin/console COMMAND"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "assets/app.js",
+        "how": "entry point app of the import map, on every page",
+        "declared_in": "importmap.php:15"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "assets/admin.js",
+        "how": "entry point admin of the import map, on the pages of the backend",
+        "declared_in": "importmap.php:19"
+      }
+    ],
+    "command": [
+      {
+        "module": "symfony/symfony-demo",
+        "name": "app:add-user",
+        "symbol": "src/Command/AddUserCommand.php::AddUserCommand.__invoke",
+        "at": "src/Command/AddUserCommand.php:52",
+        "arguments": [
+          "username",
+          "password",
+          "email",
+          "full-name"
+        ],
+        "options": [
+          "admin"
+        ]
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "app:delete-user",
+        "symbol": "src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke",
+        "at": "src/Command/DeleteUserCommand.php:43",
+        "arguments": [
+          "username"
+        ],
+        "options": []
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "name": "app:list-users",
+        "aliases": [
+          "app:users"
+        ],
+        "symbol": "src/Command/ListUsersCommand.php::ListUsersCommand.__invoke",
+        "at": "src/Command/ListUsersCommand.php:43",
+        "arguments": [],
+        "options": [
+          "send-to",
+          "max-results"
+        ]
+      }
+    ],
+    "fixture": [
+      {
+        "module": "symfony/symfony-demo",
+        "symbol": "src/DataFixtures/AppFixtures.php::AppFixtures.load",
+        "at": "src/DataFixtures/AppFixtures.php:35",
+        "how": "php bin/console doctrine:fixtures:load, in dev and test"
+      }
+    ],
+    "scheduled": [
+      {
+        "what": "End to End Tests: installs the demo in three ways, starts it and fetches its home page",
+        "at": ".github/workflows/end_to_end_tests.yaml:6",
+        "every": "day at 02:00 UTC (0 2 * * *)",
+        "runs_in": "Github Actions"
+      }
+    ],
+    "event": [
+      {
+        "module": "symfony/symfony-demo",
+        "what": "kernel.request: redirect to the preferred language",
+        "symbol": "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php::RedirectToPreferredLocaleSubscriber.onKernelRequest",
+        "at": "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php:58"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "kernel.controller: record of the controller of the main request, for the source code viewer",
+        "symbol": "src/EventSubscriber/ControllerSubscriber.php::ControllerSubscriber.registerCurrentController",
+        "at": "src/EventSubscriber/ControllerSubscriber.php:36"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "kernel.exception: clearer message when the SQLite extension is missing",
+        "symbol": "src/EventSubscriber/CheckRequirementsSubscriber.php::CheckRequirementsSubscriber.handleKernelException",
+        "at": "src/EventSubscriber/CheckRequirementsSubscriber.php:50"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "console.error: the same message for four Doctrine commands",
+        "symbol": "src/EventSubscriber/CheckRequirementsSubscriber.php::CheckRequirementsSubscriber.handleConsoleError",
+        "at": "src/EventSubscriber/CheckRequirementsSubscriber.php:48"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "CommentCreatedEvent: e-mail to the author of the post",
+        "symbol": "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated",
+        "at": "src/EventSubscriber/CommentNotificationSubscriber.php:43",
+        "emitted_at": "src/Controller/BlogController.php:135"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "form.submit of the post form: slug of a new post from its title",
+        "at": "src/Form/PostType.php:76"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "browser submit of a form with data-confirmation: the confirmation dialog",
+        "at": "assets/admin.js:34"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "browser submit of any form: CSRF token in a field and a cookie",
+        "at": "assets/controllers/csrf_protection_controller.js:7"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "turbo:submit-start: CSRF token in a header (Turbo is not in the import map)",
+        "at": "assets/controllers/csrf_protection_controller.js:13"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "turbo:submit-end: CSRF cookie removed (Turbo is not in the import map)",
+        "at": "assets/controllers/csrf_protection_controller.js:21"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "browser DOMContentLoaded: links to the documentation in the source code viewer",
+        "at": "assets/js/doclinks.js:4"
+      },
+      {
+        "what": "Tests, on a pull request or a push to main",
+        "at": ".github/workflows/tests.yaml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Lint, on a pull request or a push to main",
+        "at": ".github/workflows/lint.yaml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "End to End Tests, started by hand",
+        "at": ".github/workflows/end_to_end_tests.yaml:9",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "Composer post-install-cmd: the auto-scripts",
+        "at": "composer.json:106"
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "what": "Composer post-update-cmd: the auto-scripts",
+        "at": "composer.json:109"
+      },
+      {
+        "what": "dev container updateContentCommand: composer install",
+        "at": ".devcontainer/devcontainer.json:9",
+        "runs_in": "dev container"
+      },
+      {
+        "what": "dev container postAttachCommand: server and Sass watcher",
+        "at": ".devcontainer/devcontainer.json:12",
+        "runs_in": "dev container"
+      }
+    ],
+    "test": [
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Command/AddUserCommandTest.php:18",
+        "runner": "phpunit",
+        "scope": "integration",
+        "methods": 2
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Command/ListUsersCommandTest.php:16",
+        "runner": "phpunit",
+        "scope": "integration",
+        "methods": 3
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Controller/Admin/BlogControllerTest.php:37",
+        "runner": "phpunit",
+        "scope": "integration",
+        "methods": 7
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Controller/BlogControllerTest.php:29",
+        "runner": "phpunit",
+        "scope": "integration",
+        "methods": 4
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Controller/DefaultControllerTest.php:30",
+        "runner": "phpunit",
+        "scope": "integration",
+        "methods": 3
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Controller/UserControllerTest.php:35",
+        "runner": "phpunit",
+        "scope": "integration",
+        "methods": 3
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Form/DataTransformer/TagArrayToStringTransformerTest.php:24",
+        "runner": "phpunit",
+        "scope": "unit",
+        "methods": 6
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Twig/AppExtensionTest.php:17",
+        "runner": "phpunit",
+        "scope": "unit",
+        "methods": 2
+      },
+      {
+        "module": "symfony/symfony-demo",
+        "at": "tests/Utils/ValidatorTest.php:17",
+        "runner": "phpunit",
+        "scope": "unit",
+        "methods": 11
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "templates/base.html.twig:42",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}",
+      "name": "homepage",
+      "handler": "config/routes.yaml:16"
+    },
+    {
+      "caller": "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php:81",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}",
+      "name": "homepage",
+      "handler": "config/routes.yaml:16",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/Controller/UserController.php:75",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}",
+      "name": "homepage",
+      "handler": "config/routes.yaml:16",
+      "kind": "redirect"
+    },
+    {
+      "caller": "config/packages/security.yaml:54",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}",
+      "name": "homepage",
+      "handler": "config/routes.yaml:16",
+      "kind": "redirect"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:91",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}",
+      "name": "homepage",
+      "handler": "config/routes.yaml:16",
+      "kind": "test",
+      "sent_at": "tests/Controller/DefaultControllerTest.php:41"
+    },
+    {
+      "caller": "templates/default/homepage.html.twig:27",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/base.html.twig:52",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/admin/layout.html.twig:22",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/blog/_post_tags.html.twig:4",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/blog/index.xml.twig:8",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "link in the feed"
+    },
+    {
+      "caller": "templates/bundles/TwigBundle/Exception/error.html.twig:22",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/bundles/TwigBundle/Exception/error404.html.twig:22",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/bundles/TwigBundle/Exception/error500.html.twig:22",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "src/Controller/SecurityController.php:46",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "redirect"
+    },
+    {
+      "caller": "config/packages/security.yaml:41",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "redirect"
+    },
+    {
+      "caller": "templates/default/_language_selector.html.twig:24",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "fallback of a dynamic link",
+      "note": "the link names the current route, whichever it is; blog_index only where there is none"
+    },
+    {
+      "caller": "tests/Controller/BlogControllerTest.php:34",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/BlogControllerTest.php:80",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:92",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/",
+      "name": "blog_index",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "test",
+      "sent_at": "tests/Controller/DefaultControllerTest.php:41"
+    },
+    {
+      "caller": "templates/base.html.twig:13",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/rss.xml",
+      "name": "blog_rss",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "alternate link in the head"
+    },
+    {
+      "caller": "templates/blog/_rss.html.twig:2",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/rss.xml",
+      "name": "blog_rss",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "tests/Controller/BlogControllerTest.php:48",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/rss.xml",
+      "name": "blog_rss",
+      "handler": "src/Controller/BlogController.php::BlogController.index",
+      "kind": "test"
+    },
+    {
+      "caller": "templates/blog/index.html.twig:18",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/page/{page}",
+      "name": "blog_index_paginated",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/blog/index.html.twig:34",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/page/{page}",
+      "name": "blog_index_paginated",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/blog/index.html.twig:40",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/page/{page}",
+      "name": "blog_index_paginated",
+      "handler": "src/Controller/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/blog/_post.html.twig:3",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/posts/{slug}",
+      "name": "blog_post",
+      "handler": "src/Controller/BlogController.php::BlogController.postShow"
+    },
+    {
+      "caller": "templates/blog/index.xml.twig:15",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/posts/{slug}",
+      "name": "blog_post",
+      "handler": "src/Controller/BlogController.php::BlogController.postShow",
+      "kind": "link in the feed"
+    },
+    {
+      "caller": "templates/blog/index.xml.twig:16",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/posts/{slug}",
+      "name": "blog_post",
+      "handler": "src/Controller/BlogController.php::BlogController.postShow",
+      "kind": "link in the feed"
+    },
+    {
+      "caller": "src/Controller/BlogController.php:137",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/posts/{slug}",
+      "name": "blog_post",
+      "handler": "src/Controller/BlogController.php::BlogController.postShow",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/EventSubscriber/CommentNotificationSubscriber.php:60",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/posts/{slug}",
+      "name": "blog_post",
+      "handler": "src/Controller/BlogController.php::BlogController.postShow",
+      "kind": "link in an e-mail"
+    },
+    {
+      "caller": "tests/Controller/BlogControllerTest.php:83",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/posts/{slug}",
+      "name": "blog_post",
+      "handler": "src/Controller/BlogController.php::BlogController.postShow",
+      "kind": "test",
+      "note": "a click on the first link of the list: the path is in the rendered page"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:67",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/posts/{slug}",
+      "name": "blog_post",
+      "handler": "src/Controller/BlogController.php::BlogController.postShow",
+      "kind": "test"
+    },
+    {
+      "caller": "templates/blog/_comment_form.html.twig:9",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/blog/comment/{postSlug}/new",
+      "name": "comment_new",
+      "handler": "src/Controller/BlogController.php::BlogController.commentNew",
+      "kind": "form"
+    },
+    {
+      "caller": "tests/Controller/BlogControllerTest.php:84",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/blog/comment/{postSlug}/new",
+      "name": "comment_new",
+      "handler": "src/Controller/BlogController.php::BlogController.commentNew",
+      "kind": "test",
+      "note": "a form submitted by the label of its button"
+    },
+    {
+      "caller": "templates/base.html.twig:66",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/search",
+      "name": "blog_search",
+      "handler": "src/Controller/BlogController.php::BlogController.search"
+    },
+    {
+      "caller": "tests/Controller/BlogControllerTest.php:96",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/blog/search",
+      "name": "blog_search",
+      "handler": "src/Controller/BlogController.php::BlogController.search",
+      "kind": "test"
+    },
+    {
+      "caller": "templates/blog/post_show.html.twig:33",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/login",
+      "name": "security_login",
+      "handler": "src/Controller/SecurityController.php::SecurityController.login"
+    },
+    {
+      "caller": "config/packages/security.yaml:35",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/login",
+      "name": "security_login",
+      "handler": "src/Controller/SecurityController.php::SecurityController.login",
+      "kind": "redirect",
+      "note": "from every protected page, for an anonymous visitor"
+    },
+    {
+      "caller": "templates/security/login.html.twig:20",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/login",
+      "name": "security_login",
+      "handler": "config/packages/security.yaml:32",
+      "kind": "form",
+      "note": "answered by the firewall, not by the controller action"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:93",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/login",
+      "name": "security_login",
+      "handler": "src/Controller/SecurityController.php::SecurityController.login",
+      "kind": "test",
+      "sent_at": "tests/Controller/DefaultControllerTest.php:41"
+    },
+    {
+      "caller": "templates/base.html.twig:77",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/edit",
+      "name": "user_edit",
+      "handler": "src/Controller/UserController.php::UserController.edit"
+    },
+    {
+      "caller": "templates/user/change_password.html.twig:21",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/edit",
+      "name": "user_edit",
+      "handler": "src/Controller/UserController.php::UserController.edit"
+    },
+    {
+      "caller": "src/Controller/UserController.php:51",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/edit",
+      "name": "user_edit",
+      "handler": "src/Controller/UserController.php::UserController.edit",
+      "kind": "redirect"
+    },
+    {
+      "caller": "templates/user/edit.html.twig:8",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/profile/edit",
+      "name": "user_edit",
+      "handler": "src/Controller/UserController.php::UserController.edit",
+      "kind": "form"
+    },
+    {
+      "caller": "tests/Controller/UserControllerTest.php:52",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/edit",
+      "name": "user_edit",
+      "handler": "src/Controller/UserController.php::UserController.edit",
+      "kind": "test",
+      "sent_at": "tests/Controller/UserControllerTest.php:41"
+    },
+    {
+      "caller": "tests/Controller/UserControllerTest.php:70",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/edit",
+      "name": "user_edit",
+      "handler": "src/Controller/UserController.php::UserController.edit",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/UserControllerTest.php:71",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/profile/edit",
+      "name": "user_edit",
+      "handler": "src/Controller/UserController.php::UserController.edit",
+      "kind": "test",
+      "note": "a form submitted by the label of its button"
+    },
+    {
+      "caller": "templates/user/edit.html.twig:19",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/change-password",
+      "name": "user_change_password",
+      "handler": "src/Controller/UserController.php::UserController.changePassword"
+    },
+    {
+      "caller": "templates/user/change_password.html.twig:10",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/profile/change-password",
+      "name": "user_change_password",
+      "handler": "src/Controller/UserController.php::UserController.changePassword",
+      "kind": "form"
+    },
+    {
+      "caller": "tests/Controller/UserControllerTest.php:53",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/change-password",
+      "name": "user_change_password",
+      "handler": "src/Controller/UserController.php::UserController.changePassword",
+      "kind": "test",
+      "sent_at": "tests/Controller/UserControllerTest.php:41"
+    },
+    {
+      "caller": "tests/Controller/UserControllerTest.php:96",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/profile/change-password",
+      "name": "user_change_password",
+      "handler": "src/Controller/UserController.php::UserController.changePassword",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/UserControllerTest.php:97",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/profile/change-password",
+      "name": "user_change_password",
+      "handler": "src/Controller/UserController.php::UserController.changePassword",
+      "kind": "test",
+      "note": "a form submitted by the label of its button"
+    },
+    {
+      "caller": "templates/default/homepage.html.twig:40",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "src/Controller/SecurityController.php:53",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+      "kind": "redirect",
+      "note": "saved in the session as the target of the next sign-in"
+    },
+    {
+      "caller": "templates/base.html.twig:58",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_post_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/admin/layout.html.twig:17",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_post_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/admin/blog/_form.html.twig:22",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_post_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "templates/admin/blog/new.html.twig:19",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_post_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index"
+    },
+    {
+      "caller": "src/Controller/Admin/BlogController.php:110",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_post_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/Controller/Admin/BlogController.php:168",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_post_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/Controller/Admin/BlogController.php:181",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_post_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+      "kind": "redirect"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:71",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+      "kind": "test",
+      "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:79",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:98",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/",
+      "name": "admin_index",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.index",
+      "kind": "test",
+      "sent_at": "tests/Controller/DefaultControllerTest.php:80"
+    },
+    {
+      "caller": "templates/admin/blog/index.html.twig:49",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new"
+    },
+    {
+      "caller": "src/Controller/Admin/BlogController.php:107",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "redirect"
+    },
+    {
+      "caller": "templates/admin/blog/new.html.twig:8",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "form"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:100",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:101",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "test",
+      "note": "a form submitted by the label of its button"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:125",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:131",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "test",
+      "note": "a form submitted by the test client"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:134",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "test",
+      "note": "a form submitted by the test client"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:99",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/new",
+      "name": "admin_post_new",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.new",
+      "kind": "test",
+      "sent_at": "tests/Controller/DefaultControllerTest.php:80"
+    },
+    {
+      "caller": "templates/admin/blog/index.html.twig:28",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}",
+      "name": "admin_post_show",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.show"
+    },
+    {
+      "caller": "templates/admin/blog/edit.html.twig:17",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}",
+      "name": "admin_post_show",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.show"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:72",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}",
+      "name": "admin_post_show",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.show",
+      "kind": "test",
+      "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:145",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}",
+      "name": "admin_post_show",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.show",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:184",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}",
+      "name": "admin_post_show",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.show",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:100",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}",
+      "name": "admin_post_show",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.show",
+      "kind": "test",
+      "sent_at": "tests/Controller/DefaultControllerTest.php:80"
+    },
+    {
+      "caller": "templates/admin/blog/index.html.twig:32",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit"
+    },
+    {
+      "caller": "templates/admin/blog/show.html.twig:24",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit"
+    },
+    {
+      "caller": "templates/blog/post_show.html.twig:71",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit"
+    },
+    {
+      "caller": "src/Controller/Admin/BlogController.php:148",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+      "kind": "redirect"
+    },
+    {
+      "caller": "templates/admin/blog/_form.html.twig:14",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+      "kind": "form"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:73",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+      "kind": "test",
+      "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:160",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+      "kind": "test"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:161",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+      "kind": "test",
+      "note": "a form submitted by the label of its button"
+    },
+    {
+      "caller": "tests/Controller/DefaultControllerTest.php:101",
+      "module": "symfony/symfony-demo",
+      "method": "GET",
+      "path": "/{_locale}/admin/post/{id}/edit",
+      "name": "admin_post_edit",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.edit",
+      "kind": "test",
+      "sent_at": "tests/Controller/DefaultControllerTest.php:80"
+    },
+    {
+      "caller": "templates/admin/blog/_delete_form.html.twig:2",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/{id}/delete",
+      "name": "admin_post_delete",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.delete",
+      "kind": "form"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:74",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/{id}/delete",
+      "name": "admin_post_delete",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.delete",
+      "kind": "test",
+      "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"
+    },
+    {
+      "caller": "tests/Controller/Admin/BlogControllerTest.php:185",
+      "module": "symfony/symfony-demo",
+      "method": "POST",
+      "path": "/{_locale}/admin/post/{id}/delete",
+      "name": "admin_post_delete",
+      "handler": "src/Controller/Admin/BlogController.php::BlogController.delete",
+      "kind": "test",
+      "note": "a form submitted by the test client"
+    }
   ],
-  "fragment": [
-   {"module": "symfony/symfony-demo", "what": "the About box of the sidebar, rendered through ESI with a shared age of 600 seconds by the framework's TemplateController", "template": "templates/blog/about.html.twig", "at": "templates/base.html.twig:110"},
-   {"module": "symfony/symfony-demo", "what": "the comment form, a sub-request to a controller action that has no route", "template": "templates/blog/_comment_form.html.twig", "handler": "src/Controller/BlogController.php::BlogController.commentForm", "at": "templates/blog/post_show.html.twig:30"}
+  "external_calls": [
+    {
+      "caller": "src/EventSubscriber/CommentNotificationSubscriber.php:83",
+      "to": "the mail transport of MAILER_DSN",
+      "what": "the e-mail about a new comment, to the author of the post; delivery is disabled in dev and test"
+    },
+    {
+      "caller": "src/Command/ListUsersCommand.php:134",
+      "to": "the mail transport of MAILER_DSN",
+      "what": "the table of users, to the address of --send-to; delivery is disabled in dev and test"
+    },
+    {
+      "caller": "templates/base.html.twig:30",
+      "to": "jsDelivr",
+      "method": "GET",
+      "what": "the script idiomorph, loaded by the browser while FRANKENPHP_HOT_RELOAD is set"
+    },
+    {
+      "caller": "templates/base.html.twig:31",
+      "to": "jsDelivr",
+      "method": "GET",
+      "what": "the script frankenphp-hot-reload, loaded by the browser while FRANKENPHP_HOT_RELOAD is set"
+    },
+    {
+      "caller": ".github/workflows/end_to_end_tests.yaml:124",
+      "to": "github",
+      "what": "git clone of the public repository over HTTPS"
+    },
+    {
+      "caller": ".github/workflows/end_to_end_tests.yaml:204",
+      "to": "github",
+      "what": "REST: the label bug is read"
+    },
+    {
+      "caller": ".github/workflows/end_to_end_tests.yaml:206",
+      "to": "github",
+      "what": "REST: the label bug is created when it is missing"
+    },
+    {
+      "caller": ".github/workflows/end_to_end_tests.yaml:212",
+      "to": "github",
+      "what": "REST: the open issues are listed"
+    },
+    {
+      "caller": ".github/workflows/end_to_end_tests.yaml:221",
+      "to": "github",
+      "what": "REST: an issue is created when an installation failed and none is open"
+    }
   ],
-  "live_component": [
-   {"module": "symfony/symfony-demo", "name": "BlogSearch", "symbol": "src/Twig/Components/BlogSearch.php::BlogSearch", "at": "src/Twig/Components/BlogSearch.php:27", "template": "templates/components/BlogSearch.html.twig", "state": ["query (writable)"], "used_by": ["templates/blog/search.html.twig:10"], "loaded_in": "assets/controllers.json"}
+  "stores": {
+    "sqlite/symfony_demo_post": {
+      "node_type": "entità",
+      "kind": "SQLite table through Doctrine ORM",
+      "declared_in": [
+        "src/Entity/Post.php:33"
+      ],
+      "writes": [
+        "src/Controller/Admin/BlogController.php::BlogController.new",
+        "src/Controller/Admin/BlogController.php::BlogController.edit",
+        "src/Controller/Admin/BlogController.php::BlogController.delete",
+        "src/DataFixtures/AppFixtures.php::AppFixtures.loadPosts"
+      ],
+      "reads": [
+        "src/Repository/PostRepository.php::PostRepository.findLatest",
+        "src/Repository/PostRepository.php::PostRepository.findBySearchQuery",
+        "src/Controller/BlogController.php::BlogController.postShow",
+        "src/Controller/BlogController.php::BlogController.commentNew",
+        "src/Controller/Admin/BlogController.php::BlogController.index",
+        "src/Controller/Admin/BlogController.php::BlogController.show",
+        "src/Controller/Admin/BlogController.php::BlogController.edit",
+        "src/Controller/Admin/BlogController.php::BlogController.delete",
+        "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated"
+      ],
+      "through": {
+        "reads": [
+          "src/Controller/BlogController.php::BlogController.index",
+          "src/Twig/Components/BlogSearch.php::BlogSearch.getPosts"
+        ]
+      }
+    },
+    "sqlite/symfony_demo_post_tag": {
+      "node_type": "entità",
+      "kind": "SQLite join table of Post and Tag",
+      "declared_in": [
+        "src/Entity/Post.php:77"
+      ],
+      "writes": [
+        "src/Controller/Admin/BlogController.php::BlogController.new",
+        "src/Controller/Admin/BlogController.php::BlogController.edit",
+        "src/Controller/Admin/BlogController.php::BlogController.delete",
+        "src/DataFixtures/AppFixtures.php::AppFixtures.loadPosts"
+      ],
+      "reads": [
+        "src/Repository/PostRepository.php::PostRepository.findLatest",
+        "templates/blog/_post_tags.html.twig:3"
+      ]
+    },
+    "sqlite/symfony_demo_comment": {
+      "node_type": "entità",
+      "kind": "SQLite table through Doctrine ORM",
+      "declared_in": [
+        "src/Entity/Comment.php:30"
+      ],
+      "writes": [
+        "src/Controller/BlogController.php::BlogController.commentNew",
+        "src/Controller/Admin/BlogController.php::BlogController.delete",
+        "src/DataFixtures/AppFixtures.php::AppFixtures.loadPosts"
+      ],
+      "reads": [
+        "templates/blog/post_show.html.twig:42",
+        "templates/blog/post_show.html.twig:45"
+      ],
+      "note": "the deletion of a post removes its comments by orphanRemoval (src/Entity/Post.php:69), the fixtures write them by cascade"
+    },
+    "sqlite/symfony_demo_tag": {
+      "node_type": "entità",
+      "kind": "SQLite table through Doctrine ORM",
+      "declared_in": [
+        "src/Entity/Tag.php:25"
+      ],
+      "writes": [
+        "src/Form/DataTransformer/TagArrayToStringTransformer.php::TagArrayToStringTransformer.reverseTransform",
+        "src/DataFixtures/AppFixtures.php::AppFixtures.loadTags"
+      ],
+      "reads": [
+        "src/Controller/BlogController.php::BlogController.index",
+        "src/Form/Type/TagsInputType.php::TagsInputType.buildView",
+        "src/Form/DataTransformer/TagArrayToStringTransformer.php::TagArrayToStringTransformer.reverseTransform",
+        "src/Repository/PostRepository.php::PostRepository.findLatest",
+        "templates/blog/_post_tags.html.twig:3"
+      ],
+      "through": {
+        "writes": [
+          "src/Controller/Admin/BlogController.php::BlogController.new",
+          "src/Controller/Admin/BlogController.php::BlogController.edit"
+        ]
+      }
+    },
+    "sqlite/symfony_demo_user": {
+      "node_type": "entità",
+      "kind": "SQLite table through Doctrine ORM",
+      "declared_in": [
+        "src/Entity/User.php:30"
+      ],
+      "writes": [
+        "src/Controller/UserController.php::UserController.edit",
+        "src/Controller/UserController.php::UserController.changePassword",
+        "src/Command/AddUserCommand.php::AddUserCommand.__invoke",
+        "src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke",
+        "src/DataFixtures/AppFixtures.php::AppFixtures.loadUsers"
+      ],
+      "reads": [
+        "config/packages/security.yaml:14",
+        "src/Command/AddUserCommand.php::AddUserCommand.validateUserData",
+        "src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke",
+        "src/Command/ListUsersCommand.php::ListUsersCommand.__invoke",
+        "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated",
+        "src/Repository/PostRepository.php::PostRepository.findLatest",
+        "templates/blog/post_show.html.twig:10",
+        "templates/blog/post_show.html.twig:49",
+        "templates/admin/blog/show.html.twig:10"
+      ]
+    },
+    "session/target path of the firewall main": {
+      "node_type": "entità",
+      "kind": "session value",
+      "declared_in": [
+        "config/packages/framework.yaml:10"
+      ],
+      "writes": [
+        "src/Controller/SecurityController.php::SecurityController.login"
+      ],
+      "reads": [
+        "config/packages/security.yaml:30"
+      ]
+    },
+    "session/flash messages": {
+      "node_type": "entità",
+      "kind": "session value",
+      "declared_in": [
+        "config/packages/framework.yaml:10"
+      ],
+      "writes": [
+        "src/Controller/UserController.php::UserController.edit",
+        "src/Controller/Admin/BlogController.php::BlogController.new",
+        "src/Controller/Admin/BlogController.php::BlogController.edit",
+        "src/Controller/Admin/BlogController.php::BlogController.delete"
+      ],
+      "reads": [
+        "templates/default/_flash_messages.html.twig:19"
+      ]
+    },
+    "cookies/remember me": {
+      "node_type": "entità",
+      "kind": "browser cookie signed with the kernel secret, one week",
+      "declared_in": [
+        "config/packages/security.yaml:45"
+      ],
+      "writes": [
+        "config/packages/security.yaml:45"
+      ],
+      "reads": [
+        "config/packages/security.yaml:45"
+      ],
+      "note": "written and read by the security bundle, when the checkbox of templates/security/login.html.twig:37 is ticked"
+    },
+    "cookies/csrf token": {
+      "node_type": "entità",
+      "kind": "browser cookie of the stateless CSRF protection",
+      "declared_in": [
+        "config/packages/csrf.yaml:8"
+      ],
+      "writes": [
+        "assets/controllers/csrf_protection_controller.js::generateCsrfToken",
+        "assets/controllers/csrf_protection_controller.js::removeCsrfToken"
+      ],
+      "reads": [
+        "config/packages/csrf.yaml:7"
+      ],
+      "note": "read by the framework"
+    },
+    "filesystem/var/log": {
+      "node_type": "filesystem",
+      "kind": "log file of the environment, dev and test",
+      "declared_in": [
+        "config/packages/monolog.yaml:10",
+        "config/packages/monolog.yaml:29"
+      ],
+      "writes": [
+        "src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:55",
+        ".github/workflows/end_to_end_tests.yaml:102",
+        ".github/workflows/end_to_end_tests.yaml:146"
+      ],
+      "note": "the one logger call of the project; the framework and the bundles write to the same file"
+    },
+    "filesystem/source files of the controllers and templates": {
+      "node_type": "filesystem",
+      "kind": "PHP and Twig files of the project read at run time",
+      "declared_in": [
+        "src/Twig/SourceCodeExtension.php:98"
+      ],
+      "writes": [],
+      "reads": [
+        "src/Twig/SourceCodeExtension.php::SourceCodeExtension.getController",
+        "src/Twig/SourceCodeExtension.php::SourceCodeExtension.getTemplateSource"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "APP_ENV",
+      "declared_in": [
+        ".env",
+        "phpunit.dist.xml:16"
+      ],
+      "reads": [
+        "public/index.php:8",
+        "bin/console:18",
+        "tests/object-manager.php:19"
+      ]
+    },
+    {
+      "key": "APP_DEBUG",
+      "declared_in": [],
+      "reads": [
+        "public/index.php:8",
+        "bin/console:18",
+        "tests/bootstrap.php:20",
+        "tests/object-manager.php:19"
+      ]
+    },
+    {
+      "key": "APP_SECRET",
+      "declared_in": [
+        ".env",
+        ".env.local.demo",
+        ".env.test"
+      ],
+      "reads": [
+        "config/packages/framework.yaml:3"
+      ],
+      "through": {
+        "reads": [
+          "config/packages/security.yaml:46"
+        ]
+      }
+    },
+    {
+      "key": "APP_SHARE_DIR",
+      "declared_in": [
+        ".env"
+      ],
+      "reads": [],
+      "note": "read by the framework only"
+    },
+    {
+      "key": "DATABASE_URL",
+      "declared_in": [
+        ".env",
+        ".env.test"
+      ],
+      "reads": [
+        "config/packages/doctrine.yaml:3"
+      ]
+    },
+    {
+      "key": "TEST_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "config/packages/doctrine.yaml:30"
+      ]
+    },
+    {
+      "key": "MAILER_DSN",
+      "declared_in": [
+        ".env"
+      ],
+      "reads": [
+        "config/packages/mailer.yaml:3"
+      ],
+      "note": "replaced by a literal in dev and test (config/packages/mailer.yaml:9 and :15)"
+    },
+    {
+      "key": "DEFAULT_URI",
+      "declared_in": [
+        ".env"
+      ],
+      "reads": [
+        "config/packages/routing.yaml:5"
+      ]
+    },
+    {
+      "key": "KERNEL_CLASS",
+      "declared_in": [
+        ".env.test"
+      ],
+      "reads": [],
+      "note": "read by the framework's KernelTestCase only"
+    },
+    {
+      "key": "VAR_DUMPER_SERVER",
+      "declared_in": [],
+      "reads": [
+        "config/packages/debug.yaml:5"
+      ]
+    },
+    {
+      "key": "FRANKENPHP_HOT_RELOAD",
+      "declared_in": [],
+      "reads": [
+        "templates/base.html.twig:27"
+      ]
+    },
+    {
+      "key": "SHELL_VERBOSITY",
+      "declared_in": [
+        "phpunit.dist.xml:17"
+      ],
+      "reads": [],
+      "note": "read by the framework only"
+    },
+    {
+      "key": "SYMFONY_TRUSTED_PROXIES",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:17"
+      ],
+      "reads": [],
+      "note": "read by the framework only"
+    },
+    {
+      "key": "SYMFONY_TRUSTED_HEADERS",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:18"
+      ],
+      "reads": [],
+      "note": "read by the framework only"
+    },
+    {
+      "key": "app.locale",
+      "kind": "container parameter",
+      "value": "en",
+      "declared_in": [
+        "config/services.yaml:10"
+      ],
+      "reads": [
+        "config/services.yaml:23",
+        "config/routes.yaml:19",
+        "config/routes.yaml:25",
+        "config/packages/translation.yaml:3"
+      ]
+    },
+    {
+      "key": "app.notifications.email_sender",
+      "kind": "container parameter",
+      "value": "anonymous@example.com",
+      "declared_in": [
+        "config/services.yaml:11"
+      ],
+      "reads": [
+        "src/EventSubscriber/CommentNotificationSubscriber.php:35",
+        "src/Command/ListUsersCommand.php:66"
+      ]
+    },
+    {
+      "key": "kernel.enabled_locales",
+      "kind": "container parameter",
+      "value": "30 locales",
+      "declared_in": [
+        "config/packages/framework.yaml:7"
+      ],
+      "reads": [
+        "config/services.yaml:22"
+      ],
+      "through": {
+        "reads": [
+          "src/Twig/AppExtension.php:35",
+          "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php:35"
+        ]
+      }
+    },
+    {
+      "key": "kernel.project_dir",
+      "kind": "container parameter of the framework",
+      "declared_in": [],
+      "reads": [
+        "src/Twig/SourceCodeExtension.php:40",
+        "config/packages/doctrine.yaml:22",
+        "config/packages/translation.yaml:7"
+      ]
+    },
+    {
+      "key": "PAGE_SIZE",
+      "kind": "class constant",
+      "value": 10,
+      "declared_in": [
+        "src/Pagination/Paginator.php:29"
+      ],
+      "reads": [
+        "src/Pagination/Paginator.php:41",
+        "src/Repository/PostRepository.php:66",
+        "tests/Controller/BlogControllerTest.php:39",
+        "tests/Controller/BlogControllerTest.php:53"
+      ]
+    }
   ],
-  "stimulus_controller": [
-   {"module": "symfony/symfony-demo", "name": "login", "symbol": "assets/controllers/login-controller.js", "at": "assets/controllers/login-controller.js:13", "used_by": ["templates/security/login.html.twig:17"], "actions": ["togglePasswordInputType", "prefillJohnUser", "prefillJaneAdmin"], "loading": "lazy"},
-   {"module": "symfony/symfony-demo", "name": "csrf-protection", "symbol": "assets/controllers/csrf_protection_controller.js", "at": "assets/controllers/csrf_protection_controller.js:81", "used_by": ["templates/security/login.html.twig:42"], "loading": "lazy"},
-   {"module": "symfony/symfony-demo", "name": "live (@symfony/ux-live-component)", "symbol": "assets/controllers.json", "at": "assets/controllers.json:3", "used_by": ["templates/components/BlogSearch.html.twig:2"], "loading": "eager"}
-  ],
-  "action": [
-   {"label": "Browse application", "in": "templates/default/homepage.html.twig", "at": "templates/default/homepage.html.twig:27", "does": "GET /{_locale}/blog/"},
-   {"label": "Browse backend", "in": "templates/default/homepage.html.twig", "at": "templates/default/homepage.html.twig:40", "does": "GET /{_locale}/admin/post/"},
-   {"label": "Symfony Demo (brand)", "in": "templates/base.html.twig", "at": "templates/base.html.twig:42", "does": "GET /{_locale}"},
-   {"label": "Homepage", "in": "templates/base.html.twig", "at": "templates/base.html.twig:52", "does": "GET /{_locale}/blog/"},
-   {"label": "Backend (administrators only)", "in": "templates/base.html.twig", "at": "templates/base.html.twig:58", "does": "GET /{_locale}/admin/post/"},
-   {"label": "Search", "in": "templates/base.html.twig", "at": "templates/base.html.twig:66", "does": "GET /{_locale}/blog/search"},
-   {"label": "Account", "in": "templates/base.html.twig", "at": "templates/base.html.twig:77", "does": "GET /{_locale}/profile/edit"},
-   {"label": "Logout", "in": "templates/base.html.twig", "at": "templates/base.html.twig:81", "does": "GET of the firewall's logout path, with a CSRF token"},
-   {"label": "Choose your language (opens the dialog)", "in": "templates/default/_language_selector.html.twig", "at": "templates/default/_language_selector.html.twig:2", "does": "opens the Bootstrap modal #locale-selector-modal"},
-   {"label": "a language of the dialog", "in": "templates/default/_language_selector.html.twig", "at": "templates/default/_language_selector.html.twig:24", "does": "GET of the current route with another _locale"},
-   {"label": "the cross of a flash message", "in": "templates/default/_flash_messages.html.twig", "at": "templates/default/_flash_messages.html.twig:24", "does": "dismisses the Bootstrap alert"},
-   {"label": "X/Twitter", "in": "templates/base.html.twig", "at": "templates/base.html.twig:131", "does": "opens https://twitter.com/symfony"},
-   {"label": "RSS feed (footer)", "in": "templates/base.html.twig", "at": "templates/base.html.twig:134", "does": "opens https://symfony.com/blog/"},
-   {"label": "title of a post", "in": "templates/blog/_post.html.twig", "at": "templates/blog/_post.html.twig:3", "does": "GET /{_locale}/blog/posts/{slug}"},
-   {"label": "a tag", "in": "templates/blog/_post_tags.html.twig", "at": "templates/blog/_post_tags.html.twig:4", "does": "GET /{_locale}/blog/?tag=, or without the tag when it is the chosen one"},
-   {"label": "Previous", "in": "templates/blog/index.html.twig", "at": "templates/blog/index.html.twig:18", "does": "GET /{_locale}/blog/page/{page}"},
-   {"label": "a page number", "in": "templates/blog/index.html.twig", "at": "templates/blog/index.html.twig:34", "does": "GET /{_locale}/blog/page/{page}"},
-   {"label": "Next", "in": "templates/blog/index.html.twig", "at": "templates/blog/index.html.twig:40", "does": "GET /{_locale}/blog/page/{page}"},
-   {"label": "Blog Posts RSS", "in": "templates/blog/_rss.html.twig", "at": "templates/blog/_rss.html.twig:2", "does": "GET /{_locale}/blog/rss.xml with the query string of the page"},
-   {"label": "Sign in (under a post)", "in": "templates/blog/post_show.html.twig", "at": "templates/blog/post_show.html.twig:33", "does": "GET /{_locale}/login?redirect_to="},
-   {"label": "Publish comment", "in": "templates/blog/_comment_form.html.twig", "at": "templates/blog/_comment_form.html.twig:36", "does": "POST /{_locale}/blog/comment/{postSlug}/new", "form": "templates/blog/_comment_form.html.twig:9"},
-   {"label": "Edit post (under an own post)", "in": "templates/blog/post_show.html.twig", "at": "templates/blog/post_show.html.twig:71", "does": "GET /{_locale}/admin/post/{id}/edit"},
-   {"label": "search field", "in": "templates/components/BlogSearch.html.twig", "at": "templates/components/BlogSearch.html.twig:12", "does": "re-renders the live component BlogSearch with the typed query", "handler": "src/Twig/Components/BlogSearch.php::BlogSearch.getPosts"},
-   {"label": "Show code", "in": "templates/debug/source_code.html.twig", "at": "templates/debug/source_code.html.twig:6", "does": "opens the Bootstrap modal #sourceCodeModal"},
-   {"label": "Controller code (tab)", "in": "templates/debug/source_code.html.twig", "at": "templates/debug/source_code.html.twig:21", "does": "shows the code of the controller"},
-   {"label": "Twig template code (tab)", "in": "templates/debug/source_code.html.twig", "at": "templates/debug/source_code.html.twig:24", "does": "shows the code of the template"},
-   {"label": "Sign in", "in": "templates/security/login.html.twig", "at": "templates/security/login.html.twig:43", "does": "POST /{_locale}/login", "form": "templates/security/login.html.twig:20"},
-   {"label": "Toggle password visibility", "in": "templates/security/login.html.twig", "at": "templates/security/login.html.twig:32", "does": "shows or hides the password typed", "handler": "assets/controllers/login-controller.js:29"},
-   {"label": "Log in as the user John", "in": "templates/security/login.html.twig", "at": "templates/security/login.html.twig:72", "does": "fills the form with the sample account john_user", "handler": "assets/controllers/login-controller.js:19"},
-   {"label": "Log in as the user Jane", "in": "templates/security/login.html.twig", "at": "templates/security/login.html.twig:82", "does": "fills the form with the sample account jane_admin", "handler": "assets/controllers/login-controller.js:24"},
-   {"label": "Save changes (profile)", "in": "templates/user/edit.html.twig", "at": "templates/user/edit.html.twig:11", "does": "POST /{_locale}/profile/edit", "form": "templates/user/edit.html.twig:8"},
-   {"label": "Change password", "in": "templates/user/edit.html.twig", "at": "templates/user/edit.html.twig:19", "does": "GET /{_locale}/profile/change-password"},
-   {"label": "Save changes (password)", "in": "templates/user/change_password.html.twig", "at": "templates/user/change_password.html.twig:13", "does": "POST /{_locale}/profile/change-password", "form": "templates/user/change_password.html.twig:10"},
-   {"label": "Edit user", "in": "templates/user/change_password.html.twig", "at": "templates/user/change_password.html.twig:21", "does": "GET /{_locale}/profile/edit"},
-   {"label": "Post list (menu)", "in": "templates/admin/layout.html.twig", "at": "templates/admin/layout.html.twig:17", "does": "GET /{_locale}/admin/post/"},
-   {"label": "Back to blog", "in": "templates/admin/layout.html.twig", "at": "templates/admin/layout.html.twig:22", "does": "GET /{_locale}/blog/"},
-   {"label": "Show", "in": "templates/admin/blog/index.html.twig", "at": "templates/admin/blog/index.html.twig:28", "does": "GET /{_locale}/admin/post/{id}"},
-   {"label": "Edit", "in": "templates/admin/blog/index.html.twig", "at": "templates/admin/blog/index.html.twig:32", "does": "GET /{_locale}/admin/post/{id}/edit"},
-   {"label": "Create a new post", "in": "templates/admin/blog/index.html.twig", "at": "templates/admin/blog/index.html.twig:49", "does": "GET /{_locale}/admin/post/new"},
-   {"label": "Create post", "in": "templates/admin/blog/new.html.twig", "at": "templates/admin/blog/new.html.twig:15", "does": "POST /{_locale}/admin/post/new", "form": "templates/admin/blog/new.html.twig:8"},
-   {"label": "Save and create new", "in": "templates/admin/blog/new.html.twig", "at": "templates/admin/blog/new.html.twig:18", "does": "POST /{_locale}/admin/post/new, then the empty form again", "form": "templates/admin/blog/new.html.twig:8"},
-   {"label": "Back to the post list (creation)", "in": "templates/admin/blog/new.html.twig", "at": "templates/admin/blog/new.html.twig:19", "does": "GET /{_locale}/admin/post/"},
-   {"label": "Edit contents", "in": "templates/admin/blog/show.html.twig", "at": "templates/admin/blog/show.html.twig:24", "does": "GET /{_locale}/admin/post/{id}/edit"},
-   {"label": "Save changes (post)", "in": "templates/admin/blog/_form.html.twig", "at": "templates/admin/blog/_form.html.twig:17", "does": "POST /{_locale}/admin/post/{id}/edit", "form": "templates/admin/blog/_form.html.twig:14"},
-   {"label": "Back to the post list (editing)", "in": "templates/admin/blog/_form.html.twig", "at": "templates/admin/blog/_form.html.twig:22", "does": "GET /{_locale}/admin/post/"},
-   {"label": "Show post", "in": "templates/admin/blog/edit.html.twig", "at": "templates/admin/blog/edit.html.twig:17", "does": "GET /{_locale}/admin/post/{id}"},
-   {"label": "Delete post", "in": "templates/admin/blog/_delete_form.html.twig", "at": "templates/admin/blog/_delete_form.html.twig:4", "does": "opens the confirmation dialog", "handler": "assets/admin.js:34", "form": "templates/admin/blog/_delete_form.html.twig:2"},
-   {"label": "Cancel (confirmation)", "in": "templates/blog/_delete_post_confirmation.html.twig", "at": "templates/blog/_delete_post_confirmation.html.twig:10", "does": "closes the dialog"},
-   {"label": "Delete post (confirmation)", "in": "templates/blog/_delete_post_confirmation.html.twig", "at": "templates/blog/_delete_post_confirmation.html.twig:13", "does": "POST /{_locale}/admin/post/{id}/delete", "handler": "assets/admin.js:44"},
-   {"label": "calendar button of the publication date", "in": "templates/form/fields.html.twig", "at": "templates/form/fields.html.twig:13", "does": "opens the flatpickr calendar", "handler": "assets/js/flatpicker.js:8"},
-   {"label": "clear button of the publication date", "in": "templates/form/fields.html.twig", "at": "templates/form/fields.html.twig:14", "does": "clears the date", "handler": "assets/js/flatpicker.js:8"},
-   {"label": "tags field with autocomplete", "in": "templates/form/fields.html.twig", "at": "templates/form/fields.html.twig:20", "does": "suggests the existing tags and keeps the typed ones as a comma-separated list", "handler": "assets/admin.js:22"}
-  ],
-  "form": [
-   {"module": "symfony/symfony-demo", "symbol": "src/Form/CommentType.php::CommentType", "data": "Comment", "fields": ["content"], "used_by": ["src/Controller/BlogController.php:119", "src/Controller/BlogController.php:153"]},
-   {"module": "symfony/symfony-demo", "symbol": "src/Form/PostType.php::PostType", "data": "Post", "fields": ["title", "summary", "content", "publishedAt", "tags"], "used_by": ["src/Controller/Admin/BlogController.php:84", "src/Controller/Admin/BlogController.php:141"]},
-   {"module": "symfony/symfony-demo", "symbol": "src/Form/UserType.php::UserType", "data": "User", "fields": ["username (disabled)", "fullName", "email"], "used_by": ["src/Controller/UserController.php:43"]},
-   {"module": "symfony/symfony-demo", "symbol": "src/Form/ChangePasswordType.php::ChangePasswordType", "data": "User", "fields": ["currentPassword (unmapped)", "newPassword (unmapped, hashed into password)"], "used_by": ["src/Controller/UserController.php:67"]},
-   {"module": "symfony/symfony-demo", "symbol": "src/Form/Type/TagsInputType.php::TagsInputType", "data": "Tag collection as text", "used_by": ["src/Form/PostType.php:69"]},
-   {"module": "symfony/symfony-demo", "symbol": "src/Form/Type/DateTimePickerType.php::DateTimePickerType", "data": "DatePoint", "used_by": ["src/Form/PostType.php:65"]}
-  ],
-  "twig_function": [
-   {"module": "symfony/symfony-demo", "name": "locales", "symbol": "src/Twig/AppExtension.php::AppExtension.getLocales", "at": "src/Twig/AppExtension.php:47", "used_by": ["templates/default/_language_selector.html.twig:21"]},
-   {"module": "symfony/symfony-demo", "name": "is_rtl", "symbol": "src/Twig/AppExtension.php::AppExtension.isRtl", "at": "src/Twig/AppExtension.php:66", "used_by": ["templates/base.html.twig:7", "templates/base.html.twig:35", "templates/default/_language_selector.html.twig:23"]},
-   {"module": "symfony/symfony-demo", "name": "link_source_file", "symbol": "src/Twig/SourceCodeExtension.php::SourceCodeExtension.linkSourceFile", "at": "src/Twig/SourceCodeExtension.php:54", "used_by": ["templates/debug/source_code.html.twig:31", "templates/debug/source_code.html.twig:39"]},
-   {"module": "symfony/symfony-demo", "name": "show_source_code", "symbol": "src/Twig/SourceCodeExtension.php::SourceCodeExtension.showSourceCode", "at": "src/Twig/SourceCodeExtension.php:74", "used_by": ["templates/blog/index.html.twig:57", "templates/blog/post_show.html.twig:84", "templates/blog/search.html.twig:16", "templates/security/login.html.twig:112", "templates/user/edit.html.twig:26", "templates/user/change_password.html.twig:28", "templates/admin/blog/index.html.twig:56", "templates/admin/blog/new.html.twig:28", "templates/admin/blog/show.html.twig:35", "templates/admin/blog/edit.html.twig:28", "templates/bundles/TwigBundle/Exception/error.html.twig:29", "templates/bundles/TwigBundle/Exception/error403.html.twig:29", "templates/bundles/TwigBundle/Exception/error404.html.twig:29", "templates/bundles/TwigBundle/Exception/error500.html.twig:29"]}
-  ],
-  "guard": [
-   {"module": "symfony/symfony-demo", "what": "the firewall main: login form, remember me, logout, on every path", "at": "config/packages/security.yaml:23"},
-   {"module": "symfony/symfony-demo", "what": "the firewall dev: security off for the profiler, the toolbar and the assets", "at": "config/packages/security.yaml:18"},
-   {"module": "symfony/symfony-demo", "what": "the voter of show, edit and delete of a Post: only its author", "symbol": "src/Security/PostVoter.php::PostVoter.voteOnAttribute", "at": "src/Security/PostVoter.php:47"}
-  ],
-  "main": [
-   {"module": "symfony/symfony-demo", "symbol": "public/index.php:7", "how": "front controller of every web request: the Symfony Runtime calls the returned closure and serves the Kernel"},
-   {"module": "symfony/symfony-demo", "symbol": "bin/console:17", "how": "console application: php bin/console COMMAND"},
-   {"module": "symfony/symfony-demo", "symbol": "assets/app.js", "how": "entry point app of the import map, on every page", "declared_in": "importmap.php:15"},
-   {"module": "symfony/symfony-demo", "symbol": "assets/admin.js", "how": "entry point admin of the import map, on the pages of the backend", "declared_in": "importmap.php:19"}
-  ],
-  "command": [
-   {"module": "symfony/symfony-demo", "name": "app:add-user", "symbol": "src/Command/AddUserCommand.php::AddUserCommand.__invoke", "at": "src/Command/AddUserCommand.php:52", "arguments": ["username", "password", "email", "full-name"], "options": ["admin"]},
-   {"module": "symfony/symfony-demo", "name": "app:delete-user", "symbol": "src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke", "at": "src/Command/DeleteUserCommand.php:43", "arguments": ["username"], "options": []},
-   {"module": "symfony/symfony-demo", "name": "app:list-users", "aliases": ["app:users"], "symbol": "src/Command/ListUsersCommand.php::ListUsersCommand.__invoke", "at": "src/Command/ListUsersCommand.php:43", "arguments": [], "options": ["send-to", "max-results"]}
-  ],
-  "fixture": [
-   {"module": "symfony/symfony-demo", "symbol": "src/DataFixtures/AppFixtures.php::AppFixtures.load", "at": "src/DataFixtures/AppFixtures.php:35", "how": "php bin/console doctrine:fixtures:load, in dev and test"}
-  ],
-  "scheduled": [
-   {"what": "End to End Tests: installs the demo in three ways, starts it and fetches its home page", "at": ".github/workflows/end_to_end_tests.yaml:6", "every": "day at 02:00 UTC (0 2 * * *)", "runs_in": "Github Actions"}
-  ],
-  "event": [
-   {"module": "symfony/symfony-demo", "what": "kernel.request: redirect to the preferred language", "symbol": "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php::RedirectToPreferredLocaleSubscriber.onKernelRequest", "at": "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php:58"},
-   {"module": "symfony/symfony-demo", "what": "kernel.controller: record of the controller of the main request, for the source code viewer", "symbol": "src/EventSubscriber/ControllerSubscriber.php::ControllerSubscriber.registerCurrentController", "at": "src/EventSubscriber/ControllerSubscriber.php:36"},
-   {"module": "symfony/symfony-demo", "what": "kernel.exception: clearer message when the SQLite extension is missing", "symbol": "src/EventSubscriber/CheckRequirementsSubscriber.php::CheckRequirementsSubscriber.handleKernelException", "at": "src/EventSubscriber/CheckRequirementsSubscriber.php:50"},
-   {"module": "symfony/symfony-demo", "what": "console.error: the same message for four Doctrine commands", "symbol": "src/EventSubscriber/CheckRequirementsSubscriber.php::CheckRequirementsSubscriber.handleConsoleError", "at": "src/EventSubscriber/CheckRequirementsSubscriber.php:48"},
-   {"module": "symfony/symfony-demo", "what": "CommentCreatedEvent: e-mail to the author of the post", "symbol": "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated", "at": "src/EventSubscriber/CommentNotificationSubscriber.php:43", "emitted_at": "src/Controller/BlogController.php:135"},
-   {"module": "symfony/symfony-demo", "what": "form.submit of the post form: slug of a new post from its title", "at": "src/Form/PostType.php:76"},
-   {"module": "symfony/symfony-demo", "what": "browser submit of a form with data-confirmation: the confirmation dialog", "at": "assets/admin.js:34"},
-   {"module": "symfony/symfony-demo", "what": "browser submit of any form: CSRF token in a field and a cookie", "at": "assets/controllers/csrf_protection_controller.js:7"},
-   {"module": "symfony/symfony-demo", "what": "turbo:submit-start: CSRF token in a header (Turbo is not in the import map)", "at": "assets/controllers/csrf_protection_controller.js:13"},
-   {"module": "symfony/symfony-demo", "what": "turbo:submit-end: CSRF cookie removed (Turbo is not in the import map)", "at": "assets/controllers/csrf_protection_controller.js:21"},
-   {"module": "symfony/symfony-demo", "what": "browser DOMContentLoaded: links to the documentation in the source code viewer", "at": "assets/js/doclinks.js:4"},
-   {"what": "Tests, on a pull request or a push to main", "at": ".github/workflows/tests.yaml:4", "runs_in": "Github Actions"},
-   {"what": "Lint, on a pull request or a push to main", "at": ".github/workflows/lint.yaml:4", "runs_in": "Github Actions"},
-   {"what": "End to End Tests, started by hand", "at": ".github/workflows/end_to_end_tests.yaml:9", "runs_in": "Github Actions"},
-   {"module": "symfony/symfony-demo", "what": "Composer post-install-cmd: the auto-scripts", "at": "composer.json:106"},
-   {"module": "symfony/symfony-demo", "what": "Composer post-update-cmd: the auto-scripts", "at": "composer.json:109"},
-   {"what": "dev container updateContentCommand: composer install", "at": ".devcontainer/devcontainer.json:9", "runs_in": "dev container"},
-   {"what": "dev container postAttachCommand: server and Sass watcher", "at": ".devcontainer/devcontainer.json:12", "runs_in": "dev container"}
-  ],
-  "test": [
-   {"module": "symfony/symfony-demo", "at": "tests/Command/AddUserCommandTest.php:18", "runner": "phpunit", "scope": "integration", "methods": 2},
-   {"module": "symfony/symfony-demo", "at": "tests/Command/ListUsersCommandTest.php:16", "runner": "phpunit", "scope": "integration", "methods": 3},
-   {"module": "symfony/symfony-demo", "at": "tests/Controller/Admin/BlogControllerTest.php:37", "runner": "phpunit", "scope": "integration", "methods": 7},
-   {"module": "symfony/symfony-demo", "at": "tests/Controller/BlogControllerTest.php:29", "runner": "phpunit", "scope": "integration", "methods": 4},
-   {"module": "symfony/symfony-demo", "at": "tests/Controller/DefaultControllerTest.php:30", "runner": "phpunit", "scope": "integration", "methods": 3},
-   {"module": "symfony/symfony-demo", "at": "tests/Controller/UserControllerTest.php:35", "runner": "phpunit", "scope": "integration", "methods": 3},
-   {"module": "symfony/symfony-demo", "at": "tests/Form/DataTransformer/TagArrayToStringTransformerTest.php:24", "runner": "phpunit", "scope": "unit", "methods": 6},
-   {"module": "symfony/symfony-demo", "at": "tests/Twig/AppExtensionTest.php:17", "runner": "phpunit", "scope": "unit", "methods": 2},
-   {"module": "symfony/symfony-demo", "at": "tests/Utils/ValidatorTest.php:17", "runner": "phpunit", "scope": "unit", "methods": 11}
+  "gaps": [
+    {
+      "what": "the path of an attribute route is never written whole: /{_locale} comes from config/routes.yaml:23, the middle part from the attribute of the class and only the tail from the attribute of the method; only the route homepage is whole on one line",
+      "class": "composed_path"
+    },
+    {
+      "what": "every caller in a template, a controller or a configuration names the route (path, url, redirectToRoute, generateUrl), not its method and path: the join is by name, the method is the one of the element that uses the name (a link or a redirect is a GET, a form is the method of the form)",
+      "class": "join_by_route_name"
+    },
+    {
+      "what": "a form rendered with form_start(form) and no action posts to the address of the page that shows it: no line writes the path (templates/user/edit.html.twig:8, templates/user/change_password.html.twig:10, templates/admin/blog/new.html.twig:8, templates/admin/blog/_form.html.twig:14)",
+      "class": "implicit_form_action"
+    },
+    {
+      "what": "the language selector links to the current route, whichever it is, with another _locale (templates/default/_language_selector.html.twig:24): its targets are known only when a page is rendered",
+      "class": "dynamic_route"
+    },
+    {
+      "what": "the template of the list of posts is chosen at run time from the format ('blog/index.'.$_format.'.twig', src/Controller/BlogController.php:65): html and xml are the two the routes allow",
+      "class": "dynamic_template"
+    },
+    {
+      "what": "the paths of the routes the bundles add (logout, live component, fragments, error previews, toolbar, profiler) are in vendor code that is not tracked; their imports are in imported_routes, and their callers (logout_path() at templates/base.html.twig:81, the live component at templates/blog/search.html.twig:10, render_esi at templates/base.html.twig:110) are not joined",
+      "class": "vendor_route"
+    },
+    {
+      "what": "routes homepage and security_login declare no method: ANY is how Symfony's router lists them; the POST of the login route is intercepted by the firewall, whose configuration is cited as the handler",
+      "class": "method_not_declared"
+    },
+    {
+      "what": "admin_index and admin_post_index have the same path and method: a request matches the first, the name is told apart only when a URL is generated",
+      "class": "duplicate_route"
+    },
+    {
+      "what": "the entity arguments of the controllers (Post $post) are loaded by Doctrine's value resolver from the route parameter, with no query in the project; the user is loaded by the security provider",
+      "class": "implicit_read"
+    },
+    {
+      "what": "findOneByUsername, findOneByEmail and findOneByTitle are magic methods of Doctrine's repositories, named only in docblocks (src/Repository/UserRepository.php:28, src/Repository/PostRepository.php:33)",
+      "class": "magic_method"
+    },
+    {
+      "what": "lazy loading: comments, authors and tags are read by the templates through the entities' collections, without a call that names a query",
+      "class": "lazy_loading"
+    },
+    {
+      "what": "subscribers, voters, commands, Twig functions and live components are registered by autoconfiguration (config/services.yaml:17): no line of the project lists them",
+      "class": "autoconfiguration"
+    },
+    {
+      "what": "the Stimulus controllers are found by the file name in assets/controllers (login-controller.js is login, csrf_protection_controller.js is csrf-protection) by the stimulus-bundle",
+      "class": "convention_over_code"
+    },
+    {
+      "what": "the values of .env, .env.local.demo and .env.test were not read: only the names of their variables; .env.dev declares none. That SQLite is the default database rests on composer.json:12, src/EventSubscriber/CheckRequirementsSubscriber.php:25, src/Controller/Admin/BlogController.php:172 and the tracked data/*.sqlite files; dev and test disable mail delivery in config/packages/mailer.yaml:9 and :15, while MAILER_DSN's value in .env was not read",
+      "class": "environment_file"
+    },
+    {
+      "what": "the two tracked SQLite files in data are binary and were not opened: their tables and rows are not established",
+      "class": "binary_file"
+    },
+    {
+      "what": "APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read by vendor code only",
+      "class": "vendor_read"
+    },
+    {
+      "what": "where Composer, importmap:install and sass:build download from is named by no line of the project",
+      "class": "unnamed_external"
+    },
+    {
+      "what": "e-mail leaves through the transport MAILER_DSN names: it is an external call whose other end no file of the project names, so it is not in externals",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "the script of the e2e workflow reaches GitHub through actions/github-script: the client and the token are given by the action",
+      "class": "ci_action"
+    },
+    {
+      "what": "the tests that submit a form name the label of its button, not the route; the route is the action of the form in the rendered page",
+      "class": "indirect_call"
+    },
+    {
+      "what": "the links of doclinks.js to the Symfony and Twig documentation and the two links of the footer are followed by the visitor: they are not external calls",
+      "class": "plain_link"
+    }
   ]
- },
- "routes": [
-  {"caller": "templates/base.html.twig:42", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}", "name": "homepage", "handler": "config/routes.yaml:16"},
-  {"caller": "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php:81", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}", "name": "homepage", "handler": "config/routes.yaml:16", "kind": "redirect"},
-  {"caller": "src/Controller/UserController.php:75", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}", "name": "homepage", "handler": "config/routes.yaml:16", "kind": "redirect"},
-  {"caller": "config/packages/security.yaml:54", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}", "name": "homepage", "handler": "config/routes.yaml:16", "kind": "redirect"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:91", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}", "name": "homepage", "handler": "config/routes.yaml:16", "kind": "test", "sent_at": "tests/Controller/DefaultControllerTest.php:41"},
-
-  {"caller": "templates/default/homepage.html.twig:27", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/base.html.twig:52", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/admin/layout.html.twig:22", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/blog/_post_tags.html.twig:4", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/blog/index.xml.twig:8", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "link in the feed"},
-  {"caller": "templates/bundles/TwigBundle/Exception/error.html.twig:22", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/bundles/TwigBundle/Exception/error404.html.twig:22", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/bundles/TwigBundle/Exception/error500.html.twig:22", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "src/Controller/SecurityController.php:46", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "redirect"},
-  {"caller": "config/packages/security.yaml:41", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "redirect"},
-  {"caller": "templates/default/_language_selector.html.twig:24", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "fallback of a dynamic link", "note": "the link names the current route, whichever it is; blog_index only where there is none"},
-  {"caller": "tests/Controller/BlogControllerTest.php:34", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "test"},
-  {"caller": "tests/Controller/BlogControllerTest.php:80", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "test"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:92", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/", "name": "blog_index", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "test", "sent_at": "tests/Controller/DefaultControllerTest.php:41"},
-
-  {"caller": "templates/base.html.twig:13", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/rss.xml", "name": "blog_rss", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "alternate link in the head"},
-  {"caller": "templates/blog/_rss.html.twig:2", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/rss.xml", "name": "blog_rss", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "tests/Controller/BlogControllerTest.php:48", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/rss.xml", "name": "blog_rss", "handler": "src/Controller/BlogController.php::BlogController.index", "kind": "test"},
-
-  {"caller": "templates/blog/index.html.twig:18", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/page/{page}", "name": "blog_index_paginated", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/blog/index.html.twig:34", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/page/{page}", "name": "blog_index_paginated", "handler": "src/Controller/BlogController.php::BlogController.index"},
-  {"caller": "templates/blog/index.html.twig:40", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/page/{page}", "name": "blog_index_paginated", "handler": "src/Controller/BlogController.php::BlogController.index"},
-
-  {"caller": "templates/blog/_post.html.twig:3", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "name": "blog_post", "handler": "src/Controller/BlogController.php::BlogController.postShow"},
-  {"caller": "templates/blog/index.xml.twig:15", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "name": "blog_post", "handler": "src/Controller/BlogController.php::BlogController.postShow", "kind": "link in the feed"},
-  {"caller": "templates/blog/index.xml.twig:16", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "name": "blog_post", "handler": "src/Controller/BlogController.php::BlogController.postShow", "kind": "link in the feed"},
-  {"caller": "src/Controller/BlogController.php:137", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "name": "blog_post", "handler": "src/Controller/BlogController.php::BlogController.postShow", "kind": "redirect"},
-  {"caller": "src/EventSubscriber/CommentNotificationSubscriber.php:60", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "name": "blog_post", "handler": "src/Controller/BlogController.php::BlogController.postShow", "kind": "link in an e-mail"},
-  {"caller": "tests/Controller/BlogControllerTest.php:83", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "name": "blog_post", "handler": "src/Controller/BlogController.php::BlogController.postShow", "kind": "test", "note": "a click on the first link of the list: the path is in the rendered page"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:67", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/posts/{slug}", "name": "blog_post", "handler": "src/Controller/BlogController.php::BlogController.postShow", "kind": "test"},
-
-  {"caller": "templates/blog/_comment_form.html.twig:9", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/blog/comment/{postSlug}/new", "name": "comment_new", "handler": "src/Controller/BlogController.php::BlogController.commentNew", "kind": "form"},
-  {"caller": "tests/Controller/BlogControllerTest.php:84", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/blog/comment/{postSlug}/new", "name": "comment_new", "handler": "src/Controller/BlogController.php::BlogController.commentNew", "kind": "test", "note": "a form submitted by the label of its button"},
-
-  {"caller": "templates/base.html.twig:66", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/search", "name": "blog_search", "handler": "src/Controller/BlogController.php::BlogController.search"},
-  {"caller": "tests/Controller/BlogControllerTest.php:96", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/blog/search", "name": "blog_search", "handler": "src/Controller/BlogController.php::BlogController.search", "kind": "test"},
-
-  {"caller": "templates/blog/post_show.html.twig:33", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/login", "name": "security_login", "handler": "src/Controller/SecurityController.php::SecurityController.login"},
-  {"caller": "config/packages/security.yaml:35", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/login", "name": "security_login", "handler": "src/Controller/SecurityController.php::SecurityController.login", "kind": "redirect", "note": "from every protected page, for an anonymous visitor"},
-  {"caller": "templates/security/login.html.twig:20", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/login", "name": "security_login", "handler": "config/packages/security.yaml:32", "kind": "form", "note": "answered by the firewall, not by the controller action"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:93", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/login", "name": "security_login", "handler": "src/Controller/SecurityController.php::SecurityController.login", "kind": "test", "sent_at": "tests/Controller/DefaultControllerTest.php:41"},
-
-  {"caller": "templates/base.html.twig:77", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/edit", "name": "user_edit", "handler": "src/Controller/UserController.php::UserController.edit"},
-  {"caller": "templates/user/change_password.html.twig:21", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/edit", "name": "user_edit", "handler": "src/Controller/UserController.php::UserController.edit"},
-  {"caller": "src/Controller/UserController.php:51", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/edit", "name": "user_edit", "handler": "src/Controller/UserController.php::UserController.edit", "kind": "redirect"},
-  {"caller": "templates/user/edit.html.twig:8", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/profile/edit", "name": "user_edit", "handler": "src/Controller/UserController.php::UserController.edit", "kind": "form"},
-  {"caller": "tests/Controller/UserControllerTest.php:52", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/edit", "name": "user_edit", "handler": "src/Controller/UserController.php::UserController.edit", "kind": "test", "sent_at": "tests/Controller/UserControllerTest.php:41"},
-  {"caller": "tests/Controller/UserControllerTest.php:70", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/edit", "name": "user_edit", "handler": "src/Controller/UserController.php::UserController.edit", "kind": "test"},
-  {"caller": "tests/Controller/UserControllerTest.php:71", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/profile/edit", "name": "user_edit", "handler": "src/Controller/UserController.php::UserController.edit", "kind": "test", "note": "a form submitted by the label of its button"},
-
-  {"caller": "templates/user/edit.html.twig:19", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/change-password", "name": "user_change_password", "handler": "src/Controller/UserController.php::UserController.changePassword"},
-  {"caller": "templates/user/change_password.html.twig:10", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/profile/change-password", "name": "user_change_password", "handler": "src/Controller/UserController.php::UserController.changePassword", "kind": "form"},
-  {"caller": "tests/Controller/UserControllerTest.php:53", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/change-password", "name": "user_change_password", "handler": "src/Controller/UserController.php::UserController.changePassword", "kind": "test", "sent_at": "tests/Controller/UserControllerTest.php:41"},
-  {"caller": "tests/Controller/UserControllerTest.php:96", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/profile/change-password", "name": "user_change_password", "handler": "src/Controller/UserController.php::UserController.changePassword", "kind": "test"},
-  {"caller": "tests/Controller/UserControllerTest.php:97", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/profile/change-password", "name": "user_change_password", "handler": "src/Controller/UserController.php::UserController.changePassword", "kind": "test", "note": "a form submitted by the label of its button"},
-
-  {"caller": "templates/default/homepage.html.twig:40", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index"},
-  {"caller": "src/Controller/SecurityController.php:53", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "kind": "redirect", "note": "saved in the session as the target of the next sign-in"},
-  {"caller": "templates/base.html.twig:58", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_post_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index"},
-  {"caller": "templates/admin/layout.html.twig:17", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_post_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index"},
-  {"caller": "templates/admin/blog/_form.html.twig:22", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_post_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index"},
-  {"caller": "templates/admin/blog/new.html.twig:19", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_post_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index"},
-  {"caller": "src/Controller/Admin/BlogController.php:110", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_post_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "kind": "redirect"},
-  {"caller": "src/Controller/Admin/BlogController.php:168", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_post_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "kind": "redirect"},
-  {"caller": "src/Controller/Admin/BlogController.php:181", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_post_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "kind": "redirect"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:71", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "kind": "test", "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:79", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "kind": "test"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:98", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/", "name": "admin_index", "handler": "src/Controller/Admin/BlogController.php::BlogController.index", "kind": "test", "sent_at": "tests/Controller/DefaultControllerTest.php:80"},
-
-  {"caller": "templates/admin/blog/index.html.twig:49", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new"},
-  {"caller": "src/Controller/Admin/BlogController.php:107", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "redirect"},
-  {"caller": "templates/admin/blog/new.html.twig:8", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "form"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:100", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "test"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:101", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "test", "note": "a form submitted by the label of its button"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:125", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "test"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:131", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "test", "note": "a form submitted by the test client"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:134", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "test", "note": "a form submitted by the test client"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:99", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/new", "name": "admin_post_new", "handler": "src/Controller/Admin/BlogController.php::BlogController.new", "kind": "test", "sent_at": "tests/Controller/DefaultControllerTest.php:80"},
-
-  {"caller": "templates/admin/blog/index.html.twig:28", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}", "name": "admin_post_show", "handler": "src/Controller/Admin/BlogController.php::BlogController.show"},
-  {"caller": "templates/admin/blog/edit.html.twig:17", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}", "name": "admin_post_show", "handler": "src/Controller/Admin/BlogController.php::BlogController.show"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:72", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}", "name": "admin_post_show", "handler": "src/Controller/Admin/BlogController.php::BlogController.show", "kind": "test", "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:145", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}", "name": "admin_post_show", "handler": "src/Controller/Admin/BlogController.php::BlogController.show", "kind": "test"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:184", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}", "name": "admin_post_show", "handler": "src/Controller/Admin/BlogController.php::BlogController.show", "kind": "test"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:100", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}", "name": "admin_post_show", "handler": "src/Controller/Admin/BlogController.php::BlogController.show", "kind": "test", "sent_at": "tests/Controller/DefaultControllerTest.php:80"},
-
-  {"caller": "templates/admin/blog/index.html.twig:32", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit"},
-  {"caller": "templates/admin/blog/show.html.twig:24", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit"},
-  {"caller": "templates/blog/post_show.html.twig:71", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit"},
-  {"caller": "src/Controller/Admin/BlogController.php:148", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "kind": "redirect"},
-  {"caller": "templates/admin/blog/_form.html.twig:14", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "kind": "form"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:73", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "kind": "test", "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:160", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "kind": "test"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:161", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "kind": "test", "note": "a form submitted by the label of its button"},
-  {"caller": "tests/Controller/DefaultControllerTest.php:101", "module": "symfony/symfony-demo", "method": "GET", "path": "/{_locale}/admin/post/{id}/edit", "name": "admin_post_edit", "handler": "src/Controller/Admin/BlogController.php::BlogController.edit", "kind": "test", "sent_at": "tests/Controller/DefaultControllerTest.php:80"},
-
-  {"caller": "templates/admin/blog/_delete_form.html.twig:2", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/{id}/delete", "name": "admin_post_delete", "handler": "src/Controller/Admin/BlogController.php::BlogController.delete", "kind": "form"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:74", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/{id}/delete", "name": "admin_post_delete", "handler": "src/Controller/Admin/BlogController.php::BlogController.delete", "kind": "test", "sent_at": "tests/Controller/Admin/BlogControllerTest.php:64"},
-  {"caller": "tests/Controller/Admin/BlogControllerTest.php:185", "module": "symfony/symfony-demo", "method": "POST", "path": "/{_locale}/admin/post/{id}/delete", "name": "admin_post_delete", "handler": "src/Controller/Admin/BlogController.php::BlogController.delete", "kind": "test", "note": "a form submitted by the test client"}
- ],
- "external_calls": [
-  {"caller": "src/EventSubscriber/CommentNotificationSubscriber.php:83", "to": "the mail transport of MAILER_DSN", "what": "the e-mail about a new comment, to the author of the post; delivery is disabled in dev and test"},
-  {"caller": "src/Command/ListUsersCommand.php:134", "to": "the mail transport of MAILER_DSN", "what": "the table of users, to the address of --send-to; delivery is disabled in dev and test"},
-  {"caller": "templates/base.html.twig:30", "to": "jsDelivr", "method": "GET", "what": "the script idiomorph, loaded by the browser while FRANKENPHP_HOT_RELOAD is set"},
-  {"caller": "templates/base.html.twig:31", "to": "jsDelivr", "method": "GET", "what": "the script frankenphp-hot-reload, loaded by the browser while FRANKENPHP_HOT_RELOAD is set"},
-  {"caller": ".github/workflows/end_to_end_tests.yaml:124", "to": "github", "what": "git clone of the public repository over HTTPS"},
-  {"caller": ".github/workflows/end_to_end_tests.yaml:204", "to": "github", "what": "REST: the label bug is read"},
-  {"caller": ".github/workflows/end_to_end_tests.yaml:206", "to": "github", "what": "REST: the label bug is created when it is missing"},
-  {"caller": ".github/workflows/end_to_end_tests.yaml:212", "to": "github", "what": "REST: the open issues are listed"},
-  {"caller": ".github/workflows/end_to_end_tests.yaml:221", "to": "github", "what": "REST: an issue is created when an installation failed and none is open"}
- ],
- "stores": {
-  "sqlite/symfony_demo_post": {
-   "node_type": "entità",
-   "kind": "SQLite table through Doctrine ORM",
-   "declared_in": ["src/Entity/Post.php:33"],
-   "writes": ["src/Controller/Admin/BlogController.php::BlogController.new", "src/Controller/Admin/BlogController.php::BlogController.edit", "src/Controller/Admin/BlogController.php::BlogController.delete", "src/DataFixtures/AppFixtures.php::AppFixtures.loadPosts"],
-   "reads": ["src/Repository/PostRepository.php::PostRepository.findLatest", "src/Repository/PostRepository.php::PostRepository.findBySearchQuery", "src/Controller/BlogController.php::BlogController.postShow", "src/Controller/BlogController.php::BlogController.commentNew", "src/Controller/Admin/BlogController.php::BlogController.index", "src/Controller/Admin/BlogController.php::BlogController.show", "src/Controller/Admin/BlogController.php::BlogController.edit", "src/Controller/Admin/BlogController.php::BlogController.delete", "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated"],
-   "through": {"reads": ["src/Controller/BlogController.php::BlogController.index", "src/Twig/Components/BlogSearch.php::BlogSearch.getPosts"]}
-  },
-  "sqlite/symfony_demo_post_tag": {
-   "node_type": "entità",
-   "kind": "SQLite join table of Post and Tag",
-   "declared_in": ["src/Entity/Post.php:77"],
-   "writes": ["src/Controller/Admin/BlogController.php::BlogController.new", "src/Controller/Admin/BlogController.php::BlogController.edit", "src/Controller/Admin/BlogController.php::BlogController.delete", "src/DataFixtures/AppFixtures.php::AppFixtures.loadPosts"],
-   "reads": ["src/Repository/PostRepository.php::PostRepository.findLatest", "templates/blog/_post_tags.html.twig:3"]
-  },
-  "sqlite/symfony_demo_comment": {
-   "node_type": "entità",
-   "kind": "SQLite table through Doctrine ORM",
-   "declared_in": ["src/Entity/Comment.php:30"],
-   "writes": ["src/Controller/BlogController.php::BlogController.commentNew", "src/Controller/Admin/BlogController.php::BlogController.delete", "src/DataFixtures/AppFixtures.php::AppFixtures.loadPosts"],
-   "reads": ["templates/blog/post_show.html.twig:42", "templates/blog/post_show.html.twig:45"],
-   "note": "the deletion of a post removes its comments by orphanRemoval (src/Entity/Post.php:69), the fixtures write them by cascade"
-  },
-  "sqlite/symfony_demo_tag": {
-   "node_type": "entità",
-   "kind": "SQLite table through Doctrine ORM",
-   "declared_in": ["src/Entity/Tag.php:25"],
-   "writes": ["src/Form/DataTransformer/TagArrayToStringTransformer.php::TagArrayToStringTransformer.reverseTransform", "src/DataFixtures/AppFixtures.php::AppFixtures.loadTags"],
-   "reads": ["src/Controller/BlogController.php::BlogController.index", "src/Form/Type/TagsInputType.php::TagsInputType.buildView", "src/Form/DataTransformer/TagArrayToStringTransformer.php::TagArrayToStringTransformer.reverseTransform", "src/Repository/PostRepository.php::PostRepository.findLatest", "templates/blog/_post_tags.html.twig:3"],
-   "through": {"writes": ["src/Controller/Admin/BlogController.php::BlogController.new", "src/Controller/Admin/BlogController.php::BlogController.edit"]}
-  },
-  "sqlite/symfony_demo_user": {
-   "node_type": "entità",
-   "kind": "SQLite table through Doctrine ORM",
-   "declared_in": ["src/Entity/User.php:30"],
-   "writes": ["src/Controller/UserController.php::UserController.edit", "src/Controller/UserController.php::UserController.changePassword", "src/Command/AddUserCommand.php::AddUserCommand.__invoke", "src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke", "src/DataFixtures/AppFixtures.php::AppFixtures.loadUsers"],
-   "reads": ["config/packages/security.yaml:14", "src/Command/AddUserCommand.php::AddUserCommand.validateUserData", "src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke", "src/Command/ListUsersCommand.php::ListUsersCommand.__invoke", "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated", "src/Repository/PostRepository.php::PostRepository.findLatest", "templates/blog/post_show.html.twig:10", "templates/blog/post_show.html.twig:49", "templates/admin/blog/show.html.twig:10"]
-  },
-  "session/target path of the firewall main": {
-   "node_type": "entità",
-   "kind": "session value",
-   "declared_in": ["config/packages/framework.yaml:10"],
-   "writes": ["src/Controller/SecurityController.php::SecurityController.login"],
-   "reads": ["config/packages/security.yaml:30"]
-  },
-  "session/flash messages": {
-   "node_type": "entità",
-   "kind": "session value",
-   "declared_in": ["config/packages/framework.yaml:10"],
-   "writes": ["src/Controller/UserController.php::UserController.edit", "src/Controller/Admin/BlogController.php::BlogController.new", "src/Controller/Admin/BlogController.php::BlogController.edit", "src/Controller/Admin/BlogController.php::BlogController.delete"],
-   "reads": ["templates/default/_flash_messages.html.twig:19"]
-  },
-  "cookies/remember me": {
-   "node_type": "entità",
-   "kind": "browser cookie signed with the kernel secret, one week",
-   "declared_in": ["config/packages/security.yaml:45"],
-   "writes": ["config/packages/security.yaml:45"],
-   "reads": ["config/packages/security.yaml:45"],
-   "note": "written and read by the security bundle, when the checkbox of templates/security/login.html.twig:37 is ticked"
-  },
-  "cookies/csrf token": {
-   "node_type": "entità",
-   "kind": "browser cookie of the stateless CSRF protection",
-   "declared_in": ["config/packages/csrf.yaml:8"],
-   "writes": ["assets/controllers/csrf_protection_controller.js::generateCsrfToken", "assets/controllers/csrf_protection_controller.js::removeCsrfToken"],
-   "reads": ["config/packages/csrf.yaml:7"],
-   "note": "read by the framework"
-  },
-  "filesystem/var/log": {
-   "node_type": "filesystem",
-   "kind": "log file of the environment, dev and test",
-   "declared_in": ["config/packages/monolog.yaml:10", "config/packages/monolog.yaml:29"],
-   "writes": ["src/Command/DeleteUserCommand.php::DeleteUserCommand.__invoke"],
-   "reads": [".github/workflows/end_to_end_tests.yaml:55", ".github/workflows/end_to_end_tests.yaml:102", ".github/workflows/end_to_end_tests.yaml:146"],
-   "note": "the one logger call of the project; the framework and the bundles write to the same file"
-  },
-  "filesystem/source files of the controllers and templates": {
-   "node_type": "filesystem",
-   "kind": "PHP and Twig files of the project read at run time",
-   "declared_in": ["src/Twig/SourceCodeExtension.php:98"],
-   "writes": [],
-   "reads": ["src/Twig/SourceCodeExtension.php::SourceCodeExtension.getController", "src/Twig/SourceCodeExtension.php::SourceCodeExtension.getTemplateSource"]
-  }
- },
- "config": [
-  {"key": "APP_ENV", "declared_in": [".env", "phpunit.dist.xml:16"], "reads": ["public/index.php:8", "bin/console:18", "tests/object-manager.php:19"]},
-  {"key": "APP_DEBUG", "declared_in": [], "reads": ["public/index.php:8", "bin/console:18", "tests/bootstrap.php:20", "tests/object-manager.php:19"]},
-  {"key": "APP_SECRET", "declared_in": [".env", ".env.local.demo", ".env.test"], "reads": ["config/packages/framework.yaml:3"], "through": {"reads": ["config/packages/security.yaml:46"]}},
-  {"key": "APP_SHARE_DIR", "declared_in": [".env"], "reads": [], "note": "read by the framework only"},
-  {"key": "DATABASE_URL", "declared_in": [".env", ".env.test"], "reads": ["config/packages/doctrine.yaml:3"]},
-  {"key": "TEST_TOKEN", "declared_in": [], "reads": ["config/packages/doctrine.yaml:30"]},
-  {"key": "MAILER_DSN", "declared_in": [".env"], "reads": ["config/packages/mailer.yaml:3"], "note": "replaced by a literal in dev and test (config/packages/mailer.yaml:9 and :15)"},
-  {"key": "DEFAULT_URI", "declared_in": [".env"], "reads": ["config/packages/routing.yaml:5"]},
-  {"key": "KERNEL_CLASS", "declared_in": [".env.test"], "reads": [], "note": "read by the framework's KernelTestCase only"},
-  {"key": "VAR_DUMPER_SERVER", "declared_in": [], "reads": ["config/packages/debug.yaml:5"]},
-  {"key": "FRANKENPHP_HOT_RELOAD", "declared_in": [], "reads": ["templates/base.html.twig:27"]},
-  {"key": "SHELL_VERBOSITY", "declared_in": ["phpunit.dist.xml:17"], "reads": [], "note": "read by the framework only"},
-  {"key": "SYMFONY_TRUSTED_PROXIES", "declared_in": [".devcontainer/devcontainer.json:17"], "reads": [], "note": "read by the framework only"},
-  {"key": "SYMFONY_TRUSTED_HEADERS", "declared_in": [".devcontainer/devcontainer.json:18"], "reads": [], "note": "read by the framework only"},
-  {"key": "app.locale", "kind": "container parameter", "value": "en", "declared_in": ["config/services.yaml:10"], "reads": ["config/services.yaml:23", "config/routes.yaml:19", "config/routes.yaml:25", "config/packages/translation.yaml:3"]},
-  {"key": "app.notifications.email_sender", "kind": "container parameter", "value": "anonymous@example.com", "declared_in": ["config/services.yaml:11"], "reads": ["src/EventSubscriber/CommentNotificationSubscriber.php:35", "src/Command/ListUsersCommand.php:66"]},
-  {"key": "kernel.enabled_locales", "kind": "container parameter", "value": "30 locales", "declared_in": ["config/packages/framework.yaml:7"], "reads": ["config/services.yaml:22"], "through": {"reads": ["src/Twig/AppExtension.php:35", "src/EventSubscriber/RedirectToPreferredLocaleSubscriber.php:35"]}},
-  {"key": "kernel.project_dir", "kind": "container parameter of the framework", "declared_in": [], "reads": ["src/Twig/SourceCodeExtension.php:40", "config/packages/doctrine.yaml:22", "config/packages/translation.yaml:7"]},
-  {"key": "PAGE_SIZE", "kind": "class constant", "value": 10, "declared_in": ["src/Pagination/Paginator.php:29"], "reads": ["src/Pagination/Paginator.php:41", "src/Repository/PostRepository.php:66", "tests/Controller/BlogControllerTest.php:39", "tests/Controller/BlogControllerTest.php:53"]}
- ],
- "gaps": [
-  {"what": "the path of an attribute route is never written whole: /{_locale} comes from config/routes.yaml:23, the middle part from the attribute of the class and only the tail from the attribute of the method; only the route homepage is whole on one line", "class": "composed_path"},
-  {"what": "every caller in a template, a controller or a configuration names the route (path, url, redirectToRoute, generateUrl), not its method and path: the join is by name, the method is the one of the element that uses the name (a link or a redirect is a GET, a form is the method of the form)", "class": "join_by_route_name"},
-  {"what": "a form rendered with form_start(form) and no action posts to the address of the page that shows it: no line writes the path (templates/user/edit.html.twig:8, templates/user/change_password.html.twig:10, templates/admin/blog/new.html.twig:8, templates/admin/blog/_form.html.twig:14)", "class": "implicit_form_action"},
-  {"what": "the language selector links to the current route, whichever it is, with another _locale (templates/default/_language_selector.html.twig:24): its targets are known only when a page is rendered", "class": "dynamic_route"},
-  {"what": "the template of the list of posts is chosen at run time from the format ('blog/index.'.$_format.'.twig', src/Controller/BlogController.php:65): html and xml are the two the routes allow", "class": "dynamic_template"},
-  {"what": "the paths of the routes the bundles add (logout, live component, fragments, error previews, toolbar, profiler) are in vendor code that is not tracked; their imports are in imported_routes, and their callers (logout_path() at templates/base.html.twig:81, the live component at templates/blog/search.html.twig:10, render_esi at templates/base.html.twig:110) are not joined", "class": "vendor_route"},
-  {"what": "routes homepage and security_login declare no method: ANY is how Symfony's router lists them; the POST of the login route is intercepted by the firewall, whose configuration is cited as the handler", "class": "method_not_declared"},
-  {"what": "admin_index and admin_post_index have the same path and method: a request matches the first, the name is told apart only when a URL is generated", "class": "duplicate_route"},
-  {"what": "the entity arguments of the controllers (Post $post) are loaded by Doctrine's value resolver from the route parameter, with no query in the project; the user is loaded by the security provider", "class": "implicit_read"},
-  {"what": "findOneByUsername, findOneByEmail and findOneByTitle are magic methods of Doctrine's repositories, named only in docblocks (src/Repository/UserRepository.php:28, src/Repository/PostRepository.php:33)", "class": "magic_method"},
-  {"what": "lazy loading: comments, authors and tags are read by the templates through the entities' collections, without a call that names a query", "class": "lazy_loading"},
-  {"what": "subscribers, voters, commands, Twig functions and live components are registered by autoconfiguration (config/services.yaml:17): no line of the project lists them", "class": "autoconfiguration"},
-  {"what": "the Stimulus controllers are found by the file name in assets/controllers (login-controller.js is login, csrf_protection_controller.js is csrf-protection) by the stimulus-bundle", "class": "convention_over_code"},
-  {"what": "the values of .env, .env.local.demo and .env.test were not read: only the names of their variables; .env.dev declares none. That SQLite is the default database rests on composer.json:12, src/EventSubscriber/CheckRequirementsSubscriber.php:25, src/Controller/Admin/BlogController.php:172 and the tracked data/*.sqlite files; dev and test disable mail delivery in config/packages/mailer.yaml:9 and :15, while MAILER_DSN's value in .env was not read", "class": "environment_file"},
-  {"what": "the two tracked SQLite files in data are binary and were not opened: their tables and rows are not established", "class": "binary_file"},
-  {"what": "APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read by vendor code only", "class": "vendor_read"},
-  {"what": "where Composer, importmap:install and sass:build download from is named by no line of the project", "class": "unnamed_external"},
-  {"what": "e-mail leaves through the transport MAILER_DSN names: it is an external call whose other end no file of the project names, so it is not in externals", "class": "address_from_environment"},
-  {"what": "the script of the e2e workflow reaches GitHub through actions/github-script: the client and the token are given by the action", "class": "ci_action"},
-  {"what": "the tests that submit a form name the label of its button, not the route; the route is the action of the form in the rendered page", "class": "indirect_call"},
-  {"what": "the links of doclinks.js to the Symfony and Twig documentation and the two links of the footer are followed by the visitor: they are not external calls", "class": "plain_link"}
- ]
 }

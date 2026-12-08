@@ -1,0 +1,119 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "fd",
+  "modules": [
+    {
+      "name": "fd-find",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.90.0",
+          "declared_in": "Cargo.toml:21"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "clap",
+        "ignore",
+        "crossbeam-channel",
+        "regex",
+        "globset"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "fd, a simple, fast and user-friendly command-line alternative to find that searches the file system in parallel with ignore rules and regex or glob patterns."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/CICD.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "cli": [
+      {
+        "module": "fd-find",
+        "name": "fd",
+        "symbol": "src/main.rs::main",
+        "at": "src/main.rs:68"
+      }
+    ],
+    "test": [
+      {
+        "module": "fd-find",
+        "symbol": "tests/tests.rs::test_simple",
+        "at": "tests/tests.rs:64"
+      }
+    ],
+    "ci": [
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:84",
+        "what": "Minimum supported Rust version test."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:184",
+        "what": "Cargo or cross matrix release build."
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {
+    "local search paths": {
+      "kind": "filesystem",
+      "reads": [
+        "src/walk.rs:350"
+      ],
+      "writes": []
+    },
+    "ignore files": {
+      "kind": "filesystem",
+      "reads": [
+        "src/walk.rs:356",
+        "src/walk.rs:367",
+        "src/walk.rs:374"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "at": "Cargo.toml:86",
+      "what": "Custom debugging profile inherits dev and enables debuginfo."
+    },
+    {
+      "at": "src/main.rs:279",
+      "what": "NO_COLOR suppresses automatic colored output."
+    },
+    {
+      "at": "src/main.rs:285",
+      "what": "LS_COLORS overrides the default file color palette."
+    },
+    {
+      "at": "src/walk.rs:372",
+      "what": "Global fd ignore file under the user configuration base."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Runtime search paths and child executables are chosen at invocation time.",
+      "why": "No server routes or fixed remote application dependencies are declared."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/lapce/lapce",
+  "commit": "fbd06b35ba353d19e09a211509d902a2eb3ca294",
+  "licence": "Apache-2.0 (LICENSE and the workspace manifest); lapce-core/src/syntax/mod.rs, lapce-core/src/syntax/highlight.rs and lapce-rpc/src/dap_types.rs carry MPL-2.0 headers (adapted from Helix); icons/codicons/ is vendored Microsoft vscode-codicons under CC-BY-4.0 (icons/codicons/LICENSE); the bundled DejaVu fonts under extra/fonts/DejaVu keep their own Bitstream Vera/DejaVu font licence (extra/fonts/DejaVu/LICENSE)",
+  "why": "Rust Cargo workspace (root crate plus four members) for a native desktop code editor on the Floem toolkit: one GUI app and a separate proxy process (local thread, SSH or WSL remote) joined by a JSON-RPC protocol of 76 request and notification variants, with LSP, DAP and WASI plugins, a plugin registry, self-update and Docker Bake packaging per Linux distribution."
+}

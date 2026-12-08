@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/alacritty/alacritty",
+ "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+ "licence": "Apache-2.0",
+ "why": "Alacritty is a cross-platform OpenGL terminal emulator written as a Cargo workspace of four Rust crates (the winit/glutin desktop application, the reusable terminal library, and two configuration crates including a proc-macro), and the case proves a native desktop GUI with a PTY, a Unix-socket IPC client subcommand, a watched TOML configuration, symlinked crate files, and CI on GitHub Actions and sourcehut with a tag-driven release that uploads assets to GitHub."
+}

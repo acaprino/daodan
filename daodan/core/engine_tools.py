@@ -238,14 +238,39 @@ _REQUIREMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(\[[^\]]*\])?\s*([<>=!~].
 
 
 def python_manifests(project_root: Path, names) -> list[str]:
-    """The snapshot's files that declare Python packages: lockfiles, pyproject and requirements files."""
+    """The snapshot's files that declare Python packages: lockfiles, pyproject and requirements files, these as the
+    pre-map names them (`premap.requirements.is_requirements`: `requirements-dev.txt`, `requirements/base.txt`)."""
+    from daodan.core.premap.requirements import is_requirements
     found = []
     for name in names:
         base = PurePosixPath(name).name
-        if base in ("pyproject.toml", "uv.lock") or (base.startswith("requirements") and base.endswith(".txt")):
+        if base in ("pyproject.toml", "uv.lock") or (is_requirements(name) and base.endswith(".txt")):
             if (project_root / name).is_file():
                 found.append(name)
     return sorted(found)
+
+
+def _poetry_locked(lock: Path) -> list[str] | None:
+    """The packages a `poetry.lock` pins, every group, read with `tomllib` (Poetry's lock is TOML; Poetry itself is
+    not run on the host): `name==version`, with the markers under which the lock installs it. A package from a
+    directory, a file, a URL or git is left out: project code or a source the wheel-only environment cannot take."""
+    import tomllib
+    try:
+        data = tomllib.loads(lock.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    out = []
+    for package in data.get("package") or ():
+        if not isinstance(package, dict) or not package.get("name") or not package.get("version") \
+                or (package.get("source") or {}).get("type") in ("directory", "file", "url", "git"):
+            continue
+        markers = package.get("markers")
+        if isinstance(markers, dict):  # by group: a group of the package without one installs it always
+            groups = package.get("groups") or list(markers)
+            markers = None if any(group not in markers for group in groups) else " or ".join(
+                f"({markers[group]})" for group in groups)
+        out.append(f"{package['name']}=={package['version']}" + (f" ; {markers}" if isinstance(markers, str) else ""))
+    return out
 
 
 def _declared_requirements(project_root: Path, manifests: list[str], uv: str) -> list[str]:
@@ -274,6 +299,8 @@ def _declared_requirements(project_root: Path, manifests: list[str], uv: str) ->
                          *uv_options()], cwd=copy, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                         timeout=600)
                     exported = done.stdout.splitlines() if done.returncode == 0 else None
+            if exported is None and (path.parent / "poetry.lock").is_file():
+                exported = _poetry_locked(path.parent / "poetry.lock")
             if exported is None:
                 try:
                     data = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -284,8 +311,12 @@ def _declared_requirements(project_root: Path, manifests: list[str], uv: str) ->
                 for table in (project.get("optional-dependencies") or {}, data.get("dependency-groups") or {}):
                     for values in table.values():
                         exported += [value for value in values if isinstance(value, str)]
-                poetry = ((data.get("tool") or {}).get("poetry") or {}).get("dependencies") or {}
-                exported += [package for package in poetry if package.lower() != "python"]
+                poetry = (data.get("tool") or {}).get("poetry") or {}
+                tables = [poetry.get("dependencies"), poetry.get("dev-dependencies"),
+                          *((group or {}).get("dependencies") for group in (poetry.get("group") or {}).values())]
+                # Poetry's constraints (`^`, `~`) are no PEP 440: the names alone, as uv resolves them
+                exported += [package for table in tables if isinstance(table, dict) for package in table
+                             if package.lower() != "python"]
             lines += exported
         else:
             try:

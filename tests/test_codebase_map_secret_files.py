@@ -34,7 +34,7 @@ class SecretFilesTest(unittest.TestCase):
         return path
 
     def test_obvious_credential_files_are_never_read(self):
-        for name in (".env", ".env.local", "secrets.yaml", "credentials.json", "credentials.py",
+        for name in (".env", ".env.local", "service.env", "secrets.yaml", "credentials.json", "credentials.py",
                      "server.pem", "tls.key", "id_rsa", ".npmrc", "main.tfstate", "app.jks"):
             with self.subTest(name=name):
                 self.assertTrue(snapshot.is_forbidden(name, self.write(name, "harmless\n")))

@@ -10,6 +10,7 @@ runs (cl-format.html), and the calls the container's reader makes of them. The f
 from __future__ import annotations
 
 import json
+import posixpath
 import shutil
 import sys
 import tempfile
@@ -32,6 +33,7 @@ from daodan.core import snapshot  # noqa: E402
 from daodan.core.dynamic import callgrind, callgrind_sites  # noqa: E402
 from daodan.core.dynamic import clang as observer  # noqa: E402
 from daodan.core.indexers import clang as index  # noqa: E402
+from daodan.core.premap import make as make_premap  # noqa: E402
 from test_codebase_map_container import FAKE_CLI, tree_digest  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY  # noqa: E402
 
@@ -255,13 +257,14 @@ def test_a_cmake_root_that_declares_tests_is_a_run_of_ctest_after_its_build():
     assert planned["gaps"] == []
 
 
-def test_a_root_without_add_test_or_enable_testing_is_a_gap():
-    files = {"a/CMakeLists.txt": "project(a C)\nenable_testing()\nadd_executable(a a.c)\n",
-             "b/CMakeLists.txt": "project(b C)\nadd_test(NAME b COMMAND b)\n", "b/b.c": ""}
-    planned = observer.plan(record("a", "b"), sorted(files), reader(files))
-    assert planned["runs"] == []
-    assert [(gap["kind"], gap["path"]) for gap in planned["gaps"]] == [("no_tests", "a"), ("no_tests", "b")]
-    assert "add_test" in planned["gaps"][0]["detail"]
+def test_a_root_where_ctest_registers_no_test_is_left_to_the_pre_map_s_gap():
+    """The pre-map's `tests` entry carries CTest's own count (`ctest --show-only=json-v1`): zero runs nothing,
+    and the pre-map's `no_tests` gap says why; a root with no count (its configure failed) runs, and CTest says."""
+    files = {"a/CMakeLists.txt": "", "b/CMakeLists.txt": "", "c/CMakeLists.txt": ""}
+    planned = observer.plan({**record("a", "b", "c"), "tests": [
+        {"root": "a", "runner": "ctest", "declared_in": "a/CMakeLists.txt", "count": 0},
+        {"root": "b", "runner": "ctest", "declared_in": "b/CMakeLists.txt", "count": 2}]}, sorted(files), reader(files))
+    assert [run["root"] for run in planned["runs"]] == ["b", "c"] and planned["gaps"] == []
 
 
 def test_tests_a_subfolder_adds_run_from_the_top_configure():
@@ -283,17 +286,94 @@ def test_the_fixtures_tests_run_from_the_root_the_pre_map_names_by_the_empty_pat
     assert planned["gaps"] == []
 
 
-def test_tests_declared_in_an_included_cmake_file_and_by_googletest_count():
-    files = {"CMakeLists.txt": "project(a CXX)\ninclude(CTest)\ninclude(cmake/tests.cmake)\n",
-             "cmake/tests.cmake": "  gtest_discover_tests(unit_tests)\n"}
-    assert [run["root"] for run in observer.plan(record("."), sorted(files), reader(files))["runs"]] == ["."]
-
-
 def test_a_unit_another_build_makes_is_a_gap_naming_it():
     planned = observer.plan(record("native", kind="meson-target"), ["native/meson.build"], reader({}))
     assert planned["runs"] == []
     [gap] = planned["gaps"]
     assert (gap["kind"], gap["path"]) == ("runner_not_observed", "native") and "meson" in gap["detail"]
+
+
+def made(root=".", sources=("main.c",), configure=False, goals=("check",), tests=()) -> dict:
+    """A pre-map with one `make-target` unit in `root` and the goals its makefile's listing holds."""
+    makefile = posixpath.join(root, "Makefile.in" if configure else "Makefile").removeprefix("./")
+    return {"units": [{"kind": "make-target", "root": root, "name": "app", "manifest": makefile,
+                       "config": {"sources": list(sources), **({"configure": "configure"} if configure else {})}}],
+            "workspace": [], "toolchains": [], "tests": list(tests),
+            "command_files": [{"path": makefile, "partial": False, "nodes": [
+                {"id": f"{makefile}:{goal}", "by": "tool", "file": makefile, "line": 10 + number, "name": goal,
+                 "root": root, "call": ["make", goal], "needs": []} for number, goal in enumerate(goals)]}]}
+
+
+def test_a_make_build_s_check_goal_runs_as_written_under_callgrind():
+    """A `make-target` with a C source: its makefile's `check` goal (the GNU Coding Standards' name) before `test`,
+    cited at its node; no `runner_not_observed` gap for the folder."""
+    planned = observer.plan(made(goals=("test", "check")), ["Makefile"], reader({}))
+    assert planned["runs"] == [{"root": ".", "runner": "make", "argv": ["make", "check"], "declared_in": "Makefile:11",
+                                "script": True, "build": "make"}]
+    assert planned["gaps"] == []
+
+
+def test_a_make_build_s_declared_test_command_comes_before_its_goal_and_its_configure_runs_first():
+    declared = {"root": "lib", "runner": "make", "argv": ["make", "unit"], "declared_in": "ci.yml#jobs.t.steps.1"}
+    planned = observer.plan(made("lib", ("lib/a.cc",), configure=True, tests=[declared]), ["lib/Makefile.in"],
+                            reader({}))
+    assert [(run["argv"], run["declared_in"], run["configure"]) for run in planned["runs"]] == [
+        (["make", "unit"], "ci.yml#jobs.t.steps.1", True)]
+
+
+def test_a_make_build_inside_a_top_cmake_folder_is_its_configure_s_and_all_runs_before_the_tests():
+    """A Make build's folder below a top CMake folder with a `CMakeLists.txt` of its own is that configure's
+    (`add_subdirectory`): no run of its own; one without (a library kept with its Makefile) is Make's; one that
+    declares `all` builds it first, apart from the tests."""
+    inner = made("cmake/sub")
+    inner["units"].append({"kind": "cmake-target", "root": "cmake", "name": "top", "config": {"sources": ["a.c"]}})
+    planned = observer.plan(inner, ["cmake/CMakeLists.txt", "cmake/sub/CMakeLists.txt", "cmake/sub/Makefile"],
+                            reader({}))
+    assert [run["runner"] for run in planned["runs"]] == ["ctest"]
+    planned = observer.plan(inner, ["cmake/CMakeLists.txt", "cmake/sub/Makefile"], reader({}))
+    assert sorted(run["runner"] for run in planned["runs"]) == ["ctest", "make"]
+    planned = observer.plan(made(goals=("all", "check")), ["Makefile"], reader({}))
+    assert [(run["argv"], run.get("all")) for run in planned["runs"]] == [(["make", "check"], True)]
+
+
+def test_a_make_build_without_a_test_goal_or_without_c_sources_is_no_run():
+    planned = observer.plan(made(goals=("all",)), ["Makefile"], reader({}))
+    assert planned["runs"] == [] and [gap["kind"] for gap in planned["gaps"]] == ["no_tests"]
+    planned = observer.plan(made(sources=("gen.py",)), ["Makefile"], reader({}))
+    assert planned["runs"] == [] and [gap["kind"] for gap in planned["gaps"]] == ["runner_not_observed"]
+
+
+def test_a_make_run_traces_the_recipe_shell_and_its_exit_code_is_its_outcome():
+    run = {"root": "lib", "runner": "make", "argv": ["make", "check"], "script": True, "build": "make",
+           "configure": True, "all": True}
+    _prepare, execute, _needs = observer.scripts({"runs": [run]}, {})
+    assert f"--trace-children-skip=/usr/*,{preparation.T}/*" in execute and "/bin/*" not in execute
+    assert "exec timeout -k 30 3600 env CFLAGS=-g CXXFLAGS=-g sh -c" in execute
+    assert f"export PATH={observer.MADE}:$PATH" in execute  # a recursive $(MAKE) is not under /usr: traced
+    assert (f"{{ {make_premap.CONFIGURE} ; }} || {{ echo {observer.UNSTARTED} configure; exit 3; }}; "
+            f"make all || {{ echo {observer.UNSTARTED} all; exit 3; }}; exec {callgrind.VALGRIND_BIN}") in execute
+    entry, gaps = observer._outcome(run, "2 12", "FAIL: t1\nmake: *** [check] Error 1\n", "ran")
+    assert entry["state"] == "ran" and [(gap["kind"], gap["path"]) for gap in gaps] == [("tests_failed", "lib")]
+    assert "FAIL: t1" in gaps[0]["detail"] and "tests" not in entry  # Make gives no count
+    entry, gaps = observer._outcome(run, "0 12", "ok\n", "ran")
+    assert (entry["state"], entry["exit_code"], gaps) == ("ran", 0, [])
+    entry, gaps = observer._outcome(run, "3 4", f"cc: error\n{observer.UNSTARTED} all\n", "ran")
+    assert entry["state"] == "not_started" and [gap["kind"] for gap in gaps] == ["tests_not_started"]
+    assert gaps[0]["detail"].startswith("the all of lib failed")
+
+
+def test_a_make_run_that_ends_well_with_no_call_in_its_folder_is_a_not_observed_gap():
+    """`make check` exits with 0 but its recipes ran an interpreter, never a C program of the folder: no site in
+    it is a `not_observed` gap; a site in it, or a failed run (its own gap), is none."""
+    runs = [{"root": "lib", "runner": "make", "argv": ["make", "check"]},
+            {"root": "app", "runner": "make", "argv": ["make", "test"]},
+            {"root": "bad", "runner": "make", "argv": ["make", "check"]},
+            {"root": ".", "runner": "ctest", "argv": ["ctest"]}]
+    entries = [{"state": "ran", "exit_code": 0}, {"state": "ran", "exit_code": 0}, {"state": "ran", "exit_code": 2},
+               {"state": "ran", "exit_code": 0}]
+    sites = [{"file": "app/main.c", "line": 3}]
+    assert [(gap["kind"], gap["path"]) for gap in observer._unobserved(runs, entries, sites)] == [
+        ("not_observed", "lib")]
 
 
 def test_without_a_native_unit_the_plan_says_so():
@@ -420,7 +500,8 @@ class ObserveTest(unittest.TestCase):
 
     def test_the_restore_is_the_analyzers_own_where_a_preset_names_conan_beside_vcpkg(self):
         """The observer restores a root as the C and C++ analyzer does (`indexers.clang.restores`, the pre-map's
-        choice): the manager a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg."""
+        choice): the manager a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg; the project Debug on
+        Release dependencies (`premap.cmake.conan`)."""
         presets = {"version": 3, "configurePresets": [
             {"name": "conan", "cacheVariables": {"CMAKE_TOOLCHAIN_FILE": "build/conan_toolchain.cmake"}}]}
         for name, text in {"vcpkg.json": '{"dependencies": ["fmt"]}', "conanfile.txt": "[requires]\nfmt/10.2.1\n",
@@ -429,7 +510,8 @@ class ObserveTest(unittest.TestCase):
         self.play_run()
         self.observe()
         prepared = self.script("prepare")
-        self.assertIn(index.restores(self.project, ["."])["."]["line"], prepared)
+        self.assertIn(index.restores(self.project, ["."], "Debug")["."]["line"], prepared)
+        self.assertIn('-s "&:build_type=Debug"', prepared)
         self.assertNotIn("vcpkg install", prepared)
         proxy, _prepare, _execute = self.created()
         self.assertIn("center2.conan.io", proxy)
@@ -483,3 +565,48 @@ class ObserveTest(unittest.TestCase):
         result = self.observe()
         self.assertEqual([gap["kind"] for gap in result["gaps"]], ["recorder_failed"])
         self.assertEqual((result["sites"], result["runs"]), ([], []))
+
+
+def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
+    from daodan.core.dynamic import runner as dynamic_runner
+
+    meson_rec = {"units": [{"kind": "meson-target", "root": ".", "name": "lib", "config": {"sources": ["src/a.c"]}}]}
+    mp = observer.plan(meson_rec, ["meson.build", "src/a.c"], reader({}))
+    assert mp["gaps"] == [] and mp["runs"] == [{"root": ".", "runner": "meson test", "argv": observer.MESON_ARGV, "build": "meson"}]
+    mprep, mexec, mneeds = observer.scripts(mp, {})
+    assert any(f[2] == "meson.whl" for f in mneeds["files"])
+    assert "meson setup --buildtype=debug --wrap-mode nodownload" in mexec and "--wrapper=" in mexec
+    me, mg = observer._outcome(mp["runs"][0], "0 5", "Ok:                 3\nFail:               0\nTimeout:            0\n", "ran")
+    assert me["state"] == "ran" and me["tests"] == {"passed": 3, "failed": 0} and mg == []
+
+    auto_rec = {"units": [{"kind": "autotools-project", "root": ".", "name": "libogg", "manifest": "configure.ac",
+                           "config": {"sources": ["src/bitwise.c"]}}]}
+    ap = observer.plan(auto_rec, ["configure.ac", "src/bitwise.c"], reader({}))
+    assert ap["gaps"] == [] and ap["runs"][0]["build"] == "autotools"
+    _, aexec, _ = observer.scripts(ap, {})
+    assert "autoreconf -fi" in aexec and 'CFLAGS="-g -O0"' in aexec and "check" in aexec
+    ae, ag = observer._outcome(ap["runs"][0], "0 4", "PASS: test_bitwise\n", "ran")
+    assert ae["state"] == "ran" and ag == []
+
+    bz_rec = {"units": [{"kind": "bazel-target", "root": "test", "name": "//test:t", "config": {"rule": "cc_test", "sources": ["test/t.cc"]}}]}
+    bp = observer.plan(bz_rec, ["MODULE.bazel", "test/BUILD", "test/t.cc"], reader({}))
+    assert bp["gaps"] == [] and bp["runs"][0]["build"] == "bazel"
+    bprep, bexec, bneeds = observer.scripts(bp, {})
+    assert any(f[2] == "bazel" for f in bneeds["files"]) and "bcr.bazel.build" in bneeds["hosts"]
+    assert "USER=daodan bazel --output_user_root=" in bprep and "--batch fetch //..." in bprep
+    assert "--compilation_mode=dbg" in bexec and "--nofetch" in bexec and "--test_env=VALGRIND_LIB" in bexec and "--run_under=" in bexec
+    be, bg = observer._outcome(bp["runs"][0], "0 8", "Executed 1 out of 1 test: 1 test passes.\n", "ran")
+    assert be["state"] == "ran" and be["tests"] == {"passed": 1, "failed": 0} and bg == []
+
+    # Dynamic app runner families for Meson, Autotools and Bazel
+    assert dynamic_runner.family({"runner": "meson"}, {}) == "meson"
+    assert dynamic_runner.family({"runner": "autotools"}, {}) == "autotools"
+    assert dynamic_runner.family({"runner": "bazel"}, {}) == "bazel"
+    assert callgrind_sites._inside("/daodan/state/build/meson-root/../../../../work/celt/laplace.c", "/work")
+    assert not callgrind_sites._inside("/daodan/state/build/meson-root/../../../../usr/include/stdio.h", "/work")
+    _, bz_run_exec = dynamic_runner.build_scripts({
+        "apps": [{"root": ".", "family": "bazel", "runner": "bazel", "argv": ["bazel", "run", "//app:app"],
+                  "build": {"root": ".", "runner": "bazel", "argv": ["bazel", "build", "//app:app"]}}]
+    }, [])
+    assert "export USER=daodan" in bz_run_exec and "--nofetch" in bz_run_exec
+

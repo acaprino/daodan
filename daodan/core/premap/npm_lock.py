@@ -13,7 +13,7 @@ import json
 from pathlib import PurePosixPath
 import re
 
-from daodan.core.premap.origins import disk_text, found, origin
+from daodan.core.premap.origins import found, origin
 
 NAME, VERSION, RANK = "npm-files", "daodan/premap/v1", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
@@ -67,7 +67,10 @@ def run(context):
                     for spec in manifest[field].values()}
         pnpm = beside("pnpm-lock.yaml")
         origins |= found(context.inventory.text(pnpm) if pnpm in context.inventory.headers else "")
-        origins |= found(disk_text(context, beside("yarn.lock")) or "")
+        bun_lock = beside("bun.lock")
+        origins |= found(context.inventory.text(bun_lock) if bun_lock in context.inventory.headers else "")
+        yarn_lock = beside("yarn.lock")
+        origins |= found(context.inventory.text(yarn_lock) if yarn_lock in context.inventory.headers else "")
         yarnrc = beside(".yarnrc.yml")
         origins |= {origin(url) for url in REGISTRY_SERVER.findall(
             context.inventory.text(yarnrc) if yarnrc in context.inventory.headers else "")}

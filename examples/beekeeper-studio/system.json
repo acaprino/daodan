@@ -1,0 +1,1007 @@
+{
+  "case": "beekeeper-studio",
+  "root": "beekeeper-studio",
+  "scope": "sistema",
+  "commit": "ec4c91edbf5ae8dd22be572a5e748fceba35498f",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Beekeeper Studio",
+      "type": "altro",
+      "members": ["."],
+      "what": "Cross-platform Electron and Vue 2 SQL editor and database management desktop application with an isolated Node UtilityProcess worker for 20+ database engines, a local SQLite application database, optional cloud team workspace synchronization, plugin and theme registries, and a reusable UI component library.",
+      "proof": [
+        { "at": "README.md:5", "has": "# Beekeeper Studio" },
+        { "at": "apps/studio/package.json:2", "has": "\"name\": \"beekeeper-studio\"" }
+      ]
+    },
+    {
+      "name": "Desktop shell",
+      "type": "applicazione",
+      "inside": "Beekeeper Studio",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/src-commercial/entrypoints/main.ts",
+        "apps/studio/src-commercial/entrypoints/preload.ts",
+        "apps/studio/src/background",
+        "apps/studio/src/backend/lib/FileHelpers.ts",
+        "apps/studio/src/backend/lib/security.ts",
+        "apps/studio/esbuild.mjs",
+        "apps/studio/electron-builder-config.js",
+        "apps/studio/build",
+        "apps/studio/extra_resources"
+      ],
+      "what": "Electron main process and preload bridge that manages native windows, custom app://, plugin://, and theme:// protocols, native menus, clipboard, file save dialogs, utility process lifecycle, and automatic updates.",
+      "proof": [
+        { "at": "apps/studio/src-commercial/entrypoints/main.ts:69", "has": "electron.utilityProcess.fork(" },
+        { "at": "apps/studio/src/background/WindowBuilder.ts:91", "has": "this.win = new BrowserWindow({" }
+      ]
+    },
+    {
+      "name": "Renderer UI",
+      "type": "applicazione",
+      "inside": "Beekeeper Studio",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/index.html",
+        "apps/studio/src-commercial/entrypoints/renderer.ts",
+        "apps/studio/src/App.vue",
+        "apps/studio/src/components",
+        "apps/studio/src/store",
+        "apps/studio/src/plugins",
+        "apps/studio/src/mixins",
+        "apps/studio/src/filters",
+        "apps/studio/src/assets",
+        "apps/studio/src/frontend",
+        "apps/studio/src/@types",
+        "apps/studio/public",
+        "apps/studio/vite.config.mjs"
+      ],
+      "what": "Vue 2 and Vuex desktop interface served by Vite in development or app:// in production, providing connection forms, multi-tab SQL and NoSQL editors, table grids, import/export/backup wizards, cloud workspace sync, and plugin/theme management.",
+      "proof": [
+        { "at": "apps/studio/index.html:27", "has": "src-commercial/entrypoints/renderer.ts" },
+        { "at": "apps/studio/src/App.vue:10", "has": "<connection-interface v-if=\"!connected\" />" }
+      ]
+    },
+    {
+      "name": "Database and service worker",
+      "type": "servizio o API",
+      "inside": "Beekeeper Studio",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/src-commercial/entrypoints/utility.ts",
+        "apps/studio/src-commercial/backend",
+        "apps/studio/src/handlers",
+        "apps/studio/src/services",
+        "apps/studio/src/lib",
+        "apps/studio/src/shared",
+        "apps/studio/src/common",
+        "apps/studio/src/config",
+        "apps/studio/src/types.ts",
+        "apps/studio/src/typings",
+        "apps/studio/src/backend/lib/OfflineLicense.ts",
+        "apps/studio/src/backend/lib/objectimport"
+      ],
+      "what": "Electron UtilityProcess worker receiving MessagePort RPC calls from the renderer to run database drivers, SSH tunnels, SQL queries, file imports/exports, CLI backups, TypeORM SQLite persistence, plugin/theme registries, and driver dependency downloads.",
+      "proof": [
+        { "at": "apps/studio/src-commercial/entrypoints/utility.ts:85", "has": "export const handlers: Handlers = {" },
+        { "at": "apps/studio/src-commercial/entrypoints/utility.ts:154", "has": "async function runHandler(" }
+      ]
+    },
+    {
+      "name": "Local application database",
+      "type": "database",
+      "inside": "Beekeeper Studio",
+      "on": ["Application data folder"],
+      "members": [
+        "apps/studio/src/common/appdb",
+        "apps/studio/src/migration"
+      ],
+      "what": "Local SQLite database (app.db or app-dev.db) managed by TypeORM and better-sqlite3 with 24 entities and schema migrations storing saved connections, favorite queries, tabs, user settings, cloud credentials, licenses, and extension caches.",
+      "proof": [
+        { "at": "apps/studio/src/common/appdb/Connection.ts:71", "has": "type: 'better-sqlite3'" },
+        { "at": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:133", "has": "appDbPath: join(userDirectory, isDevEnv ? 'app-dev.db' : 'app.db')" }
+      ]
+    },
+    {
+      "name": "UI Kit library",
+      "type": "altro",
+      "inside": "Beekeeper Studio",
+      "members": ["apps/ui-kit"],
+      "what": "Publishable @beekeeperstudio/ui-kit component library providing CodeMirror 6 SQL/text/data editors, Tabulator table grids, entity lists, trees, and context menus for Vue 2 and Web Components, along with HTML and React usage examples.",
+      "proof": [
+        { "at": "apps/ui-kit/package.json:2", "has": "\"name\": \"@beekeeperstudio/ui-kit\"" },
+        { "at": "apps/ui-kit/vite.config.vue.ts:25", "has": "index: resolve(__dirname, \"lib/index.ts\")" }
+      ]
+    },
+    {
+      "name": "Build, test, and release automation",
+      "type": "altro",
+      "inside": "Beekeeper Studio",
+      "members": [
+        ".github",
+        ".vscode",
+        ".husky",
+        "bin",
+        "dev",
+        "docker-compose.yml",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "mise.toml",
+        ".nvmrc",
+        "tsconfig.base.json",
+        "apps/studio/tests",
+        "apps/studio/e2e",
+        "apps/studio/package.json"
+      ],
+      "what": "pnpm workspace configuration, GitHub Actions CI and release workflows, Vitest unit/integration and Playwright E2E test suites, Docker database fixtures for 20+ engines, and release helper scripts.",
+      "proof": [
+        { "at": "pnpm-workspace.yaml:2", "has": "- apps/*" },
+        { "at": ".github/workflows/studio-test.yml:1", "has": "name: Studio Tests" }
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "altro",
+      "inside": "Beekeeper Studio",
+      "members": [
+        "docs",
+        "mkdocs.yml",
+        "requirements.txt",
+        "bin/mkdocs_hooks"
+      ],
+      "what": "MkDocs Material documentation site and custom Python link-validation hook deployed via GitHub Actions.",
+      "proof": [
+        { "at": "mkdocs.yml:33", "has": "bin/mkdocs_hooks/check_site_links.py" },
+        { "at": ".github/workflows/docs-check.yml:37", "has": "python -m mkdocs build --strict" }
+      ]
+    },
+    {
+      "name": "Window and protocol host",
+      "type": "funzionalità",
+      "inside": "Desktop shell",
+      "members": [
+        "apps/studio/src-commercial/entrypoints/main.ts",
+        "apps/studio/src-commercial/entrypoints/preload.ts",
+        "apps/studio/src/background/WindowBuilder.ts",
+        "apps/studio/src/background/lib/electron/ProtocolBuilder.ts",
+        "apps/studio/src/background/lib/electron/ThemeProtocol.ts",
+        "apps/studio/src/background/NativeMenuBuilder.ts",
+        "apps/studio/src/background/NativeMenuActionHandlers.ts",
+        "apps/studio/src/background/lib/electron/WindowCloseGuard.ts",
+        "apps/studio/src/background/lib/electron/safeOpenExternal.ts",
+        "apps/studio/src/backend/lib/FileHelpers.ts",
+        "apps/studio/src/backend/lib/security.ts"
+      ],
+      "what": "Creates BrowserWindows, registers app://, plugin://, and theme:// protocols, forks the UtilityProcess, wires MessageChannel ports between renderer and worker, and handles window/menu/clipboard/file-save IPC channels.",
+      "proof": [
+        { "at": "apps/studio/src/background/WindowBuilder.ts:213", "has": "await this.win.loadURL(this.appUrl)" },
+        { "at": "apps/studio/src/background/lib/electron/ProtocolBuilder.ts:35", "has": "protocol.registerBufferProtocol(" }
+      ]
+    },
+    {
+      "name": "Auto-updater",
+      "type": "funzionalità",
+      "inside": "Desktop shell",
+      "members": [
+        "apps/studio/src/background/update_manager.ts",
+        "apps/studio/src/vendor/electron-builder/PickyMacUpdater.ts"
+      ],
+      "what": "Periodic and renderer-triggered electron-updater controller checking GitHub Releases, downloading installers, and restarting the desktop application to apply updates.",
+      "proof": [
+        { "at": "apps/studio/src/background/update_manager.ts:39", "has": "autoUpdater.checkForUpdates()" },
+        { "at": "apps/studio/src/background/update_manager.ts:97", "has": "autoUpdater.downloadUpdate()" }
+      ]
+    },
+    {
+      "name": "Connection screen",
+      "type": "schermata",
+      "inside": "Renderer UI",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/src/components/ConnectionInterface.vue",
+        "apps/studio/src/components/connection"
+      ],
+      "what": "Initial connection configuration screen where users pick a database engine, enter connection and SSH/SSL/cloud auth parameters, test connectivity, save connections, and launch database sessions.",
+      "proof": [
+        { "at": "apps/studio/src/components/ConnectionInterface.vue:597", "has": "async submit() {" },
+        { "at": "apps/studio/src/components/ConnectionInterface.vue:629", "has": "async testConnection() {" }
+      ]
+    },
+    {
+      "name": "Query editor and workspace screen",
+      "type": "schermata",
+      "inside": "Renderer UI",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/src/components/CoreInterface.vue",
+        "apps/studio/src/components/CoreTabs.vue",
+        "apps/studio/src/components/TabQueryEditor.vue",
+        "apps/studio/src/components/TabShell.vue",
+        "apps/studio/src/components/TabPluginShell.vue",
+        "apps/studio/src/components/TabTableBuilder.vue",
+        "apps/studio/src/components/TabTableProperties.vue",
+        "apps/studio/src/components/sidebar",
+        "apps/studio/src/components/editor",
+        "apps/studio/src/components/tableview",
+        "apps/studio/src/components/tableinfo"
+      ],
+      "what": "Main connected workspace featuring schema sidebar, SQL/MongoDB/Redis query editor tabs, Tabulator table data viewer with inline edits, schema builder, and isolated plugin views.",
+      "proof": [
+        { "at": "apps/studio/src/components/TabQueryEditor.vue:1688", "has": "async submitCurrentQuery() {" },
+        { "at": "apps/studio/src/components/tableview/TableTable.vue:1902", "has": "const result = await this.connection.applyChanges(payload);" }
+      ]
+    },
+    {
+      "name": "Data import, export, and backup screens",
+      "type": "schermata",
+      "inside": "Renderer UI",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/src/components/TabImportTable.vue",
+        "apps/studio/src/components/TabDatabaseBackup.vue",
+        "apps/studio/src/components/importtable",
+        "apps/studio/src/components/export",
+        "apps/studio/src/components/backup",
+        "apps/studio/src/components/importexportdatabase"
+      ],
+      "what": "Wizard tabs and modals for exporting query results or tables to CSV/JSON/JSONL/SQL, importing files into tables, and running native database backup/restore commands.",
+      "proof": [
+        { "at": "apps/studio/src/components/TabImportTable.vue:310", "has": "this.$util.send('import/init'" },
+        { "at": "apps/studio/src/components/export/ExportManager.vue:60", "has": "this.$util.send('export/add'" }
+      ]
+    },
+    {
+      "name": "Workspace sign-in and license modals",
+      "type": "schermata",
+      "inside": "Renderer UI",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/src/components/data/WorkspaceSignInModal.vue",
+        "apps/studio/src/components/ultimate/EnterLicenseModal.vue",
+        "apps/studio/src/components/ultimate/LicenseInformation.vue",
+        "apps/studio/src/components/license",
+        "apps/studio/src/components/data/WorkspaceCreateModal.vue",
+        "apps/studio/src/components/data/WorkspaceRenameModal.vue",
+        "apps/studio/src/components/data/WorkspaceDeleteModal.vue",
+        "apps/studio/src/components/upsell"
+      ],
+      "what": "Modals for authenticating into Beekeeper Studio Cloud team workspaces, creating or managing cloud workspaces, and entering or inspecting commercial license keys.",
+      "proof": [
+        { "at": "apps/studio/src/components/data/WorkspaceSignInModal.vue:7", "has": "<form @submit.prevent=\"login\">" },
+        { "at": "apps/studio/src/components/ultimate/EnterLicenseModal.vue:3", "has": "<form @submit.prevent=\"submitLicense\">" }
+      ]
+    },
+    {
+      "name": "Plugin, theme, and settings modals",
+      "type": "schermata",
+      "inside": "Renderer UI",
+      "on": ["Desktop computer"],
+      "members": [
+        "apps/studio/src/components/plugins",
+        "apps/studio/src/components/common/modals/PluginsConfig.vue",
+        "apps/studio/src/components/common/modals/ThemesConfig.vue",
+        "apps/studio/src/components/common/modals/ThemePlaygroundModal.vue",
+        "apps/studio/src/components/common/modals/ConfigModal.vue",
+        "apps/studio/src/components/common/form/AutoDownloadButton.vue",
+        "apps/studio/src/components/AutoUpdater.vue"
+      ],
+      "what": "Configuration and extension dialogs for browsing and installing plugins and themes, triggering on-demand driver dependency downloads (Oracle Instant Client), editing INI settings, and responding to auto-update notifications.",
+      "proof": [
+        { "at": "apps/studio/src/components/common/modals/PluginsConfig.vue:408", "has": "await this.$plugin.install(id);" },
+        { "at": "apps/studio/src/components/AutoUpdater.vue:19", "has": "window.main.updaterReady();" }
+      ]
+    },
+    {
+      "name": "State store and cloud sync",
+      "type": "funzionalità",
+      "inside": "Renderer UI",
+      "members": [
+        "apps/studio/src/store",
+        "apps/studio/src/lib/cloud",
+        "apps/studio/src/lib/utility",
+        "apps/studio/src/components/data/DataManager.vue",
+        "apps/studio/src/services/plugin/web"
+      ],
+      "what": "Vuex store, ElectronUtilityConnectionClient MessagePort proxy, WebPluginManager, Axios CloudClient, and DataManager periodic poller coordinating local persistence and Beekeeper Studio Cloud synchronization.",
+      "proof": [
+        { "at": "apps/studio/src/store/index.ts:576", "has": "Vue.prototype.$util.send('conn/create'" },
+        { "at": "apps/studio/src/components/data/DataManager.vue:21", "has": "setInterval(this.poll" }
+      ]
+    },
+    {
+      "name": "Database connection and query handlers",
+      "type": "servizio o API",
+      "inside": "Database and service worker",
+      "members": [
+        "apps/studio/src-commercial/backend/handlers/connHandlers.ts",
+        "apps/studio/src/handlers/queryHandlers.ts",
+        "apps/studio/src-commercial/backend/handlers/awsHandlers.ts",
+        "apps/studio/src-commercial/backend/lib/db",
+        "apps/studio/src-commercial/backend/lib/connection-provider.ts",
+        "apps/studio/src/lib/db",
+        "apps/studio/src/lib/ssh"
+      ],
+      "what": "UtilityProcess RPC handlers opening database connections across 20+ drivers with optional SSH tunnels and AWS/Azure/GCP auth, executing SQL/NoSQL queries, inspecting schemas, and applying table edits.",
+      "proof": [
+        { "at": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:178", "has": "'conn/create': async function(" },
+        { "at": "apps/studio/src/handlers/queryHandlers.ts:13", "has": "'query/execute': async function(" }
+      ]
+    },
+    {
+      "name": "Import, export, and backup handlers",
+      "type": "servizio o API",
+      "inside": "Database and service worker",
+      "members": [
+        "apps/studio/src-commercial/backend/handlers/exportHandlers.ts",
+        "apps/studio/src-commercial/backend/handlers/importHandlers.ts",
+        "apps/studio/src-commercial/backend/handlers/backupHandlers.ts",
+        "apps/studio/src-commercial/backend/handlers/cliHandlers.ts",
+        "apps/studio/src/lib/export",
+        "apps/studio/src-commercial/backend/lib/import",
+        "apps/studio/src/backend/lib/objectimport"
+      ],
+      "what": "UtilityProcess RPC handlers streaming table exports to disk, parsing CSV/JSON/JSONL/Excel files for bulk table import, and spawning external database backup/restore CLI binaries.",
+      "proof": [
+        { "at": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:53", "has": "'export/add': async function(" },
+        { "at": "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:42", "has": "state(sId).backupProc = spawn(" }
+      ]
+    },
+    {
+      "name": "App database, config, and license handlers",
+      "type": "servizio o API",
+      "inside": "Database and service worker",
+      "members": [
+        "apps/studio/src/handlers/appDbHandlers.ts",
+        "apps/studio/src/handlers/licenseHandlers.ts",
+        "apps/studio/src/handlers/configHandlers.ts",
+        "apps/studio/src/handlers/workspaceHandlers.ts",
+        "apps/studio/src/handlers/lockHandlers.ts",
+        "apps/studio/src/handlers/tabHistoryHandlers.ts",
+        "apps/studio/src/handlers/formatterPresetHandlers.ts",
+        "apps/studio/src/handlers/fileHandlers.ts",
+        "apps/studio/src/handlers/tempHandlers.ts",
+        "apps/studio/src/backend/lib/OfflineLicense.ts",
+        "apps/studio/src/common/bksConfig"
+      ],
+      "what": "UtilityProcess RPC handlers executing CRUD operations against the local TypeORM SQLite database, validating offline/online licenses, managing user PIN locks, and reading/writing INI configuration files.",
+      "proof": [
+        { "at": "apps/studio/src/handlers/appDbHandlers.ts:209", "has": "export const AppDbHandlers = {" },
+        { "at": "apps/studio/src/handlers/licenseHandlers.ts:18", "has": "\"license/createTrialLicense\": async function" }
+      ]
+    },
+    {
+      "name": "Plugin, theme, and driver dependency services",
+      "type": "servizio o API",
+      "inside": "Database and service worker",
+      "members": [
+        "apps/studio/src/handlers/pluginHandlers.ts",
+        "apps/studio/src/handlers/themeHandlers.ts",
+        "apps/studio/src/handlers/driverDepHandlers.ts",
+        "apps/studio/src/services/plugin",
+        "apps/studio/src/services/theme",
+        "apps/studio/src/services/extension",
+        "apps/studio/src/services/driverDeps"
+      ],
+      "what": "UtilityProcess services fetching plugin and theme registries from GitHub, downloading and extracting extension archives into the user data folder, and installing on-demand driver dependencies such as Oracle Instant Client.",
+      "proof": [
+        { "at": "apps/studio/src/handlers/pluginHandlers.ts:113", "has": "\"plugin/install\": async ({ id }) => {" },
+        { "at": "apps/studio/src/handlers/driverDepHandlers.ts:42", "has": "\"driverDep/install\": async (" }
+      ]
+    },
+    {
+      "name": "Saved connection",
+      "type": "entità",
+      "inside": "Local application database",
+      "on": ["Local application database"],
+      "members": [
+        "apps/studio/src/common/appdb/models/saved_connection.ts",
+        "store:appdb/saved_connection"
+      ],
+      "what": "Persisted database connection profile including host, port, credentials, SSH tunnel settings, and driver options.",
+      "proof": [
+        { "at": "apps/studio/src/common/appdb/models/saved_connection.ts:292", "has": "@Entity({ name: 'saved_connection' })" }
+      ]
+    },
+    {
+      "name": "Saved query",
+      "type": "entità",
+      "inside": "Local application database",
+      "on": ["Local application database"],
+      "members": [
+        "apps/studio/src/common/appdb/models/favorite_query.ts",
+        "store:appdb/favorite_query"
+      ],
+      "what": "Named SQL or NoSQL query saved by the user locally or synced with a cloud team workspace.",
+      "proof": [
+        { "at": "apps/studio/src/common/appdb/models/favorite_query.ts:8", "has": "@Entity({ name: 'favorite_query' })" }
+      ]
+    },
+    {
+      "name": "Cloud credential",
+      "type": "entità",
+      "inside": "Local application database",
+      "on": ["Local application database"],
+      "members": [
+        "apps/studio/src/common/appdb/models/CloudCredential.ts",
+        "store:appdb/cloud_credential"
+      ],
+      "what": "Stored Beekeeper Studio Cloud account email, app ID, and encrypted authentication token.",
+      "proof": [
+        { "at": "apps/studio/src/common/appdb/models/CloudCredential.ts:9", "has": "@Entity({ name: 'cloud_credential'})" }
+      ]
+    },
+    {
+      "name": "License key",
+      "type": "entità",
+      "inside": "Local application database",
+      "on": ["Local application database"],
+      "members": [
+        "apps/studio/src/common/appdb/models/LicenseKey.ts",
+        "store:appdb/license_keys"
+      ],
+      "what": "Stored trial, subscription, or lifetime commercial license key metadata used to unlock paid features.",
+      "proof": [
+        { "at": "apps/studio/src/common/appdb/models/LicenseKey.ts:68", "has": "@Entity({ name: 'license_keys' })" }
+      ]
+    },
+    {
+      "name": "User setting",
+      "type": "entità",
+      "inside": "Local application database",
+      "on": ["Local application database"],
+      "members": [
+        "apps/studio/src/common/appdb/models/user_setting.ts",
+        "store:appdb/user_setting"
+      ],
+      "what": "Key-value user preference record persisted in the local application SQLite database.",
+      "proof": [
+        { "at": "apps/studio/src/common/appdb/models/user_setting.ts:69", "has": "@Entity({name: 'user_setting'})" }
+      ]
+    },
+    {
+      "name": "Database user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["apps/studio/src/components/ConnectionInterface.vue:597", "apps/studio/src/components/TabQueryEditor.vue:1688"],
+      "proof": [
+        { "at": "apps/studio/src/components/ConnectionInterface.vue:597", "has": "async submit() {" }
+      ],
+      "what": "Developer, DBA, or analyst using the desktop application to connect to databases, run queries, inspect tables, and sync team workspaces."
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["apps/studio/electron-builder-config.js:55", "apps/studio/src/common/platform_info/mainPlatformInfo.ts:56"],
+      "proof": [
+        { "at": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:56", "has": "const easyPlatform = isWindows ? 'windows' : (isMac ? 'mac' : 'linux')" }
+      ],
+      "what": "macOS, Windows, or Linux workstation hosting the Electron desktop shell, renderer window, UtilityProcess worker, and optional local CLI backup tools."
+    },
+    {
+      "name": "Application data folder",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:69",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:75",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:133"
+      ],
+      "proof": [
+        { "at": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:69", "has": "e.app.getPath(\"userData\")" }
+      ],
+      "what": "Per-user application data directory holding app.db/app-dev.db, user.config.ini, installed plugins/, themes/, and downloaded driver-deps/ binaries."
+    },
+    {
+      "name": "User data files",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "apps/studio/src/lib/export/export.ts:239",
+        "apps/studio/src-commercial/backend/lib/import/formats/csv.ts:87"
+      ],
+      "proof": [
+        { "at": "apps/studio/src/lib/export/export.ts:239", "has": "async exportToFile(): Promise<void> {" }
+      ],
+      "what": "User-selected CSV, JSON, JSONL, Excel, SQL, and database dump files read during import or written during export and backup."
+    },
+    {
+      "name": "Target database servers",
+      "type": "database",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "user-configured SQL and NoSQL database servers queried, edited, and backed up by the application",
+      "mode": "native database client protocols and optional SSH tunnels",
+      "evidence": [
+        "apps/studio/src-commercial/backend/lib/db/client.ts:75",
+        "apps/studio/src-commercial/backend/lib/db/server.ts:8"
+      ],
+      "proof": [
+        { "at": "apps/studio/src-commercial/backend/lib/db/client.ts:75", "has": "export function createConnection(" }
+      ],
+      "what": "External or local database engines configured by the user, including PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, Redshift, CockroachDB, Cassandra, ScyllaDB, ClickHouse, Firebird, MongoDB, DuckDB, Snowflake, Redis, Trino, SurrealDB, LibSQL, StarRocks, Greengage, DynamoDB, and SQL Anywhere."
+    },
+    {
+      "name": "Beekeeper Studio Cloud",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "cloud team workspace synchronization, commercial license verification, plugin registry proxy, and Azure OAuth token relay",
+      "mode": "HTTPS REST API calls via Axios",
+      "evidence": [
+        "apps/studio/src/lib/cloud/CloudClient.ts:58",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:145",
+        "apps/studio/src/common/globals.ts:28"
+      ],
+      "proof": [
+        { "at": "apps/studio/src/lib/cloud/CloudClient.ts:58", "has": "static async login(baseUrl, email, password, app)" }
+      ],
+      "what": "Hosted Beekeeper Studio Cloud backend (app.beekeeperstudio.io) authenticating team workspace users, syncing shared queries and connections, validating license keys, and relaying Azure OAuth callbacks."
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "plugin and theme registry distribution and Electron auto-update release feed",
+      "mode": "GitHub REST API via Octokit and electron-updater release downloads",
+      "evidence": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:25",
+        "apps/studio/src/common/globals.ts:49",
+        "apps/studio/src/background/update_manager.ts:39"
+      ],
+      "proof": [
+        { "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:25", "has": "this.octokit = new Octokit({" }
+      ],
+      "what": "GitHub API and release hosting serving official and community plugin/theme manifests, extension archives, and desktop installer updates."
+    },
+    {
+      "name": "AWS",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "aws",
+      "family": "piattaforma di integrazione",
+      "role": "IAM authentication tokens and temporary cluster credentials for RDS, Redshift, and DynamoDB connections",
+      "mode": "AWS SDK v3 API calls and local AWS CLI profile discovery",
+      "evidence": [
+        "apps/studio/src/lib/db/authentication/amazon-redshift.ts:139",
+        "apps/studio/src/lib/db/clients/utils.ts:431",
+        "apps/studio/src-commercial/backend/handlers/awsHandlers.ts:11"
+      ],
+      "proof": [
+        { "at": "apps/studio/src/lib/db/authentication/amazon-redshift.ts:139", "has": "new GetClusterCredentialsCommand({" }
+      ],
+      "what": "Amazon Web Services IAM, RDS Signer, Redshift, and DynamoDB APIs used to authenticate cloud database connections."
+    },
+    {
+      "name": "Microsoft Entra ID OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "microsoft-entra-oauth",
+      "family": "piattaforma di integrazione",
+      "role": "OAuth 2.0 interactive and silent token acquisition for Azure SQL Server connections",
+      "mode": "MSAL Node authorization code and refresh token flows",
+      "evidence": [
+        "apps/studio/src/lib/db/authentication/azure.ts:184",
+        "apps/studio/src/lib/db/authentication/azure.ts:315"
+      ],
+      "proof": [
+        { "at": "apps/studio/src/lib/db/authentication/azure.ts:184", "has": "new msal.PublicClientApplication(clientConfig)" }
+      ],
+      "what": "Microsoft Entra ID (Azure AD) identity service authenticating SQL Server connections via MSAL Node."
+    },
+    {
+      "name": "Cloud BigQuery",
+      "type": "database",
+      "position": "external",
+      "registry": "gcp.bigquery",
+      "family": "piattaforma di integrazione",
+      "role": "Google Cloud BigQuery datasets queried through the BigQuery driver",
+      "mode": "Google Cloud BigQuery Node.js SDK",
+      "evidence": ["apps/studio/src/lib/db/clients/bigquery.ts:123"],
+      "proof": [
+        { "at": "apps/studio/src/lib/db/clients/bigquery.ts:123", "has": "this.client = new bq.BigQuery(this.config);" }
+      ],
+      "what": "Google Cloud BigQuery serverless data warehouse accessed using IAM or service account credentials."
+    },
+    {
+      "name": "Oracle Instant Client CDN",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "on-demand download of Oracle Instant Client native binaries for thick-mode Oracle connections",
+      "mode": "HTTPS zip archive download",
+      "evidence": [
+        "apps/studio/src/services/driverDeps/providers/OracleInstantClientProvider.ts:19",
+        "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:45"
+      ],
+      "proof": [
+        { "at": "apps/studio/src/services/driverDeps/providers/OracleInstantClientProvider.ts:19", "has": "download.oracle.com" }
+      ],
+      "what": "Oracle download host serving platform-specific Instant Client zip archives fetched when users opt in to thick-mode Oracle support."
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI testing, cross-platform Electron builds, npm publishing, and MkDocs deployment",
+      "mode": "GitHub Actions YAML workflows",
+      "evidence": [
+        ".github/workflows/studio-test.yml:1",
+        ".github/workflows/studio-publish.yml:1",
+        ".github/workflows/ui-kit-publish.yml:1"
+      ],
+      "proof": [
+        { "at": ".github/workflows/studio-test.yml:1", "has": "name: Studio Tests" }
+      ],
+      "what": "GitHub Actions workflows running Vitest, Playwright E2E, database container integration suites, electron-builder releases, UI Kit npm publishes, and documentation checks."
+    }
+  ],
+  "flows": [
+    {
+      "name": "Database connection and query execution",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Database user",
+        "Connection screen",
+        "State store and cloud sync",
+        "Database connection and query handlers",
+        "Target database servers",
+        "Query editor and workspace screen"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "connects to a database and executes a query" }
+      ],
+      "effects": [
+        { "node": "Target database servers", "kind": "scrittura", "what": "executes SQL or NoSQL statements on the target server" },
+        { "node": "Query editor and workspace screen", "kind": "risposta", "what": "renders query result rows and execution metadata" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Connection screen", "data": "connection credentials and submit action", "kind": "attiva", "cite": "apps/studio/src/components/ConnectionInterface.vue:597", "has": "async submit() {" },
+        { "from": "Connection screen", "to": "State store and cloud sync", "data": "connect dispatch with connection config", "kind": "chiama", "cite": "apps/studio/src/components/ConnectionInterface.vue:614", "has": "this.$store.dispatch('connect'" },
+        { "from": "State store and cloud sync", "to": "Database connection and query handlers", "data": "conn/create MessagePort RPC request", "kind": "chiama", "cite": "apps/studio/src/store/index.ts:576", "has": "Vue.prototype.$util.send('conn/create'" },
+        { "from": "Database connection and query handlers", "to": "Target database servers", "data": "driver session handshake and optional SSH tunnel", "kind": "chiama", "cite": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:210", "has": "server.createConnection(database)" },
+        { "from": "Database user", "to": "Query editor and workspace screen", "data": "SQL or NoSQL query submission", "kind": "attiva", "cite": "apps/studio/src/components/TabQueryEditor.vue:1688", "has": "async submitCurrentQuery() {" },
+        { "from": "Query editor and workspace screen", "to": "State store and cloud sync", "data": "connection.query execution request", "kind": "chiama", "cite": "apps/studio/src/components/TabQueryEditor.vue:1817", "has": "await this.connection.query(" },
+        { "from": "State store and cloud sync", "to": "Database connection and query handlers", "data": "query/execute MessagePort RPC call", "kind": "chiama", "cite": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:93", "has": "Vue.prototype.$util.send('query/execute'" },
+        { "from": "Database connection and query handlers", "to": "Target database servers", "data": "SQL or NoSQL query execution", "kind": "chiama", "cite": "apps/studio/src/handlers/queryHandlers.ts:20", "has": "const result = await query.execute();" }
+      ]
+    },
+    {
+      "name": "Table data browsing and inline editing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Database user",
+        "Query editor and workspace screen",
+        "State store and cloud sync",
+        "Database connection and query handlers",
+        "Target database servers"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "opens a table grid and commits cell edits" }
+      ],
+      "effects": [
+        { "node": "Target database servers", "kind": "scrittura", "what": "applies INSERT, UPDATE, and DELETE changes to table rows" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Query editor and workspace screen", "data": "table open, filter, and inline row edit actions", "kind": "attiva", "cite": "apps/studio/src/components/tableview/TableTable.vue:1902", "has": "this.connection.applyChanges(payload)" },
+        { "from": "Query editor and workspace screen", "to": "State store and cloud sync", "data": "selectTop and applyChanges requests", "kind": "chiama", "cite": "apps/studio/src/components/tableview/TableTable.vue:2078", "has": "await this.connection.selectTop(" },
+        { "from": "State store and cloud sync", "to": "Database connection and query handlers", "data": "conn/selectTop and conn/applyChanges RPC calls", "kind": "chiama", "cite": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:214", "has": "Vue.prototype.$util.send('conn/applyChanges'" },
+        { "from": "Target database servers", "to": "Database connection and query handlers", "data": "paginated table rows via SELECT", "kind": "legge", "cite": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:585", "has": "'conn/selectTop': async function(" },
+        { "from": "Database connection and query handlers", "to": "Target database servers", "data": "transactional INSERT, UPDATE, and DELETE mutations", "kind": "scrive", "cite": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:550", "has": "'conn/applyChanges': async function(" }
+      ]
+    },
+    {
+      "name": "Table data export to disk",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Database user",
+        "Data import, export, and backup screens",
+        "Import, export, and backup handlers",
+        "Target database servers",
+        "User data files"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "configures export format and destination path" }
+      ],
+      "effects": [
+        { "node": "User data files", "kind": "scrittura", "what": "writes exported CSV, JSON, JSONL, or SQL file" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Data import, export, and backup screens", "data": "export format, filters, and output path", "kind": "attiva", "cite": "apps/studio/src/components/export/ExportModal.vue:297", "has": "async submit() {" },
+        { "from": "Data import, export, and backup screens", "to": "Import, export, and backup handlers", "data": "export/add and export/start RPC requests", "kind": "chiama", "cite": "apps/studio/src/components/export/ExportManager.vue:60", "has": "this.$util.send('export/add'" },
+        { "from": "Target database servers", "to": "Import, export, and backup handlers", "data": "streamed table rows", "kind": "legge", "cite": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:108", "has": "'export/start': async function(" },
+        { "from": "Import, export, and backup handlers", "to": "User data files", "data": "formatted export output stream", "kind": "scrive", "cite": "apps/studio/src/lib/export/export.ts:239", "has": "async exportToFile(): Promise<void> {" }
+      ]
+    },
+    {
+      "name": "File import into database table",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Database user",
+        "Data import, export, and backup screens",
+        "Import, export, and backup handlers",
+        "User data files",
+        "Target database servers"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "selects a local file and column mappings to import" }
+      ],
+      "effects": [
+        { "node": "Target database servers", "kind": "scrittura", "what": "inserts parsed rows into the destination table" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Data import, export, and backup screens", "data": "source file selection and column mapping", "kind": "attiva", "cite": "apps/studio/src/components/TabImportTable.vue:310", "has": "this.$util.send('import/init'" },
+        { "from": "Data import, export, and backup screens", "to": "Import, export, and backup handlers", "data": "import/init and import/importFile RPC calls", "kind": "chiama", "cite": "apps/studio/src/components/TabImportTable.vue:325", "has": "this.$util.send('import/importFile'" },
+        { "from": "User data files", "to": "Import, export, and backup handlers", "data": "CSV, JSON, JSONL, or Excel file stream", "kind": "legge", "cite": "apps/studio/src-commercial/backend/lib/import/formats/csv.ts:87", "has": "fs.createReadStream(fileName)" },
+        { "from": "Import, export, and backup handlers", "to": "Target database servers", "data": "CREATE TABLE and batched row inserts", "kind": "scrive", "cite": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:103", "has": "'import/importFile': async function(" }
+      ]
+    },
+    {
+      "name": "Database backup via CLI tools",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Database user",
+        "Data import, export, and backup screens",
+        "Import, export, and backup handlers",
+        "Target database servers",
+        "User data files"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "starts a database backup or restore wizard" }
+      ],
+      "effects": [
+        { "node": "User data files", "kind": "scrittura", "what": "produces database dump archive on disk" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Data import, export, and backup screens", "data": "backup options and target dump path", "kind": "attiva", "cite": "apps/studio/src/components/TabDatabaseBackup.vue:236", "has": "runBackup() {" },
+        { "from": "Data import, export, and backup screens", "to": "Import, export, and backup handlers", "data": "backup/runCommand RPC call with CLI arguments", "kind": "chiama", "cite": "apps/studio/src/lib/db/BaseCommandClient.ts:489", "has": "Vue.prototype.$util.send('backup/runCommand'" },
+        { "from": "Target database servers", "to": "Import, export, and backup handlers", "data": "database dump stream via pg_dump, mysqldump, or sqlite3", "kind": "legge", "cite": "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:42", "has": "state(sId).backupProc = spawn(" },
+        { "from": "Import, export, and backup handlers", "to": "User data files", "data": "backup archive file written by spawned CLI process", "kind": "scrive", "cite": "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:15", "has": "'backup/runCommand': async function(" }
+      ]
+    },
+    {
+      "name": "Team workspace cloud sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Database user",
+        "Workspace sign-in and license modals",
+        "State store and cloud sync",
+        "Beekeeper Studio Cloud",
+        "App database, config, and license handlers",
+        "Cloud credential"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "submits Beekeeper Studio Cloud email and password" }
+      ],
+      "effects": [
+        { "node": "Cloud credential", "kind": "scrittura", "what": "persists cloud session token in local SQLite database" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Workspace sign-in and license modals", "data": "cloud account email and password", "kind": "attiva", "cite": "apps/studio/src/components/data/WorkspaceSignInModal.vue:7", "has": "<form @submit.prevent=\"login\">" },
+        { "from": "Workspace sign-in and license modals", "to": "State store and cloud sync", "data": "credentials/login Vuex action", "kind": "chiama", "cite": "apps/studio/src/components/data/WorkspaceSignInModal.vue:118", "has": "this.$store.dispatch('credentials/login'" },
+        { "from": "State store and cloud sync", "to": "Beekeeper Studio Cloud", "data": "POST /api/login with email, password, and app ID", "kind": "chiama", "cite": "apps/studio/src/lib/cloud/CloudClient.ts:61", "has": "cli.post('/api/login'" },
+        { "from": "State store and cloud sync", "to": "App database, config, and license handlers", "data": "appdb/credential/save RPC call with auth token", "kind": "chiama", "cite": "apps/studio/src/store/modules/CredentialsModule.ts:144", "has": "Vue.prototype.$util.send('appdb/credential/save'" },
+        { "from": "App database, config, and license handlers", "to": "Cloud credential", "data": "encrypted cloud credential row", "kind": "scrive", "cite": "apps/studio/src/handlers/appDbHandlers.ts:222", "has": "handlersFor<TransportCloudCredential>('credential', CloudCredential)" }
+      ]
+    },
+    {
+      "name": "Periodic team workspace synchronization",
+      "area": "dati dell'utente",
+      "types": ["operativo", "dati"],
+      "nodes": [
+        "State store and cloud sync",
+        "Beekeeper Studio Cloud",
+        "App database, config, and license handlers",
+        "Saved connection",
+        "Saved query"
+      ],
+      "entries": [
+        { "node": "State store and cloud sync", "kind": "orario", "what": "DataManager polls active cloud workspace modules on workspaceSyncInterval" }
+      ],
+      "effects": [
+        { "node": "Beekeeper Studio Cloud", "kind": "scrittura", "what": "upserts shared queries and connections in team workspace" },
+        { "node": "Saved connection", "kind": "scrittura", "what": "updates local connection records when in local workspace" },
+        { "node": "Saved query", "kind": "scrittura", "what": "updates local saved query records when in local workspace" }
+      ],
+      "arrows": [
+        { "from": "State store and cloud sync", "to": "Beekeeper Studio Cloud", "data": "GET /api/*/changed polls and POST upserts for queries and connections", "kind": "chiama", "cite": "apps/studio/src/lib/cloud/controllers/GenericController.ts:49", "has": "this.axios.get(url(this.path, 'changed')" },
+        { "from": "State store and cloud sync", "to": "App database, config, and license handlers", "data": "appdb/saved/save and appdb/query/save local persistence calls", "kind": "chiama", "cite": "apps/studio/src/store/modules/data/connection/UtilityConnectionModule.ts:113", "has": "Vue.prototype.$util.send('appdb/saved/save'" },
+        { "from": "App database, config, and license handlers", "to": "Saved connection", "data": "saved connection entity upsert", "kind": "scrive", "cite": "apps/studio/src/handlers/appDbHandlers.ts:210", "has": "handlersFor<IConnection>('saved', SavedConnection" },
+        { "from": "App database, config, and license handlers", "to": "Saved query", "data": "favorite query entity upsert", "kind": "scrive", "cite": "apps/studio/src/handlers/appDbHandlers.ts:214", "has": "handlersFor<TransportFavoriteQuery>('query', FavoriteQuery)" }
+      ]
+    },
+    {
+      "name": "Commercial license activation and verification",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": [
+        "Database user",
+        "Workspace sign-in and license modals",
+        "State store and cloud sync",
+        "Beekeeper Studio Cloud",
+        "App database, config, and license handlers",
+        "License key"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "enters a commercial license email and key" }
+      ],
+      "effects": [
+        { "node": "License key", "kind": "scrittura", "what": "saves validated license key in local SQLite database" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Workspace sign-in and license modals", "data": "license email and key submission", "kind": "attiva", "cite": "apps/studio/src/components/ultimate/EnterLicenseModal.vue:3", "has": "<form @submit.prevent=\"submitLicense\">" },
+        { "from": "Workspace sign-in and license modals", "to": "State store and cloud sync", "data": "licenses/add Vuex action", "kind": "chiama", "cite": "apps/studio/src/components/ultimate/EnterLicenseModal.vue:105", "has": "this.$store.dispatch('licenses/add'" },
+        { "from": "State store and cloud sync", "to": "Beekeeper Studio Cloud", "data": "GET /api/license_keys/:key verification request", "kind": "chiama", "cite": "apps/studio/src/lib/cloud/controllers/LicenseKeyController.ts:53", "has": "this.axios.get(url(this.path, key)" },
+        { "from": "State store and cloud sync", "to": "App database, config, and license handlers", "data": "appdb/license/save RPC call", "kind": "chiama", "cite": "apps/studio/src/store/modules/LicenseModule.ts:194", "has": "Vue.prototype.$util.send('appdb/license/save'" },
+        { "from": "App database, config, and license handlers", "to": "License key", "data": "validated license key record", "kind": "scrive", "cite": "apps/studio/src/handlers/appDbHandlers.ts:223", "has": "handlersFor<TransportLicenseKey>('license', LicenseKey" }
+      ]
+    },
+    {
+      "name": "Plugin and theme installation from GitHub",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Database user",
+        "Plugin, theme, and settings modals",
+        "State store and cloud sync",
+        "Plugin, theme, and driver dependency services",
+        "Beekeeper Studio Cloud",
+        "GitHub",
+        "Application data folder"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "clicks install on a plugin or theme entry" }
+      ],
+      "effects": [
+        { "node": "Application data folder", "kind": "scrittura", "what": "extracts extension archive into plugins/ or themes/" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Plugin, theme, and settings modals", "data": "plugin install action", "kind": "attiva", "cite": "apps/studio/src/components/common/modals/PluginsConfig.vue:405", "has": "async install({ id }) {" },
+        { "from": "Plugin, theme, and settings modals", "to": "State store and cloud sync", "data": "WebPluginManager install call", "kind": "chiama", "cite": "apps/studio/src/components/common/modals/PluginsConfig.vue:408", "has": "await this.$plugin.install(id);" },
+        { "from": "State store and cloud sync", "to": "Plugin, theme, and driver dependency services", "data": "plugin/install MessagePort RPC request", "kind": "chiama", "cite": "apps/studio/src/services/plugin/web/WebPluginManager.ts:107", "has": "this.utilityConnection.send(\"plugin/install\"" },
+        { "from": "Beekeeper Studio Cloud", "to": "Plugin, theme, and driver dependency services", "data": "proxied official and community plugin registry and repository metadata", "kind": "legge", "cite": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:56", "has": "this.controller.getRepository(owner, repo)" },
+        { "from": "GitHub", "to": "Plugin, theme, and driver dependency services", "data": "direct GitHub registry manifest (custom or unproxied) and release zip archive", "kind": "legge", "cite": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:25", "has": "this.octokit = new Octokit({" },
+        { "from": "Plugin, theme, and driver dependency services", "to": "Application data folder", "data": "extracted plugin or theme files", "kind": "scrive", "cite": "apps/studio/src/services/extension/ExtensionFileManager.ts:82", "has": "await extract(archivePath, { dir: extractDir });" }
+      ]
+    },
+    {
+      "name": "Oracle Instant Client on-demand installation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Database user",
+        "Plugin, theme, and settings modals",
+        "Plugin, theme, and driver dependency services",
+        "Oracle Instant Client CDN",
+        "Application data folder"
+      ],
+      "entries": [
+        { "node": "Database user", "kind": "controllo dell'interfaccia", "what": "confirms download of Oracle Instant Client" }
+      ],
+      "effects": [
+        { "node": "Application data folder", "kind": "scrittura", "what": "extracts Instant Client binaries into driver-deps/" }
+      ],
+      "arrows": [
+        { "from": "Database user", "to": "Plugin, theme, and settings modals", "data": "download trigger after license confirmation", "kind": "attiva", "cite": "apps/studio/src/components/common/form/AutoDownloadButton.vue:164", "has": "this.$util.send(\"driverDep/install\"" },
+        { "from": "Plugin, theme, and settings modals", "to": "Plugin, theme, and driver dependency services", "data": "driverDep/install RPC request", "kind": "chiama", "cite": "apps/studio/src/handlers/driverDepHandlers.ts:42", "has": "\"driverDep/install\": async (" },
+        { "from": "Oracle Instant Client CDN", "to": "Plugin, theme, and driver dependency services", "data": "platform-specific Instant Client zip archive", "kind": "legge", "cite": "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:45", "has": "const downloader = new Downloader({" },
+        { "from": "Plugin, theme, and driver dependency services", "to": "Application data folder", "data": "extracted Oracle native libraries in driver-deps/", "kind": "scrive", "cite": "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:127", "has": "await extract(archivePath, { dir: tmpDirectory });" }
+      ]
+    },
+    {
+      "name": "Cloud database authentication via AWS, Entra ID, and BigQuery",
+      "area": "accesso e identità",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Database connection and query handlers",
+        "AWS",
+        "Microsoft Entra ID OAuth",
+        "Beekeeper Studio Cloud",
+        "Cloud BigQuery"
+      ],
+      "entries": [
+        { "node": "Database connection and query handlers", "kind": "messaggio", "what": "resolves cloud IAM or OAuth credentials during conn/create" }
+      ],
+      "effects": [
+        { "node": "AWS", "kind": "risposta", "what": "returns temporary IAM RDS or Redshift credentials" },
+        { "node": "Microsoft Entra ID OAuth", "kind": "risposta", "what": "issues Azure SQL OAuth access tokens" },
+        { "node": "Beekeeper Studio Cloud", "kind": "risposta", "what": "relays Azure OAuth authorization codes" },
+        { "node": "Cloud BigQuery", "kind": "risposta", "what": "authenticates and executes BigQuery client queries" }
+      ],
+      "arrows": [
+        { "from": "Database connection and query handlers", "to": "AWS", "data": "RDS Signer token request and Redshift GetClusterCredentials", "kind": "chiama", "cite": "apps/studio/src/lib/db/authentication/amazon-redshift.ts:139", "has": "new GetClusterCredentialsCommand({" },
+        { "from": "Database connection and query handlers", "to": "Beekeeper Studio Cloud", "data": "POST /api/cloud_tokens to coordinate Azure OAuth callback", "kind": "chiama", "cite": "apps/studio/src/lib/db/authentication/azure.ts:283", "has": "axios.post(globals.azureCloudTokenUrl)" },
+        { "from": "Database connection and query handlers", "to": "Microsoft Entra ID OAuth", "data": "MSAL authorization code and refresh token exchange", "kind": "chiama", "cite": "apps/studio/src/lib/db/authentication/azure.ts:315", "has": "this.pca.acquireTokenByCode(tokenRequest)" },
+        { "from": "Database connection and query handlers", "to": "Cloud BigQuery", "data": "BigQuery SDK query and dataset API requests", "kind": "chiama", "cite": "apps/studio/src/lib/db/clients/bigquery.ts:123", "has": "this.client = new bq.BigQuery(this.config);" }
+      ]
+    },
+    {
+      "name": "Application auto-update check and install",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Plugin, theme, and settings modals",
+        "Auto-updater",
+        "GitHub"
+      ],
+      "entries": [
+        { "node": "Plugin, theme, and settings modals", "kind": "avvio di un processo", "what": "AutoUpdater mounts and sends updater-ready IPC signal" },
+        { "node": "Auto-updater", "kind": "orario", "what": "periodic setInterval checks for new desktop releases" }
+      ],
+      "effects": [
+        { "node": "Auto-updater", "kind": "chiamata", "what": "downloads installer and calls autoUpdater.quitAndInstall()" }
+      ],
+      "arrows": [
+        { "from": "Plugin, theme, and settings modals", "to": "Auto-updater", "data": "updater-ready, download-update, and install-update IPC signals", "kind": "chiama", "cite": "apps/studio/src/components/AutoUpdater.vue:19", "has": "window.main.updaterReady();" },
+        { "from": "GitHub", "to": "Auto-updater", "data": "release metadata and signed platform installer", "kind": "legge", "cite": "apps/studio/src/background/update_manager.ts:39", "has": "autoUpdater.checkForUpdates()" }
+      ]
+    },
+    {
+      "name": "Desktop build, test, and release pipeline",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Github Actions",
+        "Build, test, and release automation",
+        "GitHub"
+      ],
+      "entries": [
+        { "node": "Github Actions", "kind": "evento del repository", "what": "push, pull request, or release tag triggers CI and publish workflows" }
+      ],
+      "effects": [
+        { "node": "GitHub", "kind": "scrittura", "what": "publishes signed macOS, Windows, and Linux Electron installers to GitHub Releases" }
+      ],
+      "arrows": [
+        { "from": "Github Actions", "to": "Build, test, and release automation", "data": "Vitest unit/integration, Playwright E2E, and electron-builder jobs", "kind": "attiva", "cite": ".github/workflows/studio-test.yml:126", "has": "pnpm -F beekeeper-studio run test:unit" },
+        { "from": "Build, test, and release automation", "to": "GitHub", "data": "published release installers and update YAML manifests", "kind": "scrive", "cite": ".github/workflows/studio-publish.yml:288", "has": "pnpm run electron:build --publish always" }
+      ]
+    }
+  ],
+  "areas": [
+    { "name": "accesso e identità", "present": true },
+    { "name": "funzioni principali", "present": true },
+    { "name": "pagamenti e abbonamenti", "present": true },
+    { "name": "dati dell'utente", "present": true },
+    { "name": "integrazioni esterne", "present": true },
+    { "name": "comunicazioni", "present": false },
+    { "name": "amministrazione", "present": false },
+    { "name": "esercizio", "present": true }
+  ],
+  "packages": [
+    { "path": ".", "manifest": "package.json", "kind": "npm-package" },
+    { "path": "apps/studio", "manifest": "apps/studio/package.json", "kind": "npm-package" },
+    { "path": "apps/ui-kit", "manifest": "apps/ui-kit/package.json", "kind": "npm-package" },
+    { "path": "apps/ui-kit/examples/html", "manifest": "apps/ui-kit/examples/html/package.json", "kind": "npm-package" },
+    { "path": "apps/ui-kit/examples/react", "manifest": "apps/ui-kit/examples/react/package.json", "kind": "npm-package" }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level .claude directory and root dotfiles (.editorconfig, .eslintrc.js, .gitattributes, .gitignore, postcss.config.js, vetur.config.js) and localized README/markdown files",
+      "why": "Editor/agent tooling, lint/style configs, and documentation files owned at the repository root rather than runtime system components."
+    },
+    {
+      "what": "Individual database driver protocols (20+ engines) and per-entity TypeORM tables beyond the five core domain entities",
+      "why": "Summarized under Target database servers and Local application database (24 TypeORM entities total in apps/studio/src/common/appdb/models/) to stay at system-map granularity."
+    },
+    {
+      "what": "Beekeeper Studio Cloud backend server implementation",
+      "why": "The cloud API server (app.beekeeperstudio.io) lives outside this repository; only its client calls in apps/studio/src/lib/cloud/ are present here."
+    },
+    {
+      "what": "Bundled plugin source code (@beekeeperstudio/bks-ai-shell and @beekeeperstudio/bks-er-diagram)",
+      "why": "Installed as npm dependencies and packaged into extraResources at build time; their source repositories live outside this checkout."
+    }
+  ]
+}

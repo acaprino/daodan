@@ -5,35 +5,17 @@
   "made": "2026-12-02",
   "commands": [
     {
-      "kind": "tests",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": ["ctlptl", "create", "cluster", "kind", "--registry=ctlptl-registry", "&&", "tilt", "ci"],
-      "shell": true,
-      "runner": "tilt",
-      "scope": "integration",
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".circleci/config.yml:11",
-      "has": "ctlptl create cluster kind --registry=ctlptl-registry && tilt ci",
-      "needs": {
-        "tools": [
-          {"name": "ctlptl", "at": ".circleci/config.yml:11"},
-          {"name": "kind", "at": ".circleci/config.yml:11"},
-          {"name": "tilt", "at": ".circleci/config.yml:5"},
-          {"name": "docker", "at": ".circleci/config.yml:9"}
-        ]
-      },
-      "what": "CircleCI verification step: provisions an ephemeral kind cluster with a local registry and runs tilt ci to verify builds and pod readiness.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "prepares",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["ctlptl", "create", "cluster", "kind", "--registry=ctlptl-registry"],
+      "argv": [
+        "ctlptl",
+        "create",
+        "cluster",
+        "kind",
+        "--registry=ctlptl-registry"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".circleci/config.yml:11",
@@ -41,9 +23,18 @@
       "inside": ".circleci/config.yml:11",
       "needs": {
         "tools": [
-          {"name": "ctlptl", "at": ".circleci/config.yml:11"},
-          {"name": "kind", "at": ".circleci/config.yml:11"},
-          {"name": "docker", "at": ".circleci/config.yml:9"}
+          {
+            "name": "ctlptl",
+            "at": ".circleci/config.yml:11"
+          },
+          {
+            "name": "kind",
+            "at": ".circleci/config.yml:11"
+          },
+          {
+            "name": "docker",
+            "at": ".circleci/config.yml:9"
+          }
         ]
       },
       "what": "Creates the ephemeral kind Kubernetes cluster and local container registry in CircleCI before running tilt ci.",
@@ -54,7 +45,10 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["tilt", "ci"],
+      "argv": [
+        "tilt",
+        "ci"
+      ],
       "runner": "tilt",
       "scope": "integration",
       "source": "ci",
@@ -63,13 +57,32 @@
       "has": "tilt ci",
       "inside": ".circleci/config.yml:11",
       "before": [
-        {"root": ".", "argv": ["ctlptl", "create", "cluster", "kind", "--registry=ctlptl-registry"], "declared_in": ".circleci/config.yml:11"}
+        {
+          "root": ".",
+          "argv": [
+            "ctlptl",
+            "create",
+            "cluster",
+            "kind",
+            "--registry=ctlptl-registry"
+          ],
+          "declared_in": ".circleci/config.yml:11"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "tilt", "at": ".circleci/config.yml:5"},
-          {"name": "docker", "at": ".circleci/config.yml:9"},
-          {"name": "kubernetes", "at": "Tiltfile:28"}
+          {
+            "name": "tilt",
+            "at": ".circleci/config.yml:5"
+          },
+          {
+            "name": "docker",
+            "at": ".circleci/config.yml:9"
+          },
+          {
+            "name": "kubernetes",
+            "at": "Tiltfile:28"
+          }
         ]
       },
       "what": "Builds both service images, deploys deploy/api.yaml and deploy/web.yaml into Kubernetes, and exits once all resources become ready.",
@@ -82,34 +95,59 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["tilt", "up"],
+      "argv": [
+        "tilt",
+        "up"
+      ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "Tiltfile:85",
-      "has": "config.tilt_subcommand == 'up'",
-      "also_in": ["README.md:25"],
+      "declared_in": "README.md:25",
+      "has": "tilt up",
       "port": 5735,
       "port_in": "Tiltfile:71",
       "ports": [
-        {"service": "api", "port": 5734, "port_in": "Tiltfile:34"},
-        {"service": "web", "port": 5735, "port_in": "Tiltfile:71"}
+        {
+          "service": "api",
+          "port": 5734,
+          "port_in": "Tiltfile:34"
+        },
+        {
+          "service": "web",
+          "port": 5735,
+          "port_in": "Tiltfile:71"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "tilt", "at": "Tiltfile:4"},
-          {"name": "docker", "at": "Tiltfile:11"},
-          {"name": "kubernetes", "at": "Tiltfile:28"}
+          {
+            "name": "tilt",
+            "at": "Tiltfile:4"
+          },
+          {
+            "name": "docker",
+            "at": "Tiltfile:11"
+          },
+          {
+            "name": "kubernetes",
+            "at": "Tiltfile:28"
+          }
         ]
       },
       "what": "Builds tilt-avatar-api and tilt-avatar-web, deploys both Kubernetes manifests with live_update sync, and forwards host ports 5734 (API) and 5735 (Web).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "prepares",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["ctlptl", "apply", "-f", "-"],
+      "argv": [
+        "ctlptl",
+        "apply",
+        "-f",
+        "-"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "compose-dev.yaml:10",
@@ -117,13 +155,28 @@
       "inside": "compose-dev.yaml:9",
       "needs": {
         "env": [
-          {"name": "COMPOSE_PROJECT_NAME", "at": "compose-dev.yaml:8"},
-          {"name": "KIND_EXPERIMENTAL_DOCKER_NETWORK", "at": "compose-dev.yaml:8"}
+          {
+            "name": "COMPOSE_PROJECT_NAME",
+            "at": "compose-dev.yaml:8"
+          },
+          {
+            "name": "KIND_EXPERIMENTAL_DOCKER_NETWORK",
+            "at": "compose-dev.yaml:8"
+          }
         ],
         "tools": [
-          {"name": "ctlptl", "at": "compose-dev.yaml:10"},
-          {"name": "kind", "at": "compose-dev.yaml:17"},
-          {"name": "docker", "at": "compose-dev.yaml:28"}
+          {
+            "name": "ctlptl",
+            "at": "compose-dev.yaml:10"
+          },
+          {
+            "name": "kind",
+            "at": "compose-dev.yaml:17"
+          },
+          {
+            "name": "docker",
+            "at": "compose-dev.yaml:28"
+          }
         ]
       },
       "what": "Provisions the local kind-tilt-avatars cluster and tilt-avatars-registry inside the cluster Compose service.",
@@ -137,8 +190,14 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["tilt", "up"],
-      "env": {"TILT_DISABLE_ANALYTICS": "1", "TILT_HOST": "0.0.0.0"},
+      "argv": [
+        "tilt",
+        "up"
+      ],
+      "env": {
+        "TILT_DISABLE_ANALYTICS": "1",
+        "TILT_HOST": "0.0.0.0"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "compose-dev.yaml:48",
@@ -147,24 +206,60 @@
       "port": 5735,
       "port_in": "compose-dev.yaml:53",
       "ports": [
-        {"service": "tilt-ui", "port": 10350, "port_in": "compose-dev.yaml:50"},
-        {"service": "api", "port": 5734, "port_in": "compose-dev.yaml:52"},
-        {"service": "web", "port": 5735, "port_in": "compose-dev.yaml:53"}
+        {
+          "service": "tilt-ui",
+          "port": 10350,
+          "port_in": "compose-dev.yaml:50"
+        },
+        {
+          "service": "api",
+          "port": 5734,
+          "port_in": "compose-dev.yaml:52"
+        },
+        {
+          "service": "web",
+          "port": 5735,
+          "port_in": "compose-dev.yaml:53"
+        }
       ],
       "before": [
-        {"root": ".", "argv": ["ctlptl", "apply", "-f", "-"], "declared_in": "compose-dev.yaml:10"}
+        {
+          "root": ".",
+          "argv": [
+            "ctlptl",
+            "apply",
+            "-f",
+            "-"
+          ],
+          "declared_in": "compose-dev.yaml:10"
+        }
       ],
       "needs": {
         "services": [
-          {"name": "cluster", "at": "compose-dev.yaml:60"}
+          {
+            "name": "cluster",
+            "at": "compose-dev.yaml:60"
+          }
         ],
         "env": [
-          {"name": "TILT_DISABLE_ANALYTICS", "at": "compose-dev.yaml:43"},
-          {"name": "TILT_HOST", "at": "compose-dev.yaml:46"}
+          {
+            "name": "TILT_DISABLE_ANALYTICS",
+            "at": "compose-dev.yaml:43"
+          },
+          {
+            "name": "TILT_HOST",
+            "at": "compose-dev.yaml:46"
+          }
         ],
         "tools": [
-          {"name": "tilt", "at": "compose-dev.yaml:40"},
-          {"name": "docker", "at": "compose-dev.yaml:28"}
+          {
+            "name": "tilt",
+            "at": "compose-dev.yaml:40"
+          },
+          {
+            "name": "docker",
+            "at": "compose-dev.yaml:28"
+          }
         ]
       },
       "what": "Runs tilt up inside the tilt-up Compose container against the cluster container's kubeconfig volume, exposing ports 10350, 5734, and 5735.",
@@ -177,7 +272,13 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["docker", "compose", "-f", "compose-dev.yaml", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "compose-dev.yaml",
+        "up"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "compose-dev.yaml:1",
@@ -185,16 +286,34 @@
       "port": 5735,
       "port_in": "compose-dev.yaml:53",
       "ports": [
-        {"service": "tilt-ui", "port": 10350, "port_in": "compose-dev.yaml:50"},
-        {"service": "api", "port": 5734, "port_in": "compose-dev.yaml:52"},
-        {"service": "web", "port": 5735, "port_in": "compose-dev.yaml:53"}
+        {
+          "service": "tilt-ui",
+          "port": 10350,
+          "port_in": "compose-dev.yaml:50"
+        },
+        {
+          "service": "api",
+          "port": 5734,
+          "port_in": "compose-dev.yaml:52"
+        },
+        {
+          "service": "web",
+          "port": 5735,
+          "port_in": "compose-dev.yaml:53"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "COMPOSE_PROJECT_NAME", "at": "compose-dev.yaml:8"}
+          {
+            "name": "COMPOSE_PROJECT_NAME",
+            "at": "compose-dev.yaml:8"
+          }
         ],
         "tools": [
-          {"name": "docker compose", "at": "compose-dev.yaml:63"}
+          {
+            "name": "docker compose",
+            "at": "compose-dev.yaml:63"
+          }
         ]
       },
       "what": "Boots the containerized kind cluster and Tilt orchestrator together via Docker Compose.",
@@ -204,20 +323,34 @@
       "kind": "prepares",
       "unit": "api",
       "root": "api",
-      "argv": ["pip", "install", "-r", "requirements.txt"],
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "deploy/api.dockerfile:8",
       "has": "pip install -r requirements.txt",
       "needs": {
         "files": [
-          {"name": "api/requirements.txt", "at": "deploy/api.dockerfile:6"}
+          {
+            "name": "api/requirements.txt",
+            "at": "deploy/api.dockerfile:6"
+          }
         ],
         "env": [
-          {"name": "PIP_DISABLE_PIP_VERSION_CHECK", "at": "deploy/api.dockerfile:3"}
+          {
+            "name": "PIP_DISABLE_PIP_VERSION_CHECK",
+            "at": "deploy/api.dockerfile:3"
+          }
         ],
         "tools": [
-          {"name": "python", "at": "deploy/api.dockerfile:1"}
+          {
+            "name": "python",
+            "at": "deploy/api.dockerfile:1"
+          }
         ]
       },
       "what": "Installs Python dependencies (flask, python-avatars, werkzeug) for the Avatar API.",
@@ -227,7 +360,12 @@
       "kind": "prepares",
       "unit": "api",
       "root": ".",
-      "argv": ["pip", "install", "-r", "/app/requirements.txt"],
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "/app/requirements.txt"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Tiltfile:19",
@@ -235,11 +373,20 @@
       "inside": "Tiltfile:16",
       "needs": {
         "files": [
-          {"name": "api/requirements.txt", "at": "Tiltfile:20"}
+          {
+            "name": "api/requirements.txt",
+            "at": "Tiltfile:20"
+          }
         ],
         "tools": [
-          {"name": "tilt", "at": "Tiltfile:4"},
-          {"name": "python", "at": "deploy/api.dockerfile:1"}
+          {
+            "name": "tilt",
+            "at": "Tiltfile:4"
+          },
+          {
+            "name": "python",
+            "at": "deploy/api.dockerfile:1"
+          }
         ]
       },
       "what": "Re-installs Python dependencies inside the running tilt-avatar-api container when api/requirements.txt changes during Tilt live_update.",
@@ -250,7 +397,15 @@
       "kind": "builds",
       "unit": "api",
       "root": ".",
-      "argv": ["docker", "build", "-f", "deploy/api.dockerfile", "-t", "tilt-avatar-api", "."],
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "deploy/api.dockerfile",
+        "-t",
+        "tilt-avatar-api",
+        "."
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "deploy/api.dockerfile:1",
@@ -258,7 +413,10 @@
       "configured_in": "Tiltfile:14",
       "needs": {
         "tools": [
-          {"name": "docker", "at": "Tiltfile:11"}
+          {
+            "name": "docker",
+            "at": "Tiltfile:11"
+          }
         ]
       },
       "what": "Builds the tilt-avatar-api container image from the repository root build context.",
@@ -268,8 +426,16 @@
       "kind": "starts",
       "unit": "api",
       "root": ".",
-      "argv": ["flask", "run", "--host", "0.0.0.0"],
-      "env": {"FLASK_APP": "./api/app.py", "FLASK_ENV": "development"},
+      "argv": [
+        "flask",
+        "run",
+        "--host",
+        "0.0.0.0"
+      ],
+      "env": {
+        "FLASK_APP": "./api/app.py",
+        "FLASK_ENV": "development"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "deploy/api.dockerfile:15",
@@ -277,18 +443,39 @@
       "port": 5000,
       "port_in": "deploy/api.yaml:21",
       "before": [
-        {"root": "api", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "deploy/api.dockerfile:8"}
+        {
+          "root": "api",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "deploy/api.dockerfile:8"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "FLASK_APP", "at": "deploy/api.dockerfile:12"},
-          {"name": "FLASK_ENV", "at": "deploy/api.dockerfile:13"}
+          {
+            "name": "FLASK_APP",
+            "at": "deploy/api.dockerfile:12"
+          },
+          {
+            "name": "FLASK_ENV",
+            "at": "deploy/api.dockerfile:13"
+          }
         ],
         "commands": [
-          {"name": "pip install -r requirements.txt", "at": "deploy/api.dockerfile:8"}
+          {
+            "name": "pip install -r requirements.txt",
+            "at": "deploy/api.dockerfile:8"
+          }
         ],
         "tools": [
-          {"name": "python", "at": "deploy/api.dockerfile:1"}
+          {
+            "name": "python",
+            "at": "deploy/api.dockerfile:1"
+          }
         ]
       },
       "what": "Starts the Flask Avatar API server listening on 0.0.0.0:5000.",
@@ -298,22 +485,55 @@
       "kind": "debug",
       "unit": "api",
       "root": ".",
-      "argv": ["python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "-m", "flask", "run", "--host", "0.0.0.0", "--no-reload"],
-      "env": {"FLASK_APP": "./api/app.py", "FLASK_ENV": "development"},
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "0.0.0.0:5678",
+        "-m",
+        "flask",
+        "run",
+        "--host",
+        "0.0.0.0",
+        "--no-reload"
+      ],
+      "env": {
+        "FLASK_APP": "./api/app.py",
+        "FLASK_ENV": "development"
+      },
       "source": "proposal",
       "grade": "proposto",
       "port": 5000,
       "port_in": "deploy/api.yaml:21",
       "before": [
-        {"root": "api", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "deploy/api.dockerfile:8"}
+        {
+          "root": "api",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "deploy/api.dockerfile:8"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "FLASK_APP", "at": "deploy/api.dockerfile:12"},
-          {"name": "FLASK_ENV", "at": "deploy/api.dockerfile:13"}
+          {
+            "name": "FLASK_APP",
+            "at": "deploy/api.dockerfile:12"
+          },
+          {
+            "name": "FLASK_ENV",
+            "at": "deploy/api.dockerfile:13"
+          }
         ],
         "tools": [
-          {"name": "python", "at": "deploy/api.dockerfile:1"}
+          {
+            "name": "python",
+            "at": "deploy/api.dockerfile:1"
+          }
         ]
       },
       "rests_on": [
@@ -334,23 +554,43 @@
       "kind": "prepares",
       "unit": "web",
       "root": "web",
-      "argv": ["yarn", "install"],
+      "argv": [
+        "yarn",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "deploy/web.dockerfile:10",
       "has": "yarn install",
-      "also_in": ["Tiltfile:56"],
+      "also_in": [
+        "Tiltfile:56"
+      ],
       "needs": {
         "files": [
-          {"name": "web/package.json", "at": "deploy/web.dockerfile:8"},
-          {"name": "web/yarn.lock", "at": "deploy/web.dockerfile:8"}
+          {
+            "name": "web/package.json",
+            "at": "deploy/web.dockerfile:8"
+          },
+          {
+            "name": "web/yarn.lock",
+            "at": "deploy/web.dockerfile:8"
+          }
         ],
         "env": [
-          {"name": "YARN_CACHE_FOLDER", "at": "deploy/web.dockerfile:3"}
+          {
+            "name": "YARN_CACHE_FOLDER",
+            "at": "deploy/web.dockerfile:3"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "deploy/web.dockerfile:1"},
-          {"name": "yarn", "at": "deploy/web.dockerfile:10"}
+          {
+            "name": "node",
+            "at": "deploy/web.dockerfile:1"
+          },
+          {
+            "name": "yarn",
+            "at": "deploy/web.dockerfile:10"
+          }
         ]
       },
       "what": "Installs locked JavaScript dependencies for the React/Vite web frontend.",
@@ -360,20 +600,36 @@
       "kind": "builds",
       "unit": "web",
       "root": "web",
-      "argv": ["yarn", "build"],
+      "argv": [
+        "yarn",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:7",
       "has": "\"build\": \"vite build\"",
       "before": [
-        {"root": "web", "argv": ["yarn", "install"], "declared_in": "deploy/web.dockerfile:10"}
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "deploy/web.dockerfile:10"
+        }
       ],
       "needs": {
         "commands": [
-          {"name": "yarn install", "at": "deploy/web.dockerfile:10"}
+          {
+            "name": "yarn install",
+            "at": "deploy/web.dockerfile:10"
+          }
         ],
         "tools": [
-          {"name": "yarn", "at": "deploy/web.dockerfile:10"}
+          {
+            "name": "yarn",
+            "at": "deploy/web.dockerfile:10"
+          }
         ]
       },
       "what": "Bundles the React SPA into static production assets under web/dist/.",
@@ -383,14 +639,24 @@
       "kind": "builds",
       "unit": "web",
       "root": "web",
-      "argv": ["vite", "build"],
+      "argv": [
+        "vite",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:7",
       "has": "\"build\": \"vite build\"",
       "inside": "web/package.json:7",
       "before": [
-        {"root": "web", "argv": ["yarn", "install"], "declared_in": "deploy/web.dockerfile:10"}
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "deploy/web.dockerfile:10"
+        }
       ],
       "what": "The Vite production build invocation run by yarn build.",
       "in_daodan": "not measured"
@@ -399,7 +665,15 @@
       "kind": "builds",
       "unit": "web",
       "root": ".",
-      "argv": ["docker", "build", "-f", "deploy/web.dockerfile", "-t", "tilt-avatar-web", "."],
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "deploy/web.dockerfile",
+        "-t",
+        "tilt-avatar-web",
+        "."
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "deploy/web.dockerfile:1",
@@ -407,7 +681,10 @@
       "configured_in": "Tiltfile:49",
       "needs": {
         "tools": [
-          {"name": "docker", "at": "Tiltfile:46"}
+          {
+            "name": "docker",
+            "at": "Tiltfile:46"
+          }
         ]
       },
       "what": "Builds the tilt-avatar-web container image from the repository root build context.",
@@ -419,7 +696,10 @@
       "interface": "Web app",
       "surface": "web",
       "root": "web",
-      "argv": ["yarn", "dev"],
+      "argv": [
+        "yarn",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "deploy/web.dockerfile:15",
@@ -428,21 +708,43 @@
       "port": 5173,
       "port_in": "Tiltfile:71",
       "before": [
-        {"root": "web", "argv": ["yarn", "install"], "declared_in": "deploy/web.dockerfile:10"}
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "deploy/web.dockerfile:10"
+        }
       ],
       "needs": {
         "services": [
-          {"name": "api", "at": "web/vite.config.js:18"}
+          {
+            "name": "api",
+            "at": "web/vite.config.js:18"
+          }
         ],
         "env": [
-          {"name": "VITE_CLIENT_PORT", "at": "web/vite.config.js:14"}
+          {
+            "name": "VITE_CLIENT_PORT",
+            "at": "web/vite.config.js:14"
+          }
         ],
         "commands": [
-          {"name": "yarn install", "at": "deploy/web.dockerfile:10"}
+          {
+            "name": "yarn install",
+            "at": "deploy/web.dockerfile:10"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "deploy/web.dockerfile:1"},
-          {"name": "yarn", "at": "deploy/web.dockerfile:15"}
+          {
+            "name": "node",
+            "at": "deploy/web.dockerfile:1"
+          },
+          {
+            "name": "yarn",
+            "at": "deploy/web.dockerfile:15"
+          }
         ]
       },
       "what": "Starts the Vite development server serving the Tilt Avatars SPA on port 5173 and proxying /api to http://api.",
@@ -455,7 +757,9 @@
       "interface": "Web app",
       "surface": "web",
       "root": "web",
-      "argv": ["vite"],
+      "argv": [
+        "vite"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:6",
@@ -465,14 +769,27 @@
       "port": 5173,
       "port_in": "Tiltfile:71",
       "before": [
-        {"root": "web", "argv": ["yarn", "install"], "declared_in": "deploy/web.dockerfile:10"}
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "deploy/web.dockerfile:10"
+        }
       ],
       "needs": {
         "services": [
-          {"name": "api", "at": "web/vite.config.js:18"}
+          {
+            "name": "api",
+            "at": "web/vite.config.js:18"
+          }
         ],
         "env": [
-          {"name": "VITE_CLIENT_PORT", "at": "web/vite.config.js:14"}
+          {
+            "name": "VITE_CLIENT_PORT",
+            "at": "web/vite.config.js:14"
+          }
         ]
       },
       "what": "The Vite dev server invocation declared as the dev script in web/package.json.",
@@ -484,22 +801,45 @@
       "interface": "Web app",
       "surface": "web",
       "root": "web",
-      "argv": ["yarn", "serve"],
+      "argv": [
+        "yarn",
+        "serve"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:8",
       "has": "\"serve\": \"vite preview\"",
       "port": null,
       "before": [
-        {"root": "web", "argv": ["yarn", "install"], "declared_in": "deploy/web.dockerfile:10"},
-        {"root": "web", "argv": ["yarn", "build"], "declared_in": "web/package.json:7"}
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "deploy/web.dockerfile:10"
+        },
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "build"
+          ],
+          "declared_in": "web/package.json:7"
+        }
       ],
       "needs": {
         "commands": [
-          {"name": "yarn build", "at": "web/package.json:7"}
+          {
+            "name": "yarn build",
+            "at": "web/package.json:7"
+          }
         ],
         "tools": [
-          {"name": "yarn", "at": "deploy/web.dockerfile:10"}
+          {
+            "name": "yarn",
+            "at": "deploy/web.dockerfile:10"
+          }
         ]
       },
       "what": "Serves the static production build from web/dist/ via the package.json serve script.",
@@ -512,7 +852,10 @@
       "interface": "Web app",
       "surface": "web",
       "root": "web",
-      "argv": ["vite", "preview"],
+      "argv": [
+        "vite",
+        "preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:8",
@@ -520,12 +863,29 @@
       "inside": "web/package.json:8",
       "port": null,
       "before": [
-        {"root": "web", "argv": ["yarn", "install"], "declared_in": "deploy/web.dockerfile:10"},
-        {"root": "web", "argv": ["yarn", "build"], "declared_in": "web/package.json:7"}
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "deploy/web.dockerfile:10"
+        },
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "build"
+          ],
+          "declared_in": "web/package.json:7"
+        }
       ],
       "needs": {
         "commands": [
-          {"name": "yarn build", "at": "web/package.json:7"}
+          {
+            "name": "yarn build",
+            "at": "web/package.json:7"
+          }
         ]
       },
       "what": "The Vite preview server invocation run by yarn serve.",
@@ -538,26 +898,52 @@
       "interface": "Web app",
       "surface": "web",
       "root": "web",
-      "argv": ["node", "--inspect=0.0.0.0:9229", "node_modules/.bin/vite"],
+      "argv": [
+        "node",
+        "--inspect=0.0.0.0:9229",
+        "node_modules/.bin/vite"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 5173,
       "port_in": "Tiltfile:71",
       "before": [
-        {"root": "web", "argv": ["yarn", "install"], "declared_in": "deploy/web.dockerfile:10"}
+        {
+          "root": "web",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "deploy/web.dockerfile:10"
+        }
       ],
       "needs": {
         "services": [
-          {"name": "api", "at": "web/vite.config.js:18"}
+          {
+            "name": "api",
+            "at": "web/vite.config.js:18"
+          }
         ],
         "env": [
-          {"name": "VITE_CLIENT_PORT", "at": "web/vite.config.js:14"}
+          {
+            "name": "VITE_CLIENT_PORT",
+            "at": "web/vite.config.js:14"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "deploy/web.dockerfile:1"}
+          {
+            "name": "node",
+            "at": "deploy/web.dockerfile:1"
+          }
         ]
       },
-      "rests_on": ["web/package.json:6", "web/package.json:17", "deploy/web.dockerfile:1", "web/vite.config.js:4", "Tiltfile:71"],
+      "rests_on": [
+        "web/package.json:6",
+        "web/package.json:17",
+        "deploy/web.dockerfile:1",
+        "web/vite.config.js:4",
+        "Tiltfile:71"
+      ],
       "why": "No debug configuration is declared; node --inspect is the documented Node.js debugger convention for running the Vite dev server with an inspector attached.",
       "what": "Starts the Vite development server with the Node.js inspector listening on port 9229.",
       "in_daodan": "not measured"
@@ -567,68 +953,129 @@
     {
       "name": "FLASK_APP",
       "secret": false,
-      "units": ["api"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "api"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "deploy/api.dockerfile:15",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "dockerfile", "at": "deploy/api.dockerfile:12", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "deploy/api.dockerfile:12",
+          "how": "literal"
+        }
+      ],
       "what": "Path to the Flask application module (./api/app.py) loaded by flask run."
     },
     {
       "name": "FLASK_ENV",
       "secret": false,
-      "units": ["api"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "api"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "deploy/api.dockerfile:15",
       "required": false,
       "feature": "Flask development reloader and debug mode",
       "default_in": null,
-      "set_in": [{"where": "dockerfile", "at": "deploy/api.dockerfile:13", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "deploy/api.dockerfile:13",
+          "how": "literal"
+        }
+      ],
       "what": "Enables Flask 2.1 development mode with auto-reload inside the API container."
     },
     {
       "name": "PIP_DISABLE_PIP_VERSION_CHECK",
       "secret": false,
-      "units": ["api"],
-      "used_for": ["prepares", "builds"],
+      "units": [
+        "api"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
       "read_in": "deploy/api.dockerfile:8",
       "required": false,
       "feature": "suppress pip self-update version check",
       "default_in": null,
-      "set_in": [{"where": "dockerfile", "at": "deploy/api.dockerfile:3", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "deploy/api.dockerfile:3",
+          "how": "literal"
+        }
+      ],
       "what": "Disables pip's version check warning during container build."
     },
     {
       "name": "YARN_CACHE_FOLDER",
       "secret": false,
-      "units": ["web"],
-      "used_for": ["prepares", "builds"],
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
       "read_in": "deploy/web.dockerfile:10",
       "required": false,
       "feature": "BuildKit cache mount directory for Yarn",
       "default_in": null,
-      "set_in": [{"where": "dockerfile", "at": "deploy/web.dockerfile:3", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "deploy/web.dockerfile:3",
+          "how": "literal"
+        }
+      ],
       "what": "Directory where Yarn stores its cache inside the Docker BuildKit cache mount."
     },
     {
       "name": "VITE_CLIENT_PORT",
       "secret": false,
-      "units": ["web"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "web/vite.config.js:14",
       "required": false,
       "feature": "Vite HMR WebSocket port through Tilt port-forward",
       "default_in": "web/vite.config.js:14",
-      "set_in": [{"where": "deployment", "at": "deploy/web.yaml:21", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/web.yaml:21",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides Vite's Hot Module Replacement client port to 5735 so browser WebSockets match Tilt's host port forward."
     },
     {
       "name": "COMPOSE_PROJECT_NAME",
       "secret": false,
       "units": [],
-      "used_for": ["prepares", "starts"],
-      "read_in": ["compose-dev.yaml:8", "compose-dev.yaml:75"],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "read_in": [
+        "compose-dev.yaml:8",
+        "compose-dev.yaml:75"
+      ],
       "required": false,
       "feature": "kind Docker network naming and tilt-up container exec lookup",
       "default_in": null,
@@ -639,36 +1086,61 @@
       "name": "KIND_EXPERIMENTAL_DOCKER_NETWORK",
       "secret": false,
       "units": [],
-      "used_for": ["prepares", "starts"],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
       "read_in": "compose-dev.yaml:10",
       "required": false,
       "feature": "attaching kind cluster to the Compose default network",
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "compose-dev.yaml:8", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose-dev.yaml:8",
+          "how": "reference"
+        }
+      ],
       "what": "Experimental kind variable selecting the Docker network attached to the cluster created by ctlptl."
     },
     {
       "name": "TILT_DISABLE_ANALYTICS",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "compose-dev.yaml:48",
       "required": false,
       "feature": "disable Tilt telemetry",
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "compose-dev.yaml:43", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose-dev.yaml:43",
+          "how": "literal"
+        }
+      ],
       "what": "Disables Tilt analytics inside the tilt-up Compose container."
     },
     {
       "name": "TILT_HOST",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "compose-dev.yaml:48",
       "required": false,
       "feature": "expose Tilt web UI on container network interface",
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "compose-dev.yaml:46", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose-dev.yaml:46",
+          "how": "literal"
+        }
+      ],
       "what": "Binds the Tilt web UI/API to 0.0.0.0 inside the tilt-up Compose container so host port 10350 can reach it."
     }
   ],

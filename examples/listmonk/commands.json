@@ -8,7 +8,11 @@
       "kind": "tests",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["go", "test", "./..."],
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
       "runner": "go test",
       "scope": "unit",
       "source": "project",
@@ -16,7 +20,12 @@
       "declared_in": "Makefile:118",
       "has": "go test ./...",
       "needs": {
-        "tools": [{"name": "go", "at": "go.mod:3"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
       },
       "what": "Runs all Go unit tests across cmd, internal, and models (and PostgreSQL integration tests in internal/subimporter when LISTMONK_TEST_DB is set).",
       "note": "Without LISTMONK_TEST_DB, the PostgreSQL integration tests in internal/subimporter/importer_test.go skip automatically.",
@@ -27,7 +36,10 @@
       "unit": "listmonk-tests",
       "interface": "Admin web app",
       "root": "tests",
-      "argv": ["playwright", "test"],
+      "argv": [
+        "playwright",
+        "test"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "source": "project",
@@ -39,31 +51,82 @@
       "port_in": "tests/playwright.config.js:5",
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["make", "build-frontend"], "declared_in": "tests/README.md:21"},
-        {"root": ".", "argv": ["make", "build"], "declared_in": "tests/README.md:22"},
-        {"root": "tests", "argv": ["bun", "install"], "declared_in": "tests/README.md:24"},
-        {"root": "tests", "argv": ["bun", "playwright", "install", "--with-deps", "chromium"], "declared_in": "tests/README.md:25"}
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build-frontend"
+          ],
+          "declared_in": "tests/README.md:21"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": "tests/README.md:22"
+        },
+        {
+          "root": "tests",
+          "argv": [
+            "bun",
+            "install"
+          ],
+          "declared_in": "tests/README.md:24"
+        },
+        {
+          "root": "tests",
+          "argv": [
+            "bun",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": "tests/README.md:25"
+        }
       ],
       "needs": {
         "services": [
-          {"name": "postgresql", "at": "tests/helpers.js:68"},
-          {"name": "mailhog", "at": "tests/playwright.config.js:6"}
+          {
+            "name": "postgresql",
+            "at": "tests/helpers.js:68"
+          },
+          {
+            "name": "mailhog",
+            "at": "tests/playwright.config.js:6"
+          }
         ],
         "tools": [
-          {"name": "bun", "at": "tests/README.md:26"},
-          {"name": "psql", "at": "tests/helpers.js:79"}
+          {
+            "name": "bun",
+            "at": "tests/README.md:26"
+          },
+          {
+            "name": "psql",
+            "at": "tests/helpers.js:79"
+          }
         ]
       },
       "what": "Runs the Playwright E2E browser suite against a freshly installed PostgreSQL database, listmonk binary on port 9000, and MailHog.",
       "note": "Wipes and reinstalls the configured database schema via ./listmonk --install --yes (tests/playwright.config.js:28, tests/helpers.js:106).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/knadh/listmonk",
+        "listmonk-admin"
+      ]
     },
     {
       "kind": "tests",
       "unit": "listmonk-tests",
       "interface": "Admin web app",
       "root": "tests",
-      "argv": ["playwright", "test", "--ui"],
+      "argv": [
+        "playwright",
+        "test",
+        "--ui"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "interactive": true,
@@ -77,28 +140,53 @@
       "surface": "web",
       "needs": {
         "services": [
-          {"name": "postgresql", "at": "tests/helpers.js:68"},
-          {"name": "mailhog", "at": "tests/playwright.config.js:6"}
+          {
+            "name": "postgresql",
+            "at": "tests/helpers.js:68"
+          },
+          {
+            "name": "mailhog",
+            "at": "tests/playwright.config.js:6"
+          }
         ],
         "tools": [
-          {"name": "bun", "at": "tests/README.md:34"},
-          {"name": "psql", "at": "tests/helpers.js:79"}
+          {
+            "name": "bun",
+            "at": "tests/README.md:34"
+          },
+          {
+            "name": "psql",
+            "at": "tests/helpers.js:79"
+          }
         ]
       },
       "what": "Opens the interactive Playwright UI runner for the admin E2E test suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/knadh/listmonk",
+        "listmonk-admin"
+      ]
     },
     {
       "kind": "prepares",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["go", "install", "github.com/knadh/stuffbin/..."],
+      "argv": [
+        "go",
+        "install",
+        "github.com/knadh/stuffbin/..."
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:57",
       "has": "go install github.com/knadh/stuffbin/...",
       "needs": {
-        "tools": [{"name": "go", "at": "go.mod:3"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
       },
       "what": "Installs the stuffbin CLI tool used to embed static assets into the compiled listmonk binary.",
       "in_daodan": "not measured"
@@ -107,7 +195,14 @@
       "kind": "prepares",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["./listmonk", "--install", "--idempotent", "--yes", "--config", "''"],
+      "argv": [
+        "./listmonk",
+        "--install",
+        "--idempotent",
+        "--yes",
+        "--config",
+        "''"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -115,13 +210,33 @@
       "has": "--install --idempotent --yes",
       "inside": "docker-compose.yml",
       "needs": {
-        "services": [{"name": "postgresql", "at": "docker-compose.yml:21"}],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "docker-compose.yml:21"
+          }
+        ],
         "env": [
-          {"name": "LISTMONK_db__host", "at": "docker-compose.yml:32"},
-          {"name": "LISTMONK_db__port", "at": "docker-compose.yml:33"},
-          {"name": "LISTMONK_db__user", "at": "docker-compose.yml:29"},
-          {"name": "LISTMONK_db__password", "at": "docker-compose.yml:30"},
-          {"name": "LISTMONK_db__database", "at": "docker-compose.yml:31"}
+          {
+            "name": "LISTMONK_db__host",
+            "at": "docker-compose.yml:32"
+          },
+          {
+            "name": "LISTMONK_db__port",
+            "at": "docker-compose.yml:33"
+          },
+          {
+            "name": "LISTMONK_db__user",
+            "at": "docker-compose.yml:29"
+          },
+          {
+            "name": "LISTMONK_db__password",
+            "at": "docker-compose.yml:30"
+          },
+          {
+            "name": "LISTMONK_db__database",
+            "at": "docker-compose.yml:31"
+          }
         ]
       },
       "what": "Idempotently installs the PostgreSQL schema, seed data, and optional Super Admin user on first start.",
@@ -131,16 +246,30 @@
       "kind": "prepares",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["./listmonk", "--upgrade", "--yes", "--config", "''"],
+      "argv": [
+        "./listmonk",
+        "--upgrade",
+        "--yes",
+        "--config",
+        "''"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker-compose.yml:22",
       "has": "--upgrade --yes",
       "inside": "docker-compose.yml",
-      "also_in": ["listmonk@.service:14", "listmonk-simple.service:16"],
+      "also_in": [
+        "listmonk@.service:14",
+        "listmonk-simple.service:16"
+      ],
       "needs": {
-        "services": [{"name": "postgresql", "at": "docker-compose.yml:21"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "docker-compose.yml:21"
+          }
+        ]
       },
       "what": "Runs pending sequential database schema migrations non-interactively.",
       "in_daodan": "not measured"
@@ -149,17 +278,32 @@
       "kind": "prepares",
       "unit": "listmonk-admin",
       "root": "static/admin",
-      "argv": ["bun", "install", "--frozen-lockfile"],
+      "argv": [
+        "bun",
+        "install",
+        "--frozen-lockfile"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:80",
       "has": "bun install --frozen-lockfile",
       "needs": {
         "files": [
-          {"name": "static/admin/package.json", "at": "Makefile:79"},
-          {"name": "static/admin/bun.lock", "at": "Makefile:79"}
+          {
+            "name": "static/admin/package.json",
+            "at": "Makefile:79"
+          },
+          {
+            "name": "static/admin/bun.lock",
+            "at": "Makefile:79"
+          }
         ],
-        "tools": [{"name": "bun", "at": "Makefile:80"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": "Makefile:80"
+          }
+        ]
       },
       "what": "Installs SSR admin frontend dependencies from static/admin/bun.lock.",
       "in_daodan": "not measured"
@@ -168,17 +312,32 @@
       "kind": "prepares",
       "unit": "@listmonk/email-builder",
       "root": "static/admin/assets/js/email-builder",
-      "argv": ["bun", "install", "--frozen-lockfile"],
+      "argv": [
+        "bun",
+        "install",
+        "--frozen-lockfile"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:100",
       "has": "bun install --frozen-lockfile",
       "needs": {
         "files": [
-          {"name": "static/admin/assets/js/email-builder/package.json", "at": "Makefile:99"},
-          {"name": "static/admin/assets/js/email-builder/bun.lock", "at": "Makefile:99"}
+          {
+            "name": "static/admin/assets/js/email-builder/package.json",
+            "at": "Makefile:99"
+          },
+          {
+            "name": "static/admin/assets/js/email-builder/bun.lock",
+            "at": "Makefile:99"
+          }
         ],
-        "tools": [{"name": "bun", "at": "Makefile:100"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": "Makefile:100"
+          }
+        ]
       },
       "what": "Installs visual email builder dependencies from bun.lock.",
       "in_daodan": "not measured"
@@ -186,16 +345,35 @@
     {
       "kind": "prepares",
       "unit": "scripts",
-      "targets": ["listmonk-admin"],
+      "targets": [
+        "listmonk-admin"
+      ],
       "root": ".",
-      "argv": ["python3", "scripts/build-icons.py", "--icons", "static/admin/icons.txt", "--out", "static/admin/assets/static/icons.svg"],
+      "argv": [
+        "python3",
+        "scripts/build-icons.py",
+        "--icons",
+        "static/admin/icons.txt",
+        "--out",
+        "static/admin/assets/static/icons.svg"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:85",
       "has": "scripts/build-icons.py",
       "needs": {
-        "files": [{"name": "static/admin/icons.txt", "at": "Makefile:84"}],
-        "tools": [{"name": "python3", "at": "Makefile:85"}]
+        "files": [
+          {
+            "name": "static/admin/icons.txt",
+            "at": "Makefile:84"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python3",
+            "at": "Makefile:85"
+          }
+        ]
       },
       "what": "Downloads Feather icons from GitHub and generates the static/admin/assets/static/icons.svg sprite.",
       "in_daodan": "not measured"
@@ -204,15 +382,28 @@
       "kind": "prepares",
       "unit": "listmonk-tests",
       "root": "tests",
-      "argv": ["bun", "install"],
+      "argv": [
+        "bun",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "tests/README.md:24",
       "has": "bun install",
       "needs": {
-        "files": [{"name": "tests/package.json", "at": "tests/package.json:1"}],
-        "tools": [{"name": "bun", "at": "tests/README.md:24"}]
+        "files": [
+          {
+            "name": "tests/package.json",
+            "at": "tests/package.json:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": "tests/README.md:24"
+          }
+        ]
       },
       "what": "Installs Playwright E2E test dependencies.",
       "in_daodan": "not measured"
@@ -221,14 +412,25 @@
       "kind": "prepares",
       "unit": "listmonk-tests",
       "root": "tests",
-      "argv": ["bun", "playwright", "install", "--with-deps", "chromium"],
+      "argv": [
+        "bun",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "tests/README.md:25",
       "has": "bun playwright install --with-deps chromium",
       "needs": {
-        "commands": [{"name": "bun install", "at": "tests/README.md:24"}]
+        "commands": [
+          {
+            "name": "bun install",
+            "at": "tests/README.md:24"
+          }
+        ]
       },
       "what": "Installs Playwright's Chromium browser binary and Linux system libraries.",
       "in_daodan": "not measured"
@@ -237,13 +439,22 @@
       "kind": "prepares",
       "unit": "docs/docs",
       "root": ".",
-      "argv": ["pip", "install", "mkdocs-material"],
+      "argv": [
+        "pip",
+        "install",
+        "mkdocs-material"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/github-pages.yml:26",
       "has": "pip install mkdocs-material",
       "needs": {
-        "tools": [{"name": "python", "at": ".github/workflows/github-pages.yml:23"}]
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/github-pages.yml:23"
+          }
+        ]
       },
       "what": "Installs MkDocs Material in CI before building the documentation site.",
       "in_daodan": "not measured"
@@ -252,15 +463,29 @@
       "kind": "builds",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["go", "build", "-o", "${BIN}", "-ldflags=-s -w -X 'main.buildString=${BUILDSTR}' -X 'main.versionString=${VERSION}'", "./cmd"],
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "${BIN}",
+        "-ldflags=-s -w -X 'main.buildString=${BUILDSTR}' -X 'main.versionString=${VERSION}'",
+        "./cmd"
+      ],
       "shell": true,
-      "env": {"CGO_ENABLED": "0"},
+      "env": {
+        "CGO_ENABLED": "0"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:65",
       "has": "CGO_ENABLED=0 go build",
       "needs": {
-        "tools": [{"name": "go", "at": "go.mod:3"}]
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
       },
       "what": "Compiles the static Go backend binary ./listmonk from ./cmd.",
       "in_daodan": "not measured"
@@ -269,16 +494,28 @@
       "kind": "builds",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["make", "dist"],
+      "argv": [
+        "make",
+        "dist"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:123",
       "has": "dist: $(STUFFBIN) build build-frontend",
       "needs": {
         "tools": [
-          {"name": "go", "at": "go.mod:3"},
-          {"name": "bun", "at": "Makefile:80"},
-          {"name": "python3", "at": "Makefile:85"}
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "Makefile:80"
+          },
+          {
+            "name": "python3",
+            "at": "Makefile:85"
+          }
         ]
       },
       "what": "Builds the visual editor, SSR admin bundle, Go binary, and embeds all static assets into ./listmonk via stuffbin.",
@@ -288,17 +525,32 @@
       "kind": "builds",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["make", "dist"],
+      "argv": [
+        "make",
+        "dist"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-sanity.yml:34",
       "has": "run: make dist",
-      "also_in": [".github/workflows/nightly.yml:95", ".github/workflows/release.yml:52"],
+      "also_in": [
+        ".github/workflows/nightly.yml:95",
+        ".github/workflows/release.yml:52"
+      ],
       "needs": {
         "tools": [
-          {"name": "go", "at": ".github/workflows/build-sanity.yml:19"},
-          {"name": "bun", "at": ".github/workflows/build-sanity.yml:24"},
-          {"name": "python", "at": ".github/workflows/build-sanity.yml:29"}
+          {
+            "name": "go",
+            "at": ".github/workflows/build-sanity.yml:19"
+          },
+          {
+            "name": "bun",
+            "at": ".github/workflows/build-sanity.yml:24"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/build-sanity.yml:29"
+          }
         ]
       },
       "what": "Builds and stuffs the full listmonk distribution binary in GitHub Actions.",
@@ -308,7 +560,16 @@
       "kind": "builds",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["$(STUFFBIN)", "-a", "stuff", "-in", "${BIN}", "-out", "${BIN}", "${STATIC}"],
+      "argv": [
+        "$(STUFFBIN)",
+        "-a",
+        "stuff",
+        "-in",
+        "${BIN}",
+        "-out",
+        "${BIN}",
+        "${STATIC}"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -316,8 +577,14 @@
       "has": "$(STUFFBIN) -a stuff",
       "needs": {
         "commands": [
-          {"name": "go install github.com/knadh/stuffbin/...", "at": "Makefile:57"},
-          {"name": "make build-frontend", "at": "Makefile:96"}
+          {
+            "name": "go install github.com/knadh/stuffbin/...",
+            "at": "Makefile:57"
+          },
+          {
+            "name": "make build-frontend",
+            "at": "Makefile:96"
+          }
         ]
       },
       "what": "Packs config.toml.sample, schema.sql, queries, permissions.json, templates, static/admin/dist, and i18n into the compiled binary.",
@@ -327,14 +594,28 @@
       "kind": "builds",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["docker", "build", "."],
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:1",
       "has": "FROM alpine:latest",
       "needs": {
-        "files": [{"name": "listmonk", "at": "Dockerfile:10"}],
-        "tools": [{"name": "docker", "at": "Dockerfile:1"}]
+        "files": [
+          {
+            "name": "listmonk",
+            "at": "Dockerfile:10"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:1"
+          }
+        ]
       },
       "what": "Builds the production Alpine container image packaging the compiled listmonk binary.",
       "in_daodan": "not measured"
@@ -343,13 +624,24 @@
       "kind": "builds",
       "unit": "github.com/knadh/listmonk",
       "root": ".",
-      "argv": ["docker", "compose", "-f", "dev/docker-compose.yml", "build"],
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "dev/docker-compose.yml",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:145",
       "has": "docker compose -f dev/docker-compose.yml build",
       "needs": {
-        "tools": [{"name": "docker", "at": "Makefile:145"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:145"
+          }
+        ]
       },
       "what": "Builds the Docker development environment image (Go + Bun + Python + psql).",
       "in_daodan": "not measured"
@@ -358,19 +650,57 @@
       "kind": "builds",
       "unit": "listmonk-admin",
       "root": "static/admin",
-      "argv": ["bun", "./build.mjs"],
+      "argv": [
+        "bun",
+        "./build.mjs"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "static/admin/package.json:8",
       "has": "\"build\": \"bun ./build.mjs\"",
-      "also_in": ["Makefile:92"],
+      "also_in": [
+        "Makefile:92"
+      ],
       "before": [
-        {"root": "static/admin/assets/js/email-builder", "argv": ["bun", "--bun", "run", "build"], "declared_in": "Makefile:104"},
-        {"root": ".", "argv": ["python3", "scripts/build-icons.py", "--icons", "static/admin/icons.txt", "--out", "static/admin/assets/static/icons.svg"], "declared_in": "Makefile:85"},
-        {"root": "static/admin", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Makefile:80"}
+        {
+          "root": "static/admin/assets/js/email-builder",
+          "argv": [
+            "bun",
+            "--bun",
+            "run",
+            "build"
+          ],
+          "declared_in": "Makefile:104"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "scripts/build-icons.py",
+            "--icons",
+            "static/admin/icons.txt",
+            "--out",
+            "static/admin/assets/static/icons.svg"
+          ],
+          "declared_in": "Makefile:85"
+        },
+        {
+          "root": "static/admin",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Makefile:80"
+        }
       ],
       "needs": {
-        "tools": [{"name": "bun", "at": "static/admin/package.json:8"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": "static/admin/package.json:8"
+          }
+        ]
       },
       "what": "Bundles the Alpine.js admin frontend assets, copies email-builder and Oat/ALTCHA assets, and gzip-compresses dist/.",
       "in_daodan": "not measured"
@@ -379,14 +709,23 @@
       "kind": "builds",
       "unit": "listmonk-admin",
       "root": "static/admin",
-      "argv": ["bun", "./build.mjs", "--watch"],
+      "argv": [
+        "bun",
+        "./build.mjs",
+        "--watch"
+      ],
       "interactive": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "static/admin/package.json:9",
       "has": "\"watch\": \"bun ./build.mjs --watch\"",
       "needs": {
-        "tools": [{"name": "bun", "at": "static/admin/package.json:9"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": "static/admin/package.json:9"
+          }
+        ]
       },
       "what": "Watches static/admin/assets for changes and rebuilds static/admin/dist incrementally.",
       "in_daodan": "not measured"
@@ -395,17 +734,35 @@
       "kind": "builds",
       "unit": "@listmonk/email-builder",
       "root": "static/admin/assets/js/email-builder",
-      "argv": ["vite", "build"],
+      "argv": [
+        "vite",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "static/admin/assets/js/email-builder/package.json:7",
       "has": "\"build\": \"vite build\"",
-      "also_in": ["Makefile:104"],
+      "also_in": [
+        "Makefile:104"
+      ],
       "before": [
-        {"root": "static/admin/assets/js/email-builder", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Makefile:100"}
+        {
+          "root": "static/admin/assets/js/email-builder",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Makefile:100"
+        }
       ],
       "needs": {
-        "tools": [{"name": "bun", "at": "static/admin/assets/js/email-builder/package.json:50"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": "static/admin/assets/js/email-builder/package.json:50"
+          }
+        ]
       },
       "what": "Compiles the React/TypeScript visual email editor into dist/email-builder.umd.js.",
       "in_daodan": "not measured"
@@ -414,16 +771,36 @@
       "kind": "builds",
       "unit": "docs/docs",
       "root": ".",
-      "argv": ["mkdocs", "build", "-f", "docs/docs/mkdocs.yml", "-d", "../publish/docs"],
+      "argv": [
+        "mkdocs",
+        "build",
+        "-f",
+        "docs/docs/mkdocs.yml",
+        "-d",
+        "../publish/docs"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/github-pages.yml:53",
       "has": "mkdocs build -f docs/docs/mkdocs.yml",
       "before": [
-        {"root": ".", "argv": ["pip", "install", "mkdocs-material"], "declared_in": ".github/workflows/github-pages.yml:26"}
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "mkdocs-material"
+          ],
+          "declared_in": ".github/workflows/github-pages.yml:26"
+        }
       ],
       "needs": {
-        "files": [{"name": "docs/docs/mkdocs.yml", "at": ".github/workflows/github-pages.yml:53"}]
+        "files": [
+          {
+            "name": "docs/docs/mkdocs.yml",
+            "at": ".github/workflows/github-pages.yml:53"
+          }
+        ]
       },
       "what": "Builds the MkDocs Material documentation site into docs/publish/docs.",
       "in_daodan": "not measured"
@@ -432,13 +809,26 @@
       "kind": "builds",
       "unit": "docs/docs",
       "root": ".",
-      "argv": ["hugo", "-s", "docs/site", "-d", "../publish", "--gc", "--minify"],
+      "argv": [
+        "hugo",
+        "-s",
+        "docs/site",
+        "-d",
+        "../publish",
+        "--gc",
+        "--minify"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/github-pages.yml:48",
       "has": "hugo -s docs/site -d ../publish",
       "needs": {
-        "tools": [{"name": "hugo", "at": ".github/workflows/github-pages.yml:29"}]
+        "tools": [
+          {
+            "name": "hugo",
+            "at": ".github/workflows/github-pages.yml:29"
+          }
+        ]
       },
       "what": "Builds the Hugo marketing landing site into docs/publish.",
       "in_daodan": "not measured"
@@ -448,7 +838,10 @@
       "unit": "github.com/knadh/listmonk",
       "interface": "Admin web app",
       "root": ".",
-      "argv": ["make", "run"],
+      "argv": [
+        "make",
+        "run"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:72",
@@ -457,21 +850,44 @@
       "port_in": "config.toml.sample:6",
       "surface": "web",
       "before": [
-        {"root": "static/admin", "argv": ["bun", "run", "build"], "declared_in": "Makefile:92"}
+        {
+          "root": "static/admin",
+          "argv": [
+            "bun",
+            "run",
+            "build"
+          ],
+          "declared_in": "Makefile:92"
+        }
       ],
       "needs": {
-        "services": [{"name": "postgresql", "at": "config.toml.sample:9"}],
-        "tools": [{"name": "go", "at": "go.mod:3"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "config.toml.sample:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
       },
       "what": "Builds frontend assets, optionally runs idempotent DB install when DEV_CONFIG is set, and starts the listmonk server via go run ./cmd.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "listmonk-admin"
+      ]
     },
     {
       "kind": "starts",
       "unit": "github.com/knadh/listmonk",
       "interface": "Admin web app",
       "root": ".",
-      "argv": ["./listmonk"],
+      "argv": [
+        "./listmonk"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:26",
@@ -480,7 +896,12 @@
       "port_in": "Dockerfile:20",
       "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "cmd/init.go:385"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "cmd/init.go:385"
+          }
+        ]
       },
       "what": "Starts the compiled listmonk server (serving the SSR admin UI, public subscriber site, REST API, and background campaign/bounce workers) on port 9000.",
       "in_daodan": "not measured"
@@ -490,7 +911,9 @@
       "unit": "github.com/knadh/listmonk",
       "interface": "Public subscriber site",
       "root": ".",
-      "argv": ["./listmonk"],
+      "argv": [
+        "./listmonk"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:26",
@@ -499,7 +922,12 @@
       "port_in": "Dockerfile:20",
       "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "cmd/init.go:385"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "cmd/init.go:385"
+          }
+        ]
       },
       "what": "Starts the compiled listmonk server serving the public subscriber forms, opt-in, unsubscribe/privacy, and archive pages on port 9000.",
       "in_daodan": "not measured"
@@ -509,19 +937,36 @@
       "unit": "github.com/knadh/listmonk",
       "interface": "Admin web app",
       "root": ".",
-      "argv": ["/usr/bin/listmonk", "--config", "/etc/listmonk/%i.toml", "$SYSTEMD_LISTMONK_ARGS"],
+      "argv": [
+        "/usr/bin/listmonk",
+        "--config",
+        "/etc/listmonk/%i.toml",
+        "$SYSTEMD_LISTMONK_ARGS"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "listmonk@.service:15",
       "has": "ExecStart=/usr/bin/listmonk --config /etc/listmonk/%i.toml",
-      "also_in": ["listmonk-simple.service:17"],
+      "also_in": [
+        "listmonk-simple.service:17"
+      ],
       "port": 9000,
       "port_in": "config.toml.sample:6",
       "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "listmonk@.service:7"}],
-        "env": [{"name": "SYSTEMD_LISTMONK_ARGS", "at": "listmonk@.service:15"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "listmonk@.service:7"
+          }
+        ],
+        "env": [
+          {
+            "name": "SYSTEMD_LISTMONK_ARGS",
+            "at": "listmonk@.service:15"
+          }
+        ]
       },
       "what": "Starts a systemd-managed listmonk instance after running --upgrade --yes.",
       "in_daodan": "not measured"
@@ -531,7 +976,9 @@
       "unit": "@listmonk/email-builder",
       "interface": "Visual email editor",
       "root": "static/admin/assets/js/email-builder",
-      "argv": ["vite"],
+      "argv": [
+        "vite"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "static/admin/assets/js/email-builder/package.json:6",
@@ -539,7 +986,12 @@
       "port": null,
       "surface": "web",
       "needs": {
-        "tools": [{"name": "bun", "at": "static/admin/assets/js/email-builder/package.json:50"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": "static/admin/assets/js/email-builder/package.json:50"
+          }
+        ]
       },
       "what": "Starts the Vite development server for standalone development of the visual email editor.",
       "in_daodan": "not measured"
@@ -549,7 +1001,10 @@
       "unit": "@listmonk/email-builder",
       "interface": "Visual email editor",
       "root": "static/admin/assets/js/email-builder",
-      "argv": ["vite", "preview"],
+      "argv": [
+        "vite",
+        "preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "static/admin/assets/js/email-builder/package.json:8",
@@ -557,7 +1012,12 @@
       "port": null,
       "surface": "web",
       "needs": {
-        "commands": [{"name": "vite build", "at": "static/admin/assets/js/email-builder/package.json:7"}]
+        "commands": [
+          {
+            "name": "vite build",
+            "at": "static/admin/assets/js/email-builder/package.json:7"
+          }
+        ]
       },
       "what": "Previews the built visual email editor bundle locally via Vite.",
       "in_daodan": "not measured"
@@ -568,18 +1028,35 @@
       "whole_system": true,
       "interface": "Admin web app",
       "root": ".",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "docker-compose.yml:12",
       "has": "image: listmonk/listmonk:latest",
       "ports": [
-        {"service": "app", "port": 9000, "port_in": "docker-compose.yml:16"},
-        {"service": "db", "port": 5432, "port_in": "docker-compose.yml:51"}
+        {
+          "service": "app",
+          "port": 9000,
+          "port_in": "docker-compose.yml:16"
+        },
+        {
+          "service": "db",
+          "port": 5432,
+          "port_in": "docker-compose.yml:51"
+        }
       ],
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "docker-compose.yml:12"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yml:12"
+          }
+        ]
       },
       "what": "Starts the production listmonk container and PostgreSQL 17 database together, installing and upgrading the schema automatically.",
       "in_daodan": "not measured"
@@ -590,20 +1067,49 @@
       "whole_system": true,
       "interface": "Admin web app",
       "root": ".",
-      "argv": ["docker", "compose", "-f", "dev/docker-compose.yml", "up", "-d", "--wait"],
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "dev/docker-compose.yml",
+        "up",
+        "-d",
+        "--wait"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:150",
       "has": "docker compose -f dev/docker-compose.yml up -d --wait",
       "ports": [
-        {"service": "dev", "port": 9000, "port_in": "dev/docker-compose.yml:45"},
-        {"service": "mailhog-smtp", "port": 1025, "port_in": "dev/docker-compose.yml:46"},
-        {"service": "mailhog-ui", "port": 8025, "port_in": "dev/docker-compose.yml:47"},
-        {"service": "adminer", "port": 8070, "port_in": "dev/docker-compose.yml:6"}
+        {
+          "service": "dev",
+          "port": 9000,
+          "port_in": "dev/docker-compose.yml:45"
+        },
+        {
+          "service": "mailhog-smtp",
+          "port": 1025,
+          "port_in": "dev/docker-compose.yml:46"
+        },
+        {
+          "service": "mailhog-ui",
+          "port": 8025,
+          "port_in": "dev/docker-compose.yml:47"
+        },
+        {
+          "service": "adminer",
+          "port": 8070,
+          "port_in": "dev/docker-compose.yml:6"
+        }
       ],
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "Makefile:150"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:150"
+          }
+        ]
       },
       "what": "Starts the development stack (PostgreSQL 18, MailHog, Adminer, and the dev container where make run or Playwright tests execute).",
       "in_daodan": "not measured"
@@ -613,20 +1119,50 @@
       "unit": "github.com/knadh/listmonk",
       "interface": "Admin web app",
       "root": ".",
-      "argv": ["dlv", "debug", "./cmd", "--", "--config", "config.toml"],
+      "argv": [
+        "dlv",
+        "debug",
+        "./cmd",
+        "--",
+        "--config",
+        "config.toml"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 9000,
       "port_in": "config.toml.sample:6",
       "surface": "web",
       "before": [
-        {"root": "static/admin", "argv": ["bun", "run", "build"], "declared_in": "Makefile:92"}
+        {
+          "root": "static/admin",
+          "argv": [
+            "bun",
+            "run",
+            "build"
+          ],
+          "declared_in": "Makefile:92"
+        }
       ],
       "needs": {
-        "services": [{"name": "postgresql", "at": "cmd/init.go:385"}],
-        "tools": [{"name": "dlv", "at": "go.mod:3"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "cmd/init.go:385"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dlv",
+            "at": "go.mod:3"
+          }
+        ]
       },
-      "rests_on": ["cmd/main.go:206", "config.toml.sample:6", "go.mod:1", "Makefile:69"],
+      "rests_on": [
+        "cmd/main.go:206",
+        "config.toml.sample:6",
+        "go.mod:1",
+        "Makefile:69"
+      ],
       "why": "No debug configuration is declared in the repository; Delve (dlv debug ./cmd) is the standard Go debugger matching Makefile's go run ./cmd start.",
       "what": "Starts the listmonk Go backend under the Delve debugger.",
       "note": "Delve (dlv) must be installed separately.",
@@ -637,160 +1173,360 @@
     {
       "name": "LISTMONK_app__address",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:1156"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:1156"
+      ],
       "required": false,
       "default_in": "config.toml.sample:6",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:28", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:28",
+          "how": "literal"
+        }
+      ],
       "what": "Interface and port where the Echo HTTP server listens (default localhost:9000)."
     },
     {
       "name": "LISTMONK_db__host",
       "secret": false,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["starts", "prepares", "tests"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353", "tests/helpers.js:68"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353",
+        "tests/helpers.js:68"
+      ],
       "required": true,
       "default_in": "config.toml.sample:10",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:32", "how": "literal"},
-        {"where": "compose", "at": "dev/docker-compose.yml:37", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:37",
+          "how": "literal"
+        }
       ],
       "what": "PostgreSQL server hostname."
     },
     {
       "name": "LISTMONK_db__port",
       "secret": false,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["starts", "prepares", "tests"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353", "tests/helpers.js:69"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353",
+        "tests/helpers.js:69"
+      ],
       "required": false,
       "default_in": "config.toml.sample:11",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:33", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:33",
+          "how": "literal"
+        }
+      ],
       "what": "PostgreSQL server port (default 5432)."
     },
     {
       "name": "LISTMONK_db__user",
       "secret": false,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["starts", "prepares", "tests"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353", "tests/helpers.js:70"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353",
+        "tests/helpers.js:70"
+      ],
       "required": true,
       "default_in": "config.toml.sample:12",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:29", "how": "reference"},
-        {"where": "compose", "at": "dev/docker-compose.yml:38", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:29",
+          "how": "reference"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:38",
+          "how": "literal"
+        }
       ],
       "what": "PostgreSQL username."
     },
     {
       "name": "LISTMONK_db__password",
       "secret": true,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["starts", "prepares", "tests"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353", "tests/helpers.js:74"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353",
+        "tests/helpers.js:74"
+      ],
       "required": true,
       "default_in": "config.toml.sample:13",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:30", "how": "reference"},
-        {"where": "compose", "at": "dev/docker-compose.yml:39", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:30",
+          "how": "reference"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:39",
+          "how": "literal"
+        }
       ],
       "what": "PostgreSQL password."
     },
     {
       "name": "LISTMONK_db__database",
       "secret": false,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["starts", "prepares", "tests"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353", "tests/helpers.js:71"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353",
+        "tests/helpers.js:71"
+      ],
       "required": true,
       "default_in": "config.toml.sample:16",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:31", "how": "reference"},
-        {"where": "compose", "at": "dev/docker-compose.yml:40", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:31",
+          "how": "reference"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:40",
+          "how": "literal"
+        }
       ],
       "what": "PostgreSQL database name."
     },
     {
       "name": "LISTMONK_db__ssl_mode",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts", "prepares"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353"
+      ],
       "required": false,
       "default_in": "config.toml.sample:18",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:34", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:34",
+          "how": "literal"
+        }
+      ],
       "what": "PostgreSQL SSL connection mode."
     },
     {
       "name": "LISTMONK_db__max_open",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts", "prepares"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353"
+      ],
       "required": false,
       "default_in": "config.toml.sample:19",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:35", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:35",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum open PostgreSQL connections in the pool (default 25)."
     },
     {
       "name": "LISTMONK_db__max_idle",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts", "prepares"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353"
+      ],
       "required": false,
       "default_in": "config.toml.sample:20",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:36", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:36",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum idle PostgreSQL connections in the pool (default 25)."
     },
     {
       "name": "LISTMONK_db__max_lifetime",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts", "prepares"],
-      "read_in": ["cmd/main.go:132", "cmd/init.go:353"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "cmd/main.go:132",
+        "cmd/init.go:353"
+      ],
       "required": false,
       "default_in": "config.toml.sample:21",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:37", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:37",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum lifetime of a PostgreSQL connection in the pool (default 300s)."
     },
     {
       "name": "LISTMONK_ADMIN_USER",
       "secret": false,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["prepares", "tests"],
-      "read_in": ["cmd/install.go:82", "internal/migrations/v4.0.0.go:102"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "cmd/install.go:82",
+        "internal/migrations/v4.0.0.go:102"
+      ],
       "required": false,
       "feature": "non-interactive creation of initial Super Admin user during --install",
       "default_in": null,
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:39", "how": "reference"},
-        {"where": "script", "at": "tests/playwright.config.js:34", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:39",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "tests/playwright.config.js:34",
+          "how": "literal"
+        }
       ],
       "what": "Initial Super Admin username created during --install."
     },
     {
       "name": "LISTMONK_ADMIN_PASSWORD",
       "secret": true,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["prepares", "tests"],
-      "read_in": ["cmd/install.go:83", "internal/migrations/v4.0.0.go:103"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "cmd/install.go:83",
+        "internal/migrations/v4.0.0.go:103"
+      ],
       "required": false,
       "feature": "non-interactive creation of initial Super Admin user during --install",
       "default_in": null,
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:40", "how": "reference"},
-        {"where": "script", "at": "tests/playwright.config.js:34", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:40",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "tests/playwright.config.js:34",
+          "how": "literal"
+        }
       ],
       "what": "Initial Super Admin password (min 8 chars) created during --install."
     },
     {
       "name": "LISTMONK_ADMIN_API_USER",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["prepares"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": "cmd/install.go:84",
       "required": false,
       "feature": "non-interactive creation of initial Super Admin API user during --install",
@@ -801,8 +1537,12 @@
     {
       "name": "LISTMONK_TEST_DB",
       "secret": true,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["tests"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "internal/subimporter/importer_test.go:812",
       "required": false,
       "feature": "PostgreSQL integration tests in internal/subimporter",
@@ -813,19 +1553,37 @@
     {
       "name": "LISTMONK_VERSION",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["builds", "release"],
-      "read_in": ["Makefile:5", ".goreleaser-nightly.yml:4"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "Makefile:5",
+        ".goreleaser-nightly.yml:4"
+      ],
       "required": false,
       "default_in": "Makefile:5",
-      "set_in": [{"where": "ci", "at": ".github/workflows/nightly.yml:97", "how": "variable"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:97",
+          "how": "variable"
+        }
+      ],
       "what": "Overrides the semver/nightly build string embedded via Go ldflags."
     },
     {
       "name": "SOURCE_DATE_EPOCH",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["builds"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "Makefile:7",
       "required": false,
       "feature": "reproducible build timestamp",
@@ -836,19 +1594,39 @@
     {
       "name": "DEV_CONFIG",
       "secret": false,
-      "units": ["github.com/knadh/listmonk", "listmonk-tests"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["Makefile:73", "tests/helpers.js:8", "tests/playwright.config.js:28"],
+      "units": [
+        "github.com/knadh/listmonk",
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "Makefile:73",
+        "tests/helpers.js:8",
+        "tests/playwright.config.js:28"
+      ],
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "dev/docker-compose.yml:36", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:36",
+          "how": "literal"
+        }
+      ],
       "what": "Path to development TOML config file used by make run and Playwright tests."
     },
     {
       "name": "PUID",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "docker-entrypoint.sh:5",
       "required": false,
       "default_in": "docker-entrypoint.sh:5",
@@ -858,8 +1636,12 @@
     {
       "name": "PGID",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "docker-entrypoint.sh:6",
       "required": false,
       "default_in": "docker-entrypoint.sh:6",
@@ -869,8 +1651,12 @@
     {
       "name": "SYSTEMD_LISTMONK_ARGS",
       "secret": false,
-      "units": ["github.com/knadh/listmonk"],
-      "used_for": ["starts"],
+      "units": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "listmonk@.service:15",
       "required": false,
       "feature": "extra CLI flags for templated systemd unit",
@@ -882,13 +1668,26 @@
       "name": "POSTGRES_USER",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
-      "read_in": ["docker-compose.yml:5", "dev/docker-compose.yml:17"],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:5",
+        "dev/docker-compose.yml:17"
+      ],
       "required": true,
       "default_in": "docker-compose.yml:5",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:5", "how": "literal"},
-        {"where": "compose", "at": "dev/docker-compose.yml:17", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:5",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:17",
+          "how": "literal"
+        }
       ],
       "what": "Superuser name for the PostgreSQL container in Docker Compose."
     },
@@ -896,13 +1695,26 @@
       "name": "POSTGRES_PASSWORD",
       "secret": true,
       "units": [],
-      "used_for": ["starts"],
-      "read_in": ["docker-compose.yml:6", "dev/docker-compose.yml:16"],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:6",
+        "dev/docker-compose.yml:16"
+      ],
       "required": true,
       "default_in": "docker-compose.yml:6",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:6", "how": "literal"},
-        {"where": "compose", "at": "dev/docker-compose.yml:16", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:6",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:16",
+          "how": "literal"
+        }
       ],
       "what": "Superuser password for the PostgreSQL container in Docker Compose."
     },
@@ -910,13 +1722,26 @@
       "name": "POSTGRES_DB",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
-      "read_in": ["docker-compose.yml:7", "dev/docker-compose.yml:18"],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:7",
+        "dev/docker-compose.yml:18"
+      ],
       "required": true,
       "default_in": "docker-compose.yml:7",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:7", "how": "literal"},
-        {"where": "compose", "at": "dev/docker-compose.yml:18", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:7",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:18",
+          "how": "literal"
+        }
       ],
       "what": "Initial database created by the PostgreSQL container in Docker Compose."
     },
@@ -924,19 +1749,34 @@
       "name": "TZ",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "docker-compose.yml:38",
       "required": false,
       "default_in": "docker-compose.yml:38",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:38", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:38",
+          "how": "literal"
+        }
+      ],
       "what": "Container timezone set in docker-compose.yml."
     },
     {
       "name": "LISTMONK_URL",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
-      "read_in": ["tests/playwright.config.js:5", "tests/helpers.js:5"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/playwright.config.js:5",
+        "tests/helpers.js:5"
+      ],
       "required": false,
       "default_in": "tests/playwright.config.js:5",
       "set_in": [],
@@ -945,9 +1785,16 @@
     {
       "name": "LISTMONK_CONFIG",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
-      "read_in": ["tests/playwright.config.js:28", "tests/helpers.js:8"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/playwright.config.js:28",
+        "tests/helpers.js:8"
+      ],
       "required": false,
       "default_in": "tests/helpers.js:8",
       "set_in": [],
@@ -956,30 +1803,58 @@
     {
       "name": "MAILHOG_URL",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
-      "read_in": ["tests/playwright.config.js:6", "tests/helpers.js:6", "tests/global-setup.js:12"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/playwright.config.js:6",
+        "tests/helpers.js:6",
+        "tests/global-setup.js:12"
+      ],
       "required": false,
       "default_in": "tests/playwright.config.js:6",
-      "set_in": [{"where": "compose", "at": "dev/docker-compose.yml:42", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:42",
+          "how": "literal"
+        }
+      ],
       "what": "MailHog HTTP API URL used by Playwright tests to read and clear captured emails."
     },
     {
       "name": "MAILHOG_EXTERNAL",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/playwright.config.js:21",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "dev/docker-compose.yml:41", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:41",
+          "how": "literal"
+        }
+      ],
       "what": "When set to 1, tells Playwright not to spawn a local MailHog process."
     },
     {
       "name": "MAILHOG",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/playwright.config.js:22",
       "required": false,
       "default_in": "tests/playwright.config.js:22",
@@ -989,19 +1864,33 @@
     {
       "name": "MAILHOG_SMTP_HOST",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/helpers.js:14",
       "required": false,
       "default_in": "tests/helpers.js:14",
-      "set_in": [{"where": "compose", "at": "dev/docker-compose.yml:43", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker-compose.yml:43",
+          "how": "literal"
+        }
+      ],
       "what": "SMTP host written into the PostgreSQL settings table for MailHog during Playwright tests."
     },
     {
       "name": "MAILHOG_SMTP_PORT",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/helpers.js:15",
       "required": false,
       "default_in": "tests/helpers.js:15",
@@ -1011,8 +1900,12 @@
     {
       "name": "CHROMIUM_PATH",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/browser.js:3",
       "required": false,
       "feature": "custom Chromium executable for Playwright",
@@ -1023,8 +1916,12 @@
     {
       "name": "PSQL_CONTAINER",
       "secret": false,
-      "units": ["listmonk-tests"],
-      "used_for": ["tests"],
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/helpers.js:76",
       "required": false,
       "feature": "running psql inside a Docker container during tests",
@@ -1035,8 +1932,12 @@
     {
       "name": "OPENAI_API_KEY",
       "secret": true,
-      "units": ["scripts"],
-      "used_for": ["prepares"],
+      "units": [
+        "scripts"
+      ],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": "scripts/translate-i18n.py:8",
       "required": true,
       "feature": "OpenAI translation script scripts/translate-i18n.py",
@@ -1048,13 +1949,26 @@
       "name": "DOCKERHUB_USERNAME",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/release.yml:40", ".github/workflows/nightly.yml:73"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/nightly.yml:73"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/release.yml:40", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/nightly.yml:73", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:40",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:73",
+          "how": "secret"
+        }
       ],
       "what": "Docker Hub username secret for release and nightly image pushes."
     },
@@ -1062,13 +1976,26 @@
       "name": "DOCKERHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/release.yml:41", ".github/workflows/nightly.yml:74"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:41",
+        ".github/workflows/nightly.yml:74"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/release.yml:41", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/nightly.yml:74", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:41",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:74",
+          "how": "secret"
+        }
       ],
       "what": "Docker Hub access token secret for release and nightly image pushes."
     },
@@ -1076,23 +2003,39 @@
       "name": "LLM_API_KEY",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/hodor-review.yml:27",
       "required": false,
       "feature": "Hodor AI pull request code review workflow",
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/hodor-review.yml:27", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/hodor-review.yml:27",
+          "how": "secret"
+        }
+      ],
       "what": "LLM API key passed to the Hodor code review container in GitHub Actions."
     },
     {
       "name": "HODOR_MODEL",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/hodor-review.yml:30",
       "required": false,
       "default_in": ".github/workflows/hodor-review.yml:30",
-      "set_in": [{"where": "ci", "at": ".github/workflows/hodor-review.yml:30", "how": "variable"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/hodor-review.yml:30",
+          "how": "variable"
+        }
+      ],
       "what": "Model name used by the Hodor AI PR review workflow (default gpt-5.2)."
     }
   ],
@@ -1106,7 +2049,10 @@
       "checked_at": "cmd/auth.go:559",
       "account": {
         "from": "seed",
-        "env": ["LISTMONK_ADMIN_USER", "LISTMONK_ADMIN_PASSWORD"],
+        "env": [
+          "LISTMONK_ADMIN_USER",
+          "LISTMONK_ADMIN_PASSWORD"
+        ],
         "at": "cmd/install.go:82",
         "user": "admin"
       },
@@ -1136,7 +2082,9 @@
         "env": [],
         "at": "cmd/auth.go:646"
       },
-      "needed_for": ["Admin first-time account setup"],
+      "needed_for": [
+        "Admin first-time account setup"
+      ],
       "what": "When no users exist in PostgreSQL, /admin/login displays a first-time registration form that creates the initial Super Admin account."
     },
     {
@@ -1151,7 +2099,9 @@
         "from": "external",
         "env": []
       },
-      "needed_for": ["Admin OIDC single sign-on"],
+      "needed_for": [
+        "Admin OIDC single sign-on"
+      ],
       "what": "Optional OpenID Connect SSO redirecting to the configured external IdP and creating a PostgreSQL session on callback."
     },
     {
@@ -1163,7 +2113,11 @@
       "checked_at": "internal/auth/auth.go:152",
       "account": {
         "from": "seed",
-        "env": ["LISTMONK_ADMIN_API_USER", "LISTMONK_ADMIN_USER", "LISTMONK_ADMIN_PASSWORD"],
+        "env": [
+          "LISTMONK_ADMIN_API_USER",
+          "LISTMONK_ADMIN_USER",
+          "LISTMONK_ADMIN_PASSWORD"
+        ],
         "at": "cmd/install.go:344"
       },
       "needed_for": [
@@ -1182,7 +2136,11 @@
       "checked_at": "internal/auth/auth.go:152",
       "account": {
         "from": "seed",
-        "env": ["LISTMONK_ADMIN_API_USER", "LISTMONK_ADMIN_USER", "LISTMONK_ADMIN_PASSWORD"],
+        "env": [
+          "LISTMONK_ADMIN_API_USER",
+          "LISTMONK_ADMIN_USER",
+          "LISTMONK_ADMIN_PASSWORD"
+        ],
         "at": "cmd/install.go:344"
       },
       "needed_for": [
@@ -1211,28 +2169,83 @@
     }
   ],
   "gaps": [
-    {"class": "no_tests", "unit": "listmonk-admin", "what": "static/admin declares no unit tests", "why": "admin UI behavior is exercised end-to-end by listmonk-tests (Playwright); tests/README.md mentions a richtext.spec.js/playwright.richtext.config.js command, neither of which exists in the checkout"},
-    {"class": "no_tests", "unit": "@listmonk/email-builder", "what": "visual email builder declares no tests", "why": "static/admin/assets/js/email-builder/package.json has only dev, build, and preview scripts and no test files"},
-    {"class": "no_tests", "unit": "scripts", "what": "maintenance scripts have no automated tests", "why": "scripts/ holds standalone Python/Bash utilities without a test suite"},
-    {"class": "no_tests", "unit": "docs/docs", "what": "documentation project has no tests", "why": "docs/docs only contains MkDocs markdown and theme configuration"},
-    {"class": "no_unit_tests", "unit": "listmonk-tests", "what": "tests/ contains only browser UI E2E tests", "why": "all 10 specs under tests/specs/ drive Chromium via Playwright against a live listmonk server"},
-    {"class": "not_started", "unit": "listmonk-admin", "what": "listmonk-admin is not started as a standalone server", "why": "static/admin/build.mjs compiles static/admin/dist for embedding into and serving by the Go backend"},
-    {"class": "not_started", "unit": "listmonk-tests", "what": "listmonk-tests is a Playwright test harness, not a service", "why": "running tests executes playwright test rather than starting a persistent service"},
-    {"class": "not_started", "unit": "scripts", "what": "scripts/ utilities are one-off CLI scripts, not a service", "why": "they generate icons, validate/translate i18n JSON, or seed dummy database records"},
-    {"class": "not_started", "unit": "docs/docs", "what": "docs/docs is built to static HTML rather than started as a runtime service", "why": ".github/workflows/github-pages.yml builds static output via mkdocs build and hugo"},
-    {"class": "no_debug", "unit": "listmonk-admin", "what": "no debug command for listmonk-admin", "why": "it is a Bun build script (build.mjs) with no declared debug launcher"},
-    {"class": "no_debug", "unit": "@listmonk/email-builder", "what": "no debug command declared for email-builder", "why": "static/admin/assets/js/email-builder runs in browser via Vite with no IDE launch configuration"},
-    {"class": "no_debug", "unit": "listmonk-tests", "what": "no debugger launcher declared for Playwright tests", "why": "tests/package.json declares only test and test:ui"},
-    {"class": "no_debug", "unit": "scripts", "what": "no debug command for scripts/", "why": "one-off Python and Bash scripts without a server process"},
-    {"class": "no_debug", "unit": "docs/docs", "what": "no debug command for docs/docs", "why": "static documentation site"},
-    {"class": "port_not_declared", "unit": "@listmonk/email-builder", "what": "ports of vite and vite preview", "why": "neither package.json nor vite.config.ts specifies a server port; Vite defaults apply"},
-    {"class": "other_kind", "unit": "github.com/knadh/listmonk", "what": "Makefile targets clean (Makefile:110), release-dry (Makefile:134), release (Makefile:139), stop-dev-docker (Makefile:155), rm-dev-docker (Makefile:160), plus GoReleaser, Docker push, and GitHub release steps in .github/workflows/release.yml and nightly.yml", "why": "cleanup, container teardown, and release publishing commands outside the five kinds"},
-    {"class": "other_kind", "unit": "scripts", "what": "scripts/check-i18n.py, scripts/populate-dummy.py, scripts/refresh-i18n.sh, and scripts/translate-i18n.py", "why": "translation validation, AI translation, and dummy database population helper scripts"},
-    {"class": "secret_in_source", "unit": "github.com/knadh/listmonk", "what": "default/dev database and placeholder SMTP/POP3 passwords in config.toml.sample:13, dev/config.toml:13, docker-compose.yml:6, dev/docker-compose.yml:16, dev/docker-compose.yml:39, schema.sql:280, schema.sql:281, and schema.sql:293", "why": "sample, development, and initial seed credentials written literally in configuration and schema files; values were not copied"},
-    {"class": "secret_in_source", "unit": "listmonk-tests", "what": "hardcoded test admin and database passwords at tests/playwright.config.js:34, tests/helpers.js:10, tests/helpers.js:45, and tests/helpers.js:74", "why": "Playwright test harness uses fixed local credentials for disposable test databases; values were not copied"},
-    {"class": "secret_in_source", "unit": "scripts", "what": "hardcoded dummy admin password at scripts/populate-dummy.py:36", "why": "dummy data seeder embeds a fixed local password; value was not copied"},
-    {"class": "external_account_required", "unit": "github.com/knadh/listmonk", "what": "live credentials for OIDC IdP, AWS S3, hCaptcha, SMTP/POP3 providers, and bounce webhook providers (SES/Azure/SendGrid/Postmark/ForwardEmail/Lettermint)", "why": "optional runtime integrations stored in the PostgreSQL settings table require external provider accounts and keys"},
-    {"class": "external_account_required", "unit": "scripts", "what": "OpenAI API account for scripts/translate-i18n.py", "why": "requires OPENAI_API_KEY from an external OpenAI account"},
-    {"class": "not_established", "unit": "github.com/knadh/listmonk", "what": "exhaustive list of arbitrary LISTMONK_<key> and LISTMONK_*_FILE environment variable overrides", "why": "cmd/main.go:132 dynamically maps any LISTMONK_foo__bar environment variable into Koanf config keys and docker-entrypoint.sh:44 maps any LISTMONK_*_FILE path into the matching variable"}
+    {
+      "class": "no_tests",
+      "unit": "@listmonk/email-builder",
+      "what": "visual email builder declares no tests",
+      "why": "static/admin/assets/js/email-builder/package.json has only dev, build, and preview scripts and no test files"
+    },
+    {
+      "class": "no_debug",
+      "unit": "listmonk-admin",
+      "what": "no debug command for listmonk-admin",
+      "why": "it is a Bun build script (build.mjs) with no declared debug launcher"
+    },
+    {
+      "class": "no_debug",
+      "unit": "@listmonk/email-builder",
+      "what": "no debug command declared for email-builder",
+      "why": "static/admin/assets/js/email-builder runs in browser via Vite with no IDE launch configuration"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "@listmonk/email-builder",
+      "what": "ports of vite and vite preview",
+      "why": "neither package.json nor vite.config.ts specifies a server port; Vite defaults apply"
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/knadh/listmonk",
+      "what": "Makefile targets clean (Makefile:110), release-dry (Makefile:134), release (Makefile:139), stop-dev-docker (Makefile:155), rm-dev-docker (Makefile:160), plus GoReleaser, Docker push, and GitHub release steps in .github/workflows/release.yml and nightly.yml",
+      "why": "cleanup, container teardown, and release publishing commands outside the five kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "scripts",
+      "what": "scripts/check-i18n.py, scripts/populate-dummy.py, scripts/refresh-i18n.sh, and scripts/translate-i18n.py",
+      "why": "translation validation, AI translation, and dummy database population helper scripts"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/knadh/listmonk",
+      "what": "default/dev database and placeholder SMTP/POP3 passwords in config.toml.sample:13, dev/config.toml:13, docker-compose.yml:6, dev/docker-compose.yml:16, dev/docker-compose.yml:39, schema.sql:280, schema.sql:281, and schema.sql:293",
+      "why": "sample, development, and initial seed credentials written literally in configuration and schema files; values were not copied"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "listmonk-tests",
+      "what": "hardcoded test admin and database passwords at tests/playwright.config.js:34, tests/helpers.js:10, tests/helpers.js:45, and tests/helpers.js:74",
+      "why": "Playwright test harness uses fixed local credentials for disposable test databases; values were not copied"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "scripts",
+      "what": "hardcoded dummy admin password at scripts/populate-dummy.py:36",
+      "why": "dummy data seeder embeds a fixed local password; value was not copied"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "github.com/knadh/listmonk",
+      "what": "live credentials for OIDC IdP, AWS S3, hCaptcha, SMTP/POP3 providers, and bounce webhook providers (SES/Azure/SendGrid/Postmark/ForwardEmail/Lettermint)",
+      "why": "optional runtime integrations stored in the PostgreSQL settings table require external provider accounts and keys"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "scripts",
+      "what": "OpenAI API account for scripts/translate-i18n.py",
+      "why": "requires OPENAI_API_KEY from an external OpenAI account"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/knadh/listmonk",
+      "what": "exhaustive list of arbitrary LISTMONK_<key> and LISTMONK_*_FILE environment variable overrides",
+      "why": "cmd/main.go:132 dynamically maps any LISTMONK_foo__bar environment variable into Koanf config keys and docker-entrypoint.sh:44 maps any LISTMONK_*_FILE path into the matching variable"
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "listmonk-admin",
+      "what": "static/admin declares no unit tests",
+      "why": "static/admin/package.json has only build and watch scripts; the admin UI is exercised end-to-end by listmonk-tests (Playwright)."
+    }
   ]
 }

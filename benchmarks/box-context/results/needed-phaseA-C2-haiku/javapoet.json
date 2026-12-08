@@ -1,0 +1,54 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [],
+   "gaps": []
+  },
+  "gaps": []
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "javapoet",
+     "unit": "javapoet",
+     "runnable": false,
+     "type": "library",
+     "description": "Generates Java source code, as its manifest states: \"Use beautiful Java code to generate beautiful Java code.\""
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [],
+ "cost": {
+  "calls": 1,
+  "sent": 2278,
+  "repeated": 0,
+  "received": 197,
+  "selection_calls": 1,
+  "selection_sent": 2278,
+  "selection_received": 197
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"javapoet\",\"runnable\":false,\"type\":\"library\",\"description\":\"Generates Java source code, as its manifest states: \\\"Use beautiful Java code to generate beautiful Java code.\\\"\"}]}\n"
+  }
+ ]
+}

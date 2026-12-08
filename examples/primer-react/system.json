@@ -1,0 +1,748 @@
+{
+  "case": "primer-react",
+  "root": "primer-react",
+  "scope": "sistema",
+  "commit": "ed62894b21a6aec190ce2feb390efc3a0cb853e6",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Primer React workspace",
+      "type": "applicazione",
+      "what": "npm workspace groups the React libraries, examples, build tools and MCP package.",
+      "proof": [
+        {
+          "at": "package.json:4",
+          "has": "\"workspaces\":"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "React developer",
+      "type": "attore",
+      "what": "Uses Primer in an app or develops and examines the library in Storybook.",
+      "proof": [
+        {
+          "at": "README.md:34",
+          "has": "npm install @primer/react"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Primer Button",
+      "type": "funzionalità",
+      "what": "Button delegates to a native ButtonBase with CSS Modules, accessibility attributes and loading behaviour.",
+      "proof": [
+        {
+          "at": "packages/react/src/Button/Button.tsx:8",
+          "has": "as=\"button\" type=\"button\""
+        }
+      ],
+      "members": [
+        "packages/react/src/Button"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Primer theme and base styles",
+      "type": "funzionalità",
+      "what": "ThemeProvider provides color settings and BaseStyles applies shared CSS in a consumer tree.",
+      "proof": [
+        {
+          "at": "packages/react/src/ThemeProvider.tsx:51",
+          "has": "<ThemeProviderBase"
+        }
+      ],
+      "members": [
+        "packages/react/src/ThemeProvider.tsx",
+        "packages/react/src/BaseStyles.tsx",
+        "packages/styled-react/src"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Browser example apps",
+      "type": "schermata",
+      "what": "Next.js and Vite examples demonstrate component use across CSS Modules and styled package entry points.",
+      "proof": [
+        {
+          "at": "examples/nextjs/src/app/page.tsx:4",
+          "has": "<Button>Hello world</Button>"
+        }
+      ],
+      "members": [
+        "examples/codesandbox",
+        "examples/nextjs",
+        "examples/theming"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Theme preference control",
+      "type": "funzionalità",
+      "what": "The Next theming example changes the document color mode and submits a preference.",
+      "proof": [
+        {
+          "at": "examples/theming/src/app/components/ThemePreference/ThemePreference.tsx:21",
+          "has": "/api/color-preference"
+        }
+      ],
+      "members": [
+        "examples/theming/src/app/components/ThemePreference/ThemePreference.tsx"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Next.js preference endpoint",
+      "type": "funzionalità",
+      "what": "The example's Next route accepts light or dark and returns a preference cookie.",
+      "proof": [
+        {
+          "at": "examples/theming/src/app/api/color-preference/route.ts:45",
+          "has": "response.cookies.set('color-preference'"
+        }
+      ],
+      "members": [
+        "examples/theming/src/app/api/color-preference/route.ts"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Browser color preference cookie",
+      "type": "entità",
+      "what": "The browser sends the color preference back on later requests.",
+      "proof": [
+        {
+          "at": "examples/theming/src/app/layout.tsx:12",
+          "has": "cookieStore.get('color-preference')"
+        }
+      ],
+      "members": [
+        "examples/theming/src/app/api/color-preference/route.ts",
+        "examples/theming/src/app/layout.tsx"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Storybook catalogues",
+      "type": "schermata",
+      "what": "Storybook serves the core and styled story sets for development and browser fixtures.",
+      "proof": [
+        {
+          "at": "packages/react/.storybook/main.ts:33",
+          "has": "@storybook/react-vite"
+        }
+      ],
+      "members": [
+        "packages/react/.storybook",
+        "packages/styled-react/.storybook"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Workspace package build",
+      "type": "funzionalità",
+      "what": "Turbo coordinates package tasks. The core build generates CSS module types, bundles and produces component and hook metadata.",
+      "proof": [
+        {
+          "at": "packages/react/script/build:12",
+          "has": "npx rolldown -c"
+        }
+      ],
+      "members": [
+        "packages/react/script",
+        "packages/styled-react/script",
+        "script",
+        "turbo.json"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Generated package and Storybook assets",
+      "type": "filesystem",
+      "what": "Build emits package metadata and can assemble a static Storybook preview in docs/public.",
+      "proof": [
+        {
+          "at": "script/build-storybook:14",
+          "has": "../../docs/public/storybook"
+        }
+      ],
+      "members": [
+        "script/build-storybook",
+        "packages/react/script/components-json",
+        "packages/react/script/hooks-json"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Vitest and Playwright checks",
+      "type": "funzionalità",
+      "what": "Vitest runs package projects and browser component tests. Separate Playwright suites use Storybook stories for visual and accessibility checks.",
+      "proof": [
+        {
+          "at": "packages/react/vitest.config.browser.mts:51",
+          "has": "provider: playwright()"
+        }
+      ],
+      "members": [
+        "e2e",
+        "vitest.config.mts",
+        "packages/react/src/Button/__tests__/Button.test.tsx"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Primer documentation MCP server",
+      "type": "funzionalità",
+      "what": "Node stdio MCP service uses the generated component index and retrieves published component documentation.",
+      "proof": [
+        {
+          "at": "packages/mcp/src/transports/stdio.ts:4",
+          "has": "serveStdio(createServer)"
+        }
+      ],
+      "members": [
+        "packages/mcp"
+      ],
+      "inside": "Primer React workspace"
+    },
+    {
+      "name": "Primer public documentation",
+      "type": "servizio o API",
+      "what": "The public Primer site supplies docs text to the MCP package.",
+      "proof": [
+        {
+          "at": "packages/mcp/src/server.ts:150",
+          "has": "https://primer.style"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Published design system documentation",
+      "mode": "HTTPS"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "CI installs the locked workspace and checks React version variants, examples, metadata and source tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:138",
+          "has": "run: npm ci"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Repository build and test automation",
+      "mode": "GitHub Actions workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Render a Primer Button",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React developer",
+        "Browser example apps",
+        "Primer theme and base styles",
+        "Primer Button"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Browser example apps",
+          "kind": "attiva",
+          "data": "Open the Next.js example",
+          "cite": "examples/nextjs/package.json:8",
+          "has": "\"develop\": \"next\""
+        },
+        {
+          "from": "Browser example apps",
+          "to": "Primer theme and base styles",
+          "kind": "chiama",
+          "data": "Provide the theme and base styles",
+          "cite": "examples/nextjs/src/app/layout.tsx:16",
+          "has": "<ThemeProvider colorMode="
+        },
+        {
+          "from": "Browser example apps",
+          "to": "Primer Button",
+          "kind": "chiama",
+          "data": "Render a Button from the React package",
+          "cite": "examples/nextjs/src/app/page.tsx:4",
+          "has": "<Button>Hello world</Button>"
+        },
+        {
+          "from": "Primer Button",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Forward onClick when the button is not loading",
+          "cite": "packages/react/src/Button/ButtonBase.tsx:135",
+          "has": "onClick={loading ? undefined : onClick}"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "avvio di un processo",
+          "what": "The consuming app renders a Button."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Primer Button",
+          "what": "ButtonBase provides the native control, class and accessible loading state. Loading suppresses the click callback."
+        }
+      ]
+    },
+    {
+      "name": "Save and restore the example theme",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "React developer",
+        "Theme preference control",
+        "Primer theme and base styles",
+        "Next.js preference endpoint",
+        "Browser color preference cookie",
+        "Browser example apps"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Theme preference control",
+          "kind": "attiva",
+          "data": "Use the theme preference control",
+          "cite": "examples/theming/src/app/components/ThemePreference/ThemePreference.tsx:12",
+          "has": "Toggle theme preference"
+        },
+        {
+          "from": "Theme preference control",
+          "to": "Primer theme and base styles",
+          "kind": "chiama",
+          "data": "Update the active color mode",
+          "cite": "examples/theming/src/app/components/ThemePreference/ThemePreference.tsx:19",
+          "has": "setColorMode(nextColorMode)"
+        },
+        {
+          "from": "Theme preference control",
+          "to": "Next.js preference endpoint",
+          "kind": "chiama",
+          "data": "Post the selected mode to the example route",
+          "cite": "examples/theming/src/app/components/ThemePreference/ThemePreference.tsx:21",
+          "has": "/api/color-preference"
+        },
+        {
+          "from": "Next.js preference endpoint",
+          "to": "Browser color preference cookie",
+          "kind": "scrive",
+          "data": "Set the color preference cookie",
+          "cite": "examples/theming/src/app/api/color-preference/route.ts:45",
+          "has": "response.cookies.set"
+        },
+        {
+          "from": "Browser color preference cookie",
+          "to": "Browser example apps",
+          "kind": "legge",
+          "data": "Restore the preference server-side",
+          "cite": "examples/theming/src/app/layout.tsx:12",
+          "has": "cookieStore.get('color-preference')"
+        },
+        {
+          "from": "Browser example apps",
+          "to": "Primer theme and base styles",
+          "kind": "trasferisce",
+          "data": "Initialize context using the restored color mode",
+          "cite": "examples/theming/src/app/layout.tsx:27",
+          "has": "<ThemeProvider colorMode={colorMode} contextOnly>"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "A user changes the color preference in the Next.js theming example."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser example apps",
+          "what": "The theme changes in the browser. The server renders with the saved cookie on a later request."
+        }
+      ]
+    },
+    {
+      "name": "Explore component stories",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "React developer",
+        "Storybook catalogues",
+        "Primer theme and base styles",
+        "Primer Button"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Storybook catalogues",
+          "kind": "attiva",
+          "data": "Start the documented local component catalogue",
+          "cite": "contributor-docs/CONTRIBUTING.md:62",
+          "has": "npm start"
+        },
+        {
+          "from": "Primer theme and base styles",
+          "to": "Storybook catalogues",
+          "kind": "trasferisce",
+          "data": "Wrap story content in the theme",
+          "cite": "packages/react/.storybook/preview.jsx:300",
+          "has": "<ThemeProvider"
+        },
+        {
+          "from": "Primer Button",
+          "to": "Storybook catalogues",
+          "kind": "trasferisce",
+          "data": "Expose a Button playground",
+          "cite": "packages/react/src/Button/Button.stories.tsx:14",
+          "has": "<Button {...args}>"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "avvio di un processo",
+          "what": "The contributor starts Storybook at the workspace root."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Storybook catalogues",
+          "what": "ThemeProvider and BaseStyles decorate stories and the Button playground exposes component props."
+        }
+      ]
+    },
+    {
+      "name": "Bundle packages and static Storybook docs",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "React developer",
+        "Workspace package build",
+        "Generated package and Storybook assets"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Workspace package build",
+          "kind": "chiama",
+          "data": "Build the workspace libraries and tools",
+          "cite": "package.json:13",
+          "has": "turbo run build"
+        },
+        {
+          "from": "Workspace package build",
+          "to": "Generated package and Storybook assets",
+          "kind": "scrive",
+          "data": "Generate the component metadata",
+          "cite": "packages/react/script/build:15",
+          "has": "npm run build:components.json"
+        },
+        {
+          "from": "Workspace package build",
+          "to": "Generated package and Storybook assets",
+          "kind": "scrive",
+          "data": "Write static Storybook assets to docs/public",
+          "cite": "script/build-storybook:14",
+          "has": "../../docs/public/storybook"
+        },
+        {
+          "from": "Workspace package build",
+          "to": "Generated package and Storybook assets",
+          "kind": "scrive",
+          "data": "Copy the static landing page",
+          "cite": "script/build-storybook:17",
+          "has": "../../docs/public/index.html"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "avvio di un processo",
+          "what": "The maintainer launches the package build or static docs wrapper."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Generated package and Storybook assets",
+          "what": "The React build provides runtime exports and generated metadata. The docs wrapper produces a static Storybook and a landing page."
+        }
+      ]
+    },
+    {
+      "name": "Check browser behaviour and visual output",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Primer React workspace",
+        "Workspace package build",
+        "Vitest and Playwright checks",
+        "Primer Button",
+        "Storybook catalogues"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Primer React workspace",
+          "kind": "attiva",
+          "data": "Install the npm lockfile dependencies",
+          "cite": ".github/workflows/ci.yml:138",
+          "has": "npm ci"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Workspace package build",
+          "kind": "attiva",
+          "data": "Build before running tests",
+          "cite": ".github/workflows/ci.yml:142",
+          "has": "npm run build"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Vitest and Playwright checks",
+          "kind": "attiva",
+          "data": "Run Vitest in the Playwright CI image",
+          "cite": ".github/workflows/ci.yml:147",
+          "has": "npm test -- --retry=1"
+        },
+        {
+          "from": "Vitest and Playwright checks",
+          "to": "Primer Button",
+          "kind": "chiama",
+          "data": "Verify the Button preserves the callback",
+          "cite": "packages/react/src/Button/__tests__/Button.test.tsx:85",
+          "has": "await userEvent.click(button)"
+        },
+        {
+          "from": "Vitest and Playwright checks",
+          "to": "Storybook catalogues",
+          "kind": "chiama",
+          "data": "Visit the Button story for visual comparison",
+          "cite": "e2e/components/Button.test.ts:183",
+          "has": "await visit(page"
+        },
+        {
+          "from": "Storybook catalogues",
+          "to": "Vitest and Playwright checks",
+          "kind": "trasferisce",
+          "data": "Compare browser output to the snapshot",
+          "cite": "e2e/components/Button.test.ts:191",
+          "has": "toHaveScreenshot"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "The CI workflow builds and runs Vitest. Separate browser jobs use built Storybook fixtures."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Vitest and Playwright checks",
+          "what": "Vitest checks Button behaviour in Chromium and the browser suite compares screenshots of button variants."
+        }
+      ]
+    },
+    {
+      "name": "Look up component documentation through MCP",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "React developer",
+        "Primer documentation MCP server",
+        "Generated package and Storybook assets",
+        "Primer public documentation"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Primer documentation MCP server",
+          "kind": "chiama",
+          "data": "Connect an MCP client over stdio",
+          "cite": "packages/mcp/src/transports/stdio.ts:4",
+          "has": "serveStdio(createServer)"
+        },
+        {
+          "from": "Generated package and Storybook assets",
+          "to": "Primer documentation MCP server",
+          "kind": "legge",
+          "data": "Read the bundled component index",
+          "cite": "packages/mcp/src/primer.ts:1",
+          "has": "@primer/react/generated/components.json"
+        },
+        {
+          "from": "Primer documentation MCP server",
+          "to": "Primer public documentation",
+          "kind": "chiama",
+          "data": "Fetch published component docs text",
+          "cite": "packages/mcp/src/server.ts:151",
+          "has": "await fetch(llmsUrl)"
+        },
+        {
+          "from": "Primer documentation MCP server",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Return the docs text content",
+          "cite": "packages/mcp/src/server.ts:158",
+          "has": "text: llmsText"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "avvio di un processo",
+          "what": "An MCP host launches the Primer package over stdio."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React developer",
+          "what": "The MCP tool maps a component name to its public docs and returns the text when available."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "examples/codesandbox",
+      "manifest": "examples/codesandbox/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "examples/nextjs",
+      "manifest": "examples/nextjs/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "examples/theming",
+      "manifest": "examples/theming/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/canvas",
+      "manifest": "packages/canvas/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/doc-gen",
+      "manifest": "packages/doc-gen/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/mcp",
+      "manifest": "packages/mcp/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/postcss-preset-primer",
+      "manifest": "packages/postcss-preset-primer/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/react",
+      "manifest": "packages/react/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/react-compiler-check",
+      "manifest": "packages/react-compiler-check/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/rolldown-plugin-import-css",
+      "manifest": "packages/rolldown-plugin-import-css/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/rolldown-plugin-preserve-directives",
+      "manifest": "packages/rolldown-plugin-preserve-directives/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/styled-react",
+      "manifest": "packages/styled-react/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/vitest-config",
+      "manifest": "packages/vitest-config/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Hosted Primer documentation",
+      "why": "This checkout builds Storybook preview assets. The MCP companion obtains the public documentation text from primer.style."
+    }
+  ]
+}

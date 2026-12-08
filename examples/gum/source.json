@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/charmbracelet/gum",
+  "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
+  "licence": "MIT",
+  "why": "Go utility for interactive shell scripts with Kong subcommand parsing, Bubble Tea selection and input, a spinner for caller-supplied commands, and text formatting. It keeps interactive terminal output separate from values emitted for shell pipelines."
+}

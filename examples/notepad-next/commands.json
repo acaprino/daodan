@@ -1,0 +1,1039 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "notepad-next",
+  "commit": "594670bc397a7319cded5e95114105576b095af3",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libxkbcommon-dev",
+        "libxkbcommon-x11-0",
+        "fuse",
+        "libxcb-cursor-dev",
+        "libcups2-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:152",
+      "has": "sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-0 fuse libxcb-cursor-dev libcups2-dev",
+      "needs": {
+        "tools": [
+          {
+            "name": "Qt (jurplel/install-qt-action, matrix qt_version, qt5compat)",
+            "at": ".github/workflows/build.yml:112"
+          }
+        ]
+      },
+      "what": "Installs the X11 keyboard, xcb-cursor, CUPS and FUSE packages the Linux build and AppImage need on the Ubuntu runner.",
+      "note": "Linux matrix entries only (if: matrix.platform == 'linux', .github/workflows/build.yml:144); the same step writes DISTRIBUTION and EXTRA_PLATFORM_PLUGINS to GITHUB_ENV.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:162",
+      "has": "CMAKE_OPTS=(-S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAPP_DISTRIBUTION=\"${DISTRIBUTION}\")",
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION",
+            "at": ".github/workflows/build.yml:146"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake 3.21",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "Qt 6 (Core, Gui, Widgets, Network, PrintSupport, Core5Compat, LinguistTools)",
+            "at": "CMakeLists.txt:31"
+          },
+          {
+            "name": "Ninja",
+            "at": ".github/workflows/build.yml:162"
+          },
+          {
+            "name": "git and network access for the CPM packages",
+            "at": "thirdparty/CMakeLists.txt:3"
+          },
+          {
+            "name": "Visual Studio developer shell (Windows)",
+            "at": ".github/workflows/build.yml:133"
+          }
+        ]
+      },
+      "what": "Configures the Release build tree with Ninja, fetching the four CPM git dependencies and setting APP_DISTRIBUTION (AppImage on Linux, dmg on macOS, empty on Windows).",
+      "note": "Run by cmake \"${CMAKE_OPTS[@]}\" at .github/workflows/build.yml:166; on macOS line 164 adds -DCMAKE_OSX_ARCHITECTURES and -DCMAKE_OSX_DEPLOYMENT_TARGET from the matrix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "targets": [
+        "NotepadNext",
+        "lua",
+        "scintilla",
+        "lexilla",
+        "uchardet"
+      ],
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--parallel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:170",
+      "has": "cmake --build build --parallel",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ],
+      "what": "Compiles the NotepadNext executable with the vendored static libraries it links.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "package",
+        "zip",
+        "installer",
+        "--parallel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:174",
+      "has": "cmake --build build --target package zip installer --parallel",
+      "configured_in": "cmake/PackagingWindows.cmake:50",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--parallel"
+          ],
+          "declared_in": ".github/workflows/build.yml:170"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "windeployqt",
+            "at": "cmake/PackagingWindows.cmake:68"
+          },
+          {
+            "name": "7z",
+            "at": "cmake/PackagingWindows.cmake:76"
+          },
+          {
+            "name": "makensis (NSIS 3.11 in CI)",
+            "at": "cmake/PackagingWindows.cmake:88"
+          }
+        ]
+      },
+      "what": "Windows packaging: copies the executable, LICENSE and (x64) OpenSSL DLLs to build/package and runs windeployqt, zips it to NotepadNext-v<version>.zip, and builds the NSIS installer from installer/installer.nsi.",
+      "note": "Windows matrix entries only (.github/workflows/build.yml:173).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "dmg",
+        "--parallel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:179",
+      "has": "cmake --build build --target dmg --parallel",
+      "configured_in": "cmake/PackagingMac.cmake:40",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--parallel"
+          ],
+          "declared_in": ".github/workflows/build.yml:170"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "macdeployqt",
+            "at": "cmake/PackagingMac.cmake:38"
+          }
+        ]
+      },
+      "what": "macOS packaging: installs the app bundle to build/install (install_local) and makes NotepadNext-v<version>.dmg with macdeployqt -dmg.",
+      "note": "macOS matrix entries only (.github/workflows/build.yml:177).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "appimage",
+        "--parallel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:183",
+      "has": "cmake --build build --target appimage --parallel",
+      "configured_in": "cmake/PackagingLinux.cmake:89",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--parallel"
+          ],
+          "declared_in": ".github/workflows/build.yml:170"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "QMAKE",
+            "at": "cmake/PackagingLinux.cmake:21"
+          }
+        ],
+        "tools": [
+          {
+            "name": "wget and network access to download linuxdeploy",
+            "at": "cmake/PackagingLinux.cmake:82"
+          },
+          {
+            "name": "Qt 6 qmake",
+            "at": "cmake/PackagingLinux.cmake:24"
+          }
+        ]
+      },
+      "what": "Linux packaging: installs into build/AppDir (appdir), downloads linuxdeploy and its Qt plugin (download_linuxdeploy) and builds NotepadNext-v<version>-x86_64.AppImage with zsync update information.",
+      "note": "Linux matrix entries only (.github/workflows/build.yml:182).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-DCMAKE_BUILD_TYPE=Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lupdate.yml:26",
+      "has": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release",
+      "needs": {
+        "tools": [
+          {
+            "name": "Qt 6.5 with qt5compat",
+            "at": ".github/workflows/lupdate.yml:21"
+          }
+        ]
+      },
+      "what": "Configures the build tree of the weekly translation update job, before its update_translations target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "appdir"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingLinux.cmake:73",
+      "has": "add_custom_target(appdir",
+      "what": "Installs the executable, desktop file and icon into build/AppDir/usr; the appimage target depends on it.",
+      "note": "The target is declared; the build folder build is the one of .github/workflows/build.yml:162 and doc/Building.md:72.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "download_linuxdeploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingLinux.cmake:81",
+      "has": "add_custom_target(download_linuxdeploy",
+      "what": "Downloads the continuous linuxdeploy and linuxdeploy-plugin-qt AppImages into the build folder and makes them executable.",
+      "note": "Runs wget against GitHub releases (cmake/PackagingLinux.cmake:82-85); the appimage target depends on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "install_local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingMac.cmake:31",
+      "has": "add_custom_target(install_local",
+      "what": "Installs the NotepadNext.app bundle with its icon into build/install; the dmg target depends on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "dmg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingMac.cmake:40",
+      "has": "add_custom_target(dmg",
+      "needs": {
+        "tools": [
+          {
+            "name": "macdeployqt",
+            "at": "cmake/PackagingMac.cmake:38"
+          }
+        ]
+      },
+      "what": "macOS packaging custom target: installs the app bundle via install_local and creates NotepadNext-v<version>.dmg with macdeployqt -dmg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingWindows.cmake:50",
+      "has": "add_custom_target(package",
+      "needs": {
+        "tools": [
+          {
+            "name": "windeployqt",
+            "at": "cmake/PackagingWindows.cmake:68"
+          }
+        ]
+      },
+      "what": "Windows packaging custom target: copies NotepadNext.exe, LICENSE and (x64) OpenSSL DLLs into build/package and runs windeployqt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingWindows.cmake:72",
+      "has": "add_custom_target(zip",
+      "needs": {
+        "tools": [
+          {
+            "name": "7z",
+            "at": "cmake/PackagingWindows.cmake:76"
+          }
+        ]
+      },
+      "what": "Windows zip custom target: packages build/package into NotepadNext-v<version>.zip (excluding OpenSSL DLLs) with 7z; depends on package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "installer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingWindows.cmake:84",
+      "has": "add_custom_target(installer",
+      "needs": {
+        "tools": [
+          {
+            "name": "makensis",
+            "at": "cmake/PackagingWindows.cmake:88"
+          }
+        ]
+      },
+      "what": "Windows installer custom target: builds the NSIS installer from installer/installer.nsi with makensis; depends on package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "cmake",
+        "ninja-build",
+        "file",
+        "libxkbcommon-dev",
+        "libxkbcommon-x11-0",
+        "fuse",
+        "libxcb-cursor-dev",
+        "libcups2-dev",
+        "libglib2.0-0",
+        "libglib2.0-dev",
+        "libproxy1v5",
+        "libproxy-dev",
+        "qt6-base-dev",
+        "qt6-base-dev-tools",
+        "qt6-tools-dev",
+        "qt6-tools-dev-tools",
+        "qt6-wayland",
+        "qt6-wayland-dev",
+        "libqt6waylandclient6",
+        "qml6-module-qtwayland-compositor",
+        "libqt6core5compat6",
+        "libqt6core5compat6-dev",
+        "qt6-base-private-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/Building.md:47",
+      "has": "sudo apt install -y",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": "doc/Building.md:46"
+        }
+      ],
+      "what": "Installs CMake, Ninja and the Qt 6 and X11/Wayland development packages for a local Ubuntu or Debian build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DAPP_DISTRIBUTION=$DISTRIBUTION"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/Building.md:72",
+      "has": "cmake -S . -B build",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION",
+            "at": "doc/Building.md:43"
+          }
+        ]
+      },
+      "what": "Configures a local Linux Release build with Ninja for AppImage packaging.",
+      "note": "The command spans doc/Building.md:72-75.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "appimage",
+        "--parallel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/Building.md:76",
+      "has": "cmake --build build --target appimage --parallel",
+      "from_docs": true,
+      "configured_in": "cmake/PackagingLinux.cmake:89",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=$DISTRIBUTION"
+          ],
+          "declared_in": "doc/Building.md:72"
+        }
+      ],
+      "what": "Builds the executable and the AppImage locally on Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-DAPP_DISTRIBUTION=AppImage"
+      ],
+      "env": {
+        "QMAKE": "$(which qmake6)"
+      },
+      "shell": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "needs": {
+        "env": [
+          {
+            "name": "QMAKE",
+            "at": "cmake/PackagingLinux.cmake:21"
+          }
+        ]
+      },
+      "rests_on": [
+        "cmake/PackagingLinux.cmake:21",
+        "cmake/PackagingLinux.cmake:31",
+        "cmake/PackagingLinux.cmake:50"
+      ],
+      "why": "cmake/PackagingLinux.cmake:31 and :50 show this command only as an example string inside FATAL_ERROR messages when no Qt 6 qmake is found on PATH; it is not an executable build step or script, so it is proposed rather than declared.",
+      "what": "Configures the Linux build with QMAKE pointing to a Qt 6 qmake when the default qmake on PATH is absent or not Qt 6.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "NotepadNext",
+      "interface": "Main window",
+      "root": ".",
+      "argv": [
+        "NotepadNext"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deploy/linux/NotepadNext.desktop:3",
+      "has": "Exec=NotepadNext %f",
+      "also_in": [
+        "deploy/macos/info.plist:6"
+      ],
+      "port": null,
+      "surface": "desktop",
+      "what": "Starts the installed editor; file arguments open in the running instance if there is one.",
+      "note": "No TCP port. A second launch forwards its arguments to the primary instance and exits (src/main.cpp:64).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "NotepadNext",
+      "interface": "Main window",
+      "root": ".",
+      "argv": [
+        "./build/src/NotepadNext"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=$DISTRIBUTION"
+          ],
+          "declared_in": "doc/Building.md:72"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--parallel"
+          ],
+          "declared_in": ".github/workflows/build.yml:170"
+        }
+      ],
+      "rests_on": [
+        "src/CMakeLists.txt:1",
+        "CMakeLists.txt:48",
+        "doc/Building.md:72",
+        "deploy/linux/NotepadNext.desktop:3"
+      ],
+      "why": "The whole system is the one desktop executable; qt_add_executable in src/ puts it in build/src with a single-config generator, and doc/Building.md only names a Qt Creator run (Ctrl+R, doc/Building.md:36) for a local start.",
+      "what": "Runs the freshly built editor from the build tree on Linux; on macOS the target is the app bundle build/src/NotepadNext.app, on Windows build/src/NotepadNext.exe.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "DISTRIBUTION",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:162",
+        "doc/Building.md:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:146",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:157",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "doc/Building.md:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Shell variable passed to CMake as APP_DISTRIBUTION (AppImage on Linux, dmg on macOS, unset on Windows); shown in the about box and the debug info."
+    },
+    {
+      "name": "EXTRA_PLATFORM_PLUGINS",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/build.yml:148",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:148",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:150",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "doc/Building.md:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Qt Wayland platform plugin name exported for the Linux build; no file of the repository reads it, so it can only reach the linuxdeploy Qt plugin through the environment."
+    },
+    {
+      "name": "QMAKE",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "cmake/PackagingLinux.cmake:21",
+      "required": false,
+      "default_in": "cmake/PackagingLinux.cmake:24",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "cmake/PackagingLinux.cmake:55",
+          "how": "variable"
+        }
+      ],
+      "what": "Path of a Qt 6 qmake for AppImage packaging; without it CMake looks for qmake on the PATH and stops if it is not Qt 6. It is also passed on to linuxdeploy."
+    },
+    {
+      "name": "LDAI_OUTPUT",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "cmake/PackagingLinux.cmake:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "cmake/PackagingLinux.cmake:13",
+          "how": "literal"
+        }
+      ],
+      "what": "AppImage file name NotepadNext-v<version>-x86_64.AppImage, passed to linuxdeploy by the appimage target."
+    },
+    {
+      "name": "LDAI_UPDATE_INFORMATION",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "cmake/PackagingLinux.cmake:18",
+      "required": false,
+      "default_in": "cmake/PackagingLinux.cmake:9",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "cmake/PackagingLinux.cmake:18",
+          "how": "variable"
+        }
+      ],
+      "what": "zsync update information (gh-releases-zsync of dail8859/NotepadNext) embedded by linuxdeploy in the AppImage, from the APPIMAGE_UPDATE_INFORMATION cache variable."
+    },
+    {
+      "name": "CPM_SOURCE_CACHE",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:158",
+      "required": false,
+      "default_in": "CMakeLists.txt:45",
+      "set_in": [],
+      "what": "Folder where CPM keeps the downloaded git dependencies; the root CMakeLists sets the cache variable to .cpm-cache before CPM.cmake is included, so the environment value is never used; only -DCPM_SOURCE_CACHE on the configure line changes it."
+    },
+    {
+      "name": "QT_RELEASE_VER",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build.yml:237",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Qt version (6.5) whose Windows, Linux and macOS artifacts are uploaded to the draft release."
+    },
+    {
+      "name": "QT_ARM64_RELEASE_VER",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build.yml:248",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:222",
+          "how": "literal"
+        }
+      ],
+      "what": "Qt version (6.8) of the Windows arm64 installer and zip uploaded to the draft release."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:230",
+        ".github/workflows/post_release.yml:16",
+        ".github/workflows/label.yml:22"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:221",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_release.yml:21",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/label.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token of the workflow run, used by the gh CLI to create and upload the draft release and to open the post-release issues, and by the labeler."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/post_release.yml:16",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_release.yml:22",
+          "how": "variable"
+        }
+      ],
+      "what": "Tag of the published release, written in the titles of the reminder issues."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "secret": true,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/post_release.yml:31",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_release.yml:31",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret given as the token input of the winget-releaser action to open the WinGet manifest pull request."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "Notepad Next has no login",
+      "why": "a local desktop editor; the only network call is the anonymous GET of updates.json (src/dialogs/MainWindow.cpp:2208)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "NotepadNext",
+      "what": "the editor has no tests",
+      "why": "no add_test, enable_testing or test folder in the repository outside thirdparty, and no workflow runs tests"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "NotepadNext",
+      "what": "no UI test of the windows and dialogs",
+      "why": "no UI test framework or test file in the repository"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lua",
+      "what": "the vendored Lua library has no tests in the build",
+      "why": "thirdparty/lua holds only CMakeLists.txt, README and src/"
+    },
+    {
+      "class": "no_tests",
+      "unit": "scintilla",
+      "what": "the vendored Scintilla tests are not built",
+      "why": "thirdparty/scintilla/test is upstream's test folder; neither thirdparty/CMakeLists.txt nor thirdparty/scintilla/CMakeLists.txt adds it"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lexilla",
+      "what": "the vendored Lexilla tests are not built",
+      "why": "thirdparty/lexilla/test is upstream's test folder (built with its own makefiles); thirdparty/lexilla/CMakeLists.txt does not add it"
+    },
+    {
+      "class": "no_tests",
+      "unit": "uchardet",
+      "what": "the vendored uchardet tests are not built",
+      "why": "thirdparty/uchardet/test/CMakeLists.txt:44 has add_test, but thirdparty/uchardet/CMakeLists.txt only builds the library and never adds the test folder"
+    },
+    {
+      "class": "no_debug",
+      "unit": "NotepadNext",
+      "what": "no debug command",
+      "why": "doc/Building.md:24-25 lists the CDB debugger tools to install and doc/Building.md:36 runs the project from Qt Creator, but no debug command or launch configuration is declared"
+    },
+    {
+      "class": "other_kind",
+      "unit": "NotepadNext",
+      "what": "the update_translations target regenerates the .ts files",
+      "why": ".github/workflows/lupdate.yml:29 runs cmake --build build --target update_translations, the lupdate target made by qt_add_translations (src/CMakeLists.txt:200), then commits i18n/NotepadNext_en.ts: it updates sources, it does not build, start or test"
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "release automation",
+      "why": ".github/workflows/build.yml:230-269 drafts the release and uploads packages with gh; .github/workflows/create_release.yml:24-43 bumps the version, commits, tags and pushes; .github/workflows/post_release.yml:16-30 opens issues and publishes to WinGet"
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "spelling check and pull request labelling",
+      "why": ".github/workflows/codespell.yml:16 runs codespell on src; .github/workflows/label.yml:20 runs actions/labeler"
+    },
+    {
+      "class": "other_kind",
+      "unit": "NotepadNext",
+      "what": "helper scripts with stale paths",
+      "why": "scripts/GenerateEnums.py, scripts/RemoveShortcutTranslations.py and icon/svg_to_ico.bat are maintenance scripts no build or workflow runs; GenerateEnums.py points to src/scintilla and src/NotepadNext, and svg_to_ico.bat copies to ..\\src\\NotepadNext\\icons\\NotepadNext.png"
+    },
+    {
+      "class": "not_established",
+      "unit": "NotepadNext",
+      "what": "no macOS local build instructions",
+      "why": "doc/Building.md:81 says TODO; only the CI configure (.github/workflows/build.yml:164) shows the macOS options"
+    }
+  ]
+}

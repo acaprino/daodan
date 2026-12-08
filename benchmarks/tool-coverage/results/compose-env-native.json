@@ -1,0 +1,85 @@
+{
+  "args": "tests/test_real_native_task_tools.py -k \"otel_cart or without_resolving\" -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config",
+        "--services",
+        "--no-interpolate",
+        "--no-normalize",
+        "--no-consistency",
+        "--no-env-resolution"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "valkey-cart, flagd, flagd-ui, currency, astronomy-db, otel-collector, ad, cart, checkout, email, frontend-proxy, image-provider, load-generator, payment, frontend, product-catalog, quote, recommendation, shipping, telemetry-docs",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "sissbruecker/linkding",
+      "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "config",
+        "--services",
+        "--no-interpolate",
+        "--no-normalize",
+        "--no-consistency",
+        "--no-env-resolution"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "linkding",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "module",
+      "cwd": ".",
+      "argv": [
+        "daodan-dockerfile",
+        "--compose",
+        "compose.yaml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cart owns src/cart/src/Dockerfile; build context: .",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "[{'detail': 'compose.yaml: docker compose config: invalid proto: ${RECOMMENDATION_PORT}', 'kind': 'model_failed', 'path': 'compose.yaml', 'source': 'compose@5.6.1'}]"
+    }
+  ]
+}

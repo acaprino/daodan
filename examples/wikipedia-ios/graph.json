@@ -1,0 +1,425 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "wikipedia-ios",
+  "modules": [
+    {
+      "name": "Wikipedia",
+      "root": "Wikipedia",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": [
+        "swift",
+        "objective-c"
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "uikit",
+        "swiftui",
+        "webkit"
+      ],
+      "runnable": true,
+      "type": "ios",
+      "description": "The official Wikipedia iOS app, a UIKit and SwiftUI application that reads, searches, saves and edits Wikipedia articles."
+    },
+    {
+      "name": "WMF",
+      "root": ".",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift",
+        "objective-c"
+      ],
+      "technologies": [
+        "swift",
+        "xcode"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "WMF framework with the app logic shared between the main app and its extensions: networking, article cache, reading lists, configuration."
+    },
+    {
+      "name": "WikipediaUnitTests",
+      "root": "WikipediaUnitTests",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "xctest"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "XCTest bundle with the unit tests of the app and of the WMF framework."
+    },
+    {
+      "name": "WikipediaUITests",
+      "root": "WikipediaUITests",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "xctest"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "XCUITest bundle that drives the app in the simulator through the UITests test plan."
+    },
+    {
+      "name": "WidgetsExtension",
+      "root": "Widgets",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "widgetkit"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "WidgetKit extension with the app's home screen widgets (featured article, top read, on this day, picture of the day)."
+    },
+    {
+      "name": "ContinueReadingWidget",
+      "root": "ContinueReadingWidget",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Today extension that shows the article the user was last reading."
+    },
+    {
+      "name": "NotificationServiceExtension",
+      "root": "NotificationServiceExtension",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Notification service extension that enriches the app's push notifications before display."
+    },
+    {
+      "name": "Wikipedia Stickers",
+      "root": ".",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "tool": "xcode",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "xcode"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "iMessage sticker pack of Wikipedia stickers: an asset catalog and an Info.plist, no code."
+    },
+    {
+      "name": "WMFComponents",
+      "root": "WMFComponents",
+      "manifest": "WMFComponents/Package.swift",
+      "tool": "swiftpm",
+      "lockfile": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "swiftpm"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package of the app's SwiftUI and UIKit components and screens."
+    },
+    {
+      "name": "WMFData",
+      "root": "WMFData",
+      "manifest": "WMFData/Package.swift",
+      "tool": "swiftpm",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "swiftpm"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package of the data layer: data controllers, network services and stores, with mocks and test support."
+    },
+    {
+      "name": "WMFLocalizations",
+      "root": "WMFLocalizations",
+      "manifest": "WMFLocalizations/Package.swift",
+      "tool": "swiftpm",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "swiftpm"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package that resolves the app's localized strings, native and from translatewiki."
+    },
+    {
+      "name": "WMFTestKitchen",
+      "root": "WMFTestKitchen",
+      "manifest": "WMFTestKitchen/Package.swift",
+      "tool": "swiftpm",
+      "lockfile": null,
+      "languages": [
+        "swift"
+      ],
+      "technologies": [
+        "swift",
+        "swiftpm"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package client of Wikimedia's Test Kitchen: instrumentation events, experiments and stream configuration."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "Wikipedia",
+      "to": "WMF",
+      "kind": "imports",
+      "at": "Wikipedia/Code/ArticleViewController.swift:1"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "WMFComponents",
+      "kind": "imports",
+      "at": "Wikipedia/Code/ArticleViewController.swift:4"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "WMFData",
+      "kind": "imports",
+      "at": "Wikipedia/Code/ArticleViewController.swift:5"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "WMFLocalizations",
+      "kind": "imports",
+      "at": "Wikipedia/Code/ArticleViewController.swift:6"
+    },
+    {
+      "from": "Wikipedia",
+      "to": "WMFTestKitchen",
+      "kind": "imports",
+      "at": "Wikipedia/Code/ArticleViewController.swift:8"
+    },
+    {
+      "from": "WMFComponents",
+      "to": "WMFData",
+      "kind": "local-package",
+      "at": "WMFComponents/Package.swift:16"
+    },
+    {
+      "from": "WMFComponents",
+      "to": "WMFLocalizations",
+      "kind": "local-package",
+      "at": "WMFComponents/Package.swift:17"
+    },
+    {
+      "from": "WMFData",
+      "to": "WMFTestKitchen",
+      "kind": "local-package",
+      "at": "WMFData/Package.swift:20"
+    },
+    {
+      "from": "WikipediaUITests",
+      "to": "Wikipedia",
+      "kind": "tests-host",
+      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:75"
+    },
+    {
+      "from": "WikipediaUnitTests",
+      "to": "Wikipedia",
+      "kind": "tests-host",
+      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18"
+    },
+    {
+      "from": "ContinueReadingWidget",
+      "to": "WMF",
+      "kind": "imports",
+      "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:3"
+    },
+    {
+      "from": "NotificationServiceExtension",
+      "to": "WMF",
+      "kind": "imports",
+      "at": "NotificationServiceExtension/NotificationService.swift:2"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/run_unit_tests.yml:1",
+        ".github/workflows/run_ui_tests.yml:1",
+        ".github/workflows/run_e2e_ui_tests.yml:1"
+      ]
+    },
+    {
+      "name": "Wikipedia Page Content Service",
+      "type": "servizio o API",
+      "registry": "wikipedia",
+      "used_by": [
+        "Wikipedia/Code/ArticleFetcher.swift:294",
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "Wikipedia",
+        "at": "Wikipedia/Code/AppDelegate.swift:27",
+        "name": "UIKit launch"
+      },
+      {
+        "module": "Wikipedia",
+        "at": "Wikipedia/Code/ArticleCoordinator.swift:220",
+        "name": "Open an article"
+      },
+      {
+        "module": "WidgetsExtension",
+        "at": "Widgets/Extension/Widgets.swift:5",
+        "name": "WidgetKit bundle"
+      },
+      {
+        "module": "ContinueReadingWidget",
+        "at": "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift",
+        "name": "Continue Reading widget"
+      },
+      {
+        "module": "NotificationServiceExtension",
+        "at": "NotificationServiceExtension/NotificationService.swift:6",
+        "name": "Notification service extension"
+      }
+    ],
+    "test": [
+      {
+        "module": "WikipediaUnitTests",
+        "at": "WikipediaUnitTests/Code/ArticleViewControllerTests.swift:20"
+      },
+      {
+        "module": "WikipediaUITests",
+        "at": "WikipediaUITests/HomeUITests.swift:79"
+      },
+      {
+        "module": "WMFComponents",
+        "at": "WMFComponents/.swiftpm/xcode/xcshareddata/xcschemes/WMFComponents.xcscheme:33"
+      },
+      {
+        "module": "WMFData",
+        "at": "WMFData/.swiftpm/xcode/xcshareddata/xcschemes/WMFData.xcscheme:33"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
+      "to": "Wikipedia Page Content Service",
+      "kind": "HTTPS GET",
+      "operation": "Load the language wiki's REST mobile HTML for the article title. The data callback forwards bytes to WKWebView."
+    }
+  ],
+  "stores": {
+    "Article WebKit session tasks": {
+      "kind": "in-memory request map",
+      "declared_in": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:19",
+      "reads": [
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:89"
+      ],
+      "writes": [
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:269"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Xcode internal workspace",
+      "at": "Wikipedia.xcodeproj/project.xcworkspace/contents.xcworkspacedata:5"
+    },
+    {
+      "name": "Swift package resolution",
+      "at": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+    },
+    {
+      "name": "Wikipedia application scheme",
+      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:108"
+    },
+    {
+      "name": "Application unit-test plan",
+      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:46"
+    },
+    {
+      "name": "UI test plan",
+      "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42"
+    },
+    {
+      "name": "Fixture configuration",
+      "at": ".github/workflows/run_ui_tests.yml:17"
+    },
+    {
+      "name": "CI Xcode 27.1",
+      "at": ".github/workflows/run_unit_tests.yml:18"
+    },
+    {
+      "name": "CI iOS runtime 27.0",
+      "at": ".github/workflows/run_unit_tests.yml:19"
+    },
+    {
+      "name": "Build the Public Page Content Service URL",
+      "at": "Wikipedia/Code/ArticleFetcher.swift:294"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Three paths unavailable in the Windows export",
+      "why": "Windows could not materialize three tracked source paths in the exact blob export: WMFData/Sources/WMFData/Data Controllers/History /WMFHistoryDataController.swift, Wikipedia/Code/Array<UITextField>+WMFAllFieldsFilled.swift, Wikipedia/Code/String?+WMFExtras.swift."
+    }
+  ]
+}

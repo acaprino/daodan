@@ -1,0 +1,2197 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "uptime-kuma",
+  "modules": [
+    {
+      "name": "uptime-kuma",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": "package-lock.json",
+      "languages": [
+        "javascript",
+        "typescript",
+        "vue",
+        "scss",
+        "sql",
+        "html",
+        "go",
+        "json",
+        "yaml",
+        "shell",
+        "powershell"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">= 26.2.0",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "node",
+          "version": "26",
+          "declared_in": ".github/workflows/auto-test.yml"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/auto-test.yml"
+        },
+        {
+          "tool": "node",
+          "version": "25",
+          "declared_in": ".github/workflows/validate.yml"
+        },
+        {
+          "tool": "node",
+          "version": "20",
+          "declared_in": ".github/workflows/build-docker-base.yml"
+        },
+        {
+          "tool": "node",
+          "version": "26-trixie-slim",
+          "declared_in": "docker/debian-base.dockerfile"
+        },
+        {
+          "tool": "go",
+          "version": "1-trixie",
+          "declared_in": "docker/builder-go.dockerfile"
+        }
+      ],
+      "technologies": [
+        "nodejs",
+        "npm",
+        "express",
+        "socket.io",
+        "better-auth",
+        "vue",
+        "vue-router",
+        "vue-i18n",
+        "vite",
+        "bootstrap",
+        "chart.js",
+        "knex",
+        "redbean-node",
+        "better-sqlite3",
+        "mysql2",
+        "pg",
+        "mongodb",
+        "redis",
+        "mssql",
+        "oracledb",
+        "kafkajs",
+        "mqtt",
+        "grpc",
+        "playwright",
+        "prom-client",
+        "zod",
+        "openapi",
+        "mcp",
+        "croner",
+        "nodemailer",
+        "web-push",
+        "globalping",
+        "cloudflared",
+        "tsx",
+        "typescript",
+        "eslint",
+        "stylelint",
+        "prettier",
+        "testcontainers",
+        "docker",
+        "pm2"
+      ],
+      "start": {
+        "command": "node --run start-server",
+        "declared_in": "package.json:23",
+        "port": 3001
+      },
+      "test": {
+        "command": "npm run test-backend",
+        "declared_in": ".github/workflows/auto-test.yml:125",
+        "runner": "node --test",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Uptime Kuma, a self-hosted monitoring tool: a Node.js server with Express and Socket.io that checks monitors and sends notifications, and its Vue web interface with status pages."
+    },
+    {
+      "name": "docker-latest-warning",
+      "root": "extra/docker-latest-warning",
+      "tool": "npm",
+      "manifest": "extra/docker-latest-warning/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript",
+        "dockerfile"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "nodejs",
+        "docker"
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Release helper that builds the latest-tag Docker image printing a warning to move to a versioned tag."
+    },
+    {
+      "name": "kuma-pr",
+      "root": "extra/kuma-pr",
+      "tool": "npm",
+      "manifest": "extra/kuma-pr/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "nodejs",
+        "docker"
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Development helper command that starts a container of Uptime Kuma built from a pull request, for testing it."
+    },
+    {
+      "name": null,
+      "root": "extra/push-examples/javascript-fetch",
+      "tool": "npm",
+      "manifest": "extra/push-examples/javascript-fetch/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "nodejs"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example script in JavaScript that calls a push monitor URL at an interval."
+    },
+    {
+      "name": null,
+      "root": "extra/push-examples/typescript-fetch",
+      "tool": "npm",
+      "manifest": "extra/push-examples/typescript-fetch/package.json",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "nodejs",
+        "typescript",
+        "ts-node",
+        "deno",
+        "bun"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example script in TypeScript for Node, Deno and Bun that calls a push monitor URL at an interval."
+    },
+    {
+      "name": null,
+      "root": "extra/uptime-kuma-push",
+      "tool": "npm",
+      "manifest": "extra/uptime-kuma-push/package.json",
+      "lockfile": null,
+      "languages": [
+        "go",
+        "javascript",
+        "dockerfile"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "22-bookworm-slim",
+          "declared_in": "extra/uptime-kuma-push/Dockerfile"
+        }
+      ],
+      "technologies": [
+        "go",
+        "nodejs",
+        "docker"
+      ],
+      "runnable": true,
+      "type": "worker",
+      "description": "Small Go agent, published as a Docker image, that calls a push monitor URL at a fixed interval."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "extra/uptime-kuma-push",
+      "to": "uptime-kuma",
+      "kind": "http-call",
+      "declared_in": "extra/uptime-kuma-push/uptime-kuma-push.go:34"
+    },
+    {
+      "from": "extra/push-examples/javascript-fetch",
+      "to": "uptime-kuma",
+      "kind": "http-call",
+      "declared_in": "extra/push-examples/javascript-fetch/index.js:6"
+    },
+    {
+      "from": "extra/push-examples/typescript-fetch",
+      "to": "uptime-kuma",
+      "kind": "http-call",
+      "declared_in": "extra/push-examples/typescript-fetch/index.ts:6"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "package.json:88",
+        "server/database.js:154"
+      ],
+      "used_by": [
+        "server/database.js::initDataDir",
+        "server/jobs/incremental-vacuum.js::incrementalVacuum"
+      ]
+    },
+    {
+      "registry": "mariadb",
+      "type": "database",
+      "declared_in": [
+        "package.json:127",
+        "server/embedded-mariadb.js:13",
+        "docker/debian-base.dockerfile:69"
+      ],
+      "used_by": [
+        "server/embedded-mariadb.js::EmbeddedMariaDB",
+        "server/setup-database.js::SetupDatabase"
+      ]
+    },
+    {
+      "registry": "mysql",
+      "type": "database",
+      "declared_in": [
+        "package.json:127",
+        "server/monitor-types/mysql.js:4"
+      ],
+      "used_by": [
+        "server/monitor-types/mysql.js::MysqlMonitorType",
+        "server/database.js"
+      ]
+    },
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "package.json:137",
+        "server/monitor-types/postgres.js:5"
+      ],
+      "used_by": [
+        "server/monitor-types/postgres.js::PostgresMonitorType"
+      ]
+    },
+    {
+      "registry": "mongodb",
+      "type": "database",
+      "declared_in": [
+        "package.json:123",
+        "server/monitor-types/mongodb.js:4"
+      ],
+      "used_by": [
+        "server/monitor-types/mongodb.js::MongodbMonitorType"
+      ]
+    },
+    {
+      "registry": "redis",
+      "type": "database",
+      "declared_in": [
+        "package.json:145",
+        "server/monitor-types/redis.js:3"
+      ],
+      "used_by": [
+        "server/monitor-types/redis.js::RedisMonitorType"
+      ]
+    },
+    {
+      "registry": "rabbitmq",
+      "type": "coda",
+      "declared_in": [
+        "server/monitor-types/rabbitmq.js:6"
+      ],
+      "used_by": [
+        "server/monitor-types/rabbitmq.js::RabbitMqMonitorType"
+      ]
+    },
+    {
+      "registry": "apache_kafka",
+      "type": "coda",
+      "declared_in": [
+        "package.json:117"
+      ],
+      "used_by": [
+        "server/model/monitor.js::Monitor"
+      ]
+    },
+    {
+      "registry": "mssql",
+      "type": "database",
+      "declared_in": [
+        "package.json:126",
+        "server/monitor-types/mssql.js:4"
+      ],
+      "used_by": [
+        "server/monitor-types/mssql.js::MssqlMonitorType"
+      ]
+    },
+    {
+      "registry": "oracledatabase",
+      "type": "database",
+      "declared_in": [
+        "package.json:135",
+        "server/monitor-types/oracledb.js:4"
+      ],
+      "used_by": [
+        "server/monitor-types/oracledb.js::OracleDbMonitorType"
+      ]
+    },
+    {
+      "registry": "docker",
+      "type": "altro",
+      "declared_in": [
+        "server/docker.js:69",
+        "server/model/monitor.js:856"
+      ],
+      "used_by": [
+        "server/docker.js::DockerHost",
+        "server/model/monitor.js::Monitor"
+      ]
+    },
+    {
+      "registry": "cloudflare",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:130",
+        "server/socket-handlers/cloudflared-socket-handler.js:9"
+      ],
+      "used_by": [
+        "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler"
+      ]
+    },
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:140",
+        "server/prometheus.js:1",
+        "server/server.js:330"
+      ],
+      "used_by": [
+        "server/prometheus.js::Prometheus"
+      ]
+    },
+    {
+      "registry": "discord",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:16",
+        "server/notification-providers/discord.js:91"
+      ],
+      "used_by": [
+        "server/notification-providers/discord.js::Discord"
+      ]
+    },
+    {
+      "registry": "slack",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:67",
+        "server/notification-providers/slack.js:156"
+      ],
+      "used_by": [
+        "server/notification-providers/slack.js::Slack"
+      ]
+    },
+    {
+      "registry": "telegram",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:77",
+        "server/notification-providers/telegram.js:104"
+      ],
+      "used_by": [
+        "server/notification-providers/telegram.js::Telegram"
+      ]
+    },
+    {
+      "registry": "pagerduty",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:49",
+        "server/notification-providers/pagerduty.js:104"
+      ],
+      "used_by": [
+        "server/notification-providers/pagerduty.js::PagerDuty"
+      ]
+    },
+    {
+      "registry": "pushover",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:59",
+        "server/notification-providers/pushover.js:46"
+      ],
+      "used_by": [
+        "server/notification-providers/pushover.js::Pushover"
+      ]
+    },
+    {
+      "registry": "opsgenie",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:46",
+        "server/notification-providers/opsgenie.js:9"
+      ],
+      "used_by": [
+        "server/notification-providers/opsgenie.js::Opsgenie"
+      ]
+    },
+    {
+      "registry": "sendgrid",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:100",
+        "server/notification-providers/send-grid.js:4"
+      ],
+      "used_by": [
+        "server/notification-providers/send-grid.js::SendGrid"
+      ]
+    },
+    {
+      "registry": "resend",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification.js:103",
+        "server/notification-providers/resend.js:4"
+      ],
+      "used_by": [
+        "server/notification-providers/resend.js::Resend"
+      ]
+    },
+    {
+      "registry": "matomo",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/analytics/analytics.js:4",
+        "server/analytics/matomo-analytics.js:11"
+      ],
+      "used_by": [
+        "server/analytics/matomo-analytics.js::getMatomoAnalyticsScript"
+      ]
+    },
+    {
+      "registry": "plausible",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/analytics/analytics.js:3",
+        "server/analytics/plausible-analytics.js:11"
+      ],
+      "used_by": [
+        "server/analytics/plausible-analytics.js::getPlausibleAnalyticsScript"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:14",
+        ".github/workflows/release-3.yml:171"
+      ],
+      "used_by": [
+        "extra/release/upload-artifacts.mjs",
+        "extra/release/create-release.mjs"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/build-docker-base.yml:29",
+        "package.json:39"
+      ],
+      "used_by": [
+        "extra/release/build-images.mjs"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/",
+        "handler": "server/server.js",
+        "at": "server/server.js:259"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/setup-database-info",
+        "handler": "server/server.js",
+        "at": "server/server.js:283"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "POST",
+        "path": "/test-webhook",
+        "handler": "server/server.js",
+        "at": "server/server.js:298",
+        "note": "development only"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "POST",
+        "path": "/test-x-www-form-urlencoded",
+        "handler": "server/server.js",
+        "at": "server/server.js:304",
+        "note": "development only"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/robots.txt",
+        "handler": "server/server.js",
+        "at": "server/server.js:317"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/metrics",
+        "handler": "server/prometheus.js::getPrometheusAPIMiddleware",
+        "at": "server/server.js:330",
+        "auth": "Basic Auth or API Key"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/.well-known/change-password",
+        "handler": "server/server.js",
+        "at": "server/server.js:356"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/*",
+        "literal": "app.get(\"*\"",
+        "handler": "server/server.js",
+        "at": "server/server.js:377"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/entry-page",
+        "handler": "server/setup-database.js",
+        "at": "server/setup-database.js:152",
+        "note": "pre-boot setup server"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/setup-database-info",
+        "handler": "server/setup-database.js",
+        "at": "server/setup-database.js:159",
+        "note": "pre-boot setup server"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "POST",
+        "path": "/setup-database",
+        "handler": "server/setup-database.js",
+        "at": "server/setup-database.js:170",
+        "note": "pre-boot setup server"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/info",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:204",
+        "auth": "Bearer API key"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/monitors",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:222",
+        "auth": "Bearer API key"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/openapi.json",
+        "handler": "server/routers/api-router.js::getOpenApiDocument",
+        "at": "server/routers/api-router.js:347",
+        "auth": "Session or API key"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/docs",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:351",
+        "auth": "Session or API key"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/entry-page",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:353"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "ALL",
+        "path": "/api/push/:pushToken",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:372"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/badge/:id/status",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:514"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/badge/:id/uptime/:duration?",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:587"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/badge/:id/ping/:duration?",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:652"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/badge/:id/avg-response/:duration?",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:716"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/badge/:id/cert-exp",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:781"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/badge/:id/response",
+        "handler": "server/routers/api-router.js",
+        "at": "server/routers/api-router.js:864"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "ALL",
+        "path": "/api/auth/*",
+        "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter",
+        "at": "server/routers/better-auth-router.ts:24"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "POST",
+        "path": "/api/setup",
+        "handler": "server/routers/better-auth-router.ts::createFirstAdmin",
+        "at": "server/routers/better-auth-router.ts:41"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "ALL",
+        "path": "/mcp",
+        "handler": "server/routers/mcp-router.ts::createServer",
+        "at": "server/routers/mcp-router.ts:74",
+        "auth": "Bearer API key"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/status/:slug",
+        "handler": "server/model/status_page.js::StatusPage.handleStatusPageResponse",
+        "at": "server/routers/status-page-router.js:16"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/status/:slug/rss",
+        "handler": "server/model/status_page.js::StatusPage.handleStatusPageRSSResponse",
+        "at": "server/routers/status-page-router.js:22"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/status",
+        "handler": "server/model/status_page.js::StatusPage.handleStatusPageResponse",
+        "at": "server/routers/status-page-router.js:28"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/status-page",
+        "handler": "server/model/status_page.js::StatusPage.handleStatusPageResponse",
+        "at": "server/routers/status-page-router.js:33"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/status-page/:slug",
+        "handler": "server/routers/status-page-router.js",
+        "at": "server/routers/status-page-router.js:39"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/status-page/heartbeat/:slug",
+        "handler": "server/routers/status-page-router.js",
+        "at": "server/routers/status-page-router.js:64"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/status-page/:slug/manifest.json",
+        "handler": "server/routers/status-page-router.js",
+        "at": "server/routers/status-page-router.js:114"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/status-page/:slug/incident-history",
+        "handler": "server/routers/status-page-router.js",
+        "at": "server/routers/status-page-router.js:146"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/api/status-page/:slug/badge",
+        "handler": "server/routers/status-page-router.js",
+        "at": "server/routers/status-page-router.js:171"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "POST",
+        "path": "/_e2e/add-legacy-api-key",
+        "handler": "test/e2e/e2e-router.ts",
+        "at": "test/e2e/e2e-router.ts:47",
+        "note": "only mounted when E2E_TEST=1"
+      }
+    ],
+    "page": [
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/Entry.vue",
+        "route": "/",
+        "at": "src/router.js:37"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/Dashboard.vue",
+        "route": "/dashboard",
+        "at": "src/router.js:49"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/DashboardHome.vue",
+        "route": "/dashboard",
+        "at": "src/router.js:53"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/Details.vue",
+        "route": "/dashboard/:id",
+        "at": "src/router.js:57"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/EditMonitor.vue",
+        "route": "/edit/:id",
+        "at": "src/router.js:65"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/EditMonitor.vue",
+        "route": "/add",
+        "at": "src/router.js:73"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/EditMonitor.vue",
+        "route": "/clone/:id",
+        "at": "src/router.js:77"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/List.vue",
+        "route": "/list",
+        "at": "src/router.js:83"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/Settings.vue",
+        "route": "/settings",
+        "at": "src/router.js:87"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/General.vue",
+        "route": "/settings/general",
+        "at": "src/router.js:91"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/Appearance.vue",
+        "route": "/settings/appearance",
+        "at": "src/router.js:95"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/Notifications.vue",
+        "route": "/settings/notifications",
+        "at": "src/router.js:99"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/ReverseProxy.vue",
+        "route": "/settings/reverse-proxy",
+        "at": "src/router.js:103"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/Tags.vue",
+        "route": "/settings/tags",
+        "at": "src/router.js:107"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/MonitorHistory.vue",
+        "route": "/settings/monitor-history",
+        "at": "src/router.js:111"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/Docker.vue",
+        "route": "/settings/docker-hosts",
+        "at": "src/router.js:115"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/RemoteBrowsers.vue",
+        "route": "/settings/remote-browsers",
+        "at": "src/router.js:119"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/Security.vue",
+        "route": "/settings/security",
+        "at": "src/router.js:123"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/APIKeys.vue",
+        "route": "/settings/api-keys",
+        "at": "src/router.js:127"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/Proxies.vue",
+        "route": "/settings/proxies",
+        "at": "src/router.js:131"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/components/settings/About.vue",
+        "route": "/settings/about",
+        "at": "src/router.js:135"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/ManageStatusPage.vue",
+        "route": "/manage-status-page",
+        "at": "src/router.js:141"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/AddStatusPage.vue",
+        "route": "/add-status-page",
+        "at": "src/router.js:145"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/ManageMaintenance.vue",
+        "route": "/maintenance",
+        "at": "src/router.js:149"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/EditMaintenance.vue",
+        "route": "/add-maintenance",
+        "at": "src/router.js:153"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/EditMaintenance.vue",
+        "route": "/maintenance/edit/:id",
+        "at": "src/router.js:157"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/EditMaintenance.vue",
+        "route": "/maintenance/clone/:id",
+        "at": "src/router.js:161"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/Setup.vue",
+        "route": "/setup",
+        "at": "src/router.js:169"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/SetupDatabase.vue",
+        "route": "/setup-database",
+        "at": "src/router.js:173"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/StatusPage.vue",
+        "route": "/status-page",
+        "at": "src/router.js:177"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/StatusPage.vue",
+        "route": "/status",
+        "at": "src/router.js:181"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/StatusPage.vue",
+        "route": "/status/:slug",
+        "at": "src/router.js:185"
+      },
+      {
+        "module": "uptime-kuma",
+        "template": "src/pages/NotFound.vue",
+        "route": "/:pathMatch(.*)*",
+        "at": "src/router.js:189"
+      }
+    ],
+    "socket_event": [
+      {
+        "module": "uptime-kuma",
+        "event": "add",
+        "handler": "server/server.js",
+        "at": "server/server.js:422"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "editMonitor",
+        "handler": "server/server.js",
+        "at": "server/server.js:507"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteMonitor",
+        "handler": "server/server.js",
+        "at": "server/server.js:839"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "setSettings",
+        "handler": "server/server.js",
+        "at": "server/server.js:1179"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addNotification",
+        "handler": "server/server.js",
+        "at": "server/server.js:1252"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "testNotification",
+        "handler": "server/server.js",
+        "at": "server/server.js:1293"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addAPIKey",
+        "handler": "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler",
+        "at": "server/socket-handlers/api-key-socket-handler.js:18"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "needSetup",
+        "handler": "server/socket-handlers/better-auth-socket-handler.ts::betterAuthSocketHandler",
+        "at": "server/socket-handlers/better-auth-socket-handler.ts:9"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getMonitorChartData",
+        "handler": "server/socket-handlers/chart-socket-handler.js::chartSocketHandler",
+        "at": "server/socket-handlers/chart-socket-handler.js:6"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_start",
+        "handler": "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler",
+        "at": "server/socket-handlers/cloudflared-socket-handler.js:58"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "shrinkDatabase",
+        "handler": "server/socket-handlers/database-socket-handler.js::databaseSocketHandler",
+        "at": "server/socket-handlers/database-socket-handler.js:26"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addDockerHost",
+        "handler": "server/socket-handlers/docker-socket-handler.js::dockerSocketHandler",
+        "at": "server/socket-handlers/docker-socket-handler.js:12"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:16"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addProxy",
+        "handler": "server/socket-handlers/proxy-socket-handler.js::proxySocketHandler",
+        "at": "server/socket-handlers/proxy-socket-handler.js:13"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addRemoteBrowser",
+        "handler": "server/socket-handlers/remote-browser-socket-handler.js::remoteBrowserSocketHandler",
+        "at": "server/socket-handlers/remote-browser-socket-handler.js:14"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "postIncident",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:34"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "saveStatusPage",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:292"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addStatusPage",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:436"
+      }
+    ],
+    "main": [
+      {
+        "module": "uptime-kuma",
+        "at": "server/server.js:214",
+        "what": "Express + Socket.io monitoring server entrypoint"
+      },
+      {
+        "module": "uptime-kuma",
+        "at": "src/main.js:23",
+        "what": "Vue 3 SPA client entrypoint"
+      },
+      {
+        "module": "uptime-kuma",
+        "at": "extra/healthcheck.go:74",
+        "what": "Go Docker HEALTHCHECK probe binary"
+      },
+      {
+        "module": "uptime-kuma",
+        "at": "extra/reset-password.mts:1",
+        "what": "Admin password reset CLI"
+      },
+      {
+        "module": "uptime-kuma",
+        "at": "extra/remove-2fa.mts:10",
+        "what": "Admin 2FA removal CLI"
+      },
+      {
+        "module": "kuma-pr",
+        "at": "extra/kuma-pr/index.mjs:1",
+        "what": "PR Docker container launcher CLI"
+      },
+      {
+        "module": "docker-latest-warning",
+        "at": "extra/docker-latest-warning/docker-latest-warning.js:1",
+        "what": "Browser warning script injected into legacy v1 Docker image"
+      },
+      {
+        "module": "extra/push-examples/javascript-fetch",
+        "at": "extra/push-examples/javascript-fetch/index.js:6",
+        "what": "JavaScript push monitor example script"
+      },
+      {
+        "module": "extra/push-examples/typescript-fetch",
+        "at": "extra/push-examples/typescript-fetch/index.ts:6",
+        "what": "TypeScript push monitor example script"
+      },
+      {
+        "module": "extra/uptime-kuma-push",
+        "at": "extra/uptime-kuma-push/uptime-kuma-push.go:34",
+        "what": "Standalone Go push monitor agent"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "uptime-kuma",
+        "name": "clear-old-data",
+        "schedule": "14 03 * * *",
+        "handler": "server/jobs/clear-old-data.js::clearOldData",
+        "at": "server/jobs.js:8"
+      },
+      {
+        "module": "uptime-kuma",
+        "name": "incremental-vacuum",
+        "schedule": "*/5 * * * *",
+        "handler": "server/jobs/incremental-vacuum.js::incrementalVacuum",
+        "at": "server/jobs.js:14"
+      },
+      {
+        "module": "uptime-kuma",
+        "name": "update-checker",
+        "schedule": "every 48h",
+        "handler": "server/check-version.js::startInterval",
+        "at": "server/check-version.js:49"
+      },
+      {
+        "module": "uptime-kuma",
+        "name": "monitor-loop",
+        "schedule": "per-monitor interval",
+        "handler": "server/model/monitor.js::Monitor.start",
+        "at": "server/model/monitor.js:480"
+      },
+      {
+        "module": "uptime-kuma",
+        "name": "maintenance-cron",
+        "schedule": "per-maintenance cron/date",
+        "handler": "server/model/maintenance.js::Maintenance",
+        "at": "server/model/maintenance.js:234"
+      },
+      {
+        "module": "uptime-kuma",
+        "name": "stats-refresh",
+        "schedule": "periodic stats cache refresh",
+        "handler": "server/stats-refresh.ts::startStatsRefresh",
+        "at": "server/server.js:1469"
+      }
+    ],
+    "test": [
+      {
+        "module": "uptime-kuma",
+        "runner": "node --test",
+        "at": "extra/run-backend-tests.mjs:5",
+        "what": "105 backend tests under test/backend-test/ and 6 frontend unit tests under test/frontend-test/"
+      },
+      {
+        "module": "uptime-kuma",
+        "runner": "playwright",
+        "at": "playwright.config.js:18",
+        "what": "22 Playwright browser E2E spec files under test/e2e/specs/"
+      },
+      {
+        "module": "uptime-kuma",
+        "runner": "node",
+        "at": "test/test-dashboard-performance.mts:1",
+        "what": "Dashboard performance benchmark script"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "src/pages/Entry.vue:27",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/entry-page",
+      "handler": "server/routers/api-router.js"
+    },
+    {
+      "caller": "src/pages/Setup.vue:101",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/setup-database-info",
+      "handler": "server/server.js"
+    },
+    {
+      "caller": "src/pages/SetupDatabase.vue:214",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/setup-database-info",
+      "handler": "server/setup-database.js"
+    },
+    {
+      "caller": "src/pages/SetupDatabase.vue:228",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/setup-database",
+      "handler": "server/setup-database.js"
+    },
+    {
+      "caller": "src/pages/Setup.vue:122",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/setup",
+      "handler": "server/routers/better-auth-router.ts::createFirstAdmin"
+    },
+    {
+      "caller": "src/auth-client.ts:29",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/auth-client.ts:50",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/auth-client.ts:65",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/components/settings/Security.vue:195",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/components/TwoFADialog.vue:177",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/pages/StatusPage.vue:1054",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/status-page/:slug",
+      "handler": "server/routers/status-page-router.js"
+    },
+    {
+      "caller": "src/pages/StatusPage.vue:1074",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/status-page/heartbeat/:slug",
+      "handler": "server/routers/status-page-router.js"
+    },
+    {
+      "caller": "extra/uptime-kuma-push/uptime-kuma-push.go:34",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/push/:pushToken",
+      "handler": "server/routers/api-router.js"
+    },
+    {
+      "caller": "extra/push-examples/javascript-fetch/index.js:6",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/push/:pushToken",
+      "handler": "server/routers/api-router.js"
+    },
+    {
+      "caller": "extra/push-examples/typescript-fetch/index.ts:6",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/push/:pushToken",
+      "handler": "server/routers/api-router.js"
+    },
+    {
+      "caller": "extra/healthcheck.go:74",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/",
+      "handler": "server/server.js"
+    },
+    {
+      "caller": "src/mixins/socket.js:153",
+      "module": "uptime-kuma",
+      "method": "WS",
+      "path": "/socket.io/",
+      "handler": "server/server.js"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "server/database.js:154",
+      "to": "sqlite",
+      "what": "Knex and RedBeanNode SQLite database connection"
+    },
+    {
+      "caller": "server/embedded-mariadb.js:13",
+      "to": "mariadb",
+      "what": "Container-embedded mariadbd child process and mysql2 connection"
+    },
+    {
+      "caller": "server/monitor-types/mysql.js:19",
+      "to": "mysql",
+      "what": "MySQL/MariaDB monitor query probe via mysql2"
+    },
+    {
+      "caller": "server/monitor-types/postgres.js:13",
+      "to": "postgresql",
+      "what": "PostgreSQL monitor query probe via pg"
+    },
+    {
+      "caller": "server/monitor-types/mongodb.js:12",
+      "to": "mongodb",
+      "what": "MongoDB monitor probe via mongodb client"
+    },
+    {
+      "caller": "server/monitor-types/redis.js:11",
+      "to": "redis",
+      "what": "Redis PING monitor probe via redis client"
+    },
+    {
+      "caller": "server/monitor-types/rabbitmq.js:12",
+      "to": "rabbitmq",
+      "what": "RabbitMQ Management HTTP healthcheck probe via axios"
+    },
+    {
+      "caller": "server/monitor-types/mssql.js:19",
+      "to": "mssql",
+      "what": "MS SQL Server monitor query probe via mssql"
+    },
+    {
+      "caller": "server/monitor-types/oracledb.js:19",
+      "to": "oracledatabase",
+      "what": "Oracle Database monitor query probe via oracledb"
+    },
+    {
+      "caller": "server/docker.js:87",
+      "to": "docker",
+      "what": "Docker Engine HTTP API container list and status inspection"
+    },
+    {
+      "caller": "server/socket-handlers/cloudflared-socket-handler.js:67",
+      "to": "cloudflare",
+      "what": "Cloudflare Tunnel daemon connection via node-cloudflared-tunnel"
+    },
+    {
+      "caller": "server/monitor-types/globalping.js:92",
+      "to": "globalping",
+      "what": "Globalping distributed measurement API request"
+    },
+    {
+      "caller": "server/monitor-types/real-browser-monitor-type.js:102",
+      "to": "remote-playwright",
+      "what": "Remote Playwright browser WebSocket connection"
+    },
+    {
+      "caller": "server/model/domain_expiry.js:54",
+      "to": "iana-rdap",
+      "what": "IANA RDAP bootstrap JSON and TLD RDAP domain expiry lookup"
+    },
+    {
+      "caller": "server/better-auth.ts:11",
+      "to": "haveibeenpwned",
+      "what": "Leaked-password screening via Better Auth haveIBeenPwned plugin"
+    },
+    {
+      "caller": "server/check-version.js:24",
+      "to": "uptime-kuma-version-feed",
+      "what": "48-hour check against https://uptime.kuma.pet/version"
+    },
+    {
+      "caller": "server/notification-providers/smtp.js:93",
+      "to": "smtp",
+      "what": "Outgoing alert e-mail via nodemailer"
+    },
+    {
+      "caller": "server/notification-providers/discord.js:91",
+      "to": "discord",
+      "what": "Discord webhook notification POST"
+    },
+    {
+      "caller": "server/notification-providers/slack.js:156",
+      "to": "slack",
+      "what": "Slack incoming webhook notification POST"
+    },
+    {
+      "caller": "server/notification-providers/telegram.js:104",
+      "to": "telegram",
+      "what": "Telegram Bot API sendMessage POST"
+    },
+    {
+      "caller": "server/notification-providers/pagerduty.js:104",
+      "to": "pagerduty",
+      "what": "PagerDuty Events API request"
+    },
+    {
+      "caller": "server/notification-providers/pushover.js:46",
+      "to": "pushover",
+      "what": "Pushover push alert POST"
+    },
+    {
+      "caller": "server/notification-providers/webhook.js:63",
+      "to": "webhook",
+      "what": "Generic HTTP webhook notification POST"
+    },
+    {
+      "caller": "server/notification-providers/Webpush.js:25",
+      "to": "webpush",
+      "what": "Browser Web Push VAPID notification"
+    },
+    {
+      "caller": "server/util.ts:124",
+      "to": "apache_kafka",
+      "what": "Apache Kafka producer monitor check via kafkajs"
+    }
+  ],
+  "stores": {
+    "primary_db/better_auth_user": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2025-10-29-0000-better-auth.js:6"
+      ],
+      "writes": [
+        "server/routers/better-auth-router.ts::createFirstAdmin",
+        "extra/remove-2fa.mts"
+      ],
+      "reads": [
+        "server/routers/better-auth-router.ts::hasUser",
+        "server/better-auth.ts::auth"
+      ]
+    },
+    "primary_db/better_auth_session": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2025-10-29-0000-better-auth.js:15"
+      ],
+      "writes": [
+        "server/better-auth.ts::auth"
+      ],
+      "reads": [
+        "server/better-auth.ts::auth"
+      ]
+    },
+    "primary_db/better_auth_account": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2025-10-29-0000-better-auth.js:25"
+      ],
+      "writes": [
+        "server/routers/better-auth-router.ts::createFirstAdmin",
+        "extra/reset-password.mts"
+      ],
+      "reads": [
+        "server/better-auth.ts::auth"
+      ]
+    },
+    "primary_db/better_auth_verification": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2025-10-29-0000-better-auth.js:40"
+      ],
+      "writes": [
+        "server/better-auth.ts::auth"
+      ],
+      "reads": [
+        "server/better-auth.ts::auth"
+      ]
+    },
+    "primary_db/better_auth_twoFactor": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2026-06-08-0000-better-auth-2fa.js:6"
+      ],
+      "writes": [
+        "server/better-auth.ts::auth",
+        "extra/remove-2fa.mts"
+      ],
+      "reads": [
+        "server/better-auth.ts::auth"
+      ]
+    },
+    "primary_db/better_auth_apikey": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2026-06-29-0000-better-auth-api-key.js:6"
+      ],
+      "writes": [
+        "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler"
+      ],
+      "reads": [
+        "server/auth.ts::verifyAPIKey",
+        "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler"
+      ]
+    },
+    "primary_db/user": {
+      "node_type": "entità",
+      "kind": "SQL table (legacy)",
+      "declared_in": [
+        "db/knex_init_db.js:54",
+        "server/model/user.js:3"
+      ],
+      "writes": [
+        "server/auth.ts::login"
+      ],
+      "reads": [
+        "server/routers/better-auth-router.ts::hasUser",
+        "server/auth.ts::login"
+      ]
+    },
+    "primary_db/api_key": {
+      "node_type": "entità",
+      "kind": "SQL table (legacy)",
+      "declared_in": [
+        "db/knex_init_db.js:442",
+        "server/model/api_key.js:5"
+      ],
+      "writes": [
+        "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler"
+      ],
+      "reads": [
+        "server/auth.ts::verifyLegacyAPIKey",
+        "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler"
+      ]
+    },
+    "primary_db/monitor": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:66",
+        "server/model/monitor.js:480"
+      ],
+      "writes": [
+        "server/server.js",
+        "server/docker.js::DockerHost.delete",
+        "server/remote-browser.js::RemoteBrowser.delete"
+      ],
+      "reads": [
+        "server/server.js::startMonitors",
+        "server/routers/api-router.js"
+      ]
+    },
+    "primary_db/monitor_tls_info": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:359"
+      ],
+      "writes": [
+        "server/model/monitor.js::Monitor.updateTlsInfo"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor.getCertExpiry"
+      ]
+    },
+    "primary_db/monitor_notification": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:306"
+      ],
+      "writes": [
+        "server/server.js::updateMonitorNotification",
+        "server/notification.js::applyNotificationEveryMonitor"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor.getNotificationList"
+      ]
+    },
+    "primary_db/monitor_tag": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:337"
+      ],
+      "writes": [
+        "server/server.js"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor.getTags"
+      ]
+    },
+    "primary_db/heartbeat": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:125",
+        "server/model/heartbeat.js:13"
+      ],
+      "writes": [
+        "server/model/monitor.js::Monitor.start",
+        "server/routers/api-router.js",
+        "server/jobs/clear-old-data.js::clearOldData"
+      ],
+      "reads": [
+        "server/routers/status-page-router.js",
+        "server/client.js"
+      ]
+    },
+    "primary_db/stat_minutely": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2023-08-16-0000-create-uptime.js:3"
+      ],
+      "writes": [
+        "server/uptime-calculator.js::UptimeCalculator"
+      ],
+      "reads": [
+        "server/uptime-calculator.js::UptimeCalculator"
+      ]
+    },
+    "primary_db/stat_hourly": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2023-12-22-0000-hourly-uptime.js:2"
+      ],
+      "writes": [
+        "server/uptime-calculator.js::UptimeCalculator"
+      ],
+      "reads": [
+        "server/uptime-calculator.js::UptimeCalculator"
+      ]
+    },
+    "primary_db/stat_daily": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2023-08-16-0000-create-uptime.js:21"
+      ],
+      "writes": [
+        "server/uptime-calculator.js::UptimeCalculator",
+        "server/jobs/clear-old-data.js::clearOldData"
+      ],
+      "reads": [
+        "server/uptime-calculator.js::UptimeCalculator"
+      ]
+    },
+    "primary_db/notification": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:296",
+        "server/notification.js:118"
+      ],
+      "writes": [
+        "server/notification.js::Notification.save",
+        "server/notification.js::Notification.delete"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor.getNotificationList"
+      ]
+    },
+    "primary_db/notification_sent_history": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:373"
+      ],
+      "writes": [
+        "server/model/monitor.js::Monitor.sendCertNotificationByTargetDays"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor.sendCertNotificationByTargetDays"
+      ]
+    },
+    "primary_db/status_page": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:185",
+        "server/model/status_page.js:24"
+      ],
+      "writes": [
+        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+      ],
+      "reads": [
+        "server/routers/status-page-router.js",
+        "server/model/status_page.js::StatusPage.handleStatusPageResponse"
+      ]
+    },
+    "primary_db/status_page_cname": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:391"
+      ],
+      "writes": [
+        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+      ],
+      "reads": [
+        "server/model/status_page.js::StatusPage"
+      ]
+    },
+    "primary_db/group": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:26",
+        "server/model/group.js:4"
+      ],
+      "writes": [
+        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+      ],
+      "reads": [
+        "server/routers/status-page-router.js"
+      ]
+    },
+    "primary_db/monitor_group": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:248"
+      ],
+      "writes": [
+        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+      ],
+      "reads": [
+        "server/routers/status-page-router.js"
+      ]
+    },
+    "primary_db/incident": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:151",
+        "server/model/incident.js:5"
+      ],
+      "writes": [
+        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+      ],
+      "reads": [
+        "server/routers/status-page-router.js"
+      ]
+    },
+    "primary_db/maintenance": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:164",
+        "server/model/maintenance.js:9"
+      ],
+      "writes": [
+        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "server/model/maintenance.js::Maintenance"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor",
+        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
+      ]
+    },
+    "primary_db/maintenance_timeslot": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:228"
+      ],
+      "writes": [
+        "server/model/maintenance.js::Maintenance"
+      ],
+      "reads": [
+        "server/model/maintenance.js::Maintenance"
+      ]
+    },
+    "primary_db/monitor_maintenance": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:272"
+      ],
+      "writes": [
+        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
+      ],
+      "reads": [
+        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
+      ]
+    },
+    "primary_db/maintenance_status_page": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:205"
+      ],
+      "writes": [
+        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
+      ],
+      "reads": [
+        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
+      ]
+    },
+    "primary_db/tag": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:329",
+        "server/model/tag.js:3"
+      ],
+      "writes": [
+        "server/server.js"
+      ],
+      "reads": [
+        "server/prometheus.js::Prometheus.init",
+        "server/server.js"
+      ]
+    },
+    "primary_db/setting": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:383",
+        "server/settings.js:71"
+      ],
+      "writes": [
+        "server/settings.js::Settings.set",
+        "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler",
+        "server/model/domain_expiry.js::getRdapDnsData"
+      ],
+      "reads": [
+        "server/settings.js::Settings",
+        "server/jobs/clear-old-data.js::clearOldData"
+      ]
+    },
+    "primary_db/domain_expiry": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2025-09-02-0000-add-domain-expiry.js:6",
+        "server/model/domain_expiry.js:1"
+      ],
+      "writes": [
+        "server/model/domain_expiry.js::DomainExpiry"
+      ],
+      "reads": [
+        "server/model/domain_expiry.js::DomainExpiry",
+        "server/model/monitor.js::Monitor"
+      ]
+    },
+    "primary_db/proxy": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:37",
+        "server/proxy.js:10"
+      ],
+      "writes": [
+        "server/proxy.js::Proxy"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor"
+      ]
+    },
+    "primary_db/docker_host": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_init_db.js:17",
+        "server/docker.js:9"
+      ],
+      "writes": [
+        "server/docker.js::DockerHost.save",
+        "server/docker.js::DockerHost.delete"
+      ],
+      "reads": [
+        "server/model/monitor.js::Monitor"
+      ]
+    },
+    "primary_db/remote_browser": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "db/knex_migrations/2023-10-16-0000-create-remote-browsers.js:3",
+        "server/remote-browser.js:3"
+      ],
+      "writes": [
+        "server/remote-browser.js::RemoteBrowser.save",
+        "server/remote-browser.js::RemoteBrowser.delete"
+      ],
+      "reads": [
+        "server/remote-browser.js::RemoteBrowser.get",
+        "server/monitor-types/real-browser-monitor-type.js::getRemoteBrowser"
+      ]
+    },
+    "data_dir/db-config.json": {
+      "node_type": "filesystem",
+      "kind": "JSON config file",
+      "declared_in": [
+        "server/database.js:223"
+      ],
+      "writes": [
+        "server/setup-database.js::SetupDatabase"
+      ],
+      "reads": [
+        "server/database.js::readDBConfig"
+      ]
+    },
+    "data_dir/upload": {
+      "node_type": "filesystem",
+      "kind": "upload directory",
+      "declared_in": [
+        "server/database.js:159"
+      ],
+      "writes": [
+        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+      ],
+      "reads": [
+        "server/server.js"
+      ]
+    },
+    "data_dir/screenshots": {
+      "node_type": "filesystem",
+      "kind": "screenshots directory",
+      "declared_in": [
+        "server/database.js:166"
+      ],
+      "writes": [
+        "server/monitor-types/real-browser-monitor-type.js"
+      ],
+      "reads": [
+        "server/server.js"
+      ]
+    },
+    "data_dir/error.log": {
+      "node_type": "filesystem",
+      "kind": "append log file",
+      "declared_in": [
+        "server/uptime-kuma-server.ts:387"
+      ],
+      "writes": [
+        "server/uptime-kuma-server.ts::errorLog"
+      ],
+      "reads": []
+    }
+  },
+  "config": [
+    {
+      "key": "UPTIME_KUMA_PORT",
+      "declared_in": [
+        "server/config.js:12",
+        "extra/healthcheck.go:23"
+      ],
+      "reads": [
+        "server/config.js:12"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_HOST",
+      "declared_in": [
+        "server/config.js:10",
+        "extra/healthcheck.go:44"
+      ],
+      "reads": [
+        "server/config.js:10"
+      ]
+    },
+    {
+      "key": "DATA_DIR",
+      "declared_in": [
+        "server/database.js:152"
+      ],
+      "reads": [
+        "server/database.js:152"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_TYPE",
+      "declared_in": [
+        "server/setup-database.js:98"
+      ],
+      "reads": [
+        "server/setup-database.js:101"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_HOSTNAME",
+      "declared_in": [
+        "server/setup-database.js:102"
+      ],
+      "reads": [
+        "server/setup-database.js:102"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_PORT",
+      "declared_in": [
+        "server/setup-database.js:103"
+      ],
+      "reads": [
+        "server/setup-database.js:103"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_NAME",
+      "declared_in": [
+        "server/setup-database.js:104"
+      ],
+      "reads": [
+        "server/setup-database.js:104"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_USERNAME",
+      "declared_in": [
+        "server/setup-database.js:105"
+      ],
+      "reads": [
+        "server/setup-database.js:105"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_PASSWORD",
+      "declared_in": [
+        "server/setup-database.js:106"
+      ],
+      "reads": [
+        "server/setup-database.js:106"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB",
+      "declared_in": [
+        "docker/debian-base.dockerfile:69",
+        "server/setup-database.js:127"
+      ],
+      "reads": [
+        "server/setup-database.js:127"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_IS_CONTAINER",
+      "declared_in": [
+        "docker/dockerfile:41",
+        "server/server.js:81"
+      ],
+      "reads": [
+        "server/server.js:81"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_AUTH_SECRET",
+      "declared_in": [
+        "server/better-auth.ts:261"
+      ],
+      "reads": [
+        "server/better-auth.ts:261"
+      ]
+    },
+    {
+      "key": "UK_INITIAL_ADMIN_USERNAME",
+      "declared_in": [
+        "server/initial-admin.ts:11"
+      ],
+      "reads": [
+        "server/initial-admin.ts:11"
+      ]
+    },
+    {
+      "key": "UK_INITIAL_ADMIN_PASSWORD",
+      "declared_in": [
+        "server/initial-admin.ts:12"
+      ],
+      "reads": [
+        "server/initial-admin.ts:12"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK",
+      "declared_in": [
+        "server/better-auth.ts:38"
+      ],
+      "reads": [
+        "server/better-auth.ts:38"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_CLOUDFLARED_TOKEN",
+      "declared_in": [
+        "server/server.js:162"
+      ],
+      "reads": [
+        "server/server.js:162"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_WS_ORIGIN_CHECK",
+      "declared_in": [
+        "server/server.js:76"
+      ],
+      "reads": [
+        "server/server.js:76",
+        "server/uptime-kuma-server.ts:180"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DEBUG_INSPECTOR",
+      "declared_in": [
+        "server/server.js:87"
+      ],
+      "reads": [
+        "server/server.js:87"
+      ]
+    },
+    {
+      "key": "DOCKER_TLS_DIR_PATH",
+      "declared_in": [
+        "server/database.js:171"
+      ],
+      "reads": [
+        "server/database.js:171"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        "docker/dockerfile:42",
+        "server/server.js:72"
+      ],
+      "reads": [
+        "server/server.js:72",
+        "src/auth-client.ts:7"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "68 Socket.io event listeners across server/server.js and server/socket-handlers/ are summarized by 18 representative socket_event entries rather than listing every CRUD/query event individually",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "105 backend tests under test/backend-test/, 6 frontend unit tests under test/frontend-test/, and 22 Playwright E2E specs under test/e2e/specs/ are grouped by runner in entry_points.test rather than individually enumerated",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "114 notification providers under server/notification-providers/ are represented in externals and external_calls by the primary registry-matched services (SMTP, Discord, Slack, Telegram, Pagerduty, Pushover, Opsgenie, SendGrid, Resend, generic Webhook, Web Push)",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "Better Auth dynamically registers sub-routes under /api/auth/* (sign-in/username, sign-out, get-session, change-password, two-factor/*, api-key/*) at runtime via toNodeHandler(auth())",
+      "class": "framework_routing"
+    }
+  ]
+}

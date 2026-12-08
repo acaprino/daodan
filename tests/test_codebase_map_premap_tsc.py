@@ -62,3 +62,77 @@ def test_an_alias_a_tsconfig_writes_itself_or_under_a_base_url_stays_where_it_wa
     shown = {"web/tsconfig.json": {"compilerOptions": {"paths": {"@/*": ["./src/*"]}}},
              "api/tsconfig.json": {"compilerOptions": {"baseUrl": "./lib", "paths": {"~/*": ["*"]}}}}
     assert stated(files, shown) == {"web": {"@/*": ["web/src/*"]}, "api": {"~/*": ["api/lib/*"]}}
+
+
+def test_tsconfig_info_handles_jsonc_comments_and_ts5_extends_array(tmp_path):
+    """Tree-sitter JSON reading ignores commented-out `paths` and follows TS 5+ array `extends` right-to-left."""
+    from daodan.core.indexers import typescript
+
+    files = {
+        "package.json": {"name": "root"},
+        "packages/app/package.json": {"name": "app"},
+        "tsconfig.base.json": '{\n  "compilerOptions": {"paths": {"@base/*": ["src/*"]}}\n}',
+        "tsconfig.override.json": '{\n  /* override paths */\n  "compilerOptions": {"paths": {"@ov/*": ["ov/*"]}}\n}',
+        "packages/app/tsconfig.json": (
+            '{\n  // "paths": {"@fake/*": ["nope/*"]}\n'
+            '  "extends": ["../../tsconfig.base.json", "../../tsconfig.override.json"]\n}\n'
+        ),
+    }
+    extends, has_paths = tsc.tsconfig_info(files["packages/app/tsconfig.json"])
+    assert extends == ["../../tsconfig.base.json", "../../tsconfig.override.json"] and not has_paths
+
+    given = context(files)
+    cmds = tsc.commands(given)
+    shown = {
+        "tsconfig.base.json": {"compilerOptions": {"paths": {"@base/*": ["src/*"]}}},
+        "tsconfig.override.json": {"compilerOptions": {"paths": {"@ov/*": ["ov/*"]}}},
+        "packages/app/tsconfig.json": {"compilerOptions": {"paths": {"@ov/*": ["ov/*"]}}},
+    }
+    res = [{"returncode": 0, "stderr": "", "stdout": json.dumps(
+        shown[tsc._join(c["cwd"], c["argv"][-1])])} for c in cmds]
+    read = tsc.read(given, cmds, res)
+    units = {u["root"]: u for u in read["facts"]["units"]}
+    assert units["packages/app"]["config"]["paths"] == {"@ov/*": ["ov/*"]}
+
+    (tmp_path / "packages/app").mkdir(parents=True)
+    (tmp_path / "packages/app/tsconfig.json").write_text(files["packages/app/tsconfig.json"], encoding="utf-8")
+    extended = [(here, target) for here, _folder, target, _cmd in typescript._extending(tmp_path)]
+    assert extended == [
+        ("packages/app/tsconfig.json", "tsconfig.base.json"),
+        ("packages/app/tsconfig.json", "tsconfig.override.json"),
+    ]
+
+
+def test_tsc_read_emits_composite_builds_cross_unit_references_and_command_files():
+    files = {
+        "package.json": {"name": "root"},
+        "tsconfig.json": {"files": [], "references": [{"path": "./packages/core"}, {"path": "./packages/app"}]},
+        "packages/core/package.json": {"name": "core"},
+        "packages/core/tsconfig.json": {"compilerOptions": {"composite": True}},
+        "packages/app/package.json": {"name": "app"},
+        "packages/app/tsconfig.json": {"compilerOptions": {"noEmit": True}, "references": [{"path": "../core"}]},
+    }
+    shown = {
+        "tsconfig.json": {"files": [], "references": [{"path": "./packages/core"}, {"path": "./packages/app"}]},
+        "packages/core/tsconfig.json": {"compilerOptions": {"composite": True}},
+        "packages/app/tsconfig.json": {"compilerOptions": {"noEmit": True}, "references": [{"path": "../core"}]},
+    }
+    given = context(files)
+    cmds = tsc.commands(given)
+    res = [{"returncode": 0, "stderr": "", "stdout": json.dumps(
+        shown[tsc._join(c["cwd"], c["argv"][-1])])} for c in cmds]
+    read = tsc.read(given, cmds, res)
+    assert not read["gaps"]
+    units = {u["root"]: u for u in read["facts"]["units"]}
+    assert units["."]["config"]["references"] == ["packages/core/tsconfig.json", "packages/app/tsconfig.json"]
+    assert units["packages/app"]["config"]["references"] == ["packages/core/tsconfig.json"]
+    assert [(b["root"], b["argv"]) for b in read["facts"]["builds"]] == [
+        (".", ["npx", "--no", "tsc", "-b"]),
+        ("packages/app", ["npx", "--no", "tsc", "-b"]),
+    ]
+    nodes = {cf["path"]: cf["nodes"][0] for cf in read["facts"]["command_files"]}
+    assert nodes["tsconfig.json"]["call"] == ["npx", "--no", "tsc", "-b"]
+    assert nodes["tsconfig.json"]["needs"] == ["packages/core/tsconfig.json", "packages/app/tsconfig.json"]
+    assert nodes["packages/core/tsconfig.json"]["call"] == ["npx", "--no", "tsc", "-p", "tsconfig.json"]
+    assert nodes["packages/app/tsconfig.json"]["call"] == ["npx", "--no", "tsc", "-b"]
+

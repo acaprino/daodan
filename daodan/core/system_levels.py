@@ -78,7 +78,7 @@ def _contract(visible: set[str], steps: list[dict], entities: set[str],
     arrows, gaps, budget = {}, {}, MAX_PATHS
     for start in sorted(visible):
         stack = [(start, [], {start})]
-        while stack:
+        while stack:  # depth-first enumeration of the simple paths from `start`, within the path budget
             node, path, seen = stack.pop()
             for step in leaving.get(node, []):
                 if step["to"] in seen:

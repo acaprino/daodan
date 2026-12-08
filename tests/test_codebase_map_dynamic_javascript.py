@@ -212,13 +212,15 @@ def test_no_declared_test_script_is_a_gap_and_nothing_runs():
     assert gap["kind"] == "no_test_command" and "test script" in gap["detail"]
 
 
-def test_a_runner_the_recorder_cannot_observe_is_a_gap_with_its_cause():
-    planned = observer.plan(record([entry(".", "bun"), entry("b", "node:test"), entry("v", "vitest")],
-                                   units=(".", "b", "v")), [], None)
-    assert [run["root"] for run in planned["runs"]] == ["b", "v"]  # Vitest's Vite prints with a map: it runs
-    [gap] = planned["gaps"]
-    assert gap["kind"] == "runner_not_observed" and gap["path"] == "package.json#scripts.test"
-    assert gap["runner"] == "bun" and "JavaScriptCore" in gap["detail"]
+def test_bun_test_preserves_package_scripts_and_confirmed_commands():
+    direct = {**entry("api", "bun"), "source": "user", "argv": ["bun", "test", "--isolate", "test/api.test.ts"]}
+    planned = observer.plan(record([entry(".", "bun"), direct], units=(".", "api")), [], None)
+    assert planned["gaps"] == []
+    assert planned["runs"] == [
+        {"root": ".", "runner": "bun", "declared_in": "package.json#scripts.test"},
+        {"root": "api", "runner": "bun", "declared_in": "api/package.json#scripts.test",
+         "argv": direct["argv"], "script": True},
+    ]
 
 
 def test_a_runner_a_ci_step_starts_itself_is_a_gap_and_does_not_run():
@@ -494,6 +496,7 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     assert set(preparation.NODE_REGISTRIES) <= set(given["registries"])
     # the execution: the declared script, the recorder preloaded, nothing of the project changed
     assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js"' in execute
+    assert "DYN_TEST_INSPECTOR=1" in execute and "DYN_TEST_INSPECTOR" not in prepare
     assert "DYN_ROOT=/work" in execute and "DYN_BABEL=/daodan/state/tools/npm/lib/node_modules/@babel/core" in execute
     assert "TURBO_ENV_MODE=loose" in execute  # Turborepo's tasks get the recorder's variables too
     assert f'timeout -k 30 {observer.LIMIT} npm run "$3"' in execute and "\nrun 0 . test\n" in execute
@@ -507,11 +510,50 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     assert result["sites"] == [{**site("test/index.test.js", 5, 25, "first", FIRST), "role": "call"}]
 
 
+def test_the_recorder_opens_no_inspector_in_a_shared_service_namespace(tmp_path):
+    played = Played({"tests-0.log": "ok\n"}, {"execute.log": "DAODAN-DYNAMIC 0 exit 0 3\n"})
+    with container.beside([{"name": "db", "image": "postgres"}], {}):
+        observe(tmp_path, played)
+    execute = played.given["command"][-1]
+    assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js"' in execute
+    assert "DYN_TEST_INSPECTOR=0" in execute
+
+
+def test_bun_shim_is_scoped_to_native_test_runs(tmp_path):
+    runs = [entry(".", "bun"), entry(".", "node:test")]
+    played = Played({"tests-0.log": "parallel\nDAODAN-BUN-UNOBSERVED debugger\n", "tests-1.log": "ok\n"},
+                    {"execute.log": "DAODAN-DYNAMIC 0 exit 0 1\nDAODAN-DYNAMIC 1 exit 0 1\n"})
+    result = observe(tmp_path, played, runs=runs)
+    assert f"bun@{preparation.BUN}" in played.given["prepare"][-1]
+    execute = played.given["command"][-1]
+    assert "\nbun_run 0 . 'exec npm run test'\n" in execute and "\nrun 1 . test\n" in execute
+    for path in (observer.BUN_RECORDER, observer.BUN_LAUNCHER):
+        assert played.inputs[f"{observer.IN}/{path.name}"] == path
+    [gap] = [gap for gap in result["gaps"] if gap.get("path") == "." and gap["kind"] == "not_observed"]
+    assert "configures its own inspector" in gap["detail"]
+
+
+def test_bun_inspector_timeout_keeps_calls_and_reports_incomplete_inspection(tmp_path):
+    receipt = {"bun": preparation.BUN, "final": True, "inspectorGaps": ["timeout"],
+               "sites": [site("a.js", 1, 2, "f", FIRST)]}
+    played = Played({"observed-0-7-0.json": json.dumps(receipt)},
+                    {"execute.log": "DAODAN-DYNAMIC 0 exit 0 4\n"})
+    result = observe(tmp_path, played, runs=[entry(".", "bun")])
+    [run] = result["runs"]
+    [gap] = result["gaps"]
+    assert run["state"] == "ran" and run["inspector_gaps"] == ["timeout"]
+    assert result["sites"] == [{**receipt["sites"][0], "role": "call"}]
+    assert gap["kind"] == "bun_inspection_incomplete" and gap["reason"] == "timeout"
+
+
 def test_the_sites_of_every_process_are_one_observation(tmp_path):
     native = {"kind": "native", "name": "map", "line": 0}
+    bun_runtime = {"kind": "runtime", "module": "bun:test", "name": "expect"}
     mocked = {"kind": "package", "module": "jest-mock", "version": "29.7.0", "name": "mockConstructor", "line": 3}
     unplaced = {"kind": "project", "file": "src/index.js", "name": "first", "line": 2}
     played = Played({
+        "observed-0-10-0.json": json.dumps({"exact": True, "final": True, "bun": preparation.BUN,
+                                           "sites": [site("a.js", 4, 0, "expect", bun_runtime)]}),
         "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST), site("a.js", 2, 0, "map", native)),
         "observed-0-8-0.json": observed(site("a.js", 1, 2, "f", LODASH, mocked), site("a.js", 3, 0, "g", unplaced)),
         "observed-0-9-0.json": '{"exact": true, "sites": [',  # a process killed while it wrote
@@ -525,11 +567,29 @@ def test_the_sites_of_every_process_are_one_observation(tmp_path):
     assert observer.external(native | {"version": "24.22.3"}) == {"manager": "node", "package": "node",
                                                                   "version": "24.22.3"}
     assert observer.external(LODASH) == {"manager": "npm", "package": "lodash", "version": "4.17.21"}
+    [runtime] = by_place[(4, "expect")]["callees"]
+    assert observer.external(runtime) == {"manager": "node", "package": "bun", "version": preparation.BUN}
     # a project callee the recorder could not place in its source keeps its line, and it is said
     assert by_place[(3, "g")]["callees"] == [{**unplaced, "column": None, "type": "function"}]
     [gap] = result["gaps"]
     assert gap["kind"] == "callee_unplaced" and gap["count"] == 1
-    assert result["runs"][0]["processes"] == 3
+    assert result["runs"][0]["processes"] == 4
+
+
+def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_path, monkeypatch):
+    """The project's processes write in the output folder: a file there is not always the recorder's."""
+    good = site("a.js", 1, 2, "f", FIRST)
+    forged = [site("a.js", "1", 2, "f", FIRST), site(["a.js"], 1, 2, "f", FIRST), site("a.js", 1, 2, "f", "first"),
+              site("a.js", 1, 2, "f", {"kind": "package", "module": ["lodash"], "name": "head"}),
+              site("a.js", 1, 2, "f", {**FIRST, "line": None}), {"file": "a.js"}, "site", None]
+    played = Played({
+        "observed-0-7-0.json": json.dumps({"node": {"v": 24}, "unobserved": {"b.js": 1}, "sites": [good, *forged]}),
+        "observed-0-8-0.json": json.dumps([good]), "observed-0-9-0.json": json.dumps({"sites": {"a.js": good}}),
+    }, {"execute.log": "DAODAN-DYNAMIC 0 exit 0 9\n"})
+    result = observe(tmp_path, played)
+    assert result["state"] == "ran" and result["sites"] == [{**good, "role": "call"}]
+    monkeypatch.setattr(dynamic, "RECORD_BYTES", 16)  # a file above the cap is not read
+    assert observe(tmp_path / "capped", played)["sites"] == []
 
 
 @pytest.mark.parametrize("mark, files, kind, state, said", [

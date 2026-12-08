@@ -1,0 +1,256 @@
+{
+  "case": "tailwind-merge",
+  "root": "tailwind-merge",
+  "scope": "sistema",
+  "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Library consumer",
+      "type": "attore",
+      "what": "Combines Tailwind CSS class strings in an application.",
+      "proof": [
+        {
+          "at": "README.md:19",
+          "has": "twMerge('px-2"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "twMerge library API",
+      "type": "funzionalità",
+      "what": "Exports twMerge using the default Tailwind class configuration.",
+      "proof": [
+        {
+          "at": "packages/tailwind-merge/src/lib/tw-merge.ts:4",
+          "has": "createTailwindMerge(getDefaultConfig)"
+        }
+      ],
+      "members": [
+        "packages/tailwind-merge/src/lib/tw-merge.ts",
+        "packages/tailwind-merge/src/lib/create-tailwind-merge.ts"
+      ]
+    },
+    {
+      "name": "Conflict resolution",
+      "type": "funzionalità",
+      "what": "Scans the class list from right to left, omitting conflicting earlier classes.",
+      "proof": [
+        {
+          "at": "packages/tailwind-merge/src/lib/merge-classlist.ts:97",
+          "has": "classGroupsInConflict.indexOf(classId)"
+        }
+      ],
+      "members": [
+        "packages/tailwind-merge/src/lib/merge-classlist.ts"
+      ]
+    },
+    {
+      "name": "Vite integration",
+      "type": "funzionalità",
+      "what": "Resolves the runtime import as a generated virtual module under Vite.",
+      "proof": [
+        {
+          "at": "packages/vite/src/index.ts:344",
+          "has": "async resolveId(source)"
+        }
+      ],
+      "members": [
+        "packages/vite/src"
+      ]
+    },
+    {
+      "name": "Next.js integration",
+      "type": "funzionalità",
+      "what": "Registers a loader that replaces the runtime module for the Next.js consumer.",
+      "proof": [
+        {
+          "at": "packages/next/src/loader.ts:32",
+          "has": "function tailwindMergeLoader"
+        }
+      ],
+      "members": [
+        "packages/next/src"
+      ]
+    },
+    {
+      "name": "Plugin runtime generation",
+      "type": "funzionalità",
+      "what": "Shared core and configurator generate the project-specific merge runtime.",
+      "proof": [
+        {
+          "at": "packages/vite/src/index.ts:11",
+          "has": "from '@tailwind-merge/plugin-core'"
+        }
+      ],
+      "members": [
+        "packages/plugin-core/src",
+        "packages/configurator/src"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Builds packages and runs export gates in GitHub Actions.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:37",
+          "has": "test:exports"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository events"
+    },
+    {
+      "name": "Built package checks",
+      "type": "altro",
+      "what": "Checks library output and plugin package tarballs against consumer import and build expectations.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:37",
+          "has": "test:exports"
+        }
+      ],
+      "members": [
+        ".github/workflows/test.yml",
+        "packages/tailwind-merge/scripts",
+        "packages/vite/scripts",
+        "packages/next/scripts"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Resolve conflicting utility classes",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Library consumer",
+        "twMerge library API",
+        "Conflict resolution"
+      ],
+      "entries": [
+        {
+          "node": "Library consumer",
+          "kind": "comando",
+          "what": "Calls twMerge with a set of Tailwind class strings."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Library consumer",
+          "to": "twMerge library API",
+          "kind": "chiama",
+          "data": "Input class strings",
+          "cite": "README.md:19",
+          "has": "twMerge('px-2"
+        },
+        {
+          "from": "twMerge library API",
+          "to": "Conflict resolution",
+          "kind": "chiama",
+          "data": "Joined class list and configured conflict groups",
+          "cite": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:41",
+          "has": "mergeClassList(classList, configUtils)"
+        },
+        {
+          "from": "Conflict resolution",
+          "to": "twMerge library API",
+          "kind": "trasferisce",
+          "data": "Class list with earlier conflicts removed",
+          "cite": "packages/tailwind-merge/src/lib/merge-classlist.ts:97",
+          "has": "classGroupsInConflict.indexOf(classId)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "twMerge library API",
+          "what": "Returns the surviving class string, for example h-min from h-10 h-min."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "tailwind-merge-monorepo",
+      "path": ".",
+      "manifest": "package.json"
+    },
+    {
+      "name": "metrics-report-action",
+      "path": ".github/actions/metrics-report",
+      "manifest": ".github/actions/metrics-report/package.json"
+    },
+    {
+      "name": "@tailwind-merge/configurator",
+      "path": "packages/configurator",
+      "manifest": "packages/configurator/package.json"
+    },
+    {
+      "name": "@tailwind-merge/next",
+      "path": "packages/next",
+      "manifest": "packages/next/package.json"
+    },
+    {
+      "name": "@tailwind-merge/plugin-core",
+      "path": "packages/plugin-core",
+      "manifest": "packages/plugin-core/package.json"
+    },
+    {
+      "name": "tailwind-merge",
+      "path": "packages/tailwind-merge",
+      "manifest": "packages/tailwind-merge/package.json"
+    },
+    {
+      "name": "@tailwind-merge/vite",
+      "path": "packages/vite",
+      "manifest": "packages/vite/package.json"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative library merge and integration entry points",
+      "why": "Vite and Next.js plugins are consumed by host projects. Nested Next.js fixtures are test inputs outside the pnpm workspace member list."
+    }
+  ]
+}

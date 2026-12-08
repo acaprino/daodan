@@ -1,0 +1,588 @@
+{
+  "languages": [
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "tsconfig.json",
+      "language": "JSON"
+    },
+    {
+      "path": "src/index.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src/render.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src/ink.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "src/components/App.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "src/reconciler.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src/render-to-string.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "examples/use-input/use-input.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "test/render-to-string.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/windows.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "readme.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": "license",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "ink",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "examples",
+        "test",
+        "benchmark"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/index.ts"
+        ],
+        "tsconfig": "tsconfig.json"
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": ">=22",
+      "declared_in": "package.json#engines.node"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "ink",
+      "name": "@alcalzone/ansi-tokenize",
+      "scope": "runtime",
+      "declared": "^0.3.1",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "ansi-escapes",
+      "scope": "runtime",
+      "declared": "^7.3.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "ansi-styles",
+      "scope": "runtime",
+      "declared": "^7.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "auto-bind",
+      "scope": "runtime",
+      "declared": "^5.0.1",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "chalk",
+      "scope": "runtime",
+      "declared": "^6.0.1",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "cli-boxes",
+      "scope": "runtime",
+      "declared": "^4.0.1",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "cli-cursor",
+      "scope": "runtime",
+      "declared": "^4.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "cli-truncate",
+      "scope": "runtime",
+      "declared": "^6.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "code-excerpt",
+      "scope": "runtime",
+      "declared": "^4.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "es-toolkit",
+      "scope": "runtime",
+      "declared": "^1.52.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "indent-string",
+      "scope": "runtime",
+      "declared": "^5.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "is-in-ci",
+      "scope": "runtime",
+      "declared": "^2.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "patch-console",
+      "scope": "runtime",
+      "declared": "^2.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "react-reconciler",
+      "scope": "runtime",
+      "declared": "^0.34.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "signal-exit",
+      "scope": "runtime",
+      "declared": "^3.0.7",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "stack-utils",
+      "scope": "runtime",
+      "declared": "^2.0.6",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "string-width",
+      "scope": "runtime",
+      "declared": "^8.3.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "terminal-size",
+      "scope": "runtime",
+      "declared": "^4.0.1",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "type-fest",
+      "scope": "runtime",
+      "declared": "^5.10.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "widest-line",
+      "scope": "runtime",
+      "declared": "^6.0.0",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "wrap-ansi",
+      "scope": "runtime",
+      "declared": "^10.0.2",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "yoga-layout",
+      "scope": "runtime",
+      "declared": "~3.2.1",
+      "resolved": null,
+      "declared_in": "package.json#dependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@eslint-react/eslint-plugin",
+      "scope": "dev",
+      "declared": "^5.28.8",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@faker-js/faker",
+      "scope": "dev",
+      "declared": "^10.6.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@sindresorhus/tsconfig",
+      "scope": "dev",
+      "declared": "^8.1.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@sinonjs/fake-timers",
+      "scope": "dev",
+      "declared": "^15.3.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/ms",
+      "scope": "dev",
+      "declared": "^2.1.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.6.3",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/react",
+      "scope": "dev",
+      "declared": "^19.3.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/react-reconciler",
+      "scope": "dev",
+      "declared": "^0.33.1",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/signal-exit",
+      "scope": "dev",
+      "declared": "^3.0.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/sinon",
+      "scope": "dev",
+      "declared": "^22.0.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/stack-utils",
+      "scope": "dev",
+      "declared": "^2.0.3",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/ws",
+      "scope": "dev",
+      "declared": "^8.18.2",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@vdemedes/prettier-config",
+      "scope": "dev",
+      "declared": "^2.0.1",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "boxen",
+      "scope": "dev",
+      "declared": "^9.0.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "delay",
+      "scope": "dev",
+      "declared": "^7.0.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "eslint-config-xo-react",
+      "scope": "dev",
+      "declared": "^0.32.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "execa",
+      "scope": "dev",
+      "declared": "^9.6.1",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "ms",
+      "scope": "dev",
+      "declared": "^2.1.3",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "node-pty",
+      "scope": "dev",
+      "declared": "^1.2.0-beta.12",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "p-queue",
+      "scope": "dev",
+      "declared": "^9.3.3",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "prettier",
+      "scope": "dev",
+      "declared": "^3.9.9",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "react",
+      "scope": "dev",
+      "declared": "^19.3.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "react-devtools",
+      "scope": "dev",
+      "declared": "^8.0.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "react-devtools-core",
+      "scope": "dev",
+      "declared": "^8.0.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "react-router",
+      "scope": "dev",
+      "declared": "^8.4.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "sinon",
+      "scope": "dev",
+      "declared": "^22.1.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "slice-ansi",
+      "scope": "dev",
+      "declared": "^9.0.1",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "strip-ansi",
+      "scope": "dev",
+      "declared": "^7.2.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "tsx",
+      "scope": "dev",
+      "declared": "^4.23.15",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^5.8.3",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "ws",
+      "scope": "dev",
+      "declared": "^8.22.0",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "xo",
+      "scope": "dev",
+      "declared": "^5.0.1",
+      "resolved": null,
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "@types/react",
+      "scope": "optional",
+      "declared": ">=19.3.0",
+      "resolved": null,
+      "declared_in": "package.json#peerDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "react",
+      "scope": "peer",
+      "declared": ">=19.3.0",
+      "resolved": null,
+      "declared_in": "package.json#peerDependencies"
+    },
+    {
+      "unit": "ink",
+      "name": "react-devtools-core",
+      "scope": "optional",
+      "declared": ">=6.1.2",
+      "resolved": null,
+      "declared_in": "package.json#peerDependencies"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "React",
+      "unit": "ink",
+      "evidence": "examples/counter/counter.tsx#L1"
+    },
+    {
+      "name": "React Reconciler",
+      "unit": "ink",
+      "evidence": "src/reconciler.ts#L561"
+    },
+    {
+      "name": "Yoga",
+      "unit": "ink",
+      "evidence": "src/dom.ts#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "React DevTools",
+      "kind": "websocket",
+      "evidence": "src/devtools.ts#L38"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "The source model is statically readable. Running interactive fixtures needs platform PTY support and running the repository tests requires generated build exports."
+  },
+  "traps": [
+    "Ink is a library with a single package export. Its interactive examples are consumer programs within the package.",
+    "npm install runs the prepare lifecycle script and generates build/index.js and type declarations via tsc.",
+    "The checkout omits a lockfile. Package constraints are declared ranges and do not provide exact installed versions.",
+    "Interactive mode defaults off in CI or on a piped stdout. Input hooks need a raw-mode capable stdin when enabled.",
+    "The DevTools bridge requires DEV=true, the optional react-devtools-core peer and a reachable local DevTools listener."
+  ]
+}

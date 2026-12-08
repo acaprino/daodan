@@ -1,0 +1,278 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gh-dash",
+  "modules": [
+    {
+      "name": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": "go.sum",
+      "languages": [
+        "go",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.27.1",
+          "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "1.27.0",
+          "declared_in": "devbox.json:11"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "Bubble Tea",
+        "Cobra",
+        "Lip Gloss",
+        "Glamour",
+        "go-gh"
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications."
+    },
+    {
+      "name": "docs",
+      "root": "docs",
+      "manifest": "docs/package.json",
+      "tool": "pnpm",
+      "lockfile": "docs/pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "typescript",
+        "mdx",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "10.14.0",
+          "declared_in": "docs/package.json:31"
+        },
+        {
+          "tool": "node",
+          "version": "20",
+          "declared_in": "docs/Dockerfile:1"
+        }
+      ],
+      "technologies": [
+        "pnpm",
+        "Astro",
+        "Starlight",
+        "Tailwind CSS",
+        "Docker"
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Astro Starlight documentation site of gh-dash, with its own Docker image."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": "internal/data/prapi.go:553",
+      "used_by": [
+        "internal/data/prapi.go:580",
+        "internal/data/issueapi.go:168",
+        "internal/data/notificationapi.go:152"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/test.yaml:25",
+      "used_by": [
+        ".github/workflows/test.yaml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "symbol": "gh-dash.go::main",
+        "at": "gh-dash.go:14",
+        "what": "Passes control to the Cobra-based command."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "symbol": "cmd/root.go::Execute",
+        "at": "cmd/root.go:78",
+        "what": "Runs the root command and Bubble Tea dashboard."
+      },
+      {
+        "module": "docs",
+        "at": "docs/astro.config.mjs:13",
+        "what": "Astro documentation site configuration."
+      }
+    ],
+    "route": [
+      {
+        "module": "docs",
+        "path": "/getting-started/",
+        "literal": "\"getting-started\"",
+        "at": "docs/astro.config.mjs:56",
+        "what": "File-based Starlight installation page."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "symbol": "internal/tui/ui.go::doRefreshAtInterval",
+        "at": "internal/tui/ui.go:1769",
+        "what": "Refresh tick when a nonzero refetch interval is configured."
+      }
+    ],
+    "debug": [
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "gh-dash.go:19",
+        "what": "Optional loopback profiling listener enabled by DASH_PROFILE."
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/config/parser_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Configuration parser tests."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/ui_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Terminal UI model tests."
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/getting-started/",
+      "caller": "docs/astro.config.mjs:56",
+      "handler": "docs/src/content/docs/getting-started/index.mdx",
+      "what": "Documentation page generated from Starlight content."
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "internal/data/prapi.go:580",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "SearchPullRequests"
+    },
+    {
+      "caller": "internal/data/issueapi.go:168",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "SearchIssues"
+    },
+    {
+      "caller": "internal/data/notificationapi.go:152",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/notifications",
+      "what": "Fetches paginated account notifications."
+    },
+    {
+      "caller": "internal/data/commonapi.go:33",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "what": "Looks up the last published release."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:274",
+      "to": "GitHub",
+      "method": "DELETE",
+      "path": "/notifications/threads/{threadId}",
+      "what": "Marks a user-selected notification thread as done."
+    }
+  ],
+  "stores": {
+    "Global and override YAML": {
+      "kind": "yaml",
+      "declared_in": "internal/config/parser.go:606",
+      "reads": [
+        "internal/config/parser.go:739"
+      ],
+      "writes": [
+        "internal/config/parser.go:566"
+      ]
+    },
+    "bookmarks.json": {
+      "kind": "json",
+      "declared_in": "internal/data/bookmarks.go:193",
+      "reads": [
+        "internal/data/bookmarks.go:62"
+      ],
+      "writes": [
+        "internal/data/bookmarks.go:121"
+      ]
+    },
+    "done.json": {
+      "kind": "json",
+      "declared_in": "internal/data/donestore.go:199",
+      "reads": [
+        "internal/data/donestore.go:52"
+      ],
+      "writes": [
+        "internal/data/donestore.go:145"
+      ]
+    },
+    "debug.log": {
+      "kind": "log",
+      "declared_in": "cmd/root.go:193",
+      "reads": [],
+      "writes": [
+        "cmd/root.go:193"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "internal/config/parser.go:633",
+      "what": "GH_DASH_CONFIG selects an override after explicit command-line input."
+    },
+    {
+      "at": "internal/config/parser.go:864",
+      "what": "The parser ensures the global YAML file exists and applies local overrides."
+    },
+    {
+      "at": "internal/data/bookmarks.go:43",
+      "what": "Notification state honors the XDG state directory."
+    },
+    {
+      "at": "internal/tui/ui.go:1775",
+      "what": "The configured minute interval controls refresh ticks."
+    },
+    {
+      "at": "docs/Dockerfile:22",
+      "what": "The standalone documentation container exposes port 4321."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Dashboard repository filters and GitHub host are runtime inputs.",
+      "why": "Queries and credentials come from local configuration and the GitHub CLI client."
+    },
+    {
+      "what": "The docs route list is representative.",
+      "why": "Astro generates Starlight paths from the content files; the dashboard itself has no application HTTP router."
+    },
+    {
+      "what": "Optional Go profiler handlers are defined by the standard library.",
+      "why": "The source declares the loopback listener and imports net/http/pprof; the handlers are supplied by Go."
+    }
+  ]
+}

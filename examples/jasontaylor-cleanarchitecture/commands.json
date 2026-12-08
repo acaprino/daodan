@@ -1,210 +1,2634 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "jasontaylor-cleanarchitecture",
- "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
- "made": "2026-11-29",
- "commands": [
-  {"kind": "prepares", "unit": "CleanArchitecture", "root": ".", "argv": ["dotnet", "restore"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/build.yml:55", "has": "dotnet restore",
-   "targets": ["AppHost", "ServiceDefaults", "Application", "Domain", "Infrastructure", "Shared", "Web", "Application.FunctionalTests", "TestAppHost", "Application.UnitTests", "Domain.UnitTests", "Infrastructure.IntegrationTests", "Web.AcceptanceTests"],
-   "needs": {"tools": [{"name": "dotnet", "at": ".github/workflows/build.yml:52"}]}, "what": "Restores the NuGet packages of the whole solution.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "CleanArchitecture", "root": ".", "argv": ["dotnet", "build", "--no-restore", "--configuration", "Release"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/build.yml:58", "has": "dotnet build --no-restore --configuration Release",
-   "before": [{"root": ".", "argv": ["dotnet", "restore"], "declared_in": ".github/workflows/build.yml:55"}],
-   "needs": {"tools": [{"name": "dotnet", "at": ".github/workflows/build.yml:52"}, {"name": "node", "at": ".github/workflows/build.yml:42"}]},
-   "what": "Builds the whole solution; the build of Web also writes the OpenAPI document the clients are generated from.", "note": "Warnings are errors (Directory.Build.props:5). In the checkout as it is no template symbol is defined, so this builds the SQLite, cookie login and Angular variant.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Web.AcceptanceTests", "root": ".", "argv": ["pwsh", "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1", "install", "--with-deps", "chromium"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/build.yml:62", "has": "playwright.ps1 install --with-deps chromium",
-   "before": [{"root": ".", "argv": ["dotnet", "restore"], "declared_in": ".github/workflows/build.yml:55"}, {"root": ".", "argv": ["dotnet", "build", "--no-restore", "--configuration", "Release"], "declared_in": ".github/workflows/build.yml:58"}],
-   "needs": {"commands": [{"name": "dotnet build --no-restore --configuration Release", "at": ".github/workflows/build.yml:58"}]},
-   "what": "Installs the Chromium browser of Playwright; the script is written by the build of the test project.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": null, "whole_system": true, "root": ".", "argv": ["dotnet", "test", "--no-build", "--configuration", "Release"], "runner": "dotnet test", "scope": "integration", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/build.yml:66", "has": "dotnet test --no-build --configuration Release",
-   "before": [{"root": ".", "argv": ["dotnet", "restore"], "declared_in": ".github/workflows/build.yml:55"}, {"root": ".", "argv": ["dotnet", "build", "--no-restore", "--configuration", "Release"], "declared_in": ".github/workflows/build.yml:58"}, {"root": ".", "argv": ["pwsh", "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1", "install", "--with-deps", "chromium"], "declared_in": ".github/workflows/build.yml:62"}],
-   "needs": {"tools": [{"name": "dotnet", "at": ".github/workflows/build.yml:52"}, {"name": "node", "at": ".github/workflows/build.yml:42"}]},
-   "what": "Runs every NUnit test project of the solution.", "note": "One run of three scopes: unit (Domain.UnitTests, Application.UnitTests), integration (Application.FunctionalTests) and ui (Web.AcceptanceTests). The two specs of the Angular client are not in it.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": null, "whole_system": true, "root": ".", "argv": ["dotnet", "test", "$solution", "--no-build", "--configuration", "$Configuration"], "shell": true, "runner": "dotnet test", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "build/build.ps1:39", "has": "dotnet test $solution --no-build", "inside": "build/build.ps1",
-   "before": [{"root": ".", "argv": ["dotnet", "build", "$solution", "--configuration", "$Configuration"], "declared_in": "build/build.ps1:12"}, {"root": "src/Web/ClientApp", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}, {"root": "src/Web/ClientApp", "argv": ["npm", "run", "build"], "declared_in": "build/build.ps1:22"}, {"root": "src/Web/ClientApp-React", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}, {"root": "src/Web/ClientApp-React", "argv": ["npm", "run", "build"], "declared_in": "build/build.ps1:22"}],
-   "what": "The same run of the whole solution, from the local build script with its default target.", "note": "$solution is CleanArchitecture.slnx and $Configuration defaults to Release (build/build.ps1:3 and :8). The script does not install the Playwright browser.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": null, "whole_system": true, "root": ".", "argv": ["dotnet", "test", "$project.FullName", "--no-build", "--configuration", "$Configuration"], "shell": true, "runner": "dotnet test", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "build/build.ps1:35", "has": "dotnet test $project.FullName", "inside": "build/build.ps1",
-   "before": [{"root": ".", "argv": ["dotnet", "build", "$solution", "--configuration", "$Configuration"], "declared_in": "build/build.ps1:12"}, {"root": "src/Web/ClientApp", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}, {"root": "src/Web/ClientApp", "argv": ["npm", "run", "build"], "declared_in": "build/build.ps1:22"}, {"root": "src/Web/ClientApp-React", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}, {"root": "src/Web/ClientApp-React", "argv": ["npm", "run", "build"], "declared_in": "build/build.ps1:22"}],
-   "what": "Each test project but the acceptance tests, with the target Basic of the local build script.", "note": "Run once for every .csproj under tests whose name does not hold AcceptanceTests.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "CleanArchitecture", "root": ".", "argv": ["dotnet", "build", "$solution", "--configuration", "$Configuration"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "build/build.ps1:12", "has": "dotnet build $solution", "inside": "build/build.ps1", "what": "Builds the whole solution from the local build script.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": null, "whole_system": true, "root": ".", "argv": ["aspire", "run"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:66", "has": "aspire run", "also_in": ["README-template.md:16"], "from_docs": true, "configured_in": "aspire.config.json:3",
-   "port": 17000, "port_in": "src/AppHost/Properties/launchSettings.json:8",
-   "ports": [{"service": "Aspire dashboard (https)", "port": 17000, "port_in": "src/AppHost/Properties/launchSettings.json:8"}, {"service": "Aspire dashboard (http)", "port": 15000, "port_in": "src/AppHost/Properties/launchSettings.json:8"}, {"service": "webapi (https)", "port": 5001, "port_in": "src/Web/Properties/launchSettings.json:19"}, {"service": "webapi (http)", "port": 5000, "port_in": "src/Web/Properties/launchSettings.json:19"}],
-   "needs": {"tools": [{"name": "Aspire CLI", "at": "README.md:63"}, {"name": ".NET 10 SDK", "at": "README.md:19"}, {"name": "Node.js, for a client", "at": "README.md:20"}, {"name": "a container runtime, only with PostgreSQL or SQL Server", "at": "README.md:21"}]},
-   "what": "Starts the app host: the database, the Web API and the Angular client together, with the Aspire dashboard.", "note": "The port of the client (resource webfrontend) is given by Aspire at run time. In the checkout as it is the database is SQLite.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": null, "whole_system": true, "root": ".", "argv": ["dotnet", "run", "--project", ".\\src\\AppHost"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:72", "has": "dotnet run --project .\\src\\AppHost", "also_in": ["README-template.md:22"], "from_docs": true, "configured_in": "src/AppHost/Properties/launchSettings.json:4",
-   "port": 17000, "port_in": "src/AppHost/Properties/launchSettings.json:8",
-   "ports": [{"service": "Aspire dashboard (https)", "port": 17000, "port_in": "src/AppHost/Properties/launchSettings.json:8"}, {"service": "Aspire dashboard (http)", "port": 15000, "port_in": "src/AppHost/Properties/launchSettings.json:8"}, {"service": "webapi (https)", "port": 5001, "port_in": "src/Web/Properties/launchSettings.json:19"}, {"service": "webapi (http)", "port": 5000, "port_in": "src/Web/Properties/launchSettings.json:19"}],
-   "needs": {"tools": [{"name": ".NET 10 SDK", "at": "README.md:19"}, {"name": "Node.js, for a client", "at": "README.md:20"}, {"name": "a container runtime, only with PostgreSQL or SQL Server", "at": "README.md:21"}]},
-   "what": "The same start without the Aspire CLI.", "note": "The path is written with backslashes, as on Windows.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "AppHost", "root": "src/AppHost", "argv": ["dotnet", "run"], "source": "convention", "grade": "dichiarato", "declared_in": "src/AppHost/AppHost.csproj:4", "has": "<OutputType>Exe</OutputType>", "port": 17000, "port_in": "src/AppHost/Properties/launchSettings.json:8",
-   "what": "Starts the app host from its folder, with its first launch profile (https).", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "Web", "interface": "Scalar API Reference", "root": "src/Web", "argv": ["dotnet", "run"], "source": "convention", "grade": "dichiarato", "declared_in": "src/Web/Web.csproj:1", "has": "Microsoft.NET.Sdk.Web", "port": 5000, "port_in": "src/Web/Properties/launchSettings.json:9", "surface": "web",
-   "needs": {"env": [{"name": "ConnectionStrings__CleanArchitectureDb", "at": "src/Infrastructure/DependencyInjection.cs:17"}]},
-   "what": "Starts the Web API alone with its first launch profile (http), which opens /scalar; in Development it creates and seeds the SQLite database.", "note": "The connection string has a value in src/Web/appsettings.json:3. The second profile (https) adds https://localhost:5001 (src/Web/Properties/launchSettings.json:19). wwwroot holds no client in the checkout: the pages come from a dev server or from a published build.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Web", "root": "src/Web/ClientApp", "argv": ["npm", "install"], "targets": ["src/Web/ClientApp"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/Web.csproj:42", "has": "Command=\"npm install\"", "what": "Installs the dependencies of the client while the Web project is published.", "note": "$(SpaRoot) is ClientApp\\ (src/Web/Web.csproj:7).", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Web", "root": "src/Web/ClientApp", "argv": ["npm", "run", "build", "--", "--configuration", "production"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/Web.csproj:44", "has": "npm run build -- --configuration production", "before": [{"root": "src/Web/ClientApp", "argv": ["npm", "install"], "declared_in": "src/Web/Web.csproj:42"}], "what": "Builds the Angular client into the publish output of the Web project, with UseAngular.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Web", "root": "src/Web/ClientApp", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/Web.csproj:46", "has": "Command=\"npm run build\" Condition=", "before": [{"root": "src/Web/ClientApp", "argv": ["npm", "install"], "declared_in": "src/Web/Web.csproj:42"}], "what": "Builds the React client, renamed ClientApp in the generated solution, into the publish output of the Web project, with UseReact.", "note": "Conditioned on an MSBuild property UseReact that no file sets: it never runs in the checkout as it is.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "src/Web/ClientApp", "root": "src/Web/ClientApp", "argv": ["npm", "ci"], "source": "project", "grade": "dichiarato", "declared_in": "build/build.ps1:20", "has": "npm ci", "inside": "build/build.ps1", "what": "Installs the dependencies of the Angular client from its lock file.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "src/Web/ClientApp", "root": "src/Web/ClientApp", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "build/build.ps1:22", "has": "npm run build", "inside": "build/build.ps1", "before": [{"root": ".", "argv": ["dotnet", "build", "$solution", "--configuration", "$Configuration"], "declared_in": "build/build.ps1:12"}, {"root": "src/Web/ClientApp", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}], "what": "Builds the Angular client from the local build script.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "src/Web/ClientApp", "interface": "Angular client", "root": "src/Web/ClientApp", "argv": ["npm", "run", "start"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:6", "has": "\"start\": \"run-script-os\"", "port": null, "surface": "web",
-   "needs": {"env": [{"name": "PORT", "at": "src/Web/ClientApp/package.json:9"}, {"name": "services__webapi__https__0", "at": "src/Web/ClientApp/proxy.conf.js:4"}], "services": [{"name": "Web API (webapi)", "at": "src/Web/ClientApp/proxy.conf.js:16"}], "files": [{"name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web", "at": "src/Web/ClientApp/nswag.json:7"}]},
-   "before": [{"root": ".", "argv": ["dotnet", "build", "$solution", "--configuration", "$Configuration"], "declared_in": "build/build.ps1:12"}, {"root": "src/Web/ClientApp", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}],
-   "what": "Starts the dev server of the Angular client, through the script of the operating system; it generates the API client first.", "note": "The app host runs this script (src/AppHost/Program.cs:40) and gives PORT and the address of the API. The client's README names 4200, the default of ng serve without --port.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "src/Web/ClientApp", "interface": "Angular client", "root": "src/Web/ClientApp", "argv": ["ng", "serve", "--port", "$PORT"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:9", "has": "ng serve --port $PORT", "inside": "src/Web/ClientApp/package.json", "port": null, "surface": "web", "needs": {"env": [{"name": "PORT", "at": "src/Web/ClientApp/package.json:9"}]}, "what": "The dev server itself, everywhere but on Windows (script start:default).", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "src/Web/ClientApp", "interface": "Angular client", "root": "src/Web/ClientApp", "argv": ["ng", "serve", "--port", "%PORT%"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:8", "has": "ng serve --port %PORT%", "inside": "src/Web/ClientApp/package.json", "port": null, "surface": "web", "needs": {"env": [{"name": "PORT", "at": "src/Web/ClientApp/package.json:8"}]}, "what": "The dev server itself on Windows (script start:windows).", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "src/Web/ClientApp", "root": "src/Web/ClientApp", "argv": ["npm", "run", "generate-api"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:7", "has": "npm run generate-api", "also_in": ["src/Web/ClientApp/package.json:10"], "what": "Generates the API client before start and before build.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "src/Web/ClientApp", "root": "src/Web/ClientApp", "argv": ["nswag", "run", "/runtime:Net100"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:14", "has": "nswag run /runtime:Net100", "inside": "src/Web/ClientApp/package.json",
-   "needs": {"files": [{"name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web", "at": "src/Web/ClientApp/nswag.json:7"}], "tools": [{"name": ".NET 10 runtime", "at": "src/Web/ClientApp/nswag.json:2"}]}, "what": "Writes src/app/web-api-client.ts from the OpenAPI document.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "src/Web/ClientApp", "root": "src/Web/ClientApp", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:11", "has": "\"build\": \"ng build\"", "needs": {"files": [{"name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web", "at": "src/Web/ClientApp/nswag.json:7"}]}, "what": "Builds the Angular client into dist (ng build, after generating the API client).", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "src/Web/ClientApp", "root": "src/Web/ClientApp", "argv": ["npm", "run", "watch"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:12", "has": "ng build --watch --configuration development", "what": "Builds the Angular client again at every change.", "note": "It does not end by itself, and it does not generate the API client first.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "src/Web/ClientApp", "root": "src/Web/ClientApp", "argv": ["npm", "run", "test"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp/package.json:13", "has": "\"test\": \"ng test\"", "configured_in": "src/Web/ClientApp/angular.json:117", "what": "Runs the two specs of the Angular client with Vitest in jsdom.", "note": "No workflow and no script runs it.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "src/Web/ClientApp-React", "root": "src/Web/ClientApp-React", "argv": ["npm", "ci"], "source": "project", "grade": "dichiarato", "declared_in": "build/build.ps1:20", "has": "npm ci", "inside": "build/build.ps1", "what": "Installs the dependencies of the React client from its lock file.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "src/Web/ClientApp-React", "root": "src/Web/ClientApp-React", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "build/build.ps1:22", "has": "npm run build", "inside": "build/build.ps1", "before": [{"root": ".", "argv": ["dotnet", "build", "$solution", "--configuration", "$Configuration"], "declared_in": "build/build.ps1:12"}, {"root": "src/Web/ClientApp-React", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}], "what": "Builds the React client from the local build script.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "src/Web/ClientApp-React", "interface": "React client", "root": "src/Web/ClientApp-React", "argv": ["npm", "run", "start"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp-React/package.json:29", "has": "\"start\": \"vite\"", "port": null, "surface": "web",
-   "needs": {"env": [{"name": "PORT", "at": "src/Web/ClientApp-React/vite.config.ts:16"}, {"name": "services__webapi__https__0", "at": "src/Web/ClientApp-React/vite.config.ts:5"}], "services": [{"name": "Web API (webapi)", "at": "src/Web/ClientApp-React/vite.config.ts:19"}], "files": [{"name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web", "at": "src/Web/ClientApp-React/nswag.json:7"}]},
-   "before": [{"root": ".", "argv": ["dotnet", "build", "$solution", "--configuration", "$Configuration"], "declared_in": "build/build.ps1:12"}, {"root": "src/Web/ClientApp-React", "argv": ["npm", "ci"], "declared_in": "build/build.ps1:20"}],
-   "what": "Starts the Vite dev server of the React client; it generates the API client first.", "note": "The app host of the checkout starts src/Web/ClientApp, the Angular client; only in a generated React solution, where this folder has that name, does it run this script. The client's README names 44447, which no configuration holds.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "src/Web/ClientApp-React", "interface": "React client", "root": "src/Web/ClientApp-React", "argv": ["npm", "run", "preview"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp-React/package.json:32", "has": "vite preview", "port": null, "surface": "web", "before": [{"root": "src/Web/ClientApp-React", "argv": ["npm", "run", "build"], "declared_in": "src/Web/ClientApp-React/package.json:31"}], "what": "Serves the built React client locally.", "note": "The proxy is written for the dev server only (server.proxy); Vite's preview takes it by default when it has none of its own.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "src/Web/ClientApp-React", "root": "src/Web/ClientApp-React", "argv": ["npm", "run", "generate-api"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp-React/package.json:28", "has": "npm run generate-api", "also_in": ["src/Web/ClientApp-React/package.json:30"], "what": "Generates the API client before start and before build.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "src/Web/ClientApp-React", "root": "src/Web/ClientApp-React", "argv": ["nswag", "run", "/runtime:Net100"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp-React/package.json:34", "has": "nswag run /runtime:Net100", "inside": "src/Web/ClientApp-React/package.json",
-   "needs": {"files": [{"name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web", "at": "src/Web/ClientApp-React/nswag.json:7"}], "tools": [{"name": ".NET 10 runtime", "at": "src/Web/ClientApp-React/nswag.json:2"}]}, "what": "Writes src/web-api-client.ts from the OpenAPI document.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "src/Web/ClientApp-React", "root": "src/Web/ClientApp-React", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "src/Web/ClientApp-React/package.json:31", "has": "\"build\": \"vite build\"", "needs": {"files": [{"name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web", "at": "src/Web/ClientApp-React/nswag.json:7"}]}, "what": "Builds the React client into build (vite build, after generating the API client).", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "Domain.UnitTests", "root": "tests/Domain.UnitTests", "argv": ["dotnet", "test"], "runner": "nunit", "scope": "unit", "source": "convention", "grade": "dichiarato", "declared_in": "tests/Domain.UnitTests/Domain.UnitTests.csproj:10", "has": "Include=\"nunit\"", "evidence": "tests/Domain.UnitTests/ValueObjects/ColourTests.cs:8", "what": "Runs the tests of the Colour value object.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "Application.UnitTests", "root": "tests/Application.UnitTests", "argv": ["dotnet", "test"], "runner": "nunit", "scope": "unit", "source": "convention", "grade": "dichiarato", "declared_in": "tests/Application.UnitTests/Application.UnitTests.csproj:11", "has": "Include=\"nunit\"", "evidence": "tests/Application.UnitTests/Common/Behaviours/RequestLoggerTests.cs:10", "what": "Runs the tests of the behaviours, the exceptions and the mappings of the Application project.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "Application.FunctionalTests", "root": "tests/Application.FunctionalTests", "argv": ["dotnet", "test"], "runner": "nunit", "scope": "integration", "source": "convention", "grade": "dichiarato", "declared_in": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:12", "has": "Include=\"nunit\"", "evidence": "tests/Application.FunctionalTests/TodoLists/Queries/GetTodosTests.cs:7",
-   "needs": {"services": [{"name": "the database resource, started by the tests through TestAppHost", "at": "tests/Application.FunctionalTests/FunctionalTestSetup.cs:21"}], "tools": [{"name": "a container runtime, only with PostgreSQL or SQL Server", "at": "README.md:21"}]}, "what": "Runs the use cases against a real database, started in the test process.", "note": "In the checkout as it is the database is a SQLite file.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "Web.AcceptanceTests", "interface": "Angular client", "root": "tests/Web.AcceptanceTests", "argv": ["dotnet", "test"], "runner": "nunit", "scope": "ui", "surface": "web", "port": null, "source": "convention", "grade": "dichiarato", "declared_in": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj:15", "has": "Include=\"nunit\"", "evidence": "tests/Web.AcceptanceTests/Features/Login.feature:2",
-   "needs": {"commands": [{"name": "playwright.ps1 install --with-deps chromium", "at": ".github/workflows/build.yml:62"}], "services": [{"name": "the whole system, started by the tests through AppHost", "at": "tests/Web.AcceptanceTests/AspireSetup.cs:20"}], "tools": [{"name": "node", "at": ".github/workflows/build.yml:42"}]}, "what": "Runs the Reqnroll features Home, Counter, Login and Weather in Chromium against the system the app host starts.", "note": "The address of the page is the endpoint of webfrontend, given by Aspire at run time (tests/Web.AcceptanceTests/Pages/BasePage.cs:5). In the checkout webfrontend is the Angular client.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": ".", "argv": ["dotnet", "new", "install", "."], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/test-templates.yml:48", "has": "dotnet new install .", "what": "Installs the templates from the checkout.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": ".", "argv": ["dotnet", "new", "ca-sln", "--client-framework", "${{ matrix.client-framework }}", "--database", "${{ matrix.database }}", "--name", "CleanArchitecture", "--output", "generated", "--no-update-check"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/test-templates.yml:52", "has": "dotnet new ca-sln", "before": [{"root": ".", "argv": ["dotnet", "new", "install", "."], "declared_in": ".github/workflows/test-templates.yml:48"}], "what": "Generates one solution for each client framework and database into generated.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Clean.Architecture.Solution.Template", "root": "generated", "argv": ["dotnet", "build", "--configuration", "Release"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/test-templates.yml:61", "has": "dotnet build --configuration Release", "before": [{"root": ".", "argv": ["dotnet", "new", "ca-sln", "--client-framework", "${{ matrix.client-framework }}", "--database", "${{ matrix.database }}", "--name", "CleanArchitecture", "--output", "generated", "--no-update-check"], "declared_in": ".github/workflows/test-templates.yml:52"}], "what": "Builds the generated solution.", "note": "The folder generated is not in the checkout.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": "generated/src/Web/ClientApp", "argv": ["npm", "ci"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/test-templates.yml:67", "has": "npm ci", "what": "Installs the dependencies of the client of the generated solution, Angular or React.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Clean.Architecture.Solution.Template", "root": "generated/src/Web/ClientApp", "argv": ["npm", "run", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/test-templates.yml:68", "has": "npm run build", "before": [{"root": "generated/src/Web/ClientApp", "argv": ["npm", "ci"], "declared_in": ".github/workflows/test-templates.yml:67"}], "what": "Builds the client of the generated solution, Angular or React.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": "generated", "argv": ["pwsh", "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1", "install", "--with-deps", "chromium"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/test-templates.yml:73", "has": "playwright.ps1 install --with-deps chromium", "before": [{"root": "generated", "argv": ["dotnet", "build", "--configuration", "Release"], "declared_in": ".github/workflows/test-templates.yml:61"}], "what": "Installs Chromium for the acceptance tests of the generated solution.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "Clean.Architecture.Solution.Template", "interface": "React client", "root": "generated", "argv": ["dotnet", "test", "--no-build", "--configuration", "Release"], "runner": "dotnet test", "scope": "ui", "surface": "web", "port": null, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/test-templates.yml:77", "has": "dotnet test --no-build --configuration Release",
-   "before": [{"root": ".", "argv": ["dotnet", "new", "install", "."], "declared_in": ".github/workflows/test-templates.yml:48"}, {"root": ".", "argv": ["dotnet", "new", "ca-sln", "--client-framework", "${{ matrix.client-framework }}", "--database", "${{ matrix.database }}", "--name", "CleanArchitecture", "--output", "generated", "--no-update-check"], "declared_in": ".github/workflows/test-templates.yml:52"}, {"root": "generated", "argv": ["dotnet", "build", "--configuration", "Release"], "declared_in": ".github/workflows/test-templates.yml:61"}, {"root": "generated/src/Web/ClientApp", "argv": ["npm", "ci"], "declared_in": ".github/workflows/test-templates.yml:67"}, {"root": "generated/src/Web/ClientApp", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/test-templates.yml:68"}, {"root": "generated", "argv": ["pwsh", "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1", "install", "--with-deps", "chromium"], "declared_in": ".github/workflows/test-templates.yml:73"}],
-   "what": "Runs the tests of the generated solution; with the client framework react it is the only run that drives the React pages.", "note": "Nine runs, one for each client framework (angular, react, none) and database (sqlite, sqlserver, postgresql); it also runs the unit and functional tests, and with none no interface test.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": ".", "argv": ["dotnet", "new", "ca-sln", "--client-framework", "$clientFramework", "--database", "$database", "--name", "CleanArchitecture", "--output", "$projectPath", "--no-update-check"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "build/test.ps1:27", "has": "dotnet new ca-sln --client-framework $clientFramework", "inside": "build/test.ps1", "needs": {"commands": [{"name": "dotnet new install $pkg --force", "at": "build/repack.ps1:11"}]}, "what": "Generates one solution under artifacts/template-tests from the installed template.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Clean.Architecture.Solution.Template", "root": "artifacts/template-tests", "argv": ["dotnet", "build", "--configuration", "Release"], "source": "project", "grade": "dichiarato", "declared_in": "build/test.ps1:34", "has": "dotnet build --configuration Release", "inside": "build/test.ps1", "what": "Builds one generated solution, in its folder under artifacts/template-tests.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": "artifacts/template-tests", "argv": ["npm", "ci"], "source": "project", "grade": "dichiarato", "declared_in": "build/test.ps1:41", "has": "npm ci", "inside": "build/test.ps1", "what": "Installs the dependencies of the generated client, in src/Web/ClientApp of the generated solution.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Clean.Architecture.Solution.Template", "root": "artifacts/template-tests", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "build/test.ps1:43", "has": "npm run build", "inside": "build/test.ps1", "what": "Builds the generated client, in src/Web/ClientApp of the generated solution.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": "artifacts/template-tests", "argv": ["pwsh", "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1", "install", "--with-deps", "chromium"], "source": "project", "grade": "dichiarato", "declared_in": "build/test.ps1:52", "has": "playwright.ps1 install --with-deps chromium", "inside": "build/test.ps1", "what": "Installs Chromium for the acceptance tests of one generated solution.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "Clean.Architecture.Solution.Template", "root": "artifacts/template-tests", "argv": ["dotnet", "test", "--no-build", "--configuration", "Release"], "runner": "dotnet test", "scope": "ui", "source": "project", "grade": "dichiarato", "declared_in": "build/test.ps1:57", "has": "dotnet test --no-build --configuration Release", "inside": "build/test.ps1",
-   "before": [{"root": ".", "argv": ["dotnet", "new", "ca-sln", "--client-framework", "$clientFramework", "--database", "$database", "--name", "CleanArchitecture", "--output", "$projectPath", "--no-update-check"], "declared_in": "build/test.ps1:27"}, {"root": "artifacts/template-tests", "argv": ["dotnet", "build", "--configuration", "Release"], "declared_in": "build/test.ps1:34"}, {"root": "artifacts/template-tests", "argv": ["npm", "ci"], "declared_in": "build/test.ps1:41"}, {"root": "artifacts/template-tests", "argv": ["npm", "run", "build"], "declared_in": "build/test.ps1:43"}, {"root": "artifacts/template-tests", "argv": ["pwsh", "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1", "install", "--with-deps", "chromium"], "declared_in": "build/test.ps1:52"}],
-   "what": "Runs the tests of each generated solution on this machine.", "note": "The folder is artifacts/template-tests/<client>-<database>, one for each chosen pair.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Clean.Architecture.Solution.Template", "root": ".", "argv": ["nuget", "pack", "CleanArchitecture.nuspec", "-NoDefaultExcludes", "-OutputDirectory", "artifacts"], "source": "project", "grade": "dichiarato", "declared_in": "build/repack.ps1:10", "has": "nuget pack \"CleanArchitecture.nuspec\" -NoDefaultExcludes", "inside": "build/repack.ps1", "needs": {"tools": [{"name": "nuget", "at": "build/repack.ps1:10"}]}, "what": "Packs the templates into a local NuGet package.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "Clean.Architecture.Solution.Template", "root": ".", "argv": ["dotnet", "new", "install", "$pkg", "--force"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "build/repack.ps1:11", "has": "dotnet new install $pkg --force", "inside": "build/repack.ps1", "before": [{"root": ".", "argv": ["dotnet", "new", "uninstall", "Clean.Architecture.Solution.Template"], "declared_in": "build/repack.ps1:9"}, {"root": ".", "argv": ["nuget", "pack", "CleanArchitecture.nuspec", "-NoDefaultExcludes", "-OutputDirectory", "artifacts"], "declared_in": "build/repack.ps1:10"}], "what": "Installs the templates from the local package.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "Clean.Architecture.Solution.Template", "root": ".", "argv": ["nuget", "pack", "CleanArchitecture.nuspec", "-NoDefaultExcludes", "-Version", "${{ steps.version.outputs.value }}"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:56", "has": "nuget pack CleanArchitecture.nuspec -NoDefaultExcludes -Version",
-   "before": [{"root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "mono-complete"], "declared_in": ".github/workflows/release.yml:29"}],
-   "needs": {"tools": [{"name": "nuget", "at": ".github/workflows/release.yml:23"}, {"name": "mono", "at": ".github/workflows/release.yml:29"}], "env": [{"name": "GITHUB_REF_NAME", "at": ".github/workflows/release.yml:33"}]}, "what": "Packs the templates into the NuGet package of a release, with the version of the tag.", "note": "Two steps before it rewrite template.json and the nuspec with jq and Python.", "in_daodan": "not measured"}
- ],
- "environment": [
-  {"name": "ConnectionStrings__CleanArchitectureDb", "secret": true, "units": ["Infrastructure", "Web", "Application.FunctionalTests"], "used_for": ["starts", "tests"], "read_in": "src/Infrastructure/DependencyInjection.cs:17", "required": true, "default_in": "src/Web/appsettings.json:3",
-   "set_in": [{"where": "deployment", "at": "src/AppHost/Program.cs:26", "how": "reference"}, {"where": "script", "at": "tests/Application.FunctionalTests/Infrastructure/WebApiFactory.cs:15", "how": "reference"}], "what": "The configuration key ConnectionStrings:CleanArchitectureDb, in the form of a variable: the connection string of the database, which holds a password with PostgreSQL."},
-  {"name": "AZURE_KEY_VAULT_ENDPOINT", "secret": false, "units": ["Web"], "used_for": ["starts"], "read_in": "src/Web/DependencyInjection.cs:41", "required": false, "feature": "secrets from Azure Key Vault", "default_in": null, "set_in": [], "what": "The address of the key vault whose secrets join the configuration."},
-  {"name": "OTEL_EXPORTER_OTLP_ENDPOINT", "secret": false, "units": ["ServiceDefaults"], "used_for": ["starts"], "read_in": "src/ServiceDefaults/Extensions.cs:75", "required": false, "feature": "telemetry export", "default_in": null, "set_in": [], "what": "The endpoint the logs, metrics and traces are sent to; Aspire gives it when the app host starts the Web API."},
-  {"name": "ASPNETCORE_ENVIRONMENT", "secret": false, "units": ["AppHost", "Web", "ServiceDefaults"], "used_for": ["starts", "tests"], "read_in": ["src/AppHost/Extensions.cs:10", "src/Web/Program.cs:17", "src/ServiceDefaults/Extensions.cs:105"], "required": false, "feature": "creation and seed of the database, health endpoints", "default_in": "src/AppHost/Extensions.cs:11",
-   "set_in": [{"where": "script", "at": "src/Web/Properties/launchSettings.json:11", "how": "literal"}, {"where": "script", "at": "src/Web/Properties/launchSettings.json:21", "how": "literal"}, {"where": "script", "at": "src/AppHost/Properties/launchSettings.json:10", "how": "literal"}, {"where": "script", "at": "src/AppHost/Properties/launchSettings.json:23", "how": "literal"}, {"where": "script", "at": "src/AppHost/Properties/launchSettings.json:34", "how": "literal"}, {"where": "deployment", "at": "src/AppHost/Extensions.cs:13", "how": "reference"}], "what": "The environment name; in Development the Web API deletes, creates and seeds its database at start."},
-  {"name": "DOTNET_ENVIRONMENT", "secret": false, "units": ["AppHost"], "used_for": ["starts"], "read_in": "src/AppHost/Properties/launchSettings.json:11", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "src/AppHost/Properties/launchSettings.json:11", "how": "literal"}, {"where": "script", "at": "src/AppHost/Properties/launchSettings.json:24", "how": "literal"}, {"where": "script", "at": "src/AppHost/Properties/launchSettings.json:35", "how": "literal"}], "what": "The environment name of the app host, read by .NET."},
-  {"name": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL", "secret": false, "units": ["AppHost"], "used_for": ["starts"], "read_in": "src/AppHost/Properties/launchSettings.json:12", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "src/AppHost/Properties/launchSettings.json:12", "how": "literal"}, {"where": "script", "at": "src/AppHost/Properties/launchSettings.json:25", "how": "literal"}], "what": "The address where the Aspire dashboard receives telemetry, read by Aspire."},
-  {"name": "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL", "secret": false, "units": ["AppHost"], "used_for": ["starts"], "read_in": "src/AppHost/Properties/launchSettings.json:13", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "src/AppHost/Properties/launchSettings.json:13", "how": "literal"}, {"where": "script", "at": "src/AppHost/Properties/launchSettings.json:26", "how": "literal"}], "what": "The address of the resource service the Aspire dashboard reads, read by Aspire."},
-  {"name": "ASPIRE_ALLOW_UNSECURED_TRANSPORT", "secret": false, "units": ["AppHost", "Application.FunctionalTests", "Web.AcceptanceTests"], "used_for": ["starts", "tests"], "read_in": "src/AppHost/Properties/launchSettings.json:22", "required": false, "feature": "start of the app host over plain http", "default_in": null, "set_in": [{"where": "script", "at": "src/AppHost/Properties/launchSettings.json:22", "how": "literal"}, {"where": "script", "at": "tests/Application.FunctionalTests/FunctionalTestSetup.cs:28", "how": "literal"}, {"where": "script", "at": "tests/Web.AcceptanceTests/AspireSetup.cs:27", "how": "literal"}], "what": "Lets Aspire run without https, read by Aspire; the tests set it as a configuration key."},
-  {"name": "PORT", "secret": false, "units": ["src/Web/ClientApp", "src/Web/ClientApp-React"], "used_for": ["starts"], "read_in": ["src/Web/ClientApp/package.json:8", "src/Web/ClientApp/package.json:9", "src/Web/ClientApp-React/vite.config.ts:16"], "required": true, "default_in": null, "set_in": [{"where": "deployment", "at": "src/AppHost/Program.cs:43", "how": "reference"}], "what": "The port of the client's dev server."},
-  {"name": "services__webapi__https__0", "secret": false, "units": ["src/Web/ClientApp", "src/Web/ClientApp-React"], "used_for": ["starts"], "read_in": ["src/Web/ClientApp/proxy.conf.js:4", "src/Web/ClientApp-React/vite.config.ts:5"], "required": false, "feature": "calls of the pages to the API", "default_in": null, "set_in": [{"where": "deployment", "at": "src/AppHost/Program.cs:41", "how": "reference"}], "what": "The https address of the Web API the dev server proxies to."},
-  {"name": "services__webapi__http__0", "secret": false, "units": ["src/Web/ClientApp", "src/Web/ClientApp-React"], "used_for": ["starts"], "read_in": ["src/Web/ClientApp/proxy.conf.js:5", "src/Web/ClientApp-React/vite.config.ts:6"], "required": false, "feature": "calls of the pages to the API", "default_in": null, "set_in": [{"where": "deployment", "at": "src/AppHost/Program.cs:41", "how": "reference"}], "what": "The http address of the Web API, when there is no https one."},
-  {"name": "NODE_ENV", "secret": false, "units": ["src/Web/ClientApp"], "used_for": ["starts"], "read_in": "src/Web/ClientApp/proxy.conf.js:17", "required": false, "feature": "proxy that accepts the development certificate of the API", "default_in": null, "set_in": [], "what": "With development, the Angular proxy does not check the certificate of the Web API."},
-  {"name": "APPDATA", "secret": false, "units": ["src/Web/ClientApp-React"], "used_for": ["prepares"], "read_in": "src/Web/ClientApp-React/aspnetcore-https.cjs:7", "required": false, "feature": "export of the HTTPS development certificate, in a script nothing calls", "default_in": null, "set_in": [], "what": "The folder of the certificate on Windows."},
-  {"name": "HOME", "secret": false, "units": ["src/Web/ClientApp-React"], "used_for": ["prepares"], "read_in": "src/Web/ClientApp-React/aspnetcore-https.cjs:9", "required": false, "feature": "export of the HTTPS development certificate, in a script nothing calls", "default_in": null, "set_in": [], "what": "The folder of the certificate elsewhere."},
-  {"name": "npm_package_name", "secret": false, "units": ["src/Web/ClientApp-React"], "used_for": ["prepares"], "read_in": "src/Web/ClientApp-React/aspnetcore-https.cjs:14", "required": false, "feature": "export of the HTTPS development certificate, in a script nothing calls", "default_in": null, "set_in": [], "what": "The name of the certificate, given by npm to the scripts it runs."},
-  {"name": "npm_config_legacy_peer_deps", "secret": false, "units": [], "used_for": ["builds"], "read_in": ".github/workflows/codeql.yml:41", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/codeql.yml:41", "how": "literal"}], "what": "An option of npm set for the autobuild of CodeQL."},
-  {"name": "GITHUB_REF_NAME", "secret": false, "units": ["Clean.Architecture.Solution.Template"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:33", "required": true, "default_in": null, "set_in": [], "what": "The tag of the release, which gives the version; set by GitHub Actions."},
-  {"name": "GITHUB_OUTPUT", "secret": false, "units": ["Clean.Architecture.Solution.Template"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:33", "required": true, "default_in": null, "set_in": [], "what": "The file where a step writes its outputs; set by GitHub Actions."},
-  {"name": "RELEASE_NOTES", "secret": false, "units": ["Clean.Architecture.Solution.Template"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:51", "required": false, "feature": "release notes of the package", "default_in": ".github/workflows/release.yml:51", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:43", "how": "reference"}], "what": "The text of the GitHub release, written into the nuspec."},
-  {"name": "NUGET_API_KEY", "secret": true, "units": ["Clean.Architecture.Solution.Template"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:76", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:71", "how": "reference"}], "what": "The short-lived key of nuget.org, an output of the OIDC login step used on the command line of the push."}
- ],
- "logins": [
-  {"interface": "Log in (Angular)", "unit": "Web", "method": "form", "at": "src/Web/ClientApp/src/api-authorization/login/login.component.html:3", "has": "(ngSubmit)=\"login()\"", "checked_at": "src/Web/Endpoints/Users.cs:12",
-   "account": {"from": "seed", "env": [], "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79", "user": "administrator@localhost"},
-   "needed_for": ["tests of Web.AcceptanceTests", "Display of the todo lists", "Creation of a todo list", "Update of a todo list", "Deletion of a todo list", "Creation of a todo item", "Update of a todo item", "Update of the details of a todo item", "Deletion of a todo item", "Display of the weather forecast", "Logout of a user"],
-   "what": "The seeded administrator signs in to the Angular client; the account is created at every start in Development."},
-  {"interface": "Log in (Angular)", "unit": "Web", "method": "form", "at": "src/Web/ClientApp/src/api-authorization/login/login.component.html:3", "has": "(ngSubmit)=\"login()\"", "checked_at": "src/Web/Endpoints/Users.cs:12",
-   "account": {"from": "registration", "env": [], "at": "src/Web/ClientApp/src/api-authorization/register/register.component.html:6"},
-   "needed_for": ["Registration of a user", "Login of a user"],
-   "what": "A person registers at /register and signs in to the Angular client; no confirmation is asked for."},
-  {"interface": "Log in (React)", "unit": "Web", "method": "form", "at": "src/Web/ClientApp-React/src/components/api-authorization/LoginPage.jsx:32", "has": "onSubmit={handleSubmit}", "checked_at": "src/Web/Endpoints/Users.cs:12",
-   "account": {"from": "seed", "env": [], "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79", "user": "administrator@localhost"},
-   "needed_for": ["tests of Clean.Architecture.Solution.Template", "Display of the todo lists", "Creation of a todo list", "Update of a todo list", "Deletion of a todo list", "Creation of a todo item", "Update of a todo item", "Update of the details of a todo item", "Deletion of a todo item", "Display of the weather forecast", "Logout of a user"],
-   "what": "The seeded administrator signs in to the React client."},
-  {"interface": "Log in (React)", "unit": "Web", "method": "form", "at": "src/Web/ClientApp-React/src/components/api-authorization/LoginPage.jsx:32", "has": "onSubmit={handleSubmit}", "checked_at": "src/Web/Endpoints/Users.cs:12",
-   "account": {"from": "registration", "env": [], "at": "src/Web/ClientApp-React/src/components/api-authorization/RegisterPage.jsx:44"},
-   "needed_for": ["Registration of a user", "Login of a user"],
-   "what": "A person registers at /register and signs in to the React client."},
-  {"interface": null, "unit": "Web", "method": "token", "at": "src/Infrastructure/DependencyInjection.cs:48", "has": "AddBearerToken(IdentityConstants.BearerScheme)", "checked_at": "src/Infrastructure/DependencyInjection.cs:48",
-   "account": {"from": "seed", "env": [], "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79", "user": "administrator@localhost"},
-   "needed_for": ["Authorization, validation and logging of a request"],
-   "what": "With UseApiOnly a client posts its credentials to /api/Users/login and sends the bearer token it gets; the request file Web-webapi.http shows it."},
-  {"interface": null, "unit": "Web", "method": "form", "at": "src/Infrastructure/DependencyInjection.cs:63", "has": "AddIdentityCookies()", "checked_at": "src/Web/Endpoints/Users.cs:12",
-   "account": {"from": "seed", "env": [], "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79", "user": "administrator@localhost"},
-   "needed_for": ["Authorization, validation and logging of a request"],
-   "what": "With a client, an API caller posts its credentials to /api/Users/login?useCookies=true and sends the identity cookie it gets."}
- ],
- "gaps": [
-  {"class": "no_tests", "unit": "AppHost", "what": "no test file in src/AppHost", "why": "its behaviour is exercised by Web.AcceptanceTests, which start it"},
-  {"class": "no_tests", "unit": "ServiceDefaults", "what": "no test file in src/ServiceDefaults", "why": "no test project references it"},
-  {"class": "no_tests", "unit": "Application", "what": "no test file in src/Application", "why": "its tests are the modules Application.UnitTests and Application.FunctionalTests"},
-  {"class": "no_tests", "unit": "Domain", "what": "no test file in src/Domain", "why": "its tests are the module Domain.UnitTests"},
-  {"class": "no_tests", "unit": "Infrastructure", "what": "no test file in src/Infrastructure", "why": "the functional tests cross it; Infrastructure.IntegrationTests is empty"},
-  {"class": "no_tests", "unit": "Shared", "what": "no test file in src/Shared", "why": "only constants"},
-  {"class": "no_tests", "unit": "Web", "what": "no test file in src/Web outside the Angular client", "why": "its tests are the modules Application.FunctionalTests (in process) and Web.AcceptanceTests"},
-  {"class": "no_tests", "unit": "TestAppHost", "what": "no test file in tests/TestAppHost", "why": "it is the app host of the functional tests"},
-  {"class": "no_tests", "unit": "Infrastructure.IntegrationTests", "what": "the test project has its runner and no test", "why": "its only source file is one global using"},
-  {"class": "no_tests", "unit": "src/Web/ClientApp-React", "what": "no test file and no test script in the React client", "why": "only the acceptance tests of a generated React solution reach it"},
-  {"class": "no_unit_tests", "unit": "src/Web/ClientApp-React", "what": "only interface tests reach the React client", "why": "package.json has no test script"},
-  {"class": "no_unit_tests", "unit": "Web.AcceptanceTests", "what": "the module holds only interface tests", "why": "four Reqnroll features driven by Playwright"},
-  {"class": "no_ui_tests", "unit": "Web", "what": "the Scalar API Reference has no interface test", "why": "no feature visits /scalar"},
-  {"class": "no_ui_tests", "unit": "src/Web/ClientApp", "what": "the screens Tasks and Register, the theme toggle and the click on Log out of the Angular client have no interface test", "why": "the features are Home, Counter, Login and Weather"},
-  {"class": "no_ui_tests", "unit": "src/Web/ClientApp-React", "what": "the screens Tasks and Register, the theme toggle and the click on Log out of the React client have no interface test; none runs in the checkout as it is", "why": "the features are Home, Counter, Login and Weather, and webfrontend is src/Web/ClientApp, the Angular client, until the template renames the React folder"},
-  {"class": "not_started", "unit": "CleanArchitecture", "what": "the solution is a virtual root", "why": "its projects are started by the app host"},
-  {"class": "not_started", "unit": "Clean.Architecture.Solution.Template", "what": "the package is installed and used by dotnet new, not started", "why": "a package of type Template (CleanArchitecture.nuspec)"},
-  {"class": "not_started", "unit": "ServiceDefaults", "what": "a library", "why": "referenced by Web"},
-  {"class": "not_started", "unit": "Application", "what": "a library", "why": "referenced by Web and Infrastructure"},
-  {"class": "not_started", "unit": "Domain", "what": "a library", "why": "referenced by Application"},
-  {"class": "not_started", "unit": "Infrastructure", "what": "a library", "why": "referenced by Web"},
-  {"class": "not_started", "unit": "Shared", "what": "a library", "why": "constants referenced by the hosts, Infrastructure and the tests"},
-  {"class": "not_started", "unit": "TestAppHost", "what": "not started by a person", "why": "FunctionalTestSetup.cs:21 starts it in the test process"},
-  {"class": "not_started", "unit": "Application.FunctionalTests", "what": "a test project", "why": "run by dotnet test"},
-  {"class": "not_started", "unit": "Application.UnitTests", "what": "a test project", "why": "run by dotnet test"},
-  {"class": "not_started", "unit": "Domain.UnitTests", "what": "a test project", "why": "run by dotnet test"},
-  {"class": "not_started", "unit": "Infrastructure.IntegrationTests", "what": "a test project", "why": "run by dotnet test"},
-  {"class": "not_started", "unit": "Web.AcceptanceTests", "what": "a test project", "why": "run by dotnet test; a debugger attached to it makes Chromium visible (PlaywrightSetup.cs:8)"},
-  {"class": "no_debug", "unit": "AppHost", "what": "no debug command", "why": "no .vscode folder; src/AppHost/Properties/launchSettings.json holds launch profiles for dotnet run and for an IDE, with no debugger option"},
-  {"class": "no_debug", "unit": "Web", "what": "no debug command", "why": "no .vscode folder; src/Web/Properties/launchSettings.json holds launch profiles for dotnet run and for an IDE, with no debugger option"},
-  {"class": "no_debug", "unit": "src/Web/ClientApp", "what": "no debug command", "why": "no script and no configuration of a debugger; the code runs in the browser"},
-  {"class": "no_debug", "unit": "src/Web/ClientApp-React", "what": "no debug command", "why": "no script and no configuration of a debugger; the code runs in the browser"},
-  {"class": "other_kind", "unit": "src/Web/ClientApp-React", "what": "lint (eslint ./src/, package.json:33)", "why": "lint is none of the five kinds; there is no tracked eslint configuration either"},
-  {"class": "other_kind", "unit": "src/Web/ClientApp", "what": "the script ng (package.json:5)", "why": "it only forwards to the Angular CLI"},
-  {"class": "other_kind", "unit": "AppHost", "what": "the launch profile manifest (--publisher manifest --output-path aspire-manifest.json, launchSettings.json:31)", "why": "it writes the deployment manifest"},
-  {"class": "other_kind", "unit": "Clean.Architecture.Solution.Template", "what": "dotnet nuget push (release.yml:76), the rewriting of template.json and of the nuspec (release.yml:37 and :45), dotnet new uninstall (repack.ps1:9), dotnet new ca-usecase (README-template.md:40 and :46) and the dotnet new install of the published package (README.md:26, README-template.md:52)", "why": "release, removal, scaffolding and use of the product"},
-  {"class": "other_kind", "unit": "CleanArchitecture", "what": "the CodeQL autobuild and analysis (codeql.yml:38 and :44)", "why": "security analysis; the action holds its own commands"},
-  {"class": "port_not_declared", "unit": "src/Web/ClientApp", "what": "the port of the Angular dev server", "why": "package.json passes $PORT, which Aspire chooses (src/AppHost/Program.cs:43); 4200 is written only in the client's README, for a command without --port"},
-  {"class": "port_not_declared", "unit": "src/Web/ClientApp-React", "what": "the ports of vite and vite preview", "why": "vite.config.ts:16 reads PORT, which Aspire chooses; the README names 44447, which no configuration holds; vite preview has its own default"},
-  {"class": "port_not_declared", "unit": "Web.AcceptanceTests", "what": "the port of the page under test", "why": "GetEndpoint(Services.WebFrontend) gives the address at run time"},
-  {"class": "environment_file", "unit": "src/Web/ClientApp-React", "what": "src/Web/ClientApp-React/.env is a tracked file of values: its values were not read", "why": "the listing of its names, ^[A-Za-z_][A-Za-z0-9_]*=, printed none"},
-  {"class": "environment_file", "unit": "src/Web/ClientApp-React", "what": "src/Web/ClientApp-React/.env.development is a tracked file of values: its values were not read", "why": "the listing of its names, ^[A-Za-z_][A-Za-z0-9_]*=, printed none"},
-  {"class": "secret_in_source", "unit": "Web", "what": "the password in the PostgreSQL connection string, src/Web/appsettings.PostgreSQL.json:3", "why": "a literal of the configuration, renamed to appsettings.json with the database postgresql"},
-  {"class": "secret_in_source", "unit": "Infrastructure", "what": "the password of the seeded administrator, src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:83", "why": "a literal of the code, used only in Development"},
-  {"class": "secret_in_source", "unit": "Web", "what": "the password of the seeded administrator, src/Web/Web.http:15 and src/Web/Web-webapi.http:5", "why": "variables of the request files"},
-  {"class": "secret_in_source", "unit": "Web.AcceptanceTests", "what": "the password of the seeded administrator, LoginStepDefinitions.cs:29 and WeatherStepDefinitions.cs:15, and a wrong one, LoginStepDefinitions.cs:46", "why": "literals of the steps that sign in"},
-  {"class": "secret_in_source", "unit": "Application.FunctionalTests", "what": "the passwords of the two test users, tests/Application.FunctionalTests/Infrastructure/TestApp.cs:40 and :45", "why": "literals of the fixture; the tests create the users and mock the current user, they do not sign in"},
-  {"class": "external_account_required", "unit": "Web", "what": "Azure Key Vault needs an Azure identity", "why": "DefaultAzureCredential (src/Web/DependencyInjection.cs:46); only when AZURE_KEY_VAULT_ENDPOINT is set"},
-  {"class": "external_account_required", "unit": "AppHost", "what": "a deployment needs an Azure subscription", "why": "the container app environment and the Azure databases of src/AppHost/Program.cs"},
-  {"class": "external_account_required", "unit": "Clean.Architecture.Solution.Template", "what": "the release needs the nuget.org account the OIDC login names", "why": ".github/workflows/release.yml:71"},
-  {"class": "outside_repository", "unit": null, "what": "what Renovate runs, and the presets it extends", "why": "renovate.json:4-7 names presets of the service"},
-  {"class": "not_established", "unit": "Web", "what": "no file declares the publish of the Web project, nor the start of the published Web API that serves the built client", "why": "the target PublishRunWebpack hangs on dotnet publish, which no script, workflow or document writes; Aspire runs it when it deploys"},
-  {"class": "not_established", "unit": "AppHost", "what": "whether the app host installs the npm packages of the client before its start script", "why": "the CI job starts it through the acceptance tests with no npm ci of its own; the installation would be a behaviour of AddJavaScriptApp, not a line of the project"},
-  {"class": "not_established", "unit": "AppHost", "what": "whether Aspire needs the three variables of the launch profile when it is started without a profile, and how the dashboard asks for its login", "why": "Aspire reads them and makes the dashboard's token; no line of the project does"},
-  {"class": "not_established", "unit": "Web", "what": "the variables DefaultAzureCredential reads", "why": "read inside Azure.Identity, named nowhere in the project"},
-  {"class": "not_established", "unit": null, "what": "SkipNSwag, set for the CodeQL autobuild (codeql.yml:40), is in no environment entry", "why": "no tracked file reads it"},
-  {"class": "not_established", "unit": "CleanArchitecture", "what": "commands of a client or of a database other than Angular and SQLite in the checkout as it is", "why": "the conditions are resolved only by dotnet new: the commands of the other options hold in a generated solution"}
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "jasontaylor-cleanarchitecture",
+  "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "CleanArchitecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:55",
+      "has": "dotnet restore",
+      "targets": [
+        "AppHost",
+        "ServiceDefaults",
+        "Application",
+        "Domain",
+        "Infrastructure",
+        "Shared",
+        "Web",
+        "Application.FunctionalTests",
+        "TestAppHost",
+        "Application.UnitTests",
+        "Domain.UnitTests",
+        "Infrastructure.IntegrationTests",
+        "Web.AcceptanceTests"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/build.yml:52"
+          }
+        ]
+      },
+      "what": "Restores the NuGet packages of the whole solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "CleanArchitecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "--no-restore",
+        "--configuration",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:58",
+      "has": "dotnet build --no-restore --configuration Release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "declared_in": ".github/workflows/build.yml:55"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/build.yml:52"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/build.yml:42"
+          }
+        ]
+      },
+      "what": "Builds the whole solution; the build of Web also writes the OpenAPI document the clients are generated from.",
+      "note": "Warnings are errors (Directory.Build.props:5). In the checkout as it is no template symbol is defined, so this builds the SQLite, cookie login and Angular variant.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Web.AcceptanceTests",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:62",
+      "has": "playwright.ps1 install --with-deps chromium",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "declared_in": ".github/workflows/build.yml:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "--no-restore",
+            "--configuration",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/build.yml:58"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "dotnet build --no-restore --configuration Release",
+            "at": ".github/workflows/build.yml:58"
+          }
+        ]
+      },
+      "what": "Installs the Chromium browser of Playwright; the script is written by the build of the test project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--no-build",
+        "--configuration",
+        "Release"
+      ],
+      "runner": "dotnet test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:66",
+      "has": "dotnet test --no-build --configuration Release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "declared_in": ".github/workflows/build.yml:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "--no-restore",
+            "--configuration",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/build.yml:58"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/build.yml:62"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/build.yml:52"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/build.yml:42"
+          }
+        ]
+      },
+      "what": "Runs every NUnit test project of the solution.",
+      "note": "One run of three scopes: unit (Domain.UnitTests, Application.UnitTests), integration (Application.FunctionalTests) and ui (Web.AcceptanceTests). The two specs of the Angular client are not in it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "$solution",
+        "--no-build",
+        "--configuration",
+        "$Configuration"
+      ],
+      "shell": true,
+      "runner": "dotnet test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/build.ps1:39",
+      "has": "dotnet test $solution --no-build",
+      "inside": "build/build.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "$solution",
+            "--configuration",
+            "$Configuration"
+          ],
+          "declared_in": "build/build.ps1:12"
+        },
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        },
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "build/build.ps1:22"
+        },
+        {
+          "root": "src/Web/ClientApp-React",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        },
+        {
+          "root": "src/Web/ClientApp-React",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "build/build.ps1:22"
+        }
+      ],
+      "what": "The same run of the whole solution, from the local build script with its default target.",
+      "note": "$solution is CleanArchitecture.slnx and $Configuration defaults to Release (build/build.ps1:3 and :8). The script does not install the Playwright browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "$project.FullName",
+        "--no-build",
+        "--configuration",
+        "$Configuration"
+      ],
+      "shell": true,
+      "runner": "dotnet test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/build.ps1:35",
+      "has": "dotnet test $project.FullName",
+      "inside": "build/build.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "$solution",
+            "--configuration",
+            "$Configuration"
+          ],
+          "declared_in": "build/build.ps1:12"
+        },
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        },
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "build/build.ps1:22"
+        },
+        {
+          "root": "src/Web/ClientApp-React",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        },
+        {
+          "root": "src/Web/ClientApp-React",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "build/build.ps1:22"
+        }
+      ],
+      "what": "Each test project but the acceptance tests, with the target Basic of the local build script.",
+      "note": "Run once for every .csproj under tests whose name does not hold AcceptanceTests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "CleanArchitecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "$solution",
+        "--configuration",
+        "$Configuration"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/build.ps1:12",
+      "has": "dotnet build $solution",
+      "inside": "build/build.ps1",
+      "what": "Builds the whole solution from the local build script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "aspire",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:66",
+      "has": "aspire run",
+      "also_in": [
+        "README-template.md:16"
+      ],
+      "from_docs": true,
+      "configured_in": "aspire.config.json:3",
+      "port": 17000,
+      "port_in": "src/AppHost/Properties/launchSettings.json:8",
+      "ports": [
+        {
+          "service": "Aspire dashboard (https)",
+          "port": 17000,
+          "port_in": "src/AppHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "Aspire dashboard (http)",
+          "port": 15000,
+          "port_in": "src/AppHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "webapi (https)",
+          "port": 5001,
+          "port_in": "src/Web/Properties/launchSettings.json:19"
+        },
+        {
+          "service": "webapi (http)",
+          "port": 5000,
+          "port_in": "src/Web/Properties/launchSettings.json:19"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Aspire CLI",
+            "at": "README.md:63"
+          },
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:19"
+          },
+          {
+            "name": "Node.js, for a client",
+            "at": "README.md:20"
+          },
+          {
+            "name": "a container runtime, only with PostgreSQL or SQL Server",
+            "at": "README.md:21"
+          }
+        ]
+      },
+      "what": "Starts the app host: the database, the Web API and the Angular client together, with the Aspire dashboard.",
+      "note": "The port of the client (resource webfrontend) is given by Aspire at run time. In the checkout as it is the database is SQLite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        ".\\src\\AppHost"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:72",
+      "has": "dotnet run --project .\\src\\AppHost",
+      "also_in": [
+        "README-template.md:22"
+      ],
+      "from_docs": true,
+      "configured_in": "src/AppHost/Properties/launchSettings.json:4",
+      "port": 17000,
+      "port_in": "src/AppHost/Properties/launchSettings.json:8",
+      "ports": [
+        {
+          "service": "Aspire dashboard (https)",
+          "port": 17000,
+          "port_in": "src/AppHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "Aspire dashboard (http)",
+          "port": 15000,
+          "port_in": "src/AppHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "webapi (https)",
+          "port": 5001,
+          "port_in": "src/Web/Properties/launchSettings.json:19"
+        },
+        {
+          "service": "webapi (http)",
+          "port": 5000,
+          "port_in": "src/Web/Properties/launchSettings.json:19"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:19"
+          },
+          {
+            "name": "Node.js, for a client",
+            "at": "README.md:20"
+          },
+          {
+            "name": "a container runtime, only with PostgreSQL or SQL Server",
+            "at": "README.md:21"
+          }
+        ]
+      },
+      "what": "The same start without the Aspire CLI.",
+      "note": "The path is written with backslashes, as on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "AppHost",
+      "root": "src/AppHost",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/AppHost/AppHost.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "port": 17000,
+      "port_in": "src/AppHost/Properties/launchSettings.json:8",
+      "what": "Starts the app host from its folder, with its first launch profile (https).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Web",
+      "interface": "Scalar API Reference",
+      "root": "src/Web",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/Web.csproj:1",
+      "has": "Microsoft.NET.Sdk.Web",
+      "port": 5000,
+      "port_in": "src/Web/Properties/launchSettings.json:9",
+      "needs": {
+        "env": [
+          {
+            "name": "ConnectionStrings__CleanArchitectureDb",
+            "at": "src/Infrastructure/DependencyInjection.cs:17"
+          }
+        ]
+      },
+      "what": "Starts the Web API alone with its first launch profile (http), which opens /scalar; in Development it creates and seeds the SQLite database.",
+      "note": "The connection string has a value in src/Web/appsettings.json:3. The second profile (https) adds https://localhost:5001 (src/Web/Properties/launchSettings.json:19). wwwroot holds no client in the checkout: the pages come from a dev server or from a published build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Web",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "targets": [
+        "src/Web/ClientApp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/Web.csproj:42",
+      "has": "Command=\"npm install\"",
+      "what": "Installs the dependencies of the client while the Web project is published.",
+      "note": "$(SpaRoot) is ClientApp\\ (src/Web/Web.csproj:7).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Web",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "build",
+        "--",
+        "--configuration",
+        "production"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/Web.csproj:44",
+      "has": "npm run build -- --configuration production",
+      "before": [
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "src/Web/Web.csproj:42"
+        }
+      ],
+      "what": "Builds the Angular client into the publish output of the Web project, with UseAngular.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Web",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/Web.csproj:46",
+      "has": "Command=\"npm run build\" Condition=",
+      "before": [
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "src/Web/Web.csproj:42"
+        }
+      ],
+      "what": "Builds the React client, renamed ClientApp in the generated solution, into the publish output of the Web project, with UseReact.",
+      "note": "Conditioned on an MSBuild property UseReact that no file sets: it never runs in the checkout as it is.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/build.ps1:20",
+      "has": "npm ci",
+      "inside": "build/build.ps1",
+      "what": "Installs the dependencies of the Angular client from its lock file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/build.ps1:22",
+      "has": "npm run build",
+      "inside": "build/build.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "$solution",
+            "--configuration",
+            "$Configuration"
+          ],
+          "declared_in": "build/build.ps1:12"
+        },
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        }
+      ],
+      "what": "Builds the Angular client from the local build script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "src/Web/ClientApp",
+      "interface": "Angular client",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:6",
+      "has": "\"start\": \"run-script-os\"",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "PORT",
+            "at": "src/Web/ClientApp/package.json:9"
+          },
+          {
+            "name": "services__webapi__https__0",
+            "at": "src/Web/ClientApp/proxy.conf.js:4"
+          }
+        ],
+        "services": [
+          {
+            "name": "Web API (webapi)",
+            "at": "src/Web/ClientApp/proxy.conf.js:16"
+          }
+        ],
+        "files": [
+          {
+            "name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web",
+            "at": "src/Web/ClientApp/nswag.json:7"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "$solution",
+            "--configuration",
+            "$Configuration"
+          ],
+          "declared_in": "build/build.ps1:12"
+        },
+        {
+          "root": "src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        }
+      ],
+      "what": "Starts the dev server of the Angular client, through the script of the operating system; it generates the API client first.",
+      "note": "The app host runs this script (src/AppHost/Program.cs:40) and gives PORT and the address of the API. The client's README names 4200, the default of ng serve without --port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "src/Web/ClientApp",
+      "interface": "Angular client",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "ng",
+        "serve",
+        "--port",
+        "$PORT"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:9",
+      "has": "ng serve --port $PORT",
+      "inside": "src/Web/ClientApp/package.json",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "PORT",
+            "at": "src/Web/ClientApp/package.json:9"
+          }
+        ]
+      },
+      "what": "The dev server itself, everywhere but on Windows (script start:default).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "src/Web/ClientApp",
+      "interface": "Angular client",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "ng",
+        "serve",
+        "--port",
+        "%PORT%"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:8",
+      "has": "ng serve --port %PORT%",
+      "inside": "src/Web/ClientApp/package.json",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "PORT",
+            "at": "src/Web/ClientApp/package.json:8"
+          }
+        ]
+      },
+      "what": "The dev server itself on Windows (script start:windows).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "generate-api"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:7",
+      "has": "npm run generate-api",
+      "also_in": [
+        "src/Web/ClientApp/package.json:10"
+      ],
+      "what": "Generates the API client before start and before build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "nswag",
+        "run",
+        "/runtime:Net100"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:14",
+      "has": "nswag run /runtime:Net100",
+      "inside": "src/Web/ClientApp/package.json",
+      "needs": {
+        "files": [
+          {
+            "name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web",
+            "at": "src/Web/ClientApp/nswag.json:7"
+          }
+        ],
+        "tools": [
+          {
+            "name": ".NET 10 runtime",
+            "at": "src/Web/ClientApp/nswag.json:2"
+          }
+        ]
+      },
+      "what": "Writes src/app/web-api-client.ts from the OpenAPI document.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:11",
+      "has": "\"build\": \"ng build\"",
+      "needs": {
+        "files": [
+          {
+            "name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web",
+            "at": "src/Web/ClientApp/nswag.json:7"
+          }
+        ]
+      },
+      "what": "Builds the Angular client into dist (ng build, after generating the API client).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:12",
+      "has": "ng build --watch --configuration development",
+      "what": "Builds the Angular client again at every change.",
+      "note": "It does not end by itself, and it does not generate the API client first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/package.json:13",
+      "has": "\"test\": \"ng test\"",
+      "configured_in": "src/Web/ClientApp/angular.json:117",
+      "what": "Runs the two specs of the Angular client with Vitest in jsdom.",
+      "note": "No workflow and no script runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "src/Web/ClientApp-React",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/build.ps1:20",
+      "has": "npm ci",
+      "inside": "build/build.ps1",
+      "what": "Installs the dependencies of the React client from its lock file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "src/Web/ClientApp-React",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/build.ps1:22",
+      "has": "npm run build",
+      "inside": "build/build.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "$solution",
+            "--configuration",
+            "$Configuration"
+          ],
+          "declared_in": "build/build.ps1:12"
+        },
+        {
+          "root": "src/Web/ClientApp-React",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        }
+      ],
+      "what": "Builds the React client from the local build script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "src/Web/ClientApp-React",
+      "interface": "React client",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp-React/package.json:29",
+      "has": "\"start\": \"vite\"",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "PORT",
+            "at": "src/Web/ClientApp-React/vite.config.ts:16"
+          },
+          {
+            "name": "services__webapi__https__0",
+            "at": "src/Web/ClientApp-React/vite.config.ts:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Web API (webapi)",
+            "at": "src/Web/ClientApp-React/vite.config.ts:19"
+          }
+        ],
+        "files": [
+          {
+            "name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web",
+            "at": "src/Web/ClientApp-React/nswag.json:7"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "$solution",
+            "--configuration",
+            "$Configuration"
+          ],
+          "declared_in": "build/build.ps1:12"
+        },
+        {
+          "root": "src/Web/ClientApp-React",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/build.ps1:20"
+        }
+      ],
+      "what": "Starts the Vite dev server of the React client; it generates the API client first.",
+      "note": "The app host of the checkout starts src/Web/ClientApp, the Angular client; only in a generated React solution, where this folder has that name, does it run this script. The client's README names 44447, which no configuration holds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "src/Web/ClientApp-React",
+      "interface": "React client",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp-React/package.json:32",
+      "has": "vite preview",
+      "port": null,
+      "surface": "web",
+      "before": [
+        {
+          "root": "src/Web/ClientApp-React",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "src/Web/ClientApp-React/package.json:31"
+        }
+      ],
+      "what": "Serves the built React client locally.",
+      "note": "The proxy is written for the dev server only (server.proxy); Vite's preview takes it by default when it has none of its own.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "src/Web/ClientApp-React",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "npm",
+        "run",
+        "generate-api"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp-React/package.json:28",
+      "has": "npm run generate-api",
+      "also_in": [
+        "src/Web/ClientApp-React/package.json:30"
+      ],
+      "what": "Generates the API client before start and before build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "src/Web/ClientApp-React",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "nswag",
+        "run",
+        "/runtime:Net100"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp-React/package.json:34",
+      "has": "nswag run /runtime:Net100",
+      "inside": "src/Web/ClientApp-React/package.json",
+      "needs": {
+        "files": [
+          {
+            "name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web",
+            "at": "src/Web/ClientApp-React/nswag.json:7"
+          }
+        ],
+        "tools": [
+          {
+            "name": ".NET 10 runtime",
+            "at": "src/Web/ClientApp-React/nswag.json:2"
+          }
+        ]
+      },
+      "what": "Writes src/web-api-client.ts from the OpenAPI document.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "src/Web/ClientApp-React",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp-React/package.json:31",
+      "has": "\"build\": \"vite build\"",
+      "needs": {
+        "files": [
+          {
+            "name": "src/Web/wwwroot/openapi/v1.json, written by the build of Web",
+            "at": "src/Web/ClientApp-React/nswag.json:7"
+          }
+        ]
+      },
+      "what": "Builds the React client into build (vite build, after generating the API client).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Domain.UnitTests",
+      "root": "tests/Domain.UnitTests",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "runner": "nunit",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tests/Domain.UnitTests/Domain.UnitTests.csproj:10",
+      "has": "Include=\"nunit\"",
+      "evidence": "tests/Domain.UnitTests/ValueObjects/ColourTests.cs:8",
+      "what": "Runs the tests of the Colour value object.",
+      "in_daodan": "not measured",
+      "targets": [
+        "Domain"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Application.UnitTests",
+      "root": "tests/Application.UnitTests",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "runner": "nunit",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tests/Application.UnitTests/Application.UnitTests.csproj:11",
+      "has": "Include=\"nunit\"",
+      "evidence": "tests/Application.UnitTests/Common/Behaviours/RequestLoggerTests.cs:10",
+      "what": "Runs the tests of the behaviours, the exceptions and the mappings of the Application project.",
+      "in_daodan": "not measured",
+      "targets": [
+        "Application"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Application.FunctionalTests",
+      "root": "tests/Application.FunctionalTests",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "runner": "nunit",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:12",
+      "has": "Include=\"nunit\"",
+      "evidence": "tests/Application.FunctionalTests/TodoLists/Queries/GetTodosTests.cs:7",
+      "needs": {
+        "services": [
+          {
+            "name": "the database resource, started by the tests through TestAppHost",
+            "at": "tests/Application.FunctionalTests/FunctionalTestSetup.cs:21"
+          }
+        ],
+        "tools": [
+          {
+            "name": "a container runtime, only with PostgreSQL or SQL Server",
+            "at": "README.md:21"
+          }
+        ]
+      },
+      "what": "Runs the use cases against a real database, started in the test process.",
+      "note": "In the checkout as it is the database is a SQLite file.",
+      "in_daodan": "not measured",
+      "targets": [
+        "Application",
+        "Infrastructure",
+        "Web"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Web.AcceptanceTests",
+      "interface": "Angular client",
+      "root": "tests/Web.AcceptanceTests",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "runner": "nunit",
+      "scope": "ui",
+      "surface": "web",
+      "port": null,
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj:15",
+      "has": "Include=\"nunit\"",
+      "evidence": "tests/Web.AcceptanceTests/Features/Login.feature:2",
+      "needs": {
+        "commands": [
+          {
+            "name": "playwright.ps1 install --with-deps chromium",
+            "at": ".github/workflows/build.yml:62"
+          }
+        ],
+        "services": [
+          {
+            "name": "the whole system, started by the tests through AppHost",
+            "at": "tests/Web.AcceptanceTests/AspireSetup.cs:20"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/build.yml:42"
+          }
+        ]
+      },
+      "what": "Runs the Reqnroll features Home, Counter, Login and Weather in Chromium against the system the app host starts.",
+      "note": "The address of the page is the endpoint of webfrontend, given by Aspire at run time (tests/Web.AcceptanceTests/Pages/BasePage.cs:5). In the checkout webfrontend is the Angular client.",
+      "in_daodan": "not measured",
+      "targets": [
+        "AppHost",
+        "Web",
+        "src/Web/ClientApp"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-templates.yml:48",
+      "has": "dotnet new install .",
+      "what": "Installs the templates from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "ca-sln",
+        "--client-framework",
+        "${{ matrix.client-framework }}",
+        "--database",
+        "${{ matrix.database }}",
+        "--name",
+        "CleanArchitecture",
+        "--output",
+        "generated",
+        "--no-update-check"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-templates.yml:52",
+      "has": "dotnet new ca-sln",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "install",
+            "."
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:48"
+        }
+      ],
+      "what": "Generates one solution for each client framework and database into generated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "generated",
+      "argv": [
+        "dotnet",
+        "build",
+        "--configuration",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-templates.yml:61",
+      "has": "dotnet build --configuration Release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "ca-sln",
+            "--client-framework",
+            "${{ matrix.client-framework }}",
+            "--database",
+            "${{ matrix.database }}",
+            "--name",
+            "CleanArchitecture",
+            "--output",
+            "generated",
+            "--no-update-check"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:52"
+        }
+      ],
+      "what": "Builds the generated solution.",
+      "note": "The folder generated is not in the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "generated/src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-templates.yml:67",
+      "has": "npm ci",
+      "what": "Installs the dependencies of the client of the generated solution, Angular or React.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "generated/src/Web/ClientApp",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-templates.yml:68",
+      "has": "npm run build",
+      "before": [
+        {
+          "root": "generated/src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:67"
+        }
+      ],
+      "what": "Builds the client of the generated solution, Angular or React.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "generated",
+      "argv": [
+        "pwsh",
+        "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-templates.yml:73",
+      "has": "playwright.ps1 install --with-deps chromium",
+      "before": [
+        {
+          "root": "generated",
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:61"
+        }
+      ],
+      "what": "Installs Chromium for the acceptance tests of the generated solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Clean.Architecture.Solution.Template",
+      "interface": "React client",
+      "root": "generated",
+      "argv": [
+        "dotnet",
+        "test",
+        "--no-build",
+        "--configuration",
+        "Release"
+      ],
+      "runner": "dotnet test",
+      "scope": "ui",
+      "surface": "web",
+      "port": null,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-templates.yml:77",
+      "has": "dotnet test --no-build --configuration Release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "install",
+            "."
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "ca-sln",
+            "--client-framework",
+            "${{ matrix.client-framework }}",
+            "--database",
+            "${{ matrix.database }}",
+            "--name",
+            "CleanArchitecture",
+            "--output",
+            "generated",
+            "--no-update-check"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:52"
+        },
+        {
+          "root": "generated",
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:61"
+        },
+        {
+          "root": "generated/src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:67"
+        },
+        {
+          "root": "generated/src/Web/ClientApp",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:68"
+        },
+        {
+          "root": "generated",
+          "argv": [
+            "pwsh",
+            "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/test-templates.yml:73"
+        }
+      ],
+      "what": "Runs the tests of the generated solution; with the client framework react it is the only run that drives the React pages.",
+      "note": "Nine runs, one for each client framework (angular, react, none) and database (sqlite, sqlserver, postgresql); it also runs the unit and functional tests, and with none no interface test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "ca-sln",
+        "--client-framework",
+        "$clientFramework",
+        "--database",
+        "$database",
+        "--name",
+        "CleanArchitecture",
+        "--output",
+        "$projectPath",
+        "--no-update-check"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/test.ps1:27",
+      "has": "dotnet new ca-sln --client-framework $clientFramework",
+      "inside": "build/test.ps1",
+      "needs": {
+        "commands": [
+          {
+            "name": "dotnet new install $pkg --force",
+            "at": "build/repack.ps1:11"
+          }
+        ]
+      },
+      "what": "Generates one solution under artifacts/template-tests from the installed template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "artifacts/template-tests",
+      "argv": [
+        "dotnet",
+        "build",
+        "--configuration",
+        "Release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/test.ps1:34",
+      "has": "dotnet build --configuration Release",
+      "inside": "build/test.ps1",
+      "what": "Builds one generated solution, in its folder under artifacts/template-tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "artifacts/template-tests",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/test.ps1:41",
+      "has": "npm ci",
+      "inside": "build/test.ps1",
+      "what": "Installs the dependencies of the generated client, in src/Web/ClientApp of the generated solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "artifacts/template-tests",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/test.ps1:43",
+      "has": "npm run build",
+      "inside": "build/test.ps1",
+      "what": "Builds the generated client, in src/Web/ClientApp of the generated solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "artifacts/template-tests",
+      "argv": [
+        "pwsh",
+        "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/test.ps1:52",
+      "has": "playwright.ps1 install --with-deps chromium",
+      "inside": "build/test.ps1",
+      "what": "Installs Chromium for the acceptance tests of one generated solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "artifacts/template-tests",
+      "argv": [
+        "dotnet",
+        "test",
+        "--no-build",
+        "--configuration",
+        "Release"
+      ],
+      "runner": "dotnet test",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/test.ps1:57",
+      "has": "dotnet test --no-build --configuration Release",
+      "inside": "build/test.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "ca-sln",
+            "--client-framework",
+            "$clientFramework",
+            "--database",
+            "$database",
+            "--name",
+            "CleanArchitecture",
+            "--output",
+            "$projectPath",
+            "--no-update-check"
+          ],
+          "declared_in": "build/test.ps1:27"
+        },
+        {
+          "root": "artifacts/template-tests",
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "Release"
+          ],
+          "declared_in": "build/test.ps1:34"
+        },
+        {
+          "root": "artifacts/template-tests",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "build/test.ps1:41"
+        },
+        {
+          "root": "artifacts/template-tests",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "build/test.ps1:43"
+        },
+        {
+          "root": "artifacts/template-tests",
+          "argv": [
+            "pwsh",
+            "artifacts/bin/Web.AcceptanceTests/release/playwright.ps1",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": "build/test.ps1:52"
+        }
+      ],
+      "what": "Runs the tests of each generated solution on this machine.",
+      "note": "The folder is artifacts/template-tests/<client>-<database>, one for each chosen pair.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "pack",
+        "CleanArchitecture.nuspec",
+        "-NoDefaultExcludes",
+        "-OutputDirectory",
+        "artifacts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/repack.ps1:10",
+      "has": "nuget pack \"CleanArchitecture.nuspec\" -NoDefaultExcludes",
+      "inside": "build/repack.ps1",
+      "needs": {
+        "tools": [
+          {
+            "name": "nuget",
+            "at": "build/repack.ps1:10"
+          }
+        ]
+      },
+      "what": "Packs the templates into a local NuGet package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "$pkg",
+        "--force"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/repack.ps1:11",
+      "has": "dotnet new install $pkg --force",
+      "inside": "build/repack.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "uninstall",
+            "Clean.Architecture.Solution.Template"
+          ],
+          "declared_in": "build/repack.ps1:9"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "pack",
+            "CleanArchitecture.nuspec",
+            "-NoDefaultExcludes",
+            "-OutputDirectory",
+            "artifacts"
+          ],
+          "declared_in": "build/repack.ps1:10"
+        }
+      ],
+      "what": "Installs the templates from the local package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "pack",
+        "CleanArchitecture.nuspec",
+        "-NoDefaultExcludes",
+        "-Version",
+        "${{ steps.version.outputs.value }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:56",
+      "has": "nuget pack CleanArchitecture.nuspec -NoDefaultExcludes -Version",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "&&",
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "mono-complete"
+          ],
+          "declared_in": ".github/workflows/release.yml:29"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nuget",
+            "at": ".github/workflows/release.yml:23"
+          },
+          {
+            "name": "mono",
+            "at": ".github/workflows/release.yml:29"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yml:33"
+          }
+        ]
+      },
+      "what": "Packs the templates into the NuGet package of a release, with the version of the tag.",
+      "note": "Two steps before it rewrite template.json and the nuspec with jq and Python.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "ConnectionStrings__CleanArchitectureDb",
+      "secret": true,
+      "units": [
+        "Infrastructure",
+        "Web",
+        "Application.FunctionalTests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/Infrastructure/DependencyInjection.cs:17",
+      "required": true,
+      "default_in": "src/Web/appsettings.json:3",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/AppHost/Program.cs:26",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "tests/Application.FunctionalTests/Infrastructure/WebApiFactory.cs:15",
+          "how": "reference"
+        }
+      ],
+      "what": "The configuration key ConnectionStrings:CleanArchitectureDb, in the form of a variable: the connection string of the database, which holds a password with PostgreSQL."
+    },
+    {
+      "name": "AZURE_KEY_VAULT_ENDPOINT",
+      "secret": false,
+      "units": [
+        "Web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/Web/DependencyInjection.cs:41",
+      "required": false,
+      "feature": "secrets from Azure Key Vault",
+      "default_in": null,
+      "set_in": [],
+      "what": "The address of the key vault whose secrets join the configuration."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "secret": false,
+      "units": [
+        "ServiceDefaults"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/ServiceDefaults/Extensions.cs:75",
+      "required": false,
+      "feature": "telemetry export",
+      "default_in": null,
+      "set_in": [],
+      "what": "The endpoint the logs, metrics and traces are sent to; Aspire gives it when the app host starts the Web API."
+    },
+    {
+      "name": "ASPNETCORE_ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "AppHost",
+        "Web",
+        "ServiceDefaults"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/AppHost/Extensions.cs:10",
+        "src/Web/Program.cs:17",
+        "src/ServiceDefaults/Extensions.cs:105"
+      ],
+      "required": false,
+      "feature": "creation and seed of the database, health endpoints",
+      "default_in": "src/AppHost/Extensions.cs:11",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/Web/Properties/launchSettings.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/Web/Properties/launchSettings.json:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:34",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/AppHost/Extensions.cs:13",
+          "how": "reference"
+        }
+      ],
+      "what": "The environment name; in Development the Web API deletes, creates and seeds its database at start."
+    },
+    {
+      "name": "DOTNET_ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/AppHost/Properties/launchSettings.json:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:35",
+          "how": "literal"
+        }
+      ],
+      "what": "The environment name of the app host, read by .NET."
+    },
+    {
+      "name": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/AppHost/Properties/launchSettings.json:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:25",
+          "how": "literal"
+        }
+      ],
+      "what": "The address where the Aspire dashboard receives telemetry, read by Aspire."
+    },
+    {
+      "name": "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/AppHost/Properties/launchSettings.json:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:26",
+          "how": "literal"
+        }
+      ],
+      "what": "The address of the resource service the Aspire dashboard reads, read by Aspire."
+    },
+    {
+      "name": "ASPIRE_ALLOW_UNSECURED_TRANSPORT",
+      "secret": false,
+      "units": [
+        "AppHost",
+        "Application.FunctionalTests",
+        "Web.AcceptanceTests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/AppHost/Properties/launchSettings.json:22",
+      "required": false,
+      "feature": "start of the app host over plain http",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/Application.FunctionalTests/FunctionalTestSetup.cs:28",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/Web.AcceptanceTests/AspireSetup.cs:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets Aspire run without https, read by Aspire; the tests set it as a configuration key."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "src/Web/ClientApp",
+        "src/Web/ClientApp-React"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/Web/ClientApp/package.json:8",
+        "src/Web/ClientApp/package.json:9",
+        "src/Web/ClientApp-React/vite.config.ts:16"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/AppHost/Program.cs:43",
+          "how": "reference"
+        }
+      ],
+      "what": "The port of the client's dev server."
+    },
+    {
+      "name": "services__webapi__https__0",
+      "secret": false,
+      "units": [
+        "src/Web/ClientApp",
+        "src/Web/ClientApp-React"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/Web/ClientApp/proxy.conf.js:4",
+        "src/Web/ClientApp-React/vite.config.ts:5"
+      ],
+      "required": false,
+      "feature": "calls of the pages to the API",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/AppHost/Program.cs:41",
+          "how": "reference"
+        }
+      ],
+      "what": "The https address of the Web API the dev server proxies to."
+    },
+    {
+      "name": "services__webapi__http__0",
+      "secret": false,
+      "units": [
+        "src/Web/ClientApp",
+        "src/Web/ClientApp-React"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/Web/ClientApp/proxy.conf.js:5",
+        "src/Web/ClientApp-React/vite.config.ts:6"
+      ],
+      "required": false,
+      "feature": "calls of the pages to the API",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/AppHost/Program.cs:41",
+          "how": "reference"
+        }
+      ],
+      "what": "The http address of the Web API, when there is no https one."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "src/Web/ClientApp"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/Web/ClientApp/proxy.conf.js:17",
+      "required": false,
+      "feature": "proxy that accepts the development certificate of the API",
+      "default_in": null,
+      "set_in": [],
+      "what": "With development, the Angular proxy does not check the certificate of the Web API."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "src/Web/ClientApp-React"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "src/Web/ClientApp-React/aspnetcore-https.cjs:7",
+      "required": false,
+      "feature": "export of the HTTPS development certificate, in a script nothing calls",
+      "default_in": null,
+      "set_in": [],
+      "what": "The folder of the certificate on Windows."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "src/Web/ClientApp-React"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "src/Web/ClientApp-React/aspnetcore-https.cjs:9",
+      "required": false,
+      "feature": "export of the HTTPS development certificate, in a script nothing calls",
+      "default_in": null,
+      "set_in": [],
+      "what": "The folder of the certificate elsewhere."
+    },
+    {
+      "name": "npm_package_name",
+      "secret": false,
+      "units": [
+        "src/Web/ClientApp-React"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "src/Web/ClientApp-React/aspnetcore-https.cjs:14",
+      "required": false,
+      "feature": "export of the HTTPS development certificate, in a script nothing calls",
+      "default_in": null,
+      "set_in": [],
+      "what": "The name of the certificate, given by npm to the scripts it runs."
+    },
+    {
+      "name": "npm_config_legacy_peer_deps",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/codeql.yml:41",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/codeql.yml:41",
+          "how": "literal"
+        }
+      ],
+      "what": "An option of npm set for the autobuild of CodeQL."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [
+        "Clean.Architecture.Solution.Template"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The tag of the release, which gives the version; set by GitHub Actions."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "Clean.Architecture.Solution.Template"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The file where a step writes its outputs; set by GitHub Actions."
+    },
+    {
+      "name": "RELEASE_NOTES",
+      "secret": false,
+      "units": [
+        "Clean.Architecture.Solution.Template"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:51",
+      "required": false,
+      "feature": "release notes of the package",
+      "default_in": ".github/workflows/release.yml:51",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:43",
+          "how": "reference"
+        }
+      ],
+      "what": "The text of the GitHub release, written into the nuspec."
+    },
+    {
+      "name": "NUGET_API_KEY",
+      "secret": true,
+      "units": [
+        "Clean.Architecture.Solution.Template"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:76",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:71",
+          "how": "reference"
+        }
+      ],
+      "what": "The short-lived key of nuget.org, an output of the OIDC login step used on the command line of the push."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Log in (Angular)",
+      "unit": "Web",
+      "method": "form",
+      "at": "src/Web/ClientApp/src/api-authorization/login/login.component.html:3",
+      "has": "(ngSubmit)=\"login()\"",
+      "checked_at": "src/Web/Endpoints/Users.cs:12",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79",
+        "user": "administrator@localhost"
+      },
+      "needed_for": [
+        "tests of Web.AcceptanceTests",
+        "Display of the todo lists",
+        "Creation of a todo list",
+        "Update of a todo list",
+        "Deletion of a todo list",
+        "Creation of a todo item",
+        "Update of a todo item",
+        "Update of the details of a todo item",
+        "Deletion of a todo item",
+        "Display of the weather forecast",
+        "Logout of a user"
+      ],
+      "what": "The seeded administrator signs in to the Angular client; the account is created at every start in Development."
+    },
+    {
+      "interface": "Log in (Angular)",
+      "unit": "Web",
+      "method": "form",
+      "at": "src/Web/ClientApp/src/api-authorization/login/login.component.html:3",
+      "has": "(ngSubmit)=\"login()\"",
+      "checked_at": "src/Web/Endpoints/Users.cs:12",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "src/Web/ClientApp/src/api-authorization/register/register.component.html:6"
+      },
+      "needed_for": [
+        "Registration of a user",
+        "Login of a user"
+      ],
+      "what": "A person registers at /register and signs in to the Angular client; no confirmation is asked for."
+    },
+    {
+      "interface": "Log in (React)",
+      "unit": "Web",
+      "method": "form",
+      "at": "src/Web/ClientApp-React/src/components/api-authorization/LoginPage.jsx:32",
+      "has": "onSubmit={handleSubmit}",
+      "checked_at": "src/Web/Endpoints/Users.cs:12",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79",
+        "user": "administrator@localhost"
+      },
+      "needed_for": [
+        "tests of Clean.Architecture.Solution.Template",
+        "Display of the todo lists",
+        "Creation of a todo list",
+        "Update of a todo list",
+        "Deletion of a todo list",
+        "Creation of a todo item",
+        "Update of a todo item",
+        "Update of the details of a todo item",
+        "Deletion of a todo item",
+        "Display of the weather forecast",
+        "Logout of a user"
+      ],
+      "what": "The seeded administrator signs in to the React client."
+    },
+    {
+      "interface": "Log in (React)",
+      "unit": "Web",
+      "method": "form",
+      "at": "src/Web/ClientApp-React/src/components/api-authorization/LoginPage.jsx:32",
+      "has": "onSubmit={handleSubmit}",
+      "checked_at": "src/Web/Endpoints/Users.cs:12",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "src/Web/ClientApp-React/src/components/api-authorization/RegisterPage.jsx:44"
+      },
+      "needed_for": [
+        "Registration of a user",
+        "Login of a user"
+      ],
+      "what": "A person registers at /register and signs in to the React client."
+    },
+    {
+      "interface": null,
+      "unit": "Web",
+      "method": "token",
+      "at": "src/Infrastructure/DependencyInjection.cs:48",
+      "has": "AddBearerToken(IdentityConstants.BearerScheme)",
+      "checked_at": "src/Infrastructure/DependencyInjection.cs:48",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79",
+        "user": "administrator@localhost"
+      },
+      "needed_for": [
+        "Authorization, validation and logging of a request"
+      ],
+      "what": "With UseApiOnly a client posts its credentials to /api/Users/login and sends the bearer token it gets; the request file Web-webapi.http shows it."
+    },
+    {
+      "interface": null,
+      "unit": "Web",
+      "method": "form",
+      "at": "src/Infrastructure/DependencyInjection.cs:63",
+      "has": "AddIdentityCookies()",
+      "checked_at": "src/Web/Endpoints/Users.cs:12",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:79",
+        "user": "administrator@localhost"
+      },
+      "needed_for": [
+        "Authorization, validation and logging of a request"
+      ],
+      "what": "With a client, an API caller posts its credentials to /api/Users/login?useCookies=true and sends the identity cookie it gets."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "ServiceDefaults",
+      "what": "no test file in src/ServiceDefaults",
+      "why": "no test project references it"
+    },
+    {
+      "class": "no_tests",
+      "unit": "Shared",
+      "what": "no test file in src/Shared",
+      "why": "only constants"
+    },
+    {
+      "class": "no_tests",
+      "unit": "src/Web/ClientApp-React",
+      "what": "no test file and no test script in the React client",
+      "why": "only the acceptance tests of a generated React solution reach it"
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "src/Web/ClientApp-React",
+      "what": "only interface tests reach the React client",
+      "why": "package.json has no test script"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "src/Web/ClientApp",
+      "what": "the screens Tasks and Register, the theme toggle and the click on Log out of the Angular client have no interface test",
+      "why": "the features are Home, Counter, Login and Weather"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "src/Web/ClientApp-React",
+      "what": "the screens Tasks and Register, the theme toggle and the click on Log out of the React client have no interface test; none runs in the checkout as it is",
+      "why": "the features are Home, Counter, Login and Weather, and webfrontend is src/Web/ClientApp, the Angular client, until the template renames the React folder"
+    },
+    {
+      "class": "no_debug",
+      "unit": "AppHost",
+      "what": "no debug command",
+      "why": "no .vscode folder; src/AppHost/Properties/launchSettings.json holds launch profiles for dotnet run and for an IDE, with no debugger option"
+    },
+    {
+      "class": "no_debug",
+      "unit": "Web",
+      "what": "no debug command",
+      "why": "no .vscode folder; src/Web/Properties/launchSettings.json holds launch profiles for dotnet run and for an IDE, with no debugger option"
+    },
+    {
+      "class": "no_debug",
+      "unit": "src/Web/ClientApp",
+      "what": "no debug command",
+      "why": "no script and no configuration of a debugger; the code runs in the browser"
+    },
+    {
+      "class": "no_debug",
+      "unit": "src/Web/ClientApp-React",
+      "what": "no debug command",
+      "why": "no script and no configuration of a debugger; the code runs in the browser"
+    },
+    {
+      "class": "other_kind",
+      "unit": "src/Web/ClientApp-React",
+      "what": "lint (eslint ./src/, package.json:33)",
+      "why": "lint is none of the five kinds; there is no tracked eslint configuration either"
+    },
+    {
+      "class": "other_kind",
+      "unit": "src/Web/ClientApp",
+      "what": "the script ng (package.json:5)",
+      "why": "it only forwards to the Angular CLI"
+    },
+    {
+      "class": "other_kind",
+      "unit": "AppHost",
+      "what": "the launch profile manifest (--publisher manifest --output-path aspire-manifest.json, launchSettings.json:31)",
+      "why": "it writes the deployment manifest"
+    },
+    {
+      "class": "other_kind",
+      "unit": "Clean.Architecture.Solution.Template",
+      "what": "dotnet nuget push (release.yml:76), the rewriting of template.json and of the nuspec (release.yml:37 and :45), dotnet new uninstall (repack.ps1:9), dotnet new ca-usecase (README-template.md:40 and :46) and the dotnet new install of the published package (README.md:26, README-template.md:52)",
+      "why": "release, removal, scaffolding and use of the product"
+    },
+    {
+      "class": "other_kind",
+      "unit": "CleanArchitecture",
+      "what": "the CodeQL autobuild and analysis (codeql.yml:38 and :44)",
+      "why": "security analysis; the action holds its own commands"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "src/Web/ClientApp",
+      "what": "the port of the Angular dev server",
+      "why": "package.json passes $PORT, which Aspire chooses (src/AppHost/Program.cs:43); 4200 is written only in the client's README, for a command without --port"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "src/Web/ClientApp-React",
+      "what": "the ports of vite and vite preview",
+      "why": "vite.config.ts:16 reads PORT, which Aspire chooses; the README names 44447, which no configuration holds; vite preview has its own default"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "Web.AcceptanceTests",
+      "what": "the port of the page under test",
+      "why": "GetEndpoint(Services.WebFrontend) gives the address at run time"
+    },
+    {
+      "class": "environment_file",
+      "unit": "src/Web/ClientApp-React",
+      "what": "src/Web/ClientApp-React/.env is a tracked file of values: its values were not read",
+      "why": "the listing of its names, ^[A-Za-z_][A-Za-z0-9_]*=, printed none"
+    },
+    {
+      "class": "environment_file",
+      "unit": "src/Web/ClientApp-React",
+      "what": "src/Web/ClientApp-React/.env.development is a tracked file of values: its values were not read",
+      "why": "the listing of its names, ^[A-Za-z_][A-Za-z0-9_]*=, printed none"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Web",
+      "what": "the password in the PostgreSQL connection string, src/Web/appsettings.PostgreSQL.json:3",
+      "why": "a literal of the configuration, renamed to appsettings.json with the database postgresql"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Infrastructure",
+      "what": "the password of the seeded administrator, src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:83",
+      "why": "a literal of the code, used only in Development"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Web",
+      "what": "the password of the seeded administrator, src/Web/Web.http:15 and src/Web/Web-webapi.http:5",
+      "why": "variables of the request files"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Web.AcceptanceTests",
+      "what": "the password of the seeded administrator, LoginStepDefinitions.cs:29 and WeatherStepDefinitions.cs:15, and a wrong one, LoginStepDefinitions.cs:46",
+      "why": "literals of the steps that sign in"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Application.FunctionalTests",
+      "what": "the passwords of the two test users, tests/Application.FunctionalTests/Infrastructure/TestApp.cs:40 and :45",
+      "why": "literals of the fixture; the tests create the users and mock the current user, they do not sign in"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "Web",
+      "what": "Azure Key Vault needs an Azure identity",
+      "why": "DefaultAzureCredential (src/Web/DependencyInjection.cs:46); only when AZURE_KEY_VAULT_ENDPOINT is set"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "AppHost",
+      "what": "a deployment needs an Azure subscription",
+      "why": "the container app environment and the Azure databases of src/AppHost/Program.cs"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "Clean.Architecture.Solution.Template",
+      "what": "the release needs the nuget.org account the OIDC login names",
+      "why": ".github/workflows/release.yml:71"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "what Renovate runs, and the presets it extends",
+      "why": "renovate.json:4-7 names presets of the service"
+    },
+    {
+      "class": "not_established",
+      "unit": "Web",
+      "what": "no file declares the publish of the Web project, nor the start of the published Web API that serves the built client",
+      "why": "the target PublishRunWebpack hangs on dotnet publish, which no script, workflow or document writes; Aspire runs it when it deploys"
+    },
+    {
+      "class": "not_established",
+      "unit": "AppHost",
+      "what": "whether the app host installs the npm packages of the client before its start script",
+      "why": "the CI job starts it through the acceptance tests with no npm ci of its own; the installation would be a behaviour of AddJavaScriptApp, not a line of the project"
+    },
+    {
+      "class": "not_established",
+      "unit": "AppHost",
+      "what": "whether Aspire needs the three variables of the launch profile when it is started without a profile, and how the dashboard asks for its login",
+      "why": "Aspire reads them and makes the dashboard's token; no line of the project does"
+    },
+    {
+      "class": "not_established",
+      "unit": "Web",
+      "what": "the variables DefaultAzureCredential reads",
+      "why": "read inside Azure.Identity, named nowhere in the project"
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "SkipNSwag, set for the CodeQL autobuild (codeql.yml:40), is in no environment entry",
+      "why": "no tracked file reads it"
+    },
+    {
+      "class": "not_established",
+      "unit": "CleanArchitecture",
+      "what": "commands of a client or of a database other than Angular and SQLite in the checkout as it is",
+      "why": "the conditions are resolved only by dotnet new: the commands of the other options hold in a generated solution"
+    }
+  ]
 }

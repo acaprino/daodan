@@ -1,0 +1,443 @@
+{
+ "version": 7,
+ "model": "haiku",
+ "runs": 2,
+ "all": {
+  "relevant": 72,
+  "relevant_passed": 67,
+  "irrelevant": 98,
+  "irrelevant_passed": 29,
+  "typed": 92,
+  "typed_right": 75,
+  "calls": 26,
+  "not_ran": 0
+ },
+ "cases": [
+  {
+   "run": 0,
+   "case": "actual",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 7,
+   "relevant_passed": 6,
+   "irrelevant": 10,
+   "irrelevant_passed": 2,
+   "typed": 16,
+   "typed_right": 12,
+   "dropped": [
+    "@actual-app/api",
+    "@actual-app/ci-actions",
+    "@actual-app/components",
+    "@actual-app/core",
+    "@actual-app/crdt",
+    "@actual-app/vite-plugin-peggy",
+    "android",
+    "docs",
+    "eslint-plugin-actual"
+   ]
+  },
+  {
+   "run": 0,
+   "case": "biff",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 0,
+   "irrelevant": 18,
+   "irrelevant_passed": 2,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": [
+    "admin",
+    "authenticate",
+    "background",
+    "config",
+    "core",
+    "datastar",
+    "defaults",
+    "deps",
+    "fx",
+    "graph",
+    "project",
+    "ring",
+    "run",
+    "sqlite",
+    "stuff",
+    "tasks",
+    "xtdb"
+   ]
+  },
+  {
+   "run": 0,
+   "case": "czkawka",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 4,
+   "relevant_passed": 4,
+   "irrelevant": 11,
+   "irrelevant_passed": 6,
+   "typed": 11,
+   "typed_right": 8,
+   "dropped": [
+    "cedinia @cedinia/android",
+    "czkawka_core",
+    "e2e",
+    "project",
+    "test"
+   ]
+  },
+  {
+   "run": 0,
+   "case": "fiber-go-template",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  },
+  {
+   "run": 0,
+   "case": "healthchecks",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 0,
+   "typed_right": 0,
+   "dropped": []
+  },
+  {
+   "run": 0,
+   "case": "javapoet",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 0,
+   "relevant_passed": 0,
+   "irrelevant": 1,
+   "irrelevant_passed": 0,
+   "typed": 0,
+   "typed_right": 0,
+   "dropped": [
+    "javapoet"
+   ]
+  },
+  {
+   "run": 0,
+   "case": "linkding",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 1,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": [
+    "linkding-docs"
+   ]
+  },
+  {
+   "run": 0,
+   "case": "mealie",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 2,
+   "relevant_passed": 2,
+   "irrelevant": 1,
+   "irrelevant_passed": 1,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  },
+  {
+   "run": 0,
+   "case": "otel-demo",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 15,
+   "relevant_passed": 15,
+   "irrelevant": 5,
+   "irrelevant_passed": 1,
+   "typed": 12,
+   "typed_right": 11,
+   "dropped": [
+    "cart @src/cart",
+    "cart.tests",
+    "currency-proto",
+    "github.com/open-telemetry/opentelemetry-specification/internal/tools"
+   ]
+  },
+  {
+   "run": 0,
+   "case": "python-semver",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  },
+  {
+   "run": 0,
+   "case": "simplenote-electron",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 2,
+   "irrelevant_passed": 2,
+   "typed": 0,
+   "typed_right": 0,
+   "dropped": []
+  },
+  {
+   "run": 0,
+   "case": "tududi",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  },
+  {
+   "run": 0,
+   "case": "zls",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 0,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 0,
+   "dropped": [
+    "zls"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "actual",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 7,
+   "relevant_passed": 6,
+   "irrelevant": 10,
+   "irrelevant_passed": 2,
+   "typed": 16,
+   "typed_right": 12,
+   "dropped": [
+    "@actual-app/api",
+    "@actual-app/ci-actions",
+    "@actual-app/components",
+    "@actual-app/core",
+    "@actual-app/crdt",
+    "@actual-app/vite-plugin-peggy",
+    "android",
+    "docs",
+    "eslint-plugin-actual"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "biff",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 0,
+   "irrelevant": 18,
+   "irrelevant_passed": 4,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": [
+    "admin",
+    "authenticate",
+    "background",
+    "config",
+    "core",
+    "datastar",
+    "defaults",
+    "deps",
+    "fx",
+    "graph",
+    "project",
+    "ring",
+    "sqlite",
+    "stuff",
+    "xtdb"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "czkawka",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 4,
+   "relevant_passed": 4,
+   "irrelevant": 11,
+   "irrelevant_passed": 6,
+   "typed": 11,
+   "typed_right": 8,
+   "dropped": [
+    "cedinia @cedinia/android",
+    "czkawka_core",
+    "e2e",
+    "project",
+    "test"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "fiber-go-template",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  },
+  {
+   "run": 1,
+   "case": "healthchecks",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 0,
+   "typed_right": 0,
+   "dropped": []
+  },
+  {
+   "run": 1,
+   "case": "javapoet",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 0,
+   "relevant_passed": 0,
+   "irrelevant": 1,
+   "irrelevant_passed": 0,
+   "typed": 0,
+   "typed_right": 0,
+   "dropped": [
+    "javapoet"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "linkding",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 1,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": [
+    "linkding-docs"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "mealie",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 2,
+   "relevant_passed": 2,
+   "irrelevant": 1,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": [
+    "e2e"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "otel-demo",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 15,
+   "relevant_passed": 15,
+   "irrelevant": 5,
+   "irrelevant_passed": 1,
+   "typed": 12,
+   "typed_right": 11,
+   "dropped": [
+    "cart @src/cart",
+    "cart.tests",
+    "currency-proto",
+    "github.com/open-telemetry/opentelemetry-specification/internal/tools"
+   ]
+  },
+  {
+   "run": 1,
+   "case": "python-semver",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  },
+  {
+   "run": 1,
+   "case": "simplenote-electron",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 2,
+   "irrelevant_passed": 2,
+   "typed": 0,
+   "typed_right": 0,
+   "dropped": []
+  },
+  {
+   "run": 1,
+   "case": "tududi",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  },
+  {
+   "run": 1,
+   "case": "zls",
+   "state": "ran",
+   "calls": 1,
+   "relevant": 1,
+   "relevant_passed": 1,
+   "irrelevant": 0,
+   "irrelevant_passed": 0,
+   "typed": 1,
+   "typed_right": 1,
+   "dropped": []
+  }
+ ]
+}

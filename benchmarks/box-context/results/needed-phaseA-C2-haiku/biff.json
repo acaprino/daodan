@@ -1,0 +1,180 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [],
+   "gaps": []
+  },
+  "gaps": []
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "admin",
+     "unit": "admin",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "authenticate",
+     "unit": "authenticate",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "background",
+     "unit": "background",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "config",
+     "unit": "config",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "core",
+     "unit": "core",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "datastar",
+     "unit": "datastar",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "defaults",
+     "unit": "defaults",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "demo",
+     "unit": "demo",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "deps",
+     "unit": "deps",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "e2e-app",
+     "unit": "e2e-app",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "fx",
+     "unit": "fx",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "graph",
+     "unit": "graph",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "project@.",
+     "unit": "project",
+     "runnable": false,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "ring",
+     "unit": "ring",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "run",
+     "unit": "run",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "sqlite",
+     "unit": "sqlite",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "stuff",
+     "unit": "stuff",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "tasks",
+     "unit": "tasks",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "xtdb",
+     "unit": "xtdb",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [],
+ "cost": {
+  "calls": 1,
+  "sent": 4377,
+  "repeated": 0,
+  "received": 1353,
+  "selection_calls": 1,
+  "selection_sent": 4377,
+  "selection_received": 1353
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"admin\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"authenticate\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"background\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"config\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"core\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"datastar\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"defaults\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"demo\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"deps\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"e2e-app\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"fx\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"graph\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"project\",\"runnable\":false,\"type\":null,\"description\":null},{\"unit\":\"ring\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"run\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"sqlite\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"stuff\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"tasks\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"xtdb\",\"runnable\":false,\"type\":\"library\",\"description\":null}]}\n"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/AntennaPod/AntennaPod",
+ "commit": "08d5fba29907fdbe2f39e27afaa5b7b5873604a9",
+ "licence": "GPL-3.0-only AND MIT",
+ "why": "AntennaPod is a multi-module Android and Wear OS podcast manager organized as a 38-project Gradle build (virtual root, Java phone/tablet/Android Auto app, Kotlin and Jetpack Compose Wear OS companion app, and 35 Android library modules across networking, feed/media/transcript parsing, Media3/Cast playback, SQLite/SharedPreferences storage, and UI) with free/play product flavors, WorkManager background jobs, gPodder.net and Nextcloud synchronization, Apple Podcasts/PodcastIndex/fyyd discovery, an uninitialized Git submodule for store metadata, and GitHub Actions CI with unit and Android emulator tests."
+}

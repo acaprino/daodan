@@ -1,0 +1,58 @@
+{
+  "question": "Does a project declare the Dockerfile stage that runs its tests as a build target, in a file Daodan reads?",
+  "rule": "Written before the measure (2026-12-06). Sample: the first 10 public repositories of GitHub code search `\"AS test\" filename:Dockerfile` whose test stage runs tests. Counted: the stage named as a build target in Compose `build.target`, a GitHub Actions step `docker build|buildx build --target`, or `docker/build-push-action` `target:`. Code enters only with >= 6 of 10; never a rule on a stage's name.",
+  "measured": "2026-12-06, shallow clones at the default branch",
+  "rows": [
+    {
+      "repository": "mrc-ide/covid-sim",
+      "declared": "ci-run",
+      "where": ".github/workflows/build_pub_docker.yml: docker build . --target test"
+    },
+    {
+      "repository": "open-policy-agent/conftest",
+      "declared": null
+    },
+    {
+      "repository": "TracksApp/tracks",
+      "declared": "compose",
+      "where": "test-envs/docker-compose-*.yml: target: test"
+    },
+    {
+      "repository": "oetiker/znapzend",
+      "declared": "ci-run",
+      "where": ".github/workflows/test.yml: docker build --target test ."
+    },
+    {
+      "repository": "BcryptNet/bcrypt.net",
+      "declared": null
+    },
+    {
+      "repository": "metacpan/metacpan-api",
+      "declared": "compose",
+      "where": "docker-compose.yml: target: test"
+    },
+    {
+      "repository": "getgort/gort",
+      "declared": null,
+      "note": "Makefile only, outside the rule"
+    },
+    {
+      "repository": "BretFisher/docker-ci-automation",
+      "declared": "build-push-action",
+      "where": ".github/workflows/08-add-unit-test.yaml: target: test"
+    },
+    {
+      "repository": "baloise/gitopscli",
+      "declared": "build-push-action",
+      "where": ".github/workflows/test.yml: target: test"
+    },
+    {
+      "repository": "buildkite/terraform-provider-buildkite",
+      "declared": "compose",
+      "where": "docker-compose.yml: target: test"
+    }
+  ],
+  "result": "7 of 10 declare it (3 Compose, 2 build-push-action, 2 CI `docker build --target`).",
+  "decision": "A declared stage is a build: its RUN runs the tests without a recorder, so Step 7 observes no call of it, and Step 7's product is the observed calls. A Compose `build.target` is already built by Step 7 (`--opt target=`), a failing RUN being an `image_build_failed` gap at its line. The tests inside the stage are the module's, which the observer of its language runs (otel-demo/cart: `dotnet test`, 3 of 3, compose-runtime.json). No code for a CI-declared stage: reading `docker build` in a step needs buildx's flag set (a new dependency) for a build that would add no observed call.",
+  "superseded_by": "2026-12-06: the owner approved buildx's own `build` command as the reader of a CI step (`dockerfile_stages.go --cli`, buildx v0.39.1); a stage a CI step builds by name is a `tests` entry Step 7 builds (`runner.stage_tests`): buildkit-ci-stages.json"
+}

@@ -1,0 +1,162 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "glow",
+  "modules": [
+    {
+      "name": "charm.land/glow/v3",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.27.4",
+          "declared_in": "go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "Cobra",
+        "Viper",
+        "Glamour",
+        "Bubble Tea",
+        "Bubbles",
+        "Lip Gloss"
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "GitHub README API",
+      "type": "servizio o API",
+      "declared_in": "github.go:28",
+      "registry": "github"
+    },
+    {
+      "name": "Gitlab README API",
+      "type": "servizio o API",
+      "declared_in": "gitlab.go:30",
+      "registry": "gitlab"
+    },
+    {
+      "name": "Requested Markdown host",
+      "type": "servizio o API",
+      "declared_in": "main.go:104"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/coverage.yml:1",
+      "registry": "github.actions"
+    }
+  ],
+  "entry_points": {
+    "cli": [
+      {
+        "module": "charm.land/glow/v3",
+        "symbol": "main.go::main",
+        "at": "main.go:442"
+      }
+    ],
+    "tui": [
+      {
+        "module": "charm.land/glow/v3",
+        "symbol": "ui/ui.go::NewProgram",
+        "at": "ui/ui.go:30"
+      }
+    ],
+    "build": [
+      {
+        "module": "charm.land/glow/v3",
+        "at": "README.md:118"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "github.go:28",
+      "at": "github.go:28",
+      "method": "GET",
+      "to": "GitHub README API",
+      "what": "Get README metadata"
+    },
+    {
+      "caller": "github.go:46",
+      "at": "github.go:46",
+      "method": "GET",
+      "to": "GitHub README API",
+      "what": "Fetch README through the repository response download URL"
+    },
+    {
+      "caller": "gitlab.go:30",
+      "at": "gitlab.go:30",
+      "method": "GET",
+      "to": "Gitlab README API",
+      "what": "Get GitLab project metadata"
+    },
+    {
+      "caller": "gitlab.go:50",
+      "at": "gitlab.go:50",
+      "method": "GET",
+      "to": "Gitlab README API",
+      "what": "Fetch the discovered raw README URL"
+    },
+    {
+      "caller": "main.go:104",
+      "at": "main.go:104",
+      "method": "GET",
+      "to": "Requested Markdown host",
+      "what": "Read the user-selected document URL"
+    }
+  ],
+  "stores": {
+    "glow.yml": {
+      "kind": "yaml",
+      "declared_in": "main.go:541",
+      "reads": [
+        "main.go:529"
+      ],
+      "writes": [
+        "config_cmd.go:86"
+      ]
+    },
+    "local markdown": {
+      "kind": "filesystem",
+      "reads": [
+        "main.go:151",
+        "ui/stash.go:847"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "at": "main.go:526",
+      "what": "Viper accepts the glow environment prefix."
+    },
+    {
+      "at": "ui/config.go:20",
+      "what": "Terminal image protocol override."
+    },
+    {
+      "at": "ui/config.go:29",
+      "what": "Remote images require opt-in."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No server routes",
+      "why": "This terminal application reads provided documents and calls remote servers as a client."
+    }
+  ]
+}

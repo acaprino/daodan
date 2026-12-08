@@ -1,0 +1,1349 @@
+{
+  "case": "bruno",
+  "root": "bruno",
+  "scope": "sistema",
+  "commit": "ad05959d45893743d618b2c3c73b05a8d18566db",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Bruno",
+      "type": "altro",
+      "position": "internal",
+      "what": "Open-source local-first API client spanning an Electron desktop app, React UI, Node.js CLI, local mock server, and shared protocol and file-format libraries.",
+      "members": ["."],
+      "proof": [
+        {"at": "package.json:2", "has": "\"name\": \"usebruno\""}
+      ]
+    },
+    {
+      "name": "Desktop Shell",
+      "type": "applicazione",
+      "position": "internal",
+      "inside": "Bruno",
+      "on": ["Desktop computer"],
+      "what": "Electron main process hosting the browser window, 264 IPC handlers, file watchers, OS keychain encryption, PTY terminal, and deep-link protocol handler.",
+      "members": ["packages/bruno-electron"],
+      "proof": [
+        {"at": "packages/bruno-electron/src/index.js:255", "has": "mainWindow = new BrowserWindow"}
+      ]
+    },
+    {
+      "name": "Desktop UI",
+      "type": "applicazione",
+      "position": "internal",
+      "inside": "Bruno",
+      "on": ["Desktop Shell"],
+      "what": "React and Redux Toolkit renderer bundled by Rsbuild and loaded inside the Electron BrowserWindow.",
+      "members": ["packages/bruno-app", "packages/bruno-graphql-docs"],
+      "proof": [
+        {"at": "packages/bruno-app/src/index.js:40", "has": "ReactDOM.createRoot(rootElement)"},
+        {"at": "packages/bruno-electron/src/index.js:382", "has": "mainWindow.loadURL(url)"}
+      ]
+    },
+    {
+      "name": "CLI",
+      "type": "applicazione",
+      "position": "internal",
+      "inside": "Bruno",
+      "on": ["Desktop computer"],
+      "what": "Command-line runner (bru) for executing API collections, importing specs, and generating API documentation.",
+      "members": ["packages/bruno-cli"],
+      "proof": [
+        {"at": "packages/bruno-cli/bin/bru.js:13", "has": "require('../src').run()"}
+      ]
+    },
+    {
+      "name": "Local Mock Server",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "Bruno",
+      "on": ["Desktop Shell"],
+      "what": "Embedded Express HTTP server serving mock API responses generated from collection examples or OpenAPI specifications.",
+      "members": ["packages/bruno-mock-server"],
+      "routes": ["ALL *"],
+      "proof": [
+        {"at": "packages/bruno-mock-server/src/mock-server.js:615", "has": "app.all('*', (req, res) => handleRequest"}
+      ]
+    },
+    {
+      "name": "Core Libraries",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "Bruno",
+      "what": "Shared workspace libraries for .bru and OpenCollection YAML parsing, filestore IO, request execution, JS scripting sandbox, format converters, and validation schemas.",
+      "members": [
+        "packages/bruno-common",
+        "packages/bruno-converters",
+        "packages/bruno-filestore",
+        "packages/bruno-io",
+        "packages/bruno-js",
+        "packages/bruno-lang",
+        "packages/bruno-query",
+        "packages/bruno-requests",
+        "packages/bruno-schema",
+        "packages/bruno-schema-types",
+        "packages/bruno-toml"
+      ],
+      "proof": [
+        {"at": "packages/bruno-requests/src/index.ts:16", "has": "createVaultClient"},
+        {"at": "packages/bruno-js/package.json:2", "has": "\"name\": \"@usebruno/js\""}
+      ]
+    },
+    {
+      "name": "Local SQLite Database",
+      "type": "database",
+      "position": "internal",
+      "inside": "Bruno",
+      "on": ["Local Disk"],
+      "what": "Embedded node:sqlite database (bruno.db) with companion blob storage (sqlite-files) storing file index entries, runner exchanges, and recent collections.",
+      "members": [
+        "packages/bruno-sqlite",
+        "packages/bruno-electron/src/services/sqlite",
+        "packages/bruno-electron/src/ipc/sqlite.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/services/sqlite/index.js:31", "has": "createDatabase(path.join(userData, 'bruno.db')"}
+      ]
+    },
+    {
+      "name": "Test Server",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "Bruno",
+      "on": ["Desktop computer"],
+      "what": "Local Express, GraphQL, WebSocket, and gRPC testbench server used by CLI and Playwright E2E test suites.",
+      "members": ["packages/bruno-tests"],
+      "routes": [
+        "GET /ping",
+        "ALL /api/echo/everything",
+        "POST /api/auth/basic/protected",
+        "GET /api/auth/oauth2/authorization_code/authorize"
+      ],
+      "proof": [
+        {"at": "packages/bruno-tests/src/index.js:70", "has": "app.get('/ping'"},
+        {"at": "packages/bruno-tests/src/grpc/index.js:48", "has": "helloService = proto.hello.HelloService.service"}
+      ]
+    },
+    {
+      "name": "Build and Release Automation",
+      "type": "altro",
+      "position": "internal",
+      "inside": "Bruno",
+      "what": "Workspace setup, local development launchers, Electron packaging and notarization scripts, Playwright E2E configs, and GitHub Actions CI workflows.",
+      "members": [
+        "scripts",
+        ".github/workflows",
+        ".github/actions",
+        "package.json",
+        "lerna.json",
+        "playwright.config.ts",
+        "playwright.benchmark.config.ts",
+        "playwright.merge.config.ts",
+        "eslint.config.js"
+      ],
+      "proof": [
+        {"at": "scripts/dev.js:38", "has": "const webProcess = spawn('npm', ['run', 'dev']"},
+        {"at": ".github/workflows/tests-windows.yml:1", "has": "name:"}
+      ]
+    },
+    {
+      "name": "Workspace and Request Studio",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "Primary desktop view combining workspace overview, collection sidebar, and HTTP, GraphQL, gRPC, and WebSocket request and response panes.",
+      "members": [
+        "packages/bruno-app/src/pages/Bruno",
+        "packages/bruno-app/src/components/WorkspaceHome",
+        "packages/bruno-app/src/components/Sidebar",
+        "packages/bruno-app/src/components/RequestTabPanel",
+        "packages/bruno-app/src/components/RequestPane",
+        "packages/bruno-app/src/components/ResponsePane"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/pages/Bruno/index.js:49", "has": "export default function Main()"},
+        {"at": "packages/bruno-app/src/components/RequestPane/QueryUrl/index.js:31", "has": "const QueryUrl ="}
+      ]
+    },
+    {
+      "name": "Collection Runner View",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "Batch collection runner screen displaying run configuration, live progress, assertions, and stored response exchanges.",
+      "members": [
+        "packages/bruno-app/src/components/RunnerResults",
+        "packages/bruno-app/src/hooks/useStoredRunnerExchange"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/components/RunnerResults/index.jsx:72", "has": "export default function RunnerResults({ collection })"}
+      ]
+    },
+    {
+      "name": "AI Chat Sidebar",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "Interactive AI assistant panel and editor autocomplete for generating Bruno scripts, tests, app views, and docs.",
+      "members": [
+        "packages/bruno-app/src/components/AiChatSidebar",
+        "packages/bruno-app/src/components/AIAssist",
+        "packages/bruno-app/src/providers/ReduxStore/slices/chat.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/providers/ReduxStore/slices/chat.js:388", "has": "ipcRenderer.send('renderer:ai-chat-stream'"}
+      ]
+    },
+    {
+      "name": "Mock Server Dashboard",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "Screen for creating, starting, stopping, and inspecting local mock servers, route tables, and request logs.",
+      "members": [
+        "packages/bruno-app/src/components/MockServer",
+        "packages/bruno-app/src/providers/ReduxStore/slices/mock-server"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/components/MockServer/MockServerDashboard/index.js:43", "has": "const MockServerDashboard = ({ instance, collection })"}
+      ]
+    },
+    {
+      "name": "OpenAPI Sync View",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "Screen for viewing OpenAPI specifications, checking remote spec updates, inspecting drift, and syncing collection requests.",
+      "members": [
+        "packages/bruno-app/src/components/OpenAPISyncTab",
+        "packages/bruno-app/src/components/ApiSpecPanel",
+        "packages/bruno-app/src/providers/ReduxStore/slices/openapi-sync.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/components/OpenAPISyncTab/index.js:18", "has": "const OpenAPISyncTab ="}
+      ]
+    },
+    {
+      "name": "Preferences and AI Settings",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "Settings modal managing SSL/TLS, proxy, themes, keybindings, AI provider API keys, and GitHub Copilot sign-in.",
+      "members": [
+        "packages/bruno-app/src/components/Preferences"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/components/Preferences/index.js:32", "has": "const Preferences = () =>"},
+        {"at": "packages/bruno-app/src/components/Preferences/AI/CopilotProviderCard/index.js:80", "has": "handleSignIn ="}
+      ]
+    },
+    {
+      "name": "Notifications Panel",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "In-app notifications popover displaying product updates fetched from the Bruno App Info API.",
+      "members": [
+        "packages/bruno-app/src/components/Notifications"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/components/Notifications/index.js:7", "has": "const Notifications = () =>"}
+      ]
+    },
+    {
+      "name": "Integrated Devtools",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Desktop UI",
+      "on": ["Desktop Shell"],
+      "what": "Bottom drawer hosting request console logs, network inspector, and embedded PTY terminal sessions.",
+      "members": [
+        "packages/bruno-app/src/components/Devtools"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/components/Devtools/index.js:11", "has": "const Devtools ="}
+      ]
+    },
+    {
+      "name": "Network Execution IPC",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "Desktop Shell",
+      "what": "Electron main-process handlers executing HTTP, GraphQL, gRPC, WebSocket, OAuth2, and batch collection runner requests.",
+      "members": [
+        "packages/bruno-electron/src/ipc/network"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/network/index.js:1398", "has": "ipcMain.handle('send-http-request'"},
+        {"at": "packages/bruno-electron/src/ipc/network/index.js:1469", "has": "'renderer:run-collection-folder'"}
+      ]
+    },
+    {
+      "name": "Collection and Workspace IPC",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "Desktop Shell",
+      "what": "Main-process IPC handlers and Chokidar watchers reading, writing, mounting, searching, and migrating local collections and workspaces.",
+      "members": [
+        "packages/bruno-electron/src/ipc/collection.js",
+        "packages/bruno-electron/src/ipc/workspace.js",
+        "packages/bruno-electron/src/ipc/mount.js",
+        "packages/bruno-electron/src/ipc/collection-scan.js",
+        "packages/bruno-electron/src/ipc/collection-search.js",
+        "packages/bruno-electron/src/ipc/collection-export.js",
+        "packages/bruno-electron/src/ipc/yml-migration.js",
+        "packages/bruno-electron/src/ipc/global-environments.js",
+        "packages/bruno-electron/src/ipc/apiSpec.js",
+        "packages/bruno-electron/src/app/collection-watcher.js",
+        "packages/bruno-electron/src/app/workspace-watcher.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/collection.js:587", "has": "ipcMain.handle('renderer:save-request'"},
+        {"at": "packages/bruno-electron/src/ipc/mount.js:9", "has": "'renderer:mount-collection-v2'"}
+      ]
+    },
+    {
+      "name": "AI Provider IPC",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "Desktop Shell",
+      "what": "Main-process AI orchestration managing OpenAI, Anthropic, GitHub Copilot, and custom OpenAI-compatible chat streams, script generation, and autocomplete.",
+      "members": [
+        "packages/bruno-electron/src/ipc/ai",
+        "packages/bruno-electron/src/utils/github-device-flow.js",
+        "packages/bruno-electron/src/utils/github-cli.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/ai/chat.js:112", "has": "ipcMain.on('renderer:ai-chat-stream'"},
+        {"at": "packages/bruno-electron/src/ipc/ai/copilot.js:408", "has": "ipcMain.handle('renderer:ai-copilot-sign-in'"}
+      ]
+    },
+    {
+      "name": "Git and OpenAPI Sync IPC",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "Desktop Shell",
+      "what": "Main-process handlers cloning Git repositories via simple-git and fetching remote OpenAPI specifications to detect and merge collection drift.",
+      "members": [
+        "packages/bruno-electron/src/ipc/git.js",
+        "packages/bruno-electron/src/ipc/openapi-sync.js",
+        "packages/bruno-electron/src/utils/git.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/git.js:33", "has": "ipcMain.handle('renderer:clone-git-repository'"},
+        {"at": "packages/bruno-electron/src/ipc/openapi-sync.js:1159", "has": "ipcMain.handle('renderer:check-openapi-updates'"}
+      ]
+    },
+    {
+      "name": "Preferences and Notifications IPC",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "Desktop Shell",
+      "what": "Main-process handlers for application preferences, product notifications polling, mock server lifecycle IPC, and integrated PTY terminals.",
+      "members": [
+        "packages/bruno-electron/src/ipc/preferences.js",
+        "packages/bruno-electron/src/ipc/notifications.js",
+        "packages/bruno-electron/src/ipc/mock-server",
+        "packages/bruno-electron/src/ipc/terminal.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/preferences.js:56", "has": "ipcMain.handle('renderer:save-preferences'"},
+        {"at": "packages/bruno-electron/src/ipc/notifications.js:22", "has": "ipcMain.on('renderer:notifications-opened'"}
+      ]
+    },
+    {
+      "name": "Electron App Stores",
+      "type": "filesystem",
+      "position": "internal",
+      "inside": "Desktop Shell",
+      "on": ["Local Disk"],
+      "what": "JSON configuration and encrypted credential stores managed via electron-store and Electron safeStorage (preferences, cookies, secrets, oauth2, ai-keys, ai-copilot, collection-security, global-environments).",
+      "members": [
+        "packages/bruno-electron/src/store",
+        "packages/bruno-electron/src/utils/encryption.js"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/store/preferences.js:282", "has": "this.store = new Store("},
+        {"at": "packages/bruno-electron/src/utils/encryption.js:72", "has": "safeStorage.encryptString(str)"}
+      ]
+    },
+    {
+      "name": "File Index Entry",
+      "type": "entità",
+      "position": "internal",
+      "inside": "Local SQLite Database",
+      "on": ["Local SQLite Database"],
+      "what": "Cached parsed metadata and content hashes of mounted collection files stored in SQLite for fast collection loading.",
+      "members": [
+        "packages/bruno-sqlite/migrations/0000002_file_index_entries.ts",
+        "packages/bruno-electron/src/services/mount/file-index.js",
+        "store:sqlite/file_index_entries"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/services/mount/file-index.js:137", "has": "this.#statements.execute('file_index_upsert'"}
+      ]
+    },
+    {
+      "name": "Runner Response",
+      "type": "entità",
+      "position": "internal",
+      "inside": "Local SQLite Database",
+      "on": ["Local SQLite Database"],
+      "what": "Stored request and response payloads from collection runner iterations backed by the runner_responses and files SQLite tables.",
+      "members": [
+        "packages/bruno-sqlite/migrations/0000001_runner_responses.ts",
+        "packages/bruno-sqlite/migrations/0000003_files.ts",
+        "packages/bruno-electron/src/services/runner-exchange/index.js",
+        "store:sqlite/runner_responses"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/services/runner-exchange/index.js:42", "has": "getStatements().execute('upsert_runner_response'"}
+      ]
+    },
+    {
+      "name": "Recent Collection",
+      "type": "entità",
+      "position": "internal",
+      "inside": "Local SQLite Database",
+      "on": ["Local SQLite Database"],
+      "what": "Record of recently opened local collections persisted in the recent_collections SQLite table.",
+      "members": [
+        "packages/bruno-sqlite/migrations/0000008_recent_collections.ts",
+        "packages/bruno-electron/src/services/recent-collections/index.js",
+        "store:sqlite/recent_collections"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/services/recent-collections/index.js:50", "has": "statements.execute('record_recent_collection'"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "what": "API developer or QA engineer using the Bruno desktop application or bru CLI to build, test, mock, and sync API collections.",
+      "evidence": [
+        "packages/bruno-app/src/pages/Bruno/index.js:49",
+        "packages/bruno-cli/bin/bru.js:13"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/pages/Bruno/index.js:49", "has": "export default function Main()"}
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "macOS, Windows, or Linux workstation executing the Electron desktop application, bru CLI, and local test servers.",
+      "evidence": [
+        "packages/bruno-electron/electron-builder-config.js:27",
+        "packages/bruno-electron/electron-builder-config.js:60"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/electron-builder-config.js:6", "has": "appId: 'com.usebruno.app'"}
+      ]
+    },
+    {
+      "name": "Local Disk",
+      "type": "filesystem",
+      "position": "external",
+      "what": "User filesystem holding .bru and OpenCollection YAML collection folders, .env files, bruno.db SQLite storage, and electron-store JSON files.",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/collection.js:599",
+        "packages/bruno-electron/src/services/sqlite/index.js:31"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/collection.js:599", "has": "await writeFile(pathname, content)"}
+      ]
+    },
+    {
+      "name": "Target API Server",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "External user-configured HTTP, GraphQL, gRPC, or WebSocket API endpoints targeted by Bruno requests and collection runs.",
+      "family": "piattaforma di integrazione",
+      "role": "user-configured API endpoints under exploration and testing",
+      "mode": "HTTP, GraphQL, gRPC, and WebSocket requests with optional OAuth2 or mutual TLS",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/network/index.js:1087",
+        "packages/bruno-cli/src/runner/run-single-request.js:751"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/network/index.js:1087", "has": "await axiosInstance(refreshExplicitHeaderNames(request))"}
+      ]
+    },
+    {
+      "name": "Openai API",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "what": "OpenAI HTTPS API used for AI assistant chat streaming, script generation, autocomplete, and API key validation.",
+      "family": "provider",
+      "role": "LLM inference for AI chat, script generation, and inline autocomplete",
+      "mode": "HTTPS REST and streaming API via @ai-sdk/openai",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/ai/providers.js:31",
+        "packages/bruno-electron/src/ipc/ai/providers.js:32"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/ai/providers.js:32", "has": "https://api.openai.com/v1/models"}
+      ]
+    },
+    {
+      "name": "Anthropic API",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "anthropic",
+      "what": "Anthropic Claude HTTPS API used for AI assistant chat streaming, script generation, autocomplete, and API key validation.",
+      "family": "provider",
+      "role": "LLM inference for AI chat, script generation, and inline autocomplete",
+      "mode": "HTTPS REST and streaming API via @ai-sdk/anthropic",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/ai/providers.js:42",
+        "packages/bruno-electron/src/ipc/ai/providers.js:43"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/ai/providers.js:43", "has": "https://api.anthropic.com/v1/models"}
+      ]
+    },
+    {
+      "name": "GitHub Copilot and OAuth",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "what": "GitHub OAuth device-code endpoints and GitHub Copilot inference API used to authenticate users and power AI chat and autocomplete.",
+      "family": "provider",
+      "role": "GitHub device-flow authentication and Copilot LLM inference",
+      "mode": "OAuth 2.0 device code flow and HTTPS Copilot API",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/ai/copilot.js:17",
+        "packages/bruno-electron/src/ipc/ai/copilot.js:18",
+        "packages/bruno-electron/src/utils/github-device-flow.js:4"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/ai/copilot.js:18", "has": "https://api.githubcopilot.com"},
+        {"at": "packages/bruno-electron/src/utils/github-device-flow.js:4", "has": "https://github.com/login/device/code"}
+      ]
+    },
+    {
+      "name": "PostHog Analytics",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "posthog",
+      "what": "PostHog analytics endpoint receiving optional anonymous desktop telemetry events when NEXT_PUBLIC_POSTHOG_API_KEY is configured.",
+      "family": "provider",
+      "role": "anonymous desktop usage telemetry",
+      "mode": "HTTPS event capture via posthog-node",
+      "evidence": [
+        "packages/bruno-app/src/providers/App/useTelemetry.js:10",
+        "packages/bruno-electron/src/index.js:100"
+      ],
+      "proof": [
+        {"at": "packages/bruno-app/src/providers/App/useTelemetry.js:56", "has": "client.capture("}
+      ]
+    },
+    {
+      "name": "Bruno App Info API",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Hosted Bruno notifications endpoint (appinfo.usebruno.com) polled on app startup and when opening the notifications panel.",
+      "family": "provider",
+      "role": "in-app release and product notifications feed",
+      "mode": "HTTPS GET polling on launch and panel open",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/notifications.js:6"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/notifications.js:6", "has": "https://appinfo.usebruno.com"}
+      ]
+    },
+    {
+      "name": "Remote Git Host",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "User-specified remote Git server cloned or queried for branches via simple-git when managing version-controlled API collections.",
+      "family": "piattaforma di integrazione",
+      "role": "version-controlled remote repository for API collections",
+      "mode": "Git clone and remote branch listing via simple-git",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/git.js:33",
+        "packages/bruno-electron/src/utils/git.js:1"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/git.js:33", "has": "renderer:clone-git-repository"}
+      ]
+    },
+    {
+      "name": "Remote OpenAPI Spec Host",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "User-configured remote HTTP endpoint serving OpenAPI specifications fetched to compare drift and sync Bruno collections.",
+      "family": "piattaforma di integrazione",
+      "role": "upstream OpenAPI specification source for collection synchronization",
+      "mode": "HTTPS GET fetch via axios",
+      "evidence": [
+        "packages/bruno-electron/src/ipc/openapi-sync.js:222"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/src/ipc/openapi-sync.js:222", "has": "axiosInstance.get(cacheBustUrl"}
+      ]
+    },
+    {
+      "name": "Vault Secrets Server",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "hashicorp_vault",
+      "what": "HashiCorp Vault server accessed through the custom Vault client exported by @usebruno/requests.",
+      "family": "piattaforma di integrazione",
+      "role": "external secret retrieval for request environments and scripts",
+      "mode": "HTTPS REST API via custom Vault client in @usebruno/requests",
+      "evidence": [
+        "packages/bruno-requests/src/utils/node-vault.ts:259"
+      ],
+      "proof": [
+        {"at": "packages/bruno-requests/src/utils/node-vault.ts:259", "has": "process.env.VAULT_ADDR"}
+      ]
+    },
+    {
+      "name": "Apple Notary Service",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "apple",
+      "what": "Apple notarization service invoked by packages/bruno-electron/notarize.js after macOS code signing.",
+      "family": "provider",
+      "role": "macOS desktop package notarization during release builds",
+      "mode": "HTTPS submission via @electron/notarize",
+      "evidence": [
+        "packages/bruno-electron/notarize.js:22"
+      ],
+      "proof": [
+        {"at": "packages/bruno-electron/notarize.js:23", "has": "await notarize("}
+      ]
+    },
+    {
+      "name": "Github Actions CI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "what": "GitHub Actions workflows executing linting, unit tests, CLI tests, SSL/OAuth suites, Playwright E2E tests, and benchmarks.",
+      "family": "provider",
+      "role": "continuous integration, lint checks, unit tests, Playwright E2E, and benchmarks",
+      "mode": "GitHub Actions workflows and composite actions",
+      "evidence": [
+        ".github/workflows/tests-linux.yml:1",
+        ".github/workflows/lint-checks.yml:1"
+      ],
+      "proof": [
+        {"at": ".github/workflows/lint-checks.yml:1", "has": "name: Lint Checks"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Interactive API request execution",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Workspace and Request Studio",
+        "Network Execution IPC",
+        "Electron App Stores",
+        "Target API Server"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Developer triggers Send on an HTTP, GraphQL, gRPC, or WebSocket request"}
+      ],
+      "effects": [
+        {"node": "Target API Server", "what": "Target API receives the prepared request and returns a response"},
+        {"node": "Workspace and Request Studio", "what": "Response payload, headers, timing, and test results are rendered"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Workspace and Request Studio",
+          "data": "request parameters and send trigger",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/components/RequestPane/QueryUrl/index.js:31",
+          "has": "const QueryUrl = ({ item, collection, handleRun })"
+        },
+        {
+          "from": "Workspace and Request Studio",
+          "to": "Network Execution IPC",
+          "data": "request item, collection, environment, and runtime variables over IPC",
+          "kind": "chiama",
+          "cite": "packages/bruno-app/src/utils/network/index.js:52",
+          "has": ".invoke('send-http-request', item, collection, environment, runtimeVariables)"
+        },
+        {
+          "from": "Electron App Stores",
+          "to": "Network Execution IPC",
+          "data": "TLS, proxy, cookie jar, and OAuth2 settings",
+          "kind": "legge",
+          "cite": "packages/bruno-electron/src/store/preferences.js:455",
+          "has": "request.sslVerification"
+        },
+        {
+          "from": "Network Execution IPC",
+          "to": "Target API Server",
+          "data": "prepared HTTP request with interpolated variables and auth headers",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/network/index.js:1087",
+          "has": "await axiosInstance(refreshExplicitHeaderNames(request))"
+        },
+        {
+          "from": "Network Execution IPC",
+          "to": "Workspace and Request Studio",
+          "data": "response status, headers, body, and script test results",
+          "kind": "trasferisce",
+          "cite": "packages/bruno-electron/src/ipc/network/index.js:1437",
+          "has": "return response;"
+        }
+      ]
+    },
+    {
+      "name": "Collection runner batch execution",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Developer",
+        "Collection Runner View",
+        "Network Execution IPC",
+        "Target API Server",
+        "Runner Response"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Developer starts a collection or folder run in the runner panel"}
+      ],
+      "effects": [
+        {"node": "Runner Response", "what": "Request and response payloads are persisted in SQLite runner_responses and files tables"},
+        {"node": "Collection Runner View", "what": "Pass/fail summary and inspectable response exchanges are displayed"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Collection Runner View",
+          "data": "selected requests, tags, delay, and environment",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/components/RunnerResults/index.jsx:194",
+          "has": "dispatch(runCollectionFolder(collection.uid"
+        },
+        {
+          "from": "Collection Runner View",
+          "to": "Network Execution IPC",
+          "data": "collection runner execution command",
+          "kind": "chiama",
+          "cite": "packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js:872",
+          "has": "'renderer:run-collection-folder'"
+        },
+        {
+          "from": "Network Execution IPC",
+          "to": "Target API Server",
+          "data": "sequential API requests across collection items",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/network/index.js:1935",
+          "has": "await axiosInstance(refreshExplicitHeaderNames(request))"
+        },
+        {
+          "from": "Network Execution IPC",
+          "to": "Runner Response",
+          "data": "serialized request and response payloads",
+          "kind": "scrive",
+          "cite": "packages/bruno-electron/src/services/runner-exchange/index.js:42",
+          "has": "getStatements().execute('upsert_runner_response'"
+        },
+        {
+          "from": "Runner Response",
+          "to": "Collection Runner View",
+          "data": "stored runner exchange retrieved via SQLite IPC",
+          "kind": "legge",
+          "cite": "packages/bruno-app/src/hooks/useStoredRunnerExchange/index.js:14",
+          "has": "'datastore:runner_responses:get_runner_response'"
+        }
+      ]
+    },
+    {
+      "name": "Local collection authoring and file-index caching",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati", "tecnico"],
+      "nodes": [
+        "Developer",
+        "Workspace and Request Studio",
+        "Collection and Workspace IPC",
+        "Local Disk",
+        "File Index Entry",
+        "Recent Collection"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Developer opens or saves a request inside a local Bruno collection"}
+      ],
+      "effects": [
+        {"node": "Local Disk", "what": "Collection .bru or OpenCollection YAML file is written on disk"},
+        {"node": "File Index Entry", "what": "Parsed file metadata and hash are cached in SQLite"},
+        {"node": "Recent Collection", "what": "Opened collection path is recorded in SQLite recent_collections"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Workspace and Request Studio",
+          "data": "edited request definition and save command",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js:179",
+          "has": "ipcRenderer.invoke('renderer:save-request'"
+        },
+        {
+          "from": "Workspace and Request Studio",
+          "to": "Collection and Workspace IPC",
+          "data": "validated request JSON and target pathname",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/collection.js:587",
+          "has": "ipcMain.handle('renderer:save-request'"
+        },
+        {
+          "from": "Collection and Workspace IPC",
+          "to": "Local Disk",
+          "data": "serialized .bru or YAML request file",
+          "kind": "scrive",
+          "cite": "packages/bruno-electron/src/ipc/collection.js:599",
+          "has": "await writeFile(pathname, content)"
+        },
+        {
+          "from": "Local Disk",
+          "to": "Collection and Workspace IPC",
+          "data": "filesystem change notifications from Chokidar watcher",
+          "kind": "legge",
+          "cite": "packages/bruno-electron/src/app/collection-watcher.js:833",
+          "has": "chokidar.watch(watchPath"
+        },
+        {
+          "from": "Collection and Workspace IPC",
+          "to": "File Index Entry",
+          "data": "parsed file entry metadata and content hash",
+          "kind": "scrive",
+          "cite": "packages/bruno-electron/src/services/mount/file-index.js:137",
+          "has": "this.#statements.execute('file_index_upsert'"
+        },
+        {
+          "from": "Collection and Workspace IPC",
+          "to": "Recent Collection",
+          "data": "collection path and timestamp",
+          "kind": "scrive",
+          "cite": "packages/bruno-electron/src/services/recent-collections/index.js:50",
+          "has": "statements.execute('record_recent_collection'"
+        }
+      ]
+    },
+    {
+      "name": "CLI collection execution",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Developer",
+        "CLI",
+        "Local Disk",
+        "Core Libraries",
+        "Target API Server"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "comando", "what": "Developer or CI job runs bru run on a local collection directory"}
+      ],
+      "effects": [
+        {"node": "Target API Server", "what": "Collection requests are executed headlessly against target APIs"},
+        {"node": "Local Disk", "what": "Optional JSON, JUnit, or HTML test reports are written to disk"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "CLI",
+          "data": "bru run arguments, environment name, and reporter options",
+          "kind": "attiva",
+          "cite": "packages/bruno-cli/src/commands/run.js:23",
+          "has": "const command = 'run [paths...]'"
+        },
+        {
+          "from": "Local Disk",
+          "to": "CLI",
+          "data": "collection .bru or OpenCollection YAML files and environment definitions",
+          "kind": "legge",
+          "cite": "packages/bruno-cli/src/commands/run.js:379",
+          "has": "const collection = createCollectionJsonFromPathname(collectionPath);"
+        },
+        {
+          "from": "CLI",
+          "to": "Core Libraries",
+          "data": "request scripts, assertions, and auth helpers",
+          "kind": "chiama",
+          "cite": "packages/bruno-cli/src/runner/run-single-request.js:22",
+          "has": "require('@usebruno/requests')"
+        },
+        {
+          "from": "CLI",
+          "to": "Target API Server",
+          "data": "HTTP requests via configured axios instance",
+          "kind": "chiama",
+          "cite": "packages/bruno-cli/src/runner/run-single-request.js:751",
+          "has": "await axiosInstance(refreshExplicitHeaderNames(request))"
+        },
+        {
+          "from": "CLI",
+          "to": "Local Disk",
+          "data": "JUnit, JSON, or HTML execution report",
+          "kind": "scrive",
+          "cite": "packages/bruno-cli/src/commands/run.js:1027",
+          "has": "fs.writeFileSync(path, JSON.stringify(outputJson, null, 2))"
+        }
+      ]
+    },
+    {
+      "name": "Local mock server hosting",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Developer",
+        "Mock Server Dashboard",
+        "Preferences and Notifications IPC",
+        "Local Mock Server",
+        "Local Disk"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Developer starts a mock server for a collection or OpenAPI spec"}
+      ],
+      "effects": [
+        {"node": "Local Mock Server", "what": "Local Express HTTP listener serves matching mock responses on the configured port"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Mock Server Dashboard",
+          "data": "mock server configuration and start action",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/components/MockServer/MockServerDashboard/index.js:141",
+          "has": "dispatch(startMockServer(payload))"
+        },
+        {
+          "from": "Mock Server Dashboard",
+          "to": "Preferences and Notifications IPC",
+          "data": "mock server start payload over IPC",
+          "kind": "chiama",
+          "cite": "packages/bruno-app/src/providers/ReduxStore/slices/mock-server/index.js:29",
+          "has": "window.ipcRenderer.invoke('renderer:mock-server-start', payload)"
+        },
+        {
+          "from": "Preferences and Notifications IPC",
+          "to": "Local Mock Server",
+          "data": "start command with port and collection or spec location",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/mock-server/index.js:90",
+          "has": "mockServer.start(payload)"
+        },
+        {
+          "from": "Local Disk",
+          "to": "Local Mock Server",
+          "data": "mock response definitions and OpenAPI spec routes",
+          "kind": "legge",
+          "cite": "packages/bruno-mock-server/src/mock-server.js:58",
+          "has": "buildRouteMapFromMockResponses(resolvedLocation)"
+        }
+      ]
+    },
+    {
+      "name": "GitHub Copilot device-flow sign-in and AI key configuration",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Preferences and AI Settings",
+        "AI Provider IPC",
+        "GitHub Copilot and OAuth",
+        "Openai API",
+        "Anthropic API",
+        "Electron App Stores"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Developer initiates GitHub Copilot sign-in or enters an OpenAI or Anthropic API key"}
+      ],
+      "effects": [
+        {"node": "Electron App Stores", "what": "Encrypted Copilot OAuth token or provider API key is persisted in ai-copilot and ai-keys stores"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Preferences and AI Settings",
+          "data": "Copilot sign-in click or provider API key",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/components/Preferences/AI/CopilotProviderCard/index.js:82",
+          "has": "await copilotSignIn()"
+        },
+        {
+          "from": "Preferences and AI Settings",
+          "to": "AI Provider IPC",
+          "data": "sign-in or API key save IPC request",
+          "kind": "chiama",
+          "cite": "packages/bruno-app/src/utils/ai/index.js:35",
+          "has": "callIpc('renderer:ai-copilot-sign-in')"
+        },
+        {
+          "from": "AI Provider IPC",
+          "to": "GitHub Copilot and OAuth",
+          "data": "OAuth device code request and token polling",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/ai/copilot.js:364",
+          "has": "requestDeviceCode({ clientId: COPILOT_OAUTH_CLIENT_ID"
+        },
+        {
+          "from": "AI Provider IPC",
+          "to": "Openai API",
+          "data": "API key validation request to /v1/models",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/ai/providers.js:32",
+          "has": "https://api.openai.com/v1/models"
+        },
+        {
+          "from": "AI Provider IPC",
+          "to": "Anthropic API",
+          "data": "API key validation request to /v1/models",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/ai/providers.js:43",
+          "has": "https://api.anthropic.com/v1/models"
+        },
+        {
+          "from": "AI Provider IPC",
+          "to": "Electron App Stores",
+          "data": "encrypted OAuth session and provider API keys",
+          "kind": "scrive",
+          "cite": "packages/bruno-electron/src/store/ai-keys.js:12",
+          "has": "setKey(providerId, apiKey)"
+        }
+      ]
+    },
+    {
+      "name": "AI assistant chat and script generation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "AI Chat Sidebar",
+        "AI Provider IPC",
+        "Electron App Stores",
+        "Openai API",
+        "Anthropic API",
+        "GitHub Copilot and OAuth"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Developer submits a prompt in the AI Chat Sidebar for script or docs generation"}
+      ],
+      "effects": [
+        {"node": "AI Chat Sidebar", "what": "Streamed assistant reply and proposed script edits are displayed"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "AI Chat Sidebar",
+          "data": "prompt text and selected model",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/providers/ReduxStore/slices/chat.js:388",
+          "has": "ipcRenderer.send('renderer:ai-chat-stream'"
+        },
+        {
+          "from": "AI Chat Sidebar",
+          "to": "AI Provider IPC",
+          "data": "chat messages, active request context, and target content type",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/ai/chat.js:112",
+          "has": "ipcMain.on('renderer:ai-chat-stream'"
+        },
+        {
+          "from": "Electron App Stores",
+          "to": "AI Provider IPC",
+          "data": "decrypted provider API key or Copilot token",
+          "kind": "legge",
+          "cite": "packages/bruno-electron/src/store/ai-copilot.js:11",
+          "has": "getSession()"
+        },
+        {
+          "from": "AI Provider IPC",
+          "to": "Openai API",
+          "data": "streaming LLM completion request",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/ai/chat.js:280",
+          "has": "const result = streamText("
+        },
+        {
+          "from": "AI Provider IPC",
+          "to": "Anthropic API",
+          "data": "streaming LLM completion request",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/ai/providers.js:42",
+          "has": "createAnthropic({ apiKey, fetch: fetchWithProxyAndCa })"
+        },
+        {
+          "from": "AI Provider IPC",
+          "to": "GitHub Copilot and OAuth",
+          "data": "streaming Copilot chat completion request",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/ai/copilot.js:279",
+          "has": "createCopilotSdk = ({ token, apiEndpoint }) => createOpenAI("
+        }
+      ]
+    },
+    {
+      "name": "Remote OpenAPI synchronization and Git cloning",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "OpenAPI Sync View",
+        "Workspace and Request Studio",
+        "Git and OpenAPI Sync IPC",
+        "Remote OpenAPI Spec Host",
+        "Remote Git Host",
+        "Local Disk"
+      ],
+      "entries": [
+        {"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Developer checks for OpenAPI spec updates or clones a Git collection repository"}
+      ],
+      "effects": [
+        {"node": "Local Disk", "what": "Cloned Git repository or synchronized collection requests are written locally"}
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "OpenAPI Sync View",
+          "data": "check for spec updates action",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/components/OpenAPISyncTab/index.js:18",
+          "has": "const OpenAPISyncTab = ({ collection })"
+        },
+        {
+          "from": "OpenAPI Sync View",
+          "to": "Git and OpenAPI Sync IPC",
+          "data": "OpenAPI sync check request",
+          "kind": "chiama",
+          "cite": "packages/bruno-app/src/providers/ReduxStore/slices/openapi-sync.js:172",
+          "has": "ipcRenderer.invoke('renderer:check-openapi-updates'"
+        },
+        {
+          "from": "Git and OpenAPI Sync IPC",
+          "to": "Remote OpenAPI Spec Host",
+          "data": "HTTPS GET fetch for OpenAPI schema document",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/openapi-sync.js:222",
+          "has": "axiosInstance.get(cacheBustUrl"
+        },
+        {
+          "from": "Developer",
+          "to": "Workspace and Request Studio",
+          "data": "Git repository URL and destination path",
+          "kind": "attiva",
+          "cite": "packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js:3849",
+          "has": "ipcRenderer.invoke('renderer:clone-git-repository', data)"
+        },
+        {
+          "from": "Workspace and Request Studio",
+          "to": "Git and OpenAPI Sync IPC",
+          "data": "clone repository IPC invocation",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/git.js:33",
+          "has": "ipcMain.handle('renderer:clone-git-repository'"
+        },
+        {
+          "from": "Git and OpenAPI Sync IPC",
+          "to": "Remote Git Host",
+          "data": "git clone over HTTPS or SSH",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/utils/git.js:13",
+          "has": "simpleGit({ baseDir, config: ['core.longpaths=true'] })"
+        },
+        {
+          "from": "Git and OpenAPI Sync IPC",
+          "to": "Local Disk",
+          "data": "cloned repository files and updated collection definitions",
+          "kind": "scrive",
+          "cite": "packages/bruno-electron/src/ipc/git.js:38",
+          "has": "await cloneGitRepository(mainWindow, { url, path, processUid, branch, sshKeyName });"
+        }
+      ]
+    },
+    {
+      "name": "Product notifications and anonymous telemetry",
+      "area": "comunicazioni",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Desktop Shell",
+        "Preferences and Notifications IPC",
+        "Bruno App Info API",
+        "Notifications Panel",
+        "Desktop UI",
+        "PostHog Analytics"
+      ],
+      "entries": [
+        {"node": "Desktop Shell", "kind": "avvio di un processo", "what": "Electron finishes loading the main window on startup"}
+      ],
+      "effects": [
+        {"node": "Notifications Panel", "what": "Product announcements are pushed to the renderer"},
+        {"node": "PostHog Analytics", "what": "Anonymous desktop startup and edition events are captured when configured"}
+      ],
+      "arrows": [
+        {
+          "from": "Desktop Shell",
+          "to": "Preferences and Notifications IPC",
+          "data": "did-finish-load lifecycle signal",
+          "kind": "attiva",
+          "cite": "packages/bruno-electron/src/ipc/notifications.js:21",
+          "has": "mainWindow.webContents.on('did-finish-load', () => pushNotifications(mainWindow))"
+        },
+        {
+          "from": "Preferences and Notifications IPC",
+          "to": "Bruno App Info API",
+          "data": "HTTPS GET request for notifications JSON",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/src/ipc/notifications.js:7",
+          "has": "await fetch(url).then((res) => res.json())"
+        },
+        {
+          "from": "Preferences and Notifications IPC",
+          "to": "Notifications Panel",
+          "data": "notifications list via main:load-notifications event",
+          "kind": "trasferisce",
+          "cite": "packages/bruno-electron/src/ipc/notifications.js:14",
+          "has": "mainWindow.webContents.send('main:load-notifications', notifications)"
+        },
+        {
+          "from": "Desktop Shell",
+          "to": "Desktop UI",
+          "data": "loaded renderer document",
+          "kind": "attiva",
+          "cite": "packages/bruno-electron/src/index.js:382",
+          "has": "mainWindow.loadURL(url)"
+        },
+        {
+          "from": "Desktop UI",
+          "to": "PostHog Analytics",
+          "data": "anonymous usage telemetry events",
+          "kind": "chiama",
+          "cite": "packages/bruno-app/src/providers/App/useTelemetry.js:56",
+          "has": "client.capture("
+        }
+      ]
+    },
+    {
+      "name": "CI verification and desktop release notarization",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Github Actions CI",
+        "Build and Release Automation",
+        "Test Server",
+        "Desktop Shell",
+        "Apple Notary Service"
+      ],
+      "entries": [
+        {"node": "Github Actions CI", "kind": "evento del repository", "what": "Push, pull request, or workflow dispatch triggers CI tests or release packaging"}
+      ],
+      "effects": [
+        {"node": "Apple Notary Service", "what": "Packaged macOS desktop builds are submitted for Apple notarization"}
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions CI",
+          "to": "Build and Release Automation",
+          "data": "workflow run invoking setup, unit tests, CLI tests, and Playwright E2E",
+          "kind": "attiva",
+          "cite": ".github/actions/tests/run-unit-tests/action.yml:13",
+          "has": "npm run test:ci --workspace=packages/bruno-js"
+        },
+        {
+          "from": "Build and Release Automation",
+          "to": "Test Server",
+          "data": "local Express and gRPC test server startup for E2E and CLI suites",
+          "kind": "attiva",
+          "cite": "playwright.config.ts:68",
+          "has": "npm start --workspace=packages/bruno-tests"
+        },
+        {
+          "from": "Build and Release Automation",
+          "to": "Desktop Shell",
+          "data": "electron-builder packaging of desktop binaries",
+          "kind": "chiama",
+          "cite": "scripts/build-electron.sh:28",
+          "has": "npm run dist:mac --workspace=packages/bruno-electron"
+        },
+        {
+          "from": "Desktop Shell",
+          "to": "Apple Notary Service",
+          "data": "signed macOS .app bundle and Apple ID credentials",
+          "kind": "chiama",
+          "cite": "packages/bruno-electron/notarize.js:23",
+          "has": "await notarize("
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-app", "manifest": "packages/bruno-app/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-electron", "manifest": "packages/bruno-electron/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-cli", "manifest": "packages/bruno-cli/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-common", "manifest": "packages/bruno-common/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-converters", "manifest": "packages/bruno-converters/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-filestore", "manifest": "packages/bruno-filestore/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-graphql-docs", "manifest": "packages/bruno-graphql-docs/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-io", "manifest": "packages/bruno-io/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-js", "manifest": "packages/bruno-js/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-lang", "manifest": "packages/bruno-lang/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-mock-server", "manifest": "packages/bruno-mock-server/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-query", "manifest": "packages/bruno-query/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-requests", "manifest": "packages/bruno-requests/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-schema", "manifest": "packages/bruno-schema/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-schema-types", "manifest": "packages/bruno-schema-types/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-sqlite", "manifest": "packages/bruno-sqlite/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-tests", "manifest": "packages/bruno-tests/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-toml", "manifest": "packages/bruno-toml/package.json", "kind": "npm-package"},
+    {"path": "packages/bruno-docs", "manifest": "packages/bruno-docs/package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {
+      "what": "Top-level docs/ and root Markdown files (readme.md, contributing.md, governance.md, publishing.md, security.md, CODING_STANDARDS.md, license.md)",
+      "why": "Documentation and project governance files rather than runtime code."
+    },
+    {
+      "what": "Top-level assets/ folder",
+      "why": "Static marketing and README PNG images, not runtime source."
+    },
+    {
+      "what": "Top-level e2e/ directory (2,261 files)",
+      "why": "Playwright end-to-end tests, SSL/OAuth test fixtures, and benchmark specs rather than production runtime modules."
+    },
+    {
+      "what": "Top-level .claude/ and .husky/ directories",
+      "why": "Developer editor/AI prompts and Git hook tooling, not runtime code."
+    },
+    {
+      "what": "packages/bruno-docs stub package",
+      "why": "Contains only package.json and readme.md, is not listed in root npm workspaces, and holds no source files."
+    },
+    {
+      "what": "HashiCorp Vault secret client runtime flow",
+      "why": "packages/bruno-requests/src/utils/node-vault.ts exports createVaultClient reading VAULT_ADDR/VAULT_TOKEN/VAULT_NAMESPACE, but no in-repo desktop IPC handler wires it into an automatic runtime flow."
+    },
+    {
+      "what": "Integrated Devtools terminal PTY flow and 264 Electron IPC channels",
+      "why": "Only the primary end-to-end product flows are modeled; auxiliary IPC channels (system monitor, WSDL ref resolver, collection scan/search, app-document protocol, benchmark WAL) are grouped inside their owning Desktop Shell IPC nodes."
+    }
+  ]
+}

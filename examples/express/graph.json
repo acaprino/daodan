@@ -1,0 +1,2709 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "express",
+ "modules": [
+  {
+   "name": "express",
+   "root": ".",
+   "tool": "npm",
+   "manifest": "package.json",
+   "lockfile": null,
+   "languages": [
+    "javascript",
+    "ejs",
+    "handlebars",
+    "html",
+    "css",
+    "markdown",
+    "yaml"
+   ],
+   "toolchains": [
+    {
+     "tool": "node",
+     "version": ">= 18",
+     "declared_in": "package.json:83"
+    },
+    {
+     "tool": "node",
+     "version": "18",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "19",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "20",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "21",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "22",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "23",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "24",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "25",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "26",
+     "declared_in": ".github/workflows/ci.yml:49"
+    },
+    {
+     "tool": "node",
+     "version": "lts/*",
+     "declared_in": ".github/workflows/ci.yml:36"
+    },
+    {
+     "tool": "node",
+     "version": "16",
+     "declared_in": ".github/workflows/legacy.yml:33"
+    },
+    {
+     "tool": "node",
+     "version": "17",
+     "declared_in": ".github/workflows/legacy.yml:33"
+    },
+    {
+     "tool": "node",
+     "version": "lts/*",
+     "declared_in": ".github/workflows/npm-publish.yml:30"
+    },
+    {
+     "tool": "npm",
+     "version": "latest",
+     "declared_in": ".github/workflows/npm-publish.yml:35"
+    }
+   ],
+   "technologies": [
+    "node.js",
+    "express",
+    "router",
+    "body-parser",
+    "serve-static",
+    "send",
+    "finalhandler",
+    "qs",
+    "debug",
+    "mocha",
+    "supertest",
+    "nyc",
+    "eslint",
+    "ejs",
+    "hbs",
+    "marked",
+    "express-session",
+    "cookie-session",
+    "cookie-parser",
+    "connect-redis",
+    "redis",
+    "online",
+    "morgan",
+    "method-override",
+    "vhost",
+    "pbkdf2-password",
+    "github-actions",
+    "codeql",
+    "openssf-scorecard",
+    "coveralls",
+    "dependabot",
+    "npm"
+   ],
+   "test": {
+    "command": "npm run test-ci",
+    "declared_in": ".github/workflows/ci.yml:80",
+    "runner": "mocha",
+    "source": "ci"
+   },
+   "runnable": false,
+   "type": "library",
+   "description": "Express, the minimalist web framework for Node.js: application, router, request and response helpers, with example servers."
+  }
+ ],
+ "module_edges": [],
+ "externals": [
+  {
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/ci.yml:1",
+    ".github/workflows/legacy.yml:1",
+    ".github/workflows/npm-publish.yml:1",
+    ".github/workflows/codeql.yml:12",
+    ".github/workflows/scorecard.yml:5"
+   ],
+   "used_by": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/legacy.yml",
+    ".github/workflows/npm-publish.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/scorecard.yml"
+   ]
+  },
+  {
+   "registry": "coveralls",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/ci.yml:115",
+    ".github/workflows/legacy.yml:99"
+   ],
+   "used_by": [
+    ".github/workflows/ci.yml:115",
+    ".github/workflows/legacy.yml:99"
+   ]
+  },
+  {
+   "registry": "github.codeql",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/codeql.yml:48",
+    ".github/workflows/scorecard.yml:70"
+   ],
+   "used_by": [
+    ".github/workflows/codeql.yml:48",
+    ".github/workflows/codeql.yml:74",
+    ".github/workflows/scorecard.yml:70"
+   ]
+  },
+  {
+   "name": "OpenSSF Scorecard",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/scorecard.yml:40"
+   ],
+   "used_by": [
+    ".github/workflows/scorecard.yml:40"
+   ]
+  },
+  {
+   "registry": "dependabot",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/dependabot.yml:1"
+   ],
+   "used_by": [
+    ".github/dependabot.yml"
+   ]
+  },
+  {
+   "registry": "npm",
+   "name": "npm registry",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/npm-publish.yml:31",
+    "package.json:34",
+    ".npmrc:1"
+   ],
+   "used_by": [
+    ".github/workflows/ci.yml:39",
+    ".github/workflows/ci.yml:71",
+    ".github/workflows/legacy.yml:55",
+    ".github/workflows/npm-publish.yml:35",
+    ".github/workflows/npm-publish.yml:58",
+    ".github/workflows/npm-publish.yml:78"
+   ]
+  },
+  {
+   "registry": "redis",
+   "type": "database",
+   "declared_in": [
+    "examples/search/index.js:18",
+    "examples/online/index.js:17",
+    "examples/session/redis.js:13"
+   ],
+   "used_by": [
+    "examples/search/index.js",
+    "examples/online/index.js",
+    "examples/session/redis.js"
+   ]
+  },
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": [
+    "examples/view-constructor/github-view.js:39"
+   ],
+   "used_by": [
+    "examples/view-constructor/github-view.js:45"
+   ]
+  }
+ ],
+ "entry_points": {
+  "route": [
+   {
+    "module": "express",
+    "interface": "Auth example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/auth/index.js:84",
+    "at": "examples/auth/index.js:84"
+   },
+   {
+    "module": "express",
+    "interface": "Auth example",
+    "method": "GET",
+    "path": "/restricted",
+    "handler": "examples/auth/index.js:88",
+    "at": "examples/auth/index.js:88"
+   },
+   {
+    "module": "express",
+    "interface": "Auth example",
+    "method": "GET",
+    "path": "/logout",
+    "handler": "examples/auth/index.js:92",
+    "at": "examples/auth/index.js:92"
+   },
+   {
+    "module": "express",
+    "interface": "Auth example",
+    "method": "GET",
+    "path": "/login",
+    "handler": "examples/auth/index.js:100",
+    "at": "examples/auth/index.js:100"
+   },
+   {
+    "module": "express",
+    "interface": "Auth example",
+    "method": "POST",
+    "path": "/login",
+    "handler": "examples/auth/index.js:104",
+    "at": "examples/auth/index.js:104"
+   },
+   {
+    "module": "express",
+    "interface": "Content negotiation example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/content-negotiation/index.js:9",
+    "at": "examples/content-negotiation/index.js:9"
+   },
+   {
+    "module": "express",
+    "interface": "Content negotiation example",
+    "method": "GET",
+    "path": "/users",
+    "handler": "examples/content-negotiation/index.js:40",
+    "at": "examples/content-negotiation/index.js:40"
+   },
+   {
+    "module": "express",
+    "interface": "Cookie sessions example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/cookie-sessions/index.js:16",
+    "at": "examples/cookie-sessions/index.js:16"
+   },
+   {
+    "module": "express",
+    "interface": "Cookies example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/cookies/index.js:24",
+    "at": "examples/cookies/index.js:24"
+   },
+   {
+    "module": "express",
+    "interface": "Cookies example",
+    "method": "GET",
+    "path": "/forget",
+    "handler": "examples/cookies/index.js:34",
+    "at": "examples/cookies/index.js:34"
+   },
+   {
+    "module": "express",
+    "interface": "Cookies example",
+    "method": "POST",
+    "path": "/",
+    "handler": "examples/cookies/index.js:39",
+    "at": "examples/cookies/index.js:39"
+   },
+   {
+    "module": "express",
+    "interface": "Downloads example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/downloads/index.js:15",
+    "at": "examples/downloads/index.js:15"
+   },
+   {
+    "module": "express",
+    "interface": "Downloads example",
+    "method": "GET",
+    "path": "/files/*file",
+    "handler": "examples/downloads/index.js:26",
+    "at": "examples/downloads/index.js:26"
+   },
+   {
+    "module": "express",
+    "interface": "EJS example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/ejs/index.js:45",
+    "at": "examples/ejs/index.js:45"
+   },
+   {
+    "module": "express",
+    "interface": "Error pages example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/error-pages/index.js:30",
+    "at": "examples/error-pages/index.js:30"
+   },
+   {
+    "module": "express",
+    "interface": "Error pages example",
+    "method": "GET",
+    "path": "/404",
+    "handler": "examples/error-pages/index.js:34",
+    "at": "examples/error-pages/index.js:34"
+   },
+   {
+    "module": "express",
+    "interface": "Error pages example",
+    "method": "GET",
+    "path": "/403",
+    "handler": "examples/error-pages/index.js:41",
+    "at": "examples/error-pages/index.js:41"
+   },
+   {
+    "module": "express",
+    "interface": "Error pages example",
+    "method": "GET",
+    "path": "/500",
+    "handler": "examples/error-pages/index.js:48",
+    "at": "examples/error-pages/index.js:48"
+   },
+   {
+    "module": "express",
+    "interface": "Error example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/error/index.js:29",
+    "at": "examples/error/index.js:29"
+   },
+   {
+    "module": "express",
+    "interface": "Error example",
+    "method": "GET",
+    "path": "/next",
+    "handler": "examples/error/index.js:34",
+    "at": "examples/error/index.js:34"
+   },
+   {
+    "module": "express",
+    "interface": "Hello world example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/hello-world/index.js:7",
+    "at": "examples/hello-world/index.js:7"
+   },
+   {
+    "module": "express",
+    "interface": "Markdown example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/markdown/index.js:32",
+    "at": "examples/markdown/index.js:32"
+   },
+   {
+    "module": "express",
+    "interface": "Markdown example",
+    "method": "GET",
+    "path": "/fail",
+    "handler": "examples/markdown/index.js:36",
+    "at": "examples/markdown/index.js:36"
+   },
+   {
+    "module": "express",
+    "interface": "Multi router example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/multi-router/index.js:10",
+    "at": "examples/multi-router/index.js:10"
+   },
+   {
+    "module": "express",
+    "interface": "Multi router example",
+    "method": "GET",
+    "path": "/api/v1/",
+    "handler": "examples/multi-router/controllers/api_v1.js:7",
+    "at": "examples/multi-router/controllers/api_v1.js:7",
+    "literal": "apiv1.get('/'"
+   },
+   {
+    "module": "express",
+    "interface": "Multi router example",
+    "method": "GET",
+    "path": "/api/v1/users",
+    "handler": "examples/multi-router/controllers/api_v1.js:11",
+    "at": "examples/multi-router/controllers/api_v1.js:11",
+    "literal": "/users"
+   },
+   {
+    "module": "express",
+    "interface": "Multi router example",
+    "method": "GET",
+    "path": "/api/v2/",
+    "handler": "examples/multi-router/controllers/api_v2.js:7",
+    "at": "examples/multi-router/controllers/api_v2.js:7",
+    "literal": "apiv2.get('/'"
+   },
+   {
+    "module": "express",
+    "interface": "Multi router example",
+    "method": "GET",
+    "path": "/api/v2/users",
+    "handler": "examples/multi-router/controllers/api_v2.js:11",
+    "at": "examples/multi-router/controllers/api_v2.js:11",
+    "literal": "/users"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/mvc/controllers/main/index.js:3",
+    "at": "examples/mvc/lib/boot.js:59",
+    "literal": "url = '/'",
+    "note": "generated by examples/mvc/lib/boot.js from the exported function names of each controller folder"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "GET",
+    "path": "/users",
+    "handler": "examples/mvc/controllers/user/index.js:24",
+    "at": "examples/mvc/lib/boot.js:43",
+    "literal": "'/' + name + 's'"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "GET",
+    "path": "/user/:user_id",
+    "handler": "examples/mvc/controllers/user/index.js:32",
+    "at": "examples/mvc/lib/boot.js:39",
+    "literal": "'/' + name + '/:' + name + '_id'"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "GET",
+    "path": "/user/:user_id/edit",
+    "handler": "examples/mvc/controllers/user/index.js:28",
+    "at": "examples/mvc/lib/boot.js:47",
+    "literal": "'_id/edit'"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "PUT",
+    "path": "/user/:user_id",
+    "handler": "examples/mvc/controllers/user/index.js:36",
+    "at": "examples/mvc/lib/boot.js:51",
+    "literal": "'/' + name + '/:' + name + '_id'"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "GET",
+    "path": "/pet/:pet_id",
+    "handler": "examples/mvc/controllers/pet/index.js:18",
+    "at": "examples/mvc/lib/boot.js:39",
+    "literal": "'/' + name + '/:' + name + '_id'"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "GET",
+    "path": "/pet/:pet_id/edit",
+    "handler": "examples/mvc/controllers/pet/index.js:22",
+    "at": "examples/mvc/lib/boot.js:47",
+    "literal": "'_id/edit'"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "PUT",
+    "path": "/pet/:pet_id",
+    "handler": "examples/mvc/controllers/pet/index.js:26",
+    "at": "examples/mvc/lib/boot.js:51",
+    "literal": "'/' + name + '/:' + name + '_id'"
+   },
+   {
+    "module": "express",
+    "interface": "MVC example",
+    "method": "POST",
+    "path": "/user/:user_id/pet",
+    "handler": "examples/mvc/controllers/user-pet/index.js:12",
+    "at": "examples/mvc/lib/boot.js:55",
+    "literal": "url = '/' + name"
+   },
+   {
+    "module": "express",
+    "interface": "Online example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/online/index.js:50",
+    "at": "examples/online/index.js:50"
+   },
+   {
+    "module": "express",
+    "interface": "Params example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/params/index.js:47",
+    "at": "examples/params/index.js:47"
+   },
+   {
+    "module": "express",
+    "interface": "Params example",
+    "method": "GET",
+    "path": "/user/:user",
+    "handler": "examples/params/index.js:55",
+    "at": "examples/params/index.js:55"
+   },
+   {
+    "module": "express",
+    "interface": "Params example",
+    "method": "GET",
+    "path": "/users/:from-:to",
+    "handler": "examples/params/index.js:63",
+    "at": "examples/params/index.js:63"
+   },
+   {
+    "module": "express",
+    "interface": "Resource example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/resource/index.js:78",
+    "at": "examples/resource/index.js:78"
+   },
+   {
+    "module": "express",
+    "interface": "Resource example",
+    "method": "GET",
+    "path": "/users",
+    "handler": "examples/resource/index.js:42",
+    "at": "examples/resource/index.js:14",
+    "literal": "this.get(path",
+    "note": "generated by the ad-hoc app.resource helper (examples/resource/index.js:13)"
+   },
+   {
+    "module": "express",
+    "interface": "Resource example",
+    "method": "GET",
+    "path": "/users/:a..:b{.:format}",
+    "handler": "examples/resource/index.js:15",
+    "at": "examples/resource/index.js:15",
+    "literal": "/:a..:b{.:format}"
+   },
+   {
+    "module": "express",
+    "interface": "Resource example",
+    "method": "GET",
+    "path": "/users/:id",
+    "handler": "examples/resource/index.js:45",
+    "at": "examples/resource/index.js:21",
+    "literal": "/:id"
+   },
+   {
+    "module": "express",
+    "interface": "Resource example",
+    "method": "DELETE",
+    "path": "/users/:id",
+    "handler": "examples/resource/index.js:22",
+    "at": "examples/resource/index.js:22",
+    "literal": "/:id"
+   },
+   {
+    "module": "express",
+    "interface": "Route map example",
+    "method": "GET",
+    "path": "/users",
+    "handler": "examples/route-map/index.js:32",
+    "at": "examples/route-map/index.js:56",
+    "note": "generated by the ad-hoc app.map helper (examples/route-map/index.js:14)"
+   },
+   {
+    "module": "express",
+    "interface": "Route map example",
+    "method": "DELETE",
+    "path": "/users",
+    "handler": "examples/route-map/index.js:40",
+    "at": "examples/route-map/index.js:56",
+    "note": "generated by the ad-hoc app.map helper (examples/route-map/index.js:14)"
+   },
+   {
+    "module": "express",
+    "interface": "Route map example",
+    "method": "GET",
+    "path": "/users/:uid",
+    "handler": "examples/route-map/index.js:36",
+    "at": "examples/route-map/index.js:59",
+    "literal": "/:uid"
+   },
+   {
+    "module": "express",
+    "interface": "Route map example",
+    "method": "GET",
+    "path": "/users/:uid/pets",
+    "handler": "examples/route-map/index.js:46",
+    "at": "examples/route-map/index.js:61",
+    "literal": "/pets"
+   },
+   {
+    "module": "express",
+    "interface": "Route map example",
+    "method": "DELETE",
+    "path": "/users/:uid/pets/:pid",
+    "handler": "examples/route-map/index.js:50",
+    "at": "examples/route-map/index.js:63",
+    "literal": "/:pid"
+   },
+   {
+    "module": "express",
+    "interface": "Route middleware example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/route-middleware/index.js:70",
+    "at": "examples/route-middleware/index.js:70"
+   },
+   {
+    "module": "express",
+    "interface": "Route middleware example",
+    "method": "GET",
+    "path": "/user/:id",
+    "handler": "examples/route-middleware/index.js:74",
+    "at": "examples/route-middleware/index.js:74"
+   },
+   {
+    "module": "express",
+    "interface": "Route middleware example",
+    "method": "GET",
+    "path": "/user/:id/edit",
+    "handler": "examples/route-middleware/index.js:78",
+    "at": "examples/route-middleware/index.js:78"
+   },
+   {
+    "module": "express",
+    "interface": "Route middleware example",
+    "method": "DELETE",
+    "path": "/user/:id",
+    "handler": "examples/route-middleware/index.js:82",
+    "at": "examples/route-middleware/index.js:82"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/route-separation/site.js:3",
+    "at": "examples/route-separation/index.js:36"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "GET",
+    "path": "/users",
+    "handler": "examples/route-separation/user.js:10",
+    "at": "examples/route-separation/index.js:40"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "ALL",
+    "path": "/user/:id{/:op}",
+    "handler": "examples/route-separation/user.js:14",
+    "at": "examples/route-separation/index.js:41"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "GET",
+    "path": "/user/:id",
+    "handler": "examples/route-separation/user.js:26",
+    "at": "examples/route-separation/index.js:42"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "GET",
+    "path": "/user/:id/view",
+    "handler": "examples/route-separation/user.js:26",
+    "at": "examples/route-separation/index.js:43"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "GET",
+    "path": "/user/:id/edit",
+    "handler": "examples/route-separation/user.js:33",
+    "at": "examples/route-separation/index.js:44"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "PUT",
+    "path": "/user/:id/edit",
+    "handler": "examples/route-separation/user.js:40",
+    "at": "examples/route-separation/index.js:45"
+   },
+   {
+    "module": "express",
+    "interface": "Route separation example",
+    "method": "GET",
+    "path": "/posts",
+    "handler": "examples/route-separation/post.js:11",
+    "at": "examples/route-separation/index.js:49"
+   },
+   {
+    "module": "express",
+    "interface": "Search example",
+    "method": "GET",
+    "path": "/search/{:query}",
+    "handler": "examples/search/index.js:52",
+    "at": "examples/search/index.js:52"
+   },
+   {
+    "module": "express",
+    "interface": "Search example",
+    "method": "GET",
+    "path": "/client.js",
+    "handler": "examples/search/index.js:69",
+    "at": "examples/search/index.js:69",
+    "note": "unreachable in practice: express.static(public) at examples/search/index.js:21 serves public/client.js first, and the handler sends examples/search/client.js, which does not exist"
+   },
+   {
+    "module": "express",
+    "interface": "Session example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/session/index.js:22",
+    "at": "examples/session/index.js:22"
+   },
+   {
+    "module": "express",
+    "interface": "Session example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/session/redis.js:27",
+    "at": "examples/session/redis.js:27"
+   },
+   {
+    "module": "express",
+    "interface": "Static files example",
+    "method": "GET",
+    "path": "/static/*",
+    "handler": "examples/static-files/index.js:30",
+    "at": "examples/static-files/index.js:30",
+    "note": "express.static mount; the same folder is also served at / and public/css at /"
+   },
+   {
+    "module": "express",
+    "interface": "Vhost example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/vhost/index.js:25",
+    "at": "examples/vhost/index.js:25",
+    "note": "answered only for host example.com; *.example.com goes to a redirecting app (examples/vhost/index.js:46)"
+   },
+   {
+    "module": "express",
+    "interface": "Vhost example",
+    "method": "GET",
+    "path": "/:sub",
+    "handler": "examples/vhost/index.js:29",
+    "at": "examples/vhost/index.js:29"
+   },
+   {
+    "module": "express",
+    "interface": "View constructor example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/view-constructor/index.js:32",
+    "at": "examples/view-constructor/index.js:32"
+   },
+   {
+    "module": "express",
+    "interface": "View constructor example",
+    "method": "GET",
+    "path": "/Readme.md",
+    "handler": "examples/view-constructor/index.js:39",
+    "at": "examples/view-constructor/index.js:39"
+   },
+   {
+    "module": "express",
+    "interface": "View locals example",
+    "method": "GET",
+    "path": "/",
+    "handler": "examples/view-locals/index.js:26",
+    "at": "examples/view-locals/index.js:26"
+   },
+   {
+    "module": "express",
+    "interface": "View locals example",
+    "method": "GET",
+    "path": "/middleware",
+    "handler": "examples/view-locals/index.js:64",
+    "at": "examples/view-locals/index.js:64"
+   },
+   {
+    "module": "express",
+    "interface": "View locals example",
+    "method": "GET",
+    "path": "/middleware-locals",
+    "handler": "examples/view-locals/index.js:102",
+    "at": "examples/view-locals/index.js:102"
+   },
+   {
+    "module": "express",
+    "interface": "Web service example",
+    "method": "GET",
+    "path": "/api/users",
+    "handler": "examples/web-service/index.js:75",
+    "at": "examples/web-service/index.js:75"
+   },
+   {
+    "module": "express",
+    "interface": "Web service example",
+    "method": "GET",
+    "path": "/api/repos",
+    "handler": "examples/web-service/index.js:80",
+    "at": "examples/web-service/index.js:80"
+   },
+   {
+    "module": "express",
+    "interface": "Web service example",
+    "method": "GET",
+    "path": "/api/user/:name/repos",
+    "handler": "examples/web-service/index.js:85",
+    "at": "examples/web-service/index.js:85"
+   }
+  ],
+  "main": [
+   {
+    "module": "express",
+    "symbol": "examples/auth/index.js",
+    "at": "examples/auth/index.js:132",
+    "how": "node examples/auth: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/content-negotiation/index.js",
+    "at": "examples/content-negotiation/index.js:44",
+    "how": "node examples/content-negotiation: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/cookie-sessions/index.js",
+    "at": "examples/cookie-sessions/index.js:23",
+    "how": "node examples/cookie-sessions: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/cookies/index.js",
+    "at": "examples/cookies/index.js:51",
+    "how": "node examples/cookies: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/downloads/index.js",
+    "at": "examples/downloads/index.js:38",
+    "how": "node examples/downloads: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/ejs/index.js",
+    "at": "examples/ejs/index.js:55",
+    "how": "node examples/ejs: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/error-pages/index.js",
+    "at": "examples/error-pages/index.js:101",
+    "how": "node examples/error-pages: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/error/index.js",
+    "at": "examples/error/index.js:51",
+    "how": "node examples/error: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/hello-world/index.js",
+    "at": "examples/hello-world/index.js:13",
+    "how": "node examples/hello-world: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/markdown/index.js",
+    "at": "examples/markdown/index.js:42",
+    "how": "node examples/markdown: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/multi-router/index.js",
+    "at": "examples/multi-router/index.js:16",
+    "how": "node examples/multi-router: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/mvc/index.js",
+    "at": "examples/mvc/index.js:93",
+    "how": "node examples/mvc: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/online/index.js",
+    "at": "examples/online/index.js:59",
+    "how": "node examples/online: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/params/index.js",
+    "at": "examples/params/index.js:72",
+    "how": "node examples/params: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/resource/index.js",
+    "at": "examples/resource/index.js:93",
+    "how": "node examples/resource: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/route-map/index.js",
+    "at": "examples/route-map/index.js:73",
+    "how": "node examples/route-map: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/route-middleware/index.js",
+    "at": "examples/route-middleware/index.js:88",
+    "how": "node examples/route-middleware: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/route-separation/index.js",
+    "at": "examples/route-separation/index.js:53",
+    "how": "node examples/route-separation: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/search/index.js",
+    "at": "examples/search/index.js:80",
+    "how": "node examples/search: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/session/index.js",
+    "at": "examples/session/index.js:35",
+    "how": "node examples/session: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/static-files/index.js",
+    "at": "examples/static-files/index.js:38",
+    "how": "node examples/static-files: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/vhost/index.js",
+    "at": "examples/vhost/index.js:51",
+    "how": "node examples/vhost: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/view-constructor/index.js",
+    "at": "examples/view-constructor/index.js:46",
+    "how": "node examples/view-constructor: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/view-locals/index.js",
+    "at": "examples/view-locals/index.js:153",
+    "how": "node examples/view-locals: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/web-service/index.js",
+    "at": "examples/web-service/index.js:115",
+    "how": "node examples/web-service: listens on port 3000 when run directly (not when required by a test)"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/session/redis.js",
+    "at": "examples/session/redis.js:38",
+    "how": "node examples/session/redis.js: always listens on port 3000, with sessions in Redis"
+   }
+  ],
+  "library_api": [
+   {
+    "module": "express",
+    "symbol": "lib/express.js::createApplication",
+    "at": "lib/express.js:36",
+    "what": "express(): creates an application function with the app, request and response prototypes"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::application",
+    "at": "lib/express.js:62",
+    "what": "express.application"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::request",
+    "at": "lib/express.js:63",
+    "what": "express.request"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::response",
+    "at": "lib/express.js:64",
+    "what": "express.response"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::Route",
+    "at": "lib/express.js:70",
+    "what": "express.Route"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::Router",
+    "at": "lib/express.js:71",
+    "what": "express.Router"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::json",
+    "at": "lib/express.js:77",
+    "what": "express.json"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::raw",
+    "at": "lib/express.js:78",
+    "what": "express.raw"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::static",
+    "at": "lib/express.js:79",
+    "what": "express.static"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::text",
+    "at": "lib/express.js:80",
+    "what": "express.text"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/express.js::urlencoded",
+    "at": "lib/express.js:81",
+    "what": "express.urlencoded"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::use",
+    "at": "lib/application.js:190",
+    "what": "app.use"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::route",
+    "at": "lib/application.js:256",
+    "what": "app.route"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::engine",
+    "at": "lib/application.js:294",
+    "what": "app.engine"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::param",
+    "at": "lib/application.js:322",
+    "what": "app.param"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::set",
+    "at": "lib/application.js:351",
+    "what": "app.set"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::path",
+    "at": "lib/application.js:399",
+    "what": "app.path"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::enabled",
+    "at": "lib/application.js:420",
+    "what": "app.enabled"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::disabled",
+    "at": "lib/application.js:439",
+    "what": "app.disabled"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::enable",
+    "at": "lib/application.js:451",
+    "what": "app.enable"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::disable",
+    "at": "lib/application.js:463",
+    "what": "app.disable"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::all",
+    "at": "lib/application.js:494",
+    "what": "app.all"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::render",
+    "at": "lib/application.js:522",
+    "what": "app.render"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::listen",
+    "at": "lib/application.js:598",
+    "what": "app.listen"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::header",
+    "at": "lib/request.js:64",
+    "what": "req.header"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::accepts",
+    "at": "lib/request.js:127",
+    "what": "req.accepts"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::acceptsEncodings",
+    "at": "lib/request.js:140",
+    "what": "req.acceptsEncodings"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::acceptsCharsets",
+    "at": "lib/request.js:171",
+    "what": "req.acceptsCharsets"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::acceptsLanguages",
+    "at": "lib/request.js:185",
+    "what": "req.acceptsLanguages"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::range",
+    "at": "lib/request.js:214",
+    "what": "req.range"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::query",
+    "at": "lib/request.js:230",
+    "what": "req.query"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::is",
+    "at": "lib/request.js:269",
+    "what": "req.is"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::protocol",
+    "at": "lib/request.js:297",
+    "what": "req.protocol"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::secure",
+    "at": "lib/request.js:326",
+    "what": "req.secure"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::ip",
+    "at": "lib/request.js:340",
+    "what": "req.ip"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::ips",
+    "at": "lib/request.js:357",
+    "what": "req.ips"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::subdomains",
+    "at": "lib/request.js:383",
+    "what": "req.subdomains"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::path",
+    "at": "lib/request.js:403",
+    "what": "req.path"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::host",
+    "at": "lib/request.js:418",
+    "what": "req.host"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::hostname",
+    "at": "lib/request.js:444",
+    "what": "req.hostname"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::fresh",
+    "at": "lib/request.js:469",
+    "what": "req.fresh"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::stale",
+    "at": "lib/request.js:497",
+    "what": "req.stale"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/request.js::xhr",
+    "at": "lib/request.js:508",
+    "what": "req.xhr"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::status",
+    "at": "lib/response.js:65",
+    "what": "res.status"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::links",
+    "at": "lib/response.js:98",
+    "what": "res.links"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::send",
+    "at": "lib/response.js:126",
+    "what": "res.send"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::json",
+    "at": "lib/response.js:236",
+    "what": "res.json"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::jsonp",
+    "at": "lib/response.js:264",
+    "what": "res.jsonp"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::sendStatus",
+    "at": "lib/response.js:325",
+    "what": "res.sendStatus"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::sendFile",
+    "at": "lib/response.js:375",
+    "what": "res.sendFile"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::download",
+    "at": "lib/response.js:437",
+    "what": "res.download"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::type",
+    "at": "lib/response.js:508",
+    "what": "res.type"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::format",
+    "at": "lib/response.js:574",
+    "what": "res.format"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::attachment",
+    "at": "lib/response.js:609",
+    "what": "res.attachment"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::append",
+    "at": "lib/response.js:635",
+    "what": "res.append"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::header",
+    "at": "lib/response.js:671",
+    "what": "res.header"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::get",
+    "at": "lib/response.js:702",
+    "what": "res.get"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::clearCookie",
+    "at": "lib/response.js:715",
+    "what": "res.clearCookie"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::cookie",
+    "at": "lib/response.js:748",
+    "what": "res.cookie"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::location",
+    "at": "lib/response.js:797",
+    "what": "res.location"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::redirect",
+    "at": "lib/response.js:815",
+    "what": "res.redirect"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::vary",
+    "at": "lib/response.js:878",
+    "what": "res.vary"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/response.js::render",
+    "at": "lib/response.js:897",
+    "what": "res.render"
+   },
+   {
+    "module": "express",
+    "symbol": "lib/application.js::methods",
+    "at": "lib/application.js:471",
+    "what": "app.get, app.post and one method per HTTP verb of node:http, delegating to the router"
+   }
+  ],
+  "test": [
+   {
+    "module": "express",
+    "at": "test/Route.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/Router.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.all.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.engine.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.head.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.listen.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.locals.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.options.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.param.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.render.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.request.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.response.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.route.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.router.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.routes.error.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/app.use.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/config.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/exports.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/express.json.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/express.raw.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/express.static.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/express.text.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/express.urlencoded.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/middleware.basic.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/regression.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.accepts.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.acceptsCharsets.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.acceptsEncodings.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.acceptsLanguages.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.baseUrl.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.fresh.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.get.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.host.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.hostname.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.ip.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.ips.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.is.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.path.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.protocol.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.query.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.range.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.route.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.secure.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.signedCookies.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.stale.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.subdomains.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/req.xhr.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.append.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.attachment.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.clearCookie.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.cookie.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.download.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.format.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.get.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.json.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.jsonp.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.links.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.locals.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.location.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.redirect.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.render.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.send.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.sendFile.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.sendStatus.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.set.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.status.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.type.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/res.vary.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/utils.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/view.js",
+    "runner": "mocha",
+    "scope": "unit"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/auth.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/auth"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/content-negotiation.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/content-negotiation"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/cookie-sessions.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/cookie-sessions"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/cookies.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/cookies"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/downloads.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/downloads"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/ejs.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/ejs"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/error-pages.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/error-pages"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/error.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/error"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/hello-world.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/hello-world"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/markdown.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/markdown"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/multi-router.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/multi-router"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/mvc.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/mvc"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/params.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/params"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/resource.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/resource"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/route-map.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/route-map"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/route-separation.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/route-separation"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/vhost.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/vhost"
+   },
+   {
+    "module": "express",
+    "at": "test/acceptance/web-service.js",
+    "runner": "mocha",
+    "scope": "integration",
+    "drives": "examples/web-service"
+   }
+  ],
+  "workflow": [
+   {
+    "module": "express",
+    "at": ".github/workflows/ci.yml:1",
+    "what": "lint, Node.js 18-26 test matrix on Ubuntu and Windows, coverage merge and upload; on push to release branches, pull request and manual run"
+   },
+   {
+    "module": "express",
+    "at": ".github/workflows/legacy.yml:1",
+    "what": "the same tests on Node.js 16 and 17"
+   },
+   {
+    "module": "express",
+    "at": ".github/workflows/npm-publish.yml:1",
+    "what": "npm stage publish when a GitHub release is published"
+   },
+   {
+    "module": "express",
+    "at": ".github/workflows/codeql.yml:12",
+    "what": "CodeQL analysis of javascript and actions"
+   },
+   {
+    "module": "express",
+    "at": ".github/workflows/scorecard.yml:5",
+    "what": "OpenSSF Scorecard with SARIF upload"
+   }
+  ],
+  "scheduled": [
+   {
+    "module": "express",
+    "at": ".github/workflows/codeql.yml:21",
+    "schedule": "0 0 * * 1",
+    "what": "weekly CodeQL analysis"
+   },
+   {
+    "module": "express",
+    "at": ".github/workflows/scorecard.yml:13",
+    "schedule": "16 21 * * 1",
+    "what": "weekly Scorecard analysis"
+   },
+   {
+    "module": "express",
+    "at": ".github/dependabot.yml:6",
+    "schedule": "monthly",
+    "what": "Dependabot updates of GitHub Actions"
+   },
+   {
+    "module": "express",
+    "at": ".github/dependabot.yml:15",
+    "schedule": "monthly at 23:00 Europe/London",
+    "what": "Dependabot updates of npm dependencies, majors ignored"
+   }
+  ],
+  "event": [
+   {
+    "module": "express",
+    "at": ".github/workflows/npm-publish.yml:6",
+    "what": "GitHub release published starts the npm release"
+   }
+  ],
+  "startup": [
+   {
+    "module": "express",
+    "symbol": "examples/search/index.js::initializeRedis",
+    "at": "examples/search/index.js:78",
+    "what": "connects to Redis and fills the ferret and cat sets before listening"
+   },
+   {
+    "module": "express",
+    "symbol": "examples/mvc/lib/boot.js",
+    "at": "examples/mvc/index.js:76",
+    "what": "reads examples/mvc/controllers and mounts one sub-app of generated routes per folder"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "caller": "examples/search/public/client.js:8",
+   "module": "express",
+   "method": "GET",
+   "path": "/search/{:query}",
+   "handler": "examples/search/index.js:52",
+   "kind": "XMLHttpRequest"
+  },
+  {
+   "caller": "examples/search/public/index.html:19",
+   "module": "express",
+   "method": "GET",
+   "path": "/client.js",
+   "handler": "examples/search/index.js:69",
+   "kind": "script tag, answered by express.static first"
+  },
+  {
+   "caller": "examples/auth/views/login.ejs:7",
+   "module": "express",
+   "method": "POST",
+   "path": "/login",
+   "handler": "examples/auth/index.js:104",
+   "kind": "form"
+  },
+  {
+   "caller": "examples/auth/index.js:89",
+   "module": "express",
+   "method": "GET",
+   "path": "/logout",
+   "handler": "examples/auth/index.js:92",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/auth/index.js:118",
+   "module": "express",
+   "method": "GET",
+   "path": "/restricted",
+   "handler": "examples/auth/index.js:88",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/downloads/index.js:17",
+   "module": "express",
+   "method": "GET",
+   "path": "/files/*file",
+   "handler": "examples/downloads/index.js:26",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/cookies/index.js:26",
+   "module": "express",
+   "method": "GET",
+   "path": "/forget",
+   "handler": "examples/cookies/index.js:34",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/cookies/index.js:28",
+   "module": "express",
+   "method": "POST",
+   "path": "/",
+   "handler": "examples/cookies/index.js:39",
+   "kind": "form without action"
+  },
+  {
+   "caller": "examples/route-separation/views/index.ejs:6",
+   "module": "express",
+   "method": "GET",
+   "path": "/users",
+   "handler": "examples/route-separation/user.js:10",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/route-separation/views/index.ejs:7",
+   "module": "express",
+   "method": "GET",
+   "path": "/posts",
+   "handler": "examples/route-separation/post.js:11",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/route-separation/views/users/index.ejs:8",
+   "module": "express",
+   "method": "GET",
+   "path": "/user/:id",
+   "handler": "examples/route-separation/user.js:26",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/route-separation/views/users/index.ejs:9",
+   "module": "express",
+   "method": "GET",
+   "path": "/user/:id/edit",
+   "handler": "examples/route-separation/user.js:33",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/route-separation/views/users/edit.ejs:6",
+   "module": "express",
+   "method": "PUT",
+   "path": "/user/:id/edit",
+   "handler": "examples/route-separation/user.js:40",
+   "kind": "form POST with ?_method=put"
+  },
+  {
+   "caller": "examples/error-pages/views/index.ejs:14",
+   "module": "express",
+   "method": "GET",
+   "path": "/500",
+   "handler": "examples/error-pages/index.js:48",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/error-pages/views/index.ejs:15",
+   "module": "express",
+   "method": "GET",
+   "path": "/404",
+   "handler": "examples/error-pages/index.js:34",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/error-pages/views/index.ejs:16",
+   "module": "express",
+   "method": "GET",
+   "path": "/403",
+   "handler": "examples/error-pages/index.js:41",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/mvc/controllers/user/views/list.hbs:14",
+   "module": "express",
+   "method": "GET",
+   "path": "/user/:user_id",
+   "handler": "examples/mvc/controllers/user/index.js:32",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/mvc/controllers/user/views/show.hbs:10",
+   "module": "express",
+   "method": "GET",
+   "path": "/user/:user_id/edit",
+   "handler": "examples/mvc/controllers/user/index.js:28",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/mvc/controllers/user/views/edit.hbs:11",
+   "module": "express",
+   "method": "PUT",
+   "path": "/user/:user_id",
+   "handler": "examples/mvc/controllers/user/index.js:36",
+   "kind": "form POST with ?_method=put"
+  },
+  {
+   "caller": "examples/mvc/controllers/user/views/edit.hbs:19",
+   "module": "express",
+   "method": "POST",
+   "path": "/user/:user_id/pet",
+   "handler": "examples/mvc/controllers/user-pet/index.js:12",
+   "kind": "form"
+  },
+  {
+   "caller": "examples/mvc/controllers/user/views/show.hbs:24",
+   "module": "express",
+   "method": "GET",
+   "path": "/pet/:pet_id",
+   "handler": "examples/mvc/controllers/pet/index.js:18",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/mvc/controllers/pet/views/show.ejs:11",
+   "module": "express",
+   "method": "GET",
+   "path": "/pet/:pet_id/edit",
+   "handler": "examples/mvc/controllers/pet/index.js:22",
+   "kind": "link"
+  },
+  {
+   "caller": "examples/mvc/controllers/pet/views/edit.ejs:12",
+   "module": "express",
+   "method": "PUT",
+   "path": "/pet/:pet_id",
+   "handler": "examples/mvc/controllers/pet/index.js:26",
+   "kind": "form POST with ?_method=put"
+  },
+  {
+   "caller": "examples/mvc/controllers/main/index.js:4",
+   "module": "express",
+   "method": "GET",
+   "path": "/users",
+   "handler": "examples/mvc/controllers/user/index.js:24",
+   "kind": "redirect"
+  },
+  {
+   "caller": "examples/auth/index.js:85",
+   "module": "express",
+   "method": "GET",
+   "path": "/login",
+   "handler": "examples/auth/index.js:100",
+   "kind": "redirect"
+  }
+ ],
+ "external_calls": [
+  {
+   "caller": "examples/view-constructor/github-view.js:45",
+   "to": "github",
+   "what": "HTTPS GET of a raw file from raw.githubusercontent.com/expressjs/express/master"
+  },
+  {
+   "caller": "examples/search/index.js:33",
+   "to": "redis",
+   "what": "connects the client"
+  },
+  {
+   "caller": "examples/search/index.js:37",
+   "to": "redis",
+   "what": "SADD of the ferret and cat sets"
+  },
+  {
+   "caller": "examples/search/index.js:54",
+   "to": "redis",
+   "what": "SMEMBERS of the queried set"
+  },
+  {
+   "caller": "examples/online/index.js:32",
+   "to": "redis",
+   "what": "records the visitor through the online package"
+  },
+  {
+   "caller": "examples/online/index.js:51",
+   "to": "redis",
+   "what": "reads the last five visitors through the online package"
+  },
+  {
+   "caller": "examples/session/redis.js:24",
+   "to": "redis",
+   "what": "connect-redis session store"
+  },
+  {
+   "caller": ".github/workflows/ci.yml:115",
+   "to": "coveralls",
+   "what": "uploads the merged lcov.info"
+  },
+  {
+   "caller": ".github/workflows/legacy.yml:99",
+   "to": "coveralls",
+   "what": "uploads the merged lcov.info of the legacy matrix"
+  },
+  {
+   "caller": ".github/workflows/codeql.yml:48",
+   "to": "github.codeql",
+   "what": "initialises CodeQL for javascript and actions"
+  },
+  {
+   "caller": ".github/workflows/codeql.yml:74",
+   "to": "github.codeql",
+   "what": "runs the analysis and uploads results"
+  },
+  {
+   "caller": ".github/workflows/scorecard.yml:40",
+   "to": "OpenSSF Scorecard",
+   "what": "runs the scorecard and publishes results"
+  },
+  {
+   "caller": ".github/workflows/scorecard.yml:70",
+   "to": "github.codeql",
+   "what": "uploads results.sarif to code scanning"
+  },
+  {
+   "caller": ".github/workflows/ci.yml:71",
+   "to": "npm",
+   "what": "npm install of the dependencies"
+  },
+  {
+   "caller": ".github/workflows/npm-publish.yml:35",
+   "to": "npm",
+   "what": "installs npm@latest"
+  },
+  {
+   "caller": ".github/workflows/npm-publish.yml:58",
+   "to": "npm",
+   "what": "npm view of the current latest version"
+  },
+  {
+   "caller": ".github/workflows/npm-publish.yml:78",
+   "to": "npm",
+   "what": "npm stage publish with the computed dist-tag"
+  }
+ ],
+ "stores": {
+  "memory/express/view-cache": {
+   "node_type": "entità",
+   "kind": "per-app cache of View objects, filled when the view cache setting is on (default in production)",
+   "declared_in": [
+    "lib/application.js:62"
+   ],
+   "writes": [
+    "lib/application.js:569"
+   ],
+   "reads": [
+    "lib/application.js:545"
+   ]
+  },
+  "memory/mvc/pets": {
+   "node_type": "entità",
+   "kind": "in-memory array of pets",
+   "declared_in": [
+    "examples/mvc/db.js:5"
+   ],
+   "writes": [
+    "examples/mvc/controllers/pet/index.js:28",
+    "examples/mvc/controllers/user-pet/index.js:18"
+   ],
+   "reads": [
+    "examples/mvc/controllers/pet/index.js:12"
+   ]
+  },
+  "memory/mvc/users": {
+   "node_type": "entità",
+   "kind": "in-memory array of users with their pets",
+   "declared_in": [
+    "examples/mvc/db.js:12"
+   ],
+   "writes": [
+    "examples/mvc/controllers/user/index.js:38",
+    "examples/mvc/controllers/user-pet/index.js:19"
+   ],
+   "reads": [
+    "examples/mvc/controllers/user/index.js:16",
+    "examples/mvc/controllers/user/index.js:25",
+    "examples/mvc/controllers/user-pet/index.js:14"
+   ]
+  },
+  "memory/resource/users": {
+   "node_type": "entità",
+   "kind": "in-memory array of users",
+   "declared_in": [
+    "examples/resource/index.js:30"
+   ],
+   "writes": [
+    "examples/resource/index.js:50"
+   ],
+   "reads": [
+    "examples/resource/index.js:43",
+    "examples/resource/index.js:46",
+    "examples/resource/index.js:54"
+   ]
+  },
+  "memory/route-separation/users": {
+   "node_type": "entità",
+   "kind": "in-memory array of users",
+   "declared_in": [
+    "examples/route-separation/user.js:5"
+   ],
+   "writes": [
+    "examples/route-separation/user.js:44"
+   ],
+   "reads": [
+    "examples/route-separation/user.js:11",
+    "examples/route-separation/user.js:16"
+   ]
+  },
+  "memory/auth/users": {
+   "node_type": "entità",
+   "kind": "in-memory user map seeded with one user whose salt and hash are computed at start",
+   "declared_in": [
+    "examples/auth/index.js:43"
+   ],
+   "writes": [
+    "examples/auth/index.js:53"
+   ],
+   "reads": [
+    "examples/auth/index.js:62"
+   ]
+  },
+  "memory/web-service/data": {
+   "node_type": "entità",
+   "kind": "read-only in-memory repos, users and user repos",
+   "declared_in": [
+    "examples/web-service/index.js:53",
+    "examples/web-service/index.js:59",
+    "examples/web-service/index.js:65"
+   ],
+   "writes": [],
+   "reads": [
+    "examples/web-service/index.js:76",
+    "examples/web-service/index.js:81",
+    "examples/web-service/index.js:87"
+   ]
+  },
+  "session/auth/user": {
+   "node_type": "entità",
+   "kind": "express-session default memory store",
+   "declared_in": [
+    "examples/auth/index.js:22"
+   ],
+   "writes": [
+    "examples/auth/index.js:115"
+   ],
+   "reads": [
+    "examples/auth/index.js:76"
+   ]
+  },
+  "session/mvc/messages": {
+   "node_type": "entità",
+   "kind": "express-session default memory store",
+   "declared_in": [
+    "examples/mvc/index.js:40"
+   ],
+   "writes": [
+    "examples/mvc/index.js:29",
+    "examples/mvc/index.js:72"
+   ],
+   "reads": [
+    "examples/mvc/index.js:54"
+   ]
+  },
+  "session/session/views": {
+   "node_type": "entità",
+   "kind": "express-session default memory store",
+   "declared_in": [
+    "examples/session/index.js:16"
+   ],
+   "writes": [
+    "examples/session/index.js:25",
+    "examples/session/index.js:27"
+   ],
+   "reads": [
+    "examples/session/index.js:24"
+   ]
+  },
+  "cookie/cookie-sessions/count": {
+   "node_type": "entità",
+   "kind": "signed cookie-session",
+   "declared_in": [
+    "examples/cookie-sessions/index.js:13"
+   ],
+   "writes": [
+    "examples/cookie-sessions/index.js:17"
+   ],
+   "reads": [
+    "examples/cookie-sessions/index.js:17"
+   ]
+  },
+  "cookie/cookies/remember": {
+   "node_type": "entità",
+   "kind": "cookie with a one-minute max age",
+   "declared_in": [
+    "examples/cookies/index.js:43"
+   ],
+   "writes": [
+    "examples/cookies/index.js:43",
+    "examples/cookies/index.js:35"
+   ],
+   "reads": [
+    "examples/cookies/index.js:25"
+   ]
+  },
+  "redis/search/sets": {
+   "node_type": "database",
+   "kind": "Redis sets ferret and cat",
+   "declared_in": [
+    "examples/search/index.js:18"
+   ],
+   "writes": [
+    "examples/search/index.js:37"
+   ],
+   "reads": [
+    "examples/search/index.js:54"
+   ]
+  },
+  "redis/online/visitors": {
+   "node_type": "database",
+   "kind": "Redis keys of the online package",
+   "declared_in": [
+    "examples/online/index.js:21"
+   ],
+   "writes": [
+    "examples/online/index.js:32"
+   ],
+   "reads": [
+    "examples/online/index.js:51"
+   ]
+  },
+  "redis/session/sessions": {
+   "node_type": "database",
+   "kind": "connect-redis session store",
+   "declared_in": [
+    "examples/session/redis.js:24"
+   ],
+   "writes": [
+    "examples/session/redis.js:32"
+   ],
+   "reads": [
+    "examples/session/redis.js:29"
+   ]
+  },
+  "files/downloads": {
+   "node_type": "filesystem",
+   "kind": "files sent with res.download",
+   "declared_in": [
+    "examples/downloads/index.js:13",
+    "examples/downloads/files"
+   ],
+   "writes": [],
+   "reads": [
+    "examples/downloads/index.js:27"
+   ]
+  },
+  "files/public": {
+   "node_type": "filesystem",
+   "kind": "public folders served by express.static",
+   "declared_in": [
+    "examples/static-files/public",
+    "examples/ejs/public",
+    "examples/mvc/public",
+    "examples/route-separation/public",
+    "examples/search/public"
+   ],
+   "writes": [],
+   "reads": [
+    "examples/static-files/index.js:22",
+    "examples/static-files/index.js:30",
+    "examples/static-files/index.js:36",
+    "examples/ejs/index.js:31",
+    "examples/mvc/index.js:37",
+    "examples/route-separation/index.js:32",
+    "examples/search/index.js:21"
+   ]
+  },
+  "files/views": {
+   "node_type": "filesystem",
+   "kind": "template files under the views setting, looked up by View and read by the engine",
+   "declared_in": [
+    "lib/application.js:135"
+   ],
+   "writes": [],
+   "reads": [
+    "lib/view.js:201",
+    "examples/markdown/index.js:18"
+   ]
+  }
+ },
+ "config": [
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable: the env setting (default development); production turns the view cache on; the tests set test",
+   "declared_in": [
+    "lib/application.js:91",
+    "test/support/env.js:2"
+   ],
+   "reads": [
+    "lib/application.js:91",
+    "lib/application.js:138",
+    "examples/route-map/index.js:10",
+    "examples/error-pages/index.js:11",
+    "examples/cookies/index.js:13"
+   ]
+  },
+  {
+   "key": "NO_DEPRECATION",
+   "kind": "environment variable read by the depd dependency, set by the tests to silence body-parser and express deprecations",
+   "declared_in": [
+    "test/support/env.js:3"
+   ],
+   "reads": [
+    "lib/response.js:17"
+   ]
+  },
+  {
+   "key": "app settings",
+   "kind": "defaults of the app settings: x-powered-by, etag, env, query parser, subdomain offset, trust proxy, view, views, jsonp callback name",
+   "declared_in": [
+    "lib/application.js:94",
+    "lib/application.js:99",
+    "lib/application.js:136"
+   ],
+   "reads": [
+    "lib/application.js:160",
+    "lib/request.js:231"
+   ]
+  },
+  {
+   "key": ".npmrc",
+   "kind": "npm settings: package-lock=false, min-release-age=7, ignore-scripts=true, allow-git=none",
+   "declared_in": [
+    ".npmrc:1",
+    ".npmrc:2",
+    ".npmrc:3",
+    ".npmrc:4"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:71"
+   ]
+  },
+  {
+   "key": "NPM_DIST_TAG",
+   "kind": "environment variable of the publish step, from the dist-tag computed from package.json",
+   "declared_in": [
+    ".github/workflows/npm-publish.yml:77"
+   ],
+   "reads": [
+    ".github/workflows/npm-publish.yml:78"
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "class": "callers_not_enumerated",
+   "what": "the 119 request(app) calls of the 18 files of test/acceptance are not joined to the example routes one by one; each file requires one example (test/acceptance/auth.js:1)"
+  },
+  {
+   "class": "generated_routes",
+   "what": "the MVC example's routes are built at start by examples/mvc/lib/boot.js from the names of the functions each controller folder exports; route-map and resource build theirs with ad-hoc app.map and app.resource helpers: their at lines hold the path pieces as literal"
+  },
+  {
+   "class": "undeclared_dependency",
+   "what": "examples/online and examples/search require redis and online, which package.json does not declare (examples/online/index.js:7, examples/search/index.js:7)"
+  },
+  {
+   "class": "dependency_api_mismatch",
+   "what": "examples/session/redis.js:13 calls require('connect-redis')(session) while package.json:66 asks for connect-redis ^8.0.1; whether that major still exports the factory was not established"
+  },
+  {
+   "class": "missing_file",
+   "what": "examples/search/index.js:70 sends examples/search/client.js, which does not exist; express.static at line 21 answers /client.js from public/ first"
+  },
+  {
+   "class": "dynamic_require",
+   "what": "view engines are loaded by lib/view.js:81 with require(extension name), so ejs and hbs have no import in the examples that use them"
+  }
+ ]
+}

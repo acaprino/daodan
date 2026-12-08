@@ -34,7 +34,8 @@ test('a step under way says how far it is, and one that failed says why and what
   const failed = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'find_modules' ? { ...step, state: 'failed' as const, cause: 'disco pieno', remedy: 'libera spazio' } : step)) };
   const rows = planSteps(of(failed, { progress: { step: 'link_calls', done: 2, total: 4 } }));
   assert.equal(rows[3].note, 'Non riuscita · disco pieno · Rimedio: libera spazio');
-  assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone], ['In corso · 2/4', 'In corso', 'info']);
+  assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone, rows[5].count, rows[5].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
+  assert.deepEqual([rows[3].count, rows[3].progress], ['', undefined]);
   assert.equal(rows[3].why, 'disco pieno · Rimedio: libera spazio');
   assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 5.5 / 8));
   assert.equal(duration('2026-11-28T10:00:00Z', undefined, Date.parse('2026-11-28T10:00:09Z')), '9 s');
@@ -81,7 +82,7 @@ test('an action says what it does, where it runs, and an action waiting names it
   assert.deepEqual(waiting.facts, ['Esegue il codice del progetto', 'Nel container', 'Rete dietro il firewall di Daodan']);
   const [go, python] = actionsOf(of(PLAN), 'link_calls');
   assert.deepEqual([go.title, go.detail, go.state], ['Chiamate: go', 'Strumento: scip-go · 3 file', 'In corso']);
-  assert.deepEqual([python.state, python.note], ['Non possibile', 'no container engine answers · Rimedio: start Docker or Podman']);
+  assert.deepEqual([python.state, python.note], ['Non possibile', 'no container engine answers · Rimedio: run the analysis on Windows with WSL 2']);
   const [read] = actionsOf(of(PLAN), 'read_code');
   assert.deepEqual(read.facts, ['Non esegue il codice del progetto', 'Sull’host, senza eseguire nulla', 'Nessuna rete']);
   assert.deepEqual(actionsOf(of(PLAN), 'recognize_stack').map(row => row.detail), ['Strumento: stack-analyser · 4 tecnologie']);
@@ -119,10 +120,10 @@ test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
   assert.deepEqual(planGaps(s), [
     'go: no observer runs its tests, so its graph holds no observed edge',
     'how much a run downloads is not known before it runs: no source gives its size',
-    'Chiamate: python: no container engine answers · Rimedio: start Docker or Podman',
+    'Chiamate: python: no container engine answers · Rimedio: run the analysis on Windows with WSL 2',
     '2 file non assegnati a un modulo.', 'del grafo']);
   assert.deepEqual(gapRows(s).map(row => row.what), ['Esecuzione non osservabile', 'Dimensione dei download', 'Chiamate: python', 'File senza modulo', 'Grafo']);
-  assert.equal(gapRows(s)[2].detail, 'no container engine answers · Rimedio: start Docker or Podman');
+  assert.equal(gapRows(s)[2].detail, 'no container engine answers · Rimedio: run the analysis on Windows with WSL 2');
 });
 
 test('the status row follows the plan, and the policy is said before anything runs', () => {
@@ -137,9 +138,10 @@ test('the status row follows the plan, and the policy is said before anything ru
   const boxes = permissions(PLAN.policy);
   assert.deepEqual(boxes.map(box => box.title), ['Registri di pacchetti consentiti', 'Host approvati', 'Host bloccati', 'Container']);
   assert.deepEqual([boxes[1].hosts, boxes[1].text], [['git.example.com'], '']);
+  assert.equal(boxes[3].text, 'Il motore di Daodan. Il codice del progetto viene eseguito solo qui.');
   assert.equal(permissions({ ...PLAN.policy, network: { ...PLAN.policy.network, blocked: [] } })[2].text, 'Nessuno');
   const off = permissions({ ...PLAN.policy, container: { engine: 'off', cause: 'DAODAN_CONTAINER=off', remedy: 'unset it' } });
-  assert.equal(off[3].text, 'Spento · DAODAN_CONTAINER=off · Rimedio: unset it');
+  assert.equal(off[3].text, 'Nessun motore · DAODAN_CONTAINER=off · Rimedio: unset it');
 });
 
 test('the end of an analysis says its outcome for Windows notices, and nothing while it runs or without a context', () => {

@@ -10,12 +10,21 @@ A real case that measures the whole of Daodan is one folder, `examples/CASE/`:
 `source.json` (repository and commit), `expected.json` (the pre-map: `project-model/SCHEMA.md`), `system.json` (the
 system map with its flows, checked by `reference.py`) and `graph.json`. The graph (`daodan/real-graph-expected/v1`)
 is what the eight steps should give below the map: modules, technologies, entry points, the routes with their
-callers, the calls to externals, the stores and the gaps. In a checkout a cited `path` exists, a `path:line` is a
-line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
+callers, the calls to externals, the stores and the gaps. A module is a unit the build tool declares, as `find_modules`
+gives it; it carries what the box `runnable` says of it (`runnable`, `type`, `description`: the label of its case). Its type
+says whether it is an active module of the software, one with code and a role in the flows (an interface or one of
+`runnable.KINDS`), or a support unit outside them (`runnable.SUPPORT`, never runnable): the owner's rule, 7 December
+2026. In a checkout a cited `path` exists, a `path:line` is a line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
 `literal`, where the framework takes the path from the file's place). Nothing here runs the project's code.
 
 Where the case has `commands.json` (`commands-brief.md`: what tests, starts, builds, prepares or debugs each module
-and interface), its shape is checked with the graph's, and in a checkout every line it cites holds its `has`.
+and interface), its shape is checked with the graph's, and in a checkout every line it cites holds its `has`. A
+reference is the answer of an ideal Daodan, so it follows the boxes' own criteria (the owner's rule, 7 December 2026); a
+command counts for a module when it is its own (`unit`) or names it among its `targets`:
+- an active module that runs has a start and a test, or a gap of its own that says why (`commands.LABELLED_GAPS`);
+- an active module that does not run (a library, a plugin) has a command that builds or tests it
+  (`MODULE_KINDS`), or a gap of its own that says why;
+- a support unit needs no command: zero is its normal state, and what it declares is kept.
 """
 from __future__ import annotations
 
@@ -27,6 +36,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, system_map  # noqa: E402
+from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
+                                        LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
+from daodan.core.boxes.runnable import KINDS as MODULE_TYPES, SUPPORT, TYPES  # noqa: E402 - a module's `type`, in the box's words
 from reference import Project  # noqa: E402
 
 FIXTURES = HERE.parents[1] / "examples"
@@ -38,11 +50,13 @@ PLACE = re.compile(r"(?P<path>[^:\s]+?)(?::(?P<line>\d+)|::(?P<symbol>\S+))?")
 # The fields of a graph whose strings are places; the others are words (a method, a label, a sentence).
 PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middleware", "used_by", "template", "in",
           "rendered_by", "symbol", "static", "reads", "writes"}
+# A support unit: a build unit outside the flows, never runnable. `config`: configuration alone, or a manifest with no
+# code; `workspace`: a root or an orchestrator of the others with no product code of its own; `test`: a suite that
+# exercises other units; `benchmark`; `example`: an example, demo, playground or sample of the delivered modules.
+NOT_STARTED = (*MODULE_TYPES[MODULE_TYPES.index("library"):], *SUPPORT)  # the types of a unit that does not start
+MODULE_KINDS = ("builds", "tests", "starts")  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
-COMMAND_KINDS = ("tests", "starts", "builds", "prepares", "debug")  # `commands.KINDS`, then the reference's two
-COMMAND_GRADES = {"ci": "dichiarato", "project": "dichiarato", "convention": "dichiarato", "proposal": "proposto"}
-TEST_SCOPES = ("unit", "integration", "ui")
 USED_FOR = ("tests", "starts", "builds", "prepares", "debug", "release")
 SET_IN_WHERE = ("ci", "compose", "dockerfile", "deployment", "template", "env file", "script", "docs")
 SET_IN_HOW = ("literal", "secret", "variable", "reference", "empty")
@@ -54,9 +68,6 @@ COMMAND_PLACES = {"declared_in", "port_in", "at", "rests_on", "configured_in", "
                   "inside", "checked_at", "documented_in"}
 LOGIN_METHODS = ("form", "external provider", "token", "basic", "api key", "certificate")
 ACCOUNTS = ("seed", "fixture", "registration", "external", "none")
-GAP_CLASSES = ("no_tests", "no_unit_tests", "no_ui_tests", "not_started", "no_debug", "no_start_outside_containers", "other_kind",
-               "port_not_declared", "environment_file", "secret_in_source", "no_login", "no_test_account",
-               "external_account_required", "outside_repository", "not_established")
 
 
 def cases() -> list[str]:
@@ -77,6 +88,11 @@ def shape(case: str) -> list[str]:
     problems += [f"{case}: {e['registry']} is not an id of the service registry"
                  for e in graph.get("externals", []) if e.get("registry") and e["registry"] not in known]
     names = {m["name"] or m["root"] for m in graph.get("modules", [])}  # a module without a name is named by its root
+    problems += [f"{case}: module {m['name'] or m['root']}: runnable (true or false), a description, and a type among "
+                 f"{', '.join(TYPES)} ({', '.join(NOT_STARTED)} only for one that does not start)"
+                 for m in graph.get("modules", [])
+                 if not (isinstance(m.get("runnable"), bool) and m.get("description")
+                         and m.get("type") in TYPES and (m["type"] in NOT_STARTED) != m["runnable"])]
     problems += [f"{case}: {entry.get('module')} is not a module" for entries in graph.get("entry_points", {}).values()
                  for entry in entries if entry.get("module") is not None and entry["module"] not in names]
     return problems
@@ -175,6 +191,18 @@ def commands_shape(case: str) -> list[str]:
     for index, one in enumerate(commands.get("commands", [])):
         where = f"{case}: command {index} ({one.get('kind')} of {one.get('unit')})"
         problems += [f"{where}: {problem}" for problem in _command_problems(one, units, interfaces)]
+    acted = {(one.get("kind"), unit) for one in commands.get("commands", [])
+             for unit in (one.get("unit"), *(one.get("targets") or ()))}
+    told = {(LABELLED_GAPS.get(gap.get("class")), gap.get("unit")) for gap in commands.get("gaps", [])}
+    gapped = {gap.get("unit") for gap in commands.get("gaps", [])}
+    modules = {module["name"] or module["root"]: module for module in _load(case)["modules"]}
+    runs = sorted(unit for unit, module in modules.items() if module.get("runnable"))
+    passive = sorted(unit for unit, module in modules.items()
+                     if not module.get("runnable") and module.get("type") not in SUPPORT)
+    problems += [f"{case}: module {unit}: it runs, with no {kind} command and no gap of its own that says why"
+                 for unit in runs for kind in ASKED if (kind, unit) not in acted | told]
+    problems += [f"{case}: module {unit}: no command builds or tests it, and no gap of its own that says why"
+                 for unit in passive if not any((kind, unit) in acted for kind in MODULE_KINDS) and unit not in gapped]
     names = [one.get("name") for one in commands.get("environment", [])]
     problems += [f"{case}: variable {one.get('name')}: one entry per name, with secret, required, read_in, a default_in "
                  f"(a place or null), its units among the modules and what"

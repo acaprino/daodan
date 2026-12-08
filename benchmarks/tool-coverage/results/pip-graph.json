@@ -1,0 +1,45 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k 'requirements_file or pip_restores' -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "pip",
+      "repository": "pypa/sampleproject",
+      "commit": "621e4974ca25ce531773def586ba3ed8e736b3fc",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/venvs/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Imported peppercorn\n.\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+      "gap": ""
+    },
+    {
+      "tool": "pip",
+      "repository": "pallets/flask",
+      "commit": "c12a5d874c5a014495eb2db8a73f40037bc813ac",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "compile",
+        "--universal",
+        "--no-header",
+        "--quiet",
+        "requirements/dev.txt"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "3 requirements files resolved (examples/celery/requirements.txt, requirements/build.txt, requirements/dev.txt); dev.txt: 53 packages, 107 edges",
+      "gap": ""
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "fixture": "examples/actual",
+  "mode": "fixture",
+  "engine": "docker",
+  "state": "ran",
+  "apps": [
+    {
+      "root": "packages/desktop-electron",
+      "mode": "start",
+      "declared_in": "packages/desktop-electron/package.json#main",
+      "state": "not_started"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.2",
+      "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.2 (Download all blob reports): it uses actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+    },
+    {
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.3",
+      "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.3 (Download VRT JUnit reports): it uses actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+    },
+    {
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.4",
+      "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.4 (Report test results to Depot): it uses depot/test-report-action@2ad5779840a9c63e884fa26f11d019768a27a941: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+    },
+    {
+      "kind": "ci_step_incomplete",
+      "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.5",
+      "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.5: the tests do not get GITHUB_PR_NUMBER, which the CI or the shell computes (${{github.event.pull_request.number}})"
+    },
+    {
+      "kind": "toolchain_unavailable",
+      "tool": "node",
+      "version": "24.22.1",
+      "path": "packages/sync-server/docker/ubuntu.Dockerfile",
+      "detail": "node 24.22.1: node 24 runs these commands: one version per tool per run"
+    },
+    {
+      "kind": "toolchain_unavailable",
+      "tool": "node",
+      "version": "24.22.1",
+      "path": "sync-server.Dockerfile",
+      "detail": "node 24.22.1: node 24 runs these commands: one version per tool per run"
+    },
+    {
+      "kind": "toolchain_unavailable",
+      "tool": "node",
+      "version": "v24.22.1",
+      "path": ".nvmrc",
+      "detail": "node v24.22.1: node 24 runs these commands: one version per tool per run"
+    },
+    {
+      "kind": "file_withheld",
+      "path": "packages/sync-server/src/secrets.test.js",
+      "detail": "packages/sync-server/src/secrets.test.js is a file Daodan never reads (its name matches secrets.*) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+      "kind": "build_failed",
+      "path": "packages/desktop-electron/package.json#main",
+      "detail": "yarn run build in packages/desktop-electron exited with code 1: index.ts(15,38): error TS6305: Output file '/work/packages/loot-core/@types/src/types/prefs.d.ts' has not been built from source file '/work/packages/loot-core/src/types/prefs.ts'."
+    }
+  ],
+  "said": [],
+  "rounds": [
+    {
+      "asked": [
+        {
+          "address": null,
+          "declared_in": [],
+          "host": "github.com",
+          "network": false,
+          "port": "443",
+          "tool": "app"
+        }
+      ],
+      "apps": [
+        {
+          "root": "packages/desktop-electron",
+          "mode": "start",
+          "declared_in": "packages/desktop-electron/package.json#main",
+          "state": "not_started"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "ci_step_not_run",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.2",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.2 (Download all blob reports): it uses actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+        },
+        {
+          "kind": "ci_step_not_run",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.3",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.3 (Download VRT JUnit reports): it uses actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+        },
+        {
+          "kind": "ci_step_not_run",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.4",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.4 (Report test results to Depot): it uses depot/test-report-action@2ad5779840a9c63e884fa26f11d019768a27a941: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+        },
+        {
+          "kind": "ci_step_incomplete",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.5",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.5: the tests do not get GITHUB_PR_NUMBER, which the CI or the shell computes (${{github.event.pull_request.number}})"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "node",
+          "version": "24.22.1",
+          "path": "packages/sync-server/docker/ubuntu.Dockerfile",
+          "detail": "node 24.22.1: node 24 runs these commands: one version per tool per run"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "node",
+          "version": "24.22.1",
+          "path": "sync-server.Dockerfile",
+          "detail": "node 24.22.1: node 24 runs these commands: one version per tool per run"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "node",
+          "version": "v24.22.1",
+          "path": ".nvmrc",
+          "detail": "node v24.22.1: node 24 runs these commands: one version per tool per run"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "electron",
+          "version": "project",
+          "detail": "electron project: its binary did not install (prepare.log)"
+        },
+        {
+          "kind": "file_withheld",
+          "path": "packages/sync-server/src/secrets.test.js",
+          "detail": "packages/sync-server/src/secrets.test.js is a file Daodan never reads (its name matches secrets.*) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+        },
+        {
+          "kind": "approval_required",
+          "hosts": [
+            "github.com"
+          ],
+          "detail": "the step ran without hosts the user has not approved: github.com:443; answer in the app, then analyze again"
+        },
+        {
+          "kind": "build_failed",
+          "path": "packages/desktop-electron/package.json#main",
+          "detail": "yarn run build in packages/desktop-electron exited with code 1: index.ts(15,38): error TS6305: Output file '/work/packages/loot-core/@types/src/types/prefs.d.ts' has not been built from source file '/work/packages/loot-core/src/types/prefs.ts'."
+        }
+      ],
+      "said": []
+    },
+    {
+      "asked": [
+        {
+          "address": null,
+          "declared_in": [],
+          "host": "release-assets.githubusercontent.com",
+          "network": false,
+          "port": "443",
+          "tool": "app"
+        }
+      ],
+      "apps": [
+        {
+          "root": "packages/desktop-electron",
+          "mode": "start",
+          "declared_in": "packages/desktop-electron/package.json#main",
+          "state": "not_started"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "ci_step_not_run",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.2",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.2 (Download all blob reports): it uses actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+        },
+        {
+          "kind": "ci_step_not_run",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.3",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.3 (Download VRT JUnit reports): it uses actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+        },
+        {
+          "kind": "ci_step_not_run",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.4",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.4 (Report test results to Depot): it uses depot/test-report-action@2ad5779840a9c63e884fa26f11d019768a27a941: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+        },
+        {
+          "kind": "ci_step_incomplete",
+          "path": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.5",
+          "detail": ".github/workflows/e2e-test.yml#jobs.merge-vrt.steps.5: the tests do not get GITHUB_PR_NUMBER, which the CI or the shell computes (${{github.event.pull_request.number}})"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "node",
+          "version": "24.22.1",
+          "path": "packages/sync-server/docker/ubuntu.Dockerfile",
+          "detail": "node 24.22.1: node 24 runs these commands: one version per tool per run"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "node",
+          "version": "24.22.1",
+          "path": "sync-server.Dockerfile",
+          "detail": "node 24.22.1: node 24 runs these commands: one version per tool per run"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "node",
+          "version": "v24.22.1",
+          "path": ".nvmrc",
+          "detail": "node v24.22.1: node 24 runs these commands: one version per tool per run"
+        },
+        {
+          "kind": "toolchain_unavailable",
+          "tool": "electron",
+          "version": "project",
+          "detail": "electron project: its binary did not install (prepare.log)"
+        },
+        {
+          "kind": "file_withheld",
+          "path": "packages/sync-server/src/secrets.test.js",
+          "detail": "packages/sync-server/src/secrets.test.js is a file Daodan never reads (its name matches secrets.*) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+        },
+        {
+          "kind": "approval_required",
+          "hosts": [
+            "release-assets.githubusercontent.com"
+          ],
+          "detail": "the step ran without hosts the user has not approved: release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+        },
+        {
+          "kind": "build_failed",
+          "path": "packages/desktop-electron/package.json#main",
+          "detail": "yarn run build in packages/desktop-electron exited with code 1: index.ts(15,38): error TS6305: Output file '/work/packages/loot-core/@types/src/types/prefs.d.ts' has not been built from source file '/work/packages/loot-core/src/types/prefs.ts'."
+        }
+      ],
+      "said": []
+    }
+  ],
+  "totals": [],
+  "entries": [],
+  "seconds": 426.3
+}

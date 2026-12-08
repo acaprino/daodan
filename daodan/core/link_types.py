@@ -10,6 +10,7 @@ Standard library only.
 """
 from __future__ import annotations
 
+import ipaddress
 import re
 from typing import Callable, NamedTuple
 from urllib.parse import urlsplit
@@ -60,10 +61,28 @@ def _holes(text: str) -> str | None:
     return "".join(out)
 
 
+# The top-level names reserved for hosts that are never public (RFC 6761, RFC 6762, ICANN's `.internal`).
+_LOCAL_DOMAINS = ("localhost", "local", "internal", "test")
+
+
+def _public_host(host: str | None) -> bool:
+    """Whether a literal host of a base URL names a machine on the public network: a dotted name outside
+    `_LOCAL_DOMAINS`, or a global address. A bare name (`localhost`, a Compose service), a loopback or private
+    address and a host with an interpolation can be the project's own server."""
+    if not host or "\0" in host:
+        return False
+    try:
+        return ipaddress.ip_address(host).is_global
+    except ValueError:
+        return "." in host.strip(".") and host.strip(".").rsplit(".", 1)[-1] not in _LOCAL_DOMAINS
+
+
 def _rest_key(service, method, path) -> tuple | None:
-    """(service, METHOD, path schema). The query, the fragment and the base URL before the first segment,
-    literal or not, are not part of the key; a parameter, interpolated (`${id}`) or declared (`:id`, `<id>`,
-    `{id}`), is `{}`. A path whose first segment is interpolated is computed: a gap."""
+    """(service, METHOD, path schema). The query, the fragment and the base URL before the first segment are not
+    part of the key, except the literal host of a public machine (`_public_host`), which stays ahead of the path
+    (`//api.github.com/users/{}`): the call asks another system, not a route of the project. A parameter,
+    interpolated (`${id}`) or declared (`:id`, `<id>`, `{id}`), is `{}`. A path whose first segment is interpolated
+    is computed: a gap."""
     text = None if None in (service, method, path) else _holes(path)
     if text is None:
         return None
@@ -81,7 +100,9 @@ def _rest_key(service, method, path) -> tuple | None:
     if segments and "\0" in segments[0]:
         return None
     segments = ["{}" if s.startswith(":") else _PATH_PARAMETER.sub("{}", s.replace("\0", "{}")) for s in segments]
-    return str(service), str(method).upper(), "/" + "/".join(segments)
+    # A route declared under `ANY_SERVICE` is the project's own, whatever base its tool writes before it.
+    host = split.hostname if based and service != ANY_SERVICE else None
+    return str(service), str(method).upper(), (f"//{host}" if _public_host(host) else "") + "/" + "/".join(segments)
 
 
 def _segment_grade(asked: str, offered: str) -> int | None:
@@ -107,7 +128,10 @@ def _rest_meet(asked: tuple, offered: tuple) -> tuple | None:
     the asked service before one of `*`, so a declared route only fills where no route of a rule meets. Then an explicit
     method before `ANY_METHOD`, then (True, total) when no hole has to equal a literal, the most literal route first;
     (False, 0) otherwise, so loose candidates tie; a route of `*` meets only the first kind: a hole that would have to
-    equal one of its literals is no link to a route no rule vouches for."""
+    equal one of its literals is no link to a route no rule vouches for. A call that keeps a public host
+    (`_rest_key`) meets no route: the project's routes are declared with no host."""
+    if asked[2].startswith("//"):
+        return None
     if offered[1] not in (asked[1], ANY_METHOD) or offered[0] not in (asked[0], ANY_SERVICE):
         return None
     calls, routes = asked[2].strip("/").split("/"), offered[2].strip("/").split("/")

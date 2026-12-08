@@ -773,6 +773,48 @@ def test_lerna_7_and_later_have_no_bootstrap_line_and_the_package_no_workspace_n
             ("^6.6.2", "~7", "8.x", "v9.0.0", "6 || 7", "*", ">=6", "latest")] == [6, 7, 8, 9, 6, None, None, None]
 
 
+def test_only_legacy_lerna_takes_over_a_member_with_its_own_lockfile():
+    manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
+                 "lerna.json": {"version": "1.0.0"}, "package-lock.json": {},
+                 "packages/a/package.json": {"name": "@lrn/a", "dependencies": {"ms": "2.1.3"}},
+                 "packages/a/package-lock.json": {}}
+    legacy = prepared(manifests)
+    assert legacy["restores"] == {"npm": ["."], "lerna": ["."]}
+    assert any("packages/a" in line and "npm rebuild" in line for line in legacy["generate"])
+
+    manifests["package.json"]["devDependencies"]["lerna"] = "^7.0.0"
+    assert prepared(manifests)["restores"] == {"npm": [".", "packages/a"]}
+
+    manifests["package.json"]["devDependencies"]["lerna"] = "^6.6.2"
+    manifests["package.json"]["workspaces"] = ["packages/*"]
+    assert prepared(manifests)["restores"] == {"npm": ["."]}
+
+
+def test_legacy_lerna_keeps_independent_restores_for_filtered_names_and_other_clients():
+    manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
+                 "lerna.json": {"command": {"bootstrap": {"ignore": "@lrn/skip-*"}}}, "package-lock.json": {},
+                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": {},
+                 "packages/b/package.json": {"name": "@lrn/skip-b"}, "packages/b/package-lock.json": {},
+                 "packages/c/package.json": {"name": "@lrn/c"}, "packages/c/pnpm-lock.yaml": ""}
+    assert prepared(manifests)["restores"] == {"npm": [".", "packages/b"], "pnpm": ["packages/c"], "lerna": ["."]}
+
+
+def test_typescript_prepared_reads_lerna_config_and_bun_lockfiles(tmp_path):
+    from daodan.core.indexers import typescript
+
+    manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
+                 "lerna.json": {}, "package-lock.json": {},
+                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": {},
+                 "other/package.json": {"name": "other"}, "other/bun.lock": {}}
+    for rel, content in manifests.items():
+        file = tmp_path / rel
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(content), encoding="utf-8")
+    assert typescript._prepared(tmp_path, {".", "packages/a", "other"})["restores"] == {
+        "npm": ["."], "bun": ["other"], "lerna": ["."],
+    }
+
+
 def test_a_nested_requirements_file_is_an_environment_of_its_own():
     """pip installs a requirements file where it is, and no workspace names one: `docs/requirements.txt` under a uv
     project is restored on its own; a pyproject member below the root stays the root's."""
@@ -781,3 +823,30 @@ def test_a_nested_requirements_file_is_an_environment_of_its_own():
     assert preparation.python_environments(files) == {".": "uv", "docs": "pip", "tools/x": "pip"}
     both = ["requirements.txt", "svc/pyproject.toml", "svc/requirements.txt"]  # a pyproject beside it: the root's
     assert preparation.restores(both) == {"pip": ["."]}
+
+
+def test_bun_lockb_and_unlocked_package_manager_restore():
+    """Binary `bun.lockb` and lockless `packageManager: bun@...` both resolve to Bun's restore."""
+    assert preparation.restores(["package.json", "bun.lockb"]) == {"bun": ["."]}
+    plan = preparation.node_prepare(
+        ["package.json"],
+        lambda _rel: json.dumps({"name": "demo", "packageManager": "bun@1.4.4"}),
+    )
+    assert plan["restores"] == {"bun": ["."]}
+    assert any("bun install --ignore-scripts" in line for line in plan["lines"])
+
+
+if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
+    # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
+    #   --fetch tests/fixtures/premap/restore/pip.json
+    import subprocess
+    _, word, manager = sys.argv
+    assert word == "record"
+    if not os.environ.get("MODAL_TASK_ID"):
+        sys.exit("the restore runs in Modal's container only: modal run tests/modal_pytest.py --command ...")
+    line = preparation.restore(manager, ["good", "bad"])
+    done = subprocess.run(["sh", "-c", line], cwd=ANSWERS / manager, capture_output=True, text=True, timeout=900)
+    version = subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.split()[1]
+    stored = {"versions": {"uv": version}, "image": "modal debian_slim python 3.13 (tests/modal_pytest.py)",
+              "line": line, "result": {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr}}
+    (ANSWERS / f"{manager}.json").write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")

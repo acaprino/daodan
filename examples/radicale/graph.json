@@ -1,0 +1,1408 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "radicale",
+  "modules": [
+    {
+      "name": "Radicale",
+      "root": ".",
+      "tool": "setuptools",
+      "manifest": "pyproject.toml",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "javascript",
+        "html",
+        "css",
+        "ini",
+        "toml",
+        "yaml",
+        "json",
+        "xml",
+        "dockerfile",
+        "perl",
+        "ruby",
+        "nginx",
+        "apacheconf",
+        "caddyfile",
+        "kdl",
+        "svg",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.9.0",
+          "declared_in": "pyproject.toml:31"
+        },
+        {
+          "tool": "python",
+          "version": "3-alpine",
+          "declared_in": "Dockerfile:3"
+        },
+        {
+          "tool": "python",
+          "version": "3-alpine",
+          "declared_in": "Dockerfile.dev:1"
+        },
+        {
+          "tool": "python",
+          "version": "3.15",
+          "declared_in": ".github/workflows/test.yml:52"
+        },
+        {
+          "tool": "python",
+          "version": "3.14",
+          "declared_in": ".github/workflows/test.yml:190"
+        },
+        {
+          "tool": "python",
+          "version": "3.13",
+          "declared_in": ".github/workflows/test.yml:190"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/test.yml:190"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/test.yml:190"
+        },
+        {
+          "tool": "python",
+          "version": "3.10",
+          "declared_in": ".github/workflows/test.yml:190"
+        },
+        {
+          "tool": "python",
+          "version": "3.9",
+          "declared_in": ".github/workflows/test.yml:208"
+        },
+        {
+          "tool": "python",
+          "version": "pypy-3.11",
+          "declared_in": ".github/workflows/test.yml:190"
+        },
+        {
+          "tool": "python",
+          "version": "pypy-3.10",
+          "declared_in": ".github/workflows/test.yml:190"
+        },
+        {
+          "tool": "python",
+          "version": "pypy-3.9",
+          "declared_in": ".github/workflows/test.yml:208"
+        },
+        {
+          "tool": "python",
+          "version": "3.x",
+          "declared_in": ".github/workflows/pypi-publish.yml:15"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/test.yml:317"
+        },
+        {
+          "tool": "tox",
+          "version": "4.0",
+          "declared_in": "pyproject.toml:73"
+        }
+      ],
+      "technologies": [
+        "python",
+        "setuptools",
+        "wsgi",
+        "wsgiref",
+        "hypercorn",
+        "cheroot",
+        "waitress",
+        "defusedxml",
+        "libpass",
+        "vobject",
+        "bcrypt",
+        "argon2-cffi",
+        "ldap3",
+        "python-ldap",
+        "pam",
+        "pika",
+        "requests",
+        "caldav",
+        "carddav",
+        "webdav",
+        "icalendar",
+        "vcard",
+        "vanilla-js",
+        "es-modules",
+        "html5",
+        "css3",
+        "pytest",
+        "playwright",
+        "tox",
+        "uv",
+        "flake8",
+        "isort",
+        "mypy",
+        "typescript-checkjs",
+        "html5validator",
+        "docker",
+        "docker-compose",
+        "systemd"
+      ],
+      "start": {
+        "command": "python -m radicale",
+        "declared_in": "radicale/__main__.py:22",
+        "port": 5232
+      },
+      "test": {
+        "command": "tox -c pyproject.toml -e py",
+        "declared_in": ".github/workflows/test.yml:56",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "CalDAV and CardDAV server for calendars and contacts with a built-in web interface, filesystem storage and pluggable authentication, rights and hooks."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "rabbitmq",
+      "type": "coda",
+      "declared_in": [
+        "pyproject.toml:49",
+        "radicale/hook/rabbitmq/__init__.py:19"
+      ],
+      "used_by": [
+        "radicale/hook/rabbitmq/__init__.py::Hook._make_connection_synced",
+        "radicale/hook/rabbitmq/__init__.py::Hook._notify"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": [
+        "radicale/hook/email/__init__.py:24",
+        "radicale/hook/email/__init__.py:48"
+      ],
+      "used_by": [
+        "radicale/hook/email/__init__.py::EmailConfig._smtp_send",
+        "radicale/hook/email/__init__.py::EmailConfig._send_email"
+      ]
+    },
+    {
+      "registry": "openldap",
+      "type": "autenticazione",
+      "declared_in": [
+        "pyproject.toml:46",
+        "radicale/auth/ldap.py:78"
+      ],
+      "used_by": [
+        "radicale/auth/ldap.py::Auth._login3",
+        "radicale/auth/ldap.py::Auth._login2"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "IMAP mail server",
+      "type": "autenticazione",
+      "declared_in": [
+        "radicale/auth/imap.py:18",
+        "radicale/auth/imap.py:32"
+      ],
+      "used_by": [
+        "radicale/auth/imap.py::Auth._login"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "OAuth2 identity provider",
+      "type": "autenticazione",
+      "declared_in": [
+        "pyproject.toml:50",
+        "radicale/auth/oauth2.py:42"
+      ],
+      "used_by": [
+        "radicale/auth/oauth2.py::Auth._login"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "Dovecot auth service",
+      "type": "autenticazione",
+      "declared_in": [
+        "radicale/auth/dovecot.py:39",
+        "radicale/auth/dovecot.py:58"
+      ],
+      "used_by": [
+        "radicale/auth/dovecot.py::Auth._login_ext"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "Host PAM subsystem",
+      "type": "autenticazione",
+      "declared_in": [
+        "pyproject.toml:48",
+        "radicale/auth/pam.py:45"
+      ],
+      "used_by": [
+        "radicale/auth/pam.py::Auth._login_ext_with_groups"
+      ]
+    },
+    {
+      "registry": "nginx",
+      "type": "gateway",
+      "declared_in": [
+        "contrib/nginx/radicale.conf"
+      ],
+      "used_by": [
+        "radicale/app/__init__.py::Application._handle_request"
+      ]
+    },
+    {
+      "registry": "caddy",
+      "type": "gateway",
+      "declared_in": [
+        "contrib/caddy/radicale.caddyfile"
+      ],
+      "used_by": [
+        "radicale/app/__init__.py::Application._handle_request"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:44",
+        ".github/workflows/docker-publish.yml:15",
+        ".github/workflows/pypi-publish.yml:10"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml",
+        ".github/workflows/docker-publish.yml",
+        ".github/workflows/pypi-publish.yml"
+      ]
+    },
+    {
+      "registry": "coveralls",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:291"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:11",
+        ".github/workflows/docker-nightly-cleanup.yml:20",
+        ".github/workflows/generate-documentation.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/docker-publish.yml",
+        ".github/workflows/docker-nightly-cleanup.yml",
+        ".github/workflows/generate-documentation.yml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:50"
+      ],
+      "used_by": [
+        ".github/workflows/docker-publish.yml"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "External storage hook command",
+      "type": "servizio o API",
+      "declared_in": [
+        "radicale/storage/multifilesystem/lock.py:67",
+        "radicale/storage/multifilesystem/lock.py:114"
+      ],
+      "used_by": [
+        "radicale/storage/multifilesystem/lock.py::StoragePartLock.acquire_lock"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pypi-publish.yml:21"
+      ],
+      "used_by": [
+        ".github/workflows/pypi-publish.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "Radicale",
+        "symbol": "radicale/__main__.py::run",
+        "at": "radicale/__main__.py:41",
+        "kind": "cli-and-server"
+      },
+      {
+        "module": "Radicale",
+        "symbol": "radicale/__init__.py::application",
+        "at": "radicale/__init__.py:44",
+        "kind": "wsgi-entrypoint"
+      },
+      {
+        "module": "Radicale",
+        "symbol": "radicale.wsgi",
+        "at": "radicale.wsgi:7",
+        "kind": "wsgi-script"
+      }
+    ],
+    "route": [
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/",
+        "literal": "if not pathutils.strip_path(path):",
+        "handler": "radicale/app/get.py::ApplicationPartGet.do_GET",
+        "at": "radicale/app/get.py:210"
+      },
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/.web",
+        "literal": "/.web",
+        "handler": "radicale/web/internal.py::Web.get",
+        "at": "radicale/app/get.py:212"
+      },
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/.web/*",
+        "literal": "/.web/",
+        "handler": "radicale/web/internal.py::Web.get",
+        "at": "radicale/app/get.py:212"
+      },
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/.web/js/config.js",
+        "literal": "/.web/js/config.js",
+        "handler": "radicale/web/internal.py::Web.get",
+        "at": "radicale/web/internal.py:46"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.web/*",
+        "literal": "/.web/",
+        "handler": "radicale/app/post.py::ApplicationPartPost.do_POST",
+        "at": "radicale/app/post.py:31"
+      },
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/.mobileconfig",
+        "literal": "/.mobileconfig",
+        "handler": "radicale/app/get.py::ApplicationPartGet.do_GET",
+        "at": "radicale/app/get.py:226"
+      },
+      {
+        "module": "Radicale",
+        "method": "*",
+        "path": "/.well-known/caldav",
+        "literal": "/.well-known/caldav",
+        "handler": "radicale/app/__init__.py::Application._handle_request",
+        "at": "radicale/app/__init__.py:548"
+      },
+      {
+        "module": "Radicale",
+        "method": "*",
+        "path": "/.well-known/carddav",
+        "literal": "/.well-known/carddav",
+        "handler": "radicale/app/__init__.py::Application._handle_request",
+        "at": "radicale/app/__init__.py:549"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/all/info",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/all/list",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/create",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/update",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/delete",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/list",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/enable",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/disable",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/hide",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/unhide",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/token/info",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/create",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/update",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/delete",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/list",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/enable",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/disable",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/hide",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/unhide",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "POST",
+        "path": "/.sharing/v1/map/info",
+        "literal": "/.sharing/v1/",
+        "handler": "radicale/sharing/__init__.py::BaseSharing.post",
+        "at": "radicale/sharing/__init__.py:834"
+      },
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/.token/*",
+        "literal": "/.token",
+        "handler": "radicale/app/get.py::ApplicationPartGet.do_GET",
+        "at": "radicale/app/__init__.py:713"
+      },
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/*?view=freebusy",
+        "literal": "requests_freebusy_view",
+        "handler": "radicale/app/get.py::ApplicationPartGet._freebusy_view",
+        "at": "radicale/app/get.py:309"
+      },
+      {
+        "module": "Radicale",
+        "method": "OPTIONS",
+        "path": "/*",
+        "literal": "def do_OPTIONS",
+        "handler": "radicale/app/options.py::ApplicationPartOptions.do_OPTIONS",
+        "at": "radicale/app/options.py:30"
+      },
+      {
+        "module": "Radicale",
+        "method": "PROPFIND",
+        "path": "/*",
+        "literal": "def do_PROPFIND",
+        "handler": "radicale/app/propfind.py::ApplicationPartPropfind.do_PROPFIND",
+        "at": "radicale/app/propfind.py:678"
+      },
+      {
+        "module": "Radicale",
+        "method": "HEAD",
+        "path": "/*",
+        "literal": "def do_HEAD",
+        "handler": "radicale/app/head.py::ApplicationPartHead.do_HEAD",
+        "at": "radicale/app/head.py:28"
+      },
+      {
+        "module": "Radicale",
+        "method": "GET",
+        "path": "/*",
+        "literal": "def do_GET",
+        "handler": "radicale/app/get.py::ApplicationPartGet.do_GET",
+        "at": "radicale/app/get.py:206"
+      },
+      {
+        "module": "Radicale",
+        "method": "REPORT",
+        "path": "/*",
+        "literal": "def do_REPORT",
+        "handler": "radicale/app/report.py::ApplicationPartReport.do_REPORT",
+        "at": "radicale/app/report.py:1054"
+      },
+      {
+        "module": "Radicale",
+        "method": "PUT",
+        "path": "/*",
+        "literal": "def do_PUT",
+        "handler": "radicale/app/put.py::ApplicationPartPut.do_PUT",
+        "at": "radicale/app/put.py:191"
+      },
+      {
+        "module": "Radicale",
+        "method": "DELETE",
+        "path": "/*",
+        "literal": "def do_DELETE",
+        "handler": "radicale/app/delete.py::ApplicationPartDelete.do_DELETE",
+        "at": "radicale/app/delete.py:71"
+      },
+      {
+        "module": "Radicale",
+        "method": "MKCOL",
+        "path": "/*",
+        "literal": "def do_MKCOL",
+        "handler": "radicale/app/mkcol.py::ApplicationPartMkcol.do_MKCOL",
+        "at": "radicale/app/mkcol.py:34"
+      },
+      {
+        "module": "Radicale",
+        "method": "MKCALENDAR",
+        "path": "/*",
+        "literal": "def do_MKCALENDAR",
+        "handler": "radicale/app/mkcalendar.py::ApplicationPartMkcalendar.do_MKCALENDAR",
+        "at": "radicale/app/mkcalendar.py:34"
+      },
+      {
+        "module": "Radicale",
+        "method": "PROPPATCH",
+        "path": "/*",
+        "literal": "def do_PROPPATCH",
+        "handler": "radicale/app/proppatch.py::ApplicationPartProppatch.do_PROPPATCH",
+        "at": "radicale/app/proppatch.py:109"
+      },
+      {
+        "module": "Radicale",
+        "method": "MOVE",
+        "path": "/*",
+        "literal": "def do_MOVE",
+        "handler": "radicale/app/move.py::ApplicationPartMove.do_MOVE",
+        "at": "radicale/app/move.py:36"
+      }
+    ],
+    "page": [
+      {
+        "module": "Radicale",
+        "template": "radicale/web/internal_data/index.html",
+        "route": "/.web",
+        "title": "Radicale Web Interface",
+        "rendered_by": "radicale/web/internal.py::Web.get",
+        "at": "radicale/web/internal_data/index.html:14"
+      }
+    ],
+    "test": [
+      {
+        "module": "Radicale",
+        "in": "radicale/tests/test_base.py",
+        "at": "radicale/tests/test_base.py:71",
+        "scope": "unit"
+      },
+      {
+        "module": "Radicale",
+        "in": "radicale/tests/test_auth.py",
+        "at": "radicale/tests/test_auth.py:1",
+        "scope": "unit"
+      },
+      {
+        "module": "Radicale",
+        "in": "radicale/tests/test_storage.py",
+        "at": "radicale/tests/test_storage.py:1",
+        "scope": "unit"
+      },
+      {
+        "module": "Radicale",
+        "in": "radicale/tests/test_sharing.py",
+        "at": "radicale/tests/test_sharing.py:1",
+        "scope": "unit"
+      },
+      {
+        "module": "Radicale",
+        "in": "radicale/tests/test_server.py",
+        "at": "radicale/tests/test_server.py:1",
+        "scope": "integration"
+      },
+      {
+        "module": "Radicale",
+        "in": "radicale/tests/test_web.py",
+        "at": "radicale/tests/test_web.py:1",
+        "scope": "unit"
+      },
+      {
+        "module": "Radicale",
+        "in": "integ_tests/test_basic_operation.py",
+        "at": "integ_tests/test_basic_operation.py:43",
+        "scope": "ui"
+      },
+      {
+        "module": "Radicale",
+        "in": "integ_tests/test_scenes.py",
+        "at": "integ_tests/test_scenes.py:1",
+        "scope": "ui"
+      },
+      {
+        "module": "Radicale",
+        "in": "integ_tests/test_scenes_login.py",
+        "at": "integ_tests/test_scenes_login.py:1",
+        "scope": "ui"
+      },
+      {
+        "module": "Radicale",
+        "in": "integ_tests/test_sharing.py",
+        "at": "integ_tests/test_sharing.py:1",
+        "scope": "ui"
+      },
+      {
+        "module": "Radicale",
+        "in": "integ_tests/test_mobileconfig.py",
+        "at": "integ_tests/test_mobileconfig.py:1",
+        "scope": "ui"
+      },
+      {
+        "module": "Radicale",
+        "in": "caldav_compat_tests/test_compatibility.py",
+        "at": "caldav_compat_tests/test_compatibility.py:99",
+        "scope": "integration"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "Radicale",
+        "in": ".github/workflows/test.yml",
+        "at": ".github/workflows/test.yml:44"
+      },
+      {
+        "module": "Radicale",
+        "in": ".github/workflows/docker-publish.yml",
+        "at": ".github/workflows/docker-publish.yml:15"
+      },
+      {
+        "module": "Radicale",
+        "in": ".github/workflows/docker-nightly-cleanup.yml",
+        "at": ".github/workflows/docker-nightly-cleanup.yml:12"
+      },
+      {
+        "module": "Radicale",
+        "in": ".github/workflows/pypi-publish.yml",
+        "at": ".github/workflows/pypi-publish.yml:10"
+      },
+      {
+        "module": "Radicale",
+        "in": ".github/workflows/codeql.yml",
+        "at": ".github/workflows/codeql.yml:1"
+      },
+      {
+        "module": "Radicale",
+        "in": ".github/workflows/generate-documentation.yml",
+        "at": ".github/workflows/generate-documentation.yml:12"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "radicale/web/internal_data/js/scenes/LoginScene.js:23",
+      "module": "Radicale",
+      "method": "GET",
+      "path": "/.web/js/config.js",
+      "handler": "radicale/web/internal.py::Web.get"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/scenes/LoginScene.js:168",
+      "module": "Radicale",
+      "method": "PROPFIND",
+      "path": "/",
+      "handler": "radicale/app/propfind.py::ApplicationPartPropfind.do_PROPFIND"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/api.js:35",
+      "module": "Radicale",
+      "method": "PROPFIND",
+      "path": "/",
+      "handler": "radicale/app/propfind.py::ApplicationPartPropfind.do_PROPFIND"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/api.js:88",
+      "module": "Radicale",
+      "method": "PROPFIND",
+      "path": "/*",
+      "handler": "radicale/app/propfind.py::ApplicationPartPropfind.do_PROPFIND"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/api.js:274",
+      "module": "Radicale",
+      "method": "PUT",
+      "path": "/*",
+      "handler": "radicale/app/put.py::ApplicationPartPut.do_PUT"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/api.js:298",
+      "module": "Radicale",
+      "method": "DELETE",
+      "path": "/*",
+      "handler": "radicale/app/delete.py::ApplicationPartDelete.do_DELETE"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/api.js:322",
+      "module": "Radicale",
+      "method": "MKCOL",
+      "path": "/*",
+      "handler": "radicale/app/mkcol.py::ApplicationPartMkcol.do_MKCOL"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/api.js:322",
+      "module": "Radicale",
+      "method": "PROPPATCH",
+      "path": "/*",
+      "handler": "radicale/app/proppatch.py::ApplicationPartProppatch.do_PROPPATCH"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/scenes/CollectionsScene.js:491",
+      "module": "Radicale",
+      "method": "GET",
+      "path": "/*",
+      "handler": "radicale/app/get.py::ApplicationPartGet.do_GET"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/scenes/CollectionsScene.js:749",
+      "module": "Radicale",
+      "method": "GET",
+      "path": "/.mobileconfig",
+      "handler": "radicale/app/get.py::ApplicationPartGet.do_GET"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:98",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/all/info",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:358",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/all/list",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:423",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/token/create",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:463",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/map/create",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:505",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/token/delete",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:537",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/map/delete",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:568",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/token/update",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:608",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/map/update",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    },
+    {
+      "caller": "radicale/web/internal_data/js/api/sharing.js:652",
+      "module": "Radicale",
+      "method": "POST",
+      "path": "/.sharing/v1/map/update",
+      "handler": "radicale/sharing/__init__.py::BaseSharing.post"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "radicale/hook/rabbitmq/__init__.py:76",
+      "to": "rabbitmq",
+      "what": "Publishes JSON HookNotificationItem messages via pika basic_publish"
+    },
+    {
+      "caller": "radicale/hook/email/__init__.py:989",
+      "to": "SMTP mail server",
+      "what": "Sends attendee notification and iTIP scheduling emails via smtplib.SMTP"
+    },
+    {
+      "caller": "radicale/hook/email/__init__.py:998",
+      "to": "SMTP mail server",
+      "what": "Sends attendee notification and iTIP scheduling emails via smtplib.SMTP_SSL"
+    },
+    {
+      "caller": "radicale/auth/ldap.py:420",
+      "to": "openldap",
+      "what": "Authenticates users and queries groups against an LDAP server via ldap3 or python-ldap"
+    },
+    {
+      "caller": "radicale/auth/imap.py:71",
+      "to": "IMAP mail server",
+      "what": "Verifies credentials against an IMAP/IMAPS server via imaplib"
+    },
+    {
+      "caller": "radicale/auth/oauth2.py:73",
+      "to": "OAuth2 identity provider",
+      "what": "POSTs grant_type=password credentials to the configured OAuth2 token endpoint"
+    },
+    {
+      "caller": "radicale/auth/dovecot.py:79",
+      "to": "Dovecot auth service",
+      "what": "Connects to Dovecot auth socket (AF_UNIX/AF_INET/AF_INET6) for PLAIN verification"
+    },
+    {
+      "caller": "radicale/auth/pam.py:123",
+      "to": "Host PAM subsystem",
+      "what": "Authenticates local OS users via pam.authenticate and reads POSIX groups"
+    },
+    {
+      "caller": "radicale/storage/multifilesystem/lock.py:114",
+      "to": "External storage hook command",
+      "what": "Executes configured [storage] hook shell command after write lock release"
+    },
+    {
+      "caller": ".github/workflows/test.yml:291",
+      "to": "coveralls",
+      "what": "Uploads pytest-cov coverage report to Coveralls"
+    },
+    {
+      "caller": ".github/workflows/docker-publish.yml:69",
+      "to": "github",
+      "what": "Builds and pushes multi-arch Docker images to ghcr.io"
+    },
+    {
+      "caller": ".github/workflows/docker-publish.yml:69",
+      "to": "docker-hub",
+      "what": "Builds and pushes multi-arch Docker images to Docker Hub"
+    },
+    {
+      "caller": ".github/workflows/pypi-publish.yml:21",
+      "to": "PyPI",
+      "what": "Publishes built sdist and wheel to PyPI via trusted publishing"
+    }
+  ],
+  "stores": {
+    "collection_root/principal": {
+      "node_type": "entità",
+      "kind": "filesystem directory",
+      "declared_in": [
+        "radicale/app/__init__.py:633",
+        "radicale/storage/multifilesystem/base.py:114"
+      ],
+      "writes": [
+        "radicale/app/__init__.py::Application._handle_request",
+        "radicale/storage/multifilesystem/create_collection.py::StoragePartCreateCollection.create_collection"
+      ],
+      "reads": [
+        "radicale/app/__init__.py::Application._handle_request",
+        "radicale/storage/multifilesystem/discover.py::StoragePartDiscover.discover"
+      ]
+    },
+    "collection_root/collection": {
+      "node_type": "entità",
+      "kind": "filesystem directory",
+      "declared_in": [
+        "radicale/storage/multifilesystem/base.py:114",
+        "radicale/storage/multifilesystem/create_collection.py:61"
+      ],
+      "writes": [
+        "radicale/app/mkcol.py::ApplicationPartMkcol.do_MKCOL",
+        "radicale/app/mkcalendar.py::ApplicationPartMkcalendar.do_MKCALENDAR",
+        "radicale/app/put.py::ApplicationPartPut.do_PUT",
+        "radicale/app/delete.py::ApplicationPartDelete.do_DELETE"
+      ],
+      "reads": [
+        "radicale/app/propfind.py::ApplicationPartPropfind.do_PROPFIND",
+        "radicale/app/get.py::ApplicationPartGet.do_GET",
+        "radicale/app/report.py::ApplicationPartReport.do_REPORT",
+        "radicale/storage/multifilesystem/verify.py::StoragePartVerify.verify"
+      ]
+    },
+    "collection_root/props": {
+      "node_type": "entità",
+      "kind": "JSON metadata file (.Radicale.props)",
+      "declared_in": [
+        "radicale/storage/multifilesystem/meta.py:39"
+      ],
+      "writes": [
+        "radicale/storage/multifilesystem/meta.py::CollectionPartMeta.set_meta",
+        "radicale/app/proppatch.py::ApplicationPartProppatch.do_PROPPATCH"
+      ],
+      "reads": [
+        "radicale/storage/multifilesystem/meta.py::CollectionPartMeta.get_meta",
+        "radicale/app/propfind.py::ApplicationPartPropfind.do_PROPFIND"
+      ]
+    },
+    "collection_root/item": {
+      "node_type": "entità",
+      "kind": "iCalendar (.ics) or vCard (.vcf) file",
+      "declared_in": [
+        "radicale/storage/multifilesystem/upload.py:38",
+        "radicale/item/__init__.py:612"
+      ],
+      "writes": [
+        "radicale/storage/multifilesystem/upload.py::CollectionPartUpload.upload",
+        "radicale/storage/multifilesystem/delete.py::CollectionPartDelete.delete",
+        "radicale/storage/multifilesystem/move.py::StoragePartMove.move"
+      ],
+      "reads": [
+        "radicale/storage/multifilesystem/get.py::CollectionPartGet._get",
+        "radicale/app/get.py::ApplicationPartGet.do_GET",
+        "radicale/app/report.py::ApplicationPartReport.do_REPORT",
+        "radicale/storage/multifilesystem/verify.py::StoragePartVerify.verify"
+      ]
+    },
+    "collection_cache/item": {
+      "node_type": "entità",
+      "kind": "pickle cache file (.Radicale.cache/item)",
+      "declared_in": [
+        "radicale/storage/multifilesystem/cache.py:92"
+      ],
+      "writes": [
+        "radicale/storage/multifilesystem/cache.py::CollectionPartCache._store_item_cache",
+        "radicale/storage/multifilesystem/delete.py::CollectionPartDelete.delete",
+        "radicale/storage/multifilesystem/move.py::StoragePartMove.move"
+      ],
+      "reads": [
+        "radicale/storage/multifilesystem/cache.py::CollectionPartCache._load_item_cache"
+      ]
+    },
+    "collection_cache/history": {
+      "node_type": "entità",
+      "kind": "pickle history file (.Radicale.cache/history)",
+      "declared_in": [
+        "radicale/storage/multifilesystem/history.py:50"
+      ],
+      "writes": [
+        "radicale/storage/multifilesystem/history.py::CollectionPartHistory._update_history_etag"
+      ],
+      "reads": [
+        "radicale/storage/multifilesystem/sync.py::CollectionPartSync.sync"
+      ]
+    },
+    "collection_cache/sync_token": {
+      "node_type": "entità",
+      "kind": "pickle sync token file (.Radicale.cache/sync-token)",
+      "declared_in": [
+        "radicale/storage/multifilesystem/sync.py:73"
+      ],
+      "writes": [
+        "radicale/storage/multifilesystem/sync.py::CollectionPartSync.sync"
+      ],
+      "reads": [
+        "radicale/storage/multifilesystem/sync.py::CollectionPartSync.sync",
+        "radicale/app/propfind.py::ApplicationPartPropfind.do_PROPFIND",
+        "radicale/app/report.py::ApplicationPartReport.do_REPORT"
+      ]
+    },
+    "storage_lock/radicale_lock": {
+      "node_type": "filesystem",
+      "kind": "file lock (.Radicale.lock)",
+      "declared_in": [
+        "radicale/storage/multifilesystem/lock.py:64"
+      ],
+      "writes": [
+        "radicale/storage/multifilesystem/lock.py::StoragePartLock.acquire_lock",
+        "radicale/storage/multifilesystem/lock.py::CollectionPartLock._acquire_cache_lock"
+      ],
+      "reads": [
+        "radicale/storage/multifilesystem/lock.py::StoragePartLock.acquire_lock"
+      ]
+    },
+    "sharing_db/shares": {
+      "node_type": "entità",
+      "kind": "CSV file (collection-db/sharing.csv) or per-share pickle files (collection-db/files/)",
+      "declared_in": [
+        "radicale/sharing/csv.py:43",
+        "radicale/sharing/files.py:42"
+      ],
+      "writes": [
+        "radicale/sharing/csv.py::Sharing.database_create_sharing",
+        "radicale/sharing/csv.py::Sharing.database_update_sharing",
+        "radicale/sharing/csv.py::Sharing.database_delete_sharing",
+        "radicale/sharing/files.py::Sharing.database_create_sharing",
+        "radicale/sharing/files.py::Sharing.database_update_sharing",
+        "radicale/sharing/files.py::Sharing.database_delete_sharing"
+      ],
+      "reads": [
+        "radicale/sharing/csv.py::Sharing.database_get_sharing",
+        "radicale/sharing/files.py::Sharing.database_get_sharing",
+        "radicale/sharing/__init__.py::BaseSharing.sharing_collection_resolver",
+        "radicale/sharing/__init__.py::BaseSharing.verify"
+      ]
+    },
+    "config_files/config": {
+      "node_type": "filesystem",
+      "kind": "INI configuration file",
+      "declared_in": [
+        "radicale/config.py:47",
+        "config"
+      ],
+      "writes": [],
+      "reads": [
+        "radicale/__main__.py::run",
+        "radicale/__init__.py::_get_application_instance"
+      ]
+    },
+    "config_files/htpasswd": {
+      "node_type": "filesystem",
+      "kind": "htpasswd credentials file",
+      "declared_in": [
+        "radicale/auth/htpasswd.py:246"
+      ],
+      "writes": [],
+      "reads": [
+        "radicale/auth/htpasswd.py::Auth._read_htpasswd",
+        "radicale/auth/htpasswd.py::Auth._login"
+      ]
+    },
+    "config_files/htgroup": {
+      "node_type": "filesystem",
+      "kind": "Apache htgroup file",
+      "declared_in": [
+        "radicale/group/htgroup.py:83"
+      ],
+      "writes": [],
+      "reads": [
+        "radicale/group/htgroup.py::Group._read_htgroup",
+        "radicale/group/htgroup.py::Group._groups"
+      ]
+    },
+    "config_files/rights": {
+      "node_type": "filesystem",
+      "kind": "INI regex rights file",
+      "declared_in": [
+        "radicale/rights/from_file.py:58",
+        "rights"
+      ],
+      "writes": [],
+      "reads": [
+        "radicale/rights/from_file.py::Rights.__init__"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "RADICALE_CONFIG",
+      "declared_in": [
+        "radicale/__init__.py:78",
+        "radicale/__main__.py:163"
+      ],
+      "reads": [
+        "radicale/__init__.py:78",
+        "radicale/__main__.py:163"
+      ]
+    },
+    {
+      "key": "RADICALE_LOG_FORMAT",
+      "declared_in": [
+        "radicale/log.py:297"
+      ],
+      "reads": [
+        "radicale/log.py:297"
+      ]
+    },
+    {
+      "key": "SERVER_GATEWAY_INTERFACE",
+      "declared_in": [
+        "radicale.wsgi:10",
+        "radicale/auth/__init__.py:87"
+      ],
+      "reads": [
+        "radicale/auth/__init__.py:87"
+      ]
+    },
+    {
+      "key": "TEMP",
+      "declared_in": [
+        "radicale/app/__init__.py:113",
+        "pyproject.toml:151"
+      ],
+      "reads": [
+        "radicale/app/__init__.py:113"
+      ]
+    },
+    {
+      "key": "JOURNAL_STREAM",
+      "declared_in": [
+        "radicale/log.py:186"
+      ],
+      "reads": [
+        "radicale/log.py:186"
+      ]
+    },
+    {
+      "key": "PYTHONPATH",
+      "declared_in": [
+        "radicale/server.py:421",
+        "integ_tests/common.py:176",
+        "caldav_compat_tests/common.py:78"
+      ],
+      "reads": [
+        "radicale/server.py:421",
+        "radicale/tests/__init__.py:67"
+      ]
+    },
+    {
+      "key": "PYTEST_VERSION",
+      "declared_in": [
+        "radicale/app/__init__.py:367"
+      ],
+      "reads": [
+        "radicale/app/__init__.py:367",
+        "radicale/app/__init__.py:602",
+        "radicale/app/options.py:37"
+      ]
+    },
+    {
+      "key": "PYTEST_RADICALE_LOGLEVEL",
+      "declared_in": [
+        "pyproject.toml:92",
+        "radicale/tests/__init__.py:46"
+      ],
+      "reads": [
+        "radicale/tests/__init__.py:48",
+        "radicale/tests/test_server.py:597"
+      ]
+    },
+    {
+      "key": "PYTEST_RADICALE_RAISE_GENERIC_ERROR",
+      "declared_in": [
+        "radicale/app/options.py:37"
+      ],
+      "reads": [
+        "radicale/app/options.py:37"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_BROWSERS_PATH",
+      "declared_in": [
+        "pyproject.toml:275"
+      ],
+      "reads": [
+        "pyproject.toml:275"
+      ]
+    },
+    {
+      "key": "COVERALLS_PARALLEL",
+      "declared_in": [
+        ".github/workflows/test.yml:289"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:289"
+      ]
+    },
+    {
+      "key": "GHCR_REGISTRY",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:11"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:34"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:49"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_ORGNAME",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:41"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/docker-publish.yml:42"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/test.yml:290",
+        ".github/workflows/test.yml:306",
+        ".github/workflows/docker-publish.yml:36",
+        ".github/workflows/generate-documentation.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:290",
+        ".github/workflows/test.yml:306",
+        ".github/workflows/docker-publish.yml:36",
+        ".github/workflows/generate-documentation.yml:20"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [
+        ".github/workflows/docker-nightly-cleanup.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/docker-nightly-cleanup.yml:18"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Only 12 representative test files are listed under entry_points.test out of 55 total test modules (39 in radicale/tests/test_*.py, 15 in integ_tests/test_*.py, and 1 in caldav_compat_tests/test_compatibility.py)",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "WebDAV/CalDAV/CardDAV method routing is dynamic by HTTP method (getattr(self, 'do_%s' % request_method)) on arbitrary user/collection/item paths rather than static URL patterns",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "Third-party auth, group, rights, storage, web, sharing, and hook plugins loaded dynamically via utils.load_plugin from INI configuration are outside this repository",
+      "class": "dynamic_plugin_loading"
+    },
+    {
+      "what": "Runtime configuration is primarily supplied through INI files (config, /etc/radicale/config, ~/.config/radicale/config) and CLI flags rather than environment variables",
+      "class": "ini_configuration"
+    }
+  ]
+}

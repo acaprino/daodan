@@ -1,234 +1,1235 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "klaxon",
- "modules": [
-  {
-   "name": "klaxon-root",
-   "root": ".",
-   "tool": "gradle",
-   "manifest": "build.gradle.kts",
-   "lockfile": null,
-   "languages": ["kotlin", "groovy", "shell", "batch", "yaml"],
-   "toolchains": [
-    {"tool": "gradle", "version": "7.3", "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"},
-    {"tool": "java", "version": "1.8", "declared_in": "build.gradle.kts:18"},
-    {"tool": "java", "version": "8, 9 (GitHub Actions matrix)", "declared_in": ".github/workflows/gradle.yml:15"},
-    {"tool": "java", "version": "openjdk8 (Travis CI)", "declared_in": ".travis.yml:3"},
-    {"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}
-   ],
-   "technologies": ["kotlin", "java", "gradle", "kotlin-stdlib", "kotlin-reflect", "kotlin-test", "testng", "assertj", "github-actions", "travis-ci", "gpg", "kobalt"],
-   "test": {"command": "./gradlew :test", "declared_in": "build.gradle.kts:28", "runner": "testng", "source": "convention"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "klaxon",
+  "modules": [
+    {
+      "name": "klaxon-root",
+      "root": ".",
+      "tool": "gradle",
+      "manifest": "build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "groovy",
+        "shell",
+        "batch",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "gradle",
+          "version": "7.3",
+          "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"
+        },
+        {
+          "tool": "java",
+          "version": "1.8",
+          "declared_in": "build.gradle.kts:18"
+        },
+        {
+          "tool": "java",
+          "version": "8, 9 (GitHub Actions matrix)",
+          "declared_in": ".github/workflows/gradle.yml:15"
+        },
+        {
+          "tool": "java",
+          "version": "openjdk8 (Travis CI)",
+          "declared_in": ".travis.yml:3"
+        },
+        {
+          "tool": "kotlin",
+          "version": "1.6.0",
+          "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"
+        }
+      ],
+      "technologies": [
+        "kotlin",
+        "java",
+        "gradle",
+        "kotlin-stdlib",
+        "kotlin-reflect",
+        "kotlin-test",
+        "testng",
+        "assertj",
+        "github-actions",
+        "travis-ci",
+        "gpg",
+        "kobalt"
+      ],
+      "test": {
+        "command": "./gradlew :test",
+        "declared_in": "build.gradle.kts:28",
+        "runner": "testng",
+        "source": "convention"
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Gradle root of Klaxon: includes the two library subprojects and holds the TestNG suite that runs the JSON tests against both the default and the Jackson parser."
+    },
+    {
+      "name": "klaxon",
+      "root": "klaxon",
+      "tool": "gradle",
+      "manifest": "klaxon/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "java"
+      ],
+      "toolchains": [
+        {
+          "tool": "kotlin",
+          "version": "1.6.0",
+          "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"
+        }
+      ],
+      "technologies": [
+        "kotlin",
+        "java",
+        "gradle",
+        "kotlin-stdlib",
+        "kotlin-reflect",
+        "kotlin-test",
+        "testng",
+        "assertj",
+        "maven-publish",
+        "gradle-signing"
+      ],
+      "test": {
+        "command": "./gradlew :klaxon:test",
+        "declared_in": "klaxon/build.gradle.kts:131",
+        "runner": "testng",
+        "source": "convention"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Klaxon, a Kotlin JSON library: a streaming lexer and parser, a JsonObject/JsonArray DSL with path queries, and reflection-based object binding with converters."
+    },
+    {
+      "name": "klaxon-jackson",
+      "root": "klaxon-jackson",
+      "tool": "gradle",
+      "manifest": "klaxon-jackson/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [
+        {
+          "tool": "kotlin",
+          "version": "1.6.0",
+          "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"
+        }
+      ],
+      "technologies": [
+        "kotlin",
+        "java",
+        "gradle",
+        "kotlin-stdlib",
+        "jackson-databind"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Optional Klaxon parser backed by Jackson's streaming parser, exposed as Parser.jackson()."
+    },
+    {
+      "name": "buildSrc",
+      "root": "buildSrc",
+      "tool": "gradle",
+      "manifest": "buildSrc/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [
+        {
+          "tool": "gradle",
+          "version": "7.3",
+          "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"
+        }
+      ],
+      "technologies": [
+        "kotlin",
+        "java",
+        "gradle",
+        "gradle-kotlin-dsl"
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Gradle buildSrc that holds the Kotlin and Klaxon version constants used by the build scripts."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "klaxon-root",
+      "to": "klaxon",
+      "kind": "implementation",
+      "declared_in": "build.gradle.kts:44",
+      "what": "root project depends on :klaxon for cross-parser tests"
+    },
+    {
+      "from": "klaxon-root",
+      "to": "klaxon-jackson",
+      "kind": "implementation",
+      "declared_in": "build.gradle.kts:44",
+      "what": "root project depends on :klaxon-jackson for cross-parser tests"
+    },
+    {
+      "from": "klaxon-jackson",
+      "to": "klaxon",
+      "kind": "implementation",
+      "declared_in": "klaxon-jackson/build.gradle.kts:16",
+      "what": "JacksonParser implements Parser and builds Klaxon JsonObject/JsonArray instances"
+    },
+    {
+      "from": "klaxon-root",
+      "to": "buildSrc",
+      "kind": "build-logic",
+      "declared_in": "build.gradle.kts:4",
+      "what": "uses KOTLIN_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt"
+    },
+    {
+      "from": "klaxon",
+      "to": "buildSrc",
+      "kind": "build-logic",
+      "declared_in": "klaxon/build.gradle.kts:4",
+      "what": "uses KLAXON_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/gradle.yml:4",
+        ".github/workflows/publish-maven-central.yml:3"
+      ],
+      "used_by": [
+        ".github/workflows/gradle.yml",
+        ".github/workflows/publish-maven-central.yml"
+      ]
+    },
+    {
+      "registry": "travisci",
+      "type": "servizio o API",
+      "declared_in": [
+        ".travis.yml:1"
+      ],
+      "used_by": [
+        ".travis.yml",
+        "gradle/buildWithTravis.sh"
+      ]
+    },
+    {
+      "registry": "sonatype",
+      "name": "Sonatype OSSRH",
+      "type": "servizio o API",
+      "url": "https://oss.sonatype.org",
+      "declared_in": [
+        "klaxon/build.gradle.kts:98",
+        "klaxon/build.gradle.kts:99",
+        ".github/workflows/publish-maven-central.yml:44",
+        "README.publish:5"
+      ],
+      "used_by": [
+        "klaxon/build.gradle.kts",
+        ".github/workflows/publish-maven-central.yml"
+      ]
+    },
+    {
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "declared_in": [
+        "build.gradle.kts:13",
+        "build.gradle.kts:24",
+        "buildSrc/build.gradle.kts:10",
+        "klaxon-jackson/build.gradle.kts:4"
+      ],
+      "used_by": [
+        "build.gradle.kts",
+        "buildSrc/build.gradle.kts",
+        "klaxon-jackson/build.gradle.kts"
+      ]
+    },
+    {
+      "name": "Gradle Plugin Portal",
+      "type": "servizio o API",
+      "url": "https://plugins.gradle.org/m2",
+      "declared_in": [
+        "build.gradle.kts:25",
+        "buildSrc/build.gradle.kts:11",
+        "klaxon-jackson/build.gradle.kts:5"
+      ],
+      "used_by": [
+        "build.gradle.kts",
+        "buildSrc/build.gradle.kts",
+        "klaxon-jackson/build.gradle.kts"
+      ]
+    },
+    {
+      "name": "JCenter",
+      "type": "servizio o API",
+      "declared_in": [
+        "build.gradle.kts:23",
+        "buildSrc/build.gradle.kts:9",
+        "klaxon-jackson/build.gradle.kts:3"
+      ],
+      "used_by": [
+        "build.gradle.kts",
+        "buildSrc/build.gradle.kts",
+        "klaxon-jackson/build.gradle.kts"
+      ]
+    },
+    {
+      "name": "Gradle distribution server",
+      "type": "servizio o API",
+      "url": "https://services.gradle.org/distributions/gradle-7.3-all.zip",
+      "declared_in": [
+        "gradle/wrapper/gradle-wrapper.properties:5"
+      ],
+      "used_by": [
+        "gradlew",
+        "gradlew.bat"
+      ]
+    },
+    {
+      "name": "Bintray",
+      "type": "servizio o API",
+      "declared_in": [
+        "kobalt/src/Build.kt:35",
+        "kobalt/src/Build.kt:59",
+        "gradle/publishing-jcenter.gradle:12"
+      ],
+      "used_by": [
+        "kobalt/src/Build.kt"
+      ]
+    },
+    {
+      "registry": "jfrog-artifactory",
+      "type": "servizio o API",
+      "declared_in": [
+        "gradle/publishing-jcenter.gradle:34"
+      ],
+      "used_by": [],
+      "note": "declared only in unused gradle/publishing-jcenter.gradle"
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "page": [],
+    "api": [
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt::Klaxon",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:16",
+        "what": "High-level facade for object binding, parsing, streaming, path matching, converters, and JSON serialization"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt::Parser.default",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt:56",
+        "what": "Factory for the default Kotlin state-machine JSON parser"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/JsonReader.kt::JsonReader",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/JsonReader.kt:10",
+        "what": "Pull-based streaming JSON reader"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/KlaxonJson.kt::json",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/KlaxonJson.kt:58",
+        "what": "Entry point to the declarative and imperative JSON builder DSL"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Lookup.kt::lookup",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/Lookup.kt:9",
+        "what": "Dot/slash path lookup extension on JsonBase"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/JsonObject.kt::JsonObject",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/JsonObject.kt:9",
+        "what": "JSON object map model with typed accessors and JSON rendering"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/JsonArray.kt::JsonArray",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/JsonArray.kt:10",
+        "what": "JSON array list model with child projection helpers and JSON rendering"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Lexer.kt::Lexer",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/Lexer.kt:10",
+        "what": "Streaming JSON tokenizer supporting strict and lenient modes"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Converter.kt::Converter",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/Converter.kt:6",
+        "what": "Extension interface for custom type serialization and deserialization"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/java/com/beust/klaxon/PathMatcher.kt::PathMatcher",
+        "at": "klaxon/src/main/java/com/beust/klaxon/PathMatcher.kt:6",
+        "what": "Callback interface for JSONPath matching while parsing"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/java/com/beust/klaxon/Json.kt::Json",
+        "at": "klaxon/src/main/java/com/beust/klaxon/Json.kt:11",
+        "what": "Annotation customizing field name, ignored flag, JSON path, property order index, and null serialization"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/java/com/beust/klaxon/TypeFor.kt::TypeFor",
+        "at": "klaxon/src/main/java/com/beust/klaxon/TypeFor.kt:13",
+        "what": "Polymorphic type-dispatch annotation paired with TypeAdapter"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/FieldRenamer.kt::FieldRenamer",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/FieldRenamer.kt:6",
+        "what": "Algorithmic field-name mapping interface with camel/underscore helpers"
+      },
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/PropertyStrategy.kt::PropertyStrategy",
+        "at": "klaxon/src/main/kotlin/com/beust/klaxon/PropertyStrategy.kt:5",
+        "what": "Filter interface deciding which Kotlin properties are mapped"
+      },
+      {
+        "module": "klaxon-jackson",
+        "symbol": "klaxon-jackson/src/main/kotlin/com/beust/klaxon/jackson/JacksonParser.kt::jackson",
+        "at": "klaxon-jackson/src/main/kotlin/com/beust/klaxon/jackson/JacksonParser.kt:22",
+        "what": "Extension factory Parser.jackson() returning a FasterXML Jackson-backed Parser"
+      }
+    ],
+    "main": [
+      {
+        "module": "klaxon",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Main.kt::main",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Main.kt:6",
+        "how": "manual scratch example runner in test sources; not packaged as an application entry point"
+      }
+    ],
+    "command": [
+      {
+        "module": "klaxon",
+        "what": "Gradle task sourcesJar",
+        "symbol": "klaxon/build.gradle.kts::sourcesJar",
+        "at": "klaxon/build.gradle.kts:41"
+      },
+      {
+        "module": "klaxon",
+        "what": "Gradle task javadocJar",
+        "symbol": "klaxon/build.gradle.kts::javadocJar",
+        "at": "klaxon/build.gradle.kts:48"
+      },
+      {
+        "module": "klaxon",
+        "what": "Gradle task publishSnapshotOnly",
+        "symbol": "klaxon/build.gradle.kts",
+        "at": "klaxon/build.gradle.kts:112"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "klaxon-root",
+        "what": "GitHub Actions pull request CI on Java 8 and 9",
+        "at": ".github/workflows/gradle.yml:7"
+      },
+      {
+        "module": "klaxon-root",
+        "what": "GitHub Actions Maven Central publish on push to master",
+        "at": ".github/workflows/publish-maven-central.yml:8"
+      },
+      {
+        "module": "klaxon-root",
+        "what": "Travis CI verification on OpenJDK 8",
+        "at": ".travis.yml:7"
+      }
+    ],
+    "test": [
+      {
+        "module": "klaxon-root",
+        "at": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt:16",
+        "symbol": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt::DefaultParserTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon-root",
+        "at": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt:22",
+        "symbol": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt::JacksonParserTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon-root",
+        "at": "src/test/kotlin/com/beust/klaxon/TestTypes.kt:10",
+        "symbol": "src/test/kotlin/com/beust/klaxon/TestTypes.kt::KlaxonTestTypes",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon-root",
+        "at": "src/test/kotlin/com/beust/klaxon/TestTypes.kt:16",
+        "symbol": "src/test/kotlin/com/beust/klaxon/TestTypes.kt::JacksonTestTypes",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/AnnotationsTest.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/AnnotationsTest.kt::AnnotationsTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/BindingAdapterTest.kt:17",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/BindingAdapterTest.kt::BindingAdapterTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/BindingTest.kt:12",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/BindingTest.kt::BindingTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/EnumTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/EnumTest.kt::EnumTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/FieldRenamerTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/FieldRenamerTest.kt::FieldRenamerTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/InstanceSettingsTest.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/InstanceSettingsTest.kt::InstanceSettingsTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue118Test.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue118Test.kt::Issue118Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue125Test.kt:10",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue125Test.kt::Issue125Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue132Test.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue132Test.kt::Issue132Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue133Test.kt:12",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue133Test.kt::Issue133Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue149Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue149Test.kt::Issue149",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue167Test.kt:12",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue167Test.kt::Issue167Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue168Test.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue168Test.kt::Issue168Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue169Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue169Test.kt::Issue169Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue177Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue177Test.kt::Issue177Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue180Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue180Test.kt::Issue180Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue197.kt:11",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue197.kt::ThingerTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue198Test.kt:12",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue198Test.kt::Issue198Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue207Test.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue207Test.kt::Issue207Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt::KlaxonTest2",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt:32",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt::KlaxonTest3",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue210Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue210Test.kt::Issue210Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue215Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue215Test.kt::Issue215Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue216Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue216Test.kt::Issue216Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue220Test.kt:9",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue220Test.kt::Issue220Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue221Test.kt:9",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue221Test.kt::Issue221Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue224Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue224Test.kt::Issue224Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue228Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue228Test.kt::Issue228Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue229Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue229Test.kt::Issue229Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue230Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue230Test.kt::Issue230Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue231Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue231Test.kt::Issue231Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue236Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue236Test.kt::Issue236Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue237Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue237Test.kt::Issue237Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue253Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue253Test.kt::Issue253Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue263Test.kt:9",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue263Test.kt::Issue263Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue278Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue278Test.kt::Issue278Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue311Test.kt:9",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue311Test.kt::Issue311Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue340Test.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue340Test.kt::Issue340Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue82Test.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue82Test.kt::Issue82Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue84Test.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue84Test.kt::Issue84Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue95Test.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue95Test.kt::Issue95Test",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/IssuesTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/IssuesTest.kt::IssuesTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/JazzerTest.kt:5",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/JazzerTest.kt::JazzerTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/JsonAnnotationTest.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/JsonAnnotationTest.kt::JsonAnnotationTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/LexerTest.kt:9",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/LexerTest.kt::LexerTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/MapTest.kt:74",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/MapTest.kt::MapTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/NullValueTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/NullValueTest.kt::NullValueTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/ParseFromEmptyNameTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/ParseFromEmptyNameTest.kt::ParseFromEmptyNameTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/ParseObjectTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/ParseObjectTest.kt::ParseObjectTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/PathMatcherTest.kt:10",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PathMatcherTest.kt::PathMatcherTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/PrettyPrintTest.kt:6",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PrettyPrintTest.kt::PrettyPrintTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyOrderTest.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyOrderTest.kt::PropertyOrderTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyStrategyTest.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyStrategyTest.kt::PropertyStrategyTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/SerializationTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/SerializationTest.kt::SerializationTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/SpecialTypesTest.kt:7",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/SpecialTypesTest.kt::SpecialTypesTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/StreamingTest.kt:12",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/StreamingTest.kt::StreamingTest",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/TestLexerInputSize.kt:10",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/TestLexerInputSize.kt::TestLexerInputSize",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/TestRFC7159.kt:9",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/TestRFC7159.kt::TestRFC7159",
+        "runner": "testng"
+      },
+      {
+        "module": "klaxon",
+        "at": "klaxon/src/test/kotlin/com/beust/klaxon/TypeAdapterTest.kt:8",
+        "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/TypeAdapterTest.kt::TypeAdapterTest",
+        "runner": "testng"
+      }
+    ]
   },
-  {
-   "name": "klaxon",
-   "root": "klaxon",
-   "tool": "gradle",
-   "manifest": "klaxon/build.gradle.kts",
-   "lockfile": null,
-   "languages": ["kotlin", "java"],
-   "toolchains": [
-    {"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}
-   ],
-   "technologies": ["kotlin", "java", "gradle", "kotlin-stdlib", "kotlin-reflect", "kotlin-test", "testng", "assertj", "maven-publish", "gradle-signing"],
-   "test": {"command": "./gradlew :klaxon:test", "declared_in": "klaxon/build.gradle.kts:131", "runner": "testng", "source": "convention"}
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "build.gradle.kts:13",
+      "to": "Maven Central",
+      "what": "resolves Kotlin, TestNG, AssertJ, and Jackson dependencies at build time"
+    },
+    {
+      "caller": "build.gradle.kts:23",
+      "to": "JCenter",
+      "what": "legacy repository declared for root build dependency resolution"
+    },
+    {
+      "caller": "build.gradle.kts:25",
+      "to": "Gradle Plugin Portal",
+      "what": "resolves Gradle plugins from https://plugins.gradle.org/m2"
+    },
+    {
+      "caller": "buildSrc/build.gradle.kts:9",
+      "to": "JCenter",
+      "what": "legacy repository declared for buildSrc dependency resolution"
+    },
+    {
+      "caller": "buildSrc/build.gradle.kts:10",
+      "to": "Maven Central",
+      "what": "resolves buildSrc dependencies"
+    },
+    {
+      "caller": "buildSrc/build.gradle.kts:11",
+      "to": "Gradle Plugin Portal",
+      "what": "resolves buildSrc Gradle plugins from https://plugins.gradle.org/m2"
+    },
+    {
+      "caller": "klaxon-jackson/build.gradle.kts:3",
+      "to": "JCenter",
+      "what": "legacy buildscript repository declared in klaxon-jackson"
+    },
+    {
+      "caller": "klaxon-jackson/build.gradle.kts:4",
+      "to": "Maven Central",
+      "what": "buildscript repository declared in klaxon-jackson"
+    },
+    {
+      "caller": "klaxon-jackson/build.gradle.kts:5",
+      "to": "Gradle Plugin Portal",
+      "what": "buildscript plugin repository declared in klaxon-jackson"
+    },
+    {
+      "caller": "gradle/wrapper/gradle-wrapper.properties:5",
+      "to": "Gradle distribution server",
+      "what": "downloads gradle-7.3-all.zip when Gradle wrapper is invoked",
+      "used_by": [
+        "gradlew",
+        "gradlew.bat"
+      ]
+    },
+    {
+      "caller": "klaxon/build.gradle.kts:98",
+      "to": "sonatype",
+      "what": "publishes com.beust:klaxon SNAPSHOT artifacts to https://oss.sonatype.org/content/repositories/snapshots/",
+      "used_by": [
+        ".github/workflows/publish-maven-central.yml:40"
+      ]
+    },
+    {
+      "caller": "klaxon/build.gradle.kts:99",
+      "to": "sonatype",
+      "what": "publishes com.beust:klaxon release artifacts to https://oss.sonatype.org/service/local/staging/deploy/maven2/",
+      "used_by": [
+        ".github/workflows/publish-maven-central.yml:40"
+      ]
+    },
+    {
+      "caller": "kobalt/src/Build.kt:35",
+      "to": "Bintray",
+      "what": "legacy Kobalt publication of klaxon artifacts"
+    },
+    {
+      "caller": "kobalt/src/Build.kt:59",
+      "to": "Bintray",
+      "what": "legacy Kobalt publication of klaxon-jackson artifacts"
+    }
+  ],
+  "stores": {
+    "files/json-input": {
+      "node_type": "filesystem",
+      "kind": "caller-supplied JSON file on disk",
+      "declared_in": [
+        "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:58",
+        "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:66",
+        "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt:21"
+      ],
+      "writes": [],
+      "reads": [
+        "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt::parse",
+        "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt::parseArray",
+        "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt::parse"
+      ]
+    },
+    "files/test-resources": {
+      "node_type": "filesystem",
+      "kind": "eleven JSON test fixture files in src/test/resources",
+      "declared_in": [
+        "src/test/resources"
+      ],
+      "writes": [],
+      "reads": [
+        "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt::KlaxonBaseTest.read",
+        "src/test/kotlin/com/beust/klaxon/TestTypes.kt::BaseTestTypes.read"
+      ]
+    },
+    "files/gpg-secring": {
+      "node_type": "filesystem",
+      "kind": "GPG secret keyring at $HOME/.gnupg/secring.gpg used to sign Maven publications",
+      "declared_in": [
+        "build.gradle.kts:57",
+        ".github/workflows/publish-maven-central.yml:31"
+      ],
+      "writes": [
+        ".github/workflows/publish-maven-central.yml:31"
+      ],
+      "reads": [
+        "build.gradle.kts:57",
+        ".github/workflows/publish-maven-central.yml:40"
+      ]
+    },
+    "files/local-maven-repo": {
+      "node_type": "filesystem",
+      "kind": "local Maven repositories (mavenLocal and file://$buildDir/repo) configured as publish targets",
+      "declared_in": [
+        "klaxon/build.gradle.kts:94",
+        "klaxon/build.gradle.kts:107"
+      ],
+      "writes": [
+        "klaxon/build.gradle.kts:94",
+        "klaxon/build.gradle.kts:107"
+      ],
+      "reads": []
+    }
   },
-  {
-   "name": "klaxon-jackson",
-   "root": "klaxon-jackson",
-   "tool": "gradle",
-   "manifest": "klaxon-jackson/build.gradle.kts",
-   "lockfile": null,
-   "languages": ["kotlin"],
-   "toolchains": [
-    {"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}
-   ],
-   "technologies": ["kotlin", "java", "gradle", "kotlin-stdlib", "jackson-databind"]
-  },
-  {
-   "name": "buildSrc",
-   "root": "buildSrc",
-   "tool": "gradle",
-   "manifest": "buildSrc/build.gradle.kts",
-   "lockfile": null,
-   "languages": ["kotlin"],
-   "toolchains": [
-    {"tool": "gradle", "version": "7.3", "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"}
-   ],
-   "technologies": ["kotlin", "java", "gradle", "gradle-kotlin-dsl"]
-  }
- ],
- "module_edges": [
-  {"from": "klaxon-root", "to": "klaxon", "kind": "implementation", "declared_in": "build.gradle.kts:44", "what": "root project depends on :klaxon for cross-parser tests"},
-  {"from": "klaxon-root", "to": "klaxon-jackson", "kind": "implementation", "declared_in": "build.gradle.kts:44", "what": "root project depends on :klaxon-jackson for cross-parser tests"},
-  {"from": "klaxon-jackson", "to": "klaxon", "kind": "implementation", "declared_in": "klaxon-jackson/build.gradle.kts:16", "what": "JacksonParser implements Parser and builds Klaxon JsonObject/JsonArray instances"},
-  {"from": "klaxon-root", "to": "buildSrc", "kind": "build-logic", "declared_in": "build.gradle.kts:4", "what": "uses KOTLIN_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt"},
-  {"from": "klaxon", "to": "buildSrc", "kind": "build-logic", "declared_in": "klaxon/build.gradle.kts:4", "what": "uses KLAXON_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt"}
- ],
- "externals": [
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/gradle.yml:4", ".github/workflows/publish-maven-central.yml:3"], "used_by": [".github/workflows/gradle.yml", ".github/workflows/publish-maven-central.yml"]},
-  {"registry": "travisci", "type": "servizio o API", "declared_in": [".travis.yml:1"], "used_by": [".travis.yml", "gradle/buildWithTravis.sh"]},
-  {"registry": "sonatype", "name": "Sonatype OSSRH", "type": "servizio o API", "url": "https://oss.sonatype.org", "declared_in": ["klaxon/build.gradle.kts:98", "klaxon/build.gradle.kts:99", ".github/workflows/publish-maven-central.yml:44", "README.publish:5"], "used_by": ["klaxon/build.gradle.kts", ".github/workflows/publish-maven-central.yml"]},
-  {"name": "Maven Central", "type": "servizio o API", "declared_in": ["build.gradle.kts:13", "build.gradle.kts:24", "buildSrc/build.gradle.kts:10", "klaxon-jackson/build.gradle.kts:4"], "used_by": ["build.gradle.kts", "buildSrc/build.gradle.kts", "klaxon-jackson/build.gradle.kts"]},
-  {"name": "Gradle Plugin Portal", "type": "servizio o API", "url": "https://plugins.gradle.org/m2", "declared_in": ["build.gradle.kts:25", "buildSrc/build.gradle.kts:11", "klaxon-jackson/build.gradle.kts:5"], "used_by": ["build.gradle.kts", "buildSrc/build.gradle.kts", "klaxon-jackson/build.gradle.kts"]},
-  {"name": "JCenter", "type": "servizio o API", "declared_in": ["build.gradle.kts:23", "buildSrc/build.gradle.kts:9", "klaxon-jackson/build.gradle.kts:3"], "used_by": ["build.gradle.kts", "buildSrc/build.gradle.kts", "klaxon-jackson/build.gradle.kts"]},
-  {"name": "Gradle distribution server", "type": "servizio o API", "url": "https://services.gradle.org/distributions/gradle-7.3-all.zip", "declared_in": ["gradle/wrapper/gradle-wrapper.properties:5"], "used_by": ["gradlew", "gradlew.bat"]},
-  {"name": "Bintray", "type": "servizio o API", "declared_in": ["kobalt/src/Build.kt:35", "kobalt/src/Build.kt:59", "gradle/publishing-jcenter.gradle:12"], "used_by": ["kobalt/src/Build.kt"]},
-  {"registry": "jfrog-artifactory", "type": "servizio o API", "declared_in": ["gradle/publishing-jcenter.gradle:34"], "used_by": [], "note": "declared only in unused gradle/publishing-jcenter.gradle"}
- ],
- "entry_points": {
-  "route": [],
-  "page": [],
-  "api": [
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt::Klaxon", "at": "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:16", "what": "High-level facade for object binding, parsing, streaming, path matching, converters, and JSON serialization"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt::Parser.default", "at": "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt:56", "what": "Factory for the default Kotlin state-machine JSON parser"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/JsonReader.kt::JsonReader", "at": "klaxon/src/main/kotlin/com/beust/klaxon/JsonReader.kt:10", "what": "Pull-based streaming JSON reader"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/KlaxonJson.kt::json", "at": "klaxon/src/main/kotlin/com/beust/klaxon/KlaxonJson.kt:58", "what": "Entry point to the declarative and imperative JSON builder DSL"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Lookup.kt::lookup", "at": "klaxon/src/main/kotlin/com/beust/klaxon/Lookup.kt:9", "what": "Dot/slash path lookup extension on JsonBase"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/JsonObject.kt::JsonObject", "at": "klaxon/src/main/kotlin/com/beust/klaxon/JsonObject.kt:9", "what": "JSON object map model with typed accessors and JSON rendering"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/JsonArray.kt::JsonArray", "at": "klaxon/src/main/kotlin/com/beust/klaxon/JsonArray.kt:10", "what": "JSON array list model with child projection helpers and JSON rendering"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Lexer.kt::Lexer", "at": "klaxon/src/main/kotlin/com/beust/klaxon/Lexer.kt:10", "what": "Streaming JSON tokenizer supporting strict and lenient modes"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/Converter.kt::Converter", "at": "klaxon/src/main/kotlin/com/beust/klaxon/Converter.kt:6", "what": "Extension interface for custom type serialization and deserialization"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/java/com/beust/klaxon/PathMatcher.kt::PathMatcher", "at": "klaxon/src/main/java/com/beust/klaxon/PathMatcher.kt:6", "what": "Callback interface for JSONPath matching while parsing"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/java/com/beust/klaxon/Json.kt::Json", "at": "klaxon/src/main/java/com/beust/klaxon/Json.kt:11", "what": "Annotation customizing field name, ignored flag, JSON path, property order index, and null serialization"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/java/com/beust/klaxon/TypeFor.kt::TypeFor", "at": "klaxon/src/main/java/com/beust/klaxon/TypeFor.kt:13", "what": "Polymorphic type-dispatch annotation paired with TypeAdapter"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/FieldRenamer.kt::FieldRenamer", "at": "klaxon/src/main/kotlin/com/beust/klaxon/FieldRenamer.kt:6", "what": "Algorithmic field-name mapping interface with camel/underscore helpers"},
-   {"module": "klaxon", "symbol": "klaxon/src/main/kotlin/com/beust/klaxon/PropertyStrategy.kt::PropertyStrategy", "at": "klaxon/src/main/kotlin/com/beust/klaxon/PropertyStrategy.kt:5", "what": "Filter interface deciding which Kotlin properties are mapped"},
-   {"module": "klaxon-jackson", "symbol": "klaxon-jackson/src/main/kotlin/com/beust/klaxon/jackson/JacksonParser.kt::jackson", "at": "klaxon-jackson/src/main/kotlin/com/beust/klaxon/jackson/JacksonParser.kt:22", "what": "Extension factory Parser.jackson() returning a FasterXML Jackson-backed Parser"}
+  "config": [
+    {
+      "key": "KOTLIN_VERSION",
+      "kind": "buildSrc constant",
+      "value": "1.6.0",
+      "declared_in": [
+        "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"
+      ],
+      "reads": [
+        "build.gradle.kts:4"
+      ]
+    },
+    {
+      "key": "KLAXON_VERSION",
+      "kind": "buildSrc constant",
+      "value": "5.7-SNAPSHOT",
+      "declared_in": [
+        "buildSrc/src/main/kotlin/KlaxonConfig.kt:2"
+      ],
+      "reads": [
+        "klaxon/build.gradle.kts:4"
+      ]
+    },
+    {
+      "key": "SONATYPE_USER",
+      "kind": "environment key or Gradle property sonatypeUser",
+      "declared_in": [
+        ".github/workflows/publish-maven-central.yml:37",
+        "klaxon/build.gradle.kts:101"
+      ],
+      "reads": [
+        "klaxon/build.gradle.kts:101",
+        "gradle/publishing-maven.gradle:12",
+        "gradle/publishing-maven.gradle:46",
+        "gradle/publishing-maven.gradle:49"
+      ]
+    },
+    {
+      "key": "SONATYPE_PASSWORD",
+      "kind": "secret environment key or Gradle property sonatypePassword",
+      "declared_in": [
+        ".github/workflows/publish-maven-central.yml:38",
+        "klaxon/build.gradle.kts:102"
+      ],
+      "reads": [
+        "klaxon/build.gradle.kts:102",
+        "gradle/publishing-maven.gradle:13",
+        "gradle/publishing-maven.gradle:46",
+        "gradle/publishing-maven.gradle:49"
+      ]
+    },
+    {
+      "key": "GPG_SECRET_KEY",
+      "kind": "GitHub Actions secret",
+      "declared_in": [
+        ".github/workflows/publish-maven-central.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/publish-maven-central.yml:30"
+      ]
+    },
+    {
+      "key": "GPG_KEY_ID",
+      "kind": "GitHub Actions secret passed as -P signing.keyId",
+      "declared_in": [
+        ".github/workflows/publish-maven-central.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/publish-maven-central.yml:40"
+      ]
+    },
+    {
+      "key": "signing.secretKeyRingFile",
+      "kind": "Gradle extra/project property",
+      "declared_in": [
+        "build.gradle.kts:57",
+        ".github/workflows/publish-maven-central.yml:40"
+      ],
+      "reads": [
+        "klaxon/build.gradle.kts:124"
+      ]
+    },
+    {
+      "key": "signing.password",
+      "kind": "Gradle project property",
+      "declared_in": [
+        ".github/workflows/publish-maven-central.yml:40"
+      ],
+      "reads": [
+        "klaxon/build.gradle.kts:124"
+      ]
+    },
+    {
+      "key": "release",
+      "kind": "optional Gradle project property controlling signing.isRequired",
+      "declared_in": [
+        "klaxon/build.gradle.kts:125"
+      ],
+      "reads": [
+        "klaxon/build.gradle.kts:126"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment key for JDK location",
+      "declared_in": [
+        "README.md:19"
+      ],
+      "reads": [
+        "gradlew:70",
+        "gradlew.bat:20"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "optional environment key for JVM options",
+      "declared_in": [
+        "gradlew:30",
+        "gradlew.bat:16"
+      ],
+      "reads": [
+        "gradlew:165",
+        "gradlew.bat:69"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "optional environment key for Gradle JVM options",
+      "declared_in": [
+        "gradlew:30",
+        "gradlew.bat:16"
+      ],
+      "reads": [
+        "gradlew:165",
+        "gradlew.bat:69"
+      ]
+    },
+    {
+      "key": "Debug.verbose",
+      "kind": "compile-time constant",
+      "value": false,
+      "declared_in": [
+        "klaxon/src/main/kotlin/com/beust/klaxon/Debug.kt:5"
+      ],
+      "reads": [
+        "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:308",
+        "klaxon/src/main/kotlin/com/beust/klaxon/KlaxonParser.kt:229",
+        "klaxon/src/main/kotlin/com/beust/klaxon/Lexer.kt:215"
+      ]
+    },
+    {
+      "key": "KlaxonSettings.serializeNull",
+      "kind": "runtime setting default",
+      "value": true,
+      "declared_in": [
+        "klaxon/src/main/kotlin/com/beust/klaxon/KlaxonSettings.kt:9"
+      ],
+      "reads": [
+        "klaxon/src/main/kotlin/com/beust/klaxon/DefaultConverter.kt:86",
+        "klaxon/src/main/kotlin/com/beust/klaxon/JsonObjectConverter.kt:212"
+      ]
+    },
+    {
+      "key": "artifactory_user",
+      "kind": "environment key or Gradle property in unused gradle/publishing-jcenter.gradle",
+      "declared_in": [
+        "gradle/publishing-jcenter.gradle:35"
+      ],
+      "reads": [
+        "gradle/publishing-jcenter.gradle:44",
+        "gradle/publishing-jcenter.gradle:57"
+      ]
+    },
+    {
+      "key": "artifactory_password",
+      "kind": "secret environment key or Gradle property in unused gradle/publishing-jcenter.gradle",
+      "declared_in": [
+        "gradle/publishing-jcenter.gradle:36"
+      ],
+      "reads": [
+        "gradle/publishing-jcenter.gradle:45",
+        "gradle/publishing-jcenter.gradle:58"
+      ]
+    },
+    {
+      "key": "artifactory_contextUrl",
+      "kind": "environment key or Gradle property in unused gradle/publishing-jcenter.gradle",
+      "declared_in": [
+        "gradle/publishing-jcenter.gradle:37"
+      ],
+      "reads": [
+        "gradle/publishing-jcenter.gradle:39"
+      ]
+    },
+    {
+      "key": "local.properties",
+      "kind": "untracked properties file read for bintray.user and bintray.apikey in unused gradle/publishing-jcenter.gradle",
+      "declared_in": [
+        "gradle/publishing-jcenter.gradle:9",
+        ".gitignore:1"
+      ],
+      "reads": [
+        "gradle/publishing-jcenter.gradle:13",
+        "gradle/publishing-jcenter.gradle:14"
+      ]
+    }
   ],
-  "main": [
-   {"module": "klaxon", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Main.kt::main", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Main.kt:6", "how": "manual scratch example runner in test sources; not packaged as an application entry point"}
-  ],
-  "command": [
-   {"module": "klaxon", "what": "Gradle task sourcesJar", "symbol": "klaxon/build.gradle.kts::sourcesJar", "at": "klaxon/build.gradle.kts:41"},
-   {"module": "klaxon", "what": "Gradle task javadocJar", "symbol": "klaxon/build.gradle.kts::javadocJar", "at": "klaxon/build.gradle.kts:48"},
-   {"module": "klaxon", "what": "Gradle task publishSnapshotOnly", "symbol": "klaxon/build.gradle.kts", "at": "klaxon/build.gradle.kts:112"}
-  ],
-  "workflow": [
-   {"module": "klaxon-root", "what": "GitHub Actions pull request CI on Java 8 and 9", "at": ".github/workflows/gradle.yml:7"},
-   {"module": "klaxon-root", "what": "GitHub Actions Maven Central publish on push to master", "at": ".github/workflows/publish-maven-central.yml:8"},
-   {"module": "klaxon-root", "what": "Travis CI verification on OpenJDK 8", "at": ".travis.yml:7"}
-  ],
-  "test": [
-   {"module": "klaxon-root", "at": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt:16", "symbol": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt::DefaultParserTest", "runner": "testng"},
-   {"module": "klaxon-root", "at": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt:22", "symbol": "src/test/kotlin/com/beust/klaxon/KlaxonTest.kt::JacksonParserTest", "runner": "testng"},
-   {"module": "klaxon-root", "at": "src/test/kotlin/com/beust/klaxon/TestTypes.kt:10", "symbol": "src/test/kotlin/com/beust/klaxon/TestTypes.kt::KlaxonTestTypes", "runner": "testng"},
-   {"module": "klaxon-root", "at": "src/test/kotlin/com/beust/klaxon/TestTypes.kt:16", "symbol": "src/test/kotlin/com/beust/klaxon/TestTypes.kt::JacksonTestTypes", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/AnnotationsTest.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/AnnotationsTest.kt::AnnotationsTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/BindingAdapterTest.kt:17", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/BindingAdapterTest.kt::BindingAdapterTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/BindingTest.kt:12", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/BindingTest.kt::BindingTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/EnumTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/EnumTest.kt::EnumTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/FieldRenamerTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/FieldRenamerTest.kt::FieldRenamerTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/InstanceSettingsTest.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/InstanceSettingsTest.kt::InstanceSettingsTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue118Test.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue118Test.kt::Issue118Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue125Test.kt:10", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue125Test.kt::Issue125Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue132Test.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue132Test.kt::Issue132Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue133Test.kt:12", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue133Test.kt::Issue133Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue149Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue149Test.kt::Issue149", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue167Test.kt:12", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue167Test.kt::Issue167Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue168Test.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue168Test.kt::Issue168Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue169Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue169Test.kt::Issue169Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue177Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue177Test.kt::Issue177Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue180Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue180Test.kt::Issue180Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue197.kt:11", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue197.kt::ThingerTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue198Test.kt:12", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue198Test.kt::Issue198Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue207Test.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue207Test.kt::Issue207Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt::KlaxonTest2", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt:32", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue208Test.kt::KlaxonTest3", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue210Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue210Test.kt::Issue210Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue215Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue215Test.kt::Issue215Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue216Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue216Test.kt::Issue216Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue220Test.kt:9", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue220Test.kt::Issue220Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue221Test.kt:9", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue221Test.kt::Issue221Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue224Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue224Test.kt::Issue224Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue228Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue228Test.kt::Issue228Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue229Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue229Test.kt::Issue229Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue230Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue230Test.kt::Issue230Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue231Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue231Test.kt::Issue231Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue236Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue236Test.kt::Issue236Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue237Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue237Test.kt::Issue237Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue253Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue253Test.kt::Issue253Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue263Test.kt:9", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue263Test.kt::Issue263Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue278Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue278Test.kt::Issue278Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue311Test.kt:9", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue311Test.kt::Issue311Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue340Test.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue340Test.kt::Issue340Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue82Test.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue82Test.kt::Issue82Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue84Test.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue84Test.kt::Issue84Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/Issue95Test.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/Issue95Test.kt::Issue95Test", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/IssuesTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/IssuesTest.kt::IssuesTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/JazzerTest.kt:5", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/JazzerTest.kt::JazzerTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/JsonAnnotationTest.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/JsonAnnotationTest.kt::JsonAnnotationTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/LexerTest.kt:9", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/LexerTest.kt::LexerTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/MapTest.kt:74", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/MapTest.kt::MapTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/NullValueTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/NullValueTest.kt::NullValueTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/ParseFromEmptyNameTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/ParseFromEmptyNameTest.kt::ParseFromEmptyNameTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/ParseObjectTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/ParseObjectTest.kt::ParseObjectTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/PathMatcherTest.kt:10", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PathMatcherTest.kt::PathMatcherTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/PrettyPrintTest.kt:6", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PrettyPrintTest.kt::PrettyPrintTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyOrderTest.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyOrderTest.kt::PropertyOrderTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyStrategyTest.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/PropertyStrategyTest.kt::PropertyStrategyTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/SerializationTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/SerializationTest.kt::SerializationTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/SpecialTypesTest.kt:7", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/SpecialTypesTest.kt::SpecialTypesTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/StreamingTest.kt:12", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/StreamingTest.kt::StreamingTest", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/TestLexerInputSize.kt:10", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/TestLexerInputSize.kt::TestLexerInputSize", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/TestRFC7159.kt:9", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/TestRFC7159.kt::TestRFC7159", "runner": "testng"},
-   {"module": "klaxon", "at": "klaxon/src/test/kotlin/com/beust/klaxon/TypeAdapterTest.kt:8", "symbol": "klaxon/src/test/kotlin/com/beust/klaxon/TypeAdapterTest.kt::TypeAdapterTest", "runner": "testng"}
+  "gaps": [
+    {
+      "what": "no HTTP routes, web pages, or runtime network services exist: Klaxon is a pure in-process JVM JSON library",
+      "class": "note"
+    },
+    {
+      "what": "buildSrc/src/main/kotlin/KlaxonConfig.kt defines KOTLIN_VERSION (1.6.0) and KLAXON_VERSION (5.7-SNAPSHOT) outside the root and subproject build scripts, and kotlin(\"stdlib\"), kotlin(\"reflect\"), kotlin(\"test\") inherit 1.6.0 from the Kotlin Gradle plugin without inline versions",
+      "class": "version_indirect"
+    },
+    {
+      "what": "build.gradle.kts and klaxon/build.gradle.kts declare dependencies inside listOf(...).forEach { ... } loops rather than literal implementation(\"group:name:version\") calls",
+      "class": "computed_dependencies"
+    },
+    {
+      "what": "klaxon/src/main/java/com/beust/klaxon holds four Kotlin source files (Json.kt, KlaxonJsonProvider.kt, PathMatcher.kt, TypeFor.kt) alongside KlaxonDoc.java; the Kotlin Gradle plugin compiles src/main/java as part of the main source set",
+      "class": "custom_source_roots"
+    },
+    {
+      "what": "kobalt/src/Build.kt (Kobalt 1.0.129, kobaltw, kobaltw.bat) is a legacy parallel build defining the same klaxon and klaxon-jackson roots with older, conflicting versions (Klaxon 5.0.14-SNAPSHOT, Kotlin 1.3.70, TestNG 6.13.1, AssertJ 3.5.2, javac 1.7); it is commented out in .travis.yml:8 and unused by GitHub Actions",
+      "class": "secondary_build_system"
+    },
+    {
+      "what": "gradle/publishing.gradle, gradle/publishing-maven.gradle, and gradle/publishing-jcenter.gradle are legacy Groovy scripts copied from TestNG and never applied by any .gradle.kts build file",
+      "class": "unused_configuration"
+    },
+    {
+      "what": "klaxon-jackson has no test directory of its own: Parser.jackson() is tested from klaxon-root (src/test/kotlin/com/beust/klaxon/KlaxonTest.kt and TestTypes.kt)",
+      "class": "tests_in_parent_module"
+    },
+    {
+      "what": "klaxon-jackson/build.gradle.kts does not configure maven-publish; only :klaxon defines a MavenPublication for ./gradlew publish",
+      "class": "note"
+    },
+    {
+      "what": "no Gradle dependency lockfile (gradle.lockfile) exists in the repository",
+      "class": "no_lockfile"
+    },
+    {
+      "what": "KlaxonJsonProvider.kt is entirely commented out, KlaxonDoc.java is a dummy Javadoc class, translate.js is an empty 0-byte file, Issue122Test.kt has no @Test methods, and MapTest.bigFile is disabled (@Test(enabled = false)) because /data.json sits in root src/test/resources rather than klaxon/src/test/resources",
+      "class": "dead_or_disabled_code"
+    },
+    {
+      "what": "Klaxon.toJsonString (Klaxon.kt:278-281), JsonObjectConverter (JsonObjectConverter.kt:82, 127, 135, 237), and JsonValue (JsonValue.kt:194) invoke converter methods, constructors, setters, fields, and TypeAdapter instances via Kotlin and Java reflection",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "the root project sets group org.gradle.kotlin.dsl.samples.multiproject and version 1.0 in build.gradle.kts:8-10, whereas klaxon/build.gradle.kts:16-19 overrides group to com.beust and version to KLAXON_VERSION (5.7-SNAPSHOT) inside :klaxon",
+      "class": "note"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": "build.gradle.kts:13", "to": "Maven Central", "what": "resolves Kotlin, TestNG, AssertJ, and Jackson dependencies at build time"},
-  {"caller": "build.gradle.kts:23", "to": "JCenter", "what": "legacy repository declared for root build dependency resolution"},
-  {"caller": "build.gradle.kts:25", "to": "Gradle Plugin Portal", "what": "resolves Gradle plugins from https://plugins.gradle.org/m2"},
-  {"caller": "buildSrc/build.gradle.kts:9", "to": "JCenter", "what": "legacy repository declared for buildSrc dependency resolution"},
-  {"caller": "buildSrc/build.gradle.kts:10", "to": "Maven Central", "what": "resolves buildSrc dependencies"},
-  {"caller": "buildSrc/build.gradle.kts:11", "to": "Gradle Plugin Portal", "what": "resolves buildSrc Gradle plugins from https://plugins.gradle.org/m2"},
-  {"caller": "klaxon-jackson/build.gradle.kts:3", "to": "JCenter", "what": "legacy buildscript repository declared in klaxon-jackson"},
-  {"caller": "klaxon-jackson/build.gradle.kts:4", "to": "Maven Central", "what": "buildscript repository declared in klaxon-jackson"},
-  {"caller": "klaxon-jackson/build.gradle.kts:5", "to": "Gradle Plugin Portal", "what": "buildscript plugin repository declared in klaxon-jackson"},
-  {"caller": "gradle/wrapper/gradle-wrapper.properties:5", "to": "Gradle distribution server", "what": "downloads gradle-7.3-all.zip when Gradle wrapper is invoked", "used_by": ["gradlew", "gradlew.bat"]},
-  {"caller": "klaxon/build.gradle.kts:98", "to": "sonatype", "what": "publishes com.beust:klaxon SNAPSHOT artifacts to https://oss.sonatype.org/content/repositories/snapshots/", "used_by": [".github/workflows/publish-maven-central.yml:40"]},
-  {"caller": "klaxon/build.gradle.kts:99", "to": "sonatype", "what": "publishes com.beust:klaxon release artifacts to https://oss.sonatype.org/service/local/staging/deploy/maven2/", "used_by": [".github/workflows/publish-maven-central.yml:40"]},
-  {"caller": "kobalt/src/Build.kt:35", "to": "Bintray", "what": "legacy Kobalt publication of klaxon artifacts"},
-  {"caller": "kobalt/src/Build.kt:59", "to": "Bintray", "what": "legacy Kobalt publication of klaxon-jackson artifacts"}
- ],
- "stores": {
-  "files/json-input": {"node_type": "filesystem", "kind": "caller-supplied JSON file on disk", "declared_in": ["klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:58", "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:66", "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt:21"], "writes": [], "reads": ["klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt::parse", "klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt::parseArray", "klaxon/src/main/kotlin/com/beust/klaxon/Parser.kt::parse"]},
-  "files/test-resources": {"node_type": "filesystem", "kind": "eleven JSON test fixture files in src/test/resources", "declared_in": ["src/test/resources"], "writes": [], "reads": ["src/test/kotlin/com/beust/klaxon/KlaxonTest.kt::KlaxonBaseTest.read", "src/test/kotlin/com/beust/klaxon/TestTypes.kt::BaseTestTypes.read"]},
-  "files/gpg-secring": {"node_type": "filesystem", "kind": "GPG secret keyring at $HOME/.gnupg/secring.gpg used to sign Maven publications", "declared_in": ["build.gradle.kts:57", ".github/workflows/publish-maven-central.yml:31"], "writes": [".github/workflows/publish-maven-central.yml:31"], "reads": ["build.gradle.kts:57", ".github/workflows/publish-maven-central.yml:40"]},
-  "files/local-maven-repo": {"node_type": "filesystem", "kind": "local Maven repositories (mavenLocal and file://$buildDir/repo) configured as publish targets", "declared_in": ["klaxon/build.gradle.kts:94", "klaxon/build.gradle.kts:107"], "writes": ["klaxon/build.gradle.kts:94", "klaxon/build.gradle.kts:107"], "reads": []}
- },
- "config": [
-  {"key": "KOTLIN_VERSION", "kind": "buildSrc constant", "value": "1.6.0", "declared_in": ["buildSrc/src/main/kotlin/KlaxonConfig.kt:1"], "reads": ["build.gradle.kts:4"]},
-  {"key": "KLAXON_VERSION", "kind": "buildSrc constant", "value": "5.7-SNAPSHOT", "declared_in": ["buildSrc/src/main/kotlin/KlaxonConfig.kt:2"], "reads": ["klaxon/build.gradle.kts:4"]},
-  {"key": "SONATYPE_USER", "kind": "environment key or Gradle property sonatypeUser", "declared_in": [".github/workflows/publish-maven-central.yml:37", "klaxon/build.gradle.kts:101"], "reads": ["klaxon/build.gradle.kts:101", "gradle/publishing-maven.gradle:12", "gradle/publishing-maven.gradle:46", "gradle/publishing-maven.gradle:49"]},
-  {"key": "SONATYPE_PASSWORD", "kind": "secret environment key or Gradle property sonatypePassword", "declared_in": [".github/workflows/publish-maven-central.yml:38", "klaxon/build.gradle.kts:102"], "reads": ["klaxon/build.gradle.kts:102", "gradle/publishing-maven.gradle:13", "gradle/publishing-maven.gradle:46", "gradle/publishing-maven.gradle:49"]},
-  {"key": "GPG_SECRET_KEY", "kind": "GitHub Actions secret", "declared_in": [".github/workflows/publish-maven-central.yml:30"], "reads": [".github/workflows/publish-maven-central.yml:30"]},
-  {"key": "GPG_KEY_ID", "kind": "GitHub Actions secret passed as -P signing.keyId", "declared_in": [".github/workflows/publish-maven-central.yml:40"], "reads": [".github/workflows/publish-maven-central.yml:40"]},
-  {"key": "signing.secretKeyRingFile", "kind": "Gradle extra/project property", "declared_in": ["build.gradle.kts:57", ".github/workflows/publish-maven-central.yml:40"], "reads": ["klaxon/build.gradle.kts:124"]},
-  {"key": "signing.password", "kind": "Gradle project property", "declared_in": [".github/workflows/publish-maven-central.yml:40"], "reads": ["klaxon/build.gradle.kts:124"]},
-  {"key": "release", "kind": "optional Gradle project property controlling signing.isRequired", "declared_in": ["klaxon/build.gradle.kts:125"], "reads": ["klaxon/build.gradle.kts:126"]},
-  {"key": "JAVA_HOME", "kind": "environment key for JDK location", "declared_in": ["README.md:19"], "reads": ["gradlew:70", "gradlew.bat:20"]},
-  {"key": "JAVA_OPTS", "kind": "optional environment key for JVM options", "declared_in": ["gradlew:30", "gradlew.bat:16"], "reads": ["gradlew:165", "gradlew.bat:69"]},
-  {"key": "GRADLE_OPTS", "kind": "optional environment key for Gradle JVM options", "declared_in": ["gradlew:30", "gradlew.bat:16"], "reads": ["gradlew:165", "gradlew.bat:69"]},
-  {"key": "Debug.verbose", "kind": "compile-time constant", "value": false, "declared_in": ["klaxon/src/main/kotlin/com/beust/klaxon/Debug.kt:5"], "reads": ["klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:308", "klaxon/src/main/kotlin/com/beust/klaxon/KlaxonParser.kt:229", "klaxon/src/main/kotlin/com/beust/klaxon/Lexer.kt:215"]},
-  {"key": "KlaxonSettings.serializeNull", "kind": "runtime setting default", "value": true, "declared_in": ["klaxon/src/main/kotlin/com/beust/klaxon/KlaxonSettings.kt:9"], "reads": ["klaxon/src/main/kotlin/com/beust/klaxon/DefaultConverter.kt:86", "klaxon/src/main/kotlin/com/beust/klaxon/JsonObjectConverter.kt:212"]},
-  {"key": "artifactory_user", "kind": "environment key or Gradle property in unused gradle/publishing-jcenter.gradle", "declared_in": ["gradle/publishing-jcenter.gradle:35"], "reads": ["gradle/publishing-jcenter.gradle:44", "gradle/publishing-jcenter.gradle:57"]},
-  {"key": "artifactory_password", "kind": "secret environment key or Gradle property in unused gradle/publishing-jcenter.gradle", "declared_in": ["gradle/publishing-jcenter.gradle:36"], "reads": ["gradle/publishing-jcenter.gradle:45", "gradle/publishing-jcenter.gradle:58"]},
-  {"key": "artifactory_contextUrl", "kind": "environment key or Gradle property in unused gradle/publishing-jcenter.gradle", "declared_in": ["gradle/publishing-jcenter.gradle:37"], "reads": ["gradle/publishing-jcenter.gradle:39"]},
-  {"key": "local.properties", "kind": "untracked properties file read for bintray.user and bintray.apikey in unused gradle/publishing-jcenter.gradle", "declared_in": ["gradle/publishing-jcenter.gradle:9", ".gitignore:1"], "reads": ["gradle/publishing-jcenter.gradle:13", "gradle/publishing-jcenter.gradle:14"]}
- ],
- "gaps": [
-  {"what": "no HTTP routes, web pages, or runtime network services exist: Klaxon is a pure in-process JVM JSON library", "class": "note"},
-  {"what": "buildSrc/src/main/kotlin/KlaxonConfig.kt defines KOTLIN_VERSION (1.6.0) and KLAXON_VERSION (5.7-SNAPSHOT) outside the root and subproject build scripts, and kotlin(\"stdlib\"), kotlin(\"reflect\"), kotlin(\"test\") inherit 1.6.0 from the Kotlin Gradle plugin without inline versions", "class": "version_indirect"},
-  {"what": "build.gradle.kts and klaxon/build.gradle.kts declare dependencies inside listOf(...).forEach { ... } loops rather than literal implementation(\"group:name:version\") calls", "class": "computed_dependencies"},
-  {"what": "klaxon/src/main/java/com/beust/klaxon holds four Kotlin source files (Json.kt, KlaxonJsonProvider.kt, PathMatcher.kt, TypeFor.kt) alongside KlaxonDoc.java; the Kotlin Gradle plugin compiles src/main/java as part of the main source set", "class": "custom_source_roots"},
-  {"what": "kobalt/src/Build.kt (Kobalt 1.0.129, kobaltw, kobaltw.bat) is a legacy parallel build defining the same klaxon and klaxon-jackson roots with older, conflicting versions (Klaxon 5.0.14-SNAPSHOT, Kotlin 1.3.70, TestNG 6.13.1, AssertJ 3.5.2, javac 1.7); it is commented out in .travis.yml:8 and unused by GitHub Actions", "class": "secondary_build_system"},
-  {"what": "gradle/publishing.gradle, gradle/publishing-maven.gradle, and gradle/publishing-jcenter.gradle are legacy Groovy scripts copied from TestNG and never applied by any .gradle.kts build file", "class": "unused_configuration"},
-  {"what": "klaxon-jackson has no test directory of its own: Parser.jackson() is tested from klaxon-root (src/test/kotlin/com/beust/klaxon/KlaxonTest.kt and TestTypes.kt)", "class": "tests_in_parent_module"},
-  {"what": "klaxon-jackson/build.gradle.kts does not configure maven-publish; only :klaxon defines a MavenPublication for ./gradlew publish", "class": "note"},
-  {"what": "no Gradle dependency lockfile (gradle.lockfile) exists in the repository", "class": "no_lockfile"},
-  {"what": "KlaxonJsonProvider.kt is entirely commented out, KlaxonDoc.java is a dummy Javadoc class, translate.js is an empty 0-byte file, Issue122Test.kt has no @Test methods, and MapTest.bigFile is disabled (@Test(enabled = false)) because /data.json sits in root src/test/resources rather than klaxon/src/test/resources", "class": "dead_or_disabled_code"},
-  {"what": "Klaxon.toJsonString (Klaxon.kt:278-281), JsonObjectConverter (JsonObjectConverter.kt:82, 127, 135, 237), and JsonValue (JsonValue.kt:194) invoke converter methods, constructors, setters, fields, and TypeAdapter instances via Kotlin and Java reflection", "class": "dynamic_dispatch"},
-  {"what": "the root project sets group org.gradle.kotlin.dsl.samples.multiproject and version 1.0 in build.gradle.kts:8-10, whereas klaxon/build.gradle.kts:16-19 overrides group to com.beust and version to KLAXON_VERSION (5.7-SNAPSHOT) inside :klaxon", "class": "note"}
- ]
 }

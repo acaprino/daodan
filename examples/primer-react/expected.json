@@ -1,0 +1,2594 @@
+{
+  "languages": [
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "package-lock.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "turbo.json",
+      "language": "JSON"
+    },
+    {
+      "path": "packages/react/.storybook/main.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/react/src/index.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/react/src/Button/Button.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "packages/react/src/Button/ButtonBase.module.css",
+      "language": "CSS"
+    },
+    {
+      "path": "examples/theming/src/app/layout.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "examples/theming/src/app/api/color-preference/route.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "examples/codesandbox/src/main.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "packages/mcp/bin/mcp.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "script/build-docs",
+      "language": "Shell"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "contributor-docs/CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "contributor-docs/testing.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "primer",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "script",
+        "e2e"
+      ],
+      "depends_on": [],
+      "config": {
+        "nested_modules": [
+          "examples/codesandbox",
+          "examples/nextjs",
+          "examples/theming",
+          "packages/canvas",
+          "packages/doc-gen",
+          "packages/mcp",
+          "packages/postcss-preset-primer",
+          "packages/react",
+          "packages/react-compiler-check",
+          "packages/rolldown-plugin-import-css",
+          "packages/rolldown-plugin-preserve-directives",
+          "packages/styled-react",
+          "packages/vitest-config"
+        ]
+      }
+    },
+    {
+      "name": "codesandbox",
+      "kind": "npm-package",
+      "root": "examples/codesandbox",
+      "manifest": "examples/codesandbox/package.json",
+      "source_roots": [
+        "examples/codesandbox/src"
+      ],
+      "depends_on": [
+        "@primer/react",
+        "@primer/styled-react"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/codesandbox/src/main.tsx"
+        ]
+      }
+    },
+    {
+      "name": "example-nextjs",
+      "kind": "npm-package",
+      "root": "examples/nextjs",
+      "manifest": "examples/nextjs/package.json",
+      "source_roots": [
+        "examples/nextjs/src"
+      ],
+      "depends_on": [
+        "@primer/react",
+        "@primer/styled-react"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/nextjs/src/app/layout.tsx"
+        ]
+      }
+    },
+    {
+      "name": "example-theming",
+      "kind": "npm-package",
+      "root": "examples/theming",
+      "manifest": "examples/theming/package.json",
+      "source_roots": [
+        "examples/theming/src"
+      ],
+      "depends_on": [
+        "@primer/react"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/theming/src/app/layout.tsx"
+        ]
+      }
+    },
+    {
+      "name": "@primer/react-canvas",
+      "kind": "npm-package",
+      "root": "packages/canvas",
+      "manifest": "packages/canvas/package.json",
+      "source_roots": [
+        "packages/canvas/src"
+      ],
+      "depends_on": [
+        "@primer/react"
+      ]
+    },
+    {
+      "name": "@primer/doc-gen",
+      "kind": "npm-package",
+      "root": "packages/doc-gen",
+      "manifest": "packages/doc-gen/package.json",
+      "source_roots": [
+        "packages/doc-gen/src",
+        "packages/doc-gen/bin"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "@primer/mcp",
+      "kind": "npm-package",
+      "root": "packages/mcp",
+      "manifest": "packages/mcp/package.json",
+      "source_roots": [
+        "packages/mcp/src",
+        "packages/mcp/bin"
+      ],
+      "depends_on": [
+        "@primer/react",
+        "@primer/vitest-config"
+      ],
+      "config": {
+        "entry_files": [
+          "packages/mcp/bin/mcp.js"
+        ]
+      }
+    },
+    {
+      "name": "postcss-preset-primer",
+      "kind": "npm-package",
+      "root": "packages/postcss-preset-primer",
+      "manifest": "packages/postcss-preset-primer/package.json",
+      "source_roots": [
+        "packages/postcss-preset-primer/src"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "@primer/react",
+      "kind": "npm-package",
+      "root": "packages/react",
+      "manifest": "packages/react/package.json",
+      "source_roots": [
+        "packages/react/src",
+        "packages/react/script",
+        "packages/react/.storybook"
+      ],
+      "depends_on": [
+        "@primer/doc-gen",
+        "@primer/react-compiler-check",
+        "postcss-preset-primer",
+        "rolldown-plugin-import-css",
+        "rolldown-plugin-preserve-directives"
+      ],
+      "config": {
+        "entry_files": [
+          "packages/react/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@primer/react-compiler-check",
+      "kind": "npm-package",
+      "root": "packages/react-compiler-check",
+      "manifest": "packages/react-compiler-check/package.json",
+      "source_roots": [
+        "packages/react-compiler-check/src"
+      ],
+      "depends_on": [
+        "@primer/vitest-config"
+      ]
+    },
+    {
+      "name": "rolldown-plugin-import-css",
+      "kind": "npm-package",
+      "root": "packages/rolldown-plugin-import-css",
+      "manifest": "packages/rolldown-plugin-import-css/package.json",
+      "source_roots": [
+        "packages/rolldown-plugin-import-css/src"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "rolldown-plugin-preserve-directives",
+      "kind": "npm-package",
+      "root": "packages/rolldown-plugin-preserve-directives",
+      "manifest": "packages/rolldown-plugin-preserve-directives/package.json",
+      "source_roots": [
+        "packages/rolldown-plugin-preserve-directives/src"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "@primer/styled-react",
+      "kind": "npm-package",
+      "root": "packages/styled-react",
+      "manifest": "packages/styled-react/package.json",
+      "source_roots": [
+        "packages/styled-react/src",
+        "packages/styled-react/script",
+        "packages/styled-react/.storybook"
+      ],
+      "depends_on": [
+        "@primer/react",
+        "postcss-preset-primer",
+        "rolldown-plugin-preserve-directives"
+      ],
+      "config": {
+        "entry_files": [
+          "packages/styled-react/src/index.tsx"
+        ]
+      }
+    },
+    {
+      "name": "@primer/vitest-config",
+      "kind": "npm-package",
+      "root": "packages/vitest-config",
+      "manifest": "packages/vitest-config/package.json",
+      "source_roots": [
+        "packages/vitest-config/src"
+      ],
+      "depends_on": []
+    }
+  ],
+  "workspace": {
+    "tool": "npm",
+    "root": ".",
+    "members": [
+      "examples/codesandbox",
+      "examples/nextjs",
+      "examples/theming",
+      "packages/canvas",
+      "packages/doc-gen",
+      "packages/mcp",
+      "packages/postcss-preset-primer",
+      "packages/react",
+      "packages/react-compiler-check",
+      "packages/rolldown-plugin-import-css",
+      "packages/rolldown-plugin-preserve-directives",
+      "packages/styled-react",
+      "packages/vitest-config"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": "^22.18 || ^24.11 || >=26",
+      "declared_in": "package.json#engines.node"
+    },
+    {
+      "tool": "npm",
+      "version": "11.16.0",
+      "declared_in": "package.json#packageManager"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "primer",
+      "name": "@babel/core",
+      "scope": "dev",
+      "declared": "^8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@babel/eslint-parser",
+      "scope": "dev",
+      "declared": "8.0.7",
+      "resolved": "8.0.7",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@changesets/changelog-github",
+      "scope": "dev",
+      "declared": "^1.0.0",
+      "resolved": "1.0.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@changesets/cli",
+      "scope": "dev",
+      "declared": "^3.0.0",
+      "resolved": "3.0.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@eslint-react/eslint-plugin",
+      "scope": "dev",
+      "declared": "^1.52.6",
+      "resolved": "1.52.6",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@eslint/compat",
+      "scope": "dev",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@eslint/eslintrc",
+      "scope": "dev",
+      "declared": "^3.3.7",
+      "resolved": "3.3.7",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@eslint/js",
+      "scope": "dev",
+      "declared": "^10.0.1",
+      "resolved": "10.0.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@github-ui/storybook-addon-performance-panel",
+      "scope": "dev",
+      "declared": "1.1.4",
+      "resolved": "1.1.4",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@github/axe-github",
+      "scope": "dev",
+      "declared": "0.7.0",
+      "resolved": "0.7.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@github/markdownlint-github",
+      "scope": "dev",
+      "declared": "^0.8.0",
+      "resolved": "0.8.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@github/mini-throttle",
+      "scope": "dev",
+      "declared": "2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@github/prettier-config",
+      "scope": "dev",
+      "declared": "0.0.6",
+      "resolved": "0.0.6",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@mdx-js/react",
+      "scope": "dev",
+      "declared": "1.6.22",
+      "resolved": "1.6.22",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@playwright/test",
+      "scope": "dev",
+      "declared": "1.64.1",
+      "resolved": "1.64.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@prettier/sync",
+      "scope": "dev",
+      "declared": "0.5.5",
+      "resolved": "0.5.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@primer/stylelint-config",
+      "scope": "dev",
+      "declared": "13.5.0",
+      "resolved": "13.5.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@size-limit/preset-big-lib",
+      "scope": "dev",
+      "declared": "11.2.0",
+      "resolved": "11.2.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "26.0.0",
+      "resolved": "26.0.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@types/semver",
+      "scope": "dev",
+      "declared": "^7.7.1",
+      "resolved": "7.7.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@vitest/browser",
+      "scope": "dev",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@vitest/browser-playwright",
+      "scope": "dev",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "@vitest/eslint-plugin",
+      "scope": "dev",
+      "declared": "^1.6.27",
+      "resolved": "1.6.27",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "change-case",
+      "scope": "dev",
+      "declared": "^5.4.4",
+      "resolved": "5.4.4",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "doctoc",
+      "scope": "dev",
+      "declared": "^2.5.0",
+      "resolved": "2.5.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^10.15.0",
+      "resolved": "10.15.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-import-resolver-typescript",
+      "scope": "dev",
+      "declared": "3.7.0",
+      "resolved": "3.7.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-clsx",
+      "scope": "dev",
+      "declared": "^0.1.0",
+      "resolved": "0.1.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-github",
+      "scope": "dev",
+      "declared": "^6.1.2",
+      "resolved": "6.1.2",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-jsx-a11y",
+      "scope": "dev",
+      "declared": "^6.10.2",
+      "resolved": "6.10.2",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-mdx",
+      "scope": "dev",
+      "declared": "3.10.1",
+      "resolved": "3.10.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-playwright",
+      "scope": "dev",
+      "declared": "^2.12.2",
+      "resolved": "2.12.2",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-prettier",
+      "scope": "dev",
+      "declared": "^5.5.7",
+      "resolved": "5.5.7",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-primer-react",
+      "scope": "dev",
+      "declared": "^9.4.0",
+      "resolved": "9.4.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-react",
+      "scope": "dev",
+      "declared": "^7.35.5",
+      "resolved": "7.37.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-react-hooks",
+      "scope": "dev",
+      "declared": "^7.1.1",
+      "resolved": "7.1.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-react-refresh",
+      "scope": "dev",
+      "declared": "^0.5.8",
+      "resolved": "0.5.8",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-react-you-might-not-need-an-effect",
+      "scope": "dev",
+      "declared": "1.1.0",
+      "resolved": "1.1.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-ssr-friendly",
+      "scope": "dev",
+      "declared": "1.3.0",
+      "resolved": "1.3.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-storybook",
+      "scope": "dev",
+      "declared": "10.6.8",
+      "resolved": "10.6.8",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "eslint-plugin-testing-library",
+      "scope": "dev",
+      "declared": "^7.16.3",
+      "resolved": "7.16.3",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "fast-glob",
+      "scope": "dev",
+      "declared": "^3.3.3",
+      "resolved": "3.3.3",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "globals",
+      "scope": "dev",
+      "declared": "^16.2.0",
+      "resolved": "16.5.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "markdownlint-cli2",
+      "scope": "dev",
+      "declared": "^0.23.0",
+      "resolved": "0.23.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "markdownlint-cli2-formatter-pretty",
+      "scope": "dev",
+      "declared": "^0.0.8",
+      "resolved": "0.0.8",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "prettier",
+      "scope": "dev",
+      "declared": "3.4.2",
+      "resolved": "3.4.2",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "size-limit",
+      "scope": "dev",
+      "declared": "11.2.0",
+      "resolved": "11.2.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "storybook",
+      "scope": "dev",
+      "declared": "10.6.5",
+      "resolved": "10.6.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "stylelint",
+      "scope": "dev",
+      "declared": "17.4.0",
+      "resolved": "17.4.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "turbo",
+      "scope": "dev",
+      "declared": "^2.9.18",
+      "resolved": "2.9.18",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "typescript-eslint",
+      "scope": "dev",
+      "declared": "^8.59.1",
+      "resolved": "8.59.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "vite",
+      "scope": "dev",
+      "declared": "^8.3.4",
+      "resolved": "8.3.4",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "primer",
+      "name": "yargs",
+      "scope": "dev",
+      "declared": "^18.0.0",
+      "resolved": "18.0.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "examples/codesandbox/package.json#dependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "examples/codesandbox/package.json#dependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "@types/react",
+      "scope": "dev",
+      "declared": "^18.3.11",
+      "resolved": "18.3.11",
+      "declared_in": "examples/codesandbox/package.json#devDependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "@types/react-dom",
+      "scope": "dev",
+      "declared": "^18.3.0",
+      "resolved": "18.3.1",
+      "declared_in": "examples/codesandbox/package.json#devDependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "@vitejs/plugin-react",
+      "scope": "dev",
+      "declared": "^6.0.2",
+      "resolved": "6.1.1",
+      "declared_in": "examples/codesandbox/package.json#devDependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "styled-components",
+      "scope": "dev",
+      "declared": "5.x",
+      "resolved": "5.3.11",
+      "declared_in": "examples/codesandbox/package.json#devDependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "examples/codesandbox/package.json#devDependencies"
+    },
+    {
+      "unit": "codesandbox",
+      "name": "vite",
+      "scope": "dev",
+      "declared": "^8.3.4",
+      "resolved": "8.3.4",
+      "declared_in": "examples/codesandbox/package.json#devDependencies"
+    },
+    {
+      "unit": "example-nextjs",
+      "name": "next",
+      "scope": "runtime",
+      "declared": "^16.4.6",
+      "resolved": "16.4.6",
+      "declared_in": "examples/nextjs/package.json#dependencies"
+    },
+    {
+      "unit": "example-nextjs",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.8",
+      "resolved": "19.2.8",
+      "declared_in": "examples/nextjs/package.json#dependencies"
+    },
+    {
+      "unit": "example-nextjs",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.8",
+      "resolved": "19.2.8",
+      "declared_in": "examples/nextjs/package.json#dependencies"
+    },
+    {
+      "unit": "example-nextjs",
+      "name": "typescript",
+      "scope": "runtime",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "examples/nextjs/package.json#dependencies"
+    },
+    {
+      "unit": "example-nextjs",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "examples/nextjs/package.json#devDependencies"
+    },
+    {
+      "unit": "example-theming",
+      "name": "@primer/octicons-react",
+      "scope": "runtime",
+      "declared": "^19.28.1",
+      "resolved": "19.28.1",
+      "declared_in": "examples/theming/package.json#dependencies"
+    },
+    {
+      "unit": "example-theming",
+      "name": "clsx",
+      "scope": "runtime",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "examples/theming/package.json#dependencies"
+    },
+    {
+      "unit": "example-theming",
+      "name": "next",
+      "scope": "runtime",
+      "declared": "^16.4.6",
+      "resolved": "16.4.6",
+      "declared_in": "examples/theming/package.json#dependencies"
+    },
+    {
+      "unit": "example-theming",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.8",
+      "resolved": "19.2.8",
+      "declared_in": "examples/theming/package.json#dependencies"
+    },
+    {
+      "unit": "example-theming",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.8",
+      "resolved": "19.2.8",
+      "declared_in": "examples/theming/package.json#dependencies"
+    },
+    {
+      "unit": "example-theming",
+      "name": "typescript",
+      "scope": "runtime",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "examples/theming/package.json#dependencies"
+    },
+    {
+      "unit": "example-theming",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "examples/theming/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react-canvas",
+      "name": "@primer/primitives",
+      "scope": "dev",
+      "declared": "11.x",
+      "resolved": "11.5.1",
+      "declared_in": "packages/canvas/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react-canvas",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "^6.1.3",
+      "resolved": "6.1.3",
+      "declared_in": "packages/canvas/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react-canvas",
+      "name": "rolldown",
+      "scope": "dev",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "declared_in": "packages/canvas/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react-canvas",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/canvas/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "@types/signale",
+      "scope": "runtime",
+      "declared": "^1.4.7",
+      "resolved": "1.4.7",
+      "declared_in": "packages/doc-gen/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "@types/yargs",
+      "scope": "runtime",
+      "declared": "^17.0.33",
+      "resolved": "17.0.33",
+      "declared_in": "packages/doc-gen/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "prettier",
+      "scope": "runtime",
+      "declared": "^3.4.2",
+      "resolved": "3.4.2",
+      "declared_in": "packages/doc-gen/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "signale",
+      "scope": "runtime",
+      "declared": "^1.4.0",
+      "resolved": "1.4.0",
+      "declared_in": "packages/doc-gen/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "typescript",
+      "scope": "runtime",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/doc-gen/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "yargs",
+      "scope": "runtime",
+      "declared": "^18.0.0",
+      "resolved": "18.0.0",
+      "declared_in": "packages/doc-gen/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "^6.0.1",
+      "resolved": "6.1.3",
+      "declared_in": "packages/doc-gen/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "rolldown",
+      "scope": "dev",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "declared_in": "packages/doc-gen/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "rolldown-plugin-dts",
+      "scope": "dev",
+      "declared": "^0.26.0",
+      "resolved": "0.26.0",
+      "declared_in": "packages/doc-gen/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/doc-gen",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/doc-gen/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "@modelcontextprotocol/client",
+      "scope": "runtime",
+      "declared": "^2.3.0",
+      "resolved": "2.3.0",
+      "declared_in": "packages/mcp/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "@modelcontextprotocol/server",
+      "scope": "runtime",
+      "declared": "^2.3.0",
+      "resolved": "2.3.0",
+      "declared_in": "packages/mcp/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "@primer/octicons",
+      "scope": "runtime",
+      "declared": "^19.15.5",
+      "resolved": "19.15.5",
+      "declared_in": "packages/mcp/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "@primer/primitives",
+      "scope": "runtime",
+      "declared": "10.x || 11.x",
+      "resolved": "11.5.1",
+      "declared_in": "packages/mcp/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "cheerio",
+      "scope": "runtime",
+      "declared": "^1.0.0",
+      "resolved": "1.1.2",
+      "declared_in": "packages/mcp/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "turndown",
+      "scope": "runtime",
+      "declared": "^7.2.0",
+      "resolved": "7.2.0",
+      "declared_in": "packages/mcp/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "zod",
+      "scope": "runtime",
+      "declared": "^4.6.6",
+      "resolved": "4.6.6",
+      "declared_in": "packages/mcp/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "@modelcontextprotocol/inspector",
+      "scope": "dev",
+      "declared": "^0.16.6",
+      "resolved": "0.16.6",
+      "declared_in": "packages/mcp/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "@types/turndown",
+      "scope": "dev",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "packages/mcp/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "^6.0.1",
+      "resolved": "6.1.3",
+      "declared_in": "packages/mcp/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "rolldown",
+      "scope": "dev",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "declared_in": "packages/mcp/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "rolldown-plugin-dts",
+      "scope": "dev",
+      "declared": "^0.26.0",
+      "resolved": "0.26.0",
+      "declared_in": "packages/mcp/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/mcp",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/mcp/package.json#devDependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "@csstools/postcss-global-data",
+      "scope": "runtime",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "packages/postcss-preset-primer/package.json#dependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "@csstools/postcss-is-pseudo-class",
+      "scope": "runtime",
+      "declared": "^5.0.1",
+      "resolved": "5.0.1",
+      "declared_in": "packages/postcss-preset-primer/package.json#dependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "@github/browserslist-config",
+      "scope": "runtime",
+      "declared": "^1.0.0",
+      "resolved": "1.0.0",
+      "declared_in": "packages/postcss-preset-primer/package.json#dependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "@primer/primitives",
+      "scope": "runtime",
+      "declared": "10.x || 11.x",
+      "resolved": "11.5.1",
+      "declared_in": "packages/postcss-preset-primer/package.json#dependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "glob",
+      "scope": "runtime",
+      "declared": "^14.0.2",
+      "resolved": "14.0.2",
+      "declared_in": "packages/postcss-preset-primer/package.json#dependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "postcss-preset-env",
+      "scope": "runtime",
+      "declared": "^10.1.3",
+      "resolved": "10.1.3",
+      "declared_in": "packages/postcss-preset-primer/package.json#dependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "@types/postcss-mixins",
+      "scope": "dev",
+      "declared": "9.0.5",
+      "resolved": "9.0.5",
+      "declared_in": "packages/postcss-preset-primer/package.json#devDependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "cssnano",
+      "scope": "dev",
+      "declared": "^7.0.7",
+      "resolved": "7.0.7",
+      "declared_in": "packages/postcss-preset-primer/package.json#devDependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "postcss",
+      "scope": "dev",
+      "declared": "^8.5.25",
+      "resolved": "8.5.30",
+      "declared_in": "packages/postcss-preset-primer/package.json#devDependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "postcss-custom-properties-fallback",
+      "scope": "dev",
+      "declared": "^1.0.2",
+      "resolved": "1.0.2",
+      "declared_in": "packages/postcss-preset-primer/package.json#devDependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "postcss-mixins",
+      "scope": "dev",
+      "declared": "^12.1.2",
+      "resolved": "12.1.2",
+      "declared_in": "packages/postcss-preset-primer/package.json#devDependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/postcss-preset-primer/package.json#devDependencies"
+    },
+    {
+      "unit": "postcss-preset-primer",
+      "name": "postcss",
+      "scope": "peer",
+      "declared": "^8.5.25",
+      "resolved": null,
+      "declared_in": "packages/postcss-preset-primer/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@github/mini-throttle",
+      "scope": "runtime",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@github/relative-time-element",
+      "scope": "runtime",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@lit-labs/react",
+      "scope": "runtime",
+      "declared": "1.2.1",
+      "resolved": "1.2.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@oddbird/popover-polyfill",
+      "scope": "runtime",
+      "declared": "^0.7.3",
+      "resolved": "0.7.3",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@primer/behaviors",
+      "scope": "runtime",
+      "declared": "^1.10.3",
+      "resolved": "1.10.3",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@primer/live-region-element",
+      "scope": "runtime",
+      "declared": "^0.8.1",
+      "resolved": "0.8.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@primer/octicons-react",
+      "scope": "runtime",
+      "declared": "^19.28.1",
+      "resolved": "19.28.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@primer/primitives",
+      "scope": "runtime",
+      "declared": "10.x || 11.x",
+      "resolved": "11.5.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@tanstack/react-virtual",
+      "scope": "runtime",
+      "declared": "^3.13.18",
+      "resolved": "3.13.18",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "clsx",
+      "scope": "runtime",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "color2k",
+      "scope": "runtime",
+      "declared": "^2.0.3",
+      "resolved": "2.0.3",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "deepmerge",
+      "scope": "runtime",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "focus-visible",
+      "scope": "runtime",
+      "declared": "^5.2.1",
+      "resolved": "5.2.1",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "history",
+      "scope": "runtime",
+      "declared": "^5.0.0",
+      "resolved": "5.3.0",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "lodash.isempty",
+      "scope": "runtime",
+      "declared": "^4.4.0",
+      "resolved": "4.4.0",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "lodash.isobject",
+      "scope": "runtime",
+      "declared": "^3.0.2",
+      "resolved": "3.0.2",
+      "declared_in": "packages/react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@actions/core",
+      "scope": "dev",
+      "declared": "1.11.1",
+      "resolved": "1.11.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/cli",
+      "scope": "dev",
+      "declared": "8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/core",
+      "scope": "dev",
+      "declared": "8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/generator",
+      "scope": "dev",
+      "declared": "8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/parser",
+      "scope": "dev",
+      "declared": "8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/plugin-transform-nullish-coalescing-operator",
+      "scope": "dev",
+      "declared": "8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/plugin-transform-optional-chaining",
+      "scope": "dev",
+      "declared": "8.0.5",
+      "resolved": "8.0.5",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/plugin-transform-modules-commonjs",
+      "scope": "dev",
+      "declared": "8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/preset-react",
+      "scope": "dev",
+      "declared": "8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/preset-typescript",
+      "scope": "dev",
+      "declared": "8.0.7",
+      "resolved": "8.0.7",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@babel/types",
+      "scope": "dev",
+      "declared": "8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@figma/code-connect",
+      "scope": "dev",
+      "declared": "1.3.2",
+      "resolved": "1.3.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@primer/css",
+      "scope": "dev",
+      "declared": "^21.5.1",
+      "resolved": "21.5.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@rolldown/plugin-babel",
+      "scope": "dev",
+      "declared": "^0.3.0",
+      "resolved": "0.3.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@storybook/addon-a11y",
+      "scope": "dev",
+      "declared": "10.6.2",
+      "resolved": "10.6.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@storybook/addon-docs",
+      "scope": "dev",
+      "declared": "10.6.2",
+      "resolved": "10.6.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@storybook/addon-links",
+      "scope": "dev",
+      "declared": "10.6.2",
+      "resolved": "10.6.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@storybook/addon-mcp",
+      "scope": "dev",
+      "declared": "^10.6.2",
+      "resolved": "10.6.5",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@storybook/icons",
+      "scope": "dev",
+      "declared": "^2.2.0",
+      "resolved": "2.2.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@storybook/react-vite",
+      "scope": "dev",
+      "declared": "10.6.2",
+      "resolved": "10.6.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@testing-library/dom",
+      "scope": "dev",
+      "declared": "^10.4.0",
+      "resolved": "10.4.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@testing-library/jest-dom",
+      "scope": "dev",
+      "declared": "^6.4.5",
+      "resolved": "6.9.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@testing-library/react",
+      "scope": "dev",
+      "declared": "^16.3.0",
+      "resolved": "16.3.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@testing-library/react-hooks",
+      "scope": "dev",
+      "declared": "^8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@testing-library/user-event",
+      "scope": "dev",
+      "declared": "^14.5.2",
+      "resolved": "14.6.8",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/lodash.groupby",
+      "scope": "dev",
+      "declared": "4.6.9",
+      "resolved": "4.6.9",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/lodash.isempty",
+      "scope": "dev",
+      "declared": "4.4.9",
+      "resolved": "4.4.9",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/lodash.isobject",
+      "scope": "dev",
+      "declared": "3.0.9",
+      "resolved": "3.0.9",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/lodash.keyby",
+      "scope": "dev",
+      "declared": "4.6.9",
+      "resolved": "4.6.9",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "26.0.0",
+      "resolved": "26.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/react",
+      "scope": "dev",
+      "declared": "18.3.11",
+      "resolved": "18.3.11",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/react-dom",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/react-is",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@vitejs/plugin-react",
+      "scope": "dev",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "afterframe",
+      "scope": "dev",
+      "declared": "^1.0.2",
+      "resolved": "1.0.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "ajv",
+      "scope": "dev",
+      "declared": "8.18.0",
+      "resolved": "8.18.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "axe-core",
+      "scope": "dev",
+      "declared": "4.9.1",
+      "resolved": "4.9.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "babel-plugin-add-react-displayname",
+      "scope": "dev",
+      "declared": "0.0.5",
+      "resolved": "0.0.5",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "babel-plugin-dev-expression",
+      "scope": "dev",
+      "declared": "0.2.3",
+      "resolved": "0.2.3",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "babel-plugin-macros",
+      "scope": "dev",
+      "declared": "3.1.0",
+      "resolved": "3.1.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "babel-plugin-open-source",
+      "scope": "dev",
+      "declared": "1.3.4",
+      "resolved": "1.3.4",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "babel-plugin-transform-replace-expressions",
+      "scope": "dev",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "chalk",
+      "scope": "dev",
+      "declared": "^5.4.1",
+      "resolved": "5.4.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "change-case",
+      "scope": "dev",
+      "declared": "5.4.4",
+      "resolved": "5.4.4",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "concurrently",
+      "scope": "dev",
+      "declared": "9.1.2",
+      "resolved": "9.1.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "copyfiles",
+      "scope": "dev",
+      "declared": "2.4.1",
+      "resolved": "2.4.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "cross-env",
+      "scope": "dev",
+      "declared": "7.0.3",
+      "resolved": "7.0.3",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "fast-glob",
+      "scope": "dev",
+      "declared": "3.3.2",
+      "resolved": "3.3.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "filesize",
+      "scope": "dev",
+      "declared": "10.1.6",
+      "resolved": "10.1.6",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "front-matter",
+      "scope": "dev",
+      "declared": "4.0.2",
+      "resolved": "4.0.2",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "gzip-size",
+      "scope": "dev",
+      "declared": "6.0.0",
+      "resolved": "6.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "jscodeshift",
+      "scope": "dev",
+      "declared": "0.15.0",
+      "resolved": "0.15.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "lodash.groupby",
+      "scope": "dev",
+      "declared": "4.6.0",
+      "resolved": "4.6.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "lodash.keyby",
+      "scope": "dev",
+      "declared": "4.6.0",
+      "resolved": "4.6.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "markdownlint",
+      "scope": "dev",
+      "declared": "^0.38.0",
+      "resolved": "0.38.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "mdast-util-from-markdown",
+      "scope": "dev",
+      "declared": "2.0.1",
+      "resolved": "2.0.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "mdast-util-frontmatter",
+      "scope": "dev",
+      "declared": "2.0.1",
+      "resolved": "2.0.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "mdast-util-mdx",
+      "scope": "dev",
+      "declared": "3.0.0",
+      "resolved": "3.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "mdast-util-to-string",
+      "scope": "dev",
+      "declared": "4.0.0",
+      "resolved": "4.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "micromark-extension-frontmatter",
+      "scope": "dev",
+      "declared": "2.0.0",
+      "resolved": "2.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "micromark-extension-mdxjs",
+      "scope": "dev",
+      "declared": "3.0.0",
+      "resolved": "3.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "oxc-transform-react",
+      "scope": "dev",
+      "declared": "^0.157.0",
+      "resolved": "0.157.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "publint",
+      "scope": "dev",
+      "declared": "^0.3.15",
+      "resolved": "0.3.15",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react-compiler-runtime",
+      "scope": "dev",
+      "declared": "^1.0.0",
+      "resolved": "1.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react-dom",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react-intersection-observer",
+      "scope": "dev",
+      "declared": "^10.0.3",
+      "resolved": "10.0.3",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react-is",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "recast",
+      "scope": "dev",
+      "declared": "0.23.7",
+      "resolved": "0.23.7",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "5.0.5",
+      "resolved": "5.0.5",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "rolldown",
+      "scope": "dev",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "rolldown-plugin-dts",
+      "scope": "dev",
+      "declared": "^0.26.0",
+      "resolved": "0.26.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "storybook",
+      "scope": "dev",
+      "declared": "10.6.5",
+      "resolved": "10.6.5",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "terser",
+      "scope": "dev",
+      "declared": "5.36.0",
+      "resolved": "5.36.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "ts-toolbelt",
+      "scope": "dev",
+      "declared": "9.6.0",
+      "resolved": "9.6.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "tsx",
+      "scope": "dev",
+      "declared": "4.20.3",
+      "resolved": "4.20.3",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "typed-css-modules",
+      "scope": "dev",
+      "declared": "^0.9.1",
+      "resolved": "0.9.1",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "typescript-plugin-css-modules",
+      "scope": "dev",
+      "declared": "^5.3.0",
+      "resolved": "5.3.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "unist-util-find",
+      "scope": "dev",
+      "declared": "3.0.0",
+      "resolved": "3.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "unist-util-find-before",
+      "scope": "dev",
+      "declared": "4.0.0",
+      "resolved": "4.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "unist-util-flat-filter",
+      "scope": "dev",
+      "declared": "2.0.0",
+      "resolved": "2.0.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "vitest-plugin-rsc",
+      "scope": "dev",
+      "declared": "^0.3.0",
+      "resolved": "0.3.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "yaml",
+      "scope": "dev",
+      "declared": "2.7.0",
+      "resolved": "2.7.0",
+      "declared_in": "packages/react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/react",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/react-dom",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "@types/react-is",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react-dom",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/react",
+      "name": "react-is",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/react-compiler-check",
+      "name": "oxc-parser",
+      "scope": "runtime",
+      "declared": "^0.157.0",
+      "resolved": "0.157.0",
+      "declared_in": "packages/react-compiler-check/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react-compiler-check",
+      "name": "oxc-transform-react",
+      "scope": "runtime",
+      "declared": "^0.157.0",
+      "resolved": "0.157.0",
+      "declared_in": "packages/react-compiler-check/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/react-compiler-check",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/react-compiler-check/package.json#devDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-import-css",
+      "name": "postcss",
+      "scope": "dev",
+      "declared": "^8.5.25",
+      "resolved": "8.5.30",
+      "declared_in": "packages/rolldown-plugin-import-css/package.json#devDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-import-css",
+      "name": "postcss-modules",
+      "scope": "dev",
+      "declared": "^6.0.0",
+      "resolved": "6.0.1",
+      "declared_in": "packages/rolldown-plugin-import-css/package.json#devDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-import-css",
+      "name": "rolldown",
+      "scope": "dev",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "declared_in": "packages/rolldown-plugin-import-css/package.json#devDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-import-css",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/rolldown-plugin-import-css/package.json#devDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-import-css",
+      "name": "postcss",
+      "scope": "peer",
+      "declared": "^8.5.25",
+      "resolved": null,
+      "declared_in": "packages/rolldown-plugin-import-css/package.json#peerDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-import-css",
+      "name": "postcss-modules",
+      "scope": "peer",
+      "declared": "^6.0.0",
+      "resolved": null,
+      "declared_in": "packages/rolldown-plugin-import-css/package.json#peerDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-preserve-directives",
+      "name": "rolldown",
+      "scope": "dev",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "declared_in": "packages/rolldown-plugin-preserve-directives/package.json#devDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-preserve-directives",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/rolldown-plugin-preserve-directives/package.json#devDependencies"
+    },
+    {
+      "unit": "rolldown-plugin-preserve-directives",
+      "name": "rolldown",
+      "scope": "peer",
+      "declared": "^1.2.16",
+      "resolved": null,
+      "declared_in": "packages/rolldown-plugin-preserve-directives/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@styled-system/css",
+      "scope": "runtime",
+      "declared": "^5.1.5",
+      "resolved": "5.1.5",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@styled-system/props",
+      "scope": "runtime",
+      "declared": "^5.1.5",
+      "resolved": "5.1.5",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@styled-system/theme-get",
+      "scope": "runtime",
+      "declared": "^5.1.2",
+      "resolved": "5.1.2",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/styled-system",
+      "scope": "runtime",
+      "declared": "^5.1.23",
+      "resolved": "5.1.24",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/styled-system__css",
+      "scope": "runtime",
+      "declared": "^5.0.16",
+      "resolved": "5.0.21",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/styled-system__theme-get",
+      "scope": "runtime",
+      "declared": "^5.0.1",
+      "resolved": "5.0.4",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "clsx",
+      "scope": "runtime",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "deepmerge",
+      "scope": "runtime",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "focus-visible",
+      "scope": "runtime",
+      "declared": "^5.2.1",
+      "resolved": "5.2.1",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "styled-system",
+      "scope": "runtime",
+      "declared": "^5.1.5",
+      "resolved": "5.1.5",
+      "declared_in": "packages/styled-react/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@babel/core",
+      "scope": "dev",
+      "declared": "^8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@babel/preset-react",
+      "scope": "dev",
+      "declared": "^8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@babel/preset-typescript",
+      "scope": "dev",
+      "declared": "^8.0.7",
+      "resolved": "8.0.7",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@primer/primitives",
+      "scope": "dev",
+      "declared": "10.x || 11.x",
+      "resolved": "11.5.1",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@rolldown/plugin-babel",
+      "scope": "dev",
+      "declared": "^0.3.0",
+      "resolved": "0.3.0",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@storybook/react-vite",
+      "scope": "dev",
+      "declared": "10.6.2",
+      "resolved": "10.6.2",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/react",
+      "scope": "dev",
+      "declared": "18.3.11",
+      "resolved": "18.3.11",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/react-dom",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/styled-components",
+      "scope": "dev",
+      "declared": "^5.1.26",
+      "resolved": "5.1.34",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@vitejs/plugin-react",
+      "scope": "dev",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "babel-plugin-styled-components",
+      "scope": "dev",
+      "declared": "2.4.0",
+      "resolved": "2.4.0",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "oxc-transform-react",
+      "scope": "dev",
+      "declared": "^0.157.0",
+      "resolved": "0.157.0",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "publint",
+      "scope": "dev",
+      "declared": "^0.3.15",
+      "resolved": "0.3.15",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "react",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "react-compiler-runtime",
+      "scope": "dev",
+      "declared": "^1.0.0",
+      "resolved": "1.0.0",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "react-dom",
+      "scope": "dev",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "rimraf",
+      "scope": "dev",
+      "declared": "^6.0.1",
+      "resolved": "6.1.3",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "rolldown",
+      "scope": "dev",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "rolldown-plugin-dts",
+      "scope": "dev",
+      "declared": "^0.26.0",
+      "resolved": "0.26.0",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "styled-components",
+      "scope": "dev",
+      "declared": "5.3.11",
+      "resolved": "5.3.11",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "tsx",
+      "scope": "dev",
+      "declared": "4.20.3",
+      "resolved": "4.20.3",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/styled-react/package.json#devDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@primer/react",
+      "scope": "peer",
+      "declared": "*",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/react",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/react-dom",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/react-is",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "@types/styled-components",
+      "scope": "peer",
+      "declared": "^5.1.11",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "react",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "react-dom",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "react-is",
+      "scope": "peer",
+      "declared": "18.x || 19.x",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/styled-react",
+      "name": "styled-components",
+      "scope": "peer",
+      "declared": "5.x",
+      "resolved": null,
+      "declared_in": "packages/styled-react/package.json#peerDependencies"
+    },
+    {
+      "unit": "@primer/vitest-config",
+      "name": "vitest-fail-on-console",
+      "scope": "runtime",
+      "declared": "^0.10.1",
+      "resolved": "0.10.1",
+      "declared_in": "packages/vitest-config/package.json#dependencies"
+    },
+    {
+      "unit": "@primer/vitest-config",
+      "name": "vitest",
+      "scope": "peer",
+      "declared": "^5.0.0",
+      "resolved": null,
+      "declared_in": "packages/vitest-config/package.json#peerDependencies"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "React",
+      "unit": "@primer/react",
+      "evidence": "packages/react/src/Button/Button.tsx#L1"
+    },
+    {
+      "name": "Storybook",
+      "unit": "@primer/react",
+      "evidence": "packages/react/.storybook/main.ts#L33"
+    },
+    {
+      "name": "Next.js",
+      "unit": "example-theming",
+      "evidence": "examples/theming/src/app/api/color-preference/route.ts#L1"
+    },
+    {
+      "name": "Vite",
+      "unit": "codesandbox",
+      "evidence": "examples/codesandbox/vite.config.ts#L1"
+    },
+    {
+      "name": "Vitest",
+      "unit": "primer",
+      "evidence": "vitest.config.mts#L1"
+    },
+    {
+      "name": "Playwright",
+      "unit": "primer",
+      "evidence": "playwright.config.ts#L2"
+    }
+  ],
+  "services": [
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L1"
+    },
+    {
+      "name": "Primer public documentation",
+      "kind": "http",
+      "evidence": "packages/mcp/src/server.ts#L150"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "Build and test commands use npm workspaces, host recipes and Playwright browsers."
+  },
+  "traps": [
+    "The private root starts Storybook through the @primer/react workspace. Its default build excludes example apps.",
+    "The root build:docs commands generate static Storybook artifacts under docs/public, with no separate docs package manifest.",
+    "The standard npm lockfile links the example packages to workspace copies of Primer. Published peer declarations remain consumer obligations.",
+    "CI tests React 18 and React 19. Browser snapshots and automated accessibility use Playwright separately from Vitest."
+  ]
+}

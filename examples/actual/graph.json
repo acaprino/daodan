@@ -54,7 +54,10 @@
       "test": {
         "command": "lage test --continue",
         "declared_in": "package.json"
-      }
+      },
+      "runnable": false,
+      "type": "workspace",
+      "description": "Yarn workspace root of Actual Budget with the lage, lint and packaging scripts for its packages."
     },
     {
       "name": "@actual-app/api",
@@ -86,7 +89,10 @@
       "test": {
         "command": "vitest --run",
         "declared_in": "packages/api/package.json"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Node API package that loads the Actual engine to read and change budgets from code."
     },
     {
       "name": "@actual-app/ci-actions",
@@ -110,7 +116,10 @@
       "test": {
         "command": "vitest --run",
         "declared_in": "packages/ci-actions/package.json"
-      }
+      },
+      "runnable": false,
+      "type": "tooling",
+      "description": "Scripts of the repository's CI workflows: release notes, migration checks, package versions and bundle stats."
     },
     {
       "name": "@actual-app/cli",
@@ -141,7 +150,10 @@
       "test": {
         "command": "vitest --run",
         "declared_in": "packages/cli/package.json"
-      }
+      },
+      "runnable": true,
+      "type": "cli",
+      "description": "Command line of Actual Budget that reads and changes budgets on a sync server through the API."
     },
     {
       "name": "@actual-app/components",
@@ -178,7 +190,10 @@
       "test": {
         "command": "ENV=web vitest --run -c vitest.web.config.ts",
         "declared_in": "packages/component-library/package.json"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "React component library of the Actual interface, with its icons and Storybook catalogue."
     },
     {
       "name": "@actual-app/crdt",
@@ -203,7 +218,10 @@
       "test": {
         "command": "vitest --run",
         "declared_in": "packages/crdt/package.json"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "CRDT primitives of Actual's sync: Merkle trie, timestamps and protobuf messages."
     },
     {
       "name": "@actual-app/web",
@@ -253,7 +271,10 @@
       "test": {
         "command": "vitest --run",
         "declared_in": "packages/desktop-client/package.json"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React web client of Actual Budget, also the page loaded by the desktop and mobile shells."
     },
     {
       "name": "desktop-electron",
@@ -289,7 +310,10 @@
       "test": {
         "command": "vitest --run",
         "declared_in": "packages/desktop-electron/package.json"
-      }
+      },
+      "runnable": true,
+      "type": "webview",
+      "description": "Electron desktop shell of Actual that runs the engine and the embedded server and loads the web client."
     },
     {
       "name": "docs",
@@ -317,7 +341,10 @@
         "declared_in": "packages/docs/package.json",
         "port": null
       },
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "docs",
+      "description": "Docusaurus documentation site of Actual Budget."
     },
     {
       "name": "eslint-plugin-actual",
@@ -338,7 +365,10 @@
       "test": {
         "command": "vitest --run",
         "declared_in": "packages/eslint-plugin-actual/package.json"
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Custom lint rules of the repository for ESLint and oxlint."
     },
     {
       "name": "@actual-app/core",
@@ -376,7 +406,10 @@
       "test": {
         "command": "npm-run-all -cp 'test:*'",
         "declared_in": "packages/loot-core/package.json"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Budgeting engine of Actual (loot-core): database, sync, rules, importers and the server handlers the clients call."
     },
     {
       "name": "mobile-client",
@@ -398,7 +431,10 @@
         "declared_in": "packages/mobile-client/package.json",
         "port": 3001
       },
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "workspace",
+      "description": "Capacitor project that stages the web client and holds the Android and iOS native shells with their scripts."
     },
     {
       "name": null,
@@ -427,7 +463,10 @@
         "google-services"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root Gradle project of the Android shell."
     },
     {
       "name": "app",
@@ -455,7 +494,10 @@
         "espresso"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "android",
+      "description": "Android app of Actual: the Capacitor activity that hosts the web client."
     },
     {
       "name": null,
@@ -483,7 +525,10 @@
         "fastlane"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "ios",
+      "description": "iOS app of Actual: the Capacitor Xcode project that hosts the web client."
     },
     {
       "name": "plugins-service",
@@ -501,7 +546,10 @@
         "workbox"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "plugin",
+      "description": "Service worker loaded by the web client to serve plugin files."
     },
     {
       "name": "@actual-app/sync-server",
@@ -558,7 +606,10 @@
       "test": {
         "command": "NODE_ENV=test NODE_OPTIONS='--experimental-vm-modules --trace-warnings' vitest --run",
         "declared_in": "packages/sync-server/package.json"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Express sync server of Actual that stores budget files, syncs changes, links banks and serves the web client."
     },
     {
       "name": "@actual-app/vite-plugin-peggy",
@@ -575,7 +626,10 @@
         "peggy"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "plugin",
+      "description": "Vite plugin that compiles Peggy grammars into ES modules."
     }
   ],
   "module_edges": [

@@ -56,7 +56,10 @@
         "declared_in": "package.json:21",
         "runner": "jest",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root package of AnythingLLM: the scripts that set up, start, test and lint the server, the frontend and the collector, with the Jest tests run from here."
     },
     {
       "name": "anything-llm-server",
@@ -96,6 +99,11 @@
         "qdrant",
         "weaviate",
         "milvus",
+        "astra-db",
+        "mysql",
+        "mssql",
+        "elevenlabs",
+        "transformers",
         "langchain",
         "openai",
         "anthropic",
@@ -117,7 +125,10 @@
         "command": "yarn dev",
         "declared_in": "server/package.json:13",
         "port": 3001
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Express and Prisma API server of AnythingLLM: endpoints to process or create content for chatting, workspaces, agents and vector storage."
     },
     {
       "name": "anything-llm-frontend",
@@ -157,7 +168,10 @@
         "command": "yarn dev",
         "declared_in": "frontend/package.json:8",
         "port": 3000
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React and Vite web interface of AnythingLLM."
     },
     {
       "name": "anything-llm-document-collector",
@@ -201,7 +215,10 @@
         "command": "yarn dev",
         "declared_in": "collector/package.json:13",
         "port": 8888
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Document collector server: Express endpoints that parse files and links into documents for the server."
     },
     {
       "name": "anythingllm",
@@ -217,7 +234,10 @@
       "technologies": [
         "helm",
         "kubernetes"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Helm chart that deploys the AnythingLLM container on Kubernetes."
     },
     {
       "name": null,
@@ -238,7 +258,10 @@
       "technologies": [
         "terraform",
         "digitalocean"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Terraform configuration that creates a DigitalOcean droplet running the AnythingLLM container."
     }
   ],
   "module_edges": [
@@ -7194,7 +7217,7 @@
   ],
   "gaps": [
     {
-      "what": "All 317 Express routes in server/endpoints/** are registered on apiRouter mounted at /api in server/index.js:98, so full paths span two lines",
+      "what": "About 317 Express routes in server/endpoints/** (routes lists only those a caller of the repository reaches) are registered on apiRouter mounted at /api in server/index.js:98, so full paths span two lines",
       "class": "prefix_elsewhere"
     },
     {
@@ -7206,7 +7229,7 @@
       "class": "dynamic_url"
     },
     {
-      "what": "295 environment variables span 40+ optional LLM providers, 11 vector databases, 14 embedding engines, 7 TTS/STT providers, and 16 web-search engines; config lists core runtime keys while commands.json covers operational/required/security variables and notes the optional provider matrix",
+      "what": "The environment variables span 39 LLM provider adapters (server/utils/AiProviders), 10 vector databases (LanceDB and 9 optional ones), 14 embedding engines, the TTS/STT providers and the agent web-search engines; config lists the core runtime keys while commands.json lists every variable the code or a deployment file reads, 308 in all",
       "class": "dynamic_dispatch"
     },
     {

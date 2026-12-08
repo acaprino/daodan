@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/mher/flower",
+  "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
+  "licence": "BSD-3-Clause",
+  "why": "Single-package Python Tornado web application and REST API monitoring and administering Celery clusters over RabbitMQ and Redis, featuring four OAuth2 identity providers plus HTTP Basic Auth, Prometheus/Grafana observability, local shelve/DBM persistence, and setuptools dynamic requirements loading with -r includes."
+}

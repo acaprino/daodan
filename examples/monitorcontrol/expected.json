@@ -1,0 +1,103 @@
+{
+ "languages": [
+  {"path": "MonitorControl/main.swift", "language": "Swift"},
+  {"path": "MonitorControlHelper/main.swift", "language": "Swift"},
+  {"path": "MonitorControl/Support/Bridging-Header.h", "language": "Objective-C"},
+  {"path": "MonitorControl/Info.plist", "language": "XML Property List"},
+  {"path": "MonitorControl/MonitorControlDebug.entitlements", "language": "XML Property List"},
+  {"path": "MonitorControl/InternetAccessPolicy.plist", "language": "XML Property List"},
+  {"path": "MonitorControl.xcodeproj/project.pbxproj", "language": "OpenStep Property List"},
+  {"path": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme", "language": "XML"},
+  {"path": "MonitorControl/UI/Base.lproj/Main.storyboard", "language": "XML"},
+  {"path": "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved", "language": "JSON"},
+  {"path": "MonitorControl/Assets.xcassets/Contents.json", "language": "JSON"},
+  {"path": ".swiftlint.yml", "language": "YAML"},
+  {"path": ".github/.dependabot.yml", "language": "YAML"},
+  {"path": ".bartycrouch.toml", "language": "TOML"}
+ ],
+ "excluded": [
+  {"path": "README.md", "why": "documentation"},
+  {"path": "License.txt", "why": "documentation"},
+  {"path": ".github/Icon-cropped.png", "why": "binary"},
+  {"path": ".github/MonitorControl Icon.fig", "why": "binary"},
+  {"path": ".github/macos_badge_noborder.png", "why": "binary"},
+  {"path": ".github/pref_1.png", "why": "binary"},
+  {"path": ".github/pref_2.png", "why": "binary"},
+  {"path": ".github/pref_3.png", "why": "binary"},
+  {"path": ".github/pref_4.png", "why": "binary"},
+  {"path": ".github/pref_5.png", "why": "binary"},
+  {"path": ".github/screenshot.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-1024.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-128.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-16.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-256.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-257.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-32.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-33.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-512.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-513.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/AppIcon.appiconset/Icon-64.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_icon_checkmark.imageset/checkmark.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_icon_checkmark.imageset/checkmark@2x.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_icon_keyboard.imageset/icon_keyboard.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_icon_keyboard.imageset/icon_keyboard@2x.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_icon_person.imageset/icon_person.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_icon_person.imageset/icon_person@2x.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_keyboard.imageset/onboarding_keyboard.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_keyboard.imageset/onboarding_keyboard@2x.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_keyboard.imageset/onboarding_keyboard_dark.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/onboarding_keyboard.imageset/onboarding_keyboard_dark@2x.png", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/status.imageset/status.pdf", "why": "binary"},
+  {"path": "MonitorControl/Assets.xcassets/status.imageset/status@2x.pdf", "why": "binary"}
+ ],
+ "units": [
+  {"name": "MonitorControl", "kind": "xcode-target", "root": ".", "manifest": "MonitorControl.xcodeproj/project.pbxproj", "source_roots": ["MonitorControl"], "depends_on": ["MonitorControlHelper"], "config": {"entry_files": ["MonitorControl/main.swift"]}},
+  {"name": "MonitorControlHelper", "kind": "xcode-target", "root": ".", "manifest": "MonitorControl.xcodeproj/project.pbxproj", "source_roots": ["MonitorControlHelper"], "depends_on": [], "config": {"entry_files": ["MonitorControlHelper/main.swift"]}}
+ ],
+ "workspace": null,
+ "toolchains": [
+  {"tool": "swift", "version": "5.5", "declared_in": "MonitorControl.xcodeproj/project.pbxproj#SWIFT_VERSION"},
+  {"tool": "swift", "version": "5.5", "declared_in": ".swift-version"},
+  {"tool": "xcode", "version": "13.0", "declared_in": "MonitorControl.xcodeproj/project.pbxproj#compatibilityVersion"},
+  {"tool": "macos", "version": "10.14", "declared_in": "MonitorControl.xcodeproj/project.pbxproj#MACOSX_DEPLOYMENT_TARGET"}
+ ],
+ "dependencies": [
+  {"unit": "MonitorControl", "name": "MediaKeyTap", "declared": "master", "resolved": "22293b608bb9e7072960a2002d77ebbbdb3ba859", "scope": "runtime", "declared_in": "MonitorControl.xcodeproj/project.pbxproj"},
+  {"unit": "MonitorControl", "name": "Settings", "declared": "main", "resolved": "879ea83a7bbc6dbebf62bed8c547f090146372a6", "scope": "runtime", "declared_in": "MonitorControl.xcodeproj/project.pbxproj"},
+  {"unit": "MonitorControl", "name": "SimplyCoreAudio", "declared": "75970285e2470f12a569cdff68ef5a75498a4646", "resolved": "75970285e2470f12a569cdff68ef5a75498a4646", "scope": "runtime", "declared_in": "MonitorControl.xcodeproj/project.pbxproj"},
+  {"unit": "MonitorControl", "name": "Sparkle", "declared": "2.x", "resolved": "9042c8dbd9c6f6a1bebc2e4c4b878eac6984ddbd", "scope": "runtime", "declared_in": "MonitorControl.xcodeproj/project.pbxproj"}
+ ],
+ "frameworks": [
+  {"name": "AppKit", "unit": "MonitorControl", "evidence": "MonitorControl/main.swift#L3"},
+  {"name": "AppKit", "unit": "MonitorControlHelper", "evidence": "MonitorControlHelper/main.swift#L1"},
+  {"name": "IOKit", "unit": "MonitorControl", "evidence": "MonitorControl/Support/IntelDDC.swift#L5"},
+  {"name": "Carbon", "unit": "MonitorControl", "evidence": "MonitorControl/Support/KeyboardShortcuts.swift#L6"},
+  {"name": "ServiceManagement", "unit": "MonitorControl", "evidence": "MonitorControl/Support/AppDelegate.swift#L8"},
+  {"name": "Sparkle", "unit": "MonitorControl", "evidence": "MonitorControl/Support/AppDelegate.swift#L11"},
+  {"name": "DisplayServices", "unit": "MonitorControl", "evidence": "MonitorControl/Support/Bridging-Header.h#L16"},
+  {"name": "CoreDisplay", "unit": "MonitorControl", "evidence": "MonitorControl/Support/Bridging-Header.h#L14"},
+  {"name": "OSD", "unit": "MonitorControl", "evidence": "MonitorControl.xcodeproj/project.pbxproj#L134"}
+ ],
+ "services": [
+  {"name": "MonitorControl website", "kind": "updates", "evidence": "MonitorControl/Info.plist#L36"},
+  {"name": "GitHub", "kind": "vcs", "evidence": "MonitorControl/InternetAccessPolicy.plist#L31"},
+  {"name": "Open Collective", "kind": "donations", "evidence": "MonitorControl/View Controllers/Preferences/AboutPrefsViewController.swift#L33"}
+ ],
+ "needs": {"container": false, "reason": ""},
+ "traps": [
+  "no Package.swift, Podfile or Cartfile exists: the four SwiftPM packages are XCRemoteSwiftPackageReference entries of MonitorControl.xcodeproj/project.pbxproj and are pinned in MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+  "three packages follow a branch (MediaKeyTap master, Settings main, Sparkle 2.x) and SimplyCoreAudio a fixed revision: no version is written, the revision comes only from Package.resolved",
+  "swift-atomics 0.0.3 is in Package.resolved but is no package reference of the project: it is transitive",
+  "README.md:127 lists sindresorhus/KeyboardShortcuts as a dependency, but the project has no such package reference: MonitorControl/Support/KeyboardShortcuts.swift is an adapted copy compiled into the app",
+  "MonitorControlHelper has no PBXTargetDependency: the main target embeds MonitorControlHelper.app through a copy-files phase to Contents/Library/LoginItems (project.pbxproj:58, 64-67) and the scheme builds it through buildImplicitDependencies",
+  "Assets.xcassets is one file reference in the Resources phases of both targets (project.pbxproj:501, 519): a resource compiled by actool into both apps, not a Swift source",
+  "MACOSX_DEPLOYMENT_TARGET is 10.15 at project level (project.pbxproj:804, 860) and 10.14 in both targets, which win; MARKETING_VERSION is 4.4.0 for the app and 4.1.0 for the helper, and the Sync Version Numbers phase only copies the text $(MARKETING_VERSION) between the two Info.plist files (project.pbxproj:581), so the two versions stay different",
+  "building rewrites tracked files: swiftformat . reformats sources and the helper phases increment CFBundleVersion in both Info.plist files and copy CFBundleShortVersionString from the main one into the helper one with PlistBuddy (project.pbxproj:543, 562, 581)",
+  "the main target's Resources phase copies .github, .swiftformat, .bartycrouch.toml, .swiftlint.yml, .swift-version, .gitignore, README.md and License.txt into the app bundle (project.pbxproj:498-510)",
+  "private macOS frameworks (OSD, CoreDisplay, DisplayServices) are linked from /System/Library/PrivateFrameworks and declared only through MonitorControl/Support/Bridging-Header.h, not through any package",
+  "MonitorControl/MonitorControl.entitlements is named by no build configuration: Debug uses MonitorControlDebug.entitlements and Release none",
+  "the scheme's TestAction has an empty Testables list and there is no CI workflow: .github holds only Dependabot, stale-bot, funding and issue-template files",
+  "Swift sources live in a folder whose name has a space (MonitorControl/View Controllers)"
+ ],
+ "cases": ["targets-as-units", "platform-sdk", "locked-versions", "git-dependency", "transitive-not-direct", "ambiguous-extension", "documentation-tree", "binary-file", "service-from-config", "framework-from-files"]
+}

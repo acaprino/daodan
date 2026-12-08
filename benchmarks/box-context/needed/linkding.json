@@ -1,0 +1,53 @@
+{
+  "case": "linkding",
+  "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+  "needs": [
+    {
+      "units": ["linkding @."],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["make", "serve"],
+      "port": 8000,
+      "declared_in": "Makefile:11",
+      "prepare": {
+        "root": ".",
+        "argv": ["make", "init"],
+        "declared_in": "Makefile:5"
+      }
+    },
+    {
+      "units": ["linkding @."],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["uv", "run", "manage.py", "runserver", "127.0.0.1:8000"],
+      "port": 8000,
+      "declared_in": "Makefile:12",
+      "prepare": {
+        "root": ".",
+        "argv": ["make", "init"],
+        "declared_in": "Makefile:5"
+      }
+    },
+    {
+      "units": ["linkding @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["make", "test"],
+      "port": null,
+      "declared_in": "Makefile:17"
+    },
+    {
+      "units": ["linkding @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "-n", "auto"],
+      "port": null,
+      "declared_in": "Makefile:18"
+    }
+  ],
+  "gaps": []
+}

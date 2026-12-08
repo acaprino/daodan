@@ -1,0 +1,1797 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "flower",
+  "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "pip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:51",
+      "has": "python -m pip install --upgrade pip",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/build.yml:47"
+          }
+        ]
+      },
+      "what": "Upgrades pip in the GitHub Actions build job before installing dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "celery==${{ matrix.celery-version }}",
+        "tornado==${{ matrix.tornado-version }}",
+        "-r",
+        "requirements/dev.txt"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:52",
+      "has": "pip install celery==${{ matrix.celery-version }}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "pip"
+          ],
+          "declared_in": ".github/workflows/build.yml:51"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "requirements/dev.txt",
+            "at": "requirements/dev.txt"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/build.yml:47"
+          },
+          {
+            "name": "pip",
+            "at": ".github/workflows/build.yml:52"
+          }
+        ]
+      },
+      "what": "Installs matrix-selected Celery and Tornado versions plus development and test requirements in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "tests.unit"
+      ],
+      "runner": "unittest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:60",
+      "has": "python -m tests.unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "pip"
+          ],
+          "declared_in": ".github/workflows/build.yml:51"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "celery==${{ matrix.celery-version }}",
+            "tornado==${{ matrix.tornado-version }}",
+            "-r",
+            "requirements/dev.txt"
+          ],
+          "declared_in": ".github/workflows/build.yml:52"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "flower",
+            "--version"
+          ],
+          "declared_in": ".github/workflows/build.yml:59"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/build.yml:47"
+          }
+        ]
+      },
+      "what": "Runs Flower's Tornado AsyncHTTPTestCase and unittest suite across the Python and Celery CI matrix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "tests.unit"
+      ],
+      "runner": "unittest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:25",
+      "has": "python -m tests.unit",
+      "also_in": [
+        "tests/run-unit-tests.sh:4"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "flower",
+            "--version"
+          ],
+          "declared_in": "tox.ini:24"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "requirements/dev.txt",
+            "at": "tox.ini:16"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "tox.ini:25"
+          }
+        ]
+      },
+      "what": "Runs Flower's unit test suite locally via Tox or tests/run-unit-tests.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "--no-cache-dir",
+        "celery[redis]",
+        "/opt/flower"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:10",
+      "has": "RUN pip install --no-cache-dir \"celery[redis]\" /opt/flower && \\",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "Dockerfile:1"
+          },
+          {
+            "name": "pip",
+            "at": "Dockerfile:10"
+          }
+        ]
+      },
+      "what": "Installs Flower and Celery with Redis extras from the checked-out source inside the Docker image.",
+      "note": "Dockerfile copies the repository root to /opt/flower before running this step and uninstalls pip afterward.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "flower"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.rst:51",
+      "has": "$ pip install flower",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "README.rst:51"
+          }
+        ]
+      },
+      "what": "Installs the published flower package via pip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flower",
+      "root": ".build/bootstrap-5.3.8",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scss/build.sh:26",
+      "has": "npm install",
+      "inside": "scss/build.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "scss/build.sh:26"
+          },
+          {
+            "name": "curl",
+            "at": "scss/build.sh:17"
+          },
+          {
+            "name": "unzip",
+            "at": "scss/build.sh:19"
+          }
+        ]
+      },
+      "what": "Installs Bootstrap's Node build dependencies inside the temporary .build/bootstrap-<version> archive directory.",
+      "note": "Runs inside a subshell after scss/build.sh downloads and extracts the Bootstrap source tarball.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": ".build/bootstrap-5.3.8",
+      "argv": [
+        "npx",
+        "--no-install",
+        "sass",
+        "scss/flower.scss",
+        "dist/css/bootstrap.min.css",
+        "--style=compressed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scss/build.sh:27",
+      "has": "npx --no-install sass scss/flower.scss dist/css/bootstrap.min.css --style=compressed",
+      "inside": "scss/build.sh",
+      "before": [
+        {
+          "root": ".build/bootstrap-5.3.8",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "scss/build.sh:26"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "scss/flower.scss",
+            "at": "scss/build.sh:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "scss/build.sh:27"
+          }
+        ]
+      },
+      "what": "Compiles Flower's custom Bootstrap SCSS theme into minified bootstrap.min.css and its sourcemap.",
+      "note": "Executed inside .build/bootstrap-<version>; scss/build.sh copies the output to flower/static/css/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": ".build/bootstrap-5.3.8",
+      "argv": [
+        "npm",
+        "run",
+        "js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scss/build.sh:28",
+      "has": "npm run js",
+      "inside": "scss/build.sh",
+      "before": [
+        {
+          "root": ".build/bootstrap-5.3.8",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "scss/build.sh:26"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "scss/build.sh:28"
+          }
+        ]
+      },
+      "what": "Builds bootstrap.bundle.min.js and its sourcemap from the downloaded Bootstrap source.",
+      "note": "Executed inside .build/bootstrap-<version>; scss/build.sh copies the output to flower/static/js/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:52",
+      "has": "html:",
+      "configured_in": "docs/conf.py:34",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements/docs.txt",
+            "at": ".readthedocs.yaml:16"
+          }
+        ],
+        "tools": [
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:6"
+          }
+        ]
+      },
+      "what": "Builds Flower's Sphinx HTML documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flower",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "celery",
+        "flower"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:36",
+      "has": "CMD [\"celery\", \"flower\"]",
+      "port": 5555,
+      "port_in": "Dockerfile:19",
+      "needs": {
+        "services": [
+          {
+            "name": "redis",
+            "at": "docker-compose.yml:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Starts the Flower Tornado web UI and REST API server on port 5555 (container default command).",
+      "note": "Container WORKDIR is $FLOWER_DATA_DIR (/data); accepts Celery broker flags or FLOWER_* environment variables.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flower",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "celery",
+        "-A",
+        "tasks",
+        "flower"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:41",
+      "has": "command: celery -A tasks flower",
+      "port": 5555,
+      "port_in": "docker-compose.yml:46",
+      "needs": {
+        "services": [
+          {
+            "name": "redis",
+            "at": "docker-compose.yml:53"
+          },
+          {
+            "name": "worker",
+            "at": "docker-compose.yml:52"
+          }
+        ],
+        "env": [
+          {
+            "name": "CELERY_BROKER_URL",
+            "at": "docker-compose.yml:48"
+          },
+          {
+            "name": "CELERY_RESULT_BACKEND",
+            "at": "docker-compose.yml:49"
+          },
+          {
+            "name": "FLOWER_UNAUTHENTICATED_API",
+            "at": "docker-compose.yml:50"
+          }
+        ],
+        "files": [
+          {
+            "name": "examples/tasks.py",
+            "at": "docker-compose.yml:43"
+          }
+        ]
+      },
+      "what": "Starts Flower against the example Celery app in the Docker Compose monitoring stack.",
+      "note": "In docker-compose.yml, ./examples is mounted at /data and working_dir is /data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flower",
+      "interface": "Web application",
+      "surface": "web",
+      "root": "examples",
+      "argv": [
+        "celery",
+        "-A",
+        "tasks.app",
+        "flower"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.rst:66",
+      "has": "$ celery -A tasks.app flower",
+      "port": 5555,
+      "port_in": "README.rst:68",
+      "needs": {
+        "services": [
+          {
+            "name": "redis",
+            "at": "examples/tasks.py:9"
+          }
+        ],
+        "files": [
+          {
+            "name": "examples/tasks.py",
+            "at": "README.rst:76"
+          }
+        ]
+      },
+      "what": "Starts Flower locally against examples/tasks.py on default port 5555.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:1",
+      "has": "services:",
+      "ports": [
+        {
+          "service": "flower",
+          "port": 5555,
+          "port_in": "docker-compose.yml:46"
+        },
+        {
+          "service": "redis",
+          "port": 6379,
+          "port_in": "docker-compose.yml:5"
+        },
+        {
+          "service": "prometheus",
+          "port": 9090,
+          "port_in": "docker-compose.yml:11"
+        },
+        {
+          "service": "grafana",
+          "port": 3000,
+          "port_in": "docker-compose.yml:25"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "docker-compose.yml",
+            "at": "docker-compose.yml:1"
+          },
+          {
+            "name": "prometheus.yml",
+            "at": "docker-compose.yml:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yml:1"
+          }
+        ]
+      },
+      "what": "Starts the complete local monitoring stack: Redis, example Celery worker, Flower web UI/API, Prometheus, and Grafana.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "flower",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "-m",
+        "flower",
+        "flower",
+        "--debug"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 5555,
+      "port_in": "flower/options.py:10",
+      "rests_on": [
+        "flower/__main__.py:9",
+        "flower/command.py:36",
+        "flower/options.py:10",
+        "flower/options.py:16",
+        "flower/command.py:122"
+      ],
+      "why": "No debugger configuration is declared for Flower; Python's standard debugpy attach runs flower/__main__.py with Tornado's --debug flag enabled.",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "setup.py:57"
+          }
+        ]
+      },
+      "what": "Starts Flower under debugpy on port 5678 with Tornado debug logging and autoreload enabled.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "FLOWER_UNAUTHENTICATED_API",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "flower/views/__init__.py:23",
+      "required": false,
+      "feature": "unauthenticated REST API access and wildcard CORS",
+      "default_in": "flower/views/__init__.py:23",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:50",
+          "how": "literal"
+        }
+      ],
+      "what": "Allows /api/* requests and wildcard CORS headers without Basic Auth or OAuth2 when set to a truthy value."
+    },
+    {
+      "name": "FLOWER_PORT",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:10"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:10",
+      "set_in": [],
+      "what": "TCP port for the Flower Tornado HTTP server (default 5555)."
+    },
+    {
+      "name": "FLOWER_ADDRESS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:12"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:12",
+      "set_in": [],
+      "what": "Bind IP/interface address for the Flower HTTP server."
+    },
+    {
+      "name": "FLOWER_UNIX_SOCKET",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:14"
+      ],
+      "required": false,
+      "feature": "Unix domain socket listener",
+      "default_in": "flower/options.py:14",
+      "set_in": [],
+      "what": "Unix socket path to bind instead of a TCP port."
+    },
+    {
+      "name": "FLOWER_DEBUG",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:16"
+      ],
+      "required": false,
+      "feature": "Tornado debug mode and detailed 500 error traces",
+      "default_in": "flower/options.py:16",
+      "set_in": [],
+      "what": "Enables Tornado debug mode, autoreload, and verbose debug logging."
+    },
+    {
+      "name": "FLOWER_INSPECT_TIMEOUT",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:18"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:18",
+      "set_in": [],
+      "what": "Timeout in milliseconds for Celery worker inspect calls (default 1000.0)."
+    },
+    {
+      "name": "FLOWER_AUTH",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:20"
+      ],
+      "required": false,
+      "feature": "OAuth2 email authorization",
+      "default_in": "flower/options.py:20",
+      "set_in": [],
+      "what": "Allowed email pattern (exact, pipe-delimited, or single wildcard) granting OAuth2 access."
+    },
+    {
+      "name": "FLOWER_BASIC_AUTH",
+      "secret": true,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:22"
+      ],
+      "required": false,
+      "feature": "HTTP Basic authentication",
+      "default_in": "flower/options.py:22",
+      "set_in": [],
+      "what": "Comma-separated username:password credentials enabling HTTP Basic Auth."
+    },
+    {
+      "name": "FLOWER_OAUTH2_KEY",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/command.py:133",
+        "flower/options.py:24"
+      ],
+      "required": false,
+      "feature": "OAuth2 sign-in",
+      "default_in": "flower/options.py:24",
+      "set_in": [],
+      "what": "OAuth2 client ID for Google, GitHub, GitLab, or Okta authentication."
+    },
+    {
+      "name": "FLOWER_OAUTH2_SECRET",
+      "secret": true,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/command.py:134",
+        "flower/options.py:26"
+      ],
+      "required": false,
+      "feature": "OAuth2 sign-in",
+      "default_in": "flower/options.py:26",
+      "set_in": [],
+      "what": "OAuth2 client secret for Google, GitHub, GitLab, or Okta authentication."
+    },
+    {
+      "name": "FLOWER_OAUTH2_REDIRECT_URI",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/command.py:135",
+        "flower/options.py:28"
+      ],
+      "required": false,
+      "feature": "OAuth2 sign-in",
+      "default_in": "flower/options.py:28",
+      "set_in": [],
+      "what": "OAuth2 callback redirect URI registered with the identity provider."
+    },
+    {
+      "name": "FLOWER_GITHUB_OAUTH_DOMAIN",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "flower/views/auth.py:112",
+      "required": false,
+      "feature": "GitHub Enterprise OAuth2 sign-in",
+      "default_in": "flower/views/auth.py:113",
+      "set_in": [],
+      "what": "GitHub OAuth host domain (default github.com; uses /api/v3 for Enterprise)."
+    },
+    {
+      "name": "FLOWER_GITLAB_OAUTH_DOMAIN",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "flower/views/auth.py:200",
+      "required": false,
+      "feature": "self-hosted GitLab OAuth2 sign-in",
+      "default_in": "flower/views/auth.py:201",
+      "set_in": [],
+      "what": "GitLab OAuth host domain (default gitlab.com)."
+    },
+    {
+      "name": "FLOWER_GITLAB_AUTH_ALLOWED_GROUPS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "flower/views/auth.py:248",
+      "required": false,
+      "feature": "GitLab group-based authorization",
+      "default_in": "flower/views/auth.py:248",
+      "set_in": [],
+      "what": "Comma-separated GitLab group full paths required for GitLab OAuth2 access."
+    },
+    {
+      "name": "FLOWER_GITLAB_MIN_ACCESS_LEVEL",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "flower/views/auth.py:267",
+      "required": false,
+      "feature": "GitLab group-based authorization",
+      "default_in": "flower/views/auth.py:267",
+      "set_in": [],
+      "what": "Minimum GitLab group access level required when allowed groups are configured (default 20)."
+    },
+    {
+      "name": "FLOWER_OAUTH2_OKTA_BASE_URL",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "flower/views/auth.py:295",
+      "required": false,
+      "feature": "Okta OAuth2 sign-in",
+      "default_in": null,
+      "set_in": [],
+      "what": "Okta authorization server base URL for OktaLoginHandler (/v1/authorize, /v1/token, /v1/userinfo)."
+    },
+    {
+      "name": "FLOWER_AUTH_PROVIDER",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:66"
+      ],
+      "required": false,
+      "feature": "OAuth2 sign-in",
+      "default_in": "flower/options.py:66",
+      "set_in": [],
+      "what": "Dotted class path of the Tornado login handler (Google, GitHub, GitLab, Okta, or custom)."
+    },
+    {
+      "name": "FLOWER_COOKIE_SECRET",
+      "secret": true,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:54"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:54",
+      "set_in": [],
+      "what": "HMAC secret key for signing Tornado secure cookies (defaults to a random 64-byte token per process)."
+    },
+    {
+      "name": "FLOWER_BROKER_API",
+      "secret": true,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:40"
+      ],
+      "required": false,
+      "feature": "RabbitMQ HTTP Management API inspection",
+      "default_in": "flower/options.py:40",
+      "set_in": [],
+      "what": "RabbitMQ Management HTTP API URL (may include username and password) used to inspect AMQP queues."
+    },
+    {
+      "name": "FLOWER_MAX_WORKERS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:30"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:30",
+      "set_in": [],
+      "what": "Maximum number of Celery workers kept in memory in EventsState (default 5000)."
+    },
+    {
+      "name": "FLOWER_MAX_TASKS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:32"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:32",
+      "set_in": [],
+      "what": "Maximum number of Celery tasks kept in memory in EventsState (default 100000)."
+    },
+    {
+      "name": "FLOWER_DB",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:34"
+      ],
+      "required": false,
+      "feature": "persistent state storage",
+      "default_in": "flower/options.py:34",
+      "set_in": [],
+      "what": "Path prefix of the local shelve/DBM persistence file (default flower)."
+    },
+    {
+      "name": "FLOWER_PERSISTENT",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:36"
+      ],
+      "required": false,
+      "feature": "persistent state storage",
+      "default_in": "flower/options.py:36",
+      "set_in": [],
+      "what": "Enables saving and restoring EventsState across restarts using shelve."
+    },
+    {
+      "name": "FLOWER_STATE_SAVE_INTERVAL",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:38"
+      ],
+      "required": false,
+      "feature": "periodic persistent state snapshots",
+      "default_in": "flower/options.py:38",
+      "set_in": [],
+      "what": "Interval in milliseconds between periodic shelve state saves when persistent mode is enabled (0 disables periodic saves)."
+    },
+    {
+      "name": "FLOWER_CA_CERTS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:42"
+      ],
+      "required": false,
+      "feature": "HTTPS/TLS server",
+      "default_in": "flower/options.py:42",
+      "set_in": [],
+      "what": "Path to SSL/TLS CA certificates file passed to Tornado HTTPServer."
+    },
+    {
+      "name": "FLOWER_CERTFILE",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:44"
+      ],
+      "required": false,
+      "feature": "HTTPS/TLS server",
+      "default_in": "flower/options.py:44",
+      "set_in": [],
+      "what": "Path to SSL/TLS certificate file (must be paired with FLOWER_KEYFILE)."
+    },
+    {
+      "name": "FLOWER_KEYFILE",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:46"
+      ],
+      "required": false,
+      "feature": "HTTPS/TLS server",
+      "default_in": "flower/options.py:46",
+      "set_in": [],
+      "what": "Path to SSL/TLS private key file (must be paired with FLOWER_CERTFILE)."
+    },
+    {
+      "name": "FLOWER_XHEADERS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:48"
+      ],
+      "required": false,
+      "feature": "reverse proxy header handling",
+      "default_in": "flower/options.py:48",
+      "set_in": [],
+      "what": "Enables Tornado support for X-Real-Ip and X-Scheme reverse proxy headers."
+    },
+    {
+      "name": "FLOWER_AUTO_REFRESH",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:50"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:50",
+      "set_in": [],
+      "what": "Toggles automatic periodic polling of the workers dashboard table (default True)."
+    },
+    {
+      "name": "FLOWER_PURGE_OFFLINE_WORKERS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:52"
+      ],
+      "required": false,
+      "feature": "offline worker pruning",
+      "default_in": "flower/options.py:52",
+      "set_in": [],
+      "what": "Time in seconds after which offline workers are hidden from the UI and purged from Prometheus metrics."
+    },
+    {
+      "name": "FLOWER_CONF",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:56"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:56",
+      "set_in": [],
+      "what": "Path to the Python configuration file loaded at startup (default flowerconfig.py)."
+    },
+    {
+      "name": "FLOWER_ENABLE_EVENTS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:58"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:58",
+      "set_in": [],
+      "what": "Controls whether Flower periodically broadcasts enable_events to Celery workers (default True)."
+    },
+    {
+      "name": "FLOWER_FORMAT_TASK",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:60"
+      ],
+      "required": false,
+      "feature": "custom task display formatting",
+      "default_in": "flower/options.py:60",
+      "set_in": [],
+      "what": "Custom task formatter option defined in flower/options.py (configured as a callable via flowerconfig.py)."
+    },
+    {
+      "name": "FLOWER_NATURAL_TIME",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:62"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:62",
+      "set_in": [],
+      "what": "Displays task timestamps in relative humanize/moment natural-time format."
+    },
+    {
+      "name": "FLOWER_TASKS_COLUMNS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:64"
+      ],
+      "required": false,
+      "default_in": "flower/options.py:64",
+      "set_in": [],
+      "what": "Comma-separated ordered column slugs shown on the /tasks page."
+    },
+    {
+      "name": "FLOWER_URL_PREFIX",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:67"
+      ],
+      "required": false,
+      "feature": "reverse proxy base URL prefix",
+      "default_in": null,
+      "set_in": [],
+      "what": "Base URL prefix prepended to all Tornado routes, login_url, and static_url_prefix."
+    },
+    {
+      "name": "FLOWER_TASK_RUNTIME_METRIC_BUCKETS",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:68"
+      ],
+      "required": false,
+      "feature": "custom Prometheus histogram buckets",
+      "default_in": "flower/options.py:68",
+      "set_in": [],
+      "what": "Comma-separated latency bucket boundaries for the flower_task_runtime_seconds Prometheus histogram."
+    },
+    {
+      "name": "FLOWER_READ_ONLY",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flower/command.py:66",
+        "flower/options.py:70"
+      ],
+      "required": false,
+      "feature": "read-only UI and API mode",
+      "default_in": "flower/options.py:70",
+      "set_in": [],
+      "what": "Disables all mutating worker and task control actions in the UI and REST API."
+    },
+    {
+      "name": "FLOWER_DATA_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:22",
+        "Dockerfile:24",
+        "Dockerfile:34"
+      ],
+      "required": false,
+      "default_in": "Dockerfile:21",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Container working directory and volume mount path (/data) for Flower state and example app files."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Dockerfile:16",
+      "required": false,
+      "default_in": "Dockerfile:16",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces unbuffered Python stdout/stderr in the Flower Docker container."
+    },
+    {
+      "name": "PYTHONHASHSEED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Dockerfile:16",
+      "required": false,
+      "default_in": "Dockerfile:16",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables randomized Python hash seeds in the Flower Docker container."
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Dockerfile:16",
+      "required": false,
+      "default_in": "Dockerfile:16",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Prevents Python from writing .pyc bytecode files in the Flower Docker container."
+    },
+    {
+      "name": "PWD",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "flower/utils/__init__.py:34",
+      "required": false,
+      "default_in": "flower/utils/__init__.py:34",
+      "set_in": [],
+      "what": "Logical working directory used by abs_path when resolving relative TLS certificate and key file paths (falls back to os.getcwd())."
+    },
+    {
+      "name": "CELERY_BROKER_URL",
+      "secret": true,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/tasks.py:9",
+      "required": false,
+      "default_in": "examples/tasks.py:9",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:34",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Celery broker connection URL (may contain credentials) for the example worker and Flower compose service."
+    },
+    {
+      "name": "CELERY_RESULT_BACKEND",
+      "secret": true,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/tasks.py:10",
+      "required": false,
+      "default_in": "examples/tasks.py:10",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:35",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:49",
+          "how": "literal"
+        }
+      ],
+      "what": "Celery result backend URL (may contain credentials) for the example worker and Flower compose service."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "units": [
+        "flower"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:22",
+        "docker-compose.yml:36",
+        "tests/call-tasks.sh:5"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:22",
+          "how": "reference"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:36",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/call-tasks.sh:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Python module search path exposing examples/tasks.py to the Docker image, worker container, and task-calling script."
+    },
+    {
+      "name": "GF_AUTH_ANONYMOUS_ENABLED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker-compose.yml:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables anonymous dashboard access in the Docker Compose Grafana service."
+    },
+    {
+      "name": "GF_AUTH_ANONYMOUS_ORG_ROLE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker-compose.yml:18",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Assigns the Grafana organization role for anonymous users in Docker Compose."
+    },
+    {
+      "name": "GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker-compose.yml:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Sets the provisioned Celery monitoring JSON file as Grafana's default home dashboard in Docker Compose."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker.yml:48",
+        ".github/workflows/docker.yml:86"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:48",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:86",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub account username secret used by GitHub Actions to authenticate image pushes."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker.yml:49",
+        ".github/workflows/docker.yml:87"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:49",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:87",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub access token secret used by GitHub Actions to publish mher/flower images."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web application",
+      "unit": "flower",
+      "method": "basic",
+      "at": "flower/views/__init__.py:129",
+      "has": "basic_auth = self.application.options.basic_auth",
+      "checked_at": "flower/views/__init__.py:138",
+      "account": {
+        "from": "none",
+        "env": [
+          "FLOWER_BASIC_AUTH"
+        ],
+        "at": "flower/options.py:22"
+      },
+      "needed_for": [
+        "HTTP Basic authentication on web and API requests"
+      ],
+      "what": "Optional HTTP Basic Authentication for browser UI requests when --basic_auth / FLOWER_BASIC_AUTH is configured."
+    },
+    {
+      "interface": null,
+      "unit": "flower",
+      "method": "basic",
+      "at": "flower/api/__init__.py:19",
+      "has": "if not (self.application.options.basic_auth or self.application.options.auth) and not self.unauthenticated_api:",
+      "checked_at": "flower/views/__init__.py:138",
+      "account": {
+        "from": "none",
+        "env": [
+          "FLOWER_BASIC_AUTH"
+        ],
+        "at": "flower/options.py:22"
+      },
+      "needed_for": [
+        "HTTP Basic authentication on web and API requests",
+        "Remote task execution and result retrieval via REST API",
+        "Task query and abort via REST API"
+      ],
+      "what": "HTTP Basic Authentication for headless REST API clients (required unless FLOWER_UNAUTHENTICATED_API is enabled)."
+    },
+    {
+      "interface": "Web application",
+      "unit": "flower",
+      "method": "external provider",
+      "external": "Google OAuth",
+      "at": "flower/views/auth.py:53",
+      "has": "class GoogleAuth2LoginHandler(BaseHandler, OAuth2StateMixin,",
+      "checked_at": "flower/views/auth.py:89",
+      "account": {
+        "from": "external",
+        "env": [
+          "FLOWER_AUTH",
+          "FLOWER_AUTH_PROVIDER",
+          "FLOWER_OAUTH2_KEY",
+          "FLOWER_OAUTH2_SECRET",
+          "FLOWER_OAUTH2_REDIRECT_URI"
+        ],
+        "at": "flower/command.py:132"
+      },
+      "needed_for": [
+        "Google OAuth2 sign-in"
+      ],
+      "what": "Google OAuth2 sign-in checking verified email against FLOWER_AUTH and issuing a signed user cookie."
+    },
+    {
+      "interface": "Web application",
+      "unit": "flower",
+      "method": "external provider",
+      "external": "GitHub OAuth",
+      "at": "flower/views/auth.py:110",
+      "has": "class GithubLoginHandler(BaseHandler, OAuth2StateMixin, tornado.auth.OAuth2Mixin):",
+      "checked_at": "flower/views/auth.py:184",
+      "account": {
+        "from": "external",
+        "env": [
+          "FLOWER_AUTH",
+          "FLOWER_AUTH_PROVIDER",
+          "FLOWER_OAUTH2_KEY",
+          "FLOWER_OAUTH2_SECRET",
+          "FLOWER_OAUTH2_REDIRECT_URI",
+          "FLOWER_GITHUB_OAUTH_DOMAIN"
+        ],
+        "at": "flower/command.py:132"
+      },
+      "needed_for": [
+        "GitHub OAuth2 sign-in"
+      ],
+      "what": "GitHub or GitHub Enterprise OAuth2 sign-in matching verified user emails against FLOWER_AUTH."
+    },
+    {
+      "interface": "Web application",
+      "unit": "flower",
+      "method": "external provider",
+      "external": "GitLab OAuth",
+      "at": "flower/views/auth.py:198",
+      "has": "class GitLabLoginHandler(BaseHandler, OAuth2StateMixin, tornado.auth.OAuth2Mixin):",
+      "checked_at": "flower/views/auth.py:262",
+      "account": {
+        "from": "external",
+        "env": [
+          "FLOWER_AUTH",
+          "FLOWER_AUTH_PROVIDER",
+          "FLOWER_OAUTH2_KEY",
+          "FLOWER_OAUTH2_SECRET",
+          "FLOWER_OAUTH2_REDIRECT_URI",
+          "FLOWER_GITLAB_OAUTH_DOMAIN",
+          "FLOWER_GITLAB_AUTH_ALLOWED_GROUPS",
+          "FLOWER_GITLAB_MIN_ACCESS_LEVEL"
+        ],
+        "at": "flower/command.py:132"
+      },
+      "needed_for": [
+        "GitLab OAuth2 sign-in with group authorization"
+      ],
+      "what": "GitLab OAuth2 sign-in validating user email and optional allowed GitLab group membership."
+    },
+    {
+      "interface": "Web application",
+      "unit": "flower",
+      "method": "external provider",
+      "external": "Okta OAuth",
+      "at": "flower/views/auth.py:289",
+      "has": "class OktaLoginHandler(BaseHandler, OAuth2StateMixin, tornado.auth.OAuth2Mixin):",
+      "checked_at": "flower/views/auth.py:361",
+      "account": {
+        "from": "external",
+        "env": [
+          "FLOWER_AUTH",
+          "FLOWER_AUTH_PROVIDER",
+          "FLOWER_OAUTH2_KEY",
+          "FLOWER_OAUTH2_SECRET",
+          "FLOWER_OAUTH2_REDIRECT_URI",
+          "FLOWER_OAUTH2_OKTA_BASE_URL"
+        ],
+        "at": "flower/command.py:132"
+      },
+      "needed_for": [
+        "Okta OAuth2 sign-in"
+      ],
+      "what": "Okta OAuth2/OIDC sign-in validating email_verified and matching email against FLOWER_AUTH."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "flower",
+      "what": "Web application has no browser-driven UI tests",
+      "why": "tests/unit/ uses Tornado AsyncHTTPTestCase to test HTTP handlers and HTML/JSON responses, with no Selenium, Playwright, or Cypress browser test suite."
+    },
+    {
+      "class": "other_kind",
+      "unit": "flower",
+      "what": "Linting, load generation, and Docker release commands are outside the five command kinds",
+      "why": "The repository also declares pylint flower --rcfile .pylintrc (.github/workflows/build.yml:64, tox.ini:29), tests/call-tasks.sh and tests/load.py task generators, and the GitHub Actions Docker Hub release workflow (.github/workflows/docker.yml)."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "flower",
+      "what": "No seeded user account exists when HTTP Basic Authentication is enabled",
+      "why": "Flower runs unauthenticated on web pages by default; enabling --basic_auth requires operator-supplied credentials via CLI flags or FLOWER_BASIC_AUTH."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "flower",
+      "what": "OAuth2 sign-in flows require real third-party OAuth2 client credentials",
+      "why": "Google, GitHub, GitLab, and Okta login handlers require externally registered OAuth2 apps and live provider accounts to complete authorization."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "flower",
+      "what": "Default RabbitMQ fallback username/password literals appear in broker helper and README example",
+      "why": "flower/utils/broker.py:55-56 defaults empty RabbitMQ HTTP API credentials to RabbitMQ's built-in guest account and README.rst:62 shows an example amqp:// URL with inline credentials; values are not copied here."
+    }
+  ]
+}

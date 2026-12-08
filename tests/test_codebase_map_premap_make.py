@@ -55,6 +55,19 @@ def test_each_file_a_rule_writes_is_a_unit_with_its_sources_and_edges(tmp_path):
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
+def test_native_goals_include_actions_and_a_target_computed_by_make(tmp_path):
+    [command_file] = build(tmp_path, "sys-make-plain")["command_files"]
+    assert command_file["path"] == "Makefile"
+    nodes = {node["name"]: node for node in command_file["nodes"]}
+    test = nodes["test"]
+    assert (test["id"], test["by"], test["root"], test["call"]) == ("Makefile:test", "tool", ".", ["make", "test"])
+    assert (test["file"], test["line"], test["runs"], test["needs"]) == (
+        "Makefile", 27, [[28, "./$(APP) --self-test"]], ["build/mini"])
+    assert (nodes["all"]["line"], nodes["all"]["needs"]) == (14, ["build/mini"])
+    app = nodes["build/mini"]
+    assert (app["file"], app["line"], app["call"]) == ("Makefile", 17, ["make", "build/mini"])
+
+
 def test_actions_and_steps_are_no_units_and_other_dialects_are_gaps(tmp_path):
     """`prog` links through GNU Make's built-in rule; `all`, `test` and `sublib` write no file of their name, the
     objects are steps of `prog`; `sub/` is its own folder's unit, the recursive make's database left aside;
@@ -79,6 +92,48 @@ def test_a_makefile_the_projects_own_configure_writes_is_read_once_the_configure
         "libdemo.a": (".", "Makefile.in", ["lib.c"], []), "demo": (".", "Makefile.in", ["main.c"], ["libdemo.a"])}
     assert {u["config"]["configure"] for u in units.values()} == {"configure"}
     assert not [g for g in record["gaps"] if g.get("path") == "Makefile.in" or g["kind"].startswith("model_")]
+    assert not [g for g in record["gaps"] if g["kind"] == "command_origin_missing"]
+
+
+def test_the_goals_of_a_makefile_a_configure_writes_are_cited_in_its_makefile_in(tmp_path):
+    """The written Makefile is not in the snapshot: each goal of make's database is the Makefile.in's node at its
+    name's declaration, run as `make <goal>` in the folder."""
+    [listing] = build(tmp_path, "configured")["command_files"]
+    nodes = {node["name"]: node for node in listing["nodes"]}
+    assert (listing["path"], listing["partial"]) == ("Makefile.in", False)
+    assert {name: (nodes[name]["file"], nodes[name]["line"]) for name in ("all", "libdemo.a", "demo", "clean")} == {
+        "all": ("Makefile.in", 3), "libdemo.a": ("Makefile.in", 5), "demo": ("Makefile.in", 11),
+        "clean": ("Makefile.in", 14)}
+    assert (nodes["demo"]["id"], nodes["demo"]["root"], nodes["demo"]["call"]) == (
+        "Makefile.in:demo", ".", ["make", "demo"])
+
+
+def test_a_goal_whose_name_a_variable_computes_in_the_template_is_cited_at_its_rule():
+    """zlib's Makefile.in writes `$(STATICLIB): $(OBJZ)`, and its configure substitutes line for line: make's rule
+    for `libz.a`, whose recipe is at the template's line, is cited at that rule's target; a recipe at a line where the
+    template has no such rule stays uncited (the listing is partial)."""
+    template = "STATICLIB=libz.a\n\nall: $(STATICLIB)\n\n$(STATICLIB): adler32.o\n\tar rc $@ adler32.o\n"
+
+    class Inventory:
+        @staticmethod
+        def text(rel):
+            return template
+
+    class Context:
+        inventory = Inventory()
+
+    def rule(line):
+        return {"from": "Makefile", "line": line, "phony": False, "prerequisites": ["adler32.o"], "order_only": [],
+                "recipe": ["ar rc $@ adler32.o"]}
+
+    result = {"returncode": 0, "root": "/work", "stdout": f"{make.START}\n# Files\n{make.END}"}
+    listing = make._command_file(Context(), "Makefile.in", {"libz.a": rule(6)}, result, {"Makefile.in"},
+                                 ("Makefile", "Makefile.in"))
+    assert [(node["name"], node["file"], node["line"]) for node in listing["nodes"]] == [("libz.a", "Makefile.in", 5)]
+    assert listing["partial"] is False
+    listing = make._command_file(Context(), "Makefile.in", {"libz.a": rule(4)}, result, {"Makefile.in"},
+                                 ("Makefile", "Makefile.in"))
+    assert listing["nodes"] == [] and listing["partial"] is True
 
 
 def test_a_configure_that_fails_is_the_folders_gap_with_its_own_words():

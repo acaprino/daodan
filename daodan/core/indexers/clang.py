@@ -65,6 +65,7 @@ from pathlib import Path
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.languages._treesitter import nodes_of_types
 
 VERSION = "v0.4.1"  # github.com/sourcegraph/scip-clang, released 2026-10-22, LLVM 21
 URL = f"https://github.com/sourcegraph/scip-clang/releases/download/{VERSION}/scip-clang-x86_64-linux"
@@ -77,8 +78,7 @@ CLANG_HEADERS = ("21.1.8",
                  "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/clang-21.1.8.src.tar.xz",
                  "6090e3f23720d003cdd84483a47d0eec6d01adbb5e0c714ac0c8b58de546aa62")
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
-CMAKE = ("3.28.3", "https://github.com/Kitware/CMake/releases/download/v3.28.3/cmake-3.28.3-linux-x86_64.tar.gz",
-         "804d231460ab3c8b556a42d2660af4ac7a0e21c98a7f8ee3318a74b4a9a187a6")  # Ubuntu 24.04's own CMake
+CMAKE = preparation.CMAKE  # Ubuntu 24.04's own CMake, the one pin of the configures and of the dynamic step
 TOOLS = "/daodan/state/clang"  # where the copy carries the tools (clang_run.py reads them there); under the
 # operation's state, which a preparation keeps for the run
 OUT = "/tmp/daodan-clang/out"
@@ -589,12 +589,9 @@ def lambda_hops(index) -> dict:
         if _language(index, rel) != "cpp":
             continue
         tree = _tree(index, rel)
-        stack = [tree.root_node] if tree is not None else []
-        while stack:
-            node = stack.pop()
-            stack.extend(node.children)
+        for node in nodes_of_types("cpp", tree.root_node, ("lambda_expression",)) if tree is not None else ():
             holder = node.parent
-            if node.type != "lambda_expression" or holder is None or holder.type != "init_declarator" \
+            if holder is None or holder.type != "init_declarator" \
                     or holder.child_by_field_name("value") != node:
                 continue
             declaration = holder.parent
@@ -929,11 +926,13 @@ def builds(units, workspace, top) -> list[dict]:
     return [{"root": root, "build": build, **extra} for (root, build), extra in plan.items()]
 
 
-def restores(project_dir: Path, roots) -> dict[str, dict]:
+def restores(project_dir: Path, roots, consumer: str = "Release") -> dict[str, dict]:
     """Per configure root that declares vcpkg or Conan, the restore the pre-map's configure of it has
     (`premap.cmake`; both declared, the one a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg):
     `{manager, line, init}`, the preparation's line installing the root's dependencies, its failure printed as
-    `preparation.restore` prints one, and the initial cache it writes, which names the manager's toolchain file."""
+    `preparation.restore` prints one, and the initial cache it writes, which names the manager's toolchain file.
+    `consumer` is the build type the root's own configure takes (Conan's, `premap.cmake.conan`; vcpkg installs
+    both)."""
     from daodan.core import container
     from types import SimpleNamespace
     from daodan.core.premap import cmake as premap_cmake
@@ -952,6 +951,7 @@ def restores(project_dir: Path, roots) -> dict[str, dict]:
         if manager is None:
             continue
         name, _marks, script = manager
+        script = premap_cmake.conan(consumer) if name == "conan" else script
         key, folder = premap_cmake._key(root), shlex.quote(posixpath.normpath(f"{container.WORKDIR}/{root}"))
         line = (f"( cd {folder} && mkdir -p {premap_cmake.PREP}/{key} && sh -c {shlex.quote(script)} prepare {key} )"
                 f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"

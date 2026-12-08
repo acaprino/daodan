@@ -1,0 +1,93 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "pysemver",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "pyproject.toml:62",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "semver": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "tox"
+     ],
+     "source": "project",
+     "declared_in": "tox.ini:17",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "semver": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: Makefile: syntax error: line 4"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "semver"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 12736,
+  "repeated": 0,
+  "received": 1109,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.rst ===",
+   "pick": false,
+   "read": [
+    "README.rst"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"pyproject.toml:pysemver\",\"args\":[\"--help\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"pyproject.toml:18\",\"pyproject.toml:62\"],\"why\":\"semver is a library with no server or interface. Its only process is the pysemver command line, which the project's pyproject.toml declares as the console script semver.cli:main. Started with --help, which assumes the CLI uses argparse (the sphinx-argparse dependency points that way); this flag is not confirmed in the text.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tox.ini:testenv\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"tox.ini:17\"],\"why\":\"The tox testenv runs pytest {posargs:}. Extra pytest arguments can be passed after the tox -e testenv command. The tests live under tests/, as the SKELETON shows (conftest.py and test_pysemver-cli.py).\",\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

@@ -1,0 +1,1774 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "eshop-support",
+  "commit": "1a772ff84f750167c020fc8b678b7433290ba783",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "AppHost",
+        "Backend",
+        "CustomerWebUI",
+        "StaffWebUI",
+        "IdentityServer",
+        "ServiceDefaults",
+        "DataIngestor",
+        "Evaluator",
+        "DataGenerator",
+        "E2ETest",
+        "EvaluationTests"
+      ],
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "workload",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:47",
+      "has": "dotnet workload update",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "README.md:43"
+          }
+        ]
+      },
+      "what": "Updates installed .NET SDK workloads before installing the .NET Aspire workload.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "AppHost",
+        "DataIngestor"
+      ],
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "workload",
+        "install",
+        "aspire"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:48",
+      "has": "dotnet workload install aspire",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "workload",
+            "update"
+          ],
+          "declared_in": "README.md:47"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "README.md:43"
+          }
+        ]
+      },
+      "what": "Installs the .NET Aspire SDK workload required to build and launch AppHost.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "AppHost",
+        "Backend",
+        "CustomerWebUI",
+        "StaffWebUI",
+        "IdentityServer",
+        "ServiceDefaults",
+        "DataIngestor",
+        "Evaluator",
+        "DataGenerator",
+        "E2ETest",
+        "EvaluationTests"
+      ],
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "eShopSupport.sln"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:49",
+      "has": "dotnet restore eShopSupport.sln",
+      "from_docs": true,
+      "needs": {
+        "files": [
+          {
+            "name": "eShopSupport.sln",
+            "at": "eShopSupport.sln:2"
+          },
+          {
+            "name": "Directory.Packages.props",
+            "at": "Directory.Packages.props:3"
+          },
+          {
+            "name": "nuget.config",
+            "at": "nuget.config:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "README.md:43"
+          }
+        ]
+      },
+      "what": "Restores NuGet packages for all .NET projects in eShopSupport.sln.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "PythonInference",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "src/PythonInference/requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:58",
+      "has": "pip install -r src/PythonInference/requirements.txt",
+      "from_docs": true,
+      "needs": {
+        "files": [
+          {
+            "name": "src/PythonInference/requirements.txt",
+            "at": "src/PythonInference/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "README.md:33"
+          }
+        ]
+      },
+      "what": "Installs Python dependencies (FastAPI, Uvicorn, PyTorch CUDA 11.8, Transformers, SentenceTransformers) for PythonInference.",
+      "note": "README.md:64 lists `py -m pip install -r src/PythonInference/requirements.txt` as a Windows fallback.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "EvaluationTests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/EvaluationTests/README.md:13",
+      "has": "dotnet tool restore",
+      "from_docs": true,
+      "needs": {
+        "files": [
+          {
+            "name": ".config/dotnet-tools.json",
+            "at": ".config/dotnet-tools.json:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "README.md:43"
+          }
+        ]
+      },
+      "what": "Restores the local microsoft.extensions.ai.evaluation.console (aieval) dotnet CLI tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "E2ETest",
+      "root": "test/E2ETest",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-NoLogo",
+        "-NonInteractive",
+        "-ExecutionPolicy",
+        "Unrestricted",
+        "-Command",
+        "$(_PlaywrightScript) install chromium --with-deps"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/E2ETest/E2ETest.csproj:35",
+      "has": "$(_PlaywrightScript) install chromium --with-deps",
+      "needs": {
+        "tools": [
+          {
+            "name": "pwsh",
+            "at": "test/E2ETest/E2ETest.csproj:31"
+          }
+        ]
+      },
+      "what": "Installs Chromium and OS dependencies required by Playwright during E2ETest CoreBuild.",
+      "note": "MSBuild target InstallPlaywrightDeps runs this automatically before CoreBuild using powershell on Windows and pwsh elsewhere.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "src/AppHost"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:80",
+      "has": "dotnet run --project src/AppHost",
+      "from_docs": true,
+      "configured_in": "src/AppHost/Properties/launchSettings.json:8",
+      "port": 17191,
+      "port_in": "src/AppHost/Properties/launchSettings.json:8",
+      "ports": [
+        {
+          "service": "Aspire Dashboard (HTTPS)",
+          "port": 17191,
+          "port_in": "src/AppHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "Aspire Dashboard (HTTP)",
+          "port": 15202,
+          "port_in": "src/AppHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "Backend",
+          "port": 7223,
+          "port_in": "src/Backend/Properties/launchSettings.json:25"
+        },
+        {
+          "service": "CustomerWebUI",
+          "port": 7220,
+          "port_in": "src/CustomerWebUI/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "StaffWebUI",
+          "port": 7273,
+          "port_in": "src/StaffWebUI/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "IdentityServer",
+          "port": 7275,
+          "port_in": "src/IdentityServer/Properties/launchSettings.json:9"
+        },
+        {
+          "service": "PythonInference",
+          "port": 62394,
+          "port_in": "src/AppHost/Program.cs:47"
+        },
+        {
+          "service": "Ollama",
+          "port": 11434,
+          "port_in": "src/AppHost/Ollama/OllamaResourceExtensions.cs:26"
+        }
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "workload",
+            "install",
+            "aspire"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "eShopSupport.sln"
+          ],
+          "declared_in": "README.md:49"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "src/PythonInference/requirements.txt"
+          ],
+          "declared_in": "README.md:58"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "docker",
+            "at": "README.md:32"
+          },
+          {
+            "name": "postgresql",
+            "at": "src/AppHost/Program.cs:13"
+          },
+          {
+            "name": "qdrant",
+            "at": "src/AppHost/Program.cs:18"
+          },
+          {
+            "name": "redis",
+            "at": "src/AppHost/Program.cs:49"
+          },
+          {
+            "name": "azure.blobstorage",
+            "at": "src/AppHost/Program.cs:32"
+          },
+          {
+            "name": "ollama",
+            "at": "src/AppHost/Program.cs:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "Parameters__PostgresPassword",
+            "at": "src/AppHost/Program.cs:10"
+          },
+          {
+            "name": "OllamaModel",
+            "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "README.md:43"
+          },
+          {
+            "name": "python",
+            "at": "README.md:33"
+          },
+          {
+            "name": "docker",
+            "at": "README.md:32"
+          }
+        ]
+      },
+      "what": "Starts the entire eShopSupport distributed application and Aspire Dashboard, launching containers and all web/API/Python services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "AppHost",
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "root": "src/AppHost",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/AppHost/AppHost.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "configured_in": "src/AppHost/Properties/launchSettings.json:8",
+      "port": 17191,
+      "port_in": "src/AppHost/Properties/launchSettings.json:8",
+      "needs": {
+        "services": [
+          {
+            "name": "docker",
+            "at": "README.md:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "Parameters__PostgresPassword",
+            "at": "src/AppHost/Program.cs:10"
+          },
+          {
+            "name": "OllamaModel",
+            "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:13"
+          }
+        ]
+      },
+      "what": "Runs the Aspire AppHost project directly from src/AppHost using the https launchSettings profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Backend",
+      "root": "src/Backend",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Backend/Backend.csproj:1",
+      "has": "Sdk=\"Microsoft.NET.Sdk.Web\"",
+      "configured_in": "src/Backend/Properties/launchSettings.json:16",
+      "port": 5165,
+      "port_in": "src/Backend/Properties/launchSettings.json:16",
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "qdrant",
+            "at": "src/Backend/Program.cs:18"
+          },
+          {
+            "name": "azure.blobstorage",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "redis",
+            "at": "src/Backend/Program.cs:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "ConnectionStrings__backenddb",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "ConnectionStrings__vector-db_http",
+            "at": "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
+          },
+          {
+            "name": "ConnectionStrings__eshopsupport-blobs",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "ConnectionStrings__redis",
+            "at": "src/Backend/Program.cs:32"
+          },
+          {
+            "name": "IdentityUrl",
+            "at": "src/Backend/Program.cs:38"
+          }
+        ]
+      },
+      "what": "Starts the ASP.NET Core Backend Minimal API standalone on HTTP 5165, its first launch profile (normally launched by AppHost).",
+      "note": "Requires either chatcompletion__Type=ollama with chatcompletion__LlmModelName (AppHost default) or ConnectionStrings__chatcompletion (OpenAI/Azure OpenAI), otherwise AddChatCompletionService (src/Backend/Program.cs:31) throws InvalidOperationException on startup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "CustomerWebUI",
+      "interface": "Customer Web UI",
+      "surface": "web",
+      "root": "src/CustomerWebUI",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/CustomerWebUI/CustomerWebUI.csproj:1",
+      "has": "Sdk=\"Microsoft.NET.Sdk.Web\"",
+      "configured_in": "src/CustomerWebUI/Properties/launchSettings.json:8",
+      "port": 7220,
+      "port_in": "src/CustomerWebUI/Properties/launchSettings.json:8",
+      "needs": {
+        "env": [
+          {
+            "name": "IdentityUrl",
+            "at": "src/CustomerWebUI/Program.cs:36"
+          }
+        ]
+      },
+      "what": "Starts the CustomerWebUI Blazor web application standalone on HTTPS 7220 (normally launched by AppHost).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "StaffWebUI",
+      "interface": "Staff Web UI",
+      "surface": "web",
+      "root": "src/StaffWebUI",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/StaffWebUI/StaffWebUI.csproj:1",
+      "has": "Sdk=\"Microsoft.NET.Sdk.Web\"",
+      "configured_in": "src/StaffWebUI/Properties/launchSettings.json:8",
+      "port": 7273,
+      "port_in": "src/StaffWebUI/Properties/launchSettings.json:8",
+      "needs": {
+        "services": [
+          {
+            "name": "redis",
+            "at": "src/StaffWebUI/Program.cs:51"
+          }
+        ],
+        "env": [
+          {
+            "name": "IdentityUrl",
+            "at": "src/StaffWebUI/Program.cs:34"
+          },
+          {
+            "name": "ConnectionStrings__redis",
+            "at": "src/StaffWebUI/Program.cs:51"
+          }
+        ]
+      },
+      "what": "Starts the StaffWebUI Interactive Blazor Server application standalone on HTTPS 7273 (normally launched by AppHost).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "IdentityServer",
+      "interface": "Login screen",
+      "surface": "web",
+      "root": "src/IdentityServer",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/IdentityServer/IdentityServer.csproj:1",
+      "has": "Sdk=\"Microsoft.NET.Sdk.Web\"",
+      "configured_in": "src/IdentityServer/Properties/launchSettings.json:9",
+      "port": 7275,
+      "port_in": "src/IdentityServer/Properties/launchSettings.json:9",
+      "needs": {
+        "env": [
+          {
+            "name": "CustomerWebUIEndpoint",
+            "at": "src/IdentityServer/Config.cs:39"
+          },
+          {
+            "name": "StaffWebUIEndpoint",
+            "at": "src/IdentityServer/Config.cs:55"
+          }
+        ]
+      },
+      "what": "Starts the Duende IdentityServer host and login Razor Pages standalone on HTTPS 7275 (normally launched by AppHost).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "PythonInference",
+      "root": "src/PythonInference",
+      "argv": [
+        "python",
+        "-m",
+        "uvicorn",
+        "main:app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:8",
+      "has": ".WithArgs(\"-m\", \"uvicorn\", \"main:app\")",
+      "port": 62394,
+      "port_in": "src/AppHost/Program.cs:47",
+      "needs": {
+        "env": [
+          {
+            "name": "UVICORN_PORT",
+            "at": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "README.md:33"
+          }
+        ]
+      },
+      "what": "Starts the Python FastAPI/Uvicorn zero-shot classifier and embedder service (launched by AppHost on port 62394).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "DataIngestor",
+      "root": "src/DataIngestor",
+      "argv": [
+        "dotnet",
+        "run",
+        "--",
+        "../../seeddata/DataGenerator/output"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/DataIngestor/DataIngestor.csproj:9",
+      "has": "<StartArguments>$(SolutionDir)\\seeddata\\DataGenerator\\output</StartArguments>",
+      "what": "Runs the offline DataIngestor CLI to chunk generated manual PDFs, compute local embeddings, and write seeddata/dev files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Evaluator",
+      "root": "src/Evaluator",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Evaluator/Evaluator.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "needs": {
+        "services": [
+          {
+            "name": "azure.openai",
+            "at": "src/Evaluator/Program.cs:205"
+          }
+        ],
+        "env": [
+          {
+            "name": "ConnectionStrings__chatcompletion",
+            "at": "src/Evaluator/Program.cs:193"
+          }
+        ]
+      },
+      "what": "Runs the standalone Evaluator CLI against a running IdentityServer (7275) and Backend (7223), grading answers with Azure OpenAI.",
+      "note": "src/Evaluator/Program.cs:188-190 builds a bare ConfigurationManager that loads only appsettings.json and appsettings.Local.json (not environment variables), so ConnectionStrings:chatcompletion must be set in one of those JSON files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "DataGenerator",
+      "root": "seeddata/DataGenerator",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "seeddata/DataGenerator/DataGenerator.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "needs": {
+        "services": [
+          {
+            "name": "azure.openai",
+            "at": "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:29"
+          }
+        ],
+        "env": [
+          {
+            "name": "ConnectionStrings__chatcompletion",
+            "at": "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:17"
+          }
+        ]
+      },
+      "what": "Runs the offline DataGenerator CLI to synthesize categories, products, manual PDFs, tickets, and evaluation questions using Azure OpenAI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "eShopSupport.sln"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "eShopSupport.sln:2",
+      "has": "Microsoft Visual Studio Solution File",
+      "what": "Builds all .NET projects declared in eShopSupport.sln.",
+      "note": "Building E2ETest triggers MSBuild target InstallPlaywrightDeps which installs Chromium via playwright.ps1.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "AppHost",
+      "root": "src/AppHost",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/AppHost/AppHost.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Builds the AppHost .NET Aspire project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Backend",
+      "root": "src/Backend",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Backend/Backend.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">",
+      "what": "Builds the Backend ASP.NET Core project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "CustomerWebUI",
+      "root": "src/CustomerWebUI",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/CustomerWebUI/CustomerWebUI.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">",
+      "what": "Builds the CustomerWebUI Blazor project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "StaffWebUI",
+      "root": "src/StaffWebUI",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/StaffWebUI/StaffWebUI.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">",
+      "what": "Builds the StaffWebUI Blazor project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "IdentityServer",
+      "root": "src/IdentityServer",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/IdentityServer/IdentityServer.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">",
+      "what": "Builds the Duende IdentityServer project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ServiceDefaults",
+      "root": "src/ServiceDefaults",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/ServiceDefaults/ServiceDefaults.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Builds the ServiceDefaults shared class library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "DataIngestor",
+      "root": "src/DataIngestor",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/DataIngestor/DataIngestor.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Builds the DataIngestor console project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Evaluator",
+      "root": "src/Evaluator",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Evaluator/Evaluator.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Builds the Evaluator console project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "DataGenerator",
+      "root": "seeddata/DataGenerator",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "seeddata/DataGenerator/DataGenerator.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Builds the DataGenerator console project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "E2ETest",
+      "interface": "Staff Web UI",
+      "surface": "web",
+      "root": "test/E2ETest",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "runner": "xunit",
+      "scope": "ui",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/E2ETest/E2ETest.csproj:10",
+      "has": "<IsTestProject>true</IsTestProject>",
+      "evidence": [
+        "test/E2ETest/TicketsListTest.cs:13",
+        "test/E2ETest/TicketAssistantTest.cs:19"
+      ],
+      "port": 7273,
+      "port_in": "src/StaffWebUI/Properties/launchSettings.json:8",
+      "needs": {
+        "services": [
+          {
+            "name": "docker",
+            "at": "README.md:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "E2E_TEST",
+            "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:22"
+          },
+          {
+            "name": "E2E_TEST_CHAT_COMPLETION_CACHE_DIR",
+            "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "README.md:43"
+          },
+          {
+            "name": "python",
+            "at": "README.md:33"
+          },
+          {
+            "name": "docker",
+            "at": "README.md:32"
+          }
+        ]
+      },
+      "what": "Runs the xUnit + Playwright Chromium E2E test suite launching AppHost via Aspire.Hosting.Testing against cached LLM responses.",
+      "in_daodan": "not measured",
+      "targets": [
+        "AppHost",
+        "StaffWebUI",
+        "Backend"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "EvaluationTests",
+      "root": "test/EvaluationTests",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "runner": "xunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/EvaluationTests/README.md:7",
+      "has": "dotnet test",
+      "from_docs": true,
+      "configured_in": "test/EvaluationTests/appsettings.json:1",
+      "needs": {
+        "services": [
+          {
+            "name": "azure.openai",
+            "at": "test/EvaluationTests/EvaluationTests.cs:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "DeploymentName",
+            "at": "test/EvaluationTests/Settings.cs:20"
+          },
+          {
+            "name": "ModelName",
+            "at": "test/EvaluationTests/Settings.cs:21"
+          },
+          {
+            "name": "Endpoint",
+            "at": "test/EvaluationTests/Settings.cs:22"
+          },
+          {
+            "name": "StorageRootPath",
+            "at": "test/EvaluationTests/Settings.cs:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "README.md:43"
+          }
+        ]
+      },
+      "what": "Runs the xUnit AI evaluation test suite against a running eShopSupport stack and Azure OpenAI.",
+      "in_daodan": "not measured",
+      "targets": [
+        "Backend"
+      ]
+    }
+  ],
+  "environment": [
+    {
+      "name": "Parameters__PostgresPassword",
+      "secret": true,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/AppHost/Program.cs:10",
+      "required": true,
+      "default_in": "src/AppHost/appsettings.json:10",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/appsettings.json:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to the Aspire PostgreSQL container (eshopsupport-postgres)."
+    },
+    {
+      "name": "OllamaModel",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/AppHost/Ollama/OllamaResourceExtensions.cs:13",
+      "required": true,
+      "default_in": "src/AppHost/appsettings.Development.json:14",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/appsettings.Development.json:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Default Ollama model tag pulled and served by the local chatcompletion container (llama3.1)."
+    },
+    {
+      "name": "E2E_TEST",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/AppHost/Program.cs:8",
+      "required": false,
+      "feature": "E2E test mode (ephemeral volumes and seeddata/test dataset)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches AppHost to test seed data and disables persistent data volumes when set to true."
+    },
+    {
+      "name": "IdentityUrl",
+      "secret": false,
+      "units": [
+        "Backend",
+        "CustomerWebUI",
+        "StaffWebUI"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/Backend/Program.cs:38",
+        "src/CustomerWebUI/Program.cs:36",
+        "src/StaffWebUI/Program.cs:34"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:58",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:65",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:69",
+          "how": "reference"
+        }
+      ],
+      "what": "Base HTTPS authority URL of IdentityServer used for JWT bearer validation and OIDC login."
+    },
+    {
+      "name": "ImportInitialDataDir",
+      "secret": false,
+      "units": [
+        "Backend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/Backend/Program.cs:47",
+      "required": false,
+      "feature": "automatic seed data import on first startup",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:59",
+          "how": "reference"
+        }
+      ],
+      "what": "Directory containing seeddata JSON files and manuals.zip imported by Backend on startup."
+    },
+    {
+      "name": "CustomerWebUIEndpoint",
+      "secret": false,
+      "units": [
+        "IdentityServer"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/IdentityServer/Config.cs:39",
+        "src/IdentityServer/Config.cs:40"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:73",
+          "how": "reference"
+        }
+      ],
+      "what": "HTTPS base URL of CustomerWebUI used to build OIDC redirect and post-logout redirect URIs."
+    },
+    {
+      "name": "StaffWebUIEndpoint",
+      "secret": false,
+      "units": [
+        "IdentityServer"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/IdentityServer/Config.cs:55",
+        "src/IdentityServer/Config.cs:56"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:74",
+          "how": "reference"
+        }
+      ],
+      "what": "HTTPS base URL of StaffWebUI used to build OIDC redirect and post-logout redirect URIs."
+    },
+    {
+      "name": "UVICORN_PORT",
+      "secret": false,
+      "units": [
+        "PythonInference"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9",
+      "required": false,
+      "default_in": "src/AppHost/Program.cs:47",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:47",
+          "how": "literal"
+        }
+      ],
+      "what": "TCP port injected into the Python Uvicorn inference server (62394 in AppHost)."
+    },
+    {
+      "name": "chatcompletion__Type",
+      "secret": false,
+      "units": [
+        "Backend",
+        "ServiceDefaults"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/ServiceDefaults/Clients/ChatCompletion/ChatCompletionServiceExtensions.cs:9",
+      "required": false,
+      "feature": "selecting Ollama instead of OpenAI/Azure OpenAI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:59",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects the Ollama chat client when set to ollama; otherwise falls back to OpenAI/Azure OpenAI."
+    },
+    {
+      "name": "chatcompletion__LlmModelName",
+      "secret": false,
+      "units": [
+        "Backend",
+        "ServiceDefaults"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:21",
+      "required": false,
+      "feature": "Ollama LLM model selection",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:60",
+          "how": "reference"
+        }
+      ],
+      "what": "Model name passed to OllamaChatClient by Backend."
+    },
+    {
+      "name": "ConnectionStrings__chatcompletion",
+      "secret": true,
+      "units": [
+        "Backend",
+        "ServiceDefaults",
+        "Evaluator",
+        "DataGenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:59",
+        "src/Evaluator/Program.cs:193",
+        "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:17"
+      ],
+      "required": false,
+      "feature": "OpenAI or Azure OpenAI chat completion, Evaluator scoring, and DataGenerator",
+      "default_in": null,
+      "set_in": [],
+      "what": "Connection string containing API Key, Model/Deployment, and optional Azure Endpoint for OpenAI/Azure OpenAI."
+    },
+    {
+      "name": "ConnectionStrings__backenddb",
+      "secret": true,
+      "units": [
+        "Backend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/Backend/Program.cs:16",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:52",
+          "how": "reference"
+        }
+      ],
+      "what": "PostgreSQL connection string for backenddb injected by Aspire WithReference(backendDb)."
+    },
+    {
+      "name": "ConnectionStrings__vector-db_http",
+      "secret": true,
+      "units": [
+        "Backend",
+        "ServiceDefaults"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:55",
+          "how": "reference"
+        }
+      ],
+      "what": "Qdrant HTTP endpoint and api-key connection string injected by Aspire WithReference(vectorDb)."
+    },
+    {
+      "name": "ConnectionStrings__eshopsupport-blobs",
+      "secret": true,
+      "units": [
+        "Backend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/Backend/Program.cs:29",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:54",
+          "how": "reference"
+        }
+      ],
+      "what": "Azure Blob Storage / Azurite connection string injected by Aspire WithReference(blobStorage)."
+    },
+    {
+      "name": "ConnectionStrings__redis",
+      "secret": true,
+      "units": [
+        "Backend",
+        "StaffWebUI"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/Backend/Program.cs:32",
+        "src/StaffWebUI/Program.cs:51"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:57",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "src/AppHost/Program.cs:64",
+          "how": "reference"
+        }
+      ],
+      "what": "Redis connection string injected by Aspire WithReference(redis)."
+    },
+    {
+      "name": "E2E_TEST_CHAT_COMPLETION_CACHE_DIR",
+      "secret": false,
+      "units": [
+        "Backend",
+        "ServiceDefaults",
+        "E2ETest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs:35",
+      "required": false,
+      "feature": "deterministic disk replay of LLM responses during E2E tests",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Directory holding cached JSON LLM responses used by TestCachingChatClientBuilderExtensions."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "secret": false,
+      "units": [
+        "ServiceDefaults",
+        "Backend",
+        "CustomerWebUI",
+        "StaffWebUI",
+        "IdentityServer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/ServiceDefaults/Extensions.cs:66",
+      "required": false,
+      "feature": "OpenTelemetry OTLP export to Aspire Dashboard",
+      "default_in": null,
+      "set_in": [],
+      "what": "OTLP receiver URL enabling OpenTelemetry log, trace, and metric export when non-empty."
+    },
+    {
+      "name": "ASPNETCORE_ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "AppHost",
+        "Backend",
+        "CustomerWebUI",
+        "StaffWebUI",
+        "IdentityServer",
+        "ServiceDefaults"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/CustomerWebUI/Program.cs:52",
+        "src/StaffWebUI/Program.cs:56",
+        "src/IdentityServer/HostingExtensions.cs:32",
+        "src/ServiceDefaults/Extensions.cs:103"
+      ],
+      "required": false,
+      "default_in": "src/AppHost/Properties/launchSettings.json:10",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/Backend/Properties/launchSettings.json:18",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/CustomerWebUI/Properties/launchSettings.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/StaffWebUI/Properties/launchSettings.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/IdentityServer/Properties/launchSettings.json:7",
+          "how": "literal"
+        }
+      ],
+      "what": "ASP.NET Core hosting environment controlling developer exception pages, HSTS, and dev health endpoints."
+    },
+    {
+      "name": "DOTNET_ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/AppHost/Program.cs:33",
+      "required": false,
+      "default_in": "src/AppHost/Properties/launchSettings.json:11",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Controls whether Aspire runs Azure Storage as a local Azurite emulator in Development."
+    },
+    {
+      "name": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/AppHost/Properties/launchSettings.json:12",
+      "required": false,
+      "default_in": "src/AppHost/Properties/launchSettings.json:12",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:12",
+          "how": "literal"
+        }
+      ],
+      "what": "OTLP endpoint URL exposed by the .NET Aspire Dashboard."
+    },
+    {
+      "name": "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL",
+      "secret": false,
+      "units": [
+        "AppHost"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/AppHost/Properties/launchSettings.json:13",
+      "required": false,
+      "default_in": "src/AppHost/Properties/launchSettings.json:13",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/AppHost/Properties/launchSettings.json:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Resource service endpoint URL used internally by the .NET Aspire Dashboard."
+    },
+    {
+      "name": "DeploymentName",
+      "secret": false,
+      "units": [
+        "EvaluationTests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/EvaluationTests/Settings.cs:20",
+      "required": true,
+      "default_in": "test/EvaluationTests/appsettings.json:2",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/EvaluationTests/appsettings.json:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Azure OpenAI deployment name used by EvaluationTests."
+    },
+    {
+      "name": "ModelName",
+      "secret": false,
+      "units": [
+        "EvaluationTests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/EvaluationTests/Settings.cs:21",
+      "required": true,
+      "default_in": "test/EvaluationTests/appsettings.json:3",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/EvaluationTests/appsettings.json:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Azure OpenAI model name configured in EvaluationTests."
+    },
+    {
+      "name": "Endpoint",
+      "secret": false,
+      "units": [
+        "EvaluationTests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/EvaluationTests/Settings.cs:22",
+      "required": true,
+      "default_in": "test/EvaluationTests/appsettings.json:4",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/EvaluationTests/appsettings.json:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Azure OpenAI service endpoint URI used by EvaluationTests with DefaultAzureCredential."
+    },
+    {
+      "name": "StorageRootPath",
+      "secret": false,
+      "units": [
+        "EvaluationTests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/EvaluationTests/Settings.cs:23",
+      "required": true,
+      "default_in": "test/EvaluationTests/appsettings.json:5",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/EvaluationTests/appsettings.json:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Local filesystem root directory where EvaluationTests stores evaluation result caches for aieval report."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Customer Web UI",
+      "unit": "IdentityServer",
+      "method": "form",
+      "at": "src/IdentityServer/Pages/Account/Login/Index.cshtml:23",
+      "has": "<form asp-page=\"/Account/Login/Index\">",
+      "checked_at": "src/IdentityServer/Pages/Account/Login/Index.cshtml.cs:99",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/IdentityServer/Pages/TestUsers.cs:31",
+        "user": "alice"
+      },
+      "needed_for": [
+        "Customer sign-in",
+        "Customer ticket creation",
+        "Customer ticket listing and viewing",
+        "Customer ticket reply and closure"
+      ],
+      "what": "OIDC login via IdentityServer form using seeded customer test account alice (SubjectId 10000, available in DEBUG builds)."
+    },
+    {
+      "interface": "Staff Web UI",
+      "unit": "IdentityServer",
+      "method": "form",
+      "at": "src/IdentityServer/Pages/Account/Login/Index.cshtml:23",
+      "has": "<form asp-page=\"/Account/Login/Index\">",
+      "checked_at": "src/IdentityServer/Pages/Account/Login/Index.cshtml.cs:99",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/IdentityServer/Pages/TestUsers.cs:47",
+        "user": "bob"
+      },
+      "needed_for": [
+        "Staff sign-in",
+        "Staff ticket browsing and filtering",
+        "Staff ticket inspection and update",
+        "Staff ticket reply",
+        "AI assistant manual search and chat",
+        "Manual citation PDF viewing"
+      ],
+      "what": "OIDC login via IdentityServer form using seeded staff test account bob (SubjectId 10001 with staff role claim, available in DEBUG builds)."
+    },
+    {
+      "interface": "Staff Web UI",
+      "unit": "IdentityServer",
+      "method": "form",
+      "at": "test/E2ETest/Infrastructure/LoginExtensions.cs:16",
+      "has": "userNameInput.FillAsync(\"bob\")",
+      "checked_at": "src/IdentityServer/Pages/Account/Login/Index.cshtml.cs:99",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/IdentityServer/Pages/TestUsers.cs:47",
+        "user": "bob"
+      },
+      "needed_for": [
+        "tests of E2ETest",
+        "End-to-end Playwright test execution"
+      ],
+      "what": "Automated Playwright login filling the IdentityServer login form with the seeded bob staff account."
+    },
+    {
+      "interface": null,
+      "unit": "IdentityServer",
+      "method": "token",
+      "at": "src/ServiceDefaults/Clients/Backend/DevToolBackendClient.cs:19",
+      "has": "RequestClientCredentialsTokenAsync",
+      "checked_at": "src/Backend/Program.cs:36",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/IdentityServer/Config.cs:25",
+        "user": "dev-and-test-tools"
+      },
+      "needed_for": [
+        "Developer tool token acquisition",
+        "AI assistant quality evaluation",
+        "tests of E2ETest",
+        "tests of EvaluationTests"
+      ],
+      "what": "OAuth 2.0 client_credentials token exchange for the dev-and-test-tools client with staff-api scope used by Evaluator, EvaluationTests, and E2ETest."
+    },
+    {
+      "interface": "Aspire Dashboard",
+      "unit": "AppHost",
+      "method": "token",
+      "at": "README.md:86",
+      "has": "http://localhost:17191/login?t=",
+      "account": {
+        "from": "none",
+        "env": [],
+        "documented_in": "README.md:86"
+      },
+      "needed_for": [
+        "Aspire local stack startup and model pull"
+      ],
+      "what": "One-time browser login token generated at runtime by .NET Aspire Dashboard and printed to AppHost console output."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "secret_in_source",
+      "unit": "AppHost",
+      "what": "PostgreSQL password literal is committed in src/AppHost/appsettings.json:10",
+      "why": "Hardcoded development password under Parameters:PostgresPassword instead of environment-only injection."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "CustomerWebUI",
+      "what": "OIDC ClientSecret literal is committed in src/CustomerWebUI/Program.cs:38",
+      "why": "Development OIDC client secret hardcoded directly in AddOpenIdConnect options."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "StaffWebUI",
+      "what": "OIDC ClientSecret literal is committed in src/StaffWebUI/Program.cs:36",
+      "why": "Development OIDC client secret hardcoded directly in AddOpenIdConnect options."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "ServiceDefaults",
+      "what": "OAuth2 dev-and-test-tools ClientSecret literal is committed in src/ServiceDefaults/Clients/Backend/DevToolBackendClient.cs:23",
+      "why": "Development client_credentials secret hardcoded in helper class."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "IdentityServer",
+      "what": "In-memory OIDC client secrets (src/IdentityServer/Config.cs:26, 35, 51) and test user passwords (src/IdentityServer/Pages/TestUsers.cs:32, 48 and src/IdentityServer/Pages/Account/Login/Index.cshtml:53-54) are committed in source",
+      "why": "Sample development IdentityServer configuration embeds static client secrets and test account passwords."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "E2ETest",
+      "what": "Test account password literal is committed in test/E2ETest/Infrastructure/LoginExtensions.cs:17",
+      "why": "Playwright login helper fills a hardcoded password for test user bob."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "EvaluationTests",
+      "what": "Azure OpenAI deployment and Azure credentials (DefaultAzureCredential) are required to run EvaluationTests",
+      "why": "test/EvaluationTests/EvaluationTests.cs:31 connects to Azure OpenAI using Settings.Current.Endpoint and DefaultAzureCredential."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "Evaluator",
+      "what": "Azure OpenAI endpoint and API key in ConnectionStrings:chatcompletion are required to run Evaluator",
+      "why": "src/Evaluator/Program.cs:193-205 requires Deployment, Endpoint, and Key in appsettings.json or appsettings.Local.json."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "DataGenerator",
+      "what": "Azure OpenAI endpoint and API key in ConnectionStrings:chatcompletion are required to run DataGenerator",
+      "why": "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:17-30 requires Deployment, Endpoint, and Key."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "CustomerWebUI",
+      "what": "Customer Web UI has no automated UI tests",
+      "why": "test/E2ETest exercises only StaffWebUI (via AppHostFixture.StaffWebUI)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "AppHost",
+      "what": "No CLI debug command or .vscode/launch.json is committed for the .NET projects",
+      "why": "Debugging is performed via Visual Studio or C# Dev Kit IDE integration using Properties/launchSettings.json rather than a standalone CLI debugger wrapper."
+    },
+    {
+      "class": "other_kind",
+      "unit": "EvaluationTests",
+      "what": "Report generation command `dotnet aieval report --path /path/to/your/cache --output ./report.html` (test/EvaluationTests/README.md:17)",
+      "why": "Generates an HTML evaluation report from cached test results rather than running tests, starts, builds, prepares, or debug."
+    },
+    {
+      "class": "no_tests",
+      "unit": "CustomerWebUI",
+      "what": "Customer Web UI has no tests",
+      "why": "Only test/E2ETest and test/EvaluationTests exist; E2ETest drives only the staff web UI (test/E2ETest/Infrastructure/AppHostFixture.cs:16)."
+    },
+    {
+      "class": "no_tests",
+      "unit": "IdentityServer",
+      "what": "IdentityServer has no tests of its own",
+      "why": "No test project references src/IdentityServer; the end-to-end tests only sign in through it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "PythonInference",
+      "what": "PythonInference has no tests",
+      "why": "No test file under src/PythonInference and no test project for it."
+    },
+    {
+      "class": "no_debug",
+      "unit": "PythonInference",
+      "what": "No debug command for the inference service.",
+      "why": "No launch configuration and no debugger among src/PythonInference/requirements.txt."
+    }
+  ]
+}

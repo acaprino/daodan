@@ -1,0 +1,1388 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "got",
+  "modules": [
+    {
+      "name": "got",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": null,
+      "languages": [
+        "typescript",
+        "javascript",
+        "json",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=22",
+          "declared_in": "package.json:15"
+        },
+        {
+          "tool": "node",
+          "version": "26",
+          "declared_in": ".github/workflows/main.yml:15"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/main.yml:16"
+        },
+        {
+          "tool": "node",
+          "version": "22",
+          "declared_in": ".github/workflows/main.yml:17"
+        }
+      ],
+      "technologies": [
+        "node",
+        "esm",
+        "typescript",
+        "npm",
+        "node:http",
+        "node:https",
+        "node:http2",
+        "node:dns",
+        "node:diagnostics_channel",
+        "cacheable-request",
+        "keyv",
+        "decompress-response",
+        "@sindresorhus/is",
+        "responselike",
+        "lowercase-keys",
+        "type-fest",
+        "byte-counter",
+        "chunk-data",
+        "uint8array-extras",
+        "standard schema",
+        "node:test",
+        "tsx",
+        "c8",
+        "xo",
+        "del-cli",
+        "np",
+        "express",
+        "body-parser",
+        "pem",
+        "sinon",
+        "@sinonjs/fake-timers",
+        "expect-type",
+        "tough-cookie",
+        "get-stream",
+        "tempy",
+        "node:bench",
+        "create-cert",
+        "request",
+        "node-fetch",
+        "@hapi/bourne",
+        "github-actions",
+        "axios",
+        "bluebird",
+        "then-busboy",
+        "quick-lru",
+        "readable-stream",
+        "slow-stream",
+        "delay",
+        "create-test-server"
+      ],
+      "test": {
+        "command": "xo && tsc --noEmit && NODE_OPTIONS='--import=tsx/esm' node --test --test-timeout=60000 'test/*.ts'",
+        "declared_in": "package.json:18",
+        "runner": "node:test",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Human-friendly HTTP request library for Node.js with promise and stream APIs, HTTP/2, caching, retries, pagination and hooks."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/main.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:6",
+        "package.json:7"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:21"
+      ]
+    },
+    {
+      "registry": "npm",
+      "name": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:20",
+        ".npmrc:1"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:25",
+        "package.json:20"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "Remote HTTP server",
+      "type": "servizio o API",
+      "declared_in": [
+        "source/core/options.ts:3925"
+      ],
+      "used_by": [
+        "source/core/index.ts:3169",
+        "source/core/utils/http2-client.ts:389",
+        "source/core/utils/http2-client.ts:929"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "DNS resolver",
+      "type": "servizio o API",
+      "declared_in": [
+        "source/core/utils/dns-cache.ts:241"
+      ],
+      "used_by": [
+        "source/core/utils/dns-cache.ts:600"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub REST API",
+      "type": "servizio o API",
+      "declared_in": [
+        "documentation/examples/pagination.js:6",
+        "documentation/examples/gh-got.js:16"
+      ],
+      "used_by": [
+        "documentation/examples/pagination.js:6",
+        "documentation/examples/gh-got.js:16",
+        "test/cache.ts:1113"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "httpbin",
+      "type": "servizio o API",
+      "declared_in": [
+        "documentation/examples/advanced-creation.js:85"
+      ],
+      "used_by": [
+        "documentation/examples/advanced-creation.js:116"
+      ]
+    },
+    {
+      "registry": "digitalocean",
+      "name": "DigitalOcean Spaces",
+      "type": "servizio o API",
+      "declared_in": [
+        "documentation/examples/advanced-creation.js:135"
+      ],
+      "used_by": [
+        "documentation/examples/advanced-creation.js:135"
+      ]
+    },
+    {
+      "registry": null,
+      "name": "Open Notify",
+      "type": "servizio o API",
+      "declared_in": [
+        "documentation/examples/runkit-example.js:3"
+      ],
+      "used_by": [
+        "documentation/examples/runkit-example.js:5"
+      ]
+    }
+  ],
+  "entry_points": {
+    "public_api": [
+      {
+        "module": "got",
+        "symbol": "source/index.ts::got",
+        "at": "source/index.ts:13",
+        "what": "Default export: the got instance created from the default Options, with shortcuts, stream, paginate and extend"
+      },
+      {
+        "module": "got",
+        "symbol": "source/create.ts::create",
+        "at": "source/index.ts:29",
+        "what": "create(defaults), which builds a new instance"
+      },
+      {
+        "module": "got",
+        "symbol": "source/core/options.ts::Options",
+        "at": "source/index.ts:15",
+        "what": "Options class and its types"
+      },
+      {
+        "module": "got",
+        "symbol": "source/core/index.ts::Request",
+        "at": "source/index.ts:19",
+        "what": "Request duplex stream class and the request events and progress types"
+      },
+      {
+        "module": "got",
+        "symbol": "source/core/errors.ts::RequestError",
+        "at": "source/index.ts:20",
+        "what": "RequestError and every error subclass"
+      },
+      {
+        "module": "got",
+        "symbol": "source/core/diagnostics-channel.ts::publishRequestCreate",
+        "at": "source/index.ts:22",
+        "what": "Diagnostics channel message types and publish helpers"
+      },
+      {
+        "module": "got",
+        "symbol": "source/core/calculate-retry-delay.ts::calculateRetryDelay",
+        "at": "source/index.ts:25",
+        "what": "Default retry delay function"
+      },
+      {
+        "module": "got",
+        "symbol": "source/core/parse-link-header.ts::parseLinkHeader",
+        "at": "source/index.ts:30",
+        "what": "Link header parser used by the default pagination"
+      },
+      {
+        "module": "got",
+        "symbol": "source/as-promise/types.ts::RequestPromise",
+        "at": "source/index.ts:27",
+        "what": "Types of the promise interface"
+      }
+    ],
+    "main": [
+      {
+        "module": "got",
+        "at": "benchmark/server.ts:10",
+        "what": "HTTPS benchmark server on port 8081, started with node --import=tsx/esm benchmark/server.ts"
+      },
+      {
+        "module": "got",
+        "at": "benchmark/index.ts:110",
+        "what": "node:bench suite, started with node --import=tsx/esm --experimental-bench --bench benchmark/index.ts"
+      },
+      {
+        "module": "got",
+        "at": "documentation/examples/pagination.js:49",
+        "what": "Pagination example, top-level await over got.paginate"
+      },
+      {
+        "module": "got",
+        "at": "documentation/examples/advanced-creation.js:116",
+        "what": "Instance composition example, top-level await"
+      },
+      {
+        "module": "got",
+        "at": "documentation/examples/h2c.js:46",
+        "what": "Cleartext HTTP/2 example, local server then request"
+      },
+      {
+        "module": "got",
+        "at": "documentation/examples/uppercase-headers.js:82",
+        "what": "Uppercase headers example, local server then request"
+      },
+      {
+        "module": "got",
+        "at": "documentation/examples/runkit-example.js:5",
+        "what": "RunKit example, top-level await"
+      }
+    ],
+    "test": [
+      {
+        "module": "got",
+        "at": "test/abort.ts",
+        "runner": "node:test",
+        "tests": 39
+      },
+      {
+        "module": "got",
+        "at": "test/after-response-retry-cancellation-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/after-response-retry-cancellation.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/after-response-retry-signature-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/agent.ts",
+        "runner": "node:test",
+        "tests": 11
+      },
+      {
+        "module": "got",
+        "at": "test/arguments.ts",
+        "runner": "node:test",
+        "tests": 120
+      },
+      {
+        "module": "got",
+        "at": "test/benchmark-server.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/body-view-comparison-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/body-view-comparison.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/cache-response-ownership.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/cache-write-errors.ts",
+        "runner": "node:test",
+        "tests": 5
+      },
+      {
+        "module": "got",
+        "at": "test/cache-write-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/cache.ts",
+        "runner": "node:test",
+        "tests": 92
+      },
+      {
+        "module": "got",
+        "at": "test/connection-header-tokens.ts",
+        "runner": "node:test",
+        "tests": 4
+      },
+      {
+        "module": "got",
+        "at": "test/cookie-error-cancellation-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/cookies.ts",
+        "runner": "node:test",
+        "tests": 54
+      },
+      {
+        "module": "got",
+        "at": "test/create.ts",
+        "runner": "node:test",
+        "tests": 116
+      },
+      {
+        "module": "got",
+        "at": "test/custom-request-response-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/decompression-errors.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/decompression-guards.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/diagnostics-channel.ts",
+        "runner": "node:test",
+        "tests": 42
+      },
+      {
+        "module": "got",
+        "at": "test/direct-response-read-timeout-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/direct-response-read-timeout.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/direct-response-unused-upload-guards.ts",
+        "runner": "node:test",
+        "tests": 5
+      },
+      {
+        "module": "got",
+        "at": "test/direct-response-unused-upload.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/dns-cache-fallback.ts",
+        "runner": "node:test",
+        "tests": 4
+      },
+      {
+        "module": "got",
+        "at": "test/dns-cache-integration.ts",
+        "runner": "node:test",
+        "tests": 14
+      },
+      {
+        "module": "got",
+        "at": "test/dns-cache.ts",
+        "runner": "node:test",
+        "tests": 66
+      },
+      {
+        "module": "got",
+        "at": "test/early-307-redirects.ts",
+        "runner": "node:test",
+        "tests": 14
+      },
+      {
+        "module": "got",
+        "at": "test/encoding.ts",
+        "runner": "node:test",
+        "tests": 9
+      },
+      {
+        "module": "got",
+        "at": "test/error-hook-cancellation-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/error-hook-cancellation.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/error-hook-cleanup.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/error-ownership-guards.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/error-ownership.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/error-stack-assignment-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/error-stack-assignment.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/error.ts",
+        "runner": "node:test",
+        "tests": 71
+      },
+      {
+        "module": "got",
+        "at": "test/example-pagination-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/example-pagination.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/example-size-limits-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/example-size-limits.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/extend-options-instance-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/extend-options-instance.ts",
+        "runner": "node:test",
+        "tests": 4
+      },
+      {
+        "module": "got",
+        "at": "test/finished-custom-request-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/finished-custom-requests.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/follow-up-mutation-order-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/follow-up-option-snapshots.ts",
+        "runner": "node:test",
+        "tests": 5
+      },
+      {
+        "module": "got",
+        "at": "test/get-unix-socket-path.ts",
+        "runner": "node:test",
+        "tests": 6
+      },
+      {
+        "module": "got",
+        "at": "test/gzip.ts",
+        "runner": "node:test",
+        "tests": 37
+      },
+      {
+        "module": "got",
+        "at": "test/header-option-mutation-collisions.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/header-option-mutation-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/header-proxy-ownership-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/header-proxy-ownership.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/headers.ts",
+        "runner": "node:test",
+        "tests": 60
+      },
+      {
+        "module": "got",
+        "at": "test/helpers.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/hooks.ts",
+        "runner": "node:test",
+        "tests": 232
+      },
+      {
+        "module": "got",
+        "at": "test/http.ts",
+        "runner": "node:test",
+        "tests": 37
+      },
+      {
+        "module": "got",
+        "at": "test/http2-agent-ownership.ts",
+        "runner": "node:test",
+        "tests": 7
+      },
+      {
+        "module": "got",
+        "at": "test/http2-early-response-uploads.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/http2-protocol-cache.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/http2-request-header-names-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/http2-request-header-names.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/http2-request-host-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/http2-request-host.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/https.ts",
+        "runner": "node:test",
+        "tests": 190
+      },
+      {
+        "module": "got",
+        "at": "test/infinite-loop-issue.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/late-agent-replacement-guards.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/late-agent-replacement.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/late-response-piping-guards.ts",
+        "runner": "node:test",
+        "tests": 4
+      },
+      {
+        "module": "got",
+        "at": "test/late-response-piping.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/merge-instances.ts",
+        "runner": "node:test",
+        "tests": 15
+      },
+      {
+        "module": "got",
+        "at": "test/no-body-status-codes.ts",
+        "runner": "node:test",
+        "tests": 10
+      },
+      {
+        "module": "got",
+        "at": "test/normalize-arguments.ts",
+        "runner": "node:test",
+        "tests": 137
+      },
+      {
+        "module": "got",
+        "at": "test/options-accessors-guards.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/package-build.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/pagination-guide.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/pagination-offset-example.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/pagination-options.ts",
+        "runner": "node:test",
+        "tests": 23
+      },
+      {
+        "module": "got",
+        "at": "test/pagination-prefix-only-guards.ts",
+        "runner": "node:test",
+        "tests": 4
+      },
+      {
+        "module": "got",
+        "at": "test/pagination-prefix-only.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/pagination-stop-example.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/pagination.ts",
+        "runner": "node:test",
+        "tests": 157
+      },
+      {
+        "module": "got",
+        "at": "test/parse-link-header.ts",
+        "runner": "node:test",
+        "tests": 25
+      },
+      {
+        "module": "got",
+        "at": "test/plugin-guide.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/post.ts",
+        "runner": "node:test",
+        "tests": 69
+      },
+      {
+        "module": "got",
+        "at": "test/progress-final-cancellation.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/progress-listener-errors.ts",
+        "runner": "node:test",
+        "tests": 4
+      },
+      {
+        "module": "got",
+        "at": "test/progress-listener-initial-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/progress.ts",
+        "runner": "node:test",
+        "tests": 35
+      },
+      {
+        "module": "got",
+        "at": "test/promise.ts",
+        "runner": "node:test",
+        "tests": 57
+      },
+      {
+        "module": "got",
+        "at": "test/read-timeout-timer.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/redirect-event-mutation-guards.ts",
+        "runner": "node:test",
+        "tests": 5
+      },
+      {
+        "module": "got",
+        "at": "test/redirect-event-preparation-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/redirects.ts",
+        "runner": "node:test",
+        "tests": 176
+      },
+      {
+        "module": "got",
+        "at": "test/request-timeout.ts",
+        "runner": "node:test",
+        "tests": 24
+      },
+      {
+        "module": "got",
+        "at": "test/response-close.ts",
+        "runner": "node:test",
+        "tests": 5
+      },
+      {
+        "module": "got",
+        "at": "test/response-parse.ts",
+        "runner": "node:test",
+        "tests": 82
+      },
+      {
+        "module": "got",
+        "at": "test/response-type-example.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/retry-attempt-count.ts",
+        "runner": "node:test",
+        "tests": 17
+      },
+      {
+        "module": "got",
+        "at": "test/retry-cancellation-error-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/retry-cancellation-errors.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/retry.ts",
+        "runner": "node:test",
+        "tests": 125
+      },
+      {
+        "module": "got",
+        "at": "test/shortcut-accept-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/shortcut-accept.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/shortcut-response-guards.ts",
+        "runner": "node:test",
+        "tests": 3
+      },
+      {
+        "module": "got",
+        "at": "test/shortcut-response-ownership.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/stream-retry-option-update-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/stream-retry-option-updates.ts",
+        "runner": "node:test",
+        "tests": 6
+      },
+      {
+        "module": "got",
+        "at": "test/stream.ts",
+        "runner": "node:test",
+        "tests": 144
+      },
+      {
+        "module": "got",
+        "at": "test/test-registration.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/timed-out.ts",
+        "runner": "node:test",
+        "tests": 6
+      },
+      {
+        "module": "got",
+        "at": "test/timeout.ts",
+        "runner": "node:test",
+        "tests": 108
+      },
+      {
+        "module": "got",
+        "at": "test/timer-utils.ts",
+        "runner": "node:test",
+        "tests": 23
+      },
+      {
+        "module": "got",
+        "at": "test/timing-error-completion-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/timing-error-completion.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/timings.ts",
+        "runner": "node:test",
+        "tests": 18
+      },
+      {
+        "module": "got",
+        "at": "test/unix-prefix-mutation-guards.ts",
+        "runner": "node:test",
+        "tests": 2
+      },
+      {
+        "module": "got",
+        "at": "test/unix-prefix-mutations.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/unix-socket.ts",
+        "runner": "node:test",
+        "tests": 33
+      },
+      {
+        "module": "got",
+        "at": "test/upload-error-ownership-guards.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/upload-error-ownership.ts",
+        "runner": "node:test",
+        "tests": 5
+      },
+      {
+        "module": "got",
+        "at": "test/weakable-map.ts",
+        "runner": "node:test",
+        "tests": 1
+      },
+      {
+        "module": "got",
+        "at": "test/zstd.ts",
+        "runner": "node:test",
+        "tests": 10
+      }
+    ],
+    "workflow": [
+      {
+        "module": "got",
+        "at": ".github/workflows/main.yml:2",
+        "what": "GitHub Actions CI on push and pull_request: npm install (which builds through prepare) and npm run test on Node.js 26, 24 and 22"
+      }
+    ],
+    "lifecycle": [
+      {
+        "module": "got",
+        "at": "package.json:22",
+        "what": "prepare script: npm run build runs on every npm install in the checkout"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/main.yml:21",
+      "to": "github",
+      "what": "checks out the repository with actions/checkout@v7"
+    },
+    {
+      "caller": ".github/workflows/main.yml:22",
+      "to": "github.actions",
+      "what": "installs the Node.js version of the matrix with actions/setup-node@v7"
+    },
+    {
+      "caller": ".github/workflows/main.yml:25",
+      "to": "npm",
+      "what": "installs the dependencies from the npm registry, without a lockfile"
+    },
+    {
+      "caller": "package.json:20",
+      "to": "npm",
+      "what": "np publishes the package (release script)"
+    },
+    {
+      "caller": "source/core/index.ts:3169",
+      "to": "Remote HTTP server",
+      "what": "sends the request through the chosen request function (http.request, https.request, the HTTP/2 client, a custom request or the cacheable-request wrapper)"
+    },
+    {
+      "caller": "source/core/utils/http2-client.ts:389",
+      "to": "Remote HTTP server",
+      "what": "opens a TLS connection offering h2 and http/1.1 by ALPN"
+    },
+    {
+      "caller": "source/core/utils/http2-client.ts:929",
+      "to": "Remote HTTP server",
+      "what": "opens an HTTP/2 session for the origin"
+    },
+    {
+      "caller": "source/core/utils/dns-cache.ts:600",
+      "to": "DNS resolver",
+      "what": "resolves A or AAAA records with TTL for the DNS cache"
+    },
+    {
+      "caller": "documentation/examples/pagination.js:6",
+      "to": "github",
+      "what": "pages through GET https://api.github.com/repos/sindresorhus/got/commits"
+    },
+    {
+      "caller": "documentation/examples/gh-got.js:16",
+      "to": "github",
+      "what": "instance whose prefixUrl is https://api.github.com"
+    },
+    {
+      "caller": "test/cache.ts:1113",
+      "to": "github",
+      "what": "GET of api.github.com/repos/octocat/Spoon-Knife in a test marked test.skip"
+    },
+    {
+      "caller": "documentation/examples/advanced-creation.js:116",
+      "to": "httpbin",
+      "what": "signed POST to https://httpbin.org/anything"
+    },
+    {
+      "caller": "documentation/examples/advanced-creation.js:135",
+      "to": "digitalocean",
+      "what": "GET of a Pop!_OS ISO from a DigitalOcean Spaces CDN, aborted past 1 MB"
+    },
+    {
+      "caller": "documentation/examples/runkit-example.js:5",
+      "to": "Open Notify",
+      "what": "GET of http://api.open-notify.org/iss-now.json"
+    }
+  ],
+  "stores": {
+    "cache": {
+      "kind": "caller-supplied response cache (Map interface or Keyv store adapter)",
+      "declared_in": "source/core/options.ts:2670",
+      "writes": [
+        "source/core/index.ts:2556"
+      ],
+      "reads": [
+        "source/core/index.ts:2727",
+        "source/core/index.ts:2746"
+      ],
+      "note": "cacheable-request stores and revalidates responses inside its own code; got wraps the native request function in it and keeps one wrapper per cache in cacheableStore."
+    },
+    "cacheableStore": {
+      "kind": "in-memory WeakableMap of cacheable-request wrappers per cache object",
+      "declared_in": "source/core/index.ts:179",
+      "writes": [
+        "source/core/index.ts:2690"
+      ],
+      "reads": [
+        "source/core/index.ts:2552",
+        "source/core/index.ts:2727"
+      ]
+    },
+    "cookieJar": {
+      "kind": "caller-supplied cookie jar (tough-cookie or a promise-based jar)",
+      "declared_in": "source/core/options.ts:2324",
+      "writes": [
+        "source/core/index.ts:1501"
+      ],
+      "reads": [
+        "source/core/index.ts:2882"
+      ]
+    },
+    "dns-cache": {
+      "kind": "in-memory Map of resolved addresses with expiry, or a store given to DnsCache",
+      "declared_in": "source/core/utils/dns-cache.ts:237",
+      "writes": [
+        "source/core/utils/dns-cache.ts:528"
+      ],
+      "reads": [
+        "source/core/utils/dns-cache.ts:479",
+        "source/core/utils/dns-cache.ts:557"
+      ]
+    },
+    "http2-protocol-cache": {
+      "kind": "module-level Map of the ALPN protocol agreed per origin",
+      "declared_in": "source/core/utils/http2-client.ts:96",
+      "writes": [
+        "source/core/utils/http2-client.ts:132"
+      ],
+      "reads": [
+        "source/core/utils/http2-client.ts:349"
+      ]
+    },
+    "http2-sessions": {
+      "kind": "Map of open HTTP/2 sessions per origin in each Http2Agent",
+      "declared_in": "source/core/utils/http2-client.ts:671",
+      "writes": [
+        "source/core/utils/http2-client.ts:1050"
+      ],
+      "reads": [
+        "source/core/utils/http2-client.ts:808",
+        "source/core/utils/http2-client.ts:1027"
+      ]
+    },
+    "dist": {
+      "kind": "build output folder written by tsc, ignored by Git",
+      "declared_in": "tsconfig.json:4",
+      "writes": [
+        "package.json:21"
+      ],
+      "reads": [
+        "package.json:11",
+        "test/package-build.ts:5",
+        "documentation/examples/pagination.js:2"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "exports",
+      "kind": "package.json entry points",
+      "value": "types ./dist/source/index.d.ts, default ./dist/source/index.js",
+      "declared_in": [
+        "package.json:9"
+      ],
+      "reads": [
+        "test/package-build.ts:5",
+        "documentation/examples/runkit-example.js:1"
+      ]
+    },
+    {
+      "key": "files",
+      "kind": "package.json published files",
+      "value": "dist/source",
+      "declared_in": [
+        "package.json:24"
+      ],
+      "reads": []
+    },
+    {
+      "key": "package-lock",
+      "kind": "npm setting",
+      "value": "false",
+      "declared_in": [
+        ".npmrc:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "compilerOptions",
+      "kind": "TypeScript settings",
+      "value": "extends @sindresorhus/tsconfig; outDir dist; target es2024; include source, test, benchmark",
+      "declared_in": [
+        "tsconfig.json:2"
+      ],
+      "reads": [
+        "package.json:18"
+      ]
+    },
+    {
+      "key": "tsconfig.build.json",
+      "kind": "TypeScript build settings",
+      "value": "extends tsconfig.json; rootDir .; types node; lib adds dom; include source only",
+      "declared_in": [
+        "tsconfig.build.json:2"
+      ],
+      "reads": [
+        "package.json:21"
+      ]
+    },
+    {
+      "key": "c8",
+      "kind": "coverage settings",
+      "value": "reporters text, html and lcov; excludes test/** and dist/**",
+      "declared_in": [
+        "package.json:101"
+      ],
+      "reads": [
+        "package.json:19"
+      ]
+    },
+    {
+      "key": "xo",
+      "kind": "linter settings",
+      "value": "ignores documentation/examples/*; about 45 rules off",
+      "declared_in": [
+        "package.json:112"
+      ],
+      "reads": [
+        "package.json:18"
+      ]
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "kind": "environment variable",
+      "value": "--import=tsx/esm, set by the test scripts",
+      "declared_in": [
+        "package.json:18"
+      ],
+      "reads": [
+        "package.json:18",
+        "package.json:19"
+      ]
+    },
+    {
+      "key": "SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "documentation/examples/advanced-creation.js:93"
+      ],
+      "reads": [
+        "documentation/examples/advanced-creation.js:93"
+      ],
+      "note": "Signing key of the instance composition example when the context gives none; test/helpers/run-example.ts:24 sets a test value."
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "documentation/examples/gh-got.js:23"
+      ],
+      "reads": [
+        "documentation/examples/gh-got.js:23",
+        "test/cache.ts:1108"
+      ],
+      "note": "Optional token of the GitHub client plugin example and of a skipped cache test."
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/timeout.ts:841"
+      ],
+      "reads": [
+        "test/timeout.ts:841"
+      ],
+      "note": "Widens a timing margin in one timeout test; test/benchmark-server.ts:52 removes it for the child processes."
+    },
+    {
+      "key": "TRAVIS_DIST",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/http.ts:30"
+      ],
+      "reads": [
+        "test/http.ts:30"
+      ],
+      "note": "Skips the IPv6 tests on Travis bionic and focal images."
+    },
+    {
+      "key": "TZ",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/retry.ts:2578"
+      ],
+      "reads": [
+        "test/retry.ts:2578"
+      ],
+      "note": "Set and restored by a retry test that checks Retry-After dates across time zones."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "library_without_runtime_entry",
+      "what": "got is an in-process library: no server, route, screen or worker of its own; callers import dist/source/index.js. The runnable files are the benchmark server and suite and the documentation examples."
+    },
+    {
+      "class": "build_output_not_in_repository",
+      "what": "exports, files, the examples and test/package-build.ts point at dist/, which only exists after tsc (npm run build, or prepare on npm install)."
+    },
+    {
+      "class": "no_lockfile",
+      "what": ".npmrc:1 sets package-lock=false and .gitignore drops yarn.lock: dependency versions are ranges resolved at install time."
+    },
+    {
+      "class": "grouped_test_entries",
+      "what": "entry_points.test lists the 124 top-level test files of the 'test/*.ts' glob with the count of test( calls written in each (2,683 in all, test.skip and test.before included; many sit inside loops, so the number of tests run differs). test/types/*.ts are type tests checked only by tsc."
+    },
+    {
+      "class": "routes_not_enumerated",
+      "what": "routes is empty: the library offers none. The local servers of the tests declare several hundred ad-hoc routes (server.get('/'...)) and the benchmark server answers every method and path with ok; neither is a route of the product."
+    },
+    {
+      "class": "release_outside_repository",
+      "what": "npm run release runs np on a maintainer's machine; no workflow publishes the package, and np's own steps (version, tag, push) are configured nowhere in the repository."
+    }
+  ]
+}

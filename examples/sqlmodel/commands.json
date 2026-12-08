@@ -1,0 +1,263 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "sqlmodel",
+  "commit": "8debceb2d5bf1574b92c0d86199767d5efe7028c",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--no-dev",
+        "--group",
+        "tests"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:101",
+      "has": "uv sync --no-dev --group tests",
+      "what": "Prepares the test dependency group for SQLite, MySQL and MariaDB.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--no-dev",
+        "--group",
+        "tests",
+        "--group",
+        "tests-postgres"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:101",
+      "has": "--group tests-postgres",
+      "what": "Adds Psycopg for the PostgreSQL matrix jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "--wait",
+        "--wait-timeout",
+        "120",
+        "postgres"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:104",
+      "has": "docker compose up --wait",
+      "what": "Starts the selected integration-test database fixture.",
+      "in_daodan": "not measured",
+      "note": "PostgreSQL test database is optional, requires Docker Compose and listens on loopback port 15432."
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "--wait",
+        "--wait-timeout",
+        "120",
+        "mysql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:104",
+      "has": "docker compose up --wait",
+      "what": "Starts the selected integration-test database fixture.",
+      "in_daodan": "not measured",
+      "note": "MySQL test database is optional, requires Docker Compose and listens on loopback port 13306."
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "--wait",
+        "--wait-timeout",
+        "120",
+        "mariadb"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:104",
+      "has": "docker compose up --wait",
+      "what": "Starts the selected integration-test database fixture.",
+      "in_daodan": "not measured",
+      "note": "MariaDB test database is optional, requires Docker Compose and listens on loopback port 13307."
+    },
+    {
+      "kind": "tests",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "bash",
+        "scripts/test.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:107",
+      "has": "uv run bash scripts/test.sh",
+      "what": "Runs pytest under coverage, combines results and writes reports.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "integration",
+      "note": "Default test configuration uses SQLite. Set DATABASE_URL for the selected optional Compose fixture. CI runs both highest and lowest-direct dependency resolutions."
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "docs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-docs.yml:67",
+      "has": "uv sync --locked --no-dev --group docs",
+      "what": "Prepares the locked documentation dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-docs.yml:69",
+      "has": "uv run ./scripts/docs.py build",
+      "what": "Builds the Zensical documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:41",
+      "has": "uv build",
+      "what": "Builds the source distribution and wheel using the PDM backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "add",
+        "sqlmodel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:70",
+      "has": "uv add sqlmodel",
+      "what": "Adds the published library to a consumer project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Run inside the consumer project."
+    },
+    {
+      "kind": "prepares",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "add",
+        "fastapi",
+        "uvicorn[standard]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/tutorial/fastapi/simple-hero-api.md:16",
+      "has": "uv add fastapi \"uvicorn[standard]\"",
+      "what": "Adds the documented FastAPI tutorial dependencies to a consumer project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Run inside the consumer project after adding SQLModel."
+    },
+    {
+      "kind": "starts",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "live"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        ".github/workflows/build-docs.yml:69",
+        "scripts/docs.py:100",
+        "scripts/docs.py:105"
+      ],
+      "why": "The build workflow invokes the same helper and the source declares the live subcommand.",
+      "what": "Serves the documentation locally with live reload.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "port": 8008,
+      "port_in": "scripts/docs.py:105",
+      "interface": "Documentation preview",
+      "note": "Requires the docs dependency group."
+    }
+  ],
+  "environment": [
+    {
+      "name": "DATABASE_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/conftest.py:35"
+      ],
+      "default_in": "tests/conftest.py:35",
+      "units": [
+        "sqlmodel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Selects the test database engine. Defaults to SQLite. Use test fixture connection settings only."
+    }
+  ],
+  "logins": [],
+  "gaps": []
+}

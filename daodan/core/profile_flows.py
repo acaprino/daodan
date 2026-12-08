@@ -36,8 +36,10 @@ def load_profiles(manifest: Path) -> list[dict[str, Any]]:
     return [row for row in raw if isinstance(row, dict) and isinstance(row.get("profile"), str) and row["profile"]]
 
 
-def summary(manifest: Path) -> list[dict[str, Any]]:
-    """Compact sorted summary of declared profiles for the visual envelope."""
+def summary(manifest: Path, modules: list[dict[str, Any]] | None = None,
+            ref_of: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    """Compact sorted summary of declared profiles for the visual envelope: with the graph's `modules` and their
+    envelope refs (`ref_of`, by module id), each profile's deployment too (`deployment`)."""
     rows = load_profiles(manifest)
     out = [
         {
@@ -45,10 +47,58 @@ def summary(manifest: Path) -> list[dict[str, Any]]:
             "tool": row.get("tool") or "",
             "declared_in": row.get("declared_in") or "",
             "units": sorted({str(u) for u in (row.get("units") or ()) if u}),
+            **deployment(row, modules or [], ref_of or {}),
         }
         for row in rows
     ]
     return sorted(out, key=lambda item: (item["profile"], item["tool"], item["declared_in"]))
+
+
+def image_name(image: str) -> str:
+    """An image reference's repository name, its registry, path, tag and digest left out: `frontend` of
+    `us-docker.pkg.dev/project/repo/frontend:v1@sha256:...` (the name an image is built and rendered under)."""
+    bare = image.split("@", 1)[0]
+    last = bare.rsplit("/", 1)[-1]
+    return last.split(":", 1)[0]
+
+
+def _module_of(artifact: dict[str, Any], modules: list[dict[str, Any]]) -> str | None:
+    """The module an artifact builds: the one holding its Dockerfile, else the one with most files in its context; none
+    for a context that is the whole project with no Dockerfile (a Jib or Buildpacks build there names no module)."""
+    dockerfile, context = artifact.get("dockerfile"), artifact.get("context") or "."
+    holding = [m for m in modules if dockerfile and dockerfile in (m.get("files") or ())]
+    if holding:
+        return sorted(str(m["id"]) for m in holding)[0]
+    if context == ".":
+        return None
+    inside = lambda rel: rel == context or rel.startswith(context + "/")  # noqa: E731
+    counted = sorted(((sum(1 for rel in m.get("files") or () if inside(rel)), str(m["id"])) for m in modules),
+                     key=lambda pair: (-pair[0], pair[1]))
+    return counted[0][1] if counted and counted[0][0] else None
+
+
+def deployment(row: dict[str, Any], modules: list[dict[str, Any]], ref_of: dict[str, str]) -> dict[str, Any]:
+    """A profile's workloads (images, opened ports), Services (ports, the workloads their selector picks) and built
+    artifacts (image, context, Dockerfile), each artifact and each workload running its image tied to the graph's
+    module that builds it (`ref_of[module id]`)."""
+    config = row.get("config") or {}
+    artifacts = []
+    for item in config.get("artifacts") or ():
+        found = _module_of(item, modules)
+        artifacts.append({**item, **({"module": ref_of[found]} if found in ref_of else {})})
+    built = {image_name(item["image"]): item.get("module") for item in artifacts if item.get("module")}
+    images, ports = config.get("images") or {}, config.get("ports") or {}
+    workloads = []
+    for name in sorted({*images, *ports}):
+        held = [str(image) for image in images.get(name) or ()]
+        module = next((built[image_name(image)] for image in held if image_name(image) in built), None)
+        workloads.append({"name": name, "images": held, "ports": list(ports.get(name) or ()),
+                          **({"module": module} if module else {})})
+    exposed, targets = config.get("service_ports") or {}, config.get("service_targets") or {}
+    services = [{"name": name, "ports": list(exposed.get(name) or ()), "targets": list(targets.get(name) or ())}
+                for name in sorted({*exposed, *targets})]
+    return {**({"workloads": workloads} if workloads else {}), **({"services": services} if services else {}),
+            **({"artifacts": artifacts} if artifacts else {})}
 
 
 def host_label(value: str) -> str | None:

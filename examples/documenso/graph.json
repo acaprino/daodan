@@ -76,7 +76,10 @@
         "declared_in": "package.json",
         "port": null
       },
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "workspace",
+      "description": "npm workspace root that holds the apps and packages, with turbo scripts for development, database setup, translations and the end-to-end run."
     },
     {
       "name": "@documenso/docs",
@@ -110,7 +113,10 @@
         "declared_in": "apps/docs/package.json",
         "port": null
       },
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "docs",
+      "description": "Next.js and Fumadocs documentation site of Documenso."
     },
     {
       "name": "@documenso/openpage-api",
@@ -137,7 +143,10 @@
         "declared_in": "apps/openpage-api/package.json",
         "port": 3003
       },
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "service",
+      "description": "Next.js API that serves Documenso's public open-page statistics on port 3003."
     },
     {
       "name": "@documenso/remix",
@@ -179,7 +188,10 @@
         "declared_in": "apps/remix/package.json",
         "port": 3000
       },
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "The Documenso web application: React Router pages served with a Hono server for signing documents."
     },
     {
       "name": "@documenso/api",
@@ -198,7 +210,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "ts-rest contract and Hono handlers of Documenso's public REST API, mounted in the server."
     },
     {
       "name": "@documenso/app-tests",
@@ -218,7 +233,10 @@
         "command": "playwright test",
         "declared_in": "packages/app-tests/package.json",
         "needs": "a running server with a seeded database"
-      }
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Playwright end-to-end tests that drive the web app, its API and tRPC routes against a seeded database."
     },
     {
       "name": "@documenso/assets",
@@ -229,7 +247,10 @@
       "toolchains": [],
       "technologies": [],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "config",
+      "description": "Shared static files: images, fonts, icons and PDF fixtures."
     },
     {
       "name": "@documenso/auth",
@@ -246,7 +267,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Hono authentication routes and session handling, including email, passkey and OAuth/OIDC sign-in."
     },
     {
       "name": "@documenso/ee",
@@ -267,7 +291,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Enterprise-edition server code: billing with Stripe, licensing and qualified remote signing."
     },
     {
       "name": "@documenso/email",
@@ -295,7 +322,10 @@
         "declared_in": "packages/email/package.json",
         "port": 3002
       },
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "React Email templates, renderer and mail transports that send Documenso's e-mails, with a preview app."
     },
     {
       "name": "@documenso/lib",
@@ -332,7 +362,10 @@
       "test": {
         "command": "vitest run",
         "declared_in": "packages/lib/package.json"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Core server and client library of Documenso: documents, envelopes, jobs, PDF handling and shared utilities."
     },
     {
       "name": "@documenso/prisma",
@@ -359,7 +392,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Prisma schema, migrations, generated client and seed scripts of the Postgres database."
     },
     {
       "name": "@documenso/signing",
@@ -381,7 +417,10 @@
         "command": "vitest",
         "declared_in": "packages/signing/package.json",
         "needs": "nothing to run: the package has no test file and does not declare vitest"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "PDF signing transports: local certificate and Google Cloud KMS signing."
     },
     {
       "name": "@documenso/tailwind-config",
@@ -398,7 +437,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "config",
+      "description": "Shared Tailwind CSS preset of the workspace."
     },
     {
       "name": "@documenso/trpc",
@@ -418,7 +460,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "tRPC routers and client of the web app's internal API."
     },
     {
       "name": "@documenso/tsconfig",
@@ -433,7 +478,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "config",
+      "description": "Shared TypeScript configurations of the workspace."
     },
     {
       "name": "@documenso/ui",
@@ -464,7 +512,10 @@
         "typescript"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Shared React UI components built on Radix UI and Tailwind."
     }
   ],
   "module_edges": [

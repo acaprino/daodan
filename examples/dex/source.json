@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dexidp/dex",
+  "commit": "5bd1b03ab2efb3ec20607df2b0541d7344ec86fe",
+  "licence": "Apache-2.0",
+  "why": "Go OpenID Connect identity provider with OIDC/OAuth2 HTTP routes, a gRPC management API, fifteen upstream connector types (OAuth2, OIDC, SAML, LDAP, Keystone, Crowd, authenticating proxy) and five storage backends (SQL, ent, etcd, Kubernetes custom resources, memory) across three Go modules."
+}

@@ -1,0 +1,568 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "axum",
+  "modules": [
+    {
+      "name": "axum",
+      "root": "axum",
+      "tool": "cargo",
+      "manifest": "axum/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "http",
+        "hyper",
+        "matchit",
+        "multer",
+        "rust",
+        "serde",
+        "serde_json",
+        "tokio",
+        "tokio-tungstenite",
+        "tower",
+        "tower-http",
+        "tracing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Ergonomic and modular web framework built on tokio, tower and hyper."
+    },
+    {
+      "name": "axum-core",
+      "root": "axum-core",
+      "tool": "cargo",
+      "manifest": "axum-core/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "bytes",
+        "cargo",
+        "http",
+        "http-body",
+        "rust",
+        "tower",
+        "tracing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates."
+    },
+    {
+      "name": "axum-extra",
+      "root": "axum-extra",
+      "tool": "cargo",
+      "manifest": "axum-extra/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "cookie",
+        "headers",
+        "http",
+        "multer",
+        "prost",
+        "rust",
+        "serde",
+        "serde_json",
+        "tokio",
+        "tower",
+        "tracing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more)."
+    },
+    {
+      "name": "axum-macros",
+      "root": "axum-macros",
+      "tool": "cargo",
+      "manifest": "axum-macros/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:6"
+        },
+        {
+          "tool": "rust",
+          "version": "nightly-2026-05-04",
+          "declared_in": "axum-macros/rust-toolchain:1"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "proc-macro2",
+        "quote",
+        "rust",
+        "syn",
+        "trybuild"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives."
+    },
+    {
+      "name": "tower-serve",
+      "root": "tower-serve",
+      "tool": "cargo",
+      "manifest": "tower-serve/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "http",
+        "hyper",
+        "hyper-util",
+        "rust",
+        "tokio",
+        "tower",
+        "tracing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Serves a tower service over hyper with tokio, providing the serve function used by HTTP servers."
+    },
+    {
+      "name": null,
+      "root": "examples",
+      "tool": "cargo",
+      "manifest": "examples/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust",
+        "html",
+        "javascript",
+        "sql",
+        "jinja"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.75",
+          "declared_in": "examples/Cargo.toml:8"
+        }
+      ],
+      "technologies": [
+        "axum",
+        "cargo",
+        "rust",
+        "tokio",
+        "tower",
+        "tower-http",
+        "tracing",
+        "wasm"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Cargo workspace of standalone example programs showing how to use axum."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "axum",
+      "to": "axum-core",
+      "kind": "cargo-dependency",
+      "declared_in": "axum/Cargo.toml:111"
+    },
+    {
+      "from": "axum",
+      "to": "axum-macros",
+      "kind": "cargo-optional-dependency",
+      "declared_in": "axum/Cargo.toml:131"
+    },
+    {
+      "from": "axum",
+      "to": "tower-serve",
+      "kind": "cargo-optional-dependency",
+      "declared_in": "axum/Cargo.toml:144"
+    },
+    {
+      "from": "axum",
+      "to": "axum-extra",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum/Cargo.toml:187"
+    },
+    {
+      "from": "axum",
+      "to": "axum-macros",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum/Cargo.toml:188"
+    },
+    {
+      "from": "axum-core",
+      "to": "axum",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum-core/Cargo.toml:54"
+    },
+    {
+      "from": "axum-core",
+      "to": "axum-extra",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum-core/Cargo.toml:55"
+    },
+    {
+      "from": "axum-core",
+      "to": "axum-macros",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum-core/Cargo.toml:56"
+    },
+    {
+      "from": "axum-extra",
+      "to": "axum-core",
+      "kind": "cargo-dependency",
+      "declared_in": "axum-extra/Cargo.toml:101"
+    },
+    {
+      "from": "axum-extra",
+      "to": "axum",
+      "kind": "cargo-optional-dependency",
+      "declared_in": "axum-extra/Cargo.toml:114"
+    },
+    {
+      "from": "axum-extra",
+      "to": "axum-macros",
+      "kind": "cargo-optional-dependency",
+      "declared_in": "axum-extra/Cargo.toml:115"
+    },
+    {
+      "from": "axum-extra",
+      "to": "axum",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum-extra/Cargo.toml:145"
+    },
+    {
+      "from": "axum-extra",
+      "to": "axum-macros",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum-extra/Cargo.toml:146"
+    },
+    {
+      "from": "axum-macros",
+      "to": "axum",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum-macros/Cargo.toml:35"
+    },
+    {
+      "from": "axum-macros",
+      "to": "axum-extra",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "axum-macros/Cargo.toml:36"
+    },
+    {
+      "from": "tower-serve",
+      "to": "axum-core",
+      "kind": "cargo-optional-dependency",
+      "declared_in": "tower-serve/Cargo.toml:49"
+    },
+    {
+      "from": "tower-serve",
+      "to": "axum",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "tower-serve/Cargo.toml:68"
+    },
+    {
+      "from": "examples",
+      "to": "axum",
+      "kind": "cargo-dependency",
+      "declared_in": "examples/simple-router-wasm/Cargo.toml:13"
+    },
+    {
+      "from": "examples",
+      "to": "axum-extra",
+      "kind": "cargo-dependency",
+      "declared_in": "examples/simple-router-wasm/Cargo.toml:16"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/CI.yml:1",
+        ".github/workflows/release-plz.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/CI.yml:15",
+        ".github/workflows/release-plz.yml:11"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/tokio-rs/axum",
+      "declared_in": [
+        "axum/Cargo.toml:12",
+        ".github/workflows/release-plz.yml:55"
+      ],
+      "used_by": [
+        ".github/workflows/release-plz.yml:55"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release-plz.yml:34"
+      ],
+      "used_by": [
+        ".github/workflows/release-plz.yml:34"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "axum",
+        "binary": "benches",
+        "symbol": "axum/benches/benches.rs::main",
+        "at": "axum/benches/benches.rs:15",
+        "kind": "benchmark"
+      },
+      {
+        "module": "examples",
+        "binary": "example-simple-router-wasm",
+        "symbol": "examples/simple-router-wasm/src/main.rs::main",
+        "at": "examples/simple-router-wasm/src/main.rs:31",
+        "kind": "example"
+      }
+    ],
+    "proc_macro": [
+      {
+        "module": "axum-macros",
+        "name": "debug_handler",
+        "symbol": "axum-macros/src/lib.rs::debug_handler",
+        "at": "axum-macros/src/lib.rs:576"
+      },
+      {
+        "module": "axum-macros",
+        "name": "debug_middleware",
+        "symbol": "axum-macros/src/lib.rs::debug_middleware",
+        "at": "axum-macros/src/lib.rs:632"
+      },
+      {
+        "module": "axum-macros",
+        "name": "FromRequest",
+        "symbol": "axum-macros/src/lib.rs::derive_from_request",
+        "at": "axum-macros/src/lib.rs:376"
+      },
+      {
+        "module": "axum-macros",
+        "name": "FromRequestParts",
+        "symbol": "axum-macros/src/lib.rs::derive_from_request_parts",
+        "at": "axum-macros/src/lib.rs:425"
+      },
+      {
+        "module": "axum-macros",
+        "name": "FromRef",
+        "symbol": "axum-macros/src/lib.rs::derive_from_ref",
+        "at": "axum-macros/src/lib.rs:714"
+      },
+      {
+        "module": "axum-macros",
+        "name": "TypedPath",
+        "symbol": "axum-macros/src/lib.rs::derive_typed_path",
+        "at": "axum-macros/src/lib.rs:664"
+      }
+    ],
+    "test": [
+      {
+        "module": "axum",
+        "at": "axum/tests/panic_location.rs:11",
+        "kind": "integration"
+      },
+      {
+        "module": "axum",
+        "at": "axum/src/routing/tests/mod.rs:49",
+        "kind": "unit"
+      },
+      {
+        "module": "axum-core",
+        "at": "axum-core/src/body.rs:241",
+        "kind": "unit"
+      },
+      {
+        "module": "axum-extra",
+        "at": "axum-extra/src/extract/cookie/mod.rs:242",
+        "kind": "unit"
+      },
+      {
+        "module": "axum-macros",
+        "at": "axum-macros/src/debug_handler.rs:882",
+        "kind": "integration"
+      },
+      {
+        "module": "axum-macros",
+        "at": "axum-macros/src/lib.rs:796",
+        "kind": "integration"
+      },
+      {
+        "module": "tower-serve",
+        "at": "tower-serve/src/serve.rs:934",
+        "kind": "unit"
+      },
+      {
+        "module": "tower-serve",
+        "at": "tower-serve/src/listener.rs:278",
+        "kind": "unit"
+      },
+      {
+        "module": "examples",
+        "at": "examples/testing/src/main.rs:54",
+        "kind": "unit"
+      },
+      {
+        "module": "examples",
+        "at": "examples/compression/src/tests.rs:15",
+        "kind": "unit"
+      },
+      {
+        "module": "examples",
+        "at": "examples/static-file-server/src/tests.rs:11",
+        "kind": "unit"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "key": "AXUM_MACROS_DEBUG",
+      "declared_in": [
+        "axum-macros/src/lib.rs:749"
+      ],
+      "reads": [
+        "axum-macros/src/lib.rs:749"
+      ]
+    },
+    {
+      "key": "AXUM_TEST_ONLY",
+      "declared_in": [
+        "axum-macros/src/lib.rs:802"
+      ],
+      "reads": [
+        "axum-macros/src/lib.rs:802"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "declared_in": [
+        "axum/benches/benches.rs:249"
+      ],
+      "reads": [
+        "axum/benches/benches.rs:249"
+      ]
+    },
+    {
+      "key": "CARGO_TERM_COLOR",
+      "declared_in": [
+        ".github/workflows/CI.yml:4"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:4"
+      ]
+    },
+    {
+      "key": "MSRV",
+      "declared_in": [
+        ".github/workflows/CI.yml:5"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:142",
+        ".github/workflows/CI.yml:147"
+      ]
+    },
+    {
+      "key": "RUSTDOCFLAGS",
+      "declared_in": [
+        ".github/workflows/CI.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:51"
+      ]
+    },
+    {
+      "key": "RUSTFLAGS",
+      "declared_in": [
+        ".github/workflows/CI.yml:57"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:57"
+      ]
+    },
+    {
+      "key": "CC",
+      "declared_in": [
+        ".github/workflows/CI.yml:179"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:179"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release-plz.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/release-plz.yml:36",
+        ".github/workflows/release-plz.yml:57"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_http_routes",
+      "what": "routes is empty because axum is a reusable Rust HTTP framework library workspace rather than a deployed web application; demonstration Router::route calls inside the 55 standalone crates under examples/ are consumer usage examples, not production endpoints of axum."
+    },
+    {
+      "class": "examples_workspace_members",
+      "what": "The nested examples/ Cargo workspace contains 55 standalone example crates (11 containing unit tests, 1 checked for wasm32-unknown-unknown in CI); they are grouped under the virtual examples module rather than enumerated as 55 separate graph modules, and their internal demo routes/env vars are omitted."
+    },
+    {
+      "class": "non_module_config",
+      "what": "Repository-level tooling configuration (.clippy.toml, deny.toml, release-plz.toml, contrib/ide/vscode/settings.json) lives outside individual Cargo crate modules."
+    }
+  ]
+}

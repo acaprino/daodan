@@ -40,7 +40,11 @@ const TONE: Record<PathStatus, BadgeTone | undefined> = { error: 'danger', runni
 // How long from one time of the plan to another, or to `now` where it has no end; empty where there is no start.
 export function duration(from: string | undefined, to: string | undefined, now: number): string {
   const seconds = Math.round(((to ? Date.parse(to) : now) - (from ? Date.parse(from) : NaN)) / 1000);
-  return !(seconds >= 0) ? '' : seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  if (!(seconds >= 0)) return '';
+  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  const hours = Math.floor(seconds / 3600), minutes = Math.floor((seconds % 3600) / 60);
+  return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
 }
 
 const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'> & Pick<PlanAction, 'memory'>) =>
@@ -58,23 +62,27 @@ function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathSt
 
 export type StepRow = {
   id: string; label: string; what: string; status: PathStatus; note: string; time: string;
+  count: string; progress: number | undefined;  // `done/total` and 0-100 progress while the step runs
   said: string; tone: BadgeTone | undefined;  // its state in a word, and the tone of its badge
   brief: string;  // its state in the list of the steps, with how far the one under way is; never why
   why: string;  // why it failed or was left out, and what to do: its cause and remedy
 };
 // The steps of the plan, in its order: the state for `Steps`, a note (why one failed or was left out, that one is up to date, how far the
-// one under way is) and its time.
+// one under way is), its progress (0-100) and its time.
 export function planSteps(s: Run, now = Date.now()): StepRow[] {
   const progress = s.server?.run?.progress;
   return (planOf(s)?.steps ?? []).map((step): StepRow => {
     const { title, what } = wordsOf(step.id);
-    const far = step.state === 'running' && progress?.step === step.id && progress.total ? ` · ${progress.done}/${progress.total}` : '';
+    const hasProgress = step.state === 'running' && progress?.step === step.id && Boolean(progress.total);
+    const count = hasProgress && progress ? `${progress.done}/${progress.total}` : '';
+    const stepProgress = hasProgress && progress ? Math.max(0, Math.min(100, Math.round(100 * progress.done / progress.total))) : undefined;
+    const far = count ? ` · ${count}` : '';
     const left = step.state === 'skipped' && Boolean(step.cause), plain = STATUS[step.state] ?? 'todo';
     const { status, said, why, tone } = ended(step, planOf(s)?.actions ?? []) ?? {
       status: plain, said: left ? LEFT_OUT : SAID[step.state], why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
     };
     return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), brief: said + far, said, why, tone,
-      time: step.started_at ? duration(step.started_at, step.ended_at, now) : '' };
+      count, progress: stepProgress, time: step.started_at && (step.ended_at || step.state === 'running') ? duration(step.started_at, step.ended_at, now) : '' };
   });
 }
 
@@ -224,7 +232,7 @@ export function permissions({ network, container }: Policy): Permission[] {
     hosts('Host approvati', 'check', network.approved),
     hosts('Host bloccati', 'alert', network.blocked),
     { title: 'Container', icon: 'device', hosts: [], text: container.engine === 'off'
-      ? ['Spento', container.cause, container.remedy && `Rimedio: ${container.remedy}`].filter(Boolean).join(' · ')
-      : `${container.engine === 'daodan' ? 'Il motore di Daodan' : 'Il tuo motore di container'}. Il codice del progetto viene eseguito solo qui.` },
+      ? ['Nessun motore', container.cause, container.remedy && `Rimedio: ${container.remedy}`].filter(Boolean).join(' · ')
+      : 'Il motore di Daodan. Il codice del progetto viene eseguito solo qui.' },
   ];
 }

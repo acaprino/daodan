@@ -1,0 +1,1015 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "dialect",
+  "modules": [
+    {
+      "name": "Dialect",
+      "root": ".",
+      "tool": "uv",
+      "manifest": "pyproject.toml",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python",
+        "toml"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.10",
+          "declared_in": "pyproject.toml:4"
+        }
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "beautifulsoup4",
+        "gtts",
+        "ruff",
+        "ty",
+        "pygobject-stubs",
+        "pyright",
+        "black",
+        "isort",
+        "flake8",
+        "codespell"
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Virtual uv project that pins the Python dependencies and the lint, format and type-check tools of the development environment; it holds no code of its own."
+    },
+    {
+      "name": "dialect",
+      "root": ".",
+      "tool": "meson",
+      "manifest": "meson.build",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "blueprint",
+        "gtk-builder-xml",
+        "meson",
+        "xml",
+        "json",
+        "css",
+        "ini",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "meson",
+          "version": ">= 0.59.0",
+          "declared_in": "meson.build:4"
+        },
+        {
+          "tool": "org.gnome.Platform",
+          "version": "48",
+          "declared_in": "build-aux/flatpak/app.drey.Dialect.json:4"
+        },
+        {
+          "tool": "org.gnome.Platform",
+          "version": "master",
+          "declared_in": "build-aux/flatpak/app.drey.Dialect.Devel.json:4"
+        },
+        {
+          "tool": "blueprint-compiler",
+          "version": "v0.16.0",
+          "declared_in": "subprojects/blueprint-compiler.wrap:4"
+        }
+      ],
+      "build_tools": [
+        {
+          "tool": "meson",
+          "manifest": "meson.build",
+          "targets": [
+            "blueprints (dialect/meson.build:6)",
+            "dialect gresource (dialect/meson.build:22)",
+            "dialect launcher (dialect/meson.build:35)",
+            "run (dialect/meson.build:53)"
+          ]
+        },
+        {
+          "tool": "flatpak-builder",
+          "manifest": "build-aux/flatpak/app.drey.Dialect.json"
+        },
+        {
+          "tool": "flatpak-builder",
+          "manifest": "build-aux/flatpak/app.drey.Dialect.Devel.json"
+        }
+      ],
+      "technologies": [
+        "python",
+        "meson",
+        "ninja",
+        "flatpak",
+        "pygobject",
+        "gtk4",
+        "libadwaita",
+        "blueprint-compiler",
+        "glib",
+        "gio",
+        "gsettings",
+        "gresource",
+        "d-bus",
+        "gstreamer",
+        "libsoup-3",
+        "libsecret",
+        "libspelling",
+        "gtksourceview-5",
+        "gettext",
+        "beautifulsoup4",
+        "gtts",
+        "appstream",
+        "desktop-file-utils"
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "Dialect, a GTK4 and libadwaita translation app built with Meson, with its GNOME Shell search provider and pluggable web translation providers."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "gcp.translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/modules/google.py:27",
+        "dialect/providers/modules/google.py:287"
+      ],
+      "used_by": [
+        "dialect/providers/modules/google.py::Provider"
+      ]
+    },
+    {
+      "registry": "deepl",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/modules/deepl.py:32",
+        "dialect/providers/modules/deepl.py:33"
+      ],
+      "used_by": [
+        "dialect/providers/modules/deepl.py::Provider"
+      ]
+    },
+    {
+      "name": "Bing Translator",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/modules/bing.py:43",
+        "dialect/providers/modules/bing.py:53"
+      ],
+      "used_by": [
+        "dialect/providers/modules/bing.py::Provider"
+      ]
+    },
+    {
+      "name": "Yandex Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/modules/yandex.py:47",
+        "dialect/providers/modules/yandex.py:52"
+      ],
+      "used_by": [
+        "dialect/providers/modules/yandex.py::Provider"
+      ]
+    },
+    {
+      "name": "Kagi Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/modules/kagi.py:36"
+      ],
+      "used_by": [
+        "dialect/providers/modules/kagi.py::Provider"
+      ]
+    },
+    {
+      "name": "LibreTranslate",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/modules/libretrans.py:29"
+      ],
+      "used_by": [
+        "dialect/providers/modules/libretrans.py::Provider"
+      ]
+    },
+    {
+      "name": "Lingva Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/modules/lingva.py:29"
+      ],
+      "used_by": [
+        "dialect/providers/modules/lingva.py::Provider"
+      ]
+    },
+    {
+      "name": "Secret Service keyring",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/providers/settings.py:12"
+      ],
+      "used_by": [
+        "dialect/providers/settings.py::ProviderSettings"
+      ]
+    },
+    {
+      "name": "GNOME Shell",
+      "type": "servizio o API",
+      "declared_in": [
+        "dialect/search_provider/app.drey.Dialect.SearchProvider.ini:1",
+        "dialect/search_provider/search_provider.in:53"
+      ],
+      "used_by": [
+        "dialect/search_provider/search_provider.in::TranslateServiceApplication"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/CI.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/CI.yml"
+      ]
+    },
+    {
+      "registry": "gitlab",
+      "type": "servizio o API",
+      "declared_in": [
+        "subprojects/blueprint-compiler.wrap:3",
+        "build-aux/flatpak/app.drey.Dialect.json:24",
+        "build-aux/flatpak/app.drey.Dialect.json:36"
+      ],
+      "used_by": [
+        "subprojects/blueprint-compiler.wrap",
+        "build-aux/flatpak/app.drey.Dialect.json"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        "build-aux/flatpak/pypi-dependencies.json:15"
+      ],
+      "used_by": [
+        "build-aux/flatpak/pypi-dependencies.json"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": "dialect",
+        "symbol": "dialect/dialect.in",
+        "at": "dialect/dialect.in:33",
+        "how": "configured Python launcher installed as bin/dialect; loads the GResource and calls dialect.main.main"
+      },
+      {
+        "module": "dialect",
+        "symbol": "dialect/main.py::main",
+        "at": "dialect/main.py:200",
+        "how": "runs the Dialect Adw.Application on the GLib asyncio loop"
+      },
+      {
+        "module": "dialect",
+        "symbol": "dialect/search_provider/search_provider.in::main",
+        "at": "dialect/search_provider/search_provider.in:304",
+        "how": "configured script installed in pkgdatadir; runs the D-Bus search provider service"
+      }
+    ],
+    "command": [
+      {
+        "module": "dialect",
+        "what": "dialect --selection (-n)",
+        "handler": "dialect/main.py::Dialect.process_command_line",
+        "at": "dialect/main.py:48"
+      },
+      {
+        "module": "dialect",
+        "what": "dialect --text (-t)",
+        "handler": "dialect/main.py::Dialect.process_command_line",
+        "at": "dialect/main.py:55"
+      },
+      {
+        "module": "dialect",
+        "what": "dialect --src (-s)",
+        "handler": "dialect/main.py::Dialect.process_command_line",
+        "at": "dialect/main.py:56"
+      },
+      {
+        "module": "dialect",
+        "what": "dialect --dest (-d)",
+        "handler": "dialect/main.py::Dialect.process_command_line",
+        "at": "dialect/main.py:58"
+      }
+    ],
+    "screen": [
+      {
+        "module": "dialect",
+        "title": "Dialect main window",
+        "template": "dialect/window.blp",
+        "at": "dialect/window.blp:40"
+      },
+      {
+        "module": "dialect",
+        "title": "Preferences",
+        "template": "dialect/preferences.ui",
+        "at": "dialect/preferences.ui:3"
+      },
+      {
+        "module": "dialect",
+        "title": "Provider Preferences",
+        "template": "dialect/widgets/provider_preferences.blp",
+        "at": "dialect/widgets/provider_preferences.blp:4"
+      },
+      {
+        "module": "dialect",
+        "title": "Keyboard Shortcuts",
+        "template": "dialect/shortcuts.blp",
+        "at": "dialect/shortcuts.blp:3"
+      },
+      {
+        "module": "dialect",
+        "title": "About",
+        "template": "data/app.drey.Dialect.metainfo.xml.in.in",
+        "at": "dialect/main.py:186"
+      }
+    ],
+    "action": [
+      {
+        "module": "dialect",
+        "label": "Translate",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:414",
+        "handler": "dialect/window.py::DialectWindow._on_translation"
+      },
+      {
+        "module": "dialect",
+        "label": "Back in history",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:249",
+        "handler": "dialect/window.py::DialectWindow._on_back_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Forward in history",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:257",
+        "handler": "dialect/window.py::DialectWindow._on_forward_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Switch languages",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:274",
+        "handler": "dialect/window.py::DialectWindow._on_switch_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Clear source text",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:379",
+        "handler": "dialect/window.py::DialectWindow._on_clear_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Paste",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:385",
+        "handler": "dialect/window.py::DialectWindow._on_paste_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Listen to source",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:391",
+        "handler": "dialect/window.py::DialectWindow._on_src_listen_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Copy translation",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:495",
+        "handler": "dialect/window.py::DialectWindow._on_copy_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Suggest translation",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:503",
+        "handler": "dialect/window.py::DialectWindow._on_suggest_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Listen to translation",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:509",
+        "handler": "dialect/window.py::DialectWindow._on_dest_listen_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Cancel suggestion",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:527",
+        "handler": "dialect/window.py::DialectWindow._on_suggest_cancel_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Save suggestion",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:534",
+        "handler": "dialect/window.py::DialectWindow._on_suggest_ok_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Retry loading the translator",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:95",
+        "handler": "dialect/window.py::DialectWindow._on_retry_load_translator_clicked"
+      },
+      {
+        "module": "dialect",
+        "label": "Remove key and reload",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:136",
+        "handler": "dialect/window.py::DialectWindow._on_remove_key_and_reload_clicked"
+      },
+      {
+        "module": "dialect",
+        "label": "Translator",
+        "in": "dialect/preferences.ui",
+        "at": "dialect/preferences.ui:18",
+        "handler": "dialect/preferences.py::DialectPreferencesDialog._switch_translator"
+      },
+      {
+        "module": "dialect",
+        "label": "Text-to-speech",
+        "in": "dialect/preferences.ui",
+        "at": "dialect/preferences.ui:50",
+        "handler": "dialect/preferences.py::DialectPreferencesDialog._switch_tts"
+      },
+      {
+        "module": "dialect",
+        "label": "Instance URL apply",
+        "in": "dialect/widgets/provider_preferences.blp",
+        "at": "dialect/widgets/provider_preferences.blp:25",
+        "handler": "dialect/widgets/provider_preferences.py::ProviderPreferences._on_instance_apply"
+      },
+      {
+        "module": "dialect",
+        "label": "API Key apply",
+        "in": "dialect/widgets/provider_preferences.blp",
+        "at": "dialect/widgets/provider_preferences.blp:56",
+        "handler": "dialect/widgets/provider_preferences.py::ProviderPreferences._on_api_key_apply"
+      },
+      {
+        "module": "dialect",
+        "label": "Reset API Key",
+        "in": "dialect/widgets/provider_preferences.blp",
+        "at": "dialect/widgets/provider_preferences.blp:66",
+        "handler": "dialect/widgets/provider_preferences.py::ProviderPreferences._on_reset_api_key"
+      },
+      {
+        "module": "dialect",
+        "label": "app.preferences",
+        "in": "dialect/main.py",
+        "at": "dialect/main.py:139",
+        "handler": "dialect/main.py::Dialect._on_preferences"
+      },
+      {
+        "module": "dialect",
+        "label": "app.about",
+        "in": "dialect/main.py",
+        "at": "dialect/main.py:143",
+        "handler": "dialect/main.py::Dialect._on_about"
+      },
+      {
+        "module": "dialect",
+        "label": "app.pronunciation",
+        "in": "dialect/main.py",
+        "at": "dialect/main.py:135",
+        "handler": "dialect/main.py::Dialect._on_pronunciation"
+      },
+      {
+        "module": "dialect",
+        "label": "app.quit",
+        "in": "dialect/main.py",
+        "at": "dialect/main.py:147",
+        "handler": "dialect/main.py::Dialect._on_quit"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "dialect",
+        "what": "org.gnome.Shell.SearchProvider2.GetInitialResultSet",
+        "handler": "dialect/search_provider/search_provider.in::TranslateServiceApplication.GetInitialResultSet",
+        "at": "dialect/search_provider/search_provider.in:54"
+      },
+      {
+        "module": "dialect",
+        "what": "org.gnome.Shell.SearchProvider2.GetSubsearchResultSet",
+        "handler": "dialect/search_provider/search_provider.in::TranslateServiceApplication.GetSubsearchResultSet",
+        "at": "dialect/search_provider/search_provider.in:58"
+      },
+      {
+        "module": "dialect",
+        "what": "org.gnome.Shell.SearchProvider2.GetResultMetas",
+        "handler": "dialect/search_provider/search_provider.in::TranslateServiceApplication.GetResultMetas",
+        "at": "dialect/search_provider/search_provider.in:63"
+      },
+      {
+        "module": "dialect",
+        "what": "org.gnome.Shell.SearchProvider2.ActivateResult",
+        "handler": "dialect/search_provider/search_provider.in::TranslateServiceApplication.ActivateResult",
+        "at": "dialect/search_provider/search_provider.in:67"
+      },
+      {
+        "module": "dialect",
+        "what": "org.gnome.Shell.SearchProvider2.LaunchSearch",
+        "handler": "dialect/search_provider/search_provider.in::TranslateServiceApplication.LaunchSearch",
+        "at": "dialect/search_provider/search_provider.in:72"
+      },
+      {
+        "module": "dialect",
+        "what": "D-Bus activation of app.drey.Dialect (dialect --gapplication-service)",
+        "handler": "dialect/main.py::Dialect",
+        "at": "data/app.drey.Dialect.service.in:3"
+      },
+      {
+        "module": "dialect",
+        "what": "D-Bus activation of app.drey.Dialect.SearchProvider",
+        "handler": "dialect/search_provider/search_provider.in::main",
+        "at": "dialect/search_provider/app.drey.Dialect.SearchProvider.service.in:3"
+      }
+    ],
+    "test": [
+      {
+        "module": "dialect",
+        "at": "data/meson.build:18",
+        "what": "Validate desktop file (desktop-file-validate)",
+        "runner": "meson test"
+      },
+      {
+        "module": "dialect",
+        "at": "data/meson.build:40",
+        "what": "Validate appstream file (appstreamcli validate --no-net)",
+        "runner": "meson test"
+      },
+      {
+        "module": "dialect",
+        "at": "data/meson.build:58",
+        "what": "Validate schema file (glib-compile-schemas --strict --dry-run)",
+        "runner": "meson test"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "dialect/providers/modules/google.py:254",
+      "to": "gcp.translate",
+      "what": "loads the language list from /translate_a/l"
+    },
+    {
+      "caller": "dialect/providers/modules/google.py:312",
+      "to": "gcp.translate",
+      "what": "posts the batchexecute translation RPC"
+    },
+    {
+      "caller": "dialect/providers/modules/google.py:432",
+      "to": "gcp.translate",
+      "what": "requests speech audio through gTTS"
+    },
+    {
+      "caller": "dialect/providers/modules/deepl.py:69",
+      "to": "deepl",
+      "what": "gets source and target languages from /v2/languages"
+    },
+    {
+      "caller": "dialect/providers/modules/deepl.py:84",
+      "to": "deepl",
+      "what": "validates an API key with /v2/languages"
+    },
+    {
+      "caller": "dialect/providers/modules/deepl.py:100",
+      "to": "deepl",
+      "what": "posts a translation to /v2/translate"
+    },
+    {
+      "caller": "dialect/providers/modules/deepl.py:113",
+      "to": "deepl",
+      "what": "gets character usage from /v2/usage"
+    },
+    {
+      "caller": "dialect/providers/modules/bing.py:56",
+      "to": "Bing Translator",
+      "what": "gets the translator page and scrapes languages and tokens"
+    },
+    {
+      "caller": "dialect/providers/modules/bing.py:108",
+      "to": "Bing Translator",
+      "what": "posts a translation to /ttranslatev3"
+    },
+    {
+      "caller": "dialect/providers/modules/yandex.py:53",
+      "to": "Yandex Translate",
+      "what": "gets the translate.yandex.com page for languages"
+    },
+    {
+      "caller": "dialect/providers/modules/yandex.py:82",
+      "to": "Yandex Translate",
+      "what": "posts a translation to /api/v1/tr.json/translate"
+    },
+    {
+      "caller": "dialect/providers/modules/kagi.py:56",
+      "to": "Kagi Translate",
+      "what": "validates the API key"
+    },
+    {
+      "caller": "dialect/providers/modules/kagi.py:65",
+      "to": "Kagi Translate",
+      "what": "gets the language list"
+    },
+    {
+      "caller": "dialect/providers/modules/kagi.py:83",
+      "to": "Kagi Translate",
+      "what": "posts a translation"
+    },
+    {
+      "caller": "dialect/providers/modules/libretrans.py:61",
+      "to": "LibreTranslate",
+      "what": "validates an instance with /spec"
+    },
+    {
+      "caller": "dialect/providers/modules/libretrans.py:79",
+      "to": "LibreTranslate",
+      "what": "validates an API key with /detect"
+    },
+    {
+      "caller": "dialect/providers/modules/libretrans.py:85",
+      "to": "LibreTranslate",
+      "what": "gets /frontend/settings and /languages"
+    },
+    {
+      "caller": "dialect/providers/modules/libretrans.py:117",
+      "to": "LibreTranslate",
+      "what": "posts a translation to /translate"
+    },
+    {
+      "caller": "dialect/providers/modules/libretrans.py:138",
+      "to": "LibreTranslate",
+      "what": "posts a suggestion to /suggest"
+    },
+    {
+      "caller": "dialect/providers/modules/lingva.py:53",
+      "to": "Lingva Translate",
+      "what": "validates an instance"
+    },
+    {
+      "caller": "dialect/providers/modules/lingva.py:64",
+      "to": "Lingva Translate",
+      "what": "gets the language list"
+    },
+    {
+      "caller": "dialect/providers/modules/lingva.py:89",
+      "to": "Lingva Translate",
+      "what": "gets a translation"
+    },
+    {
+      "caller": "dialect/providers/modules/lingva.py:112",
+      "to": "Lingva Translate",
+      "what": "gets speech audio"
+    },
+    {
+      "caller": "dialect/providers/settings.py:65",
+      "to": "Secret Service keyring",
+      "what": "looks up the provider API key"
+    },
+    {
+      "caller": "dialect/providers/settings.py:77",
+      "to": "Secret Service keyring",
+      "what": "stores the provider API key"
+    },
+    {
+      "caller": "dialect/providers/settings.py:88",
+      "to": "Secret Service keyring",
+      "what": "clears the provider API key"
+    }
+  ],
+  "stores": {
+    "gsettings/app.drey.Dialect": {
+      "node_type": "entità",
+      "kind": "GSettings schema app.drey.Dialect at /app/drey/Dialect/ (window-size, color-scheme, live-translation, sp-translation, show-pronunciation, src-auto, translate-accel, custom-default-font-size, default-font-size)",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:3"
+      ],
+      "writes": [
+        "dialect/settings.py:80",
+        "dialect/settings.py:151",
+        "dialect/settings.py:159",
+        "dialect/settings.py:167",
+        "dialect/settings.py:179",
+        "dialect/settings.py:187",
+        "dialect/settings.py:106",
+        "dialect/settings.py:115",
+        "dialect/preferences.py:46",
+        "dialect/widgets/theme_switcher.py:55"
+      ],
+      "reads": [
+        "dialect/settings.py:74",
+        "dialect/settings.py:97",
+        "dialect/settings.py:102",
+        "dialect/settings.py:111",
+        "dialect/settings.py:147",
+        "dialect/settings.py:155",
+        "dialect/settings.py:163",
+        "dialect/settings.py:171",
+        "dialect/settings.py:183"
+      ]
+    },
+    "gsettings/app.drey.Dialect.translators": {
+      "node_type": "entità",
+      "kind": "GSettings child translators (list, active; active defaults to google)",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:40",
+        "data/app.drey.Dialect.gschema.xml.in:54"
+      ],
+      "writes": [
+        "dialect/settings.py:55",
+        "dialect/settings.py:69"
+      ],
+      "reads": [
+        "dialect/settings.py:51",
+        "dialect/settings.py:59"
+      ]
+    },
+    "gsettings/app.drey.Dialect.tts": {
+      "node_type": "entità",
+      "kind": "GSettings child tts (list, active)",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:39",
+        "data/app.drey.Dialect.gschema.xml.in:78"
+      ],
+      "writes": [
+        "dialect/settings.py:142"
+      ],
+      "reads": [
+        "dialect/settings.py:131"
+      ]
+    },
+    "gsettings/app.drey.Dialect.translator": {
+      "node_type": "entità",
+      "kind": "relocatable GSettings schema per provider at /app/drey/Dialect/translators/<name>/ (init, src-langs, dest-langs, instance-url, legacy api-key)",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:59",
+        "dialect/providers/settings.py:34"
+      ],
+      "writes": [
+        "dialect/providers/settings.py:48",
+        "dialect/providers/settings.py:103",
+        "dialect/providers/settings.py:112",
+        "dialect/providers/settings.py:60"
+      ],
+      "reads": [
+        "dialect/providers/settings.py:44",
+        "dialect/providers/settings.py:58",
+        "dialect/providers/settings.py:99",
+        "dialect/providers/settings.py:108"
+      ]
+    },
+    "keyring/provider-api-key": {
+      "node_type": "servizio o API",
+      "kind": "Secret Service item per provider (schema app.drey.Dialect, attribute provider) in the default collection",
+      "declared_in": [
+        "dialect/providers/settings.py:12"
+      ],
+      "writes": [
+        "dialect/providers/settings.py:77",
+        "dialect/providers/settings.py:88"
+      ],
+      "reads": [
+        "dialect/providers/settings.py:65"
+      ]
+    },
+    "files/speech-temp": {
+      "node_type": "filesystem",
+      "kind": "NamedTemporaryFile holding downloaded speech audio, played by GStreamer",
+      "declared_in": [
+        "dialect/providers/modules/google.py:430",
+        "dialect/providers/modules/lingva.py:115"
+      ],
+      "writes": [
+        "dialect/providers/modules/google.py:433",
+        "dialect/providers/modules/lingva.py:117"
+      ],
+      "reads": [
+        "dialect/window.py:890"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "window-size",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:4"
+      ],
+      "reads": [
+        "dialect/settings.py:74"
+      ]
+    },
+    {
+      "key": "color-scheme",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:7"
+      ],
+      "reads": [
+        "dialect/settings.py:147",
+        "dialect/widgets/theme_switcher.py:55"
+      ]
+    },
+    {
+      "key": "live-translation",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:15"
+      ],
+      "reads": [
+        "dialect/settings.py:155"
+      ]
+    },
+    {
+      "key": "sp-translation",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:18"
+      ],
+      "reads": [
+        "dialect/settings.py:163"
+      ]
+    },
+    {
+      "key": "show-pronunciation",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:21"
+      ],
+      "reads": [
+        "dialect/settings.py:171"
+      ]
+    },
+    {
+      "key": "src-auto",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:24"
+      ],
+      "reads": [
+        "dialect/settings.py:183"
+      ]
+    },
+    {
+      "key": "translate-accel",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:27"
+      ],
+      "reads": [
+        "dialect/settings.py:97"
+      ]
+    },
+    {
+      "key": "custom-default-font-size",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:31"
+      ],
+      "reads": [
+        "dialect/settings.py:102"
+      ]
+    },
+    {
+      "key": "default-font-size",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:34"
+      ],
+      "reads": [
+        "dialect/settings.py:111"
+      ]
+    },
+    {
+      "key": "translators.active",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:48",
+        "data/app.drey.Dialect.gschema.xml.in:55"
+      ],
+      "reads": [
+        "dialect/settings.py:59"
+      ]
+    },
+    {
+      "key": "tts.active",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:48",
+        "data/app.drey.Dialect.gschema.xml.in:79"
+      ],
+      "reads": [
+        "dialect/settings.py:131"
+      ]
+    },
+    {
+      "key": "translator.src-langs",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:63"
+      ],
+      "reads": [
+        "dialect/providers/settings.py:99"
+      ]
+    },
+    {
+      "key": "translator.dest-langs",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:66"
+      ],
+      "reads": [
+        "dialect/providers/settings.py:108"
+      ]
+    },
+    {
+      "key": "translator.instance-url",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:69"
+      ],
+      "reads": [
+        "dialect/providers/settings.py:44"
+      ]
+    },
+    {
+      "key": "translator.api-key",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:72"
+      ],
+      "reads": [
+        "dialect/providers/settings.py:58"
+      ]
+    },
+    {
+      "key": "profile",
+      "declared_in": [
+        "meson_options.txt:1"
+      ],
+      "reads": [
+        "meson.build:17"
+      ]
+    },
+    {
+      "key": "MESON_BUILD_ROOT",
+      "declared_in": [
+        "dialect/dialect.in:15"
+      ],
+      "reads": [
+        "dialect/dialect.in:15"
+      ]
+    },
+    {
+      "key": "MESON_SOURCE_ROOT",
+      "declared_in": [
+        "dialect/dialect.in:18"
+      ],
+      "reads": [
+        "dialect/dialect.in:18"
+      ]
+    },
+    {
+      "key": "XDG_DATA_DIRS",
+      "declared_in": [
+        "dialect/dialect.in:20"
+      ],
+      "reads": [
+        "dialect/dialect.in:20"
+      ]
+    },
+    {
+      "key": "XDG_CURRENT_DESKTOP",
+      "declared_in": [
+        "dialect/preferences.py:85"
+      ],
+      "reads": [
+        "dialect/preferences.py:85"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "po submodule (https://github.com/dialect-app/po) is not checked out: po/meson.build and the gettext catalogues used by subdir('po') and data/meson.build cannot be read",
+      "class": "outside_repository"
+    },
+    {
+      "what": "Translation and TTS providers are discovered at run time by pkgutil.iter_modules over dialect/providers/modules; the provider list is the folder content",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "window.ui, shortcuts.ui and widgets/*.ui are generated by blueprint-compiler from .blp files; the GResource bundle and the configured dialect, define.py and search_provider scripts exist only after the Meson build",
+      "class": "generated_code"
+    },
+    {
+      "what": "The callers of the D-Bus SearchProvider2 interface and of the app's D-Bus activation (GNOME Shell, desktop launchers) are outside the repository",
+      "class": "no_caller_in_repository"
+    }
+  ]
+}

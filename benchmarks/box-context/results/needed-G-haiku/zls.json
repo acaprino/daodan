@@ -1,0 +1,108 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "zig-out/bin/zls"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "README.md:21"
+     ],
+     "why": "README.md:21 builds the zls binary with zig build -Doptimize=ReleaseSafe, but no README line says how to run it. ZLS is a stdio LSP server that editors start, so the output path zig-out/bin/zls is the likely start, though not confirmed here.",
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "zig",
+       "build",
+       "-Doptimize=ReleaseSafe"
+      ],
+      "source": "project",
+      "declared_in": "README.md:21",
+      "has": "zig build -Doptimize=ReleaseSafe",
+      "rests_on": [
+       "README.md:21"
+      ],
+      "why": "README.md:21 gives this as the build-from-source command; the binary must exist before it is started."
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "test"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "README.md:21",
+      "build.zig.zon:2"
+     ],
+     "why": "The module is a Zig package (build.zig.zon:2 names it zls) built with zig build (README.md:21). Zig projects conventionally expose a test step, but build.zig is not in this text, so the step is not confirmed.",
+     "port": null,
+     "runner": "zig",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "zls"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 9145,
+  "repeated": 0,
+  "received": 1312,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig-out/bin/zls\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:21\"],\"why\":\"README.md:21 builds the zls binary with zig build -Doptimize=ReleaseSafe, but no README line says how to run it. ZLS is a stdio LSP server that editors start, so the output path zig-out/bin/zls is the likely start, though not confirmed here.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"-Doptimize=ReleaseSafe\"],\"source\":\"project\",\"declared_in\":\"README.md:21\",\"has\":\"zig build -Doptimize=ReleaseSafe\",\"rests_on\":[\"README.md:21\"],\"why\":\"README.md:21 gives this as the build-from-source command; the binary must exist before it is started.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:21\",\"build.zig.zon:2\"],\"why\":\"The module is a Zig package (build.zig.zon:2 names it zls) built with zig build (README.md:21). Zig projects conventionally expose a test step, but build.zig is not in this text, so the step is not confirmed.\",\"surface\":null,\"port\":null,\"runner\":\"zig\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

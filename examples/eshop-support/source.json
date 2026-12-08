@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dotnet/eShopSupport",
+  "commit": "1a772ff84f750167c020fc8b678b7433290ba783",
+  "licence": "MIT",
+  "why": "Multi-language .NET 8 Aspire AI customer-support application combining an AppHost orchestrator, ASP.NET Core Minimal API backend, two Blazor web UIs (CustomerWebUI SSR and StaffWebUI Interactive Server), Duende IdentityServer, a FastAPI/PyTorch PythonInference service, offline data generation/ingestion/evaluation CLIs, and Playwright E2E and AI evaluation test suites."
+}

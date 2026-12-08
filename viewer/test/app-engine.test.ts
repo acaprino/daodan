@@ -29,13 +29,13 @@ test('how a question goes is in words, and why another cannot be asked', () => {
     ['in corso', 'conclusa', 'non riuscita', 'interrotta', 'senza motore', 'altro']);
   assert.deepEqual([undefined, 'running', 'done', 'failed', 'cancelled'].map(askFailed), [false, false, false, true, true]);
   const ready = { context, engine: { engine: 'claude', engines: ['claude'] } };
-  assert.equal(askNote({ server: ready, asked: null }), '');
-  assert.equal(askNote({ server: ready, asked: null, question: '   ' }), 'Scrivi una domanda.');
-  assert.equal(askNote({ server: ready, asked: null, question: 'Dove?' }), '');
-  assert.equal(askNote({ server: { context }, asked: null }), 'Scegli e salva prima un motore.');
-  assert.equal(askNote({ server: null, asked: null }), 'Seleziona prima una repository.');
-  assert.equal(askNote({ server: { ...ready, asked: { state: 'running' } }, asked: null }), 'Il motore sta rispondendo.');
-  assert.equal(askNote({ server: ready, asked: { state: 'running', text: '', tools: [], cause: null } }), 'Il motore sta rispondendo.');
+  assert.equal(askNote({ server: ready, asked: [] }), '');
+  assert.equal(askNote({ server: ready, asked: [], question: '   ' }), 'Scrivi una domanda.');
+  assert.equal(askNote({ server: ready, asked: [], question: 'Dove?' }), '');
+  assert.equal(askNote({ server: { context }, asked: [] }), 'Scegli e salva prima un motore.');
+  assert.equal(askNote({ server: null, asked: [] }), 'Seleziona prima una repository.');
+  assert.equal(askNote({ server: { ...ready, asked: { state: 'running' } }, asked: [] }), 'Il motore sta rispondendo.');
+  assert.equal(askNote({ server: ready, asked: [{ run: 'r', question: 'q', state: 'running', text: '', tools: [], cause: null }] }), 'Il motore sta rispondendo.');
 });
 
 test('the last question is said with its state and its cause, and not at all when there was none', () => {

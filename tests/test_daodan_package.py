@@ -6,6 +6,7 @@ starts and then finds nothing.
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import zipfile
@@ -19,24 +20,29 @@ HELD = ("daodan/__main__.py", "daodan/core/__init__.py", "daodan/core/mcp_server
         "daodan/data/registry-additions.json", "daodan/data/service-registry.json",
         "daodan/data/package-managers.json", "daodan/formats/__init__.py", "daodan/formats/__main__.py",
         "daodan/formats/data/file-formats.json", "daodan/formats/data/linguist-catalog.json",
-        "daodan/formats/data/language-rules.toml", "daodan/assets/app/index.html", "daodan/assets/viewer/index.html",
+        "daodan/formats/data/language-rules.toml", "daodan/secrets/__init__.py", "daodan/secrets/__main__.py",
+        "daodan/secrets/data/secret-files.json", "daodan/assets/app/index.html", "daodan/assets/viewer/index.html",
         "daodan/references/system-map.md", "daodan/core/composition.py", "daodan/core/project_schema.sql", "daodan/review/catalog.toml",
         "daodan/review/roles/premise-auditor.md", "daodan/review/contracts/reviewer-binding.toml",
         "daodan/review/reviewer-common.md")
 
 
-@pytest.mark.skipif(not shutil.which("uv") or not (REPO / "pyproject.toml").is_file(),
+@pytest.mark.skipif(not os.environ.get("DAODAN_WHEEL") and
+                    (not shutil.which("uv") or not (REPO / "pyproject.toml").is_file()),
                     reason="uv builds the wheel from the checkout's pyproject.toml")
 def test_the_wheel_holds_the_command_and_what_its_tools_read(tmp_path):
-    source = tmp_path / "source"  # a copy: the build writes nothing in the checkout
-    source.mkdir()
-    for name in ("pyproject.toml", "README.md", "LICENSE"):
-        shutil.copy(REPO / name, source / name)
-    shutil.copytree(REPO / "daodan", source / "daodan", ignore=shutil.ignore_patterns("__pycache__"))
-    built = subprocess.run(["uv", "build", "--wheel", "--out-dir", str(tmp_path / "out"), str(source)],
-                           capture_output=True, text=True, timeout=600)
-    assert built.returncode == 0, built.stderr
-    (wheel,) = (tmp_path / "out").glob("daodan-*.whl")
+    if artifact := os.environ.get("DAODAN_WHEEL"):
+        wheel = Path(artifact).resolve(strict=True)
+    else:
+        source = tmp_path / "source"  # a copy: the build writes nothing in the checkout
+        source.mkdir()
+        for name in ("pyproject.toml", "README.md", "LICENSE"):
+            shutil.copy(REPO / name, source / name)
+        shutil.copytree(REPO / "daodan", source / "daodan", ignore=shutil.ignore_patterns("__pycache__"))
+        built = subprocess.run(["uv", "build", "--wheel", "--out-dir", str(tmp_path / "out"), str(source)],
+                               capture_output=True, text=True, timeout=600)
+        assert built.returncode == 0, built.stderr
+        (wheel,) = (tmp_path / "out").glob("daodan-*.whl")
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
         entry = next(name for name in names if name.endswith(".dist-info/entry_points.txt"))

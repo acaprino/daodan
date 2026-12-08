@@ -1,0 +1,382 @@
+{
+  "case": "leptos-start-axum",
+  "root": "leptos-start-axum",
+  "scope": "sistema",
+  "commit": "6de10e4e89c80fea5121a95ed163a2b7da1b51dd",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Leptos Axum starter",
+      "type": "altro",
+      "members": ["src", "public", "style", "end2end", "Cargo.toml", "cargo-generate.toml", "rust-toolchain.toml"],
+      "what": "cargo-generate template of a Leptos web application rendered on the server by Axum and hydrated in the browser as WebAssembly, built and served by cargo-leptos, with a Playwright end-to-end test package.",
+      "proof": [
+        {"at": "README.md:6", "has": "Leptos Axum Starter Template"},
+        {"at": "Cargo.toml:42", "has": "[package.metadata.leptos]"}
+      ]
+    },
+    {
+      "name": "Web server",
+      "type": "servizio o API",
+      "inside": "Leptos Axum starter",
+      "members": ["src/main.rs", "src/app.rs::shell"],
+      "routes": ["GET /", "GET /*"],
+      "what": "Axum server binary compiled with the ssr feature: it renders the Leptos routes into the HTML shell and serves the site-root files and error pages through the Leptos file and error handler, listening on the configured site address.",
+      "proof": [
+        {"at": "src/main.rs:17", "has": "Router::new()"},
+        {"at": "src/main.rs:28", "has": "tokio::net::TcpListener::bind(&addr)"},
+        {"at": "Cargo.toml:82", "has": "bin-features = [\"ssr\"]"}
+      ]
+    },
+    {
+      "name": "Server-side renderer",
+      "type": "funzionalità",
+      "inside": "Web server",
+      "members": ["src/app.rs::shell"],
+      "what": "The shell function that wraps the App in a full HTML document with auto-reload, hydration script and meta tags, used for every server-rendered route and for error pages.",
+      "proof": [
+        {"at": "src/app.rs:8", "has": "pub fn shell(options: LeptosOptions)"},
+        {"at": "src/main.rs:20", "has": "shell(leptos_options.clone())"}
+      ]
+    },
+    {
+      "name": "Static file and error fallback",
+      "type": "servizio o API",
+      "inside": "Web server",
+      "members": ["src/main.rs"],
+      "routes": ["GET /*"],
+      "what": "The Axum fallback that answers every path without a Leptos route with a file from the site root (compiled JS, WASM, CSS and copied assets) or a rendered error page.",
+      "proof": [
+        {"at": "src/main.rs:22", "has": ".fallback(leptos_axum::file_and_error_handler(shell))"}
+      ]
+    },
+    {
+      "name": "Web application",
+      "type": "applicazione",
+      "inside": "Leptos Axum starter",
+      "on": ["Browser"],
+      "members": ["src/lib.rs", "src/app.rs::App", "style/main.scss"],
+      "what": "The Leptos App component and its router, compiled with the hydrate feature into a WebAssembly library that takes over the server-rendered page in the browser.",
+      "proof": [
+        {"at": "src/lib.rs:8", "has": "leptos::mount::hydrate_body(App)"},
+        {"at": "src/app.rs:27", "has": "pub fn App() -> impl IntoView"},
+        {"at": "Cargo.toml:92", "has": "lib-features = [\"hydrate\"]"}
+      ]
+    },
+    {
+      "name": "Welcome to Leptos",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": ["Browser"],
+      "members": ["src/app.rs::HomePage"],
+      "routes": ["GET /"],
+      "what": "The home page, titled Welcome to Leptos, with a heading and a button that counts its clicks.",
+      "proof": [
+        {"at": "src/app.rs:43", "has": "<Route path=StaticSegment(\"\") view=HomePage/>"},
+        {"at": "src/app.rs:37", "has": "<Title text=\"Welcome to Leptos\"/>"},
+        {"at": "src/app.rs:58", "has": "Welcome to Leptos!"}
+      ]
+    },
+    {
+      "name": "Page not found",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": ["Browser"],
+      "members": ["src/app.rs::App"],
+      "what": "The text the router shows for a path that matches no route.",
+      "proof": [
+        {"at": "src/app.rs:42", "has": "\"Page not found.\".into_view()"}
+      ]
+    },
+    {
+      "name": "Click count",
+      "type": "entità",
+      "inside": "Web application",
+      "on": ["Browser"],
+      "members": ["store:signal/count"],
+      "what": "The reactive in-memory counter of the home page button, kept in the page and lost on reload.",
+      "proof": [
+        {"at": "src/app.rs:54", "has": "let count = RwSignal::new(0);"}
+      ]
+    },
+    {
+      "name": "Site root folder",
+      "type": "filesystem",
+      "inside": "Leptos Axum starter",
+      "members": ["store:files/target-site", "public"],
+      "what": "The target/site folder cargo-leptos writes the compiled JS, WASM and CSS into (under pkg) and copies the public/ assets into; the server serves it. Only public/ is tracked.",
+      "proof": [
+        {"at": "Cargo.toml:47", "has": "site-root = \"target/site\""},
+        {"at": "Cargo.toml:51", "has": "site-pkg-dir = \"pkg\""},
+        {"at": "Cargo.toml:59", "has": "assets-dir = \"public\""}
+      ]
+    },
+    {
+      "name": "Build configuration",
+      "type": "altro",
+      "inside": "Leptos Axum starter",
+      "members": ["Cargo.toml", "rust-toolchain.toml"],
+      "what": "The crate manifest with the ssr and hydrate features, the size-optimised WASM profile and the cargo-leptos settings (site root, address, reload port, style file, end-to-end command), plus the nightly toolchain file.",
+      "proof": [
+        {"at": "Cargo.toml:19", "has": "[features]"},
+        {"at": "Cargo.toml:42", "has": "[package.metadata.leptos]"},
+        {"at": "rust-toolchain.toml:2", "has": "channel = \"nightly\""}
+      ]
+    },
+    {
+      "name": "Template configuration",
+      "type": "altro",
+      "inside": "Leptos Axum starter",
+      "members": ["cargo-generate.toml"],
+      "what": "The cargo-generate settings: the nightly prompt, the removal of rust-toolchain.toml when nightly is not chosen, and the public/ files left out of substitution.",
+      "proof": [
+        {"at": "cargo-generate.toml:2", "has": "Use nightly features?"},
+        {"at": "cargo-generate.toml:5", "has": "ignore = [\"rust-toolchain.toml\"]"}
+      ]
+    },
+    {
+      "name": "End-to-end tests",
+      "type": "altro",
+      "inside": "Leptos Axum starter",
+      "members": ["end2end"],
+      "what": "The npm package with the Playwright configuration and the test that opens the home page on localhost:3000 in Chromium, Firefox and WebKit.",
+      "proof": [
+        {"at": "end2end/tests/example.spec.ts:3", "has": "homepage has title and heading text"},
+        {"at": "Cargo.toml:70", "has": "end2end-cmd = \"npx playwright test\""}
+      ]
+    },
+    {
+      "name": "Visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["src/app.rs:59"],
+      "what": "A person who opens the site in a browser and clicks the counter button.",
+      "proof": [
+        {"at": "src/app.rs:59", "has": "<button on:click=on_click>"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["README.md:20", "README.md:36"],
+      "what": "The person who generates a project from the template and runs cargo-leptos to watch, build and test it.",
+      "proof": [
+        {"at": "README.md:20", "has": "cargo leptos new --git https://github.com/leptos-rs/start-axum"},
+        {"at": "README.md:36", "has": "cargo leptos watch"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/lib.rs:4", "end2end/playwright.config.ts:50"],
+      "what": "The web browser that loads the server-rendered page and runs the WebAssembly client; the tests drive Desktop Chrome, Firefox and Safari profiles.",
+      "proof": [
+        {"at": "src/lib.rs:4", "has": "#[wasm_bindgen::prelude::wasm_bindgen]"},
+        {"at": "end2end/playwright.config.ts:50", "has": "devices[\"Desktop Chrome\"]"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Home page server rendering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Welcome to Leptos", "Web server", "Server-side renderer"],
+      "arrows": [
+        {"from": "Visitor", "to": "Welcome to Leptos", "data": "navigation to /", "kind": "attiva", "cite": "src/app.rs:43", "has": "StaticSegment(\"\")"},
+        {"from": "Welcome to Leptos", "to": "Web server", "data": "GET / request matched by the generated Leptos route list", "kind": "chiama", "cite": "src/main.rs:18", "has": ".leptos_routes(&leptos_options, routes"},
+        {"from": "Web server", "to": "Server-side renderer", "data": "Leptos options for the HTML shell", "kind": "chiama", "cite": "src/main.rs:20", "has": "shell(leptos_options.clone())"},
+        {"from": "Server-side renderer", "to": "Welcome to Leptos", "data": "server-rendered HTML document with hydration scripts and meta tags", "kind": "trasferisce", "cite": "src/app.rs:16", "has": "<HydrationScripts options/>"}
+      ],
+      "entries": [
+        {"node": "Welcome to Leptos", "kind": "rotta", "what": "GET /"}
+      ],
+      "effects": [
+        {"node": "Welcome to Leptos", "kind": "shown value", "what": "Welcome to Leptos! heading and the Click Me button rendered"}
+      ]
+    },
+    {
+      "name": "Client hydration of the page",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": ["Welcome to Leptos", "Static file and error fallback", "Site root folder", "Web application"],
+      "arrows": [
+        {"from": "Welcome to Leptos", "to": "Static file and error fallback", "data": "requests for the JS and WASM bundle named by the hydration scripts", "kind": "chiama", "cite": "src/app.rs:16", "has": "<HydrationScripts options/>"},
+        {"from": "Site root folder", "to": "Static file and error fallback", "data": "compiled JS and WASM files under the site root", "kind": "legge", "cite": "src/main.rs:22", "has": "file_and_error_handler(shell)"},
+        {"from": "Static file and error fallback", "to": "Web application", "data": "WebAssembly module exporting the hydrate entry", "kind": "trasferisce", "cite": "src/lib.rs:4", "has": "#[wasm_bindgen::prelude::wasm_bindgen]"},
+        {"from": "Web application", "to": "Welcome to Leptos", "data": "App mounted over the server-rendered body", "kind": "attiva", "cite": "src/lib.rs:8", "has": "hydrate_body(App)"}
+      ],
+      "entries": [
+        {"node": "Welcome to Leptos", "kind": "avvio di un processo", "what": "page load runs the hydration scripts"}
+      ],
+      "effects": [
+        {"node": "Welcome to Leptos", "kind": "state change", "what": "page becomes interactive in the browser"}
+      ]
+    },
+    {
+      "name": "Click counter increment",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Welcome to Leptos", "Click count"],
+      "arrows": [
+        {"from": "Visitor", "to": "Welcome to Leptos", "data": "click on the Click Me button", "kind": "attiva", "cite": "src/app.rs:59", "has": "on:click=on_click"},
+        {"from": "Welcome to Leptos", "to": "Click count", "data": "count incremented by one", "kind": "scrive", "cite": "src/app.rs:55", "has": "*count.write() += 1"},
+        {"from": "Click count", "to": "Welcome to Leptos", "data": "current count shown on the button", "kind": "legge", "cite": "src/app.rs:59", "has": "\"Click Me: \" {count}"}
+      ],
+      "entries": [
+        {"node": "Welcome to Leptos", "kind": "controllo dell'interfaccia", "what": "Click Me button"}
+      ],
+      "effects": [
+        {"node": "Click count", "kind": "state change", "what": "counter signal incremented"},
+        {"node": "Welcome to Leptos", "kind": "shown value", "what": "button label shows the new count"}
+      ]
+    },
+    {
+      "name": "Page-not-found response",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Static file and error fallback", "Server-side renderer", "Page not found"],
+      "arrows": [
+        {"from": "Visitor", "to": "Static file and error fallback", "data": "request for a path that is neither a route nor a file", "kind": "attiva", "cite": "src/main.rs:22", "has": ".fallback("},
+        {"from": "Static file and error fallback", "to": "Server-side renderer", "data": "error response rendered through the HTML shell", "kind": "chiama", "cite": "src/main.rs:22", "has": "file_and_error_handler(shell)"},
+        {"from": "Server-side renderer", "to": "Page not found", "data": "router fallback text for the unmatched path", "kind": "trasferisce", "cite": "src/app.rs:42", "has": "Routes fallback="}
+      ],
+      "entries": [
+        {"node": "Static file and error fallback", "kind": "rotta", "what": "GET of any unmatched path"}
+      ],
+      "effects": [
+        {"node": "Page not found", "kind": "shown value", "what": "Page not found. text"}
+      ]
+    },
+    {
+      "name": "Stylesheet compilation and delivery",
+      "area": "esercizio",
+      "types": ["devops", "tecnico"],
+      "nodes": ["Web application", "Build configuration", "Site root folder", "Welcome to Leptos", "Static file and error fallback"],
+      "arrows": [
+        {"from": "Web application", "to": "Build configuration", "data": "SCSS source style/main.scss named as the style file", "kind": "legge", "cite": "Cargo.toml:54", "has": "style-file = \"style/main.scss\""},
+        {"from": "Build configuration", "to": "Site root folder", "data": "SCSS compiled into CSS under the site package folder", "kind": "scrive", "cite": "Cargo.toml:53", "has": "compiled by dart-sass into CSS"},
+        {"from": "Welcome to Leptos", "to": "Static file and error fallback", "data": "request for the /pkg stylesheet with id leptos", "kind": "chiama", "cite": "src/app.rs:34", "has": "<Stylesheet id=\"leptos\""},
+        {"from": "Site root folder", "to": "Static file and error fallback", "data": "compiled CSS file", "kind": "legge", "cite": "src/main.rs:22", "has": "file_and_error_handler"}
+      ],
+      "entries": [
+        {"node": "Build configuration", "kind": "comando", "what": "cargo leptos watch or build compiling the style file"}
+      ],
+      "effects": [
+        {"node": "Welcome to Leptos", "kind": "shown value", "what": "page styled with the compiled stylesheet"}
+      ]
+    },
+    {
+      "name": "Development watch build",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Build configuration", "Web server", "Web application", "Site root folder"],
+      "arrows": [
+        {"from": "Developer", "to": "Build configuration", "data": "cargo leptos watch command", "kind": "attiva", "cite": "README.md:36", "has": "cargo leptos watch"},
+        {"from": "Build configuration", "to": "Web server", "data": "bin target built with the ssr feature", "kind": "usa", "cite": "Cargo.toml:82", "has": "bin-features = [\"ssr\"]"},
+        {"from": "Build configuration", "to": "Web application", "data": "lib target built with the hydrate feature", "kind": "usa", "cite": "Cargo.toml:92", "has": "lib-features = [\"hydrate\"]"},
+        {"from": "Build configuration", "to": "Site root folder", "data": "compiled JS, WASM and CSS output", "kind": "scrive", "cite": "Cargo.toml:49", "has": "all compiled output (JS, WASM and CSS) is written"}
+      ],
+      "entries": [
+        {"node": "Build configuration", "kind": "comando", "what": "cargo leptos watch"}
+      ],
+      "effects": [
+        {"node": "Web server", "kind": "state change", "what": "server running on 127.0.0.1:3000 with the fresh build"}
+      ]
+    },
+    {
+      "name": "Live reload during development",
+      "area": "esercizio",
+      "types": ["tecnico", "devops"],
+      "nodes": ["Build configuration", "Server-side renderer", "Welcome to Leptos"],
+      "arrows": [
+        {"from": "Build configuration", "to": "Server-side renderer", "data": "reload port 3001 for automatic reload monitoring", "kind": "usa", "cite": "Cargo.toml:65", "has": "reload-port = 3001"},
+        {"from": "Server-side renderer", "to": "Welcome to Leptos", "data": "auto-reload script in the document head", "kind": "trasferisce", "cite": "src/app.rs:15", "has": "<AutoReload options=options.clone() />"}
+      ],
+      "entries": [
+        {"node": "Build configuration", "kind": "comando", "what": "cargo leptos watch with env DEV"}
+      ],
+      "effects": [
+        {"node": "Welcome to Leptos", "kind": "shown value", "what": "page carries the auto-reload script bound to the reload port"}
+      ]
+    },
+    {
+      "name": "Release build",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Build configuration", "Web server", "Web application", "Site root folder"],
+      "arrows": [
+        {"from": "Developer", "to": "Build configuration", "data": "cargo leptos build --release command", "kind": "attiva", "cite": "README.md:51", "has": "cargo leptos build --release"},
+        {"from": "Build configuration", "to": "Web server", "data": "server binary built with the ssr feature", "kind": "usa", "cite": "Cargo.toml:82", "has": "bin-features = [\"ssr\"]"},
+        {"from": "Build configuration", "to": "Web application", "data": "WASM library built with the size-optimised wasm-release profile", "kind": "usa", "cite": "Cargo.toml:102", "has": "lib-profile-release = \"wasm-release\""},
+        {"from": "Build configuration", "to": "Site root folder", "data": "site package written to target/site", "kind": "scrive", "cite": "Cargo.toml:46", "has": "where cargo-leptos generate all output"}
+      ],
+      "entries": [
+        {"node": "Build configuration", "kind": "comando", "what": "cargo leptos build --release"}
+      ],
+      "effects": [
+        {"node": "Site root folder", "kind": "state change", "what": "release site package and server binary produced"}
+      ]
+    },
+    {
+      "name": "End-to-end test run",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Build configuration", "End-to-end tests", "Browser", "Welcome to Leptos"],
+      "arrows": [
+        {"from": "Developer", "to": "Build configuration", "data": "cargo leptos end-to-end command", "kind": "attiva", "cite": "README.md:58", "has": "cargo leptos end-to-end"},
+        {"from": "Build configuration", "to": "End-to-end tests", "data": "npx playwright test run in the end2end folder", "kind": "attiva", "cite": "Cargo.toml:70", "has": "end2end-cmd = \"npx playwright test\""},
+        {"from": "End-to-end tests", "to": "Browser", "data": "Chromium, Firefox and WebKit test projects", "kind": "usa", "cite": "end2end/playwright.config.ts:48", "has": "name: \"chromium\""},
+        {"from": "End-to-end tests", "to": "Welcome to Leptos", "data": "GET http://localhost:3000/ and checks of the title and h1 text", "kind": "chiama", "cite": "end2end/tests/example.spec.ts:4", "has": "page.goto(\"http://localhost:3000/\")"}
+      ],
+      "entries": [
+        {"node": "Build configuration", "kind": "comando", "what": "cargo leptos end-to-end"}
+      ],
+      "effects": [
+        {"node": "End-to-end tests", "kind": "test report", "what": "Playwright HTML report"}
+      ]
+    },
+    {
+      "name": "Project generation from the template",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Template configuration", "Build configuration", "Web server"],
+      "arrows": [
+        {"from": "Developer", "to": "Template configuration", "data": "cargo leptos new --git command with the template URL", "kind": "attiva", "cite": "README.md:20", "has": "cargo leptos new --git"},
+        {"from": "Template configuration", "to": "Build configuration", "data": "project name and nightly choice substituted into the manifest", "kind": "scrive", "cite": "Cargo.toml:10", "has": "{% if nightly == \"Yes\" %}"},
+        {"from": "Template configuration", "to": "Build configuration", "data": "rust-toolchain.toml dropped when nightly is No", "kind": "scrive", "cite": "cargo-generate.toml:5", "has": "ignore = [\"rust-toolchain.toml\"]"},
+        {"from": "Template configuration", "to": "Web server", "data": "crate name substituted into the app import", "kind": "scrive", "cite": "src/main.rs:9", "has": "use {{crate_name}}::app::*;"}
+      ],
+      "entries": [
+        {"node": "Template configuration", "kind": "comando", "what": "cargo leptos new --git https://github.com/leptos-rs/start-axum"}
+      ],
+      "effects": [
+        {"node": "Build configuration", "kind": "state change", "what": "a buildable project with its own name"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": false},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "Cargo.toml", "kind": "cargo-crate"},
+    {"path": "end2end", "manifest": "end2end/package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {"what": "The tracked files are a cargo-generate template, not a buildable project.", "why": "Cargo.toml:2 and :44 hold {{project-name}}, Cargo.toml:10-11 hold Liquid {% if nightly == \"Yes\" %} tags (not valid TOML), src/main.rs:9 imports {{crate_name}} (not valid Rust) and src/app.rs:34 links /pkg/{{project-name}}.css; cargo-generate (README.md:20) substitutes them."},
+    {"what": "The application content beyond one home page and a counter is left to the user.", "why": "README.md:30 says src/app.rs is where to start the application code; there are no server functions, data stores, external services, logins or further routes."},
+    {"what": "The live-reload connection and the watch/rebuild loop are drawn only as far as Cargo.toml and src/app.rs:15 declare them.", "why": "The reload server, its WebSocket protocol and the file watching belong to cargo-leptos, which is not in the checkout."},
+    {"what": "target/site (the site root) has no tracked file.", "why": "It is generated by cargo-leptos at build time (Cargo.toml:46-47); only its source assets public/ and style/ are tracked. Cargo.lock is ignored (.gitignore:8)."},
+    {"what": "README.md, LICENSE and .gitignore have no node of their own.", "why": "Documentation, the Unlicense of the template (README.md:91 asks to replace it) and ignore rules."},
+    {"what": "The route list is computed when the server starts.", "why": "src/main.rs:15 calls generate_route_list(App) over the routes declared inside the view! macro of src/app.rs:42-44."}
+  ]
+}

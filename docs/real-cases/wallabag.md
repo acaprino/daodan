@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 26 |
 | stores | 27 |
 | declared commands | 65 |
-| proposed commands | 1 |
+| proposed commands | 0 |
 | environment variables | 64 |
 | of which secret | 15 |
 | logins | 9 |
@@ -3192,11 +3192,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| wallabag/wallabag | . | composer | composer.json | composer.lock | php, twig, yaml, shell, dockerfile | `[{"tool": "php", "version": ">=8.2", "declared_in": "composer.json"}, {"tool": "php", "version": "8.2", "declared_in": "docker/php/Dockerfile"}, {"tool": "php", "version": "8.2, 8.3, 8.4", "declared_in": ".github/workflows/continuous-integration.yml"}, {"tool": "composer", "version": "latest", "declared_in": "docker/php/Dockerfile"}]` | php, phpcomposer, symfony, doctrinephp, twigphp, jms-serializer, phpunit, phpstan, docker, docker-compose | `{"command": "php bin/console --env=dev server:run 0.0.0.0:8000", "declared_in": "docker/php/Dockerfile", "port": 8000}` | `{"command": "php bin/phpunit -v", "declared_in": "Makefile"}` |  |
-| wallabag | . | yarn | package.json | yarn.lock | javascript, scss | `[{"tool": "node", "version": ">=24", "declared_in": "package.json"}, {"tool": "node", "version": "24", "declared_in": ".nvmrc"}, {"tool": "node", "version": "24", "declared_in": "docker/php/Dockerfile"}]` | nodejs, yarn, webpack, webpack-encore, stimulus, materialize-css, babel, javascript, scss, eslint, stylelint |  |  | built and watched, not served: the pages of wallabag/wallabag load its output |
-| github.com/wallabag/wallabag/doc | doc | hugo | doc/go.mod | doc/go.sum | markdown, yaml | `[{"tool": "go", "version": "1.22.5", "declared_in": "doc/go.mod"}, {"tool": "hugo", "version": "0.132.1", "declared_in": "doc/netlify.toml"}, {"tool": "go", "version": "1.22.5", "declared_in": "doc/netlify.toml"}]` | hugo, golang, netlify |  |  |  |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description | note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| wallabag/wallabag | web | . | composer | composer.json | composer.lock | php, twig, yaml, shell, dockerfile | `[{"tool": "php", "version": ">=8.2", "declared_in": "composer.json"}, {"tool": "php", "version": "8.2", "declared_in": "docker/php/Dockerfile"}, {"tool": "php", "version": "8.2, 8.3, 8.4", "declared_in": ".github/workflows/continuous-integration.yml"}, {"tool": "composer", "version": "latest", "declared_in": "docker/php/Dockerfile"}]` | php, phpcomposer, symfony, doctrinephp, twigphp, jms-serializer, phpunit, phpstan, docker, docker-compose | `{"command": "php bin/console --env=dev server:run 0.0.0.0:8000", "declared_in": "docker/php/Dockerfile", "port": 8000}` | `{"command": "php bin/phpunit -v", "declared_in": "Makefile"}` | yes | Symfony web application and API of wallabag, a self-hostable read-it-later service. |  |
+| wallabag | library | . | yarn | package.json | yarn.lock | javascript, scss | `[{"tool": "node", "version": ">=24", "declared_in": "package.json"}, {"tool": "node", "version": "24", "declared_in": ".nvmrc"}, {"tool": "node", "version": "24", "declared_in": "docker/php/Dockerfile"}]` | nodejs, yarn, webpack, webpack-encore, stimulus, materialize-css, babel, javascript, scss, eslint, stylelint |  |  | no | Scripts and styles of the web interface, built with webpack Encore into the files the PHP pages load. | built and watched, not served: the pages of wallabag/wallabag load its output |
+| github.com/wallabag/wallabag/doc | docs | doc | hugo | doc/go.mod | doc/go.sum | markdown, yaml | `[{"tool": "go", "version": "1.22.5", "declared_in": "doc/go.mod"}, {"tool": "hugo", "version": "0.132.1", "declared_in": "doc/netlify.toml"}, {"tool": "go", "version": "1.22.5", "declared_in": "doc/netlify.toml"}]` | hugo, golang, netlify |  |  | no | Hugo documentation site of wallabag. |  |
 
 ## 7. Edges between modules
 
@@ -4177,9 +4177,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | port | surface | rests_on | note | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | github.com/wallabag/wallabag/doc | Documentation site | doc | hugo, server | proposal | proposto | Serves the documentation site locally. | The site is a Hugo site built with the hugo command, and hugo server is Hugo's own command to serve it locally. |  | web | doc/hugo.yaml:1, doc/netlify.toml:10, doc/go.mod:1 | It downloads the theme as a Go module. | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -4307,13 +4305,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | --- | --- | --- | --- |
 | wallabag/wallabag | no test drives Web application in a browser | the functional suite uses Symfony's in-process client (tests/functional/WallabagTestCase.php:25) | no_ui_tests |
 | wallabag | no tests of the scripts | package.json declares no test script and no test file is in assets | no_tests |
-| wallabag | the front end is not started on its own | Encore builds or watches files that the PHP site serves; no dev server is configured | not_started |
-| github.com/wallabag/wallabag/doc | no tests of the documentation site | only Markdown pages and the Hugo settings are there | no_tests |
-| github.com/wallabag/wallabag/doc | no test drives Documentation site | no test of the documentation is declared | no_ui_tests |
 | wallabag/wallabag | no debug command | Xdebug is in the image and an optional file of its variables is tracked, but the Compose line that loads it is commented (compose.yaml:36) and no launch configuration is in the project | no_debug |
 | wallabag | no debug command | the module is not started | no_debug |
-| github.com/wallabag/wallabag/doc | no debug command | Hugo has no attach convention | no_debug |
-| github.com/wallabag/wallabag/doc | the port of hugo server | no file of the project names it: it is Hugo's default | port_not_declared |
 | wallabag/wallabag | php-cs-fixer, phpstan (and its baseline), twigcs, composer validate, composer normalize, composer-dependency-analyser, lint:yaml of the translations, doctrine:schema:validate of the test bootstrap, make lint, make release, make deploy, make dev-docker-down, pg_isready | format, lint, release and stop (Makefile:85 to 127, the CS and Translations workflows, tests/bootstrap.php:49) | other_kind |
 | wallabag | lint:js and lint:scss | lint (package.json, Makefile:109 and 112) | other_kind |
 | wallabag/wallabag | make deploy runs bundle exec cap staging deploy | the Capistrano configuration and its Gemfile are not in the checkout (Makefile:127) | outside_repository |

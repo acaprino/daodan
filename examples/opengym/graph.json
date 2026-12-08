@@ -57,7 +57,10 @@
         "declared_in": ".github/workflows/test.yml:359",
         "runner": "node:test",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Repository root holding the exercise catalogue, its build scripts and the community routines submission service (scripts/routines/service/server.mjs) with Telegram moderation."
     },
     {
       "name": "gym-api",
@@ -109,7 +112,10 @@
         "declared_in": "api/package.json:10",
         "runner": "node:test",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Zero-framework Node.js HTTP API of openGym with JSON-file storage, WebAuthn passkeys, optional password and OIDC sign-in, Web Push, AI Coach, integrations, community library and trainers."
     },
     {
       "name": "opengym-frontend",
@@ -170,7 +176,10 @@
         "declared_in": "frontend/package.json:11",
         "runner": "vitest",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React 19 and Vite progressive web app of openGym, also bundled into the Capacitor Android and iOS shells."
     },
     {
       "name": "opengym-mcp",
@@ -206,7 +215,10 @@
         "declared_in": "mcp/package.json:14",
         "runner": "vitest",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Model Context Protocol server of openGym, over stdio or Streamable HTTP, exposing training history reads and workout and routine writes."
     },
     {
       "name": "opengym-zepp",
@@ -234,7 +246,10 @@
         "declared_in": "watch-zepp/package.json:10",
         "runner": "node:test",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "desktop",
+      "description": "Zepp OS (Amazfit) watch app with widget, settings page and Side Service that relays workout snapshots and set logs."
     },
     {
       "name": ":",
@@ -268,7 +283,10 @@
         "gradle",
         "android-gradle-plugin",
         "kotlin"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root Gradle project of the Android build that includes the :app and :wear subprojects."
     },
     {
       "name": ":app",
@@ -304,7 +322,10 @@
         "declared_in": ".github/workflows/test.yml:530",
         "runner": "junit",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "android",
+      "description": "Capacitor Android shell of openGym with native plugins for Health Connect, widgets, Wear OS and Garmin bridging, in several build flavors."
     },
     {
       "name": ":wear",
@@ -346,7 +367,10 @@
         "declared_in": ".github/workflows/test.yml:530",
         "runner": "junit",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "android",
+      "description": "Wear OS companion watch app in Kotlin and Compose for Wear OS, with workout logging, tiles and complications."
     },
     {
       "name": "App",
@@ -388,7 +412,10 @@
         "declared_in": ".github/workflows/ios.yml:423",
         "runner": "xcuitest",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "ios",
+      "description": "Capacitor iOS shell of openGym with Swift native plugins, the Apple Watch app and WidgetKit extensions."
     },
     {
       "name": "CueAudioCore",
@@ -416,7 +443,10 @@
         "declared_in": ".github/workflows/ios.yml:119",
         "runner": "swift test",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package with the audio cue logic used by the iOS app."
     },
     {
       "name": "GymReminderCore",
@@ -444,7 +474,10 @@
         "declared_in": ".github/workflows/ios.yml:115",
         "runner": "swift test",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package with the gym arrival reminder logic used by the iOS app."
     },
     {
       "name": "WatchCore",
@@ -473,7 +506,10 @@
         "declared_in": ".github/workflows/ios.yml:109",
         "runner": "swift test",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package with the shared workout session and codec logic of the Apple Watch app."
     },
     {
       "name": "opengym",
@@ -488,7 +524,10 @@
       "technologies": [
         "helm",
         "kubernetes"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Helm chart that deploys the openGym API and web container images to Kubernetes."
     },
     {
       "name": null,
@@ -513,7 +552,10 @@
         "declared_in": ".github/workflows/test.yml:187",
         "runner": "node",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "desktop",
+      "description": "Garmin Connect IQ watch app in Monkey C that receives workout snapshots and logs sets through Garmin Connect Mobile."
     },
     {
       "name": null,
@@ -541,7 +583,10 @@
         "declared_in": "cloudflare/worker.test.mjs:1",
         "runner": "node:test",
         "source": "convention"
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Cloudflare Worker that serves a static fallback of opengym.ch during outages and toggles its failover route on a cron health check."
     },
     {
       "name": null,
@@ -561,7 +606,10 @@
         "css",
         "javascript",
         "umami"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Static marketing and documentation website of opengym.ch, with the community routines pages that submit to the routines service."
     }
   ],
   "module_edges": [

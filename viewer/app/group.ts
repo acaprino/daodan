@@ -7,7 +7,7 @@ import type { Symbols } from './snapshot.ts';
 export type Row = { name: string; about: string };  // a line of a list, and the note under it
 
 const KIND: Record<string, string> = {
-  directory: 'Directory selezionata', file: 'File selezionato', symbol: 'Simbolo selezionato', more: 'Gruppo selezionato',
+  directory: 'Cartella selezionata', file: 'File selezionato', symbol: 'Simbolo selezionato', more: 'Gruppo selezionato',
   applicazione: 'Applicazione selezionata', schermata: 'Schermata selezionata', dispositivo: 'Dispositivo selezionato',
 };
 export const whatIs = (thing: Thing) =>
@@ -29,7 +29,7 @@ export const siteOf = (at: Evidence) => `${at.path}${at.line ? `:${at.line}` : '
 export const shortPath = (path: string) => path.split('/').slice(-2).join('/');
 
 const ORIGIN: Record<string, string> = {
-  directory: 'Directory del checkout', file: 'File del checkout', symbol: 'Outline del file',
+  directory: 'Cartella del checkout', file: 'File del checkout', symbol: 'Outline del file',
   applicazione: 'Rilevazione UI', schermata: 'Rilevazione UI', dispositivo: 'Rilevazione UI',
 };
 export function perimeter(graph: Graph, thing: Thing, analysisName?: string | null): { name: string; value: string }[] {

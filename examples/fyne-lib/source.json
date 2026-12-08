@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/fyne-io/fyne",
+  "commit": "da3b739741cbf523c7583af356340f5aaade68bc",
+  "licence": "BSD-3-Clause (code) AND OFL-1.1, MIT, and Bitstream Vera/Arev terms (bundled fonts)",
+  "why": "Go cross-platform widget toolkit with a desktop GLFW driver, mobile and browser implementations, in-memory test driver, persistent preferences, runnable hello/settings/demo programs, and a deprecated but functional packaging CLI. CI distinguishes desktop, Wayland, mobile simulation and browser WebAssembly."
+}

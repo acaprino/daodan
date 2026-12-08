@@ -8,18 +8,30 @@
       "kind": "prepares",
       "unit": "qwik-city-movies",
       "root": ".",
-      "argv": ["pnpm", "install"],
+      "argv": [
+        "pnpm",
+        "install"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "package.json:2",
       "has": "\"name\": \"qwik-city-movies\"",
       "needs": {
         "files": [
-          {"name": "pnpm-lock.yaml", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm-lock.yaml",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"},
-          {"name": "pnpm", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          },
+          {
+            "name": "pnpm",
+            "at": "pnpm-lock.yaml:1"
+          }
         ]
       },
       "what": "Installs the Node.js dependencies locked in pnpm-lock.yaml.",
@@ -31,7 +43,10 @@
       "unit": "qwik-city-movies",
       "interface": "Web app",
       "root": ".",
-      "argv": ["vite", "--mode", "ssr"],
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:16",
@@ -41,16 +56,28 @@
       "surface": "web",
       "needs": {
         "services": [
-          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+          {
+            "name": "TMDb",
+            "at": "src/services/tmdb.ts:18"
+          }
         ],
         "env": [
-          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+          {
+            "name": "VITE_TMDB_API_KEY",
+            "at": "src/services/tmdb.ts:17"
+          }
         ],
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Starts the Vite development server in Qwik SSR mode for the single-module web application.",
@@ -62,7 +89,10 @@
       "unit": "qwik-city-movies",
       "interface": "Web app",
       "root": ".",
-      "argv": ["vite", "--open", "--mode", "ssr"],
+      "argv": [
+        "pnpm",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:23",
@@ -72,16 +102,28 @@
       "surface": "web",
       "needs": {
         "services": [
-          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+          {
+            "name": "TMDb",
+            "at": "src/services/tmdb.ts:18"
+          }
         ],
         "env": [
-          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+          {
+            "name": "VITE_TMDB_API_KEY",
+            "at": "src/services/tmdb.ts:17"
+          }
         ],
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Starts the Vite SSR development server and opens the site in the default browser.",
@@ -92,7 +134,10 @@
       "unit": "qwik-city-movies",
       "interface": "Web app",
       "root": ".",
-      "argv": ["qwik", "build", "preview", "&&", "vite", "preview", "--open"],
+      "argv": [
+        "pnpm",
+        "preview"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -103,16 +148,28 @@
       "surface": "web",
       "needs": {
         "services": [
-          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+          {
+            "name": "TMDb",
+            "at": "src/services/tmdb.ts:18"
+          }
         ],
         "env": [
-          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+          {
+            "name": "VITE_TMDB_API_KEY",
+            "at": "src/services/tmdb.ts:17"
+          }
         ],
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Builds the client and Node preview bundles and starts the Vite preview server.",
@@ -124,7 +181,10 @@
       "unit": "qwik-city-movies",
       "interface": "Web app",
       "root": ".",
-      "argv": ["wrangler", "pages", "dev", "./dist", "--compatibility-flags=nodejs_als"],
+      "argv": [
+        "pnpm",
+        "serve"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:22",
@@ -134,16 +194,28 @@
       "surface": "web",
       "needs": {
         "services": [
-          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+          {
+            "name": "TMDb",
+            "at": "src/services/tmdb.ts:18"
+          }
         ],
         "env": [
-          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+          {
+            "name": "VITE_TMDB_API_KEY",
+            "at": "src/services/tmdb.ts:17"
+          }
         ],
         "commands": [
-          {"name": "qwik build", "at": "package.json:10"}
+          {
+            "name": "qwik build",
+            "at": "package.json:10"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Serves the production Cloudflare Pages ./dist build locally with Wrangler Pages dev on port 8787.",
@@ -153,17 +225,26 @@
       "kind": "builds",
       "unit": "qwik-city-movies",
       "root": ".",
-      "argv": ["qwik", "build"],
+      "argv": [
+        "pnpm",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:10",
       "has": "\"build\": \"qwik build\"",
       "needs": {
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Runs the full production build: client bundle, Cloudflare Pages server bundle, and TypeScript type check.",
@@ -173,7 +254,10 @@
       "kind": "builds",
       "unit": "qwik-city-movies",
       "root": ".",
-      "argv": ["vite", "build"],
+      "argv": [
+        "pnpm",
+        "build.client"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:11",
@@ -181,10 +265,16 @@
       "configured_in": "vite.config.ts:6",
       "needs": {
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Builds the client-side Qwik bundles and manifest with Vite.",
@@ -194,7 +284,10 @@
       "kind": "builds",
       "unit": "qwik-city-movies",
       "root": ".",
-      "argv": ["vite", "build", "--ssr", "src/entry.preview.tsx"],
+      "argv": [
+        "pnpm",
+        "build.preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:12",
@@ -202,10 +295,16 @@
       "configured_in": "vite.config.ts:6",
       "needs": {
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Builds the Node.js SSR preview bundle from src/entry.preview.tsx.",
@@ -215,7 +314,10 @@
       "kind": "builds",
       "unit": "qwik-city-movies",
       "root": ".",
-      "argv": ["vite", "build", "-c", "adapters/cloudflare-pages/vite.config.ts"],
+      "argv": [
+        "pnpm",
+        "build.server"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:13",
@@ -223,10 +325,16 @@
       "configured_in": "adapters/cloudflare-pages/vite.config.ts:5",
       "needs": {
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Builds the Cloudflare Pages SSR worker bundle from src/entry.cloudflare-pages.tsx.",
@@ -236,7 +344,10 @@
       "kind": "builds",
       "unit": "qwik-city-movies",
       "root": ".",
-      "argv": ["tsc", "--incremental", "--noEmit"],
+      "argv": [
+        "pnpm",
+        "build.types"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:14",
@@ -244,10 +355,16 @@
       "configured_in": "tsconfig.json:1",
       "needs": {
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Runs incremental TypeScript type checking without emitting files.",
@@ -258,7 +375,10 @@
       "unit": "qwik-city-movies",
       "interface": "Web app",
       "root": ".",
-      "argv": ["node", "--inspect-brk", "./node_modules/vite/bin/vite.js", "--mode", "ssr", "--force"],
+      "argv": [
+        "pnpm",
+        "dev.debug"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:17",
@@ -268,16 +388,28 @@
       "surface": "web",
       "needs": {
         "services": [
-          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+          {
+            "name": "TMDb",
+            "at": "src/services/tmdb.ts:18"
+          }
         ],
         "env": [
-          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+          {
+            "name": "VITE_TMDB_API_KEY",
+            "at": "src/services/tmdb.ts:17"
+          }
         ],
         "commands": [
-          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node", "at": "package.json:5"}
+          {
+            "name": "node",
+            "at": "package.json:5"
+          }
         ]
       },
       "what": "Starts the Vite SSR development server paused under Node.js inspector for debugging.",
@@ -288,8 +420,13 @@
     {
       "name": "VITE_TMDB_API_KEY",
       "secret": true,
-      "units": ["qwik-city-movies"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "qwik-city-movies"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "src/services/tmdb.ts:17",
       "required": true,
       "default_in": null,

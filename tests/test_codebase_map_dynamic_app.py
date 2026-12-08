@@ -26,7 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
 from daodan.core import preparation  # noqa: E402
+from daodan.core.premap import make as premap_make  # noqa: E402
 from daodan.core.dynamic import app, rust  # noqa: E402
+from daodan.core.dynamic import runner as runner_module  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
 
@@ -160,6 +162,139 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
     assert "'dotnet run --project Api.csproj'" in execute
     stated = app.plan({"starts": [DOTNET], "toolchains": [{"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}]})
     assert app._restored(Path("/nowhere"), stated)["setup"] == []  # the stated SDK, installed by mise, in place of Daodan's
+
+
+def test_a_make_goal_is_a_start_and_a_build_of_the_make_family_with_the_configure_in_the_preparation(tmp_path):
+    """A start and a build the commands box takes from GNU Make's nodes (`make <goal>`): the image's Make and
+    compilers, nothing restored; where a configure of the project's own writes the folder's Makefile from its
+    Makefile.in (`premap.make.own_configure`, asked of the folder whatever Makefile it tracks), it runs in the
+    preparation first; Autotools' configure is not one, nor a folder without one."""
+    record = {"starts": [{"root": "srv", "mode": "start", "runner": "make", "argv": ["make", "run"], "port": 8080,
+                          "declared_in": "srv/Makefile.in:20", "needs_build": True}],
+              "builds": [{"root": "srv", "runner": "make", "argv": ["make", "server"],
+                          "declared_in": "srv/Makefile.in:12"}]}
+    planned = app.plan(record)
+    [one] = planned["apps"]
+    assert (one["family"], one["build"]["argv"]) == ("make", ["make", "server"]) and planned["gaps"] == []
+    (tmp_path / "srv").mkdir()
+    for name in ("Makefile.in", "configure", "Makefile"):
+        (tmp_path / "srv" / name).write_text("", encoding="utf-8")
+    own = app._restored(tmp_path, planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert f"( cd /work/srv && {premap_make.CONFIGURE} )" in prepare and prepare.count(premap_make.CONFIGURE) == 1
+    assert "( cd /work/srv && timeout -k 30 900 make server )" in execute and "'make run'" in execute
+    (tmp_path / "srv" / "configure.ac").write_text("", encoding="utf-8")  # Autotools' configure: written apart
+    assert premap_make.CONFIGURE not in app.scripts(planned, [], app._restored(tmp_path, planned))[0]
+    assert premap_make.CONFIGURE not in app.scripts(planned, [], app._restored(tmp_path / "srv", planned))[0]
+
+
+def test_a_mise_task_is_a_start_and_a_build_of_the_mise_family_on_the_toolchains_its_configuration_states():
+    """`mise run <task>` from mise's nodes: mise at Daodan's pin on `PATH`, the exact toolchains the folder's mise
+    configuration states installed in the preparation (`toolchains()`), and the execution offline with no install."""
+    stated = [{"tool": "zig", "version": "0.16.0", "declared_in": "web/.config/mise/config.toml"},
+              {"tool": "python", "version": "3.12.4", "declared_in": "other/mise.toml"}]
+    record = {"starts": [{"root": "web", "mode": "start", "runner": "mise", "argv": ["mise", "run", "demo:start"],
+                          "port": 8765, "declared_in": "web/.config/mise/config.toml:23", "needs_build": True}],
+              "builds": [{"root": "web", "runner": "mise", "argv": ["mise", "run", "build"],
+                          "declared_in": "web/.config/mise/config.toml:5"}], "toolchains": stated}
+    planned = app.plan(record)
+    [one] = planned["apps"]
+    assert one["family"] == "mise" and planned["gaps"] == [] and planned["toolchains"] == stated[:1]
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert all(line in prepare for line in preparation.setup(["mise"])["lines"])
+    assert "mise install zig@0.16.0" in prepare and "python@3.12.4" not in prepare
+    assert runner_module.MISE_ENV in execute and "MISE_TASK_RUN_AUTO_INSTALL=false" in runner_module.MISE_ENV
+    assert "( cd /work/web && timeout -k 30 900 mise run build )" in execute and "'mise run demo:start'" in execute
+
+
+def test_a_mise_task_takes_the_toolchains_of_the_folders_above_and_of_tool_versions_the_nearest_winning():
+    """mise merges the configurations of the task's folder and of the folders above it, `.tool-versions` among them;
+    for a tool stated twice the nearest folder's version runs; a sibling folder's configuration is not read."""
+    stated = [{"tool": "node", "version": "20.11.1", "declared_in": ".tool-versions"},
+              {"tool": "python", "version": "3.11.9", "declared_in": "mise.toml"},
+              {"tool": "python", "version": "3.12.4", "declared_in": "apps/.mise.toml"},
+              {"tool": "zig", "version": "0.16.0", "declared_in": "apps/web/mise.toml"},
+              {"tool": "go", "version": "1.22.0", "declared_in": "apps/api/mise.toml"},
+              {"tool": "ruby", "version": "3.3.0", "declared_in": "apps/web/Gemfile"}]
+    assert runner_module.stated_toolchains({"toolchains": stated}, {"family": "mise", "root": "apps/web"}) == [
+        stated[0], stated[2], stated[3]]
+
+
+@pytest.mark.parametrize(("runner", "file"), [("just", "justfile"), ("task", "Taskfile.yml")])
+def test_a_just_recipe_or_a_task_is_a_start_and_a_build_of_its_runner_s_family(runner, file):
+    """`just <recipe>` and `task <name>` from their runners' nodes: the runner at Daodan's pin (`preparation.NEEDS`,
+    the pre-map's own) unpacked on `PATH` in the preparation, the build then the start in the execution."""
+    record = {"starts": [{"root": "web", "mode": "start", "runner": runner, "argv": [runner, "serve"], "port": 8000,
+                          "declared_in": f"web/{file}:9", "needs_build": True}],
+              "builds": [{"root": "web", "runner": runner, "argv": [runner, "build"], "declared_in": f"web/{file}:3"}]}
+    planned = app.plan(record)
+    assert [one["family"] for one in planned["apps"]] == [runner] and planned["gaps"] == []
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert all(line in prepare for line in preparation.setup([runner])["lines"])
+    assert preparation.NEEDS[runner]["files"][0] in own["files"]
+    assert f"( cd /work/web && timeout -k 30 900 {runner} build )" in execute and f"'{runner} serve'" in execute
+
+
+def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_started_from_its_build_folder():
+    """`premap.cmake`'s start and build of an `EXECUTABLE` target: CMake at Daodan's pin, the top folder configured
+    where the registries are open (FetchContent), the build and the artifact in the execution."""
+    from daodan.core.premap import cmake
+    built = cmake.build_folder(".")
+    record = {"starts": [{"root": "app", "mode": "run", "runner": "cmake", "declared_in": "app/CMakeLists.txt",
+                          "line": 1, "port": None, "needs_build": True, "argv": [f"{built}/app/calc"]}],
+              "builds": [{"root": "app", "runner": "cmake", "argv": ["cmake", "--build", built],
+                          "declared_in": "CMakeLists.txt"}]}
+    planned = app.plan(record)
+    [one] = planned["apps"]
+    assert one["family"] == "cmake" and planned["gaps"] == []
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert all(line in prepare for line in preparation.setup(["cmake"])["lines"])
+    assert f"( cd /work && cmake -S . -B {built} -DCMAKE_BUILD_TYPE=Debug )" in prepare
+    assert f"( cd /work/app && timeout -k 30 900 cmake --build {built} )" in execute
+    assert f" {built}/app/calc > " in execute  # the artifact, as the driver's command
+
+
+def test_a_cmake_app_whose_top_folder_declares_conan_is_restored_as_the_analyzer_restores_it(tmp_path):
+    """A top folder with a conanfile: its restore is the analyzer's (`indexers.clang.restores`), Debug on Release
+    dependencies, before the configure, which reads the initial cache naming Conan's toolchain."""
+    from daodan.core.indexers import clang as clang_index
+    from daodan.core.premap import cmake
+    built = cmake.build_folder(".")
+    (tmp_path / "conanfile.txt").write_text("[requires]\nfmt/10.2.1\n", encoding="utf-8")
+    record = {"starts": [{"root": "app", "mode": "run", "runner": "cmake", "declared_in": "app/CMakeLists.txt",
+                          "line": 1, "port": None, "needs_build": True, "argv": [f"{built}/app/calc"]}],
+              "builds": [{"root": "app", "runner": "cmake", "argv": ["cmake", "--build", built],
+                          "declared_in": "CMakeLists.txt"}]}
+    planned = app.plan(record)
+    own = app._restored(tmp_path, planned)
+    prepare, _execute = app.scripts(planned, [], own)
+    [restore] = clang_index.restores(tmp_path, ["."], "Debug").values()
+    assert all(line in prepare for line in preparation.setup(["cmake", "conan"])["lines"])
+    assert prepare.index(restore["line"]) < prepare.index(f"cmake -C {restore['init']} -S . -B {built}")
+    assert '-s "&:build_type=Debug"' in restore["line"]
+
+
+@pytest.mark.parametrize(("version", "declared_in", "installed"), [
+    ("1.16", "go.mod", None),
+    ("go1.22.4", "go.work", None),
+    ("go99.1.0", "go.work", "99.1.0"),
+    ("1.22.4", ".go-version", "1.22.4"),
+])
+def test_go_start_prepares_one_toolchain_for_the_project_requirement(version, declared_in, installed):
+    planned = app.plan({"starts": [GO], "toolchains": [
+        {"tool": "go", "version": version, "declared_in": declared_in}]})
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert (preparation.GO in own["files"]) == (installed is None)
+    assert preparation.restore("go", ["."]) in prepare
+    assert "'go run ./cmd/api'" in execute
+    if installed:
+        assert f"install go@{installed}" in prepare
+    else:
+        assert "install go@" not in prepare
 
 
 def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_installed_and_its_programs_first(tmp_path):

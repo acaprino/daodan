@@ -379,3 +379,10 @@ def test_linguist_name_is_read_from_the_catalogue_alone():
     assert linguist_name(Path("a.PY")) == ["Python"]  # a suffix it reads, in lower case
     assert linguist_name(Path("a.m")) == ["Limbo", "M", "MATLAB", "MUF", "Mercury", "Objective-C", "Wolfram Language"]
     assert linguist_name(Path("a.nothing-of-linguist")) == [] and linguist_name(Path("noname")) == []
+
+
+def test_every_file_linguist_calls_a_dockerfile_is_recorded_by_the_snapshot():
+    from daodan.core.source_files import is_inventory_path
+    for name in ("Dockerfile", "Containerfile", "api/web.Dockerfile", "x.containerfile"):
+        assert linguist_name(Path(name)) == ["Dockerfile"] and is_inventory_path(Path(name)), name
+    assert not is_inventory_path(Path("Dockerfile.dev"))  # Linguist gives it no name: Compose may still name it

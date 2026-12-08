@@ -17,7 +17,11 @@ evaluation that failed is a `model_failed` gap. A project whose evaluated `Outpu
 `dotnet run --project <file>` in its folder, declared by its project file; no port, no surface, no build first
 (`dotnet run` builds). The Web SDK needs no property of its own: it sets `OutputType` to `Exe` where the project writes
 none, and the evaluation gives that value (`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK
-that writes `Library` does not run).
+that writes `Library` does not run). A test project (a `PackageReference` to `TEST_SDK`, the package `dotnet test`
+needs; its `IsTestProject` comes from the package's props, which an evaluation without a restore lacks) is a `tests` entry,
+`dotnet test` in the nearest folder at or above it that holds one solution file (`SOLUTIONS`), declared by it: the
+SDK's command there runs that solution's test projects, which reference the projects they test; with none, in the
+project's folder, declared by its project file.
 """
 from __future__ import annotations
 
@@ -27,6 +31,7 @@ from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
 from daodan.core.premap.origins import disk_text, origin
+from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
@@ -34,6 +39,8 @@ DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
 PROJECTS = (".csproj", ".fsproj", ".vbproj")
 PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally")
+SOLUTIONS = (".sln", ".slnx")  # what `dotnet test` runs where a folder holds one
+TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion")
 ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1", "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
@@ -69,9 +76,19 @@ def read(context, commands, results):
             continue
         evaluated[manifest] = json.loads(text)
     names = {m: (e["Properties"].get("AssemblyName") or PurePosixPath(m).stem) for m, e in evaluated.items()}
-    units, central, starts = [], {}, []
+    solutions: dict[str, list[str]] = {}
+    for file in sorted(context.inventory.files):
+        if PurePosixPath(file).suffix.lower() in SOLUTIONS:
+            solutions.setdefault(_folder(file), []).append(file)
+    units, central, starts, tests = [], {}, [], {}
     for manifest, data in evaluated.items():
         properties, items = data["Properties"], data.get("Items", {})
+        if any(item["Identity"].casefold() == TEST_SDK for item in items.get("PackageReference", [])):
+            folder = _folder(manifest)
+            above = [folder, *(parent.as_posix() for parent in PurePosixPath(folder).parents)]
+            held = next((solutions[one] for one in above if len(solutions.get(one, ())) == 1), [manifest])
+            tests.setdefault(_folder(held[0]), {"root": _folder(held[0]), "runner": DOTNET_RUNNER,
+                                                "declared_in": held[0]})
         if (properties.get("OutputType") or "").casefold() == "exe":
             starts.append({"root": _folder(manifest), "mode": "run", "runner": "dotnet",
                            "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name], "declared_in": manifest,
@@ -103,7 +120,8 @@ def read(context, commands, results):
                     fact["used_in"].append(user)
     packages = [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
     facts = {**({"units": units} if units else {}), **({"packages": packages} if packages else {}),
-             **({"starts": starts} if starts else {})}
+             **({"starts": starts} if starts else {}), **({"tests": sorted(tests.values(), key=lambda t: t["root"])}
+                                                         if tests else {})}
     return {"facts": facts, "gaps": gaps}
 
 

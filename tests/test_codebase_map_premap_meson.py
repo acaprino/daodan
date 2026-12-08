@@ -21,11 +21,23 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "meson"
 LABEL = "meson@1.12.1"
 
 
+def _cmd_key(command: dict) -> tuple:
+    argv = command["argv"]
+    if argv[:2] == ["meson", "introspect"]:
+        return (command["cwd"], "plain", None)
+    if len(argv) > 3:
+        return (command["cwd"], "cross", argv[4])
+    return (command["cwd"], "setup", None)
+
+
 def replay(name, change=None):
     stored = json.loads((ANSWERS / f"{name}.json").read_text(encoding="utf-8"))
-    table = {json.dumps(run["command"], sort_keys=True): (change or (lambda c, r: r))(run["command"], run["result"])
+    exact = {json.dumps(run["command"], sort_keys=True): (change or (lambda c, r: r))(run["command"], run["result"])
              for run in stored["runs"]}
-    return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
+    by_role = {_cmd_key(run["command"]): (change or (lambda c, r: r))(run["command"], run["result"])
+               for run in stored["runs"]}
+    return lambda commands: [exact.get(json.dumps(command, sort_keys=True)) or by_role[_cmd_key(command)]
+                             for command in commands]
 
 
 def build(tmp_path, name, change=None):
@@ -117,3 +129,35 @@ def test_commands_configure_each_cross_file_with_the_needs_of_its_compilers():
     commands = meson.commands(Context())
     cross = [c for c in commands if "--cross-file" in c["argv"][2]]
     assert [(c["argv"][-1], c.get("needs")) for c in cross] == [("cross/arm.txt", ["arm-none-eabi"])]
+
+
+def test_meson_read_emits_tests_starts_builds_and_command_files():
+    class Inventory:
+        files = ["meson.build", "src/main.c", "tests/t.c"]
+        headers = dict.fromkeys(files, {})
+        text = staticmethod(lambda _rel: "")
+
+    class Context:
+        inventory = Inventory()
+
+    cmds = meson.commands(Context())
+    payload = {
+        "projectinfo": {"descriptive_name": "demo"},
+        "targets": [
+            {"name": "demo", "id": "demo@exe", "type": "executable", "defined_in": "/work/meson.build",
+             "filename": ["/tmp/b/demo"], "target_sources": [{"sources": ["/work/src/main.c"], "parameters": []}]},
+            {"name": "t_demo", "id": "t_demo@exe", "type": "executable", "defined_in": "/work/meson.build",
+             "filename": ["/tmp/b/t_demo"], "target_sources": [{"sources": ["/work/tests/t.c"], "parameters": []}]},
+        ],
+        "tests": [{"name": "unit", "cmd": ["/tmp/b/t_demo"], "depends": ["t_demo@exe"]}],
+    }
+    read = meson.read(Context(), cmds, [
+        {"returncode": 0, "stdout": json.dumps(payload), "stderr": "", "root": "/work"},
+        {"returncode": 0, "stdout": json.dumps(payload), "stderr": "", "root": "/work"},
+    ])
+    facts = read["facts"]
+    assert facts["tests"] == [{"root": ".", "runner": "meson test", "declared_in": "meson.build", "count": 1}]
+    assert [s["argv"] for s in facts["starts"]] == [[f"{meson.build_folder('.')}/demo"]]
+    assert [b["argv"] for b in facts["builds"]] == [["meson", "compile", "-C", meson.build_folder(".")]]
+    names = {n["name"] for cf in facts["command_files"] for n in cf["nodes"]}
+    assert names == {"demo", "t_demo", "test:unit"}

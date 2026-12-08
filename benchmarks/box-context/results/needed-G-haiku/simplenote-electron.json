@@ -1,0 +1,193 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "package.json:14",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 4000,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "make",
+       "decrypt_conf"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:219",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "confirmed",
+     "modules": {
+      "project": [
+       "webview"
+      ],
+      "simplenote @.": [
+       "webview"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed",
+      "starts:0": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "package.json:16",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "jest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "project": [
+       null
+      ],
+      "simplenote @.": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "vip",
+     "argv": [
+      "npm",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "vip/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "simplenote @vip": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:3": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "npm",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "README.md:29",
+     "has": "Unit tests are run with `npm test`.",
+     "rests_on": [
+      "Makefile:80"
+     ],
+     "why": "No test node in vip/package.json names this module. The README's unit-test command is the root npm test, which runs make test, which runs jest. Whether that jest run covers vip/ is not shown in this text.",
+     "port": null,
+     "runner": "jest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "simplenote @vip": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: Makefile: syntax error: line 19"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "project",
+  "simplenote @.",
+  "simplenote @vip"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 48269,
+  "repeated": 6672,
+  "received": 3595,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"README step 5 runs `npm run dev`, which runs `make dev`. That starts the webpack dev server on port 4000 and then launches Electron against it. The dev server builds the app itself, so no separate build step is needed. Local development only works with an existing test-server account or production credentials, per the README.\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:decrypt_conf\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"README step 4 requires decrypting the config file with `make decrypt_conf` before starting. It needs SECRETS_ENCRYPTION_KEY in the environment.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The README says unit tests run with `npm test`. That script runs `make test`, which runs `npx jest --config=./jest.config.js`.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:15\",\"README.md:16\",\"Makefile:70\"],\"why\":\"README step 5 runs `npm run dev`, which runs `make dev`. That starts the webpack dev server on port 4000 (the Makefile's PORT default) and launches Electron once the server answers. The dev-server target runs `make build` itself, so no separate build step is needed. The decrypted config is a prerequisite (see prepare).\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"Makefile:decrypt_conf\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:14\"],\"why\":\"README step 4 runs `make decrypt_conf` to produce config-local.json. It needs SECRETS_ENCRYPTION_KEY in the environment, or it stops with an error. Dependency install (`npm install`, README step 3) is not listed here.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:29\",\"package.json:16\"],\"why\":\"README says unit tests run with `npm test`. That runs `make test`, which runs `npx jest --config=./jest.config.js`.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"vip/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"vip/package.json:7\"],\"why\":\"The module's own start script runs its Express web app entry (node ./webapp/index.js). No port is declared in the text, so port is left null.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"npm\",\"test\"],\"source\":\"project\",\"declared_in\":\"README.md:29\",\"has\":\"Unit tests are run with `npm test`.\",\"rests_on\":[\"Makefile:80\"],\"why\":\"No test node in vip/package.json names this module. The README's unit-test command is the root npm test, which runs make test, which runs jest. Whether that jest run covers vip/ is not shown in this text.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

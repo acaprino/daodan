@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/louislam/uptime-kuma",
+  "commit": "e24ab8732dc395234c8824c47a57465f86f9ecd1",
+  "licence": "MIT (vendored server/modules/prometheus-api-metrics is Apache-2.0)",
+  "why": "Single-package Node.js (Express + Socket.io + Better Auth + OpenAPI + MCP) and Vue 3/Vite monitoring platform backed by SQLite or MariaDB/MySQL via Knex and RedBeanNode, with 28 monitor types, 114 notification providers, public status pages, Prometheus metrics, embedded MariaDB, Cloudflared tunnel, and nested utility npm packages and Go binaries under extra/."
+}

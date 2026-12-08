@@ -1,0 +1,157 @@
+"""Unit tests for the native tox pre-map model (`premap.tox`) and Step 7 tox execution (`dynamic.python`, `runner`)."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from daodan.core import premap, snapshot
+from daodan.core.dynamic import app, python as dynamic_python, runner
+from daodan.core.snapshot_store import open_snapshot
+
+
+def _context(tmp_path: Path, files: dict[str, str]):
+    project = tmp_path / "project"
+    for rel, text in files.items():
+        target = project / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    store = open_snapshot(manifest)
+    return premap.Context(manifest, store)
+
+
+def test_tox_commands_detects_all_four_config_formats(tmp_path):
+    ctx = _context(tmp_path, {
+        "a/tox.ini": "[tox]\nenv_list = py313\n[testenv]\ncommands = pytest\n",
+        "b/tox.toml": 'env_list = ["py313"]\n[env_run_base]\ncommands = [["pytest"]]\n',
+        "c/pyproject.toml": '[project]\nname = "c"\n[tool.tox]\nenv_list = ["py313"]\n',
+        "d/setup.cfg": "[metadata]\nname = d\n[tox:tox]\nenvlist = py313\n",
+        "plain/pyproject.toml": '[project]\nname = "plain"\n',
+    })
+    cmds = premap.tox.commands(ctx)
+    assert cmds is not None
+    cwds = sorted({cmd["cwd"] for cmd in cmds})
+    assert cwds == ["a", "b", "c", "d"]
+    assert all(cmd["needs"] == ["tox"] and cmd["tool"] == "tox" for cmd in cmds)
+
+
+def test_tox_read_parses_resolved_envs_and_picks_py313_test_env(tmp_path):
+    tox_ini = (
+        "[tox]\nenv_list = py310, py312, py313, lint\n"
+        "[testenv]\ncommands = pytest\n"
+        "[testenv:lint]\ncommands = ruff check .\n"
+    )
+    ctx = _context(tmp_path, {"tox.ini": tox_ini})
+    cmds = premap.tox.commands(ctx)
+    cfg_stdout = "\n".join([
+        "[testenv:py310]",
+        "commands = pytest",
+        "base_python = py310",
+        "[testenv:py312]",
+        "commands = pytest",
+        "deps =",
+        "  pytest>=8",
+        "base_python = py312",
+        "[testenv:py313]",
+        "commands = pytest -q",
+        "deps =",
+        "  pytest>=8",
+        "extras = dev",
+        "base_python = py313",
+        "[testenv:lint]",
+        "commands = ruff check .",
+        "base_python = py313",
+    ])
+    results = [
+        {"returncode": 0, "stdout": "py310\npy312\npy313\nlint\n", "stderr": ""},
+        {"returncode": 0, "stdout": cfg_stdout, "stderr": ""},
+    ]
+    out = premap.tox.read(ctx, cmds, results)
+    assert not out["gaps"]
+    [listing] = out["facts"]["command_files"]
+    assert listing["path"] == "tox.ini"
+    by_name = {node["name"]: node for node in listing["nodes"]}
+    assert set(by_name) == {"py310", "py312", "py313", "lint"}
+    assert by_name["py313"]["call"] == ["tox", "run", "-e", "py313"]
+    assert by_name["py313"]["by"] == "tool"
+    assert by_name["lint"]["line"] == 5
+
+    [test] = out["facts"]["tests"]
+    assert test["runner"] == "tox"
+    assert test["argv"] == ["tox", "run", "-e", "py313"]
+    assert test["declared_in"] == "tox.ini#testenv:py313"
+    assert test["deps"] == {"declared_in": "tox.ini#testenv:py313", "requirements": ["pytest>=8"], "extras": ["dev"]}
+
+
+def test_tox_read_skips_tests_when_only_older_python_envs_exist(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv:py310]\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    results = [
+        {"returncode": 0, "stdout": "py310\n", "stderr": ""},
+        {"returncode": 0, "stdout": "[testenv:py310]\ncommands = pytest\nbase_python = py310\n", "stderr": ""},
+    ]
+    out = premap.tox.read(ctx, cmds, results)
+    assert "tests" not in out["facts"]
+    assert len(out["facts"]["command_files"][0]["nodes"]) == 1
+
+
+def test_tox_read_records_model_failed_gap(tmp_path):
+    ctx = _context(tmp_path, {"tox.toml": 'env_list = ["py313"]\n'})
+    cmds = premap.tox.commands(ctx)
+    results = [
+        {"returncode": 1, "stdout": "", "stderr": "broken"},
+        {"returncode": 1, "stdout": "", "stderr": "invalid tox.toml"},
+    ]
+    out = premap.tox.read(ctx, cmds, results)
+    assert not out["facts"]
+    assert out["gaps"][0]["kind"] == "model_failed" and out["gaps"][0]["path"] == "tox.toml"
+
+
+def test_dynamic_python_plans_and_scripts_tox_runs():
+    # Standalone tox entry runs directly with --notest in prepare and pass_env in execute.
+    record = {
+        "units": [{"root": ".", "kind": "python-project", "name": "demo"}],
+        "tests": [{"root": ".", "runner": "tox", "argv": ["tox", "run", "-e", "py313"],
+                   "declared_in": "tox.ini#testenv:py313", "args": []}],
+        "toolchains": [],
+    }
+    planned = dynamic_python.plan(record, ["tox.ini", "src/demo.py"], lambda _: "")
+    assert len(planned["runs"]) == 1
+    assert planned["runs"][0]["runner"] == "tox" and planned["runs"][0]["tox_env"] == "py313"
+    assert not planned["gaps"]
+
+    prepare, execute, needs = dynamic_python.scripts(planned)
+    assert "tox run --workdir" in prepare and "--notest" in prepare
+    assert "toxrun 0 ." in execute and "--skip-pkg-install" in execute
+    assert "testenv.pass_env+=PYTHONPATH" in execute and "testenv.pass_env+=DYN_OUT" in execute
+    assert needs["tools"] is not None and any("tox==" in line for line in needs["tools"]["lines"])
+
+
+def test_dynamic_python_prefers_tox_over_pytest_with_unexpanded_tox_deps():
+    record = {
+        "units": [{"root": ".", "kind": "python-project", "name": "demo"}],
+        "tests": [
+            {"root": ".", "runner": "pytest", "declared_in": "tox.ini#pytest", "args": [],
+             "deps": {"declared_in": "tox.ini#testenv", "requirements": ["py313: pytest>=8", "{env:EXTRA}"]}},
+            {"root": ".", "runner": "tox", "argv": ["tox", "run", "-e", "py313"],
+             "declared_in": "tox.ini#testenv:py313", "args": []},
+        ],
+        "toolchains": [],
+    }
+    planned = dynamic_python.plan(record, ["tox.ini"], lambda _: "")
+    assert [r["runner"] for r in planned["runs"]] == ["tox"]
+    assert not any(g["kind"] == "test_dependencies_not_installed" for g in planned["gaps"])
+
+
+def test_dynamic_runner_supports_tox_starts(tmp_path):
+    (tmp_path / "tox.ini").write_text("[testenv:serve]\ncommands = python -m http.server 8000\n", encoding="utf-8")
+    entry = {"root": ".", "runner": "tox", "argv": ["tox", "run", "-e", "serve"], "declared_in": "tox.ini#testenv:serve",
+             "mode": "dev", "port": 8000, "needs_build": False, "surface": "web"}
+    assert runner.family(entry, {}) == "tox"
+    planned = app.plan({"starts": [entry], "units": [], "toolchains": []}, project=tmp_path)
+    assert len(planned["apps"]) == 1 and not planned["gaps"]
+    own = runner.restored(tmp_path, planned)
+    assert any("tox==" in line for line in own["setup"])
+    assert any("--notest" in line and "-e serve" in line for line in own["lines"])
+    _, execute = runner.build_scripts(planned, [], own)
+    assert "TOX_WORK_DIR=" in execute and "TOX_SKIP_PKG_INSTALL=1" in execute

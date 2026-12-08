@@ -1,0 +1,346 @@
+{
+ "case": "gpg-tui",
+ "root": "gpg-tui",
+ "scope": "sistema",
+ "commit": "575dfc59b962a9965acff594637725a61bc9fd61",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "GPG TUI app",
+   "type": "applicazione",
+   "members": [
+    "src/main.rs",
+    "src/args.rs",
+    "src/app",
+    "src/term",
+    "src/widget"
+   ],
+   "what": "Terminal event loop and rendered key metadata lists.",
+   "proof": [
+    {
+     "at": "src/main.rs:76",
+     "has": "tui.draw(&mut app)"
+    }
+   ]
+  },
+  {
+   "name": "Configuration loader",
+   "type": "funzionalità",
+   "members": [
+    "src/config.rs",
+    "config"
+   ],
+   "what": "Loads TOML settings and merges them into the CLI arguments.",
+   "proof": [
+    {
+     "at": "src/config.rs:193",
+     "has": "toml::from_str"
+    }
+   ]
+  },
+  {
+   "name": "GPGME adapter",
+   "type": "funzionalità",
+   "members": [
+    "src/gpg"
+   ],
+   "what": "Creates an OpenPGP context and maps local results into display metadata.",
+   "proof": [
+    {
+     "at": "src/gpg/context.rs:39",
+     "has": "Context::from_protocol(Protocol::OpenPgp)"
+    }
+   ]
+  },
+  {
+   "name": "Build and test automation",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    "Cargo.toml",
+    "prepare-test-env.sh",
+    "Dockerfile",
+    "src/bin/completions.rs"
+   ],
+   "what": "Builds native and container artifacts and runs enabled test suites with a dedicated fixture environment.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:72",
+     "has": "cargo tarpaulin"
+    }
+   ]
+  },
+  {
+   "name": "Terminal user",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts the app and uses its terminal interface.",
+   "proof": [
+    {
+     "at": "README.md:290",
+     "has": "gpg-tui [OPTIONS]"
+    }
+   ]
+  },
+  {
+   "name": "Terminal device",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Shows the Ratatui-rendered output.",
+   "proof": [
+    {
+     "at": "src/main.rs:68",
+     "has": "CrosstermBackend::new"
+    }
+   ]
+  },
+  {
+   "name": "GnuPG local runtime",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "The OS-installed OpenPGP engine serving queries through GPGME.",
+   "proof": [
+    {
+     "at": "README.md:109",
+     "has": "gpgme>=1.12.0"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "Local OpenPGP metadata operations",
+   "mode": "GPGME native library"
+  },
+  {
+   "name": "User configuration files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Holds the optional TOML configuration.",
+   "proof": [
+    {
+     "at": "src/config.rs:192",
+     "has": "read_to_string"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Runs builds, tests and packaging workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: Continuous Integration"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI and distribution automation",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Terminal startup and settings",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "GPG TUI app",
+    "Configuration loader",
+    "User configuration files",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "GPG TUI app",
+     "kind": "attiva",
+     "data": "Launch from a terminal",
+     "cite": "src/main.rs:22",
+     "has": "Args::parse()"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Configuration loader",
+     "kind": "chiama",
+     "data": "Resolve and load TOML launch options",
+     "cite": "src/main.rs:37",
+     "has": "Config::parse_config"
+    },
+    {
+     "from": "User configuration files",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "Read selected configuration text",
+     "cite": "src/config.rs:192",
+     "has": "read_to_string(file)"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Render the UI through Ratatui",
+     "cite": "src/term/tui.rs:102",
+     "has": "renderer::render(app, frame)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Start gpg-tui"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "Terminal interface displayed"
+    }
+   ]
+  },
+  {
+   "name": "Local OpenPGP metadata listing",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "GPG TUI app",
+    "GPGME adapter",
+    "GnuPG local runtime",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "GPG TUI app",
+     "to": "GPGME adapter",
+     "kind": "chiama",
+     "data": "Load metadata for rendering",
+     "cite": "src/app/launcher.rs:78",
+     "has": "gpgme.get_all_keys"
+    },
+    {
+     "from": "GPGME adapter",
+     "to": "GnuPG local runtime",
+     "kind": "chiama",
+     "data": "Query local public key metadata",
+     "cite": "src/gpg/context.rs:109",
+     "has": "self.inner.find_keys"
+    },
+    {
+     "from": "GPG TUI app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Draw the application key list",
+     "cite": "src/main.rs:76",
+     "has": "tui.draw(&mut app)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GPG TUI app",
+     "kind": "avvio di un processo",
+     "what": "Initialize the local GPGME view"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "Local key metadata is displayed"
+    }
+   ]
+  },
+  {
+   "name": "CI check and test coverage",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "GPG TUI app"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Run CI on eligible repository events",
+     "cite": ".github/workflows/ci.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GPG TUI app",
+     "kind": "chiama",
+     "data": "Run tests through Tarpaulin after fixture preparation",
+     "cite": ".github/workflows/ci.yml:72",
+     "has": "cargo tarpaulin"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Run CI"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test automation",
+     "what": "Coverage report recorded"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "Cargo.toml",
+   "kind": "cargo-crate"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Key modification, remote operations, and release signing",
+   "why": "This case represents local metadata browsing and the developer build/test lifecycle. It does not expand beyond that scope."
+  }
+ ]
+}

@@ -1,0 +1,290 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "superfile",
+  "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:45",
+      "has": "go mod download",
+      "what": "Downloads Go module dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "./build.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:131",
+      "has": "./build.sh",
+      "what": "Builds the spf binary on a Unix host.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Uses a compatible Go toolchain; the script sets CGO_ENABLED as needed."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "bin/spf.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:143",
+      "has": "go build -o bin/spf.exe",
+      "what": "Builds the Windows executable.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-v",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:50",
+      "has": "go build -v ./...",
+      "what": "Checks compilation of all Go packages.",
+      "in_daodan": "not measured",
+      "note": "CI runs on Linux, macOS and Windows."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "--id",
+        "yorukot.superfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:91",
+      "has": "winget install --id yorukot.superfile",
+      "what": "Installs the published Windows application.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "mv",
+        "./bin/spf",
+        "/usr/local/bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:137",
+      "has": "sudo mv ./bin/spf /usr/local/bin",
+      "what": "Installs the locally built program on the documented system path.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Optional Unix install step after ./build.sh. Requires administrator access."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:55",
+      "has": "go test -v ./...",
+      "what": "Runs Go tests across the declared CI OS matrix.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "note": "CI installs exiftool and zoxide on Linux."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "testsuite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:24",
+      "has": "./dev.sh --testsuite",
+      "what": "Runs the development workflow and Python integration tests.",
+      "in_daodan": "not measured",
+      "runner": "composite",
+      "scope": "integration",
+      "note": "Requires a Unix shell, Go, Python 3 and a terminal harness. The Unix setup documents tmux."
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:151",
+      "has": "spf",
+      "what": "Starts the superfile terminal file manager in the current directory.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "note": "Requires the spf binary built by build.sh on PATH and an interactive terminal.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./build.sh"
+          ],
+          "declared_in": "README.md:131"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "mv",
+            "./bin/spf",
+            "/usr/local/bin"
+          ],
+          "declared_in": "README.md:137"
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "--debug-info"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/troubleshooting.md:38",
+      "has": "spf --debug-info",
+      "what": "Prints diagnostic information about the installation and available tools.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Requires an installed spf on PATH."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "--wco",
+        "debug=true",
+        "--wco",
+        "theme=\"gruvbox\"",
+        "--wco",
+        "sidebar_sections=[\"home\",\"pinned\"]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/reference/cli.md:52",
+      "has": "spf --wco 'debug=true'",
+      "what": "Runs the TUI with the documented debug and presentation overrides.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "from_docs": true,
+      "note": "Overrides apply for this invocation. Requires an installed spf on PATH."
+    },
+    {
+      "kind": "prepares",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/website-ci.yml:54",
+      "has": "pnpm install --frozen-lockfile",
+      "what": "Installs website dependencies from its own lockfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/README.md:12",
+      "has": "pnpm dev",
+      "what": "Starts the Astro documentation development server.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "from_docs": true,
+      "port": 4321,
+      "port_in": "website/README.md:12",
+      "note": "Requires website dependencies. Independent from the desktop TUI."
+    },
+    {
+      "kind": "builds",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/website-ci.yml:60",
+      "has": "pnpm build",
+      "what": "Builds the documentation and Pagefind search index.",
+      "in_daodan": "not measured",
+      "note": "CI requires release tags for the versioned documentation sync."
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "github.com/yorukot/superfile",
+      "what": "No account required for local browsing.",
+      "why": "The TUI manages directories accessible to the local user."
+    }
+  ]
+}

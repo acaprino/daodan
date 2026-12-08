@@ -1,0 +1,2345 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "mediamtx",
+  "modules": [
+    {
+      "name": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go",
+        "html",
+        "javascript",
+        "yaml",
+        "markdown",
+        "make",
+        "dockerfile",
+        "shell",
+        "c"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.27.0",
+          "declared_in": "go.mod"
+        },
+        {
+          "tool": "go",
+          "version": "1.27",
+          "declared_in": ".github/workflows/test.yml"
+        },
+        {
+          "tool": "go",
+          "version": "1.27",
+          "declared_in": ".github/workflows/lint.yml"
+        },
+        {
+          "tool": "go",
+          "version": "golang:1.27-alpine3.24",
+          "declared_in": "Makefile"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.15.0",
+          "declared_in": "Makefile"
+        },
+        {
+          "tool": "node",
+          "version": "node:26-alpine3.24",
+          "declared_in": "Makefile"
+        }
+      ],
+      "technologies": [
+        "gin",
+        "gortsplib",
+        "gortmplib",
+        "gohlslib",
+        "gosrt",
+        "pion webrtc",
+        "quic-go",
+        "webtransport-go",
+        "mediacommon",
+        "go-astits",
+        "kong",
+        "goccy go-yaml",
+        "golang-jwt",
+        "keyfunc",
+        "fsnotify",
+        "go-git",
+        "minio selfupdate",
+        "testify",
+        "prometheus",
+        "hls.js",
+        "docker",
+        "golangci-lint",
+        "prettier",
+        "redocly openapi"
+      ],
+      "start": {
+        "command": "go run .",
+        "declared_in": "docs/7-misc/1-compile.md",
+        "port": 8554
+      },
+      "test": {
+        "command": "make test",
+        "declared_in": "scripts/test.mk"
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Real-time media server and proxy that publishes, reads, records and proxies video and audio streams over RTSP, RTMP, HLS, WebRTC, SRT and MPEG-TS, with a control API."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/2-features/21-metrics.md:3"
+      ],
+      "used_by": [
+        "internal/metrics/metrics.go:137"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/upgrade/upgrade.go:20",
+        "internal/upgrade/upgrade.go:21"
+      ],
+      "used_by": [
+        "internal/upgrade/upgrade.go:31",
+        "internal/upgrade/upgrade.go:83",
+        "internal/servers/hls/hlsjsdownloader/main.go:33",
+        "internal/staticsources/rpicamera/mtxrpicamdownloader/main.go:100",
+        ".github/workflows/release.yml:73"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml",
+        ".github/workflows/lint.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/nightly_binaries.yml"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:21"
+      ]
+    },
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:23"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:23"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "scripts/dockerhub.mk:1"
+      ],
+      "used_by": [
+        "scripts/dockerhub.mk:41",
+        ".github/workflows/release.yml:151"
+      ]
+    },
+    {
+      "registry": "docker",
+      "type": "altro",
+      "declared_in": [
+        "scripts/test.mk:26",
+        "scripts/binaries.mk:58",
+        "docker/standard.Dockerfile"
+      ],
+      "used_by": [
+        "scripts/test.mk:26",
+        "scripts/test-e2e.mk:16",
+        "scripts/binaries.mk:58",
+        "internal/teste2e/build_images_test.go:15"
+      ]
+    },
+    {
+      "registry": "ffmpeg",
+      "type": "altro",
+      "declared_in": [
+        "docker/ffmpeg.Dockerfile:11",
+        "internal/teste2e/images/ffmpeg/Dockerfile"
+      ],
+      "used_by": [
+        "docs/2-features/13-on-demand-publishing.md:8"
+      ],
+      "also": "the server never calls FFmpeg itself: it is the usual command of a hook, installed in the ffmpeg image variants"
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/info",
+        "literal": "/info",
+        "handler": "internal/api/api.go::onInfo",
+        "at": "internal/api/api.go:117",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/auth/jwks/refresh",
+        "literal": "/auth/jwks/refresh",
+        "handler": "internal/api/api.go::onAuthJwksRefresh",
+        "at": "internal/api/api.go:119",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/config/global/get",
+        "literal": "/config/global/get",
+        "handler": "internal/api/api_config_global.go::onConfigGlobalGet",
+        "at": "internal/api/api.go:121",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "PATCH",
+        "path": "/v3/config/global/patch",
+        "literal": "/config/global/patch",
+        "handler": "internal/api/api_config_global.go::onConfigGlobalPatch",
+        "at": "internal/api/api.go:122",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/config/path-defaults/get",
+        "literal": "/config/path-defaults/get",
+        "handler": "internal/api/api_config_path_defaults.go::onConfigPathDefaultsGet",
+        "at": "internal/api/api.go:124",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "PATCH",
+        "path": "/v3/config/path-defaults/patch",
+        "literal": "/config/path-defaults/patch",
+        "handler": "internal/api/api_config_path_defaults.go::onConfigPathDefaultsPatch",
+        "at": "internal/api/api.go:125",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/config/pathdefaults/get",
+        "literal": "/config/pathdefaults/get",
+        "handler": "internal/api/api_config_path_defaults.go::onConfigPathDefaultsGet",
+        "at": "internal/api/api.go:128",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "PATCH",
+        "path": "/v3/config/pathdefaults/patch",
+        "literal": "/config/pathdefaults/patch",
+        "handler": "internal/api/api_config_path_defaults.go::onConfigPathDefaultsPatch",
+        "at": "internal/api/api.go:129",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/config/internal-users/list",
+        "literal": "/config/internal-users/list",
+        "handler": "internal/api/api_config_internal_users.go::onConfigInternalUsersList",
+        "at": "internal/api/api.go:131",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/config/internal-users/get/:id",
+        "literal": "/config/internal-users/get/:id",
+        "handler": "internal/api/api_config_internal_users.go::onConfigInternalUsersGet",
+        "at": "internal/api/api.go:132",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/config/internal-users/add",
+        "literal": "/config/internal-users/add",
+        "handler": "internal/api/api_config_internal_users.go::onConfigInternalUsersAdd",
+        "at": "internal/api/api.go:133",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "PATCH",
+        "path": "/v3/config/internal-users/patch/:id",
+        "literal": "/config/internal-users/patch/:id",
+        "handler": "internal/api/api_config_internal_users.go::onConfigInternalUsersPatch",
+        "at": "internal/api/api.go:134",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/config/internal-users/replace/:id",
+        "literal": "/config/internal-users/replace/:id",
+        "handler": "internal/api/api_config_internal_users.go::onConfigInternalUsersReplace",
+        "at": "internal/api/api.go:135",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "DELETE",
+        "path": "/v3/config/internal-users/delete/:id",
+        "literal": "/config/internal-users/delete/:id",
+        "handler": "internal/api/api_config_internal_users.go::onConfigInternalUsersDelete",
+        "at": "internal/api/api.go:136",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/config/paths/list",
+        "literal": "/config/paths/list",
+        "handler": "internal/api/api_config_paths.go::onConfigPathsList",
+        "at": "internal/api/api.go:138",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/config/paths/get/*name",
+        "literal": "/config/paths/get/*name",
+        "handler": "internal/api/api_config_paths.go::onConfigPathsGet",
+        "at": "internal/api/api.go:139",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/config/paths/add/*name",
+        "literal": "/config/paths/add/*name",
+        "handler": "internal/api/api_config_paths.go::onConfigPathsAdd",
+        "at": "internal/api/api.go:140",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "PATCH",
+        "path": "/v3/config/paths/patch/*name",
+        "literal": "/config/paths/patch/*name",
+        "handler": "internal/api/api_config_paths.go::onConfigPathsPatch",
+        "at": "internal/api/api.go:141",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/config/paths/replace/*name",
+        "literal": "/config/paths/replace/*name",
+        "handler": "internal/api/api_config_paths.go::onConfigPathsReplace",
+        "at": "internal/api/api.go:142",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "DELETE",
+        "path": "/v3/config/paths/delete/*name",
+        "literal": "/config/paths/delete/*name",
+        "handler": "internal/api/api_config_paths.go::onConfigPathsDelete",
+        "at": "internal/api/api.go:143",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/list",
+        "literal": "/paths/list",
+        "handler": "internal/api/api_paths.go::onPathsList",
+        "at": "internal/api/api.go:145",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/get/*name",
+        "literal": "/paths/get/*name",
+        "handler": "internal/api/api_paths.go::onPathsGet",
+        "at": "internal/api/api.go:146",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/readers/list",
+        "literal": "/paths/readers/list",
+        "handler": "internal/api/api_path_readers.go::onPathReadersList",
+        "at": "internal/api/api.go:147",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/readers/get",
+        "literal": "/paths/readers/get",
+        "handler": "internal/api/api_path_readers.go::onPathReadersGet",
+        "at": "internal/api/api.go:148",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/forward-dests/list",
+        "literal": "/paths/forward-dests/list",
+        "handler": "internal/api/api_forward_dests.go::onForwardDestsList",
+        "at": "internal/api/api.go:149",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/forward-dests/get",
+        "literal": "/paths/forward-dests/get",
+        "handler": "internal/api/api_forward_dests.go::onForwardDestsGet",
+        "at": "internal/api/api.go:150",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/static-sources/get/*name",
+        "literal": "/paths/static-sources/get/*name",
+        "handler": "internal/api/api_static_sources.go::onStaticSourcesGet",
+        "at": "internal/api/api.go:151",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/forward/list",
+        "literal": "/paths/forward/list",
+        "handler": "internal/api/api_forward_dests.go::onForwardDestsList",
+        "at": "internal/api/api.go:154",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/paths/forward/get",
+        "literal": "/paths/forward/get",
+        "handler": "internal/api/api_forward_dests.go::onForwardDestsGet",
+        "at": "internal/api/api.go:155",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hls/muxers/list",
+        "literal": "/hls/muxers/list",
+        "handler": "internal/api/api_hls.go::onHLSMuxersList",
+        "at": "internal/api/api.go:158",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hls/muxers/get/*name",
+        "literal": "/hls/muxers/get/*name",
+        "handler": "internal/api/api_hls.go::onHLSMuxersGet",
+        "at": "internal/api/api.go:159",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hls/sessions/list",
+        "literal": "/hls/sessions/list",
+        "handler": "internal/api/api_hls.go::onHLSSessionsList",
+        "at": "internal/api/api.go:160",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hls/sessions/get/:id",
+        "literal": "/hls/sessions/get/:id",
+        "handler": "internal/api/api_hls.go::onHLSSessionsGet",
+        "at": "internal/api/api.go:161",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/hls/sessions/kick/:id",
+        "literal": "/hls/sessions/kick/:id",
+        "handler": "internal/api/api_hls.go::onHLSSessionsKick",
+        "at": "internal/api/api.go:162",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hlsmuxers/list",
+        "literal": "/hlsmuxers/list",
+        "handler": "internal/api/api_hls.go::onHLSMuxersList",
+        "at": "internal/api/api.go:165",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hlsmuxers/get/*name",
+        "literal": "/hlsmuxers/get/*name",
+        "handler": "internal/api/api_hls.go::onHLSMuxersGet",
+        "at": "internal/api/api.go:166",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hlssessions/list",
+        "literal": "/hlssessions/list",
+        "handler": "internal/api/api_hls.go::onHLSSessionsList",
+        "at": "internal/api/api.go:167",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/hlssessions/get/:id",
+        "literal": "/hlssessions/get/:id",
+        "handler": "internal/api/api_hls.go::onHLSSessionsGet",
+        "at": "internal/api/api.go:168",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/hlssessions/kick/:id",
+        "literal": "/hlssessions/kick/:id",
+        "handler": "internal/api/api_hls.go::onHLSSessionsKick",
+        "at": "internal/api/api.go:169",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsp/conns/list",
+        "literal": "/rtsp/conns/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPConnsList",
+        "at": "internal/api/api.go:173",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsp/conns/get/:id",
+        "literal": "/rtsp/conns/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPConnsGet",
+        "at": "internal/api/api.go:174",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtsp/conns/kick/:id",
+        "literal": "/rtsp/conns/kick/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPConnsKick",
+        "at": "internal/api/api.go:175",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsp/sessions/list",
+        "literal": "/rtsp/sessions/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPSessionsList",
+        "at": "internal/api/api.go:176",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsp/sessions/get/:id",
+        "literal": "/rtsp/sessions/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSessionsGet",
+        "at": "internal/api/api.go:177",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtsp/sessions/kick/:id",
+        "literal": "/rtsp/sessions/kick/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSessionsKick",
+        "at": "internal/api/api.go:178",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspconns/list",
+        "literal": "/rtspconns/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPConnsList",
+        "at": "internal/api/api.go:181",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspconns/get/:id",
+        "literal": "/rtspconns/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPConnsGet",
+        "at": "internal/api/api.go:182",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspsessions/list",
+        "literal": "/rtspsessions/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPSessionsList",
+        "at": "internal/api/api.go:183",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspsessions/get/:id",
+        "literal": "/rtspsessions/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSessionsGet",
+        "at": "internal/api/api.go:184",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtspsessions/kick/:id",
+        "literal": "/rtspsessions/kick/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSessionsKick",
+        "at": "internal/api/api.go:185",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsps/conns/list",
+        "literal": "/rtsps/conns/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPSConnsList",
+        "at": "internal/api/api.go:189",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsps/conns/get/:id",
+        "literal": "/rtsps/conns/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSConnsGet",
+        "at": "internal/api/api.go:190",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtsps/conns/kick/:id",
+        "literal": "/rtsps/conns/kick/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSConnsKick",
+        "at": "internal/api/api.go:191",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsps/sessions/list",
+        "literal": "/rtsps/sessions/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPSSessionsList",
+        "at": "internal/api/api.go:192",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtsps/sessions/get/:id",
+        "literal": "/rtsps/sessions/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSSessionsGet",
+        "at": "internal/api/api.go:193",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtsps/sessions/kick/:id",
+        "literal": "/rtsps/sessions/kick/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSSessionsKick",
+        "at": "internal/api/api.go:194",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspsconns/list",
+        "literal": "/rtspsconns/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPSConnsList",
+        "at": "internal/api/api.go:197",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspsconns/get/:id",
+        "literal": "/rtspsconns/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSConnsGet",
+        "at": "internal/api/api.go:198",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspssessions/list",
+        "literal": "/rtspssessions/list",
+        "handler": "internal/api/api_rtsp.go::onRTSPSSessionsList",
+        "at": "internal/api/api.go:199",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtspssessions/get/:id",
+        "literal": "/rtspssessions/get/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSSessionsGet",
+        "at": "internal/api/api.go:200",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtspssessions/kick/:id",
+        "literal": "/rtspssessions/kick/:id",
+        "handler": "internal/api/api_rtsp.go::onRTSPSSessionsKick",
+        "at": "internal/api/api.go:201",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmp/conns/list",
+        "literal": "/rtmp/conns/list",
+        "handler": "internal/api/api_rtmp.go::onRTMPConnsList",
+        "at": "internal/api/api.go:205",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmp/conns/get/:id",
+        "literal": "/rtmp/conns/get/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPConnsGet",
+        "at": "internal/api/api.go:206",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtmp/conns/kick/:id",
+        "literal": "/rtmp/conns/kick/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPConnsKick",
+        "at": "internal/api/api.go:207",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmpconns/list",
+        "literal": "/rtmpconns/list",
+        "handler": "internal/api/api_rtmp.go::onRTMPConnsList",
+        "at": "internal/api/api.go:210",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmpconns/get/:id",
+        "literal": "/rtmpconns/get/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPConnsGet",
+        "at": "internal/api/api.go:211",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtmpconns/kick/:id",
+        "literal": "/rtmpconns/kick/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPConnsKick",
+        "at": "internal/api/api.go:212",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmps/conns/list",
+        "literal": "/rtmps/conns/list",
+        "handler": "internal/api/api_rtmp.go::onRTMPSConnsList",
+        "at": "internal/api/api.go:216",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmps/conns/get/:id",
+        "literal": "/rtmps/conns/get/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPSConnsGet",
+        "at": "internal/api/api.go:217",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtmps/conns/kick/:id",
+        "literal": "/rtmps/conns/kick/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPSConnsKick",
+        "at": "internal/api/api.go:218",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmpsconns/list",
+        "literal": "/rtmpsconns/list",
+        "handler": "internal/api/api_rtmp.go::onRTMPSConnsList",
+        "at": "internal/api/api.go:221",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/rtmpsconns/get/:id",
+        "literal": "/rtmpsconns/get/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPSConnsGet",
+        "at": "internal/api/api.go:222",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/rtmpsconns/kick/:id",
+        "literal": "/rtmpsconns/kick/:id",
+        "handler": "internal/api/api_rtmp.go::onRTMPSConnsKick",
+        "at": "internal/api/api.go:223",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/webrtc/sessions/list",
+        "literal": "/webrtc/sessions/list",
+        "handler": "internal/api/api_webrtc.go::onWebRTCSessionsList",
+        "at": "internal/api/api.go:227",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/webrtc/sessions/get/:id",
+        "literal": "/webrtc/sessions/get/:id",
+        "handler": "internal/api/api_webrtc.go::onWebRTCSessionsGet",
+        "at": "internal/api/api.go:228",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/webrtc/sessions/kick/:id",
+        "literal": "/webrtc/sessions/kick/:id",
+        "handler": "internal/api/api_webrtc.go::onWebRTCSessionsKick",
+        "at": "internal/api/api.go:229",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/webrtcsessions/list",
+        "literal": "/webrtcsessions/list",
+        "handler": "internal/api/api_webrtc.go::onWebRTCSessionsList",
+        "at": "internal/api/api.go:232",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/webrtcsessions/get/:id",
+        "literal": "/webrtcsessions/get/:id",
+        "handler": "internal/api/api_webrtc.go::onWebRTCSessionsGet",
+        "at": "internal/api/api.go:233",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/webrtcsessions/kick/:id",
+        "literal": "/webrtcsessions/kick/:id",
+        "handler": "internal/api/api_webrtc.go::onWebRTCSessionsKick",
+        "at": "internal/api/api.go:234",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/srt/conns/list",
+        "literal": "/srt/conns/list",
+        "handler": "internal/api/api_srt.go::onSRTConnsList",
+        "at": "internal/api/api.go:238",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/srt/conns/get/:id",
+        "literal": "/srt/conns/get/:id",
+        "handler": "internal/api/api_srt.go::onSRTConnsGet",
+        "at": "internal/api/api.go:239",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/srt/conns/kick/:id",
+        "literal": "/srt/conns/kick/:id",
+        "handler": "internal/api/api_srt.go::onSRTConnsKick",
+        "at": "internal/api/api.go:240",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/srtconns/list",
+        "literal": "/srtconns/list",
+        "handler": "internal/api/api_srt.go::onSRTConnsList",
+        "at": "internal/api/api.go:243",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/srtconns/get/:id",
+        "literal": "/srtconns/get/:id",
+        "handler": "internal/api/api_srt.go::onSRTConnsGet",
+        "at": "internal/api/api.go:244",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/srtconns/kick/:id",
+        "literal": "/srtconns/kick/:id",
+        "handler": "internal/api/api_srt.go::onSRTConnsKick",
+        "at": "internal/api/api.go:245",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/moq/sessions/list",
+        "literal": "/moq/sessions/list",
+        "handler": "internal/api/api_moq.go::onMoQSessionsList",
+        "at": "internal/api/api.go:249",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/moq/sessions/get/:id",
+        "literal": "/moq/sessions/get/:id",
+        "handler": "internal/api/api_moq.go::onMoQSessionsGet",
+        "at": "internal/api/api.go:250",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/moq/sessions/kick/:id",
+        "literal": "/moq/sessions/kick/:id",
+        "handler": "internal/api/api_moq.go::onMoQSessionsKick",
+        "at": "internal/api/api.go:251",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/moqsessions/list",
+        "literal": "/moqsessions/list",
+        "handler": "internal/api/api_moq.go::onMoQSessionsList",
+        "at": "internal/api/api.go:254",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/moqsessions/get/:id",
+        "literal": "/moqsessions/get/:id",
+        "handler": "internal/api/api_moq.go::onMoQSessionsGet",
+        "at": "internal/api/api.go:255",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/v3/moqsessions/kick/:id",
+        "literal": "/moqsessions/kick/:id",
+        "handler": "internal/api/api_moq.go::onMoQSessionsKick",
+        "at": "internal/api/api.go:256",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/recordings/list",
+        "literal": "/recordings/list",
+        "handler": "internal/api/api_recordings.go::onRecordingsList",
+        "at": "internal/api/api.go:259",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/v3/recordings/get/*name",
+        "literal": "/recordings/get/*name",
+        "handler": "internal/api/api_recordings.go::onRecordingsGet",
+        "at": "internal/api/api.go:260",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "DELETE",
+        "path": "/v3/recordings/segments/delete",
+        "literal": "/recordings/segments/delete",
+        "handler": "internal/api/api_recordings.go::onRecordingsSegmentsDelete",
+        "at": "internal/api/api.go:261",
+        "auth": "action api"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "DELETE",
+        "path": "/v3/recordings/deletesegment",
+        "literal": "/recordings/deletesegment",
+        "handler": "internal/api/api_recordings.go::onRecordingsSegmentsDelete",
+        "at": "internal/api/api.go:264",
+        "auth": "action api",
+        "kind": "legacy"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/list",
+        "handler": "internal/playback/on_list.go::onList",
+        "at": "internal/playback/server.go:55",
+        "auth": "action playback on the path"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/get",
+        "handler": "internal/playback/on_get.go::onGet",
+        "at": "internal/playback/server.go:56",
+        "auth": "action playback on the path"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/metrics",
+        "handler": "internal/metrics/metrics.go::onMetrics",
+        "at": "internal/metrics/metrics.go:137",
+        "auth": "action metrics"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "ANY",
+        "path": "/debug/pprof/*",
+        "literal": "pprof.Register",
+        "handler": "internal/pprof/pprof.go:54",
+        "at": "internal/pprof/pprof.go:54",
+        "auth": "action pprof"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "OPTIONS",
+        "path": "/{path}/whep",
+        "literal": "/(whip|whep)",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPOptions",
+        "at": "internal/servers/webrtc/http_server.go:41",
+        "auth": "action read on the path"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/{path}/whep",
+        "literal": "/(whip|whep)",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPPost",
+        "at": "internal/servers/webrtc/http_server.go:41",
+        "auth": "action read on the path"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "OPTIONS",
+        "path": "/{path}/whip",
+        "literal": "/(whip|whep)",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPOptions",
+        "at": "internal/servers/webrtc/http_server.go:41",
+        "auth": "action publish on the path"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "POST",
+        "path": "/{path}/whip",
+        "literal": "/(whip|whep)",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPPost",
+        "at": "internal/servers/webrtc/http_server.go:41",
+        "auth": "action publish on the path"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "PATCH",
+        "path": "/{path}/whep/{session}",
+        "literal": "/(whip|whep)/",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPPatch",
+        "at": "internal/servers/webrtc/http_server.go:42",
+        "auth": "session secret in the URL"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "DELETE",
+        "path": "/{path}/whep/{session}",
+        "literal": "/(whip|whep)/",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPDelete",
+        "at": "internal/servers/webrtc/http_server.go:42",
+        "auth": "session secret in the URL"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "PATCH",
+        "path": "/{path}/whip/{session}",
+        "literal": "/(whip|whep)/",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPPatch",
+        "at": "internal/servers/webrtc/http_server.go:42",
+        "auth": "session secret in the URL"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "DELETE",
+        "path": "/{path}/whip/{session}",
+        "literal": "/(whip|whep)/",
+        "handler": "internal/servers/webrtc/http_server.go::onWHIPDelete",
+        "at": "internal/servers/webrtc/http_server.go:42",
+        "auth": "session secret in the URL"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/",
+        "literal": "onPage",
+        "handler": "internal/servers/webrtc/http_server.go::onPage",
+        "at": "internal/servers/webrtc/http_server.go:448",
+        "auth": "action read on the path",
+        "kind": "page"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/publisher.js",
+        "literal": "/publisher.js",
+        "handler": "internal/servers/webrtc/http_server.go::onRequest",
+        "at": "internal/servers/webrtc/http_server.go:424",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/reader.js",
+        "literal": "/reader.js",
+        "handler": "internal/servers/webrtc/http_server.go::onRequest",
+        "at": "internal/servers/webrtc/http_server.go:430",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/publish",
+        "literal": "/publish",
+        "handler": "internal/servers/webrtc/http_server.go::onPage",
+        "at": "internal/servers/webrtc/http_server.go:441",
+        "auth": "action publish on the path",
+        "kind": "page"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/hls.min.js",
+        "literal": "/hls.min.js",
+        "handler": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:160",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/index.m3u8",
+        "literal": "index.m3u8",
+        "handler": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:173",
+        "auth": "session from the page, or the CDN secret"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/{playlist}.m3u8",
+        "literal": ".m3u8",
+        "handler": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:170",
+        "auth": "session from the page, or the CDN secret"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/{segment}.mp4",
+        "literal": ".mp4",
+        "handler": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:180",
+        "auth": "session from the page, or the CDN secret"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/{segment}.ts",
+        "literal": ".ts",
+        "handler": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:179",
+        "auth": "session from the page, or the CDN secret"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/{segment}.mp",
+        "literal": ".mp",
+        "handler": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:181",
+        "auth": "session from the page, or the CDN secret"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/",
+        "literal": "hlsIndex",
+        "handler": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:241",
+        "auth": "action read on the path",
+        "kind": "page"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/authmirror",
+        "literal": "/authmirror",
+        "handler": "internal/servers/moq/http_server.go::onAuthMirror",
+        "at": "internal/servers/moq/http_server.go:285",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/fingerprint",
+        "literal": "/fingerprint",
+        "handler": "internal/servers/moq/http_server.go::onFingerprint",
+        "at": "internal/servers/moq/http_server.go:288",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/reader.js",
+        "literal": "/reader.js",
+        "handler": "internal/servers/moq/http_server.go::onRequestHTTPS2",
+        "at": "internal/servers/moq/http_server.go:291",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/publisher.js",
+        "literal": "/publisher.js",
+        "handler": "internal/servers/moq/http_server.go::onRequestHTTPS2",
+        "at": "internal/servers/moq/http_server.go:297",
+        "auth": "none"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/publish",
+        "literal": "/publish",
+        "handler": "internal/servers/moq/http_server.go::onPage",
+        "at": "internal/servers/moq/http_server.go:307",
+        "auth": "action publish on the path",
+        "kind": "page"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "GET",
+        "path": "/{path}/",
+        "literal": "onPage",
+        "handler": "internal/servers/moq/http_server.go::onPage",
+        "at": "internal/servers/moq/http_server.go:315",
+        "auth": "action read on the path",
+        "kind": "page"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "CONNECT",
+        "path": "/{path}",
+        "literal": "ctx.Request.URL.Path[1:]",
+        "handler": "internal/servers/moq/http_server.go::onRequestHTTPS3",
+        "at": "internal/servers/moq/http_server.go:326",
+        "kind": "webtransport",
+        "auth": "action read or publish on the path"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "method": "CONNECT",
+        "path": "/{path}/moq",
+        "literal": "/moq",
+        "handler": "internal/servers/moq/http_server.go::onRequestHTTPS3",
+        "at": "internal/servers/moq/http_server.go:329",
+        "kind": "legacy",
+        "auth": "action read or publish on the path"
+      }
+    ],
+    "page": [
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "template": "internal/servers/webrtc/read_index.html",
+        "route": "/{path}/",
+        "rendered_by": "internal/servers/webrtc/http_server.go::onPage",
+        "at": "internal/servers/webrtc/http_server.go:448"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "template": "internal/servers/webrtc/publish_index.html",
+        "route": "/{path}/publish",
+        "rendered_by": "internal/servers/webrtc/http_server.go::onPage",
+        "at": "internal/servers/webrtc/http_server.go:441"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "template": "internal/servers/hls/index.html",
+        "route": "/{path}/",
+        "rendered_by": "internal/servers/hls/http_server.go::onRequest",
+        "at": "internal/servers/hls/http_server.go:241"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "template": "internal/servers/moq/read_index.html",
+        "route": "/{path}/",
+        "rendered_by": "internal/servers/moq/http_server.go::onPage",
+        "at": "internal/servers/moq/http_server.go:315"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "template": "internal/servers/moq/publish_index.html",
+        "route": "/{path}/publish",
+        "rendered_by": "internal/servers/moq/http_server.go::onPage",
+        "at": "internal/servers/moq/http_server.go:308"
+      }
+    ],
+    "action": [
+      {
+        "label": "publish",
+        "in": "internal/servers/webrtc/publish_index.html",
+        "at": "internal/servers/webrtc/publish_index.html:151",
+        "does": "creates the WHIP publisher (line 188), which sends OPTIONS and POST whip",
+        "handler": "internal/servers/webrtc/publish_index.html:454"
+      },
+      {
+        "label": "publish",
+        "in": "internal/servers/moq/publish_index.html",
+        "at": "internal/servers/moq/publish_index.html:156",
+        "does": "creates the MoQ publisher (line 198), which reads authmirror and fingerprint and opens a WebTransport session",
+        "handler": "internal/servers/moq/publish_index.html:486"
+      }
+    ],
+    "main": [
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "symbol": "main.go::main",
+        "how": "go run . or the mediamtx binary; argument: the configuration path; flags --version, --check-version, --upgrade, --validate-conf"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "symbol": "internal/core/versiongetter/main.go::main",
+        "how": "go generate (internal/core/core.go:45): writes internal/core/VERSION from the git tags"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "symbol": "internal/servers/hls/hlsjsdownloader/main.go::main",
+        "how": "go generate (internal/servers/hls/http_server.go:23): downloads hls.min.js"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "symbol": "internal/staticsources/rpicamera/mtxrpicamdownloader/main.go::main",
+        "how": "go generate (internal/staticsources/rpicamera/downloader.go:3): downloads the mtxrpicam builds"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "symbol": "internal/apidocsgen/main.go::main",
+        "how": "make apidocs, or with --check from make lint-apidocs"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "symbol": "internal/core/test_on_demand/main.go::main",
+        "how": "a helper program the core tests run as an on-demand command"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "deletion of recorded segments older than recordDeleteAfter",
+        "symbol": "internal/recordcleaner/cleaner.go::run",
+        "at": "internal/recordcleaner/cleaner.go:64",
+        "every": "30 minutes, or half of the shortest recordDeleteAfter",
+        "started_at": "internal/core/core.go:697"
+      }
+    ],
+    "event": [
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "RTSP or RTSPS connection",
+        "at": "internal/servers/rtsp/server.go:178",
+        "handler": "internal/servers/rtsp/conn.go"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "RTMP or RTMPS connection",
+        "at": "internal/servers/rtmp/server.go:115",
+        "handler": "internal/servers/rtmp/conn.go"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "SRT connection",
+        "at": "internal/servers/srt/server.go:138",
+        "handler": "internal/servers/srt/conn.go"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "WebRTC ICE traffic on the local UDP port",
+        "at": "internal/servers/webrtc/server.go:289",
+        "handler": "internal/servers/webrtc/session.go"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "native MoQ QUIC connection",
+        "at": "internal/servers/moq/native_listener.go:47",
+        "handler": "internal/servers/moq/session.go"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "change of the configuration file",
+        "at": "internal/confwatcher/confwatcher.go:39",
+        "handler": "internal/core/core.go:417"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "what": "interrupt signal",
+        "at": "internal/core/core.go:406",
+        "handler": "internal/core/core.go::run"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/api/api_config_global_test.go:18",
+        "runner": "go test",
+        "files": 16
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/auth/credentials_test.go:13",
+        "runner": "go test",
+        "files": 3
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/certloader/certloader_test.go:15",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/conf/conf_test.go:69",
+        "runner": "go test",
+        "files": 5
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/conf/env/env_test.go:35",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/conf/jsonwrapper/unmarshal_test.go:18",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/conf/yamlwrapper/unmarshal_test.go:11",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/confwatcher/confwatcher_test.go:14",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/core/api_conf_legacy_test.go:11",
+        "runner": "go test",
+        "files": 12
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/counterdumper/dumper_test.go:12",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/defs/api_path_track_test.go:15",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/errordumper/dumper_test.go:11",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/externalcmd/cmd_test.go:18",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/formatlabel/label_test.go:13",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/forward/dest_handler_test.go:9",
+        "runner": "go test",
+        "files": 2
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/forward/moq/dest_test.go:361",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/forward/rtmp/dest_test.go:26",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/forward/rtsp/dest_test.go:51",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/forward/srt/dest_test.go:23",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/forward/webrtc/dest_test.go:128",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/hooks/hooks_test.go:30",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/linters/conf/conf_test.go:33",
+        "runner": "go test",
+        "files": 1,
+        "tags": "enable_linters"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/linters/docslinks/docslinks_test.go:247",
+        "runner": "go test",
+        "files": 1,
+        "tags": "enable_linters"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/linters/docsorder/docsorder_test.go:27",
+        "runner": "go test",
+        "files": 1,
+        "tags": "enable_linters"
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/logger/logger_test.go:14",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/metrics/metrics_test.go:523",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/ntpestimator/estimator_test.go:10",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/packetdumper/conn_test.go:46",
+        "runner": "go test",
+        "files": 4
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/playback/muxer_mp4_test.go:16",
+        "runner": "go test",
+        "files": 5
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/pprof/pprof_test.go:18",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/hls/from_stream_test.go:18",
+        "runner": "go test",
+        "files": 2
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/httpp/handler_filter_requests_test.go:16",
+        "runner": "go test",
+        "files": 8
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/httpp3/server_test.go:19",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/client_test.go:298",
+        "runner": "go test",
+        "files": 3
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/controlmessage/message_test.go:216",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/namespace/namespace_test.go:41",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/parameter/parameter_test.go:44",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/property/property_test.go:33",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/rawconn/quic_test.go",
+        "runner": "go test",
+        "files": 2
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/reorderer/reorderer_test.go:41",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/subgroup/subgroup_test.go:77",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/varint/varint_test.go:64",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/moq/version/version_test.go:9",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/mpegts/from_stream_test.go:23",
+        "runner": "go test",
+        "files": 3
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/proxy/listener_test.go:27",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/rtmp/from_stream_test.go:58",
+        "runner": "go test",
+        "files": 2
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/rtsp/credentials_test.go:12",
+        "runner": "go test",
+        "files": 3
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/tls/make_config_test.go:65",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/udp/listener_test.go:36",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/unix/listener_test.go:12",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/webrtc/from_stream_test.go:25",
+        "runner": "go test",
+        "files": 4
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/websocket/serverconn_test.go:14",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/protocols/whip/client_test.go:37",
+        "runner": "go test",
+        "files": 3
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/recordcleaner/cleaner_reload_test.go:15",
+        "runner": "go test",
+        "files": 2
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/recorder/recorder_test.go:30",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/recordstore/path_test.go:101",
+        "runner": "go test",
+        "files": 3
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/servers/hls/server_test.go:31",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/servers/moq/server_test.go:107",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/servers/rtmp/server_test.go:48",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/servers/rtsp/server_test.go:56",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/servers/srt/server_test.go:29",
+        "runner": "go test",
+        "files": 2
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/servers/webrtc/server_test.go:47",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/handler_test.go:9",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/hls/source_test.go:136",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/moq/source_test.go:390",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/mpegts/source_test.go:38",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/rpicamera/mtxrpicamdownloader/main_test.go:8",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/rtmp/source_test.go:20",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/rtp/source_test.go:36",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/rtsp/source_test.go:50",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/srt/source_test.go:20",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/staticsources/webrtc/source_test.go:29",
+        "runner": "go test",
+        "files": 1
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/stream/format_updater_test.go:14",
+        "runner": "go test",
+        "files": 5
+      },
+      {
+        "module": "github.com/bluenviron/mediamtx",
+        "at": "internal/teste2e/build_images_test.go:22",
+        "runner": "go test",
+        "files": 4,
+        "tags": "enable_e2e_tests"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "internal/servers/webrtc/reader.js:505",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "OPTIONS",
+      "path": "/{path}/whep",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPOptions"
+    },
+    {
+      "caller": "internal/servers/webrtc/reader.js:552",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "POST",
+      "path": "/{path}/whep",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPPost"
+    },
+    {
+      "caller": "internal/servers/webrtc/reader.js:621",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "PATCH",
+      "path": "/{path}/whep/{session}",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPPatch"
+    },
+    {
+      "caller": "internal/servers/webrtc/reader.js:421",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "DELETE",
+      "path": "/{path}/whep/{session}",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPDelete"
+    },
+    {
+      "caller": "internal/servers/webrtc/publisher.js:329",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "OPTIONS",
+      "path": "/{path}/whip",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPOptions"
+    },
+    {
+      "caller": "internal/servers/webrtc/publisher.js:375",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "POST",
+      "path": "/{path}/whip",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPPost"
+    },
+    {
+      "caller": "internal/servers/webrtc/publisher.js:447",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "PATCH",
+      "path": "/{path}/whip/{session}",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPPatch"
+    },
+    {
+      "caller": "internal/servers/webrtc/publisher.js:297",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "DELETE",
+      "path": "/{path}/whip/{session}",
+      "handler": "internal/servers/webrtc/http_server.go::onWHIPDelete"
+    },
+    {
+      "caller": "internal/servers/hls/index.html:125",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/index.m3u8",
+      "handler": "internal/servers/hls/http_server.go::onRequest"
+    },
+    {
+      "caller": "internal/servers/hls/index.html:75",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/hls.min.js",
+      "handler": "internal/servers/hls/http_server.go::onRequest"
+    },
+    {
+      "caller": "internal/servers/moq/read_index.html:78",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/authmirror",
+      "handler": "internal/servers/moq/http_server.go::onAuthMirror"
+    },
+    {
+      "caller": "internal/servers/moq/read_index.html:85",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/fingerprint",
+      "handler": "internal/servers/moq/http_server.go::onFingerprint"
+    },
+    {
+      "caller": "internal/servers/moq/publish_index.html:461",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/authmirror",
+      "handler": "internal/servers/moq/http_server.go::onAuthMirror"
+    },
+    {
+      "caller": "internal/servers/moq/publish_index.html:199",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/fingerprint",
+      "handler": "internal/servers/moq/http_server.go::onFingerprint"
+    },
+    {
+      "caller": "internal/servers/webrtc/read_index.html:41",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/reader.js",
+      "handler": "internal/servers/webrtc/http_server.go::onRequest"
+    },
+    {
+      "caller": "internal/servers/webrtc/publish_index.html:86",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/publisher.js",
+      "handler": "internal/servers/webrtc/http_server.go::onRequest"
+    },
+    {
+      "caller": "internal/servers/moq/read_index.html:60",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/reader.js",
+      "handler": "internal/servers/moq/http_server.go::onRequestHTTPS2"
+    },
+    {
+      "caller": "internal/servers/moq/publish_index.html:86",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "GET",
+      "path": "/{path}/publisher.js",
+      "handler": "internal/servers/moq/http_server.go::onRequestHTTPS2"
+    },
+    {
+      "caller": "internal/servers/moq/reader.js:224",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "CONNECT",
+      "path": "/{path}",
+      "handler": "internal/servers/moq/http_server.go::onRequestHTTPS3"
+    },
+    {
+      "caller": "internal/servers/moq/publisher.js:191",
+      "module": "github.com/bluenviron/mediamtx",
+      "method": "CONNECT",
+      "path": "/{path}",
+      "handler": "internal/servers/moq/http_server.go::onRequestHTTPS3"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "internal/auth/manager.go:312",
+      "to": "External authentication server",
+      "what": "POST of each access request as JSON when authMethod is http"
+    },
+    {
+      "caller": "internal/auth/manager.go:409",
+      "to": "JWT identity provider",
+      "what": "GET of the JWKS when authMethod is jwt"
+    },
+    {
+      "caller": "internal/upgrade/upgrade.go:31",
+      "to": "github",
+      "what": "list of the release tags of the repository"
+    },
+    {
+      "caller": "internal/upgrade/upgrade.go:83",
+      "to": "github",
+      "what": "download of the release archive for --upgrade"
+    },
+    {
+      "caller": "internal/servers/hls/hlsjsdownloader/main.go:33",
+      "to": "github",
+      "what": "download of hls.js at go generate"
+    },
+    {
+      "caller": "internal/staticsources/rpicamera/mtxrpicamdownloader/main.go:100",
+      "to": "github",
+      "what": "download of the mtxrpicam builds at go generate"
+    },
+    {
+      "caller": "internal/staticsources/rtsp/source.go:279",
+      "to": "Remote media source",
+      "what": "RTSP client of a static source; the other protocols have their own source package"
+    },
+    {
+      "caller": "internal/forward/rtsp/dest.go:110",
+      "to": "Forward destination",
+      "what": "RTSP client of a forward destination; the other protocols have their own dest package"
+    },
+    {
+      "caller": "internal/externalcmd/cmd_os_other.go:25",
+      "to": "External command",
+      "what": "child process of a hook"
+    },
+    {
+      "caller": "internal/staticsources/rpicamera/camera_arm_.go:214",
+      "to": "Raspberry Pi camera component",
+      "what": "child process mtxrpicam"
+    },
+    {
+      "caller": "internal/logger/destination_syslog_other.go:18",
+      "to": "Syslog",
+      "what": "log destination syslog"
+    },
+    {
+      "caller": "internal/servers/webrtc/server.go:527",
+      "to": "STUN or TURN server",
+      "what": "ICE servers given to the peer connections and to the pages"
+    },
+    {
+      "caller": ".github/workflows/test.yml:23",
+      "to": "codecov",
+      "what": "coverage upload"
+    },
+    {
+      "caller": "scripts/dockerhub.mk:41",
+      "to": "docker-hub",
+      "what": "push of the standard image; the other variants at lines 17, 25 and 33"
+    }
+  ],
+  "stores": {
+    "file/recordings": {
+      "node_type": "filesystem",
+      "kind": "fMP4 or MPEG-TS segment files under recordPath, one folder per path",
+      "declared_in": [
+        "mediamtx.yml:578"
+      ],
+      "writes": [
+        "internal/recorder/format_fmp4_segment.go:177",
+        "internal/recorder/format_mpegts_segment.go:62",
+        "internal/recordcleaner/cleaner.go:134",
+        "internal/api/api_recordings.go:151"
+      ],
+      "reads": [
+        "internal/recordstore/segment.go:39",
+        "internal/playback/on_get.go:40",
+        "internal/playback/on_list.go:198",
+        "internal/recordcleaner/cleaner.go:127",
+        "internal/api/api_recordings.go:48"
+      ]
+    },
+    "file/configuration": {
+      "node_type": "filesystem",
+      "kind": "YAML file, optionally encrypted; the API changes only the copy in memory",
+      "declared_in": [
+        "mediamtx.yml"
+      ],
+      "writes": [],
+      "reads": [
+        "internal/conf/conf.go:621",
+        "internal/confwatcher/confwatcher.go:39"
+      ]
+    },
+    "file/hls": {
+      "node_type": "filesystem",
+      "kind": "HLS segments under hlsDirectory, only when it is set",
+      "declared_in": [
+        "mediamtx.yml:359"
+      ],
+      "writes": [
+        "internal/servers/hls/muxer_instance.go:86"
+      ],
+      "reads": []
+    },
+    "file/log": {
+      "node_type": "filesystem",
+      "kind": "log file",
+      "declared_in": [
+        "mediamtx.yml:16"
+      ],
+      "writes": [
+        "internal/logger/destination_file.go:18"
+      ],
+      "reads": []
+    },
+    "file/tls": {
+      "node_type": "filesystem",
+      "kind": "PEM key and certificate; generated when missing",
+      "declared_in": [
+        "mediamtx.yml:459"
+      ],
+      "writes": [
+        "internal/certloader/certloader.go:134",
+        "internal/certloader/certloader.go:138"
+      ],
+      "reads": [
+        "internal/certloader"
+      ]
+    },
+    "file/pcapng": {
+      "node_type": "filesystem",
+      "kind": "one capture per connection when dumpPackets is on",
+      "declared_in": [
+        "mediamtx.yml:20"
+      ],
+      "writes": [
+        "internal/packetdumper/conn.go:99"
+      ],
+      "reads": []
+    },
+    "file/VERSION": {
+      "node_type": "filesystem",
+      "kind": "version string written at go generate and embedded",
+      "declared_in": [
+        "internal/core/core.go:45"
+      ],
+      "writes": [
+        "internal/core/versiongetter/main.go:113"
+      ],
+      "reads": [
+        "internal/core/core.go:47",
+        "scripts/binaries.mk:20",
+        "scripts/binaries.mk:24"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "MTX_CONFKEY",
+      "declared_in": [
+        "internal/conf/conf.go:633"
+      ],
+      "reads": [
+        "internal/conf/conf.go:633"
+      ],
+      "what": "key that decrypts an encrypted configuration file"
+    },
+    {
+      "key": "RTSP_CONFKEY",
+      "declared_in": [
+        "internal/conf/conf.go:626"
+      ],
+      "reads": [
+        "internal/conf/conf.go:626"
+      ],
+      "what": "legacy name of MTX_CONFKEY"
+    },
+    {
+      "key": "MTX_*",
+      "declared_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "reads": [
+        "internal/conf/env/env.go:300"
+      ],
+      "what": "any setting of the configuration file, by its name in upper case, paths as MTX_PATHS_<NAME>_<FIELD>"
+    },
+    {
+      "key": "RTSP_*",
+      "declared_in": [
+        "internal/conf/conf.go:589"
+      ],
+      "reads": [
+        "internal/conf/env/env.go:300"
+      ],
+      "what": "legacy prefix of the same overrides"
+    },
+    {
+      "key": "$VARIABLE in run* commands",
+      "declared_in": [
+        "internal/externalcmd/cmd.go:61"
+      ],
+      "reads": [
+        "internal/externalcmd/cmd.go:61"
+      ],
+      "what": "a hook command expands variables from the server's environment when the hook does not set them"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "the control API routes are registered on a /v3 group: the literal of each route has no /v3 prefix",
+      "class": "path_prefix"
+    },
+    {
+      "what": "the WebRTC, HLS and MoQ servers route by matching the URL path in code, not with router patterns: their paths are written with {path} and their literal is the suffix the code matches, or for the read pages and the WebTransport route a token of the dispatch line (onPage, hlsIndex, ctx.Request.URL.Path[1:])",
+      "class": "path_prefix"
+    },
+    {
+      "what": "no caller in the repository for the control API, the playback server, the metrics and pprof: they are called by operators, scripts, Prometheus and players",
+      "class": "external_caller"
+    },
+    {
+      "what": "the routes of pprof.Register (/debug/pprof/...) come from gin-contrib/pprof and are not listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "static sources and forward destinations have one client per protocol; external_calls lists the RTSP one of each",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the per-path timers (sourceOnDemandStartTimeout, sourceOnDemandCloseAfter, runOnDemandStartTimeout, runOnDemandCloseAfter), the HLS muxer close timer, retry pauses of forward destinations, hooks and recorder, and the certificate rotation of HTTP/3 are timeouts, not schedules: they are not in scheduled",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "hls.min.js and the mtxrpicam builds are downloaded by go generate and not committed",
+      "class": "generated_or_data"
+    },
+    {
+      "what": "the go test entries give the first test of the first test file of each package; internal/protocols/moq/rawconn/quic_test.go has no test function of its own",
+      "class": "note"
+    }
+  ]
+}

@@ -142,7 +142,7 @@ export function endName(graph: Graph, id: string): string {
   const n = graph.nodes.find(item => item.id === id);
   return n ? nodeName(n) : graph.open.find(group => group.id === id)?.name || id;
 }
-export const levelLabel = (graph: Graph | null) => (graph?.grouping === 'modules' ? 'Moduli' : 'Directory');
+export const levelLabel = (graph: Graph | null) => (graph?.grouping === 'modules' ? 'Moduli' : 'Cartelle');
 // The levels of the system map the graph shows, by their own names.
 export const levelsName = (graph: Graph | null) => (graph?.levels ?? []).map(level => level[0].toUpperCase() + level.slice(1)).join(' · ');
 
@@ -156,9 +156,9 @@ export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => proof
 export function graphVerdict(graph: Graph, missing: number): { sure: boolean; title: string } {
   const uncertain = graph.edges.filter(isUncertain).length;
   const things = graph.grouping === 'modules' ? plural(graph.nodes.length, 'modulo', 'moduli') : plural(graph.nodes.length, 'cartella', 'cartelle');
-  const doubts = [uncertain > 0 && plural(uncertain, 'incerto', 'incerti'),
+  const doubts = [uncertain > 0 && plural(uncertain, 'incerta', 'incerte'),
     missing > 0 && plural(missing, 'informazione mancante', 'informazioni mancanti')].filter(Boolean).join(', ');
-  return { sure: doubts === '', title: `Il grafo ha ${things} e ${plural(graph.edges.length, 'collegamento', 'collegamenti')}${doubts && `: ${doubts}`}.` };
+  return { sure: doubts === '', title: `Il grafo ha ${things} e ${plural(graph.edges.length, 'relazione', 'relazioni')}${doubts && `: ${doubts}`}.` };
 }
 export const buildCounts = (graph: Graph | null) => (graph
-  ? `${graph.nodes.length} ${graph.grouping === 'modules' ? 'moduli' : 'directory'} · ${graph.edges.length} relazioni · ${number(graph.files)} file` : '—');
+  ? `${graph.nodes.length} ${graph.grouping === 'modules' ? 'moduli' : 'cartelle'} · ${graph.edges.length} relazioni · ${number(graph.files)} file` : '—');

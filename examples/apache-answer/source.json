@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/apache/answer",
+  "commit": "9e6ca4a01d2462491323dbe04cd14ec34303e503",
+  "licence": "Apache-2.0 (ui/package.json declares MIT)",
+  "why": "Open-source Q&A community platform combining a Go backend (Gin, XORM, Cobra CLI, Wire DI, robfig/cron, in-process queues, MCP SSE server, compile-time plugin system, SQLite/MySQL/PostgreSQL, OpenAI-compatible AI assistant) with a React/TypeScript/Vite pnpm frontend embedded via go:embed, plus a Kubernetes Helm chart and Makefile-driven code generation (swag, wire, mockgen)."
+}

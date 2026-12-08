@@ -1,0 +1,960 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "workbench-gtk",
+  "commit": "f5832a0e651adba409f442ba5179a0fa7d7373cb",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "-y",
+        "install",
+        "flatpak",
+        "mutter",
+        "flatpak-builder",
+        "foundry"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yaml:46",
+      "has": "sudo apt-get -y install flatpak mutter flatpak-builder foundry",
+      "what": "Installs Flatpak, the mutter compositor, flatpak-builder and foundry on the Ubuntu CI runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "mutter",
+        "--wayland",
+        "--no-x11",
+        "--headless",
+        "--wayland-display=wayland-0",
+        "--virtual-monitor",
+        "1280x720"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yaml:57",
+      "has": "mutter --wayland --no-x11 --headless --wayland-display=wayland-0 --virtual-monitor 1280x720",
+      "what": "Starts a headless Wayland compositor in the background so the demo checks can create GTK windows.",
+      "note": "Output goes to /tmp/mutter.log, printed after the tests (.github/workflows/CI.yaml:59).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:7",
+      "has": "setup:",
+      "also_in": [
+        "Makefile:4",
+        "CONTRIBUTING.md:35"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "FLATPAK_ARGS",
+            "at": "Makefile:5"
+          }
+        ]
+      },
+      "what": "Adds Flathub, installs the GNOME 51 SDK, flatpak-builder and the SDK extensions, checks out the submodules and installs the npm devDependencies; it is also the default goal, so a bare make runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "$(FLATPAK_ARGS)",
+        "remote-add",
+        "--if-not-exists",
+        "flathub",
+        "https://dl.flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:8",
+      "has": "remote-add --if-not-exists flathub",
+      "inside": "Makefile",
+      "what": "The step of make setup that adds the Flathub remote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "$(FLATPAK_ARGS)",
+        "install",
+        "--or-update",
+        "--noninteractive",
+        "flathub",
+        "org.gnome.Sdk//51",
+        "org.flatpak.Builder",
+        "org.freedesktop.Sdk.Extension.rust-stable//26.08",
+        "org.freedesktop.Sdk.Extension.vala//26.08",
+        "org.freedesktop.Sdk.Extension.llvm22//26.08",
+        "org.freedesktop.Sdk.Extension.node26//26.08",
+        "org.freedesktop.Sdk.Extension.typescript//26.08"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:9",
+      "has": "install --or-update --noninteractive flathub org.gnome.Sdk//51 org.flatpak.Builder",
+      "inside": "Makefile",
+      "what": "The step of make setup that installs the SDK, the Flatpak builder and the Rust, Vala, LLVM, Node and TypeScript extensions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "git",
+        "submodule",
+        "update",
+        "--init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "git submodule update --init",
+      "inside": "Makefile",
+      "what": "The step of make setup that fetches the troll and gi-types submodules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--no-fund"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:14",
+      "has": "npm install --no-fund",
+      "inside": "Makefile",
+      "what": "The step of make setup that installs the lint, format and bundling devDependencies and, through the prepare script, the husky git hooks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "husky",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "\"prepare\": \"husky install\"",
+      "what": "npm prepare script that installs the pre-commit hook running lint-staged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:64",
+      "has": "install:",
+      "needs": {
+        "env": [
+          {
+            "name": "FLATPAK_ARGS",
+            "at": "Makefile:70"
+          }
+        ]
+      },
+      "what": "Exports the last foundry build as a Flatpak bundle and installs it, so it can run with the permissions the demo checks need.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "devel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "devel:",
+      "also_in": [
+        "Makefile:23"
+      ],
+      "what": "Builds the development Flatpak (re.sonny.Workbench.Devel, profile development) with foundry; make build is an alias.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "build",
+        "build-aux/re.sonny.Workbench.Devel.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "foundry build build-aux/re.sonny.Workbench.Devel.json",
+      "inside": "Makefile",
+      "configured_in": "build-aux/re.sonny.Workbench.Devel.json:53",
+      "what": "The command inside make devel: builds every manifest module, then Workbench with Meson and -Dprofile=development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "stable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "stable:",
+      "what": "Builds the stable Flatpak (re.sonny.Workbench, profile default) with foundry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "build",
+        "build-aux/re.sonny.Workbench.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:18",
+      "has": "foundry build build-aux/re.sonny.Workbench.json",
+      "inside": "Makefile",
+      "what": "The command inside make stable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "cli:",
+      "also_in": [
+        "src/cli/README.md:11"
+      ],
+      "what": "Bundles src/cli/main.js with troll's gjspack into the flatpak build folder and copies the workbench-cli launcher.",
+      "note": "Needs the troll submodule and an existing flatpak/ build folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "./troll/gjspack/bin/gjspack",
+        "src/cli/main.js",
+        "--appid=re.sonny.Workbench.cli",
+        "--prefix=/re/sonny/Workbench",
+        "--resource-root=src/",
+        "--no-executable",
+        "flatpak/files/share/re.sonny.Workbench.cli/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:26",
+      "has": "./troll/gjspack/bin/gjspack src/cli/main.js",
+      "inside": "Makefile",
+      "what": "The bundling step of make cli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "flatpak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:78",
+      "has": "flatpak:",
+      "what": "Builds the Devel manifest with flatpak-builder into flatpak/, validates its AppStream and desktop files, then opens a bash shell in the build sandbox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "org.flatpak.Builder",
+        "--ccache",
+        "--force-clean",
+        "flatpak",
+        "build-aux/re.sonny.Workbench.Devel.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:79",
+      "has": "flatpak run org.flatpak.Builder --ccache --force-clean flatpak build-aux/re.sonny.Workbench.Devel.json",
+      "inside": "Makefile",
+      "what": "The build step of make flatpak.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": "src/lib",
+      "argv": [
+        "../../node_modules/.bin/rollup",
+        "-c",
+        "rollup.config.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/lib/README.md:8",
+      "has": "../../node_modules/.bin/rollup -c rollup.config.js",
+      "from_docs": true,
+      "configured_in": "src/lib/rollup.config.js:1",
+      "what": "Rebuilds the GJS-compatible Rollup bundles (ltx.js, prettier.js, prettier-postcss.js, postcss.js) in src/lib/ from npm devDependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "FLATPAK_ARGS=--user",
+        "ci"
+      ],
+      "runner": "make",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yaml:58",
+      "has": "make FLATPAK_ARGS=--user ci",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-y",
+            "install",
+            "flatpak",
+            "mutter",
+            "flatpak-builder",
+            "foundry"
+          ],
+          "declared_in": ".github/workflows/CI.yaml:46"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mutter",
+            "--wayland",
+            "--no-x11",
+            "--headless",
+            "--wayland-display=wayland-0",
+            "--virtual-monitor",
+            "1280x720"
+          ],
+          "declared_in": ".github/workflows/CI.yaml:57"
+        }
+      ],
+      "what": "The pull request check: setup, devel build, unit tests, lint, the Welcome demo check, install, then workbench-cli ci over every demo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "ci"
+      ],
+      "runner": "make",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:72",
+      "has": "ci: setup build test install",
+      "what": "Runs setup, build, test and install, then checks every demo with the installed Devel app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=workbench-cli",
+        "--share=network",
+        "--socket=pulseaudio",
+        "--device=input",
+        "--filesystem=$(ROOT)",
+        "re.sonny.Workbench.Devel",
+        "ci",
+        "$(ROOT)/demos/src/*"
+      ],
+      "runner": "workbench-cli",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:75",
+      "has": "re.sonny.Workbench.Devel ci $(ROOT)/demos/src/*",
+      "inside": "Makefile",
+      "what": "The step of make ci that checks demo files through the language servers, compiles and instantiates Blueprint UIs, and imports JavaScript/TypeScript demos in the installed Devel Flatpak.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "unit"
+      ],
+      "runner": "troll tst",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:48",
+      "has": "unit:",
+      "what": "Runs the GJS unit tests in test/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "run",
+        "--",
+        "gjs",
+        "-m",
+        "$(ROOT)/troll/tst/bin.js",
+        "$(ROOT)/test/*.test.js"
+      ],
+      "runner": "troll tst",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:49",
+      "has": "foundry run -- gjs -m $(ROOT)/troll/tst/bin.js $(ROOT)/test/*.test.js",
+      "inside": "Makefile",
+      "what": "The command inside make unit: gjs inside the foundry build environment runs troll's tst over test/*.test.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:61",
+      "has": "test: unit lint",
+      "also_in": [
+        "CONTRIBUTING.md:41"
+      ],
+      "what": "Runs the unit tests and the lint target, then checks the Welcome demo with workbench-cli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "run",
+        "--",
+        "workbench-cli",
+        "ci",
+        "$(ROOT)/demos/src/Welcome"
+      ],
+      "runner": "workbench-cli",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:62",
+      "has": "foundry run -- workbench-cli ci $(ROOT)/demos/src/Welcome",
+      "inside": "Makefile",
+      "what": "The step of make test that checks and runs the Welcome demo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "run",
+        "--",
+        "workbench-cli",
+        "ci",
+        "demos/src/*"
+      ],
+      "runner": "workbench-cli",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/cli/README.md:13",
+      "has": "foundry run -- workbench-cli ci demos/src/*",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "cli"
+          ],
+          "declared_in": "src/cli/README.md:11"
+        }
+      ],
+      "what": "Documented way to check every demo with a freshly bundled CLI in the foundry build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "meson",
+        "test",
+        "-C",
+        "_build"
+      ],
+      "runner": "meson",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "data/meson.build:9",
+      "has": "test('Validate desktop file'",
+      "also_in": [
+        "data/meson.build:28",
+        "data/meson.build:42"
+      ],
+      "what": "Meson's test command over the three declared tests that validate the desktop file, the AppStream file and the GSettings schema.",
+      "note": "No file runs meson test; flatpak-builder runs Meson tests only when a manifest asks for it, and these manifests do not.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": "demos",
+      "argv": [
+        "make",
+        "ci"
+      ],
+      "runner": "workbench-cli",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "demos/Makefile:22",
+      "has": "ci: test",
+      "also_in": [
+        "demos/.github/workflows/CI.yaml:31"
+      ],
+      "what": "Checks with the installed Devel app only the demo folders changed against origin/main.",
+      "note": "demos/.github/workflows/CI.yaml is not under the repository's .github/workflows, so GitHub does not run it for this repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Workbench",
+      "root": "demos",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "runner": "workbench-cli",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "demos/Makefile:19",
+      "has": "all:",
+      "what": "Checks every demo folder with the installed Devel app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Workbench",
+      "interface": "Project window",
+      "root": ".",
+      "argv": [
+        "workbench"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "data/app.desktop:5",
+      "has": "Exec=workbench %U",
+      "also_in": [
+        "data/app.service:3",
+        "build-aux/re.sonny.Workbench.Devel.json:19"
+      ],
+      "port": null,
+      "surface": "desktop",
+      "what": "Starts the installed app inside its Flatpak: it restores the open sessions, or opens the Welcome demo on first run, or the Library.",
+      "note": "src/bin.js:17 exits when not running under Flatpak.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Project window",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "re.sonny.Workbench.Devel"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "setup"
+          ],
+          "declared_in": "Makefile:7"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "devel"
+          ],
+          "declared_in": "Makefile:20"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "install"
+          ],
+          "declared_in": "Makefile:64"
+        }
+      ],
+      "rests_on": [
+        "build-aux/re.sonny.Workbench.Devel.json:3",
+        "build-aux/re.sonny.Workbench.Devel.json:19",
+        "Makefile:70",
+        "Makefile:75"
+      ],
+      "why": "No file starts the GUI from a checkout; make install installs the Devel bundle and make ci already runs it with flatpak run, and the manifest's command is workbench.",
+      "what": "Starts the development build of the whole system: the app, which spawns the language servers and previewer processes as needed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "org.flatpak.Builder",
+        "--run",
+        "flatpak",
+        "build-aux/re.sonny.Workbench.Devel.json",
+        "bash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:84",
+      "has": "flatpak run org.flatpak.Builder --run flatpak build-aux/re.sonny.Workbench.Devel.json bash",
+      "inside": "Makefile",
+      "what": "The last step of make flatpak: an interactive shell inside the built sandbox, from which workbench can be started and inspected.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Workbench",
+      "interface": "Console panel",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--env=G_MESSAGES_DEBUG=re.sonny.Workbench.Devel",
+        "re.sonny.Workbench.Devel"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "surface": "desktop",
+      "rests_on": [
+        "CONTRIBUTING.md:56",
+        "src/workbench:3"
+      ],
+      "why": "CONTRIBUTING describes debug logs by editing the command line of the src/workbench launcher to set G_MESSAGES_DEBUG to the app id; passing it with flatpak run gives the same without editing the file.",
+      "what": "Starts the Devel app with GLib debug messages of its log domain shown.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "FLATPAK_ARGS",
+      "secret": false,
+      "units": [
+        "Workbench"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": "Makefile:8",
+      "required": false,
+      "default_in": "Makefile:5",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yaml:58",
+          "how": "literal"
+        }
+      ],
+      "what": "Extra flatpak options for the remote-add, install and bundle install steps; empty by default, --user in CI."
+    },
+    {
+      "name": "GNOME_NIGHTLY_TOKEN",
+      "secret": true,
+      "units": [
+        "Workbench"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/deploy.yaml:32",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy.yaml:32",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret passed as the flat-manager token to publish the nightly bundle."
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "secret": false,
+      "units": [
+        "Workbench"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/workbench:25",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the session and Flatpak; the launcher creates $XDG_RUNTIME_DIR/$FLATPAK_ID before starting the app, and src/meson.build:10 writes the script(1) terminal transcript log ($XDG_RUNTIME_DIR/$FLATPAK_ID/typescript) under it for the Console panel.",
+      "also_read_in": [
+        "src/meson.build:10"
+      ]
+    },
+    {
+      "name": "MESON_SOURCE_ROOT",
+      "secret": false,
+      "units": [
+        "Workbench"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "build-aux/library.js:36",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Meson for install scripts; the Library index installer reads demos/src under it, with no fallback."
+    },
+    {
+      "name": "FLATPAK_ID",
+      "secret": false,
+      "units": [
+        "Workbench",
+        "workbench-previewer-module"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/langs/python/python-previewer.py:53",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Flatpak inside the sandbox; the previewers build the libworkbench resource path from it (the Python previewer indexes os.environ, so it fails without it) and the launcher uses it for the runtime folder.",
+      "also_read_in": [
+        "src/Previewer/previewer.vala:237",
+        "src/workbench:25"
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "Workbench has no login",
+      "why": "It is a local desktop app; the only credential is the GNOME_NIGHTLY_TOKEN secret the deploy workflow uses to publish."
+    },
+    {
+      "class": "other_kind",
+      "unit": "Workbench",
+      "what": "make lint",
+      "why": "Makefile:29 runs eslint, rustfmt --check, ruff check and format --check, blueprint-compiler format, workbench-cli check for Blueprint and CSS, and flatpak-builder-lint on both manifests: a lint, not one of the five kinds; make test and make ci run it."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "lint-staged pre-commit hook",
+      "why": ".husky/pre-commit:4 runs npx lint-staged, which formats staged files with prettier, eslint --fix, ./build-aux/fun workbench-cli format and rustfmt (package.json:28); build-aux/fun is not a tracked file."
+    },
+    {
+      "class": "other_kind",
+      "unit": "Workbench",
+      "what": "demos make format",
+      "why": "demos/Makefile:5 formats the demo files with workbench-cli format in the installed Devel app."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "Workbench",
+      "what": "no tests drive Workbench's own windows",
+      "why": "test/ holds GJS unit tests of helpers, and workbench-cli ci builds and runs each demo's UI in a headless compositor but never opens the Library or a project window."
+    },
+    {
+      "class": "no_tests",
+      "unit": "workbench-previewer-module",
+      "what": "the Vala previewer has no tests",
+      "why": "No test file or Meson test builds or calls it; it is exercised only when the app runs Vala or Rust code."
+    },
+    {
+      "class": "not_started",
+      "unit": "workbench-previewer-module",
+      "what": "the Vala previewer is not started standalone",
+      "why": "src/Previewer/previewer.vala:247 requires a peer-to-peer D-Bus server address passed by Workbench's DBusPreviewer.js:42."
+    },
+    {
+      "class": "no_debug",
+      "unit": "workbench-previewer-module",
+      "what": "the Vala previewer has no debug command",
+      "why": "No debugger launcher or debug script is declared for this Vala binary."
+    },
+    {
+      "class": "no_tests",
+      "unit": "workbench-crasher",
+      "what": "the crash detector has no tests",
+      "why": "No test file or Meson test runs workbench-crasher."
+    },
+    {
+      "class": "not_started",
+      "unit": "workbench-crasher",
+      "what": "the crash detector is not started standalone",
+      "why": "It is a throwaway safe-mode helper spawned per UI check by src/Previewer/utils.js:158."
+    },
+    {
+      "class": "no_debug",
+      "unit": "workbench-crasher",
+      "what": "the crash detector has no debug command",
+      "why": "No debugger launcher or debug script is declared for this Vala helper."
+    },
+    {
+      "class": "no_tests",
+      "unit": "workbench-0",
+      "what": "libworkbench has no tests",
+      "why": "src/libworkbench/meson.build declares no test()."
+    },
+    {
+      "class": "no_debug",
+      "unit": "workbench-0",
+      "what": "libworkbench has no debug command",
+      "why": "It is a shared library with no standalone entry point."
+    },
+    {
+      "class": "no_tests",
+      "unit": "demo",
+      "what": "the Rust template crate has no tests",
+      "why": "It is a template copied into Rust sessions (src/langs/rust/rust.js:43) and built by cargo there; workbench-cli ci only checks formatting of the demos' code.rs files with rust-analyzer (src/cli/rust.js:36)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "demo",
+      "what": "the Rust template crate has no debug command",
+      "why": "It is a cdylib template built inside user sessions, not a standalone executable."
+    },
+    {
+      "class": "no_start_outside_containers",
+      "unit": "Workbench",
+      "what": "no start outside Flatpak",
+      "why": "src/bin.js:17 exits when the app is not running under Flatpak, and the language servers, compilers and libworkbench resource paths (/app/share, /usr/lib/sdk) exist only in the Flatpak sandbox."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Workbench",
+      "what": "nightly bundle build in deploy.yaml",
+      "why": ".github/workflows/deploy.yaml:20 builds re.sonny.Workbench.Devel.flatpak from build-aux/re.sonny.Workbench.Devel.json with the flatpak/flatpak-github-actions/flatpak-builder@v6 action, and line 27 publishes it with flat-manager@v6 using the GNOME_NIGHTLY_TOKEN secret; the commands these steps run live in the actions, outside the checkout."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Workbench",
+      "what": "GNOME Builder start",
+      "why": "CONTRIBUTING.md:11-16 recommends building and running the re.sonny.Workbench.Devel target with the Run button of GNOME Builder; the command Builder runs is the IDE's, not written in the repository."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Workbench",
+      "what": "troll submodule",
+      "why": "The unit test runner (Makefile:49), the CLI bundler (Makefile:26) and helpers imported by the app (src/sessions.js:6) live in the troll submodule, absent from the checkout."
+    }
+  ]
+}

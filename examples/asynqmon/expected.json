@@ -508,7 +508,7 @@
  "traps": [
   "the Go module at the repository root embeds the compiled React SPA from ui/build/* via //go:embed (handler.go:99) and renders ui/build/index.html as a Go html/template with custom delimiters /[[ and ]] (static.go:59), so ui/build/ is checked in despite being generated output",
   "ui/yarn.lock is out of sync with ui/package.json: ui/package.json declares react-scripts 5.0.1 while ui/yarn.lock still locks react-scripts@4.0.3 (so resolved is null for react-scripts, and .github/workflows/release.yml:37 deletes yarn.lock before yarn install)",
-  "ui/src/views/MetricsView.tsx:11 and ui/src/components/QueuesOverviewTable.tsx import pretty-bytes, which is undeclared in ui/package.json and only resolves transitively through ui/yarn.lock",
+  "ui/src/views/MetricsView.tsx:11, ui/src/components/QueuesOverviewTable.tsx:22 and ui/src/components/QueueInfoBanner.tsx:5 import pretty-bytes, which is undeclared in ui/package.json and only resolves transitively through ui/yarn.lock",
   "ui/package.json places build, typing, and testing packages (react-scripts, typescript, @types/*, @testing-library/*) under dependencies rather than devDependencies; only @types/react-window and redux-devtools are in devDependencies",
   "Go versions disagree across manifests and build files: go.mod and .github/workflows/release.yml declare Go 1.16 while Dockerfile uses golang:1.18-alpine; Node 12 is declared only in .github/workflows/release.yml while Dockerfile installs unpinned nodejs from alpine:3.17 with NODE_OPTIONS=--openssl-legacy-provider",
   "go.mod mixes 7 direct and 5 // indirect requirements inside a single require block; github.com/google/go-cmp is direct in go.mod but imported only in cmd/asynqmon/main_test.go",

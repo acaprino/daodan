@@ -1,0 +1,1643 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "cjson",
+  "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:33",
+      "has": "sudo apt-get update",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/CI.yml:33"
+          }
+        ]
+      },
+      "what": "Refreshes the package index on the Ubuntu runner of the Linux CI job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "clang-14",
+        "valgrind"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:34",
+      "has": "sudo apt-get install clang-14 valgrind",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/CI.yml:33"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/CI.yml:34"
+          }
+        ]
+      },
+      "what": "Installs clang-14 and valgrind on the Ubuntu runner.",
+      "note": "The macOS job installs nothing; its ENABLE_VALGRIND entry still configures with -DENABLE_VALGRIND=ON.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "..",
+        "$EVENT_CMAKE_OPTIONS",
+        "||",
+        "(rm",
+        "-rf",
+        "*",
+        "&&",
+        "cmake",
+        "..",
+        "$EVENT_CMAKE_OPTIONS)"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:57",
+      "has": "cmake .. $EVENT_CMAKE_OPTIONS || (rm -rf * && cmake .. $EVENT_CMAKE_OPTIONS)",
+      "also_in": [
+        ".github/workflows/CI.yml:99"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "build"
+          ],
+          "declared_in": ".github/workflows/CI.yml:54"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "EVENT_CMAKE_OPTIONS",
+            "at": ".github/workflows/CI.yml:39"
+          },
+          {
+            "name": "CC",
+            "at": ".github/workflows/CI.yml:46"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/CI.yml:57"
+          }
+        ]
+      },
+      "what": "Configures the CMake build folder with utils on and the valgrind, safe-stack or sanitizer options of the matrix entry, retrying once from an empty folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "--build",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:58",
+      "has": "cmake --build .",
+      "also_in": [
+        ".github/workflows/CI.yml:100"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "build"
+          ],
+          "declared_in": ".github/workflows/CI.yml:54"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "$EVENT_CMAKE_OPTIONS"
+          ],
+          "declared_in": ".github/workflows/CI.yml:57"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/CI.yml:58"
+          }
+        ]
+      },
+      "what": "Builds the libraries, the demo program, the Unity tests and fuzz_main in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:59",
+      "has": "make",
+      "also_in": [
+        ".github/workflows/CI.yml:101"
+      ],
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "."
+          ],
+          "declared_in": ".github/workflows/CI.yml:58"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/CI.yml:59"
+          }
+        ]
+      },
+      "what": "Runs the generated Makefile again after cmake --build; nothing is left to build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:60",
+      "has": "make test",
+      "also_in": [
+        ".github/workflows/CI.yml:102"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "build"
+          ],
+          "declared_in": ".github/workflows/CI.yml:54"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "$EVENT_CMAKE_OPTIONS"
+          ],
+          "declared_in": ".github/workflows/CI.yml:57"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "."
+          ],
+          "declared_in": ".github/workflows/CI.yml:58"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CTEST_PARALLEL_LEVEL",
+            "at": ".github/workflows/CI.yml:52"
+          },
+          {
+            "name": "CTEST_OUTPUT_ON_FAILURE",
+            "at": ".github/workflows/CI.yml:53"
+          }
+        ],
+        "tools": [
+          {
+            "name": "valgrind",
+            "at": ".github/workflows/CI.yml:34"
+          }
+        ]
+      },
+      "what": "Runs CTest on cJSON_test, the 18 core and 3 utils Unity tests, under valgrind or sanitizers in the matching matrix entries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "..",
+        "-DENABLE_CJSON_UTILS=On",
+        "-DENABLE_VALGRIND=\"${VALGRIND}\"",
+        "-DENABLE_SAFE_STACK=\"${VALGRIND}\"",
+        "-DENABLE_SANITIZERS=\"${SANITIZERS}\""
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:26",
+      "has": "cmake .. -DENABLE_CJSON_UTILS=On -DENABLE_VALGRIND=\"${VALGRIND}\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": ".travis.yml:24"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VALGRIND",
+            "at": ".travis.yml:6"
+          },
+          {
+            "name": "SANITIZERS",
+            "at": ".travis.yml:6"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".travis.yml:26"
+          }
+        ]
+      },
+      "what": "Configures the Travis build with utils on and the valgrind or sanitizer switches of the matrix entry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:27",
+      "has": "- make",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": ".travis.yml:24"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "-DENABLE_CJSON_UTILS=On",
+            "-DENABLE_VALGRIND=\"${VALGRIND}\"",
+            "-DENABLE_SAFE_STACK=\"${VALGRIND}\"",
+            "-DENABLE_SANITIZERS=\"${SANITIZERS}\""
+          ],
+          "declared_in": ".travis.yml:26"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": ".travis.yml:27"
+          }
+        ]
+      },
+      "what": "Builds everything in the Travis build folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make",
+        "test",
+        "CTEST_OUTPUT_ON_FAILURE=On"
+      ],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:28",
+      "has": "make test CTEST_OUTPUT_ON_FAILURE=On",
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "-DENABLE_CJSON_UTILS=On",
+            "-DENABLE_VALGRIND=\"${VALGRIND}\"",
+            "-DENABLE_SAFE_STACK=\"${VALGRIND}\"",
+            "-DENABLE_SANITIZERS=\"${SANITIZERS}\""
+          ],
+          "declared_in": ".travis.yml:26"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "make"
+          ],
+          "declared_in": ".travis.yml:27"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "valgrind",
+            "at": ".travis.yml:15"
+          }
+        ]
+      },
+      "what": "Runs the CTest suite on Travis, printing the output of failing tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "\"-G%GENERATOR%%CMAKE_GEN_SUFFIX%\"",
+        "-DBUILD_SHARED_LIBS=%BUILD_SHARED_LIBS%",
+        "-DENABLE_CJSON_TEST=%ENABLE_CJSON_TEST%",
+        "-H.",
+        "-Bbuild"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:80",
+      "has": "cmake \"-G%GENERATOR%%CMAKE_GEN_SUFFIX%\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "if($env:PLATFORM",
+            "-eq",
+            "\"x64\")",
+            "{",
+            "$env:CMAKE_GEN_SUFFIX=\"",
+            "Win64\"",
+            "}"
+          ],
+          "declared_in": "appveyor.yml:79"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PLATFORM",
+            "at": "appveyor.yml:79"
+          },
+          {
+            "name": "GENERATOR",
+            "at": "appveyor.yml:15"
+          },
+          {
+            "name": "CMAKE_GEN_SUFFIX",
+            "at": "appveyor.yml:79"
+          },
+          {
+            "name": "BUILD_SHARED_LIBS",
+            "at": "appveyor.yml:16"
+          },
+          {
+            "name": "ENABLE_CJSON_TEST",
+            "at": "appveyor.yml:17"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "appveyor.yml:80"
+          }
+        ]
+      },
+      "what": "Generates a Visual Studio solution in build for the generator, platform and library type of the AppVeyor matrix entry.",
+      "note": "ENABLE_CJSON_UTILS is set in the matrix but never passed to cmake.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--config",
+        "\"%CONFIGURATION%\""
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:81",
+      "has": "cmake --build build --config \"%CONFIGURATION%\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "if($env:PLATFORM",
+            "-eq",
+            "\"x64\")",
+            "{",
+            "$env:CMAKE_GEN_SUFFIX=\"",
+            "Win64\"",
+            "}"
+          ],
+          "declared_in": "appveyor.yml:79"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "\"-G%GENERATOR%%CMAKE_GEN_SUFFIX%\"",
+            "-DBUILD_SHARED_LIBS=%BUILD_SHARED_LIBS%",
+            "-DENABLE_CJSON_TEST=%ENABLE_CJSON_TEST%",
+            "-H.",
+            "-Bbuild"
+          ],
+          "declared_in": "appveyor.yml:80"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CONFIGURATION",
+            "at": "appveyor.yml:74"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "appveyor.yml:81"
+          }
+        ]
+      },
+      "what": "Builds the Release libraries with MSBuild on AppVeyor; no test runs there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:71",
+      "has": "all: shared static tests",
+      "needs": {
+        "env": [
+          {
+            "name": "CFLAGS",
+            "at": "Makefile:40"
+          },
+          {
+            "name": "LDFLAGS",
+            "at": "Makefile:101"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcc",
+            "at": "Makefile:27"
+          }
+        ]
+      },
+      "what": "Builds the static and shared core and utils libraries and the cJSON_test demo program in the source folder with the deprecated Makefile.",
+      "note": "README.md:144 documents the same command; the Makefile is the default target too, so plain make does the same.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "shared"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:73",
+      "has": "shared: $(CJSON_SHARED) $(UTILS_SHARED)",
+      "needs": {
+        "tools": [
+          {
+            "name": "gcc",
+            "at": "Makefile:27"
+          }
+        ]
+      },
+      "what": "Builds libcjson.so and libcjson_utils.so (.dylib on macOS) with their version symlinks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "static"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:75",
+      "has": "static: $(CJSON_STATIC) $(UTILS_STATIC)",
+      "needs": {
+        "tools": [
+          {
+            "name": "gcc",
+            "at": "Makefile:27"
+          }
+        ]
+      },
+      "what": "Builds libcjson.a and libcjson_utils.a.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:77",
+      "has": "tests: $(CJSON_TEST)",
+      "needs": {
+        "tools": [
+          {
+            "name": "gcc",
+            "at": "Makefile:27"
+          }
+        ]
+      },
+      "what": "Compiles cJSON.c and test.c into the cJSON_test demo program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:79",
+      "has": "test: tests",
+      "needs": {
+        "tools": [
+          {
+            "name": "gcc",
+            "at": "Makefile:27"
+          }
+        ]
+      },
+      "what": "Builds and runs the cJSON_test demo program; the Unity suite is not part of the Makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make",
+        "check"
+      ],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:260",
+      "has": "add_custom_target(check",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "README.md:95"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            ".."
+          ],
+          "declared_in": "README.md:97"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:2"
+          }
+        ]
+      },
+      "what": "Builds cJSON_test and every Unity test, then runs ctest --output-on-failure.",
+      "note": "The utils tests are added to check only when CMake is configured with -DENABLE_CJSON_UTILS=On (tests/CMakeLists.txt:117).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "cmake",
+        ".."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:97",
+      "has": "cmake ..",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:4",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "README.md:95"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:2"
+          }
+        ]
+      },
+      "what": "Configures an out-of-tree CMake build with the default options (shared cjson, tests on, utils off).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:103",
+      "has": "make",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:130",
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            ".."
+          ],
+          "declared_in": "README.md:97"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:103"
+          }
+        ]
+      },
+      "what": "Builds the CMake-generated Makefile: libraries, demo program, Unity tests and fuzz_main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "..",
+        "-DENABLE_CJSON_UTILS=On",
+        "-DENABLE_CJSON_TEST=Off",
+        "-DCMAKE_INSTALL_PREFIX=/usr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:128",
+      "has": "cmake .. -DENABLE_CJSON_UTILS=On -DENABLE_CJSON_TEST=Off -DCMAKE_INSTALL_PREFIX=/usr",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:174",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "README.md:126"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:2"
+          }
+        ]
+      },
+      "what": "Configures the build a Linux distribution packager would use: utils on, tests off, prefix /usr.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cJSON",
+      "root": "fuzzing",
+      "argv": [
+        "./afl.sh"
+      ],
+      "runner": "afl-fuzz",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/afl.sh:1",
+      "has": "#!/bin/bash",
+      "needs": {
+        "tools": [
+          {
+            "name": "afl-clang-fast",
+            "at": "fuzzing/afl.sh:8"
+          },
+          {
+            "name": "afl-fuzz",
+            "at": "fuzzing/CMakeLists.txt:3"
+          }
+        ]
+      },
+      "what": "Builds cJSON with afl-clang-fast and sanitizers in fuzzing/afl-build and starts afl-fuzz on afl-main.",
+      "note": "It empties afl-build first (rm -r -- * at fuzzing/afl.sh:6) and runs until stopped; findings go to afl-build/fuzzing/findings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "fuzzing/afl-build",
+      "argv": [
+        "cmake",
+        "../..",
+        "-DENABLE_FUZZING=On",
+        "-DENABLE_SANITIZERS=On",
+        "-DBUILD_SHARED_LIBS=Off"
+      ],
+      "env": {
+        "CC": "afl-clang-fast"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/afl.sh:8",
+      "has": "CC=afl-clang-fast cmake ../.. -DENABLE_FUZZING=On",
+      "inside": "fuzzing/afl.sh",
+      "before": [
+        {
+          "root": "fuzzing",
+          "argv": [
+            "mkdir",
+            "-p",
+            "afl-build"
+          ],
+          "declared_in": "fuzzing/afl.sh:3"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "afl-clang-fast",
+            "at": "fuzzing/afl.sh:8"
+          },
+          {
+            "name": "cmake",
+            "at": "fuzzing/afl.sh:8"
+          }
+        ]
+      },
+      "what": "Configures a static, sanitized AFL build with the fuzzing targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cJSON",
+      "root": "fuzzing/afl-build",
+      "argv": [
+        "make",
+        "afl"
+      ],
+      "runner": "afl-fuzz",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/afl.sh:9",
+      "has": "make afl",
+      "inside": "fuzzing/afl.sh",
+      "before": [
+        {
+          "root": "fuzzing/afl-build",
+          "argv": [
+            "cmake",
+            "../..",
+            "-DENABLE_FUZZING=On",
+            "-DENABLE_SANITIZERS=On",
+            "-DBUILD_SHARED_LIBS=Off"
+          ],
+          "declared_in": "fuzzing/afl.sh:8"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "afl-fuzz",
+            "at": "fuzzing/CMakeLists.txt:3"
+          }
+        ]
+      },
+      "what": "Builds afl-main and runs afl-fuzz with the seed inputs and json.dict (fuzzing/CMakeLists.txt:24).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "fuzzing",
+      "argv": [
+        "./afl-prepare-linux.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/afl-prepare-linux.sh:1",
+      "has": "#!/bin/bash",
+      "needs": {
+        "tools": [
+          {
+            "name": "sudo",
+            "at": "fuzzing/afl-prepare-linux.sh:4"
+          }
+        ]
+      },
+      "what": "Sets the Linux core pattern and the CPU governor that afl-fuzz expects.",
+      "note": "Changes kernel settings of the machine it runs on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "fuzzing",
+      "argv": [
+        "echo",
+        "core",
+        "|",
+        "sudo",
+        "tee",
+        "/proc/sys/kernel/core_pattern"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/afl-prepare-linux.sh:4",
+      "has": "echo core | sudo tee /proc/sys/kernel/core_pattern",
+      "inside": "fuzzing/afl-prepare-linux.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "sudo",
+            "at": "fuzzing/afl-prepare-linux.sh:4"
+          }
+        ]
+      },
+      "what": "Makes the kernel write plain core files, which afl-fuzz requires.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "fuzzing",
+      "argv": [
+        "echo",
+        "performance",
+        "|",
+        "sudo",
+        "tee",
+        "/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/afl-prepare-linux.sh:5",
+      "has": "echo performance | sudo tee",
+      "inside": "fuzzing/afl-prepare-linux.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "sudo",
+            "at": "fuzzing/afl-prepare-linux.sh:5"
+          }
+        ]
+      },
+      "what": "Sets every CPU to the performance governor for fuzzing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "-DBUILD_SHARED_LIBS=OFF",
+        "-DENABLE_CJSON_TEST=OFF",
+        ".."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/ossfuzz.sh:8",
+      "has": "cmake -DBUILD_SHARED_LIBS=OFF -DENABLE_CJSON_TEST=OFF ..",
+      "inside": "fuzzing/ossfuzz.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "fuzzing/ossfuzz.sh:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "fuzzing/ossfuzz.sh:8"
+          }
+        ]
+      },
+      "what": "Configures a static library build without tests inside the OSS-Fuzz builder.",
+      "note": "fuzzing/ossfuzz.sh is run by the OSS-Fuzz project Dockerfile (fuzzing/ossfuzz.sh:4), outside this repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make",
+        "-j$(nproc)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/ossfuzz.sh:9",
+      "has": "make -j$(nproc)",
+      "inside": "fuzzing/ossfuzz.sh",
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DENABLE_CJSON_TEST=OFF",
+            ".."
+          ],
+          "declared_in": "fuzzing/ossfuzz.sh:8"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "fuzzing/ossfuzz.sh:9"
+          }
+        ]
+      },
+      "what": "Builds libcjson.a for the fuzzer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "$CXX",
+        "$CXXFLAGS",
+        "$SRC/cjson/fuzzing/cjson_read_fuzzer.c",
+        "-I.",
+        "-o",
+        "$OUT/cjson_read_fuzzer",
+        "$LIB_FUZZING_ENGINE",
+        "$SRC/cjson/build/libcjson.a"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/ossfuzz.sh:11",
+      "has": "$CXX $CXXFLAGS $SRC/cjson/fuzzing/cjson_read_fuzzer.c",
+      "inside": "fuzzing/ossfuzz.sh",
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "make",
+            "-j$(nproc)"
+          ],
+          "declared_in": "fuzzing/ossfuzz.sh:9"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "fuzzing/ossfuzz.sh:11"
+          },
+          {
+            "name": "CXXFLAGS",
+            "at": "fuzzing/ossfuzz.sh:11"
+          },
+          {
+            "name": "SRC",
+            "at": "fuzzing/ossfuzz.sh:11"
+          },
+          {
+            "name": "OUT",
+            "at": "fuzzing/ossfuzz.sh:12"
+          },
+          {
+            "name": "LIB_FUZZING_ENGINE",
+            "at": "fuzzing/ossfuzz.sh:13"
+          }
+        ]
+      },
+      "what": "Links the libFuzzer target cjson_read_fuzzer against libcjson.a into the OSS-Fuzz output folder.",
+      "note": "The script then zips fuzzing/inputs as the seed corpus and copies json.dict next to the fuzzer (fuzzing/ossfuzz.sh:15-18).",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "CC",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "CMakeLists.txt:4",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:46",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:48",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:88",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:90",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".travis.yml:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "fuzzing/afl.sh:8",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler CMake picks when it configures the project (gcc, clang or afl-clang-fast); the Makefile ignores it and uses gcc -std=c89."
+    },
+    {
+      "name": "EVENT_CMAKE_OPTIONS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/CI.yml:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:39",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:41",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:43",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:81",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:83",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:85",
+          "how": "literal"
+        }
+      ],
+      "what": "CMake options of the CI matrix entry: utils on, and valgrind with safe stack, sanitizers or neither."
+    },
+    {
+      "name": "CTEST_PARALLEL_LEVEL",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/CI.yml:60",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:52",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:94",
+          "how": "reference"
+        }
+      ],
+      "what": "Number of tests ctest runs in parallel, taken from JOBS=20."
+    },
+    {
+      "name": "CTEST_OUTPUT_ON_FAILURE",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/CI.yml:60",
+        ".travis.yml:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:53",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CI.yml:95",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".travis.yml:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes ctest print the output of failing tests."
+    },
+    {
+      "name": "VALGRIND",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".travis.yml:26",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".travis.yml:6",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".travis.yml:7",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".travis.yml:8",
+          "how": "literal"
+        }
+      ],
+      "what": "On or Off for ENABLE_VALGRIND and ENABLE_SAFE_STACK in the Travis matrix."
+    },
+    {
+      "name": "SANITIZERS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".travis.yml:26",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".travis.yml:6",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".travis.yml:7",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".travis.yml:8",
+          "how": "literal"
+        }
+      ],
+      "what": "On or Off for ENABLE_SANITIZERS in the Travis matrix."
+    },
+    {
+      "name": "GENERATOR",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "appveyor.yml:80",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Visual Studio CMake generator of the AppVeyor matrix entry (2008 to 2015)."
+    },
+    {
+      "name": "CMAKE_GEN_SUFFIX",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "appveyor.yml:80",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:79",
+          "how": "literal"
+        }
+      ],
+      "what": "\" Win64\" appended to the generator name on x64 builds."
+    },
+    {
+      "name": "PLATFORM",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "appveyor.yml:79",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:66",
+          "how": "literal"
+        }
+      ],
+      "what": "AppVeyor platform of the build, x86 or x64."
+    },
+    {
+      "name": "BUILD_SHARED_LIBS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "appveyor.yml:80",
+      "required": false,
+      "default_in": "CMakeLists.txt:108",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:16",
+          "how": "literal"
+        }
+      ],
+      "what": "ON or OFF for a shared or static cjson in the AppVeyor matrix."
+    },
+    {
+      "name": "ENABLE_CJSON_TEST",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "appveyor.yml:80",
+      "required": false,
+      "default_in": "CMakeLists.txt:240",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the tests off in every AppVeyor build."
+    },
+    {
+      "name": "CONFIGURATION",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "appveyor.yml:81",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:74",
+          "how": "literal"
+        }
+      ],
+      "what": "MSBuild configuration AppVeyor builds, Release."
+    },
+    {
+      "name": "CXX",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "fuzzing/ossfuzz.sh:11",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "C++ compiler the OSS-Fuzz builder provides for linking the fuzzer."
+    },
+    {
+      "name": "CXXFLAGS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "fuzzing/ossfuzz.sh:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Sanitizer and coverage flags the OSS-Fuzz builder provides."
+    },
+    {
+      "name": "SRC",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "fuzzing/ossfuzz.sh:11",
+        "fuzzing/ossfuzz.sh:15",
+        "fuzzing/ossfuzz.sh:18"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the OSS-Fuzz builder that holds the cjson checkout."
+    },
+    {
+      "name": "OUT",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "fuzzing/ossfuzz.sh:12",
+        "fuzzing/ossfuzz.sh:16",
+        "fuzzing/ossfuzz.sh:18"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Output folder of the OSS-Fuzz builder for the fuzzer, its seed corpus and dictionary."
+    },
+    {
+      "name": "LIB_FUZZING_ENGINE",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "fuzzing/ossfuzz.sh:13",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Fuzzing engine library (libFuzzer or another) the OSS-Fuzz builder links in."
+    },
+    {
+      "name": "CFLAGS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Makefile:40",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra C compiler flags appended by the Makefile to its own."
+    },
+    {
+      "name": "LDFLAGS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:101",
+        "Makefile:104"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra linker flags for the Makefile's shared libraries."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": null,
+      "what": "No whole-system start.",
+      "why": "Nothing in the project runs as a service or application, so there are no parts to start together."
+    },
+    {
+      "class": "no_debug",
+      "unit": "cJSON",
+      "what": "No debug command or configuration.",
+      "why": "Nothing is started and the repository has no debugger configuration; the valgrind and sanitizer options (tests/CMakeLists.txt:63, CMakeLists.txt:64) only instrument the test runs."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "The system has no login.",
+      "why": "A JSON library has no users, accounts or network interface."
+    },
+    {
+      "class": "other_kind",
+      "unit": "cJSON",
+      "what": "make install, install-cjson, install-utils, uninstall, uninstall-cjson, uninstall-utils, remove-dir and clean (Makefile:127-163); the CMake install and uninstall targets (CMakeLists.txt:145, CMakeLists.txt:268); make DESTDIR=$pkgdir install (README.md:130); vcpkg install cjson (README.md:174).",
+      "why": "Installation, removal and cleanup are none of the five kinds."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "cJSON",
+      "what": "The CIFuzz steps build_fuzzers and run_fuzzers (.github/workflows/ci-fuzz.yml:8, .github/workflows/ci-fuzz.yml:13) and the call of fuzzing/ossfuzz.sh with its variables CXX, CXXFLAGS, SRC, OUT and LIB_FUZZING_ENGINE.",
+      "why": "They are defined by google/oss-fuzz (the cifuzz actions and projects/cjson/Dockerfile named at fuzzing/ossfuzz.sh:4), not in this repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "cJSON",
+      "what": "How fuzz_main is meant to be run.",
+      "why": "CMake builds it with the tests (fuzzing/CMakeLists.txt:31) and it takes one input file (fuzzing/fuzz_main.c:21), but no test, script, workflow or document runs it."
+    }
+  ]
+}

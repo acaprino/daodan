@@ -1,0 +1,343 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "tqdm",
+  "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "tqdm"
+      ],
+      "declared_in": "README.rst:90",
+      "has": "pip install tqdm",
+      "what": "Installs the published package.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        "."
+      ],
+      "declared_in": "Makefile:148",
+      "has": "python -m pip install -e .",
+      "what": "Installs the checkout in editable mode.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        ".meta/requirements-build.txt"
+      ],
+      "declared_in": ".github/workflows/test.yml:81",
+      "has": "pip install -r .meta/requirements-build.txt",
+      "what": "Installs the CI package build and metadata tools.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        ".meta/requirements-test.txt"
+      ],
+      "declared_in": "Makefile:152",
+      "has": "python -m pip install -r .meta/requirements-test.txt",
+      "what": "Installs test dependencies declared by the Makefile.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "-m",
+        "tqdm"
+      ],
+      "declared_in": "README.rst:226",
+      "has": "python -m tqdm",
+      "what": "Reads pipeline input and mirrors it to stdout with a progress report sent to stderr.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-e",
+            "."
+          ],
+          "declared_in": "Makefile:148"
+        }
+      ],
+      "note": "The CLI takes input from stdin and exits at EOF."
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "tox"
+      ],
+      "declared_in": ".github/workflows/test.yml:35",
+      "has": "run: tox",
+      "what": "Runs the selected CI test environments.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "tox>=4",
+            "tox-gh"
+          ],
+          "declared_in": ".github/workflows/test.yml:30"
+        }
+      ],
+      "scope": "unit"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "pytest"
+      ],
+      "declared_in": "Makefile:55",
+      "has": "pytest",
+      "what": "Runs the configured Python test suite.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-test.txt"
+          ],
+          "declared_in": "Makefile:152"
+        }
+      ],
+      "scope": "unit"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "pytest",
+        "-k",
+        "perf"
+      ],
+      "declared_in": "Makefile:73",
+      "has": "pytest -k perf",
+      "what": "Runs the performance subset separately.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-test.txt"
+          ],
+          "declared_in": "Makefile:152"
+        }
+      ],
+      "scope": "unit"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "make",
+        "build",
+        ".dockerignore",
+        "Dockerfile",
+        "snapcraft.yaml"
+      ],
+      "declared_in": ".github/workflows/test.yml:82",
+      "has": "make build .dockerignore Dockerfile snapcraft.yaml",
+      "what": "Builds Python distributions and produces the container and Snap packaging inputs.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-build.txt"
+          ],
+          "declared_in": ".github/workflows/test.yml:81"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "python",
+        "-m",
+        "build"
+      ],
+      "declared_in": "Makefile:158",
+      "has": "python -m build",
+      "what": "Builds the distribution artifacts within the declared packaging recipe.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-build.txt"
+          ],
+          "declared_in": ".github/workflows/test.yml:81"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "root": ".",
+      "argv": [
+        "make",
+        "testnb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:63",
+      "has": "testnb:",
+      "also_in": [
+        "Makefile:64"
+      ],
+      "runner": "pytest with nbval",
+      "scope": "integration",
+      "what": "Run the checked-in notebook with nbval and report coverage for the notebook renderer.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-test.txt"
+          ],
+          "declared_in": "Makefile:152"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "Makefile:63"
+          },
+          {
+            "name": "nbval",
+            "at": ".meta/requirements-test.txt:6"
+          },
+          {
+            "name": "ipywidgets",
+            "at": ".meta/requirements-test.txt:7"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "TQDM_MININTERVAL",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "README.rst:351"
+      ],
+      "default_in": "tqdm/std.py:961",
+      "what": "Override the minimum time between progress refreshes in seconds."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "what": "Account for core CLI or Python API",
+      "why": "The stream filter and progress meter run locally. Optional notification integrations are independent."
+    },
+    {
+      "class": "no_debug",
+      "unit": "tqdm",
+      "what": "Repository debug launcher",
+      "why": "The Makefile declares a command help target and test harnesses."
+    }
+  ]
+}

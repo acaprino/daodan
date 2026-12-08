@@ -1,0 +1,95 @@
+{
+  "languages": [
+    {
+      "path": "tqdm/cli.py",
+      "language": "Python"
+    },
+    {
+      "path": "tqdm/std.py",
+      "language": "Python"
+    },
+    {
+      "path": "tqdm/notebook.py",
+      "language": "Python"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "tqdm/gui.py",
+      "language": "Python"
+    },
+    {
+      "path": "tqdm/tk.py",
+      "language": "Python"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.rst",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENCE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "tqdm",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "tqdm"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "tqdm/__main__.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "Python",
+      "version": ">=3.8",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "tqdm",
+      "name": "colorama",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "tqdm",
+      "name": "ipywidgets",
+      "declared": ">=6",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "frameworks": [],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The declared workflows use the native package toolchain."
+  },
+  "traps": [
+    "The CLI copies data from stdin to stdout and prints progress to stderr.",
+    "The notebook backend needs ipywidgets and an initialized notebook frontend."
+  ]
+}

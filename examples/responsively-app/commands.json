@@ -1,0 +1,485 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "responsively-app",
+  "commit": "048d018de294791dab42e628269844dfb6471a0a",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": "Responsively-App",
+      "kind": "prepares",
+      "argv": [
+        "yarn"
+      ],
+      "declared_in": "CONTRIBUTING.md:45",
+      "has": "yarn",
+      "what": "Installs the desktop dependencies and prepares the Electron native runtime.",
+      "source": "project",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "prepares",
+      "argv": [
+        "yarn",
+        "install",
+        "--network-timeout",
+        "120000"
+      ],
+      "declared_in": ".github/workflows/test.yml:37",
+      "has": "yarn install --network-timeout 120000",
+      "what": "Installs desktop dependencies with the timeout used in CI.",
+      "source": "ci",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "starts",
+      "argv": [
+        "yarn",
+        "dev"
+      ],
+      "declared_in": "CONTRIBUTING.md:51",
+      "has": "yarn dev",
+      "what": "Runs the renderer development server, launches Electron and enables live reload.",
+      "source": "project",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ],
+      "surface": "webview",
+      "interface": "Responsively desktop app",
+      "interactive": true,
+      "port": 1212,
+      "port_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20"
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "starts",
+      "argv": [
+        "yarn",
+        "run",
+        "start:renderer"
+      ],
+      "declared_in": "desktop-app/package.json:41",
+      "has": "webpack serve",
+      "what": "Starts the internal webpack dev server, which launches preload and Electron children in its middleware.",
+      "source": "project",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "webview",
+      "port": 1212,
+      "port_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "builds",
+      "argv": [
+        "yarn",
+        "build"
+      ],
+      "declared_in": "CONTRIBUTING.md:60",
+      "has": "yarn build",
+      "what": "Builds main, renderer and packaged MCP components.",
+      "source": "project",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "builds",
+      "argv": [
+        "yarn",
+        "run",
+        "package"
+      ],
+      "declared_in": ".github/workflows/test.yml:96",
+      "has": "yarn run package",
+      "what": "Builds desktop distribution artifacts with Electron Builder.",
+      "source": "ci",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "install",
+            "--network-timeout",
+            "120000"
+          ],
+          "declared_in": ".github/workflows/test.yml:37"
+        }
+      ]
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "tests",
+      "argv": [
+        "yarn",
+        "test"
+      ],
+      "declared_in": ".github/workflows/test.yml:46",
+      "has": "yarn test",
+      "what": "Runs the desktop Vitest suite.",
+      "source": "ci",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "install",
+            "--network-timeout",
+            "120000"
+          ],
+          "declared_in": ".github/workflows/test.yml:37"
+        }
+      ],
+      "runner": "Vitest",
+      "scope": "unit"
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "tests",
+      "argv": [
+        "yarn",
+        "test:e2e"
+      ],
+      "declared_in": ".github/workflows/test.yml:54",
+      "has": "yarn test:e2e",
+      "what": "Runs Playwright end-to-end checks for the packaged app workflow.",
+      "source": "ci",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "install",
+            "--network-timeout",
+            "120000"
+          ],
+          "declared_in": ".github/workflows/test.yml:37"
+        }
+      ],
+      "runner": "Playwright",
+      "scope": "ui",
+      "surface": "webview"
+    },
+    {
+      "unit": "Responsively-App",
+      "kind": "debug",
+      "argv": [
+        "yarn",
+        "run",
+        "test:e2e:debug"
+      ],
+      "declared_in": "desktop-app/package.json:48",
+      "has": "playwright test --config=e2e/playwright.config.ts --debug",
+      "what": "Opens Playwright's interactive debugger for the desktop end-to-end suite.",
+      "source": "project",
+      "root": "desktop-app",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "webview",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "unit": "Responsively-Helper",
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "declared_in": "browser-extension/README.md:8",
+      "has": "npm ci",
+      "what": "Installs locked dependencies for the browser helper.",
+      "source": "project",
+      "root": "browser-extension",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/publish-extension.yml:32"
+      ]
+    },
+    {
+      "unit": "Responsively-Helper",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "declared_in": "browser-extension/README.md:9",
+      "has": "npm run start",
+      "what": "Runs webpack in watch mode and refreshes the browser extension files in dist.",
+      "source": "project",
+      "root": "browser-extension",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "browser-extension/README.md:8"
+        }
+      ]
+    },
+    {
+      "unit": "Responsively-Helper",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "browser-extension/README.md:10",
+      "has": "npm run build",
+      "what": "Builds a production browser extension into dist.",
+      "source": "project",
+      "root": "browser-extension",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "browser-extension/README.md:8"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/publish-extension.yml:35"
+      ]
+    },
+    {
+      "unit": "Responsively-Helper",
+      "kind": "starts",
+      "argv": [
+        "npx",
+        "web-ext",
+        "run",
+        "--source-dir=dist"
+      ],
+      "declared_in": "browser-extension/README.md:15",
+      "has": "npx web-ext run --source-dir=dist",
+      "what": "Loads the prepared extension into Firefox.",
+      "source": "project",
+      "root": "browser-extension",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "browser-extension/README.md:8"
+        },
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "browser-extension/README.md:10"
+        }
+      ],
+      "surface": "web",
+      "interface": "Browser extension",
+      "interactive": true
+    },
+    {
+      "unit": "@responsively/mcp",
+      "kind": "tests",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "declared_in": ".github/workflows/test.yml:50",
+      "has": "npm test",
+      "what": "Runs the independent bootstrap tests with the Node.js test runner.",
+      "source": "ci",
+      "root": "responsively-mcp",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "node --test",
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "package"
+      ],
+      "declared_in": "browser-extension/README.md:12",
+      "has": "npm run package",
+      "what": "Build the browser extension archive from dist without submitting it to a browser store.",
+      "source": "project",
+      "root": "browser-extension",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "Responsively-Helper",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/publish-extension.yml:41"
+      ],
+      "before": [
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "browser-extension/README.md:8"
+        },
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "browser-extension/README.md:10"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@responsively/mcp",
+      "root": "responsively-mcp",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "source": "proposal",
+      "rests_on": [
+        "responsively-mcp/package.json:37"
+      ],
+      "why": "The manifest names index.js as the binary and no script starts it.",
+      "what": "Runs the stdio MCP bootstrap from the checkout.",
+      "grade": "proposto",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "units": [
+        "Responsively-App"
+      ],
+      "name": "PORT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
+        "desktop-app/.erb/scripts/check-port-in-use.js:4"
+      ],
+      "default_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
+      "used_for": [
+        "starts"
+      ],
+      "what": "Overrides the development renderer server port."
+    },
+    {
+      "units": [
+        "@responsively/mcp"
+      ],
+      "name": "RESPONSIVELY_APP_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "responsively-mcp/lib/resolve.js:48"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Overrides automatic discovery of the installed desktop application.",
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "responsively-mcp/README.md:115"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "what": "Standalone type and lint checks",
+      "why": "The test workflow invokes them separately from Vitest and Playwright."
+    },
+    {
+      "class": "no_login",
+      "what": "Basic local preview and browser helper",
+      "why": "The app opens local or remote pages without a project account."
+    },
+    {
+      "class": "other_kind",
+      "what": "Standalone browser extension lint",
+      "why": "browser-extension/README.md:11 declares npm run lint to validate dist with web-ext. It is separate from tests and packaging."
+    }
+  ]
+}

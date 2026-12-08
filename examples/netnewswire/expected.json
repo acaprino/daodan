@@ -1,0 +1,558 @@
+{
+  "languages": [
+    {"path": "Mac/AppDelegate.swift", "language": "Swift"},
+    {"path": "Mac/NSOpenPanel+Extras.m", "language": "Objective-C"},
+    {"path": "Mac/NSOpenPanel+Extras.h", "language": "Objective-C"},
+    {"path": "Mac/NetNewsWire-Bridging-Header.h", "language": "Objective-C"},
+    {"path": "Modules/RSCore/Sources/RSCoreObjC/include/RSCore.h", "language": "Objective-C"},
+    {"path": "Shared/ShareExtension/SafariExt.js", "language": "JavaScript"},
+    {"path": "Shared/Article Rendering/template.html", "language": "HTML"},
+    {"path": "Themes/Appanoose.nnwtheme/template.html", "language": "HTML"},
+    {"path": "Themes/Appanoose.nnwtheme/stylesheet.css", "language": "CSS"},
+    {"path": "setup.sh", "language": "Shell"},
+    {"path": "scripts/cleanPrefsAndData", "language": "Shell"},
+    {"path": "scripts/delete-build-folders-from-modules", "language": "Shell"},
+    {"path": "scripts/check_localization_comments.py", "language": "Python"},
+    {"path": "buildscripts/gyb", "language": "Python"},
+    {"path": "buildscripts/old_buildnnw", "language": "Python"},
+    {"path": "buildscripts/clean_whitespace.rb", "language": "Ruby"},
+    {"path": "AppleScript/Safari-OpenAllStarredArticles.applescript", "language": "AppleScript"},
+    {"path": "Mac/Resources/Info.plist", "language": "XML"},
+    {"path": "NetNewsWire-CI.xctestplan", "language": "JSON"},
+    {"path": ".github/workflows/ci.yml", "language": "YAML"},
+    {"path": "README.md", "language": "Markdown"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"},
+    {"path": "CLAUDE.md", "why": "documentation"},
+    {"path": "CODE_OF_CONDUCT.md", "why": "documentation"},
+    {"path": "CONTRIBUTING.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "Technotes/", "why": "documentation"},
+    {"path": "AppStore/", "why": "documentation"},
+    {"path": "AppleScript/README.md", "why": "documentation"},
+    {"path": "Modules/Account/README.md", "why": "documentation"},
+    {"path": "Modules/Articles/README.md", "why": "documentation"},
+    {"path": "Modules/ArticlesDatabase/README.md", "why": "documentation"},
+    {"path": "Modules/RSCore/README.md", "why": "documentation"},
+    {"path": "Modules/RSParser/README.md", "why": "documentation"},
+    {"path": "Modules/RSWeb/README.md", "why": "documentation"},
+    {"path": "Modules/Secrets/README.md", "why": "documentation"},
+    {"path": "Modules/SyncDatabase/README.md", "why": "documentation"},
+    {"path": "scripts/README_SYMBOLICATION.md", "why": "documentation"},
+    {"path": "Themes/NewsFax.nnwtheme/License.md", "why": "documentation"},
+    {"path": "buildscripts/gyb", "why": "vendored"},
+    {"path": "buildscripts/gyb.py", "why": "vendored"},
+    {"path": "Modules/RSDatabase/Sources/RSDatabaseObjC/FMDatabase.h", "why": "vendored"},
+    {"path": "Modules/RSDatabase/Sources/RSDatabaseObjC/FMDatabase.m", "why": "vendored"},
+    {"path": "Modules/RSDatabase/Sources/RSDatabaseObjC/FMDatabaseAdditions.h", "why": "vendored"},
+    {"path": "Modules/RSDatabase/Sources/RSDatabaseObjC/FMDatabaseAdditions.m", "why": "vendored"},
+    {"path": "Modules/RSDatabase/Sources/RSDatabaseObjC/FMResultSet.h", "why": "vendored"},
+    {"path": "Modules/RSDatabase/Sources/RSDatabaseObjC/FMResultSet.m", "why": "vendored"},
+    {"path": "buildscripts/certs/", "why": "binary"},
+    {"path": "buildscripts/profile/", "why": "binary"},
+    {"path": "Mac/Resources/Assets.xcassets/", "why": "binary"},
+    {"path": "Mac/Resources/NetNewsWire.provisionprofile", "why": "binary"},
+    {"path": "Mac/SafariExtension/ToolbarItemIcon.pdf", "why": "binary"},
+    {"path": "Mac/ShareExtension/icon.icns", "why": "binary"},
+    {"path": "iOS/Resources/Assets.xcassets/", "why": "binary"},
+    {"path": "Widget/Assets.xcassets/", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "NetNewsWire",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["Mac", "Shared"],
+      "depends_on": [
+        "Subscribe to Feed",
+        "NetNewsWire Share Extension",
+        "Account",
+        "ErrorLog",
+        "Secrets",
+        "Articles",
+        "ArticlesDatabase",
+        "SyncDatabase",
+        "RSWeb",
+        "HTMLMetadata",
+        "ActivityLog",
+        "Images",
+        "RSParser",
+        "RSCore",
+        "RSTree",
+        "RSDatabase"
+      ],
+      "config": {
+        "entry_files": ["Mac/AppDelegate.swift"]
+      }
+    },
+    {
+      "name": "NetNewsWireTests",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["Tests/NetNewsWireTests"],
+      "depends_on": ["NetNewsWire", "Articles", "RSCore", "RSParser"],
+      "config": {}
+    },
+    {
+      "name": "NetNewsWire-iOS",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["iOS", "Shared"],
+      "depends_on": [
+        "NetNewsWire iOS Share Extension",
+        "NetNewsWire iOS Widget Extension",
+        "Account",
+        "ErrorLog",
+        "Secrets",
+        "Articles",
+        "ArticlesDatabase",
+        "SyncDatabase",
+        "RSWeb",
+        "HTMLMetadata",
+        "ActivityLog",
+        "Images",
+        "RSParser",
+        "RSCore",
+        "RSTree",
+        "RSDatabase"
+      ],
+      "config": {
+        "entry_files": ["iOS/AppDelegate.swift"]
+      }
+    },
+    {
+      "name": "NetNewsWire-iOSTests",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["Tests/NetNewsWire-iOSTests"],
+      "depends_on": ["NetNewsWire-iOS"],
+      "config": {}
+    },
+    {
+      "name": "Subscribe to Feed",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["Mac/SafariExtension"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["Mac/SafariExtension/SafariExtensionHandler.swift"]
+      }
+    },
+    {
+      "name": "NetNewsWire Share Extension",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["Mac/ShareExtension", "Shared/ShareExtension"],
+      "depends_on": ["Account", "RSCore"],
+      "config": {
+        "entry_files": ["Mac/ShareExtension/ShareViewController.swift"]
+      }
+    },
+    {
+      "name": "NetNewsWire iOS Share Extension",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["iOS/ShareExtension", "Shared/ShareExtension"],
+      "depends_on": ["Account", "RSCore", "RSTree", "Images"],
+      "config": {
+        "entry_files": ["iOS/ShareExtension/ShareViewController.swift"]
+      }
+    },
+    {
+      "name": "NetNewsWire iOS Widget Extension",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
+      "source_roots": ["Widget", "Shared/Widget"],
+      "depends_on": ["RSWeb"],
+      "config": {
+        "entry_files": ["Widget/WidgetBundle.swift"]
+      }
+    },
+    {
+      "name": "Account",
+      "kind": "swift-package",
+      "root": "Modules/Account",
+      "manifest": "Modules/Account/Package.swift",
+      "source_roots": ["Modules/Account/Sources/Account", "Modules/Account/Tests/AccountTests"],
+      "depends_on": [
+        "ActivityLog",
+        "Articles",
+        "ArticlesDatabase",
+        "CloudKitSync",
+        "FeedFinder",
+        "Secrets",
+        "ErrorLog",
+        "SyncDatabase",
+        "RSWeb",
+        "RSParser",
+        "RSCore",
+        "RSDatabase",
+        "NewsBlur"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ActivityLog",
+      "kind": "swift-package",
+      "root": "Modules/ActivityLog",
+      "manifest": "Modules/ActivityLog/Package.swift",
+      "source_roots": ["Modules/ActivityLog/Sources/ActivityLog", "Modules/ActivityLog/Tests/ActivityLogTests"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "Articles",
+      "kind": "swift-package",
+      "root": "Modules/Articles",
+      "manifest": "Modules/Articles/Package.swift",
+      "source_roots": ["Modules/Articles/Sources/Articles", "Modules/Articles/Tests/ArticlesTests"],
+      "depends_on": ["RSCore"],
+      "config": {}
+    },
+    {
+      "name": "ArticlesDatabase",
+      "kind": "swift-package",
+      "root": "Modules/ArticlesDatabase",
+      "manifest": "Modules/ArticlesDatabase/Package.swift",
+      "source_roots": ["Modules/ArticlesDatabase/Sources/ArticlesDatabase", "Modules/ArticlesDatabase/Tests/ArticlesDatabaseTests"],
+      "depends_on": ["Articles", "RSCore", "RSParser", "RSDatabase"],
+      "config": {}
+    },
+    {
+      "name": "CloudKitSync",
+      "kind": "swift-package",
+      "root": "Modules/CloudKitSync",
+      "manifest": "Modules/CloudKitSync/Package.swift",
+      "source_roots": ["Modules/CloudKitSync/Sources/CloudKitSync", "Modules/CloudKitSync/Tests/CloudKitSyncTests"],
+      "depends_on": ["RSCore"],
+      "config": {}
+    },
+    {
+      "name": "ErrorLog",
+      "kind": "swift-package",
+      "root": "Modules/ErrorLog",
+      "manifest": "Modules/ErrorLog/Package.swift",
+      "source_roots": ["Modules/ErrorLog/Sources/ErrorLog", "Modules/ErrorLog/Tests/ErrorLogTests"],
+      "depends_on": ["RSCore", "RSDatabase"],
+      "config": {}
+    },
+    {
+      "name": "FeedFinder",
+      "kind": "swift-package",
+      "root": "Modules/FeedFinder",
+      "manifest": "Modules/FeedFinder/Package.swift",
+      "source_roots": ["Modules/FeedFinder/Sources/FeedFinder", "Modules/FeedFinder/Tests/FeedFinderTests"],
+      "depends_on": ["RSWeb", "RSParser", "RSCore", "ActivityLog"],
+      "config": {}
+    },
+    {
+      "name": "HTMLMetadata",
+      "kind": "swift-package",
+      "root": "Modules/HTMLMetadata",
+      "manifest": "Modules/HTMLMetadata/Package.swift",
+      "source_roots": ["Modules/HTMLMetadata/Sources/HTMLMetadata"],
+      "depends_on": ["RSCore", "RSDatabase", "RSParser", "RSWeb", "ActivityLog"],
+      "config": {}
+    },
+    {
+      "name": "Images",
+      "kind": "swift-package",
+      "root": "Modules/Images",
+      "manifest": "Modules/Images/Package.swift",
+      "source_roots": ["Modules/Images/Sources/Images", "Modules/Images/Tests/ImagesTests"],
+      "depends_on": ["RSCore", "RSDatabase", "RSParser", "RSWeb", "Account", "Articles", "HTMLMetadata", "ActivityLog"],
+      "config": {}
+    },
+    {
+      "name": "NewsBlur",
+      "kind": "swift-package",
+      "root": "Modules/NewsBlur",
+      "manifest": "Modules/NewsBlur/Package.swift",
+      "source_roots": ["Modules/NewsBlur/Sources/NewsBlur", "Modules/NewsBlur/Tests/NewsBlurTests"],
+      "depends_on": ["Secrets", "RSWeb", "RSParser", "RSCore"],
+      "config": {}
+    },
+    {
+      "name": "RSCore",
+      "kind": "swift-package",
+      "root": "Modules/RSCore",
+      "manifest": "Modules/RSCore/Package.swift",
+      "source_roots": [
+        "Modules/RSCore/Sources/RSCore",
+        "Modules/RSCore/Sources/RSCoreObjC",
+        "Modules/RSCore/Sources/RSCoreResources",
+        "Modules/RSCore/Tests/RSCoreTests"
+      ],
+      "depends_on": [],
+      "config": {
+        "include_dirs": ["Modules/RSCore/Sources/RSCoreObjC/include"]
+      }
+    },
+    {
+      "name": "RSDatabase",
+      "kind": "swift-package",
+      "root": "Modules/RSDatabase",
+      "manifest": "Modules/RSDatabase/Package.swift",
+      "source_roots": [
+        "Modules/RSDatabase/Sources/RSDatabase",
+        "Modules/RSDatabase/Sources/RSDatabaseObjC",
+        "Modules/RSDatabase/Tests/RSDatabaseTests"
+      ],
+      "depends_on": [],
+      "config": {
+        "include_dirs": ["Modules/RSDatabase/Sources/RSDatabaseObjC/include"]
+      }
+    },
+    {
+      "name": "RSParser",
+      "kind": "swift-package",
+      "root": "Modules/RSParser",
+      "manifest": "Modules/RSParser/Package.swift",
+      "source_roots": ["Modules/RSParser/Sources/RSParser", "Modules/RSParser/Tests/RSParserTests"],
+      "depends_on": ["RSCore"],
+      "config": {}
+    },
+    {
+      "name": "RSTree",
+      "kind": "swift-package",
+      "root": "Modules/RSTree",
+      "manifest": "Modules/RSTree/Package.swift",
+      "source_roots": ["Modules/RSTree/Sources/RSTree"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "RSWeb",
+      "kind": "swift-package",
+      "root": "Modules/RSWeb",
+      "manifest": "Modules/RSWeb/Package.swift",
+      "source_roots": ["Modules/RSWeb/Sources/RSWeb", "Modules/RSWeb/Tests/RSWebTests"],
+      "depends_on": ["RSParser", "RSCore"],
+      "config": {}
+    },
+    {
+      "name": "Secrets",
+      "kind": "swift-package",
+      "root": "Modules/Secrets",
+      "manifest": "Modules/Secrets/Package.swift",
+      "source_roots": ["Modules/Secrets/Sources/Secrets"],
+      "depends_on": ["ErrorLog", "RSCore"],
+      "config": {}
+    },
+    {
+      "name": "SyncDatabase",
+      "kind": "swift-package",
+      "root": "Modules/SyncDatabase",
+      "manifest": "Modules/SyncDatabase/Package.swift",
+      "source_roots": ["Modules/SyncDatabase/Sources/SyncDatabase", "Modules/SyncDatabase/Tests/SyncDatabaseTests"],
+      "depends_on": ["Articles", "RSCore", "RSDatabase"],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig#SWIFT_VERSION"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/Account/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/ActivityLog/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/Articles/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/ArticlesDatabase/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/CloudKitSync/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/ErrorLog/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/FeedFinder/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/HTMLMetadata/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/Images/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/NewsBlur/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/RSCore/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/RSDatabase/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/RSParser/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/RSTree/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/RSWeb/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/Secrets/Package.swift"},
+    {"tool": "swift", "version": "6.2", "declared_in": "Modules/SyncDatabase/Package.swift"},
+    {"tool": "xcode", "version": "26.6", "declared_in": ".github/workflows/ci.yml#macos-tests"},
+    {"tool": "xcode", "version": "26.6", "declared_in": ".github/workflows/ci.yml#ios-simulator-tests"}
+  ],
+  "dependencies": [
+    {
+      "unit": "NetNewsWire",
+      "name": "Sparkle",
+      "declared": ">=2.9.5 <3.0.0",
+      "resolved": "2.9.5",
+      "scope": "runtime",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj"
+    },
+    {
+      "unit": "NetNewsWire",
+      "name": "plcrashreporter",
+      "declared": ">=1.8.1 <2.0.0",
+      "resolved": "1.12.2",
+      "scope": "runtime",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj"
+    },
+    {
+      "unit": "NetNewsWire",
+      "name": "Zip",
+      "declared": "bca30f6d6c7d37cbc4aa8f6b0002e281dcc36195",
+      "resolved": "bca30f6d6c7d37cbc4aa8f6b0002e281dcc36195",
+      "scope": "runtime",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj"
+    },
+    {
+      "unit": "NetNewsWire-iOS",
+      "name": "Zip",
+      "declared": "bca30f6d6c7d37cbc4aa8f6b0002e281dcc36195",
+      "resolved": "bca30f6d6c7d37cbc4aa8f6b0002e281dcc36195",
+      "scope": "runtime",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj"
+    },
+    {
+      "unit": "RSParser",
+      "name": "Tidemark",
+      "declared": ">=1.0.0 <2.0.0",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "Modules/RSParser/Package.swift"
+    }
+  ],
+  "frameworks": [
+    {"name": "AppKit", "unit": "NetNewsWire", "evidence": "Mac/AppDelegate.swift#L9"},
+    {"name": "SwiftUI", "unit": "NetNewsWire", "evidence": "Mac/Preferences/Accounts/AddAccountsView.swift"},
+    {"name": "WebKit", "unit": "NetNewsWire", "evidence": "Mac/MainWindow/Detail/DetailWebViewController.swift"},
+    {"name": "Sparkle", "unit": "NetNewsWire", "evidence": "Mac/AppDelegate.swift#L22"},
+    {"name": "PLCrashReporter", "unit": "NetNewsWire", "evidence": "Mac/AppDelegate.swift#L21"},
+    {"name": "UserNotifications", "unit": "NetNewsWire", "evidence": "Mac/AppDelegate.swift#L10"},
+    {"name": "UIKit", "unit": "NetNewsWire-iOS", "evidence": "iOS/AppDelegate.swift#L9"},
+    {"name": "SwiftUI", "unit": "NetNewsWire-iOS", "evidence": "iOS/Settings/SettingsView.swift"},
+    {"name": "WebKit", "unit": "NetNewsWire-iOS", "evidence": "iOS/Article/WebViewController.swift"},
+    {"name": "WidgetKit", "unit": "NetNewsWire-iOS", "evidence": "iOS/AppDelegate.swift#L12"},
+    {"name": "BackgroundTasks", "unit": "NetNewsWire-iOS", "evidence": "iOS/AppDelegate.swift#L10"},
+    {"name": "AppIntents", "unit": "NetNewsWire-iOS", "evidence": "iOS/AppIntents/AddFeedAppIntent.swift#L10"},
+    {"name": "UserNotifications", "unit": "NetNewsWire-iOS", "evidence": "Shared/UserNotifications/UserNotificationManager.swift#L12"},
+    {"name": "SafariServices", "unit": "Subscribe to Feed", "evidence": "Mac/SafariExtension/SafariExtensionHandler.swift#L9"},
+    {"name": "AppKit", "unit": "NetNewsWire Share Extension", "evidence": "Mac/ShareExtension/ShareViewController.swift#L9"},
+    {"name": "UIKit", "unit": "NetNewsWire iOS Share Extension", "evidence": "iOS/ShareExtension/ShareViewController.swift#L9"},
+    {"name": "WidgetKit", "unit": "NetNewsWire iOS Widget Extension", "evidence": "Widget/WidgetBundle.swift#L92"},
+    {"name": "SwiftUI", "unit": "NetNewsWire iOS Widget Extension", "evidence": "Widget/WidgetBundle.swift"},
+    {"name": "CloudKit", "unit": "Account", "evidence": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift#L115"},
+    {"name": "AuthenticationServices", "unit": "Account", "evidence": "Modules/Account/Sources/Account/Feedly/OAuthAccountAuthorizationOperation.swift#L10"},
+    {"name": "CloudKit", "unit": "CloudKitSync", "evidence": "Modules/CloudKitSync/Sources/CloudKitSync/CloudKitZone.swift"},
+    {"name": "XCTest", "unit": "NetNewsWireTests", "evidence": "Tests/NetNewsWireTests/ScriptingTests/AppleScriptXCTestCase.swift"},
+    {"name": "Swift Testing", "unit": "NetNewsWireTests", "evidence": "Tests/NetNewsWireTests/ArticleSorterTests.swift"},
+    {"name": "Swift Testing", "unit": "NetNewsWire-iOSTests", "evidence": "Tests/NetNewsWire-iOSTests/ActivityItemSourceTests.swift"},
+    {"name": "XCTest", "unit": "Account", "evidence": "Modules/Account/Tests/AccountTests/AccountCredentialsTest.swift"},
+    {"name": "Swift Testing", "unit": "Account", "evidence": "Modules/Account/Tests/AccountTests/AccountManagerDuplicateEndpointTests.swift"},
+    {"name": "Swift Testing", "unit": "ActivityLog", "evidence": "Modules/ActivityLog/Tests/ActivityLogTests/ActivityLogTests.swift"},
+    {"name": "Swift Testing", "unit": "Articles", "evidence": "Modules/Articles/Tests/ArticlesTests/AttachmentTests.swift"},
+    {"name": "Swift Testing", "unit": "ArticlesDatabase", "evidence": "Modules/ArticlesDatabase/Tests/ArticlesDatabaseTests/ArticleUpdateTests.swift"},
+    {"name": "XCTest", "unit": "CloudKitSync", "evidence": "Modules/CloudKitSync/Tests/CloudKitSyncTests/CloudKitSyncTests.swift"},
+    {"name": "Swift Testing", "unit": "ErrorLog", "evidence": "Modules/ErrorLog/Tests/ErrorLogTests/ErrorLogDatabaseTests.swift"},
+    {"name": "XCTest", "unit": "FeedFinder", "evidence": "Modules/FeedFinder/Tests/FeedFinderTests/FeedFinderTests.swift"},
+    {"name": "Swift Testing", "unit": "Images", "evidence": "Modules/Images/Tests/ImagesTests/ArticleThumbnailFinderTests.swift"},
+    {"name": "XCTest", "unit": "NewsBlur", "evidence": "Modules/NewsBlur/Tests/NewsBlurTests/NewsBlurTests.swift"},
+    {"name": "Swift Testing", "unit": "NewsBlur", "evidence": "Modules/NewsBlur/Tests/NewsBlurTests/NewsBlurStoryTests.swift"},
+    {"name": "XCTest", "unit": "RSCore", "evidence": "Modules/RSCore/Tests/RSCoreTests/CollapsingWhitespacePerformanceTests.swift"},
+    {"name": "Swift Testing", "unit": "RSCore", "evidence": "Modules/RSCore/Tests/RSCoreTests/CGImageLuminanceTests.swift"},
+    {"name": "Swift Testing", "unit": "RSDatabase", "evidence": "Modules/RSDatabase/Tests/RSDatabaseTests/DatabaseTests.swift"},
+    {"name": "XCTest", "unit": "RSParser", "evidence": "Modules/RSParser/Tests/RSParserTests/Feeds/FeedParserTypePerformanceTests.swift"},
+    {"name": "Swift Testing", "unit": "RSParser", "evidence": "Modules/RSParser/Tests/RSParserTests/Feeds/FeedParserTypeTests.swift"},
+    {"name": "XCTest", "unit": "RSWeb", "evidence": "Modules/RSWeb/Tests/RSWebTests/DictionaryTests.swift"},
+    {"name": "Swift Testing", "unit": "RSWeb", "evidence": "Modules/RSWeb/Tests/RSWebTests/DownloadSession429Tests.swift"},
+    {"name": "Swift Testing", "unit": "SyncDatabase", "evidence": "Modules/SyncDatabase/Tests/SyncDatabaseTests/SyncStatusTableTests.swift"}
+  ],
+  "services": [
+    {"name": "SQLite", "kind": "database", "evidence": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift#L452"},
+    {"name": "Apple CloudKit", "kind": "sync", "evidence": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift#L115"},
+    {"name": "Feedbin", "kind": "sync", "evidence": "Modules/Account/Sources/Account/Feedbin/FeedbinAPICaller.swift#L33"},
+    {"name": "Feedbin Article Extractor", "kind": "api", "evidence": "Shared/Article Extractor/ArticleExtractor.swift#L39"},
+    {"name": "Feedly", "kind": "sync", "evidence": "Modules/Account/Sources/Account/Feedly/FeedlyAPICaller.swift#L53"},
+    {"name": "Miniflux", "kind": "sync", "evidence": "Modules/Account/Sources/Account/Miniflux/MinifluxAPICaller.swift#L52"},
+    {"name": "NewsBlur", "kind": "sync", "evidence": "Modules/NewsBlur/Sources/NewsBlur/NewsBlurAPICaller.swift#L17"},
+    {"name": "FreshRSS", "kind": "sync", "evidence": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift#L12"},
+    {"name": "Inoreader", "kind": "sync", "evidence": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift#L20"},
+    {"name": "BazQux", "kind": "sync", "evidence": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift#L22"},
+    {"name": "The Old Reader", "kind": "sync", "evidence": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift#L24"},
+    {"name": "Ranchero Crash Reporter", "kind": "telemetry", "evidence": "Mac/CrashReporter/CrashReporter.swift#L49"},
+    {"name": "Ranchero Software Appcast", "kind": "updates", "evidence": "Mac/Resources/Info.plist#L81"}
+  ],
+  "connections": [
+    {
+      "kind": "url-scheme",
+      "key": "feed:",
+      "provided_by": ["NetNewsWire", "NetNewsWire-iOS"],
+      "used_by": ["Subscribe to Feed"],
+      "evidence": ["Mac/SafariExtension/SafariExtensionHandler.swift#L24", "Mac/Scripting/AppDelegate+Scriptability.swift#L46", "iOS/SceneDelegate.swift#L146"]
+    },
+    {
+      "kind": "shared-file",
+      "key": "extension_containers.plist",
+      "provided_by": ["NetNewsWire", "NetNewsWire-iOS"],
+      "used_by": ["NetNewsWire Share Extension", "NetNewsWire iOS Share Extension"],
+      "evidence": ["Shared/ShareExtension/ExtensionContainersFile.swift#L23", "Mac/ShareExtension/ShareViewController.swift#L39", "iOS/ShareExtension/ShareViewController.swift"]
+    },
+    {
+      "kind": "shared-file",
+      "key": "extension_feed_add_request.plist",
+      "provided_by": ["NetNewsWire Share Extension", "NetNewsWire iOS Share Extension"],
+      "used_by": ["NetNewsWire", "NetNewsWire-iOS"],
+      "evidence": ["Shared/ShareExtension/ExtensionFeedAddRequestFile.swift#L23", "Mac/AppDelegate.swift#L247", "iOS/AppDelegate.swift#L105"]
+    },
+    {
+      "kind": "shared-file",
+      "key": "widget-data.json",
+      "provided_by": ["NetNewsWire-iOS"],
+      "used_by": ["NetNewsWire iOS Widget Extension"],
+      "evidence": ["Shared/Widget/WidgetDataEncoder.swift#L39", "Widget/TimelineProvider.swift#L16"]
+    },
+    {
+      "kind": "url-scheme",
+      "key": "nnw://",
+      "provided_by": ["NetNewsWire-iOS"],
+      "used_by": ["NetNewsWire iOS Widget Extension"],
+      "evidence": ["Shared/Widget/WidgetDeepLinks.swift", "iOS/SceneDelegate.swift#L155"]
+    }
+  ],
+  "needs": {"container": false, "reason": ""},
+  "traps": [
+    "Xcode 16 fileSystemSynchronizedGroups share Mac/, iOS/, Shared/, Widget/, and Tests/ across multiple xcode-target units using PBXFileSystemSynchronizedBuildFileExceptionSet membershipExceptions rather than PBXBuildFile lists.",
+    "17 local Swift packages live under Modules/ without a root Package.swift or workspace manifest; they cross-reference each other via relative .package(path:) declarations and are linked into Xcode targets in project.pbxproj.",
+    "Modules/Secrets/Sources/Secrets/SecretKey.swift is gitignored and generated at build time from SecretKey.swift.gyb by buildscripts/updateSecrets.sh (invoked in Xcode scheme PreActions and CI) using vendored buildscripts/gyb.py.",
+    "xcconfig/ files optionally include ../../SharedXcodeSettings/ProjectSettings.xcconfig and DeveloperSettings.xcconfig outside the repository (created locally by setup.sh); CI overrides signing via .github/macos-ci-no-signing.xcconfig and .github/ios-ci-no-signing.xcconfig.",
+    "Modules/RSDatabase/Sources/RSDatabaseObjC vendors FMDB (FMDatabase, FMDatabaseAdditions, FMResultSet) directly alongside Ranchero extensions.",
+    "NetNewsWire.xctestplan and NetNewsWire-CI.xctestplan omit CloudKitSyncTests and NewsBlurTests (and CI also omits ImagesTests and ScriptingTests) even though those test targets exist in Modules/.",
+    "The Windows sparse checkout omits AppStore/NetNewsWire7/Screenshots/ because upstream screenshot folder names contain double-quote characters (e.g. 6.1\") rejected by NTFS; AppStore/NetNewsWire7/AppStoreText.md remains present.",
+    "Several source folders and scheme/theme names contain spaces (Shared/Article Extractor, Shared/Article Rendering, Widget/Widget Views, NetNewsWire iOS Share Extension.xcscheme)."
+  ],
+  "cases": [
+    "independent-units",
+    "targets-as-units",
+    "file-in-several-units",
+    "inherited-settings",
+    "build-variants",
+    "platform-sdk",
+    "locked-versions",
+    "internal-link",
+    "git-dependency",
+    "ambiguous-extension",
+    "shebang-only",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "build-generates-code",
+    "missing-file",
+    "saas-service",
+    "framework-from-files",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

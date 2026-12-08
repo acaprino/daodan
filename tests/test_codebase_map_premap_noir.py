@@ -79,8 +79,9 @@ def test_only_a_repeat_of_the_same_disabled_container_skips_the_premap(tmp_path,
     entry_points.write(manifest, sources, pipeline._runner(manifest))
     calls, run = recorder(state="gap")
     with patch.object(container, "run_commands", run):
-        # An explicitly supplied engine does not use the default engine setting.
-        entry_points.ensure(manifest, sources, container_runner.runner(manifest, engine="daodan"))
+        # An engine the caller supplies is not the default one, which DAODAN_CONTAINER=off turns off: its runner runs.
+        supplied = container.Engine("fake", ("x",))
+        entry_points.ensure(manifest, sources, container_runner.runner(manifest, engine=supplied))
     assert len(calls) == 1
     entry_points.write(manifest, sources, pipeline._runner(manifest))
     def custom(commands):
@@ -104,6 +105,19 @@ def test_a_noir_server_action_is_no_entry_and_no_route_of_the_flows(tmp_path):
         ("/api/pay", "http", "rotta"), ("/pay", "server-action", "nessun ingresso")]
     links = flows.cached_links(manifest, [])
     assert [(e["path"], e["symbol"]) for e in links["entries"]] == [("/api/pay", "app/api/pay/route.ts::POST")]
+
+
+def test_new_premap_toolchains_invalidate_entry_points(tmp_path):
+    from daodan.core import premap
+    from daodan.core.entry_points import noir
+    _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})
+    entry_points.write(manifest, sources=(noir,), runner=lambda _commands: [
+        {"root": "/work", "returncode": 0, "stdout": '{"endpoints": []}', "stderr": ""}])
+    assert entry_points.state(manifest, sources=(noir,))["state"] == "fresh"
+    record = premap.load_record(manifest)
+    record["toolchains"] = [{"tool": "node", "version": "22"}]
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    assert entry_points.state(manifest, sources=(noir,))["state"] == "stale"
 
 
 def test_a_premap_made_with_the_old_noir_marker_is_stale(tmp_path):

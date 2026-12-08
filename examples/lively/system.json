@@ -1,0 +1,897 @@
+{
+  "case": "lively",
+  "root": "lively",
+  "scope": "sistema",
+  "commit": "25a0a5f4ed1988ff42117d3a17feb321062237fe",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Lively Wallpaper",
+      "type": "applicazione",
+      "what": "Lively renders animated backgrounds on a Windows desktop.",
+      "proof": [
+        {
+          "at": "src/installer/Script_x64.iss:4",
+          "has": "Lively Wallpaper"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "Desktop user",
+      "type": "attore",
+      "what": "The user chooses wallpaper, display and application settings through WinUI or the supported command-line controls.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.UI.WinUI/Views/Pages/LibraryView.xaml.cs:71",
+          "has": "desktopCore.SetWallpaper(obj, monitor)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "WPF desktop core",
+      "type": "applicazione",
+      "what": "WPF process owns desktop integration, display-aware layout, restore and suspend handling.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively/Lively.csproj:6",
+          "has": "<UseWPF>true</UseWPF>"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively/App.xaml.cs",
+        "src/Lively/Lively/Core",
+        "src/Lively/Lively/Services"
+      ],
+      "inside": "Lively Wallpaper"
+    },
+    {
+      "name": "WinUI desktop app",
+      "type": "applicazione",
+      "what": "Separate WinUI process provides the library, gallery and settings.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:11",
+          "has": "<UseWinUI>true</UseWinUI>"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.UI.WinUI/App.xaml.cs",
+        "src/Lively/Lively.UI.WinUI/Views"
+      ],
+      "inside": "Lively Wallpaper"
+    },
+    {
+      "name": "Windows desktop",
+      "type": "dispositivo",
+      "what": "Windows desktop and attached displays host positioned wallpaper windows.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536",
+          "has": "TryAttachToDesktop(handle)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "UI process launcher",
+      "type": "funzionalità",
+      "what": "Launches the front end and can signal an already-running UI process.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively/Services/RunnerService.cs:182",
+          "has": "processUI.Start()"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively/Services/RunnerService.cs"
+      ],
+      "inside": "WPF desktop core"
+    },
+    {
+      "name": "Named-pipe gRPC",
+      "type": "funzionalità",
+      "what": "The WinUI and CLI clients connect to the core gRPC service over a local named pipe. It binds commands, display, settings, wallpaper and update services.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively/App.xaml.cs:275",
+          "has": "new NamedPipeServer("
+        }
+      ],
+      "members": [
+        "src/Lively/Lively/RPC",
+        "src/Lively/Lively.Grpc.Common/Proto",
+        "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs"
+      ],
+      "inside": "WPF desktop core"
+    },
+    {
+      "name": "Command-line helper",
+      "type": "funzionalità",
+      "what": "CLI program forwards supported UI and wallpaper control requests to the running core.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Utility.Commandline/Program.cs:15",
+          "has": "ParseArguments<AppOptions, SetWallpaperOptions"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.Utility.Commandline/Program.cs"
+      ],
+      "inside": "Lively Wallpaper"
+    },
+    {
+      "name": "Renderer selection",
+      "type": "funzionalità",
+      "what": "Selects a renderer implementation by wallpaper type and playback settings.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively/Factories/WallpaperPluginFactory.cs:45",
+          "has": "switch (model.LivelyInfo.Type)"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively/Factories/WallpaperPluginFactory.cs"
+      ],
+      "inside": "WPF desktop core"
+    },
+    {
+      "name": "WebView2 player",
+      "type": "applicazione",
+      "what": "Separate WebView2 process renders web wallpaper content. The core sends playback messages through redirected process input.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Player.WebView2/Form1.cs:149",
+          "has": "webView.EnsureCoreWebView2Async(env)"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.Player.WebView2/Form1.cs",
+        "src/Lively/Lively/Core/Wallpapers/WebWebView2.cs"
+      ],
+      "inside": "Lively Wallpaper"
+    },
+    {
+      "name": "Video renderers",
+      "type": "funzionalità",
+      "what": "Video playback uses the selected backend, such as a staged mpv process or the WMF player.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively/Factories/WallpaperPluginFactory.cs:80",
+          "has": "new VideoWmfProcess("
+        }
+      ],
+      "members": [
+        "src/Lively/Lively/Core/Wallpapers/VideoMpvPlayer.cs",
+        "src/Lively/Lively/Core/Wallpapers/VideoWmfProcess.cs",
+        "src/Lively/Lively.Player.Wmf/MainWindow.xaml.cs"
+      ],
+      "inside": "Lively Wallpaper"
+    },
+    {
+      "name": "Lively settings and display layout",
+      "type": "filesystem",
+      "what": "Per-user JSON includes startup settings and the most recent display-to-wallpaper layout.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Common/Constants.cs:20",
+          "has": "\"WallpaperLayout.json\""
+        }
+      ],
+      "members": [
+        "src/Lively/Lively/Services/UserSettingsService.cs",
+        "src/Lively/Lively.Common/Constants.cs"
+      ],
+      "inside": "WPF desktop core"
+    },
+    {
+      "name": "Wallpaper library panel",
+      "type": "schermata",
+      "what": "Displays local wallpaper entries and uses the selected item and monitor to request playback.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.UI.WinUI/Views/Pages/LibraryView.xaml.cs:71",
+          "has": "desktopCore.SetWallpaper(obj, monitor)"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.UI.WinUI/Views/Pages/LibraryView.xaml.cs",
+        "src/Lively/Lively.UI.Shared/ViewModels/LibraryViewModel.cs"
+      ],
+      "inside": "WinUI desktop app"
+    },
+    {
+      "name": "Wallpaper library metadata",
+      "type": "filesystem",
+      "what": "Wallpaper projects use a LivelyInfo.json metadata file in their library directory.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Common/Factories/WallpaperLibraryFactory.cs:21",
+          "has": "JsonStorage<LivelyInfoModel>.LoadData("
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.Common/Factories/WallpaperLibraryFactory.cs"
+      ],
+      "inside": "Lively Wallpaper"
+    },
+    {
+      "name": "Release checker",
+      "type": "funzionalità",
+      "what": "Installer builds check available application versions through published GitHub releases.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Common.Services/GithubUpdaterService.cs:115",
+          "has": "GithubUtil.GetLatestRelease(userName, repositoryName)"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.Common.Services/GithubUpdaterService.cs"
+      ],
+      "inside": "WPF desktop core"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "External GitHub release metadata queried by the update service.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Common/Helpers/GithubUtil.cs:18",
+          "has": "client.Repository.Release.GetAll("
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Published release metadata",
+      "mode": "HTTPS via Octokit",
+      "registry": "github"
+    },
+    {
+      "name": "Wallpaper gallery",
+      "type": "schermata",
+      "what": "Optional wallpaper gallery uses a gallery client; account actions use supported identity providers.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:201",
+          "has": "SearchWallpapers(SearchQuery searchQuery)"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.Gallery.Client/GalleryClient.cs",
+        "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GalleryView.xaml",
+        "src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs"
+      ],
+      "inside": "WinUI desktop app"
+    },
+    {
+      "name": "Lively Gallery API",
+      "type": "servizio o API",
+      "what": "External gallery supplies wallpaper search results and optional account functions.",
+      "proof": [
+        {
+          "at": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:211",
+          "has": "new HttpRequestMessage(HttpMethod.Get, uri)"
+        }
+      ],
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Wallpaper catalogue and optional account service",
+      "mode": "HTTPS client"
+    },
+    {
+      "name": "Build and packaging",
+      "type": "funzionalità",
+      "what": "The Visual Studio solution builds the projects. The x64 desktop installer and the WinUI MSIX path package staged outputs.",
+      "proof": [
+        {
+          "at": "src/installer/Script_x64.iss:1",
+          "has": "Inno Setup"
+        }
+      ],
+      "members": [
+        "src/Lively/Lively.sln",
+        "src/installer/Script_x64.iss",
+        "src/Lively/Lively.UI.WinUI/Directory.Build.props",
+        "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      ],
+      "inside": "Lively Wallpaper"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Start the desktop application",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Desktop user",
+        "WPF desktop core",
+        "Named-pipe gRPC",
+        "Lively settings and display layout",
+        "UI process launcher",
+        "WinUI desktop app"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "WPF desktop core",
+          "kind": "attiva",
+          "data": "Open the installed application",
+          "cite": "src/Lively/Lively/App.xaml:2",
+          "has": "x:Class=\"Lively.App\""
+        },
+        {
+          "from": "WPF desktop core",
+          "to": "Named-pipe gRPC",
+          "kind": "attiva",
+          "data": "Start the named pipe server and bind desktop commands",
+          "cite": "src/Lively/Lively/App.xaml.cs:281",
+          "has": "server.Start()"
+        },
+        {
+          "from": "Lively settings and display layout",
+          "to": "WPF desktop core",
+          "kind": "legge",
+          "data": "Read the installed display layout and settings",
+          "cite": "src/Lively/Lively/Services/UserSettingsService.cs:30",
+          "has": "Load<List<WallpaperLayoutModel>>()"
+        },
+        {
+          "from": "WPF desktop core",
+          "to": "UI process launcher",
+          "kind": "chiama",
+          "data": "Display the user interface when requested",
+          "cite": "src/Lively/Lively/App.xaml.cs:183",
+          "has": "Services.GetRequiredService<IRunnerService>().ShowUI()"
+        },
+        {
+          "from": "UI process launcher",
+          "to": "WinUI desktop app",
+          "kind": "attiva",
+          "data": "Start the separate WinUI executable",
+          "cite": "src/Lively/Lively/Services/RunnerService.cs:182",
+          "has": "processUI.Start()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Open the installed Lively application."
+        }
+      ],
+      "effects": [
+        {
+          "node": "WinUI desktop app",
+          "what": "WinUI starts separately and the WPF core owns the wallpaper session."
+        }
+      ]
+    },
+    {
+      "name": "Apply a wallpaper to a display",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Wallpaper library metadata",
+        "Wallpaper library panel",
+        "Named-pipe gRPC",
+        "WPF desktop core",
+        "Renderer selection",
+        "WebView2 player",
+        "Video renderers",
+        "Windows desktop",
+        "Lively settings and display layout"
+      ],
+      "arrows": [
+        {
+          "from": "Wallpaper library metadata",
+          "to": "Wallpaper library panel",
+          "kind": "legge",
+          "data": "Load wallpaper project metadata",
+          "cite": "src/Lively/Lively.Common/Factories/WallpaperLibraryFactory.cs:21",
+          "has": "JsonStorage<LivelyInfoModel>.LoadData("
+        },
+        {
+          "from": "Wallpaper library panel",
+          "to": "Named-pipe gRPC",
+          "kind": "chiama",
+          "data": "Send selected wallpaper and monitor to the core",
+          "cite": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:66",
+          "has": "client.SetWallpaperAsync(request)"
+        },
+        {
+          "from": "Named-pipe gRPC",
+          "to": "WPF desktop core",
+          "kind": "chiama",
+          "data": "Dispatch wallpaper application to the selected or primary monitor",
+          "cite": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:79",
+          "has": "desktopCore.SetWallpaperAsync(lm, display ?? displayManager.PrimaryDisplayMonitor)"
+        },
+        {
+          "from": "WPF desktop core",
+          "to": "Renderer selection",
+          "kind": "chiama",
+          "data": "Create a renderer for the wallpaper type and arrangement",
+          "cite": "src/Lively/Lively/Core/WinDesktopCore.cs:319",
+          "has": "wallpaperFactory.CreateWallpaper("
+        },
+        {
+          "from": "Renderer selection",
+          "to": "WebView2 player",
+          "kind": "attiva",
+          "data": "Create the configured WebView2 renderer for web content",
+          "cite": "src/Lively/Lively/Factories/WallpaperPluginFactory.cs:63",
+          "has": "new WebWebView2("
+        },
+        {
+          "from": "Renderer selection",
+          "to": "Video renderers",
+          "kind": "attiva",
+          "data": "Choose the WMF process for the WMF video option",
+          "cite": "src/Lively/Lively/Factories/WallpaperPluginFactory.cs:80",
+          "has": "new VideoWmfProcess("
+        },
+        {
+          "from": "WPF desktop core",
+          "to": "Windows desktop",
+          "kind": "scrive",
+          "data": "Place and attach the renderer window to the selected desktop",
+          "cite": "src/Lively/Lively/Core/WinDesktopCore.cs:536",
+          "has": "TryAttachToDesktop(handle)"
+        },
+        {
+          "from": "WPF desktop core",
+          "to": "Lively settings and display layout",
+          "kind": "scrive",
+          "data": "Save the resulting wallpaper layout",
+          "cite": "src/Lively/Lively/Core/WinDesktopCore.cs:667",
+          "has": "userSettings.Save<List<WallpaperLayoutModel>>()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Wallpaper library panel",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select a local wallpaper and optionally choose a monitor."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Windows desktop",
+          "what": "The selected wallpaper is visible at the configured display bounds."
+        }
+      ]
+    },
+    {
+      "name": "Control the existing desktop session",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Command-line helper",
+        "Named-pipe gRPC",
+        "UI process launcher",
+        "WinUI desktop app"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Command-line helper",
+          "kind": "attiva",
+          "data": "Send a supported desktop control request",
+          "cite": "src/Lively/Lively.Utility.Commandline/Program.cs:15",
+          "has": "ParseArguments<AppOptions, SetWallpaperOptions"
+        },
+        {
+          "from": "Command-line helper",
+          "to": "Named-pipe gRPC",
+          "kind": "chiama",
+          "data": "Create a client when the core is running",
+          "cite": "src/Lively/Lively.Utility.Commandline/Program.cs:33",
+          "has": "new CommandsClient()"
+        },
+        {
+          "from": "Named-pipe gRPC",
+          "to": "UI process launcher",
+          "kind": "chiama",
+          "data": "Show the existing or new settings interface",
+          "cite": "src/Lively/Lively/RPC/CommandsServer.cs:35",
+          "has": "runner.ShowUI()"
+        },
+        {
+          "from": "UI process launcher",
+          "to": "WinUI desktop app",
+          "kind": "attiva",
+          "data": "Start the UI when it is absent",
+          "cite": "src/Lively/Lively/Services/RunnerService.cs:182",
+          "has": "processUI.Start()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Request the app window from the command line."
+        }
+      ],
+      "effects": [
+        {
+          "node": "WinUI desktop app",
+          "what": "The running core opens the user interface."
+        }
+      ]
+    },
+    {
+      "name": "Restore saved wallpaper layout",
+      "area": "dati dell'utente",
+      "types": [
+        "dati",
+        "tecnico"
+      ],
+      "nodes": [
+        "Lively settings and display layout",
+        "WPF desktop core",
+        "Renderer selection",
+        "Windows desktop"
+      ],
+      "arrows": [
+        {
+          "from": "Lively settings and display layout",
+          "to": "WPF desktop core",
+          "kind": "legge",
+          "data": "Read saved layout items",
+          "cite": "src/Lively/Lively/Services/UserSettingsService.cs:125",
+          "has": "JsonStorage<T>.LoadData(path)"
+        },
+        {
+          "from": "WPF desktop core",
+          "to": "Renderer selection",
+          "kind": "chiama",
+          "data": "Recreate background during restoration",
+          "cite": "src/Lively/Lively/Core/WinDesktopCore.cs:601",
+          "has": "SetWallpaperAsync(item.Model, item.Screen)"
+        },
+        {
+          "from": "WPF desktop core",
+          "to": "Windows desktop",
+          "kind": "scrive",
+          "data": "Attach the restored background",
+          "cite": "src/Lively/Lively/Core/WinDesktopCore.cs:536",
+          "has": "TryAttachToDesktop(handle)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "WPF desktop core",
+          "kind": "avvio di un processo",
+          "what": "Boot the core in its normal desktop mode."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Windows desktop",
+          "what": "Previously saved wallpapers are restored to the matching screens."
+        }
+      ]
+    },
+    {
+      "name": "Check application updates",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "WPF desktop core",
+        "Release checker",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "WPF desktop core",
+          "to": "Release checker",
+          "kind": "attiva",
+          "data": "Start the release check service",
+          "cite": "src/Lively/Lively/App.xaml.cs:217",
+          "has": "appUpdater.Start()"
+        },
+        {
+          "from": "Release checker",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Find published release information",
+          "cite": "src/Lively/Lively.Common/Helpers/GithubUtil.cs:18",
+          "has": "client.Repository.Release.GetAll("
+        }
+      ],
+      "entries": [
+        {
+          "node": "WPF desktop core",
+          "kind": "avvio di un processo",
+          "what": "An eligible desktop distribution starts the update service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Release checker",
+          "what": "Compares the returned release version with the running version."
+        }
+      ]
+    },
+    {
+      "name": "Browse the wallpaper gallery",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "WinUI desktop app",
+        "Wallpaper gallery",
+        "Lively Gallery API"
+      ],
+      "arrows": [
+        {
+          "from": "WinUI desktop app",
+          "to": "Wallpaper gallery",
+          "kind": "attiva",
+          "data": "Load gallery search through the gallery client",
+          "cite": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:201",
+          "has": "SearchWallpapers(SearchQuery searchQuery)"
+        },
+        {
+          "from": "Wallpaper gallery",
+          "to": "Lively Gallery API",
+          "kind": "chiama",
+          "data": "Request paginated wallpaper metadata",
+          "cite": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:211",
+          "has": "new HttpRequestMessage(HttpMethod.Get, uri)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Wallpaper gallery",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open a gallery search."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Wallpaper gallery",
+          "what": "Displays gallery results from the external catalogue."
+        }
+      ]
+    },
+    {
+      "name": "Sign in to the wallpaper gallery",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Wallpaper gallery",
+        "Lively Gallery API"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Wallpaper gallery",
+          "kind": "attiva",
+          "data": "Choose a supported sign-in provider",
+          "cite": "src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:42",
+          "has": "Authenticate(\"GOOGLE\")"
+        },
+        {
+          "from": "Wallpaper gallery",
+          "to": "Lively Gallery API",
+          "kind": "chiama",
+          "data": "Complete the gallery sign-in with the chosen external account",
+          "cite": "src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:73",
+          "has": "galleryClient.AuthenticateGoogleAsync(code)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Google or GitHub in the optional gallery login screen."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Wallpaper gallery",
+          "what": "The authorised gallery session becomes available for account features."
+        }
+      ]
+    },
+    {
+      "name": "Build the staged Windows distribution",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Build and packaging",
+        "WPF desktop core",
+        "WinUI desktop app"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Build the Windows solution using the supported x64 configuration",
+          "cite": "src/Lively/Lively.sln:46",
+          "has": "Debug|x64 = Debug|x64"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "WPF desktop core",
+          "kind": "scrive",
+          "data": "Copy staged core plugins to build output",
+          "cite": "src/Lively/Lively/Lively.csproj:30",
+          "has": "<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "WinUI desktop app",
+          "kind": "scrive",
+          "data": "Select unpackaged WinUI or MSIX build behavior",
+          "cite": "src/Lively/Lively.UI.WinUI/Directory.Build.props:3",
+          "has": "<IsMsixRelease>false</IsMsixRelease>"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Build the Windows solution with development tooling."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build and packaging",
+          "what": "The installer and Store paths package separately staged native assets and binaries."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": "src/Lively/Lively.Common.Services",
+      "manifest": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Common",
+      "manifest": "src/Lively/Lively.Common/Lively.Common.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Gallery.Client",
+      "manifest": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Grpc.Client",
+      "manifest": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Grpc.Common",
+      "manifest": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.ML",
+      "manifest": "src/Lively/Lively.ML/Lively.ML.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Models",
+      "manifest": "src/Lively/Lively.Models/Lively.Models.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Player.CefSharp",
+      "manifest": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Player.Vlc",
+      "manifest": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Player.WebView2",
+      "manifest": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Player.Wmf",
+      "manifest": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.UI.WinUI",
+      "manifest": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Utility.Commandline",
+      "manifest": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Utility.ConsoleDemo",
+      "manifest": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Utility.Screensaver",
+      "manifest": "src/Lively/Lively.Utility.Screensaver/Lively.Utility.Screensaver.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively.Utility.Watchdog",
+      "manifest": "src/Lively/Lively.Utility.Watchdog/Lively.Utility.Watchdog.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Lively/Lively",
+      "manifest": "src/Lively/Lively/Lively.csproj",
+      "kind": "dotnet-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Optional gallery account provisioning and external service configuration",
+      "why": "Desktop playback is local. The gallery client exposes the supported account providers but service operation is outside the solution."
+    }
+  ]
+}

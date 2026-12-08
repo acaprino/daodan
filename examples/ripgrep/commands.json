@@ -1,0 +1,1259 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "ripgrep",
+  "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "ci/ubuntu-install-packages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:125",
+      "has": "ci/ubuntu-install-packages",
+      "also_in": [
+        ".github/workflows/release.yml:162",
+        ".github/workflows/release.yml:324"
+      ],
+      "what": "Install Ubuntu system packages required for full CI test and release coverage (zsh, xz-utils, lz4, musl-tools, brotli, zstd, g++).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "wasm32-wasip1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:224",
+      "has": "rustup target add wasm32-wasip1",
+      "what": "Add the wasm32-wasip1 Rust compilation target for the Wasm CI build job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-deb",
+        "--version",
+        "3.8.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:335",
+      "has": "cargo install cargo-deb --version 3.8.0",
+      "what": "Install cargo-deb 3.8.0 before packaging the Debian release archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fuzz",
+      "root": "fuzz",
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-fuzz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:286",
+      "has": "cargo install cargo-fuzz",
+      "also_in": [
+        "fuzz/README.md:20"
+      ],
+      "what": "Install the cargo-fuzz subcommand required to run fuzz targets in fuzz/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:165",
+      "has": "build --verbose --workspace",
+      "what": "Build the ripgrep binary and all 9 workspace library crates in debug mode without PCRE2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose",
+        "--workspace",
+        "--features",
+        "pcre2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:168",
+      "has": "build --verbose --workspace --features pcre2",
+      "what": "Build ripgrep and all workspace crates with optional PCRE2 support enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:226",
+      "has": "cargo build --verbose",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "target",
+            "add",
+            "wasm32-wasip1"
+          ],
+          "declared_in": ".github/workflows/ci.yml:224"
+        }
+      ],
+      "what": "Build the root ripgrep package in the CI wasm job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose",
+        "--profile",
+        "release-lto",
+        "--features",
+        "pcre2"
+      ],
+      "env": {
+        "PCRE2_SYS_STATIC": "1",
+        "RUST_BACKTRACE": "1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:201",
+      "has": "--profile release-lto --features pcre2",
+      "what": "Build the stripped fat-LTO release rg binary with statically linked PCRE2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "deb",
+        "--profile",
+        "deb",
+        "--target",
+        "x86_64-unknown-linux-musl"
+      ],
+      "env": {
+        "PCRE2_SYS_STATIC": "1",
+        "RUST_BACKTRACE": "1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:372",
+      "has": "cargo deb --profile deb --target",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-deb",
+            "--version",
+            "3.8.0"
+          ],
+          "declared_in": ".github/workflows/release.yml:335"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--target",
+            "x86_64-unknown-linux-musl"
+          ],
+          "declared_in": ".github/workflows/release.yml:345"
+        }
+      ],
+      "what": "Build the static musl Debian .deb package containing rg, man page, and shell completions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:463",
+      "has": "cargo build --release",
+      "what": "Build an optimized release rg binary from source without PCRE2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--features",
+        "pcre2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:480",
+      "has": "cargo build --release --features 'pcre2'",
+      "what": "Build an optimized release rg binary with PCRE2 support enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fuzz",
+      "root": "fuzz",
+      "argv": [
+        "cargo",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:290",
+      "has": "cargo check",
+      "what": "Verify that the nested fuzz workspace and fuzz_glob target compile.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "fuzz",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-fuzz"
+          ],
+          "declared_in": ".github/workflows/ci.yml:286"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--verbose",
+        "--workspace",
+        "--features",
+        "pcre2"
+      ],
+      "env": {
+        "RUST_BACKTRACE": "1"
+      },
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:186",
+      "has": "test --verbose --workspace --features pcre2",
+      "what": "Run all unit and integration tests across the workspace with both default regex and PCRE2 engines.",
+      "in_daodan": "not measured",
+      "targets": [
+        "ripgrep",
+        "grep-cli",
+        "globset",
+        "ignore",
+        "grep-matcher",
+        "grep-pcre2",
+        "grep-printer",
+        "grep-regex",
+        "grep-searcher"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--verbose",
+        "--workspace"
+      ],
+      "env": {
+        "RUST_BACKTRACE": "1"
+      },
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:194",
+      "has": "test --verbose --workspace",
+      "what": "Run all unit and integration tests across the workspace without PCRE2 (used in cross-compilation CI builds).",
+      "in_daodan": "not measured",
+      "targets": [
+        "ripgrep",
+        "grep-cli",
+        "globset",
+        "ignore",
+        "grep-matcher",
+        "grep-pcre2",
+        "grep-printer",
+        "grep-regex",
+        "grep-searcher"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--all"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:513",
+      "has": "cargo test --all",
+      "what": "Run the documented full workspace test suite locally.",
+      "in_daodan": "not measured",
+      "targets": [
+        "ripgrep",
+        "grep-cli",
+        "globset",
+        "ignore",
+        "grep-matcher",
+        "grep-pcre2",
+        "grep-printer",
+        "grep-regex",
+        "grep-searcher"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "ci/test-complete"
+      ],
+      "runner": "zsh",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:203",
+      "has": "ci/test-complete",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--verbose",
+            "--workspace"
+          ],
+          "declared_in": ".github/workflows/ci.yml:165"
+        }
+      ],
+      "what": "Verify that zsh completion options in crates/core/flags/complete/rg.zsh match rg --help output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--bin",
+        "rg",
+        "flags::defs::tests::available_shorts",
+        "--",
+        "--nocapture"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:211",
+      "has": "flags::defs::tests::available_shorts",
+      "what": "Run the rg binary unit test that prints remaining unused short CLI flags.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "grep-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "crates/cli/Cargo.toml",
+        "--lib",
+        "print_hostname",
+        "--",
+        "--nocapture"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:207",
+      "has": "--manifest-path crates/cli/Cargo.toml",
+      "what": "Run the grep-cli hostname detection unit test and print the detected hostname.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "grep-cli",
+      "root": "crates/cli",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/cli/Cargo.toml:2",
+      "has": "name = \"grep-cli\"",
+      "evidence": "crates/cli/src/decompress.rs:647",
+      "what": "Run all unit tests of the grep-cli crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "globset",
+      "root": "crates/globset",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/globset/Cargo.toml:2",
+      "has": "name = \"globset\"",
+      "evidence": "crates/globset/src/lib.rs:1172",
+      "what": "Run all unit tests of the globset crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ignore",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "test",
+        "-p",
+        "ignore",
+        "--benches"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:266",
+      "has": "cargo +nightly test -p ignore --benches",
+      "what": "Compile and test the ignore crate benchmark harness on nightly Rust.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ignore",
+      "root": "crates/ignore",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/ignore/Cargo.toml:2",
+      "has": "name = \"ignore\"",
+      "evidence": "crates/ignore/tests/gitignore_skip_bom.rs:9",
+      "what": "Run all unit and integration tests of the ignore crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "grep-matcher",
+      "root": "crates/matcher",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/matcher/Cargo.toml:2",
+      "has": "name = \"grep-matcher\"",
+      "evidence": "crates/matcher/tests/test_matcher.rs:20",
+      "what": "Run all unit and integration tests of the grep-matcher crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "grep-pcre2",
+      "root": "crates/pcre2",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/pcre2/Cargo.toml:2",
+      "has": "name = \"grep-pcre2\"",
+      "evidence": "crates/pcre2/src/matcher.rs:434",
+      "what": "Run all unit tests of the grep-pcre2 crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "grep-printer",
+      "root": "crates/printer",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/printer/Cargo.toml:2",
+      "has": "name = \"grep-printer\"",
+      "evidence": "crates/printer/src/json.rs:941",
+      "what": "Run all unit tests of the grep-printer crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "grep-regex",
+      "root": "crates/regex",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/regex/Cargo.toml:2",
+      "has": "name = \"grep-regex\"",
+      "evidence": "crates/regex/src/ast.rs:18",
+      "what": "Run all unit tests of the grep-regex crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "grep-searcher",
+      "root": "crates/searcher",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/searcher/Cargo.toml:2",
+      "has": "name = \"grep-searcher\"",
+      "evidence": "crates/searcher/src/lines.rs:217",
+      "what": "Run all unit tests of the grep-searcher crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fuzz",
+      "root": "fuzz",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "run",
+        "fuzz_glob",
+        "--",
+        "-max_total_time=5"
+      ],
+      "runner": "cargo-fuzz",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "fuzz/README.md:46",
+      "has": "cargo fuzz run <target> -- -max_total_time=5",
+      "before": [
+        {
+          "root": "fuzz",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-fuzz"
+          ],
+          "declared_in": "fuzz/README.md:20"
+        }
+      ],
+      "what": "Run the globset libFuzzer target (fuzz_glob, declared with test = false in fuzz/Cargo.toml) for a bounded 5-second fuzzing pass.",
+      "in_daodan": "not measured",
+      "targets": [
+        "globset"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ripgrep",
+      "interface": "rg CLI",
+      "root": ".",
+      "argv": [
+        "./target/release/rg",
+        "--version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:464",
+      "has": "./target/release/rg --version",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release"
+          ],
+          "declared_in": "README.md:463"
+        }
+      ],
+      "what": "Run the compiled release rg binary to verify version and feature availability.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "Cargo.toml:31",
+      "has": "name = \"rg\"",
+      "what": "Runs the rg binary from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "grep",
+      "root": "crates/grep",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/grep/Cargo.toml:2",
+      "has": "name = \"grep\"",
+      "what": "Compiles the grep facade crate.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "RIPGREP_CONFIG_PATH",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/core/flags/config.rs:17",
+      "required": false,
+      "feature": "user default CLI arguments file",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "FAQ.md:458",
+          "how": "literal"
+        }
+      ],
+      "what": "File path to a ripgrep rc file whose non-comment lines are prepended to CLI arguments unless --no-config is passed."
+    },
+    {
+      "name": "RIPGREP_THREADS",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/core/flags/hiargs.rs:1376",
+      "required": false,
+      "feature": "default worker thread count",
+      "default_in": "crates/core/flags/hiargs.rs:1367",
+      "set_in": [],
+      "what": "Default number of search threads used when -j/--threads is not explicitly specified."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "units": [
+        "ripgrep",
+        "grep-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates/core/flags/defs.rs:727",
+        "crates/core/flags/hiargs.rs:351",
+        "crates/cli/src/wtr.rs:23"
+      ],
+      "required": false,
+      "feature": "disable ANSI color output",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "crates/core/flags/defs.rs:3113",
+          "how": "literal"
+        }
+      ],
+      "what": "When set to any value, disables automatic terminal colors via the termcolor library."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": [
+        "ripgrep",
+        "grep-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates/core/flags/defs.rs:724",
+        "crates/core/flags/hiargs.rs:351",
+        "crates/cli/src/wtr.rs:23"
+      ],
+      "required": false,
+      "feature": "terminal color capability detection",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "crates/core/flags/defs.rs:3113",
+          "how": "literal"
+        }
+      ],
+      "what": "Terminal type checked by termcolor; unset or TERM=dumb disables automatic color output."
+    },
+    {
+      "name": "WSL_DISTRO_NAME",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates/core/flags/hiargs.rs:1584",
+      "required": false,
+      "feature": "WSL hyperlink prefix expansion",
+      "default_in": null,
+      "set_in": [],
+      "what": "WSL distribution name used on Unix to populate the {wslprefix} variable in terminal hyperlink formats."
+    },
+    {
+      "name": "PWD",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates/core/flags/hiargs.rs:1481",
+      "required": false,
+      "feature": "fallback current working directory",
+      "default_in": "crates/core/flags/hiargs.rs:1477",
+      "set_in": [],
+      "what": "Fallback current working directory read if std::env::current_dir fails."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "grep-cli"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/cli/src/decompress.rs:568",
+      "required": false,
+      "feature": "decompressor, preprocessor, and hostname binary resolution",
+      "default_in": null,
+      "set_in": [],
+      "what": "System executable search path inspected to resolve decompression, --pre, and --hostname-bin binaries safely."
+    },
+    {
+      "name": "GIT_CONFIG_GLOBAL",
+      "secret": false,
+      "units": [
+        "ignore"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/ignore/src/gitignore.rs:663",
+      "required": false,
+      "feature": "custom global git config excludesFile lookup",
+      "default_in": "crates/ignore/src/gitignore.rs:688",
+      "set_in": [],
+      "what": "Overrides the path to the global git configuration file checked for core.excludesfile."
+    },
+    {
+      "name": "GIT_CONFIG_SYSTEM",
+      "secret": false,
+      "units": [
+        "ignore"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "crates/ignore/src/gitignore.rs:676",
+      "required": false,
+      "feature": "custom system git config excludesFile lookup",
+      "default_in": "crates/ignore/src/gitignore.rs:679",
+      "set_in": [],
+      "what": "Overrides /etc/gitconfig when searching for a system-level core.excludesfile."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "ignore"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "crates/ignore/src/gitignore.rs:697",
+        "crates/ignore/src/gitignore.rs:711"
+      ],
+      "required": false,
+      "feature": "XDG global git config and ignore file location",
+      "default_in": "crates/ignore/src/gitignore.rs:700",
+      "set_in": [],
+      "what": "Base config directory checked for git/config and default git/ignore when resolving global gitignore rules."
+    },
+    {
+      "name": "RIPGREP_BUILD_GIT_HASH",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "crates/core/flags/doc/version.rs:15",
+      "required": false,
+      "feature": "git commit revision in rg --version",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "build.rs:49",
+          "how": "reference"
+        }
+      ],
+      "what": "Compile-time environment variable emitted by build.rs to include the short git revision in rg --version output."
+    },
+    {
+      "name": "CARGO_CFG_TARGET_OS",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "build.rs:15",
+      "required": false,
+      "feature": "Windows MSVC manifest embedding",
+      "default_in": null,
+      "set_in": [],
+      "what": "Cargo build-script variable checked by build.rs to detect Windows targets."
+    },
+    {
+      "name": "CARGO_CFG_TARGET_ENV",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "build.rs:16",
+      "required": false,
+      "feature": "Windows MSVC manifest embedding",
+      "default_in": null,
+      "set_in": [],
+      "what": "Cargo build-script variable checked by build.rs to detect MSVC targets."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "crates/core/flags/doc/version.rs:14",
+      "required": false,
+      "feature": "version string in rg --version",
+      "default_in": "crates/core/flags/doc/version.rs:14",
+      "set_in": [],
+      "what": "Package version injected by Cargo and embedded in rg version strings."
+    },
+    {
+      "name": "CARGO_BIN_EXE_rg",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/util.rs:174",
+      "required": false,
+      "feature": "compiled rg binary path for integration tests",
+      "default_in": "tests/util.rs:176",
+      "set_in": [],
+      "what": "Path to the compiled rg binary supplied by cargo test to the integration test harness."
+    },
+    {
+      "name": "CROSS_RUNNER",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/util.rs:488",
+        "tests/util.rs:508"
+      ],
+      "required": false,
+      "feature": "cross-compilation QEMU test adjustment",
+      "default_in": null,
+      "set_in": [],
+      "what": "Detects execution under cross/QEMU in integration tests so host-dependent tests adjust behavior."
+    },
+    {
+      "name": "PCRE2_SYS_STATIC",
+      "secret": false,
+      "units": [
+        "grep-pcre2",
+        "ripgrep"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:76",
+        ".github/workflows/release.yml:315"
+      ],
+      "required": false,
+      "feature": "static PCRE2 C library linking",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:76",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:315",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:489",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library."
+    },
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:48",
+        ".github/workflows/release.yml:74"
+      ],
+      "required": false,
+      "feature": "Rust panic backtraces in CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:48",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:74",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:312",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables Rust panic backtraces during CI test and release builds."
+    },
+    {
+      "name": "RUSTDOCFLAGS",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/ci.yml:252",
+      "required": false,
+      "feature": "strict rustdoc warnings in CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:252",
+          "how": "literal"
+        }
+      ],
+      "what": "Passes -D warnings to rustdoc in the CI documentation check job."
+    },
+    {
+      "name": "TARGET_DIR",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": "ci/test-complete:21",
+      "required": false,
+      "feature": "custom Cargo target directory for zsh completion check",
+      "default_in": "ci/test-complete:21",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:42",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:68",
+          "how": "literal"
+        }
+      ],
+      "what": "Cargo target directory located by ci/test-complete and CI workflows."
+    },
+    {
+      "name": "_RG_COMPLETE_LIST_ARGS",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "crates/core/flags/complete/rg.zsh:29",
+        "crates/core/flags/complete/rg.zsh:371"
+      ],
+      "required": false,
+      "feature": "zsh completion argument dump mode",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "ci/test-complete:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Internal flag instructing crates/core/flags/complete/rg.zsh to list its _arguments specs for ci/test-complete."
+    },
+    {
+      "name": "CARGO_REGISTRY_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish.yml:22",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:22",
+          "how": "reference"
+        }
+      ],
+      "what": "Short-lived OIDC token minted by rust-lang/crates-io-auth-action to publish crates to crates.io."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:46",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:299",
+        ".github/workflows/release.yml:387"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:46",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:51",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:299",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:387",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token used by gh CLI to create draft releases and upload release archives and Debian packages."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "ripgrep has no user login or application authentication",
+      "why": "rg is a local command-line search tool and Rust library ecosystem with no accounts, sessions, or interactive authentication flows."
+    },
+    {
+      "class": "no_tests",
+      "unit": "grep",
+      "what": "No unit or integration tests in crates/grep",
+      "why": "crates/grep is a thin facade crate that only re-exports grep-cli, grep-matcher, grep-pcre2, grep-printer, grep-regex, and grep-searcher plus one example binary (crates/grep/examples/simplegrep.rs)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "ripgrep",
+      "what": "No debug launcher or IDE debug configuration is declared for rg",
+      "why": "The repository contains no .vscode/launch.json or native debugger script; debugging a compiled Rust CLI requires an external debugger such as rust-gdb or rust-lldb rather than a runtime attach flag."
+    },
+    {
+      "class": "other_kind",
+      "unit": "ripgrep",
+      "what": "Formatting, rustdoc, release publishing, release packaging, checksum, benchmark, and helper scripts outside the 5 command kinds: cargo fmt --all --check (.github/workflows/ci.yml:239), cargo doc --no-deps --document-private-items --workspace (.github/workflows/ci.yml:253), cargo publish -p $crate (.github/workflows/publish.yml:19), gh release create/upload (.github/workflows/release.yml:48,303,392), ci/sha256-releases, benchsuite/benchsuite, and scripts/copy-examples",
+      "why": "Formatting checks, API doc generation, release publishing/upload, benchmark comparison harnesses, and documentation example extraction fall outside tests, starts, builds, prepares, and debug."
+    },
+    {
+      "class": "other_kind",
+      "unit": "fuzz",
+      "what": "Fuzz target listing command: cargo fuzz list (fuzz/README.md:28)",
+      "why": "Listing available libFuzzer targets is an inspection utility outside the five command kinds."
+    }
+  ]
+}

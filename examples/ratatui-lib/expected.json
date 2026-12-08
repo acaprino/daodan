@@ -1,0 +1,1388 @@
+{
+  "languages": [
+    {
+      "path": "ratatui/src/init.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "examples/apps/hello-world/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "ratatui-crossterm/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "advanced-widget-impl",
+      "kind": "cargo-crate",
+      "root": "examples/apps/advanced-widget-impl",
+      "manifest": "examples/apps/advanced-widget-impl/Cargo.toml",
+      "source_roots": [
+        "examples/apps/advanced-widget-impl/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/advanced-widget-impl/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "async-github",
+      "kind": "cargo-crate",
+      "root": "examples/apps/async-github",
+      "manifest": "examples/apps/async-github/Cargo.toml",
+      "source_roots": [
+        "examples/apps/async-github/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/async-github/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "canvas",
+      "kind": "cargo-crate",
+      "root": "examples/apps/canvas",
+      "manifest": "examples/apps/canvas/Cargo.toml",
+      "source_roots": [
+        "examples/apps/canvas/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/canvas/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "chart",
+      "kind": "cargo-crate",
+      "root": "examples/apps/chart",
+      "manifest": "examples/apps/chart/Cargo.toml",
+      "source_roots": [
+        "examples/apps/chart/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/chart/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "color-explorer",
+      "kind": "cargo-crate",
+      "root": "examples/apps/color-explorer",
+      "manifest": "examples/apps/color-explorer/Cargo.toml",
+      "source_roots": [
+        "examples/apps/color-explorer/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/color-explorer/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "colors-rgb",
+      "kind": "cargo-crate",
+      "root": "examples/apps/colors-rgb",
+      "manifest": "examples/apps/colors-rgb/Cargo.toml",
+      "source_roots": [
+        "examples/apps/colors-rgb/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/colors-rgb/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "constraint-explorer",
+      "kind": "cargo-crate",
+      "root": "examples/apps/constraint-explorer",
+      "manifest": "examples/apps/constraint-explorer/Cargo.toml",
+      "source_roots": [
+        "examples/apps/constraint-explorer/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/constraint-explorer/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "constraints",
+      "kind": "cargo-crate",
+      "root": "examples/apps/constraints",
+      "manifest": "examples/apps/constraints/Cargo.toml",
+      "source_roots": [
+        "examples/apps/constraints/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/constraints/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "custom-widget",
+      "kind": "cargo-crate",
+      "root": "examples/apps/custom-widget",
+      "manifest": "examples/apps/custom-widget/Cargo.toml",
+      "source_roots": [
+        "examples/apps/custom-widget/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/custom-widget/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "demo",
+      "kind": "cargo-crate",
+      "root": "examples/apps/demo",
+      "manifest": "examples/apps/demo/Cargo.toml",
+      "source_roots": [
+        "examples/apps/demo/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/demo/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "demo2",
+      "kind": "cargo-crate",
+      "root": "examples/apps/demo2",
+      "manifest": "examples/apps/demo2/Cargo.toml",
+      "source_roots": [
+        "examples/apps/demo2/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/demo2/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "flex",
+      "kind": "cargo-crate",
+      "root": "examples/apps/flex",
+      "manifest": "examples/apps/flex/Cargo.toml",
+      "source_roots": [
+        "examples/apps/flex/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/flex/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "gauge",
+      "kind": "cargo-crate",
+      "root": "examples/apps/gauge",
+      "manifest": "examples/apps/gauge/Cargo.toml",
+      "source_roots": [
+        "examples/apps/gauge/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/gauge/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "hello-world",
+      "kind": "cargo-crate",
+      "root": "examples/apps/hello-world",
+      "manifest": "examples/apps/hello-world/Cargo.toml",
+      "source_roots": [
+        "examples/apps/hello-world/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/hello-world/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "hyperlink",
+      "kind": "cargo-crate",
+      "root": "examples/apps/hyperlink",
+      "manifest": "examples/apps/hyperlink/Cargo.toml",
+      "source_roots": [
+        "examples/apps/hyperlink/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/hyperlink/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "inline",
+      "kind": "cargo-crate",
+      "root": "examples/apps/inline",
+      "manifest": "examples/apps/inline/Cargo.toml",
+      "source_roots": [
+        "examples/apps/inline/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/inline/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "inline-resizable",
+      "kind": "cargo-crate",
+      "root": "examples/apps/inline-resizable",
+      "manifest": "examples/apps/inline-resizable/Cargo.toml",
+      "source_roots": [
+        "examples/apps/inline-resizable/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/inline-resizable/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "input-form",
+      "kind": "cargo-crate",
+      "root": "examples/apps/input-form",
+      "manifest": "examples/apps/input-form/Cargo.toml",
+      "source_roots": [
+        "examples/apps/input-form/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/input-form/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "minimal",
+      "kind": "cargo-crate",
+      "root": "examples/apps/minimal",
+      "manifest": "examples/apps/minimal/Cargo.toml",
+      "source_roots": [
+        "examples/apps/minimal/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/minimal/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "modifiers",
+      "kind": "cargo-crate",
+      "root": "examples/apps/modifiers",
+      "manifest": "examples/apps/modifiers/Cargo.toml",
+      "source_roots": [
+        "examples/apps/modifiers/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/modifiers/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "mouse-drawing",
+      "kind": "cargo-crate",
+      "root": "examples/apps/mouse-drawing",
+      "manifest": "examples/apps/mouse-drawing/Cargo.toml",
+      "source_roots": [
+        "examples/apps/mouse-drawing/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/mouse-drawing/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "panic",
+      "kind": "cargo-crate",
+      "root": "examples/apps/panic",
+      "manifest": "examples/apps/panic/Cargo.toml",
+      "source_roots": [
+        "examples/apps/panic/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/panic/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "popup",
+      "kind": "cargo-crate",
+      "root": "examples/apps/popup",
+      "manifest": "examples/apps/popup/Cargo.toml",
+      "source_roots": [
+        "examples/apps/popup/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/popup/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "release-header",
+      "kind": "cargo-crate",
+      "root": "examples/apps/release-header",
+      "manifest": "examples/apps/release-header/Cargo.toml",
+      "source_roots": [
+        "examples/apps/release-header/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/release-header/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "scrollbar",
+      "kind": "cargo-crate",
+      "root": "examples/apps/scrollbar",
+      "manifest": "examples/apps/scrollbar/Cargo.toml",
+      "source_roots": [
+        "examples/apps/scrollbar/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/scrollbar/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "table",
+      "kind": "cargo-crate",
+      "root": "examples/apps/table",
+      "manifest": "examples/apps/table/Cargo.toml",
+      "source_roots": [
+        "examples/apps/table/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/table/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "table-detail-tea",
+      "kind": "cargo-crate",
+      "root": "examples/apps/table-detail-tea",
+      "manifest": "examples/apps/table-detail-tea/Cargo.toml",
+      "source_roots": [
+        "examples/apps/table-detail-tea/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/table-detail-tea/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "todo-list",
+      "kind": "cargo-crate",
+      "root": "examples/apps/todo-list",
+      "manifest": "examples/apps/todo-list/Cargo.toml",
+      "source_roots": [
+        "examples/apps/todo-list/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/todo-list/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "tracing",
+      "kind": "cargo-crate",
+      "root": "examples/apps/tracing",
+      "manifest": "examples/apps/tracing/Cargo.toml",
+      "source_roots": [
+        "examples/apps/tracing/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/tracing/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "user-input",
+      "kind": "cargo-crate",
+      "root": "examples/apps/user-input",
+      "manifest": "examples/apps/user-input/Cargo.toml",
+      "source_roots": [
+        "examples/apps/user-input/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/user-input/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "volatility-surface",
+      "kind": "cargo-crate",
+      "root": "examples/apps/volatility-surface",
+      "manifest": "examples/apps/volatility-surface/Cargo.toml",
+      "source_roots": [
+        "examples/apps/volatility-surface/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/volatility-surface/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "weather",
+      "kind": "cargo-crate",
+      "root": "examples/apps/weather",
+      "manifest": "examples/apps/weather/Cargo.toml",
+      "source_roots": [
+        "examples/apps/weather/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/weather/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "widget-ref-container",
+      "kind": "cargo-crate",
+      "root": "examples/apps/widget-ref-container",
+      "manifest": "examples/apps/widget-ref-container/Cargo.toml",
+      "source_roots": [
+        "examples/apps/widget-ref-container/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/apps/widget-ref-container/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "ratatui-state-examples",
+      "kind": "cargo-crate",
+      "root": "examples/concepts/state",
+      "manifest": "examples/concepts/state/Cargo.toml",
+      "source_roots": [
+        "examples/concepts/state/src"
+      ],
+      "depends_on": [
+        "ratatui"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui",
+      "kind": "cargo-crate",
+      "root": "ratatui",
+      "manifest": "ratatui/Cargo.toml",
+      "source_roots": [
+        "ratatui/src"
+      ],
+      "depends_on": [
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "ratatui-termion"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui-calendar",
+      "kind": "cargo-crate",
+      "root": "ratatui-calendar",
+      "manifest": "ratatui-calendar/Cargo.toml",
+      "source_roots": [
+        "ratatui-calendar/src"
+      ],
+      "depends_on": [
+        "ratatui-core",
+        "ratatui-widgets",
+        "ratatui"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui-core",
+      "kind": "cargo-crate",
+      "root": "ratatui-core",
+      "manifest": "ratatui-core/Cargo.toml",
+      "source_roots": [
+        "ratatui-core/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "ratatui-crossterm",
+      "kind": "cargo-crate",
+      "root": "ratatui-crossterm",
+      "manifest": "ratatui-crossterm/Cargo.toml",
+      "source_roots": [
+        "ratatui-crossterm/src"
+      ],
+      "depends_on": [
+        "ratatui-core"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui-macros",
+      "kind": "cargo-crate",
+      "root": "ratatui-macros",
+      "manifest": "ratatui-macros/Cargo.toml",
+      "source_roots": [
+        "ratatui-macros/src"
+      ],
+      "depends_on": [
+        "ratatui-core",
+        "ratatui-widgets"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui-termina",
+      "kind": "cargo-crate",
+      "root": "ratatui-termina",
+      "manifest": "ratatui-termina/Cargo.toml",
+      "source_roots": [
+        "ratatui-termina/src"
+      ],
+      "depends_on": [
+        "ratatui-core",
+        "ratatui"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui-termion",
+      "kind": "cargo-crate",
+      "root": "ratatui-termion",
+      "manifest": "ratatui-termion/Cargo.toml",
+      "source_roots": [
+        "ratatui-termion/src"
+      ],
+      "depends_on": [
+        "ratatui-core"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui-termwiz",
+      "kind": "cargo-crate",
+      "root": "ratatui-termwiz",
+      "manifest": "ratatui-termwiz/Cargo.toml",
+      "source_roots": [
+        "ratatui-termwiz/src"
+      ],
+      "depends_on": [
+        "ratatui-core",
+        "ratatui"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ratatui-widgets",
+      "kind": "cargo-crate",
+      "root": "ratatui-widgets",
+      "manifest": "ratatui-widgets/Cargo.toml",
+      "source_roots": [
+        "ratatui-widgets/src"
+      ],
+      "depends_on": [
+        "ratatui-core",
+        "ratatui"
+      ],
+      "config": {}
+    },
+    {
+      "name": "xtask",
+      "kind": "cargo-crate",
+      "root": "xtask",
+      "manifest": "xtask/Cargo.toml",
+      "source_roots": [
+        "xtask/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "xtask/src/main.rs"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "cargo",
+    "root": ".",
+    "manifest": "Cargo.toml",
+    "members": [
+      "examples/apps/advanced-widget-impl",
+      "examples/apps/async-github",
+      "examples/apps/canvas",
+      "examples/apps/chart",
+      "examples/apps/color-explorer",
+      "examples/apps/colors-rgb",
+      "examples/apps/constraint-explorer",
+      "examples/apps/constraints",
+      "examples/apps/custom-widget",
+      "examples/apps/demo",
+      "examples/apps/demo2",
+      "examples/apps/flex",
+      "examples/apps/gauge",
+      "examples/apps/hello-world",
+      "examples/apps/hyperlink",
+      "examples/apps/inline",
+      "examples/apps/inline-resizable",
+      "examples/apps/input-form",
+      "examples/apps/minimal",
+      "examples/apps/modifiers",
+      "examples/apps/mouse-drawing",
+      "examples/apps/panic",
+      "examples/apps/popup",
+      "examples/apps/release-header",
+      "examples/apps/scrollbar",
+      "examples/apps/table",
+      "examples/apps/table-detail-tea",
+      "examples/apps/todo-list",
+      "examples/apps/tracing",
+      "examples/apps/user-input",
+      "examples/apps/volatility-surface",
+      "examples/apps/weather",
+      "examples/apps/widget-ref-container",
+      "examples/concepts/state",
+      "ratatui",
+      "ratatui-calendar",
+      "ratatui-core",
+      "ratatui-crossterm",
+      "ratatui-macros",
+      "ratatui-termina",
+      "ratatui-termion",
+      "ratatui-termwiz",
+      "ratatui-widgets",
+      "xtask"
+    ],
+    "default_members": [
+      "examples/apps/advanced-widget-impl",
+      "examples/apps/async-github",
+      "examples/apps/canvas",
+      "examples/apps/chart",
+      "examples/apps/color-explorer",
+      "examples/apps/colors-rgb",
+      "examples/apps/constraint-explorer",
+      "examples/apps/constraints",
+      "examples/apps/custom-widget",
+      "examples/apps/demo",
+      "examples/apps/demo2",
+      "examples/apps/flex",
+      "examples/apps/gauge",
+      "examples/apps/hello-world",
+      "examples/apps/hyperlink",
+      "examples/apps/inline",
+      "examples/apps/inline-resizable",
+      "examples/apps/input-form",
+      "examples/apps/minimal",
+      "examples/apps/modifiers",
+      "examples/apps/mouse-drawing",
+      "examples/apps/panic",
+      "examples/apps/popup",
+      "examples/apps/release-header",
+      "examples/apps/scrollbar",
+      "examples/apps/table",
+      "examples/apps/table-detail-tea",
+      "examples/apps/todo-list",
+      "examples/apps/tracing",
+      "examples/apps/user-input",
+      "examples/apps/volatility-surface",
+      "examples/apps/weather",
+      "examples/apps/widget-ref-container",
+      "examples/concepts/state",
+      "ratatui",
+      "ratatui-calendar",
+      "ratatui-core",
+      "ratatui-crossterm",
+      "ratatui-macros",
+      "ratatui-termina",
+      "ratatui-termwiz",
+      "ratatui-widgets"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "rust",
+      "version": "1.88.0",
+      "declared_in": "Cargo.toml#workspace.package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/ci.yml#L283"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "hello-world",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "hello-world",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "instability",
+      "declared": "0.3.7",
+      "resolved": "0.3.14",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "palette",
+      "declared": "0.7.7",
+      "resolved": "0.7.7",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "serde",
+      "declared": "1.0.228",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "criterion",
+      "declared": "0.8",
+      "resolved": "0.8.2",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "fakeit",
+      "declared": "1",
+      "resolved": "1.4.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "indoc",
+      "declared": "2.0.5",
+      "resolved": "2.0.8",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "pretty_assertions",
+      "declared": "1",
+      "resolved": "1.4.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "rstest",
+      "declared": "0.29",
+      "resolved": "0.29.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "serde_json",
+      "declared": "1.0.142",
+      "resolved": "1.0.154",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui",
+      "name": "jiff",
+      "declared": "1.0.0",
+      "resolved": "1.0.3",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "anstyle",
+      "declared": "1.0.3",
+      "resolved": "1.0.14",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "bitflags",
+      "declared": "2.11",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "compact_str",
+      "declared": "0.10",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "critical-section",
+      "declared": "1.2",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "hashbrown",
+      "declared": "0.17",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "kasuari",
+      "declared": "0.4.9",
+      "resolved": "0.4.13",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "lru",
+      "declared": "0.19.0",
+      "resolved": "0.19.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "palette",
+      "declared": "0.7.7",
+      "resolved": "0.7.7",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "serde",
+      "declared": "1.0.228",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "strum",
+      "declared": "0.28",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "thiserror",
+      "declared": "2.0.12",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "unicode-segmentation",
+      "declared": "1.9",
+      "resolved": "1.13.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "unicode-truncate",
+      "declared": "3",
+      "resolved": "3.0.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "unicode-width",
+      "declared": ">=0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "critical-section",
+      "declared": "1.2",
+      "resolved": "1.2.0",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "indoc",
+      "declared": "2.0.5",
+      "resolved": "2.0.8",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "pretty_assertions",
+      "declared": "1",
+      "resolved": "1.4.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "rstest",
+      "declared": "0.29",
+      "resolved": "0.29.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-core",
+      "name": "serde_json",
+      "declared": "1.0.142",
+      "resolved": "1.0.154",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-crossterm",
+      "name": "cfg-if",
+      "declared": "1.0.1",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "ratatui-crossterm/Cargo.toml"
+    },
+    {
+      "unit": "ratatui-crossterm",
+      "name": "crossterm_0_28",
+      "declared": "0.28",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ratatui-crossterm/Cargo.toml"
+    },
+    {
+      "unit": "ratatui-crossterm",
+      "name": "crossterm_0_29",
+      "declared": "0.29",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ratatui-crossterm/Cargo.toml"
+    },
+    {
+      "unit": "ratatui-crossterm",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-crossterm",
+      "name": "instability",
+      "declared": "0.3.7",
+      "resolved": "0.3.14",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-crossterm",
+      "name": "rstest",
+      "declared": "0.29",
+      "resolved": "0.29.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "bitflags",
+      "declared": "2.11",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "document-features",
+      "declared": "0.2.11",
+      "resolved": "0.2.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "indoc",
+      "declared": "2.0.5",
+      "resolved": "2.0.8",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "instability",
+      "declared": "0.3.7",
+      "resolved": "0.3.14",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "line-clipping",
+      "declared": "0.3.8",
+      "resolved": "0.3.8",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "portable-atomic-util",
+      "declared": "0.2.4",
+      "resolved": "0.2.8",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "serde",
+      "declared": "1.0.228",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "strum",
+      "declared": "0.28",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "unicode-segmentation",
+      "declared": "1.9",
+      "resolved": "1.13.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "unicode-width",
+      "declared": ">=0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "crossterm",
+      "declared": "0.29",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "pretty_assertions",
+      "declared": "1",
+      "resolved": "1.4.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "ratatui-widgets",
+      "name": "rstest",
+      "declared": "0.29",
+      "resolved": "0.29.1",
+      "scope": "test",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "xtask",
+      "name": "clap",
+      "declared": "4.5",
+      "resolved": "4.6.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "xtask",
+      "name": "clap-verbosity-flag",
+      "declared": "3.0.1",
+      "resolved": "3.0.4",
+      "scope": "runtime",
+      "declared_in": "xtask/Cargo.toml"
+    },
+    {
+      "unit": "xtask",
+      "name": "color-eyre",
+      "declared": "0.6",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "xtask",
+      "name": "duct",
+      "declared": "1",
+      "resolved": "1.1.2",
+      "scope": "runtime",
+      "declared_in": "xtask/Cargo.toml"
+    },
+    {
+      "unit": "xtask",
+      "name": "tracing",
+      "declared": "0.1.37",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "xtask",
+      "name": "tracing-subscriber",
+      "declared": "0.3.10",
+      "resolved": "0.3.23",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Crossterm",
+      "unit": "ratatui-crossterm",
+      "evidence": "Cargo.toml#L40"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The library is linked by consumers and the example needs an interactive terminal."
+  },
+  "traps": [
+    "The root manifest is a virtual workspace, so the library and runnable examples are separate packages.",
+    "The default-members list excludes xtask and ratatui-termion. The Termion backend is unsupported on Windows.",
+    "The no-std CI build uses a bare-metal target and turns off default features for the main library.",
+    "External dependencies are listed for the library, core, widgets, Crossterm backend, Hello World and xtask. Registry tracing is distinct from the example workspace member of the same name."
+  ]
+}

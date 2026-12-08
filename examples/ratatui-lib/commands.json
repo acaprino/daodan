@@ -1,0 +1,274 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "ratatui-lib",
+  "commit": "9ecdde77b658b899a447c076c264f9011df2d8a6",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "test-libs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:288",
+      "has": "cargo xtask test-libs",
+      "what": "Runs library tests through cargo-hack and exercises Crossterm feature versions.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo test",
+      "scope": "unit",
+      "note": "CI installs cargo-hack and uses stable Rust.",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "test-docs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:266",
+      "has": "cargo xtask test-docs",
+      "what": "Runs documentation tests through the xtask helper.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo test",
+      "scope": "unit",
+      "note": "CI installs cargo-hack and uses stable Rust."
+    },
+    {
+      "kind": "tests",
+      "unit": "ratatui-crossterm",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "test-backend",
+        "crossterm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:311",
+      "has": "cargo xtask test-backend",
+      "what": "Runs backend tests for the CI matrix entry.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "scope": "integration",
+      "note": "CI runs the backend on Linux, macOS and Windows."
+    },
+    {
+      "kind": "tests",
+      "unit": "ratatui-termion",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "test-backend",
+        "termion"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:311",
+      "has": "cargo xtask test-backend",
+      "what": "Runs backend tests for the CI matrix entry.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "scope": "integration",
+      "note": "CI excludes Windows for Termion."
+    },
+    {
+      "kind": "tests",
+      "unit": "ratatui-termina",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "test-backend",
+        "termina"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:311",
+      "has": "cargo xtask test-backend",
+      "what": "Runs backend tests for the CI matrix entry.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "scope": "integration",
+      "note": "CI runs the backend on Linux, macOS and Windows."
+    },
+    {
+      "kind": "tests",
+      "unit": "ratatui-termwiz",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "test-backend",
+        "termwiz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:311",
+      "has": "cargo xtask test-backend",
+      "what": "Runs backend tests for the CI matrix entry.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "scope": "integration",
+      "note": "CI runs the backend on Linux, macOS and Windows."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--exclude",
+        "ratatui-macros",
+        "--all-features",
+        "--lib",
+        "--tests"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/daily.yml:35",
+      "has": "cargo test --workspace --exclude ratatui-macros --all-features --lib --tests",
+      "what": "Runs the daily workspace test suite with the declared exclusion.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo test",
+      "scope": "integration"
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-core",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-unknown-none",
+        "-p",
+        "ratatui-core"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:198",
+      "has": "cargo build --target x86_64-unknown-none -p ratatui-core",
+      "what": "Builds a no-std library for the declared bare-metal target.",
+      "in_daodan": "not measured",
+      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-unknown-none",
+        "-p",
+        "ratatui-widgets"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:199",
+      "has": "cargo build --target x86_64-unknown-none -p ratatui-widgets",
+      "what": "Builds a no-std library for the declared bare-metal target.",
+      "in_daodan": "not measured",
+      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-macros",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-unknown-none",
+        "-p",
+        "ratatui-macros"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:200",
+      "has": "cargo build --target x86_64-unknown-none -p ratatui-macros",
+      "what": "Builds a no-std library for the declared bare-metal target.",
+      "in_daodan": "not measured",
+      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-unknown-none",
+        "-p",
+        "ratatui",
+        "--no-default-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:201",
+      "has": "cargo build --target x86_64-unknown-none -p ratatui --no-default-features",
+      "what": "Builds a no-std library for the declared bare-metal target.",
+      "in_daodan": "not measured",
+      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+    },
+    {
+      "kind": "starts",
+      "unit": "hello-world",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "hello-world"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/hello-world/README.md:8",
+      "has": "cargo run -p hello-world",
+      "what": "Runs the workspace Hello World example.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true,
+      "note": "Run from the workspace with an interactive terminal. Press q to exit."
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "ratatui",
+      "what": "Other CI checks include portable-atomic and documentation linting.",
+      "why": "Those jobs check compiler configurations and documentation rather than starting an application."
+    }
+  ]
+}
