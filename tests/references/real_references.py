@@ -115,8 +115,10 @@ def shape(case: str) -> list[str]:
     known = system_map._registry_names()
     problems += [f"{case}: {e['registry']} is not an id of the service registry"
                  for e in graph.get("externals", []) if e.get("registry") and e["registry"] not in known]
-    names = {m["name"] or m["root"] for m in graph.get("modules", [])}  # a module without a name is named by its root
-    for m in graph.get("modules", []):
+    modules = graph.get("modules", [])
+    _, accepted, _ = _unit_index(modules)
+    names = accepted | {m["name"] or m["root"] for m in modules}  # a module without a name is named by its root
+    for m in modules:
         label = m.get("name") or m.get("root")
         if "category" in m:
             if not m.get("description"):
