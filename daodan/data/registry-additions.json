@@ -128,6 +128,11 @@
    "by": "model"
   },
   {
+   "id": "alibaba-cloud-container-registry-acr",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "alipay",
    "name": "Alipay",
    "kind": "service",
@@ -227,6 +232,11 @@
    "type": "coda",
    "site": "https://pulsar.apache.org",
    "by": "model"
+  },
+  {
+   "id": "apache-zookeeper",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "apacheCordova",
@@ -447,6 +457,11 @@
    "id": "auth0",
    "site": "https://auth0.com",
    "by": "model"
+  },
+  {
+   "id": "authelia",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "autotools",
@@ -949,6 +964,11 @@
    "by": "model"
   },
   {
+   "id": "azure-pipelines",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "azure.aks",
    "mark": "marks/azure.aks.svg",
    "mark_origin": {
@@ -1278,6 +1298,11 @@
    "by": "model"
   },
   {
+   "id": "buildkite",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "builtwithfern",
    "category": "tool",
    "by": "catalog"
@@ -1526,6 +1551,11 @@
    "by": "model"
   },
   {
+   "id": "cloudsmith",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "cmake",
    "site": "https://cmake.org",
    "by": "catalog"
@@ -1666,6 +1696,11 @@
    "by": "model"
   },
   {
+   "id": "crates-io",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "create-react-app",
    "by": "catalog",
    "name": "Create React App",
@@ -1796,6 +1831,11 @@
    "by": "catalog"
   },
   {
+   "id": "depot",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "detox",
    "by": "catalog",
    "name": "Detox",
@@ -1803,6 +1843,16 @@
    "type": "altro",
    "category": "tool",
    "site": "https://wix.github.io/Detox/"
+  },
+  {
+   "id": "develocity",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
+   "id": "dex",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "diagrams-net",
@@ -1894,6 +1944,11 @@
    "id": "docker",
    "site": "https://www.docker.com",
    "by": "model"
+  },
+  {
+   "id": "docker-hub",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "docsify",
@@ -2493,6 +2548,11 @@
    "by": "model"
   },
   {
+   "id": "fossa",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "foundationdb",
    "category": "service",
    "by": "catalog"
@@ -2889,6 +2949,11 @@
    "by": "catalog"
   },
   {
+   "id": "gitpod",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "goacmelego",
    "category": "tool",
    "by": "catalog"
@@ -2936,12 +3001,22 @@
    "by": "model"
   },
   {
+   "id": "google-container-registry",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "google-earth-engine",
    "name": "Google Earth Engine",
    "kind": "service",
    "type": "servizio o API",
    "site": "https://earthengine.google.com",
    "by": "model"
+  },
+  {
+   "id": "google-stackdriver",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "google.oauth",
@@ -2988,6 +3063,11 @@
    "type": "schermata"
   },
   {
+   "id": "grafana-loki",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "grafana.lgtm",
    "name": "Grafana LGTM",
    "kind": "service",
@@ -3008,6 +3088,11 @@
    "id": "graphiql",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "graphite",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "graphql-client-rust",
@@ -3126,6 +3211,11 @@
    "kind": "project",
    "type": "altro",
    "category": "tool"
+  },
+  {
+   "id": "hazelcast-imdg",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "hcaptcha",
@@ -3326,6 +3416,11 @@
    "type": "schermata"
   },
   {
+   "id": "humio",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "hyper-rust",
    "by": "catalog",
    "name": "Hyper",
@@ -3456,6 +3551,11 @@
    "by": "catalog"
   },
   {
+   "id": "istio",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "jackson",
    "name": "Jackson",
    "kind": "project",
@@ -3533,6 +3633,11 @@
    "by": "model"
   },
   {
+   "id": "jfrog-artifactory",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "jhipster",
    "by": "catalog",
    "kind": "project",
@@ -3553,6 +3658,11 @@
    "type": "servizio o API",
    "category": "service",
    "by": "catalog"
+  },
+  {
+   "id": "jina-reader",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "jinja",
@@ -3733,6 +3843,11 @@
    "site": "https://kivy.org",
    "surface": "desktop",
    "by": "catalog"
+  },
+  {
+   "id": "knative",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "knex",
@@ -4264,6 +4379,11 @@
    "by": "model"
   },
   {
+   "id": "mergify",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "messagepack-dotnet",
    "by": "corpus",
    "name": "MessagePack",
@@ -4283,6 +4403,11 @@
    "kind": "project",
    "type": "altro",
    "category": "framework"
+  },
+  {
+   "id": "microcks",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "micronaut",
@@ -4336,6 +4461,11 @@
    "by": "model"
   },
   {
+   "id": "milvus",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "minijinja",
    "by": "catalog",
    "name": "MiniJinja",
@@ -4351,7 +4481,7 @@
   },
   {
    "id": "mintlify",
-   "category": "tool",
+   "category": "service",
    "by": "catalog"
   },
   {
@@ -4581,6 +4711,11 @@
    "by": "catalog"
   },
   {
+   "id": "netflix-eureka",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "nextjs",
    "category": "framework",
    "by": "catalog"
@@ -4621,7 +4756,7 @@
   },
   {
    "id": "nuget",
-   "category": "tool",
+   "category": "service",
    "by": "catalog"
   },
   {
@@ -4730,6 +4865,11 @@
    "by": "catalog"
   },
   {
+   "id": "openbao",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "opencage",
    "name": "OpenCage",
    "kind": "service",
@@ -4741,6 +4881,16 @@
    "id": "opencv",
    "category": "library",
    "by": "catalog"
+  },
+  {
+   "id": "openfga",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
+   "id": "opengauss",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "openldap",
@@ -4773,6 +4923,11 @@
    "type": "database"
   },
   {
+   "id": "openstack",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "openstack.swift",
    "name": "OpenStack Swift",
    "kind": "service",
@@ -4790,6 +4945,11 @@
    "by": "corpus",
    "kind": "project",
    "type": "altro"
+  },
+  {
+   "id": "opentsdb",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "openzeppelin",
@@ -4840,6 +5000,11 @@
    "id": "oxlint",
    "category": "tool",
    "by": "catalog"
+  },
+  {
+   "id": "ozone",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "pact",
@@ -5467,6 +5632,11 @@
    "type": "servizio o API"
   },
   {
+   "id": "quay",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "quinoa",
    "by": "corpus",
    "name": "Quinoa",
@@ -5677,7 +5847,7 @@
   },
   {
    "id": "readthedocs",
-   "category": "tool",
+   "category": "service",
    "by": "catalog",
    "site": "https://about.readthedocs.com"
   },
@@ -5685,6 +5855,11 @@
    "id": "readthedocs",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "red-hat-openshift",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "redwoodjs",
@@ -6173,6 +6348,11 @@
    "by": "catalog"
   },
   {
+   "id": "sigstore",
+   "by": "catalog",
+   "category": "service"
+  },
+  {
    "id": "simplefin",
    "name": "SimpleFIN Bridge",
    "kind": "service",
@@ -6303,6 +6483,11 @@
    "id": "sonarlint",
    "category": "tool",
    "by": "catalog"
+  },
+  {
+   "id": "sonatype",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "space-devs",
@@ -7015,7 +7200,7 @@
   },
   {
    "id": "travisci",
-   "category": "tool",
+   "category": "service",
    "by": "catalog"
   },
   {
@@ -7247,6 +7432,11 @@
    "id": "valibot",
    "category": "library",
    "by": "catalog"
+  },
+  {
+   "id": "vector",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "vimeo",
@@ -7558,6 +7748,11 @@
    "type": "servizio o API",
    "site": "https://www.xendit.co",
    "by": "model"
+  },
+  {
+   "id": "xtdb",
+   "by": "catalog",
+   "category": "service"
   },
   {
    "id": "xunit",

@@ -704,9 +704,11 @@
    "site": "https://www.alibabacloud.com/zh/product/container-registry",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "alibaba-cloud-container-service-for-kubernetes",
@@ -1350,9 +1352,11 @@
    "site": "https://zookeeper.apache.org/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "apacheCordova",
@@ -2537,10 +2541,12 @@
    "site": "https://www.authelia.com",
    "mark": "marks/authelia.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "authentik",
@@ -3556,9 +3562,11 @@
    "site": "https://azure.microsoft.com/en-us/services/devops/pipelines/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "azure-registry",
@@ -4714,10 +4722,12 @@
    "site": "https://buildkite.com/",
    "mark": "marks/buildkite.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "buildpacks",
@@ -6340,10 +6350,12 @@
    "site": "https://cloudsmith.com/",
    "mark": "marks/cloudsmith.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "cloudtty",
@@ -7358,9 +7370,11 @@
    "site": "https://crates.io/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "crawl4ai",
@@ -8284,9 +8298,11 @@
    "site": "https://depot.dev",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "depotdev",
@@ -8347,9 +8363,11 @@
    "site": "https://gradle.com/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "devfile",
@@ -8407,9 +8425,11 @@
    "site": "https://dexidp.io/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "dfinity",
@@ -8730,9 +8750,11 @@
    "site": "https://hub.docker.com/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "docker-swarm",
@@ -11022,10 +11044,12 @@
    "site": "https://fossa.com/",
    "mark": "marks/fossa.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "fossid",
@@ -11969,10 +11993,12 @@
    "site": "https://gitpod.io",
    "mark": "marks/gitpod.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "glasnostic",
@@ -12347,9 +12373,11 @@
    "site": "https://cloud.google.com/container-registry/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "google-earth-engine",
@@ -12398,9 +12426,11 @@
    "site": "https://cloud.google.com/products/operations",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "google.analytics",
@@ -12722,9 +12752,11 @@
    "site": "https://grafana.com/oss/loki",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "grafana-mimir",
@@ -12834,10 +12866,12 @@
    "site": "https://graphiteapp.org/",
    "mark": "marks/graphite.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "graphql-client-rust",
@@ -13391,9 +13425,11 @@
    "site": "https://hazelcast.com/open-source-projects",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "hcaptcha",
@@ -14072,9 +14108,11 @@
    "site": "https://www.humio.com/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "hwameistor",
@@ -14901,10 +14939,12 @@
    "site": "https://istio.io/",
    "mark": "marks/istio.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "istio-wasm",
@@ -15155,9 +15195,11 @@
    "site": "https://jfrog.com/artifactory/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "jhipster",
@@ -15197,9 +15239,11 @@
    "site": "https://jina.ai/reader/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "jinja",
@@ -16173,10 +16217,12 @@
    "site": "https://knative.dev",
    "mark": "marks/knative.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "knex",
@@ -19469,9 +19515,11 @@
    "site": "https://mergify.com/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "mermin",
@@ -19684,9 +19732,11 @@
    "site": "https://microcks.io",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "microk8s",
@@ -19873,10 +19923,12 @@
    "site": "https://milvus.io/",
    "mark": "marks/milvus.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "milvusdb",
@@ -19945,7 +19997,7 @@
     "simple-icons",
     "stack-analyser"
    ],
-   "category": "tool",
+   "category": "service",
    "support": "full"
   },
   {
@@ -20926,9 +20978,11 @@
    "site": "https://github.com/Netflix/eureka",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "netflix-zuul",
@@ -21512,7 +21566,7 @@
     "simple-icons",
     "stack-analyser"
    ],
-   "category": "tool",
+   "category": "service",
    "support": "full"
   },
   {
@@ -22202,10 +22256,12 @@
    "site": "https://openbao.org/",
    "mark": "marks/openbao.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "opencage",
@@ -22343,9 +22399,11 @@
    "site": "https://openfga.dev",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "openfunction",
@@ -22367,9 +22425,11 @@
    "site": "https://opengauss.org/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "opengemini",
@@ -22656,10 +22716,12 @@
    "site": "https://www.openstack.org/",
    "mark": "marks/openstack.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "openstack.swift",
@@ -22724,9 +22786,11 @@
    "site": "http://opentsdb.net/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "openvino",
@@ -23260,9 +23324,11 @@
    "site": "https://www.ozone.one/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "paasta",
@@ -25556,9 +25622,11 @@
    "site": "https://quay.io/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "qubole",
@@ -26250,7 +26318,7 @@
     "simple-icons",
     "stack-analyser"
    ],
-   "category": "tool",
+   "category": "service",
    "support": "full"
   },
   {
@@ -26273,10 +26341,12 @@
    "site": "https://www.redhat.com/en/technologies/cloud-computing/openshift",
    "mark": "marks/red-hat-openshift.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "red-hat-openshift-dedicated",
@@ -28581,10 +28651,12 @@
    "site": "https://www.sigstore.dev/",
    "mark": "marks/sigstore.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "rune-brands"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "silex",
@@ -29166,10 +29238,12 @@
    "site": "https://www.sonatype.com",
    "mark": "marks/sonatype.svg",
    "from": [
+    "additions",
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "sonobuoy",
@@ -31989,7 +32063,7 @@
     "simple-icons",
     "stack-analyser"
    ],
-   "category": "tool",
+   "category": "service",
    "support": "full"
   },
   {
@@ -32996,9 +33070,11 @@
    "site": "https://vector.dev/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "veinmind-tools",
@@ -34783,9 +34859,11 @@
    "site": "https://xtdb.com/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
-   "support": "none"
+   "support": "none",
+   "category": "service"
   },
   {
    "id": "xunit",
