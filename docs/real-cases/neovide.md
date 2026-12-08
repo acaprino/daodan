@@ -1,4 +1,4 @@
-# Neovide window (`neovide`)
+# Neovide (`neovide`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/neovide/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 9 |
+| nodes | 10 |
 | flows | 3 |
 | flow steps | 10 |
 | modules | 2 |
@@ -32,17 +32,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | family | role | mode | registry |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Editor user | attore | external |  | Starts a graphical editor session. | `[{"at": "src/main.rs:169", "has": "application.run(event_loop)"}]` |  |  |  |  |  |
-| Neovide window | applicazione |  |  | Runs the winit desktop event loop and opens an editor window. | `[{"at": "src/window/application/mod.rs:214", "has": "run_app(self)"}]` | src/main.rs, src/window |  |  |  |  |
-| Neovim RPC bridge | funzionalità |  | Neovide window | Launches or connects to Neovim, attaches its UI and processes messagepack RPC. | `[{"at": "src/bridge/mod.rs:336", "has": ".ui_attach("}]` | src/bridge |  |  |  |  |
-| Embedded Neovim | servizio o API | external |  | Executes the editor core and sends redraw events through its embedded RPC channel. | `[{"at": "src/bridge/session.rs:389", "has": "spawn()?"}]` |  | provider | editor core | local child process and stdio RPC |  |
-| Editor renderer | funzionalità |  | Neovide window | Processes editor events and draws window frames. | `[{"at": "src/window/application/mod.rs:495", "has": "draw_frame(window_id, last_dt)"}]` | src/editor, src/renderer |  |  |  |  |
-| Desktop display | dispositivo | external |  | Displays graphical frames for the desktop session. | `[{"at": "src/window/application/mod.rs:495", "has": "draw_frame(window_id, last_dt)"}]` |  |  |  |  |  |
-| Settings derive macro | altro |  |  | Provides a procedural derive for Neovide settings. | `[{"at": "neovide-derive/src/lib.rs:23", "has": "proc_macro_derive(SettingGroup"}]` | neovide-derive |  |  |  |  |
-| Github Actions | servizio o API | external |  | Runs workflow jobs on GitHub runners. | `[{"at": ".github/workflows/build.yml:88", "has": "cargo nextest run --profile ci"}]` |  | provider | continuous integration | repository events | github.actions |
-| Build and test workflow | altro |  |  | Declares a test matrix and desktop release builds. | `[{"at": ".github/workflows/build.yml:88", "has": "cargo nextest run --profile ci"}]` | .github/workflows/build.yml, .config/nextest.toml |  |  |  |  |
+| Neovide | altro |  |  | GPU-accelerated GUI client for Neovim. | . | `[{"at": "src/window/application/mod.rs:214", "has": "run_app(self)"}]` |  |  |  |  |
+| Editor user | attore | external |  | Starts a graphical editor session. |  | `[{"at": "src/main.rs:169", "has": "application.run(event_loop)"}]` |  |  |  |  |
+| Neovide window | applicazione |  | Neovide | Runs the winit desktop event loop and opens an editor window. | src/main.rs, src/window | `[{"at": "src/window/application/mod.rs:214", "has": "run_app(self)"}]` |  |  |  |  |
+| Neovim RPC bridge | funzionalità |  | Neovide window | Launches or connects to Neovim, attaches its UI and processes messagepack RPC. | src/bridge | `[{"at": "src/bridge/mod.rs:336", "has": ".ui_attach("}]` |  |  |  |  |
+| Embedded Neovim | servizio o API | external |  | Executes the editor core and sends redraw events through its embedded RPC channel. |  | `[{"at": "src/bridge/session.rs:389", "has": "spawn()?"}]` | provider | editor core | local child process and stdio RPC |  |
+| Editor renderer | funzionalità |  | Neovide window | Processes editor events and draws window frames. | src/editor, src/renderer | `[{"at": "src/window/application/mod.rs:495", "has": "draw_frame(window_id, last_dt)"}]` |  |  |  |  |
+| Desktop display | dispositivo | external |  | Displays graphical frames for the desktop session. |  | `[{"at": "src/window/application/mod.rs:495", "has": "draw_frame(window_id, last_dt)"}]` |  |  |  |  |
+| Settings derive macro | altro |  | Neovide | Provides a procedural derive for Neovide settings. | neovide-derive | `[{"at": "neovide-derive/src/lib.rs:23", "has": "proc_macro_derive(SettingGroup"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Runs workflow jobs on GitHub runners. |  | `[{"at": ".github/workflows/build.yml:88", "has": "cargo nextest run --profile ci"}]` | provider | continuous integration | repository events | github.actions |
+| Build and test workflow | altro |  | Neovide | Declares a test matrix and desktop release builds. | .github/workflows/build.yml, .config/nextest.toml | `[{"at": ".github/workflows/build.yml:88", "has": "cargo nextest run --profile ci"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -151,16 +152,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| neovide | desktop | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "nightly-2026-10-18", "declared_in": "rust-toolchain.toml:2"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/build.yml:161"}]` | Rust, winit, Skia, Tokio, nvim-rs | yes | Neovide, a graphical user interface for Neovim rendered with Skia in a winit window. |
-| neovide-derive | plugin | neovide-derive | cargo | neovide-derive/Cargo.toml | Cargo.lock | rust |  | Rust, procedural macros, syn | no | Derive macros for the settings of the Neovide GUI. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| neovide | module | app | desktop | yes | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "nightly-2026-10-18", "declared_in": "rust-toolchain.toml:2"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/build.yml:161"}]` | Rust, winit, Skia, Tokio, nvim-rs | Neovide, a graphical user interface for Neovim rendered with Skia in a winit window. |
+| neovide-derive | module | plugin |  | no | neovide-derive | cargo | neovide-derive/Cargo.toml | Cargo.lock | rust |  | Rust, procedural macros, syn | Derive macros for the settings of the Neovide GUI. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| depends_on | neovide | neovide-derive | Cargo.toml:69 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | neovide | neovide-derive | Cargo.toml:69 | depends_on |
 
 ## 8. External services and projects
 

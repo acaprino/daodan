@@ -296,6 +296,27 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
     return keys
 
 
+# Known extensionless root build/script files accepted as `used_by` file places when no repo file tree is passed.
+KNOWN_BARE_FILES = frozenset({
+    "BUILD", "Containerfile", "Dockerfile", "Gemfile", "Jenkinsfile", "Justfile",
+    "Makefile", "Procfile", "Rakefile", "Tiltfile", "Vagrantfile", "WORKSPACE",
+    "gradlew", "mvnw",
+})
+
+
+def _looks_like_file_place(parsed: tuple[str, int | None, str | None], folders: frozenset) -> bool:
+    rel, line, sym = parsed
+    rel_clean = rel.rstrip("/")
+    return (
+        "/" in rel_clean
+        or "." in rel_clean
+        or line is not None
+        or sym is not None
+        or rel_clean in folders
+        or rel_clean in KNOWN_BARE_FILES
+    )
+
+
 def _assign_root_files(rows: Rows, module_entries: list[tuple[str, str, dict]]) -> None:
     """Assign `file:<path>` nodes whose deepest owning module has `root == "."` via `member` edges."""
     root_modules = [(key, mod) for root, key, mod in module_entries if root == "."]
@@ -422,8 +443,9 @@ def _graph(
 
     by_id, _, _ = _registry_lookup()
     by_registry = {node["registry"]: keys[system_map.key(node["name"])]
-                   for node in system["nodes"] if node.get("registry")}
-    by_sys_name = {system_map.key(node["name"]): keys[system_map.key(node["name"])] for node in system["nodes"]}
+                   for node in system["nodes"] if node.get("registry") and node.get("position", "internal") != "internal"}
+    by_sys_name = {system_map.key(node["name"]): keys[system_map.key(node["name"])]
+                   for node in system["nodes"] if node.get("position", "internal") != "internal"}
     externals: dict[str, str] = {}
     for external in graph["externals"]:
         reg = external.get("registry")
@@ -446,14 +468,22 @@ def _graph(
                 externals[str(alias).casefold()] = key
                 externals[system_map.key(str(alias))] = key
         for user in external.get("used_by", []):
-            if user in ambiguous_names or user in ambiguous_roots:
+            if user not in by_unit_key and (user in ambiguous_names or user in ambiguous_roots):
                 if strict:
                     raise ValueError(f"external {label!r} used_by: ambiguous module reference {user!r}")
                 continue
             source = resolve_module(user, f"external {label!r} used_by", allow_missing=True)
             if source is None:
                 parsed_user = real_references.parse_place(user)
-                if parsed_user is not None and (not files or parsed_user[0].rstrip("/") in files or parsed_user[0].rstrip("/") in folders):
+                in_tree = (
+                    parsed_user is not None
+                    and (
+                        (parsed_user[0].rstrip("/") in files or parsed_user[0].rstrip("/") in folders)
+                        if files
+                        else _looks_like_file_place(parsed_user, folders)
+                    )
+                )
+                if in_tree:
                     source = rows.place(user, folders)
                 elif strict:
                     raise ValueError(f"external {label!r} used_by: unresolved reference {user!r}")
@@ -480,6 +510,8 @@ def _graph(
         source = resolve_module(edge.get("from"), f"module_edges[{idx}].from")
         target = resolve_module(edge.get("to"), f"module_edges[{idx}].to")
         if source and target:
+            if strict and source == target:
+                raise ValueError(f"module_edges[{idx}]: self-loop on module {source!r}")
             rows.edge(source, target, edge["kind"], at=_as_list(edge.get("at")), tag=str(edge.get("at", "")), attributes={
                 k: value for k, value in edge.items() if k not in ("from", "to", "kind", "at")})
 
@@ -596,6 +628,7 @@ def write_from_tree(
     committed_at: str,
     path: Path | None = None,
     *,
+    trees: Iterable[str] | None = None,
     strict: bool = False,
 ) -> Path:
     """Write `<case>.daodan` deterministically from a pre-fetched file tree (no local checkout, no project code run)."""
@@ -603,8 +636,16 @@ def write_from_tree(
     read = lambda name: json.loads((folder / name).read_text(encoding="utf-8")) if (folder / name).is_file() else {}
     source, system, graph, commands = read("source.json"), read("system.json"), read("graph.json"), read("commands.json")
     file_set = frozenset(f for f in blobs if f)
-    folders = frozenset(posixpath.join(*parts[:i]) for file in file_set
-                        for parts in [file.split("/")] for i in range(1, len(parts)))
+    if trees is not None:
+        folders = frozenset(t for t in trees if t)
+    else:
+        folder_set: set[str] = set()
+        for file in file_set:
+            parent = posixpath.dirname(file)
+            while parent and parent not in folder_set:
+                folder_set.add(parent)
+                parent = posixpath.dirname(parent)
+        folders = frozenset(folder_set)
     committed = datetime.fromisoformat(committed_at.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     rows = rows_of(source, system, graph, commands, folders, files=file_set, strict=strict)
     ids = {row["key"]: str(uuid.uuid5(NAMESPACE, f"{case}:{row['key']}")) for row in rows}
@@ -641,7 +682,7 @@ def main(argv: list[str]) -> int:
     for case in cases:
         if args.from_cache:
             cached = json.loads((args.from_cache / f"{case}.json").read_text(encoding="utf-8"))
-            path = write_from_tree(case, cached["blobs"], cached["committed_at"], strict=args.strict)
+            path = write_from_tree(case, cached["blobs"], cached["committed_at"], trees=cached.get("trees"), strict=args.strict)
             print(f"{case}: {path.name} {path.stat().st_size // 1024} KB")
             continue
         commit = json.loads((real_references.FIXTURES / case / "source.json").read_text(encoding="utf-8"))["commit"][:8]

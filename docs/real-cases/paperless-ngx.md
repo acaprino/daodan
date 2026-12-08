@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 428 |
 | routes joined to callers | 128 |
 | external calls | 32 |
-| stores | 46 |
+| stores | 50 |
 | declared commands | 87 |
 | proposed commands | 0 |
 | environment variables | 238 |
@@ -2933,21 +2933,21 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | code | start | test | runnable | description | build | lint |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| paperless-ngx | web | . | uv | pyproject.toml | uv.lock | python, markup, css, bash | `[{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml"}, {"tool": "python", "version": "3.14", "declared_in": "Dockerfile"}, {"tool": "uv", "version": ">=0.9.0", "declared_in": "pyproject.toml"}, {"tool": "uv", "version": "0.13.7", "declared_in": "Dockerfile"}]` | django, django-rest-framework, django-channels, celery, django-allauth, django-guardian, django-auditlog, drf-spectacular, whitenoise, granian, flower, s6-overlay, zensical, tantivy, sqlite-vec, sentence-transformers, scikitlearn, llamaindex, ocrmypdf, pytest, ruff, uv, docker | src, docker, scripts | `{"command": "granian --interface asginl --ws --loop uvloop \"paperless.asgi:application\"", "declared_in": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run", "port": 8000}` | `{"command": "uv run pytest", "declared_in": ".github/workflows/ci-backend.yml"}` | yes | The Django back end of Paperless-ngx: REST API, sign-in and admin pages, document consumer, OCR and indexing with Celery workers and scheduler. |  |  |
-| paperless-ngx-ui | web | src-ui | pnpm | src-ui/package.json | src-ui/pnpm-lock.yaml | typescript, markup, scss | `[{"tool": "node", "version": "24", "declared_in": "Dockerfile"}, {"tool": "node", "version": "24.x", "declared_in": ".github/workflows/ci-frontend.yml"}, {"tool": "pnpm", "version": "11.15.1", "declared_in": "src-ui/package.json"}]` | angular, bootstrap, ng-bootstrap, rxjs, pdfjs, jest, playwright, eslint, prettier, typescript |  | `{"command": "ng serve", "declared_in": "src-ui/package.json", "port": 4200}` | `{"command": "ng test", "declared_in": "src-ui/package.json"}` | yes | The Angular web app of Paperless-ngx that browses, edits and manages documents through the back end's API. | `{"command": "ng build", "declared_in": "src-ui/package.json"}` | `{"command": "ng lint", "declared_in": "src-ui/package.json"}` |
-|  | config | src/paperless_mail/templates | npm | src/paperless_mail/templates/package.json | src/paperless_mail/templates/package-lock.json | markup, css, javascript |  | tailwind |  |  |  | no | Tailwind manifest and configuration that produce the committed stylesheet of the mail-to-PDF template. |  |  |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | code | start | test | description | build | lint |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| paperless-ngx | module | app | web | yes | . | uv | pyproject.toml | uv.lock | python, markup, css, bash | `[{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml"}, {"tool": "python", "version": "3.14", "declared_in": "Dockerfile"}, {"tool": "uv", "version": ">=0.9.0", "declared_in": "pyproject.toml"}, {"tool": "uv", "version": "0.13.7", "declared_in": "Dockerfile"}]` | django, django-rest-framework, django-channels, celery, django-allauth, django-guardian, django-auditlog, drf-spectacular, whitenoise, granian, flower, s6-overlay, zensical, tantivy, sqlite-vec, sentence-transformers, scikitlearn, llamaindex, ocrmypdf, pytest, ruff, uv, docker | src, docker, scripts | `{"command": "granian --interface asginl --ws --loop uvloop \"paperless.asgi:application\"", "declared_in": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run", "port": 8000}` | `{"command": "uv run pytest", "declared_in": ".github/workflows/ci-backend.yml"}` | The Django back end of Paperless-ngx: REST API, sign-in and admin pages, document consumer, OCR and indexing with Celery workers and scheduler. |  |  |
+| paperless-ngx-ui | module | app | web | yes | src-ui | pnpm | src-ui/package.json | src-ui/pnpm-lock.yaml | typescript, markup, scss | `[{"tool": "node", "version": "24", "declared_in": "Dockerfile"}, {"tool": "node", "version": "24.x", "declared_in": ".github/workflows/ci-frontend.yml"}, {"tool": "pnpm", "version": "11.15.1", "declared_in": "src-ui/package.json"}]` | angular, bootstrap, ng-bootstrap, rxjs, pdfjs, jest, playwright, eslint, prettier, typescript |  | `{"command": "ng serve", "declared_in": "src-ui/package.json", "port": 4200}` | `{"command": "ng test", "declared_in": "src-ui/package.json"}` | The Angular web app of Paperless-ngx that browses, edits and manages documents through the back end's API. | `{"command": "ng build", "declared_in": "src-ui/package.json"}` | `{"command": "ng lint", "declared_in": "src-ui/package.json"}` |
+|  | support | config |  | no | src/paperless_mail/templates | npm | src/paperless_mail/templates/package.json | src/paperless_mail/templates/package-lock.json | markup, css, javascript |  | tailwind |  |  |  | Tailwind manifest and configuration that produce the committed stylesheet of the mail-to-PDF template. |  |  |
 
 ## 7. Edges between modules
 
 | kind | from | to | declared_in | at | via |
 | --- | --- | --- | --- | --- | --- |
 | http | paperless-ngx-ui | paperless-ngx | src-ui/src/environments/environment.prod.ts:7, src-ui/src/environments/environment.ts:9 | src-ui/src/environments/environment.prod.ts:7 | document.baseURI + 'api/' in production; http://localhost:8000/api/ in development |
-| websocket | paperless-ngx-ui | paperless-ngx | src-ui/src/environments/environment.prod.ts:14, src-ui/src/environments/environment.ts:16 | src-ui/src/app/services/websocket-status.service.ts:182 | webSocketBaseUrl + 'status/' |
-| serves the build output | paperless-ngx | paperless-ngx-ui | src-ui/angular.json:132, Dockerfile:216 | src-ui/angular.json:132 | ng build --configuration production writes into src/documents/static/frontend/ |
-| test server | paperless-ngx-ui | paperless-ngx | src-ui/package.json:10, src-ui/playwright.config.ts:25 | src-ui/package.json:10 | the Playwright tests start e2e/backend.py with the Python project of the parent folder |
-| file | paperless-ngx | src/paperless_mail/templates | src/paperless/parsers/mail.py:711 | src/paperless/parsers/mail.py:711 | output.css, the compiled stylesheet of the e-mail template, is committed |
+| ipc | paperless-ngx-ui | paperless-ngx | src-ui/src/environments/environment.prod.ts:14, src-ui/src/environments/environment.ts:16 | src-ui/src/app/services/websocket-status.service.ts:182 | webSocketBaseUrl + 'status/' |
+| embeds | paperless-ngx | paperless-ngx-ui | src-ui/angular.json:132, Dockerfile:216 | src-ui/angular.json:132 | ng build --configuration production writes into src/documents/static/frontend/ |
+| tests | paperless-ngx-ui | paperless-ngx | src-ui/package.json:10, src-ui/playwright.config.ts:25 | src-ui/package.json:10 | the Playwright tests start e2e/backend.py with the Python project of the parent folder |
+| dependency | paperless-ngx | src/paperless_mail/templates | src/paperless/parsers/mail.py:711 | src/paperless/parsers/mail.py:711 | output.css, the compiled stylesheet of the e-mail template, is committed |
 
 ## 8. External services and projects
 
@@ -3696,6 +3696,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | browser/sessionStorage open documents | sessionStorage of the browser | src-ui/src/app/data/storage-keys.ts | entità | src-ui/src/app/services/open-documents.service.ts:202 | src-ui/src/app/services/open-documents.service.ts:26 |
 | cookies/language | cookie django_language | src/paperless/settings/__init__.py:551 | entità | src-ui/src/app/services/settings.service.ts:542 | src-ui/src/app/services/settings.service.ts:671 |
 | cookies/csrf | cookie csrftoken | src/paperless/settings/__init__.py:549 | entità | src/paperless/urls.py::ensure_csrf_cookie | src-ui/src/app/interceptors/csrf.interceptor.ts:23 |
+| db/documents_savedviewfilterrule | relational table, soft delete | src/documents/models.py:626 | entità |  |  |
+| db/documents_workflowtrigger | relational table, soft delete | src/documents/models.py:2160 | entità |  |  |
+| db/documents_workflowaction | relational table, soft delete | src/documents/models.py:2160 | entità |  |  |
+| db/auth_group | relational table, soft delete | src/paperless/serialisers.py:80 | entità |  |  |
 
 ## 13. Configuration
 

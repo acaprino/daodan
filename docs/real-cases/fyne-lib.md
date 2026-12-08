@@ -179,9 +179,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| fyne.io/fyne/v2 | library | . | go | go.mod |  | go, c, objective-c | `[{"tool": "go", "version": "1.22.0", "declared_in": "go.mod:3"}]` | Go, Fyne, GLFW, OpenGL, CGO | no | Fyne, a cross-platform Go GUI toolkit with desktop, mobile and browser drivers, widgets, themes and a test driver. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fyne.io/fyne/v2 | module | library |  | no | . | go | go.mod |  | go, c, objective-c | `[{"tool": "go", "version": "1.22.0", "declared_in": "go.mod:3"}]` | Go, Fyne, GLFW, OpenGL, CGO | Fyne, a cross-platform Go GUI toolkit with desktop, mobile and browser drivers, widgets, themes and a test driver. |
 
 ## 7. Edges between modules
 

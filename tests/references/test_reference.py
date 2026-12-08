@@ -143,3 +143,23 @@ def test_pinning_moves_a_citation_to_where_its_text_went_and_names_the_one_that_
     assert value["nodes"][1]["proof"][0] == {"at": "api/app.py:10", "has": "def orders"}
     assert value["flows"][0]["arrows"][0]["cite"] == "api/app.py:11"
     assert report["problems"] == ["node API ordini: «def refunds» is not within 3 lines of api/app.py:1"]
+
+
+def test_parse_place_shared_with_real_references_and_pin_handles_spaces(tmp_path):
+    import real_references
+
+    assert reference.parse_place is real_references.parse_place
+    root = project(tmp_path)
+    spaced = root / "View Controllers"
+    spaced.mkdir()
+    (spaced / "Main View.py").write_text("\n" * 4 + "def render_main():\n    pass\n", encoding="utf-8")
+    git = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "x"], check=True)
+    commit = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    value = copy.deepcopy(GOOD)
+    value["nodes"][1]["proof"].append({"at": "View Controllers/Main View.py:1", "has": "def render_main"})
+    report = reference.pin(value, root, commit)
+    assert report["problems"] == [] and report["moved"] == 1
+    assert value["nodes"][1]["proof"][-1] == {"at": "View Controllers/Main View.py:5", "has": "def render_main"}

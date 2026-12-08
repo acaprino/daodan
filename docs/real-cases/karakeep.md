@@ -106,7 +106,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Cloudflare Turnstile | autenticazione | external |  |  | Optional CAPTCHA challenge verified server-side during account registration. |  | `[{"at": "packages/trpc/lib/turnstile.ts:34", "has": "challenges.cloudflare.com/turnstile/v0/siteverify"}]` |  | apps/web/components/signup/SignUpForm.tsx:3, packages/trpc/lib/turnstile.ts:34 | cloudflare.turnstile | provider | bot protection on sign-up | client widget and server-side siteverify POST |
 | Custom OIDC provider | autenticazione | external |  |  | Self-configured external OIDC provider connected via Better Auth genericOAuth plugin. |  | `[{"at": "packages/shared/config.ts:61", "has": "OAUTH_WELLKNOWN_URL"}]` |  | apps/web/server/auth.ts:12, packages/shared/config.ts:61 |  | provider | optional external OAuth/OIDC identity provider | OIDC discovery, browser redirects, and token exchange |
 | SMTP mail server | servizio o API | external |  |  | External SMTP relay delivering email verification links, password reset links, and user problem reports. |  | `[{"at": "packages/trpc/email.ts:1", "has": "import { createTransport } from \"nodemailer\""}]` |  | packages/trpc/email.ts:1, packages/shared/config.ts:222 |  | provider | outgoing transactional e-mail | SMTP protocol via nodemailer |
-| AWS S3 | servizio o API | external |  |  | Optional AWS S3 or S3-compatible object store (e.g., Garage in tests) storing bookmark binary assets and backups. |  | `[{"at": "packages/plugins/assetstore-s3/src/index.ts:67", "has": "new PutObjectCommand"}]` |  | packages/plugins/assetstore-s3/src/index.ts:10, packages/shared/config.ts:234 | aws.s3 | provider | optional S3-compatible asset object storage | S3 HTTP API via @aws-sdk/client-s3 |
+| AWS S3 | database | external |  |  | Optional AWS S3 or S3-compatible object store (e.g., Garage in tests) storing bookmark binary assets and backups. |  | `[{"at": "packages/plugins/assetstore-s3/src/index.ts:67", "has": "new PutObjectCommand"}]` |  | packages/plugins/assetstore-s3/src/index.ts:10, packages/shared/config.ts:234 | aws.s3 | provider | optional S3-compatible asset object storage | S3 HTTP API via @aws-sdk/client-s3 |
 | Redis | database | external |  |  | Optional Redis server backing atomic Lua sliding-window rate limits across web instances. |  | `[{"at": "packages/plugins/ratelimit-redis/src/index.ts:157", "has": "createClient("}]` |  | packages/plugins/ratelimit-redis/src/index.ts:2, packages/shared/config.ts:276 | redis | provider | optional distributed rate-limiting store | TCP protocol via node-redis client |
 | Restate | coda | external |  |  | Optional Restate runtime replacing SQLite Liteque for durable distributed worker queues. |  | `[{"at": "packages/plugins/queue-restate/src/env.ts:13", "has": "RESTATE_INGRESS_ADDR"}]` |  | packages/plugins/queue-restate/src/index.ts:3, packages/plugins/queue-restate/src/env.ts:13 |  | provider | optional durable job queue runtime | HTTP ingress/admin API and service invocation via @restatedev/restate-sdk |
 | OpenTelemetry Collector | servizio o API | external |  |  | External OTLP receiver ingesting OpenTelemetry traces and structured event logs from web and workers. |  | `[{"at": "packages/shared-server/src/tracing.ts:73", "has": "new OTLPTraceExporter"}]` |  | packages/shared-server/src/tracing.ts:73, packages/shared-server/src/eventLogger.ts:95 | otel-collector | provider | optional distributed tracing and log export sink | OTLP HTTP export |
@@ -798,108 +798,108 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| @karakeep/root | workspace | . | pnpm | package.json | pnpm-lock.yaml | javascript, shell, json, yaml | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}, {"tool": "pnpm", "version": "11.28.9", "declared_in": "package.json"}, {"tool": "rust", "version": "1", "declared_in": "docker/Dockerfile:6"}]` | pnpm, turborepo, husky, oxlint, oxfmt, sherif, docker, s6-overlay | no | Workspace root: Turborepo and pnpm scripts, Docker and Kubernetes files, development scripts. |
-| @karakeep/web | web | apps/web | pnpm | apps/web/package.json | pnpm-lock.yaml | typescript, css | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | nextjs, react, better-auth, hono, trpc, tanstack-query, drizzle-orm, better-sqlite3, radix-ui, tailwindcss, lexical, i18next, zustand, vitest | yes | Next.js web app of Karakeep, which also serves the tRPC and REST API. |
-| @karakeep/workers | worker | apps/workers | pnpm | apps/workers/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tsx, tsdown, patchright, liteque, node-cron, hono, metascraper, tesseract.js, pdfjs-dist, rss-parser, drizzle-orm, winston, vitest | yes | Background workers that crawl, index, tag and process bookmarks from the job queues. |
-| @karakeep/browser-extension | web | apps/browser-extension | pnpm | apps/browser-extension/package.json | pnpm-lock.yaml | typescript, css | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | vite, crxjs, react, react-router, trpc, tailwindcss, single-file-core | yes | Chrome and Firefox extension that saves pages and links to Karakeep, built with Vite and CRXJS. |
-| @karakeep/cli | cli | apps/cli | pnpm | apps/cli/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | commander, trpc, vite, tsx | yes | Command line interface for Karakeep (the karakeep binary). |
-| @karakeep/landing | web | apps/landing | pnpm | apps/landing/package.json | pnpm-lock.yaml | typescript, astro | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | astro, react, tailwindcss | yes | Astro marketing site of Karakeep. |
-| @karakeep/mcp | service | apps/mcp | pnpm | apps/mcp/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | model-context-protocol, openapi-fetch, turndown, vite, vitest | yes | MCP server that exposes Karakeep bookmarks, lists, tags and highlights to MCP clients. |
-| @karakeep/mobile | android | apps/mobile | pnpm | apps/mobile/package.json | pnpm-lock.yaml | typescript, javascript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}, {"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:23"}]` | expo, expo-router, react-native, nativewind, sentry, react-native-purchases, react-native-mmkv, trpc, vitest | yes | Expo and React Native mobile app of Karakeep for Android and iOS. |
-| @karakeep/docs | docs | docs | pnpm | docs/package.json | pnpm-lock.yaml | typescript, markdown | `[{"tool": "node", "version": ">=18.0", "declared_in": "docs/package.json"}]` | docusaurus, docusaurus-plugin-openapi-docs, react | no | Docusaurus documentation site, with the API reference generated from the OpenAPI spec. |
-| @karakeep/api | library | packages/api | pnpm | packages/api/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | hono, trpc, zod, prom-client, opentelemetry, drizzle-orm, vitest | no | Hono REST API routes, mounted by the web app. |
-| @karakeep/benchmarks | benchmark | packages/benchmarks | pnpm | packages/benchmarks/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tinybench, tsx, docker-compose | no | Benchmark runner that starts a Karakeep stack in Docker, seeds it and measures its APIs. |
-| @karakeep/db | library | packages/db | pnpm | packages/db/package.json | pnpm-lock.yaml | typescript, sql | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | drizzle-orm, drizzle-kit, better-sqlite3, rolldown, dotenv | no | Drizzle schema, migrations and database access over SQLite. |
-| @karakeep/e2e_tests | test | packages/e2e_tests | pnpm | packages/e2e_tests/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | vitest, playwright, docker-compose, aws-sdk | no | End-to-end API and Playwright web tests run against a Docker Compose stack. |
-| @karakeep/open-api | tooling | packages/open-api | pnpm | packages/open-api/package.json | pnpm-lock.yaml | typescript, json | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | zod-to-openapi, tsx | no | Script that generates the OpenAPI spec of the REST API from Zod schemas. |
-| @karakeep/plugins | library | packages/plugins | pnpm | packages/plugins/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | meilisearch, liteque, restate-sdk, redis, aws-sdk, vitest | no | Pluggable backends for asset storage, queues, rate limiting, search and vector storage. |
-| @karakeep/sdk | library | packages/sdk | pnpm | packages/sdk/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | openapi-fetch, openapi-typescript, vite | no | TypeScript SDK for the Karakeep API, generated from the OpenAPI spec. |
-| @karakeep/shared | library | packages/shared | pnpm | packages/shared/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | zod, openai, ollama, winston, cheerio, tiktoken, vitest | no | Shared configuration, types, queues, inference clients and utilities. |
-| @karakeep/shared-react | library | packages/shared-react | pnpm | packages/shared-react/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | react, trpc, tanstack-query | no | React hooks, providers and components shared by the web, mobile and extension apps. |
-| @karakeep/shared-server | library | packages/shared-server | pnpm | packages/shared-server/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | opentelemetry, winston, sharp, vitest | no | Server-side shared code: tracing, logging and services used by web and workers. |
-| @karakeep/trpc | library | packages/trpc | pnpm | packages/trpc/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | trpc, drizzle-orm, stripe, nodemailer, bcryptjs, prom-client, vitest | no | tRPC routers and models of Karakeep's application logic. |
-| @karakeep/github | tooling | tooling/github | pnpm | tooling/github/package.json | pnpm-lock.yaml | yaml | `[{"tool": "node", "version": "24", "declared_in": "tooling/github/setup/action.yml:10"}]` | github-actions, pnpm | no | Composite GitHub Actions setup action used by the workflows. |
-| oxlint | config | tooling/oxlint | pnpm | tooling/oxlint/package.json | pnpm-lock.yaml | json |  | oxlint | no | Shared oxlint configurations. |
-| @karakeep/tailwind-config | config | tooling/tailwind | pnpm | tooling/tailwind/package.json | pnpm-lock.yaml | typescript, css |  | tailwindcss | no | Shared Tailwind configuration for the web and native apps. |
-| @karakeep/tsconfig | config | tooling/typescript | pnpm | tooling/typescript/package.json | pnpm-lock.yaml | json |  | typescript | no | Shared TypeScript configurations. |
-| @karakeep/compare-models | tooling | tools/compare-models | pnpm | tools/compare-models/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tsx, zod, chalk | no | Standalone tool to compare tagging performance between AI models. |
-| @karakeep/seed-snapshot | tooling | tools/seed-snapshot | pnpm | tools/seed-snapshot/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tsx, trpc, docker-compose | no | Tool that records a seed snapshot of a Karakeep stack and applies it to a development database. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| @karakeep/root | support | workspace |  | no | . | pnpm | package.json | pnpm-lock.yaml | javascript, shell, json, yaml | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}, {"tool": "pnpm", "version": "11.28.9", "declared_in": "package.json"}, {"tool": "rust", "version": "1", "declared_in": "docker/Dockerfile:6"}]` | pnpm, turborepo, husky, oxlint, oxfmt, sherif, docker, s6-overlay | Workspace root: Turborepo and pnpm scripts, Docker and Kubernetes files, development scripts. |
+| @karakeep/web | module | app | web | yes | apps/web | pnpm | apps/web/package.json | pnpm-lock.yaml | typescript, css | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | nextjs, react, better-auth, hono, trpc, tanstack-query, drizzle-orm, better-sqlite3, radix-ui, tailwind, lexical, i18next, zustand, vitest | Next.js web app of Karakeep, which also serves the tRPC and REST API. |
+| @karakeep/workers | module | worker |  | yes | apps/workers | pnpm | apps/workers/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tsx, tsdown, patchright, liteque, node-cron, hono, metascraper, tesseract.js, pdfjs-dist, rss-parser, drizzle-orm, winston, vitest | Background workers that crawl, index, tag and process bookmarks from the job queues. |
+| @karakeep/browser-extension | module | app | web | yes | apps/browser-extension | pnpm | apps/browser-extension/package.json | pnpm-lock.yaml | typescript, css | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | vite, crxjs, react, react-router, trpc, tailwind, single-file-core | Chrome and Firefox extension that saves pages and links to Karakeep, built with Vite and CRXJS. |
+| @karakeep/cli | module | cli |  | yes | apps/cli | pnpm | apps/cli/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | commander, trpc, vite, tsx | Command line interface for Karakeep (the karakeep binary). |
+| @karakeep/landing | module | app | web | yes | apps/landing | pnpm | apps/landing/package.json | pnpm-lock.yaml | typescript, astro | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | astro, react, tailwind | Astro marketing site of Karakeep. |
+| @karakeep/mcp | module | service |  | yes | apps/mcp | pnpm | apps/mcp/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | model-context-protocol, openapi-fetch, turndown, vite, vitest | MCP server that exposes Karakeep bookmarks, lists, tags and highlights to MCP clients. |
+| @karakeep/mobile | module | app | android | yes | apps/mobile | pnpm | apps/mobile/package.json | pnpm-lock.yaml | typescript, javascript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}, {"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:23"}]` | expo, expo-router, react-native, nativewind, sentry, react-native-purchases, react-native-mmkv, trpc, vitest | Expo and React Native mobile app of Karakeep for Android and iOS. |
+| @karakeep/docs | support | docs |  | no | docs | pnpm | docs/package.json | pnpm-lock.yaml | typescript, markdown | `[{"tool": "node", "version": ">=18.0", "declared_in": "docs/package.json"}]` | docusaurus, docusaurus-plugin-openapi-docs, react | Docusaurus documentation site, with the API reference generated from the OpenAPI spec. |
+| @karakeep/api | module | library |  | no | packages/api | pnpm | packages/api/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | hono, trpc, zod, prom-client, opentelemetry, drizzle-orm, vitest | Hono REST API routes, mounted by the web app. |
+| @karakeep/benchmarks | support | benchmark |  | no | packages/benchmarks | pnpm | packages/benchmarks/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tinybench, tsx, docker-compose | Benchmark runner that starts a Karakeep stack in Docker, seeds it and measures its APIs. |
+| @karakeep/db | module | library |  | no | packages/db | pnpm | packages/db/package.json | pnpm-lock.yaml | typescript, sql | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | drizzle-orm, drizzle-kit, better-sqlite3, rolldown, dotenv | Drizzle schema, migrations and database access over SQLite. |
+| @karakeep/e2e_tests | support | test |  | no | packages/e2e_tests | pnpm | packages/e2e_tests/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | vitest, playwright, docker-compose, aws-sdk | End-to-end API and Playwright web tests run against a Docker Compose stack. |
+| @karakeep/open-api | support | tooling |  | no | packages/open-api | pnpm | packages/open-api/package.json | pnpm-lock.yaml | typescript, json | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | zod-to-openapi, tsx | Script that generates the OpenAPI spec of the REST API from Zod schemas. |
+| @karakeep/plugins | module | library |  | no | packages/plugins | pnpm | packages/plugins/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | meilisearch, liteque, restate-sdk, redis, aws-sdk, vitest | Pluggable backends for asset storage, queues, rate limiting, search and vector storage. |
+| @karakeep/sdk | module | library |  | no | packages/sdk | pnpm | packages/sdk/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | openapi-fetch, openapi-typescript, vite | TypeScript SDK for the Karakeep API, generated from the OpenAPI spec. |
+| @karakeep/shared | module | library |  | no | packages/shared | pnpm | packages/shared/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | zod, openai, ollama, winston, cheerio, tiktoken, vitest | Shared configuration, types, queues, inference clients and utilities. |
+| @karakeep/shared-react | module | library |  | no | packages/shared-react | pnpm | packages/shared-react/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | react, trpc, tanstack-query | React hooks, providers and components shared by the web, mobile and extension apps. |
+| @karakeep/shared-server | module | library |  | no | packages/shared-server | pnpm | packages/shared-server/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | opentelemetry, winston, sharp, vitest | Server-side shared code: tracing, logging and services used by web and workers. |
+| @karakeep/trpc | module | library |  | no | packages/trpc | pnpm | packages/trpc/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | trpc, drizzle-orm, stripe, nodemailer, bcryptjs, prom-client, vitest | tRPC routers and models of Karakeep's application logic. |
+| @karakeep/github | support | tooling |  | no | tooling/github | pnpm | tooling/github/package.json | pnpm-lock.yaml | yaml | `[{"tool": "node", "version": "24", "declared_in": "tooling/github/setup/action.yml:10"}]` | github.actions, pnpm | Composite GitHub Actions setup action used by the workflows. |
+| oxlint | support | config |  | no | tooling/oxlint | pnpm | tooling/oxlint/package.json | pnpm-lock.yaml | json |  | oxlint | Shared oxlint configurations. |
+| @karakeep/tailwind-config | support | config |  | no | tooling/tailwind | pnpm | tooling/tailwind/package.json | pnpm-lock.yaml | typescript, css |  | tailwind | Shared Tailwind configuration for the web and native apps. |
+| @karakeep/tsconfig | support | config |  | no | tooling/typescript | pnpm | tooling/typescript/package.json | pnpm-lock.yaml | json |  | typescript | Shared TypeScript configurations. |
+| @karakeep/compare-models | support | tooling |  | no | tools/compare-models | pnpm | tools/compare-models/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tsx, zod, chalk | Standalone tool to compare tagging performance between AI models. |
+| @karakeep/seed-snapshot | support | tooling |  | no | tools/seed-snapshot | pnpm | tools/seed-snapshot/package.json | pnpm-lock.yaml | typescript | `[{"tool": "node", "version": "24", "declared_in": ".nvmrc"}]` | tsx, trpc, docker-compose | Tool that records a seed snapshot of a Karakeep stack and applies it to a development database. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| workspace-dependency | @karakeep/browser-extension | @karakeep/shared | apps/browser-extension/package.json:17 |
-| workspace-dependency | @karakeep/browser-extension | @karakeep/shared-react | apps/browser-extension/package.json:18 |
-| workspace-dependency | @karakeep/browser-extension | @karakeep/trpc | apps/browser-extension/package.json:19 |
-| workspace-dev-dependency | @karakeep/browser-extension | @karakeep/tailwind-config | apps/browser-extension/package.json:46 |
-| workspace-dev-dependency | @karakeep/browser-extension | @karakeep/tsconfig | apps/browser-extension/package.json:47 |
-| workspace-dev-dependency | @karakeep/cli | @karakeep/shared | apps/cli/package.json:19 |
-| workspace-dev-dependency | @karakeep/cli | @karakeep/trpc | apps/cli/package.json:20 |
-| workspace-dev-dependency | @karakeep/cli | @karakeep/tsconfig | apps/cli/package.json:21 |
-| workspace-dev-dependency | @karakeep/landing | @karakeep/tailwind-config | apps/landing/package.json:35 |
-| workspace-dev-dependency | @karakeep/landing | @karakeep/tsconfig | apps/landing/package.json:36 |
-| workspace-dev-dependency | @karakeep/mcp | @karakeep/shared | apps/mcp/package.json:17 |
-| workspace-dev-dependency | @karakeep/mcp | @karakeep/tsconfig | apps/mcp/package.json:18 |
-| workspace-dependency | @karakeep/mcp | @karakeep/sdk | apps/mcp/package.json:43 |
-| workspace-dependency | @karakeep/mobile | @karakeep/shared | apps/mobile/package.json:28 |
-| workspace-dependency | @karakeep/mobile | @karakeep/shared-react | apps/mobile/package.json:29 |
-| workspace-dependency | @karakeep/mobile | @karakeep/trpc | apps/mobile/package.json:30 |
-| workspace-dev-dependency | @karakeep/mobile | @karakeep/tailwind-config | apps/mobile/package.json:102 |
-| workspace-dev-dependency | @karakeep/mobile | @karakeep/tsconfig | apps/mobile/package.json:103 |
-| workspace-dependency | @karakeep/web | @karakeep/api | apps/web/package.json:24 |
-| workspace-dependency | @karakeep/web | @karakeep/db | apps/web/package.json:25 |
-| workspace-dependency | @karakeep/web | @karakeep/shared | apps/web/package.json:26 |
-| workspace-dependency | @karakeep/web | @karakeep/shared-react | apps/web/package.json:27 |
-| workspace-dependency | @karakeep/web | @karakeep/shared-server | apps/web/package.json:28 |
-| workspace-dependency | @karakeep/web | @karakeep/trpc | apps/web/package.json:29 |
-| workspace-dev-dependency | @karakeep/web | @karakeep/tailwind-config | apps/web/package.json:104 |
-| workspace-dev-dependency | @karakeep/web | @karakeep/tsconfig | apps/web/package.json:105 |
-| workspace-dependency | @karakeep/workers | @karakeep/db | apps/workers/package.json:12 |
-| workspace-dependency | @karakeep/workers | @karakeep/shared | apps/workers/package.json:13 |
-| workspace-dependency | @karakeep/workers | @karakeep/shared-server | apps/workers/package.json:14 |
-| workspace-dependency | @karakeep/workers | @karakeep/trpc | apps/workers/package.json:15 |
-| workspace-dependency | @karakeep/workers | @karakeep/tsconfig | apps/workers/package.json:16 |
-| workspace-dependency | @karakeep/api | @karakeep/db | packages/api/package.json:20 |
-| workspace-dependency | @karakeep/api | @karakeep/shared | packages/api/package.json:21 |
-| workspace-dependency | @karakeep/api | @karakeep/shared-server | packages/api/package.json:22 |
-| workspace-dependency | @karakeep/api | @karakeep/trpc | packages/api/package.json:23 |
-| workspace-dev-dependency | @karakeep/api | @karakeep/tsconfig | packages/api/package.json:33 |
-| workspace-dependency | @karakeep/benchmarks | @karakeep/shared | packages/benchmarks/package.json:16 |
-| workspace-dependency | @karakeep/benchmarks | @karakeep/trpc | packages/benchmarks/package.json:17 |
-| workspace-dev-dependency | @karakeep/benchmarks | @karakeep/tsconfig | packages/benchmarks/package.json:25 |
-| workspace-dependency | @karakeep/db | @karakeep/shared | packages/db/package.json:19 |
-| workspace-dev-dependency | @karakeep/db | @karakeep/tsconfig | packages/db/package.json:27 |
-| workspace-dependency | @karakeep/e2e_tests | @karakeep/plugins | packages/e2e_tests/package.json:20 |
-| workspace-dependency | @karakeep/e2e_tests | @karakeep/sdk | packages/e2e_tests/package.json:21 |
-| workspace-dependency | @karakeep/e2e_tests | @karakeep/shared | packages/e2e_tests/package.json:22 |
-| workspace-dependency | @karakeep/e2e_tests | @karakeep/trpc | packages/e2e_tests/package.json:23 |
-| workspace-dev-dependency | @karakeep/e2e_tests | @karakeep/tsconfig | packages/e2e_tests/package.json:29 |
-| workspace-dependency | @karakeep/open-api | @karakeep/shared | packages/open-api/package.json:9 |
-| workspace-dev-dependency | @karakeep/open-api | @karakeep/tsconfig | packages/open-api/package.json:13 |
-| workspace-dependency | @karakeep/plugins | @karakeep/shared | packages/plugins/package.json:29 |
-| workspace-dev-dependency | @karakeep/plugins | @karakeep/tsconfig | packages/plugins/package.json:39 |
-| workspace-dev-dependency | @karakeep/sdk | @karakeep/tsconfig | packages/sdk/package.json:25 |
-| workspace-dependency | @karakeep/shared-react | @karakeep/shared | packages/shared-react/package.json:8 |
-| workspace-dependency | @karakeep/shared-react | @karakeep/trpc | packages/shared-react/package.json:9 |
-| workspace-dev-dependency | @karakeep/shared-react | @karakeep/tsconfig | packages/shared-react/package.json:23 |
-| workspace-dependency | @karakeep/shared-server | @karakeep/db | packages/shared-server/package.json:8 |
-| workspace-dependency | @karakeep/shared-server | @karakeep/plugins | packages/shared-server/package.json:9 |
-| workspace-dependency | @karakeep/shared-server | @karakeep/shared | packages/shared-server/package.json:10 |
-| workspace-dev-dependency | @karakeep/shared-server | @karakeep/tsconfig | packages/shared-server/package.json:28 |
-| workspace-dev-dependency | @karakeep/shared | @karakeep/tsconfig | packages/shared/package.json:21 |
-| workspace-dependency | @karakeep/trpc | @karakeep/db | packages/trpc/package.json:16 |
-| workspace-dependency | @karakeep/trpc | @karakeep/shared | packages/trpc/package.json:17 |
-| workspace-dependency | @karakeep/trpc | @karakeep/shared-server | packages/trpc/package.json:18 |
-| workspace-dev-dependency | @karakeep/trpc | @karakeep/tsconfig | packages/trpc/package.json:32 |
-| workspace-dev-dependency | @karakeep/tailwind-config | @karakeep/tsconfig | tooling/tailwind/package.json:28 |
-| workspace-dependency | @karakeep/compare-models | @karakeep/sdk | tools/compare-models/package.json:14 |
-| workspace-dependency | @karakeep/compare-models | @karakeep/shared | tools/compare-models/package.json:15 |
-| workspace-dependency | @karakeep/seed-snapshot | @karakeep/shared | tools/seed-snapshot/package.json:17 |
-| workspace-dependency | @karakeep/seed-snapshot | @karakeep/trpc | tools/seed-snapshot/package.json:18 |
-| workspace-dev-dependency | @karakeep/seed-snapshot | @karakeep/tsconfig | tools/seed-snapshot/package.json:23 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | @karakeep/browser-extension | @karakeep/shared | apps/browser-extension/package.json:17 | workspace-dependency |
+| dependency | @karakeep/browser-extension | @karakeep/shared-react | apps/browser-extension/package.json:18 | workspace-dependency |
+| dependency | @karakeep/browser-extension | @karakeep/trpc | apps/browser-extension/package.json:19 | workspace-dependency |
+| dev-dependency | @karakeep/browser-extension | @karakeep/tailwind-config | apps/browser-extension/package.json:46 | workspace-dev-dependency |
+| dev-dependency | @karakeep/browser-extension | @karakeep/tsconfig | apps/browser-extension/package.json:47 | workspace-dev-dependency |
+| dev-dependency | @karakeep/cli | @karakeep/shared | apps/cli/package.json:19 | workspace-dev-dependency |
+| dev-dependency | @karakeep/cli | @karakeep/trpc | apps/cli/package.json:20 | workspace-dev-dependency |
+| dev-dependency | @karakeep/cli | @karakeep/tsconfig | apps/cli/package.json:21 | workspace-dev-dependency |
+| dev-dependency | @karakeep/landing | @karakeep/tailwind-config | apps/landing/package.json:35 | workspace-dev-dependency |
+| dev-dependency | @karakeep/landing | @karakeep/tsconfig | apps/landing/package.json:36 | workspace-dev-dependency |
+| dev-dependency | @karakeep/mcp | @karakeep/shared | apps/mcp/package.json:17 | workspace-dev-dependency |
+| dev-dependency | @karakeep/mcp | @karakeep/tsconfig | apps/mcp/package.json:18 | workspace-dev-dependency |
+| dependency | @karakeep/mcp | @karakeep/sdk | apps/mcp/package.json:43 | workspace-dependency |
+| dependency | @karakeep/mobile | @karakeep/shared | apps/mobile/package.json:28 | workspace-dependency |
+| dependency | @karakeep/mobile | @karakeep/shared-react | apps/mobile/package.json:29 | workspace-dependency |
+| dependency | @karakeep/mobile | @karakeep/trpc | apps/mobile/package.json:30 | workspace-dependency |
+| dev-dependency | @karakeep/mobile | @karakeep/tailwind-config | apps/mobile/package.json:102 | workspace-dev-dependency |
+| dev-dependency | @karakeep/mobile | @karakeep/tsconfig | apps/mobile/package.json:103 | workspace-dev-dependency |
+| dependency | @karakeep/web | @karakeep/api | apps/web/package.json:24 | workspace-dependency |
+| dependency | @karakeep/web | @karakeep/db | apps/web/package.json:25 | workspace-dependency |
+| dependency | @karakeep/web | @karakeep/shared | apps/web/package.json:26 | workspace-dependency |
+| dependency | @karakeep/web | @karakeep/shared-react | apps/web/package.json:27 | workspace-dependency |
+| dependency | @karakeep/web | @karakeep/shared-server | apps/web/package.json:28 | workspace-dependency |
+| dependency | @karakeep/web | @karakeep/trpc | apps/web/package.json:29 | workspace-dependency |
+| dev-dependency | @karakeep/web | @karakeep/tailwind-config | apps/web/package.json:104 | workspace-dev-dependency |
+| dev-dependency | @karakeep/web | @karakeep/tsconfig | apps/web/package.json:105 | workspace-dev-dependency |
+| dependency | @karakeep/workers | @karakeep/db | apps/workers/package.json:12 | workspace-dependency |
+| dependency | @karakeep/workers | @karakeep/shared | apps/workers/package.json:13 | workspace-dependency |
+| dependency | @karakeep/workers | @karakeep/shared-server | apps/workers/package.json:14 | workspace-dependency |
+| dependency | @karakeep/workers | @karakeep/trpc | apps/workers/package.json:15 | workspace-dependency |
+| dependency | @karakeep/workers | @karakeep/tsconfig | apps/workers/package.json:16 | workspace-dependency |
+| dependency | @karakeep/api | @karakeep/db | packages/api/package.json:20 | workspace-dependency |
+| dependency | @karakeep/api | @karakeep/shared | packages/api/package.json:21 | workspace-dependency |
+| dependency | @karakeep/api | @karakeep/shared-server | packages/api/package.json:22 | workspace-dependency |
+| dependency | @karakeep/api | @karakeep/trpc | packages/api/package.json:23 | workspace-dependency |
+| dev-dependency | @karakeep/api | @karakeep/tsconfig | packages/api/package.json:33 | workspace-dev-dependency |
+| dependency | @karakeep/benchmarks | @karakeep/shared | packages/benchmarks/package.json:16 | workspace-dependency |
+| dependency | @karakeep/benchmarks | @karakeep/trpc | packages/benchmarks/package.json:17 | workspace-dependency |
+| dev-dependency | @karakeep/benchmarks | @karakeep/tsconfig | packages/benchmarks/package.json:25 | workspace-dev-dependency |
+| dependency | @karakeep/db | @karakeep/shared | packages/db/package.json:19 | workspace-dependency |
+| dev-dependency | @karakeep/db | @karakeep/tsconfig | packages/db/package.json:27 | workspace-dev-dependency |
+| dependency | @karakeep/e2e_tests | @karakeep/plugins | packages/e2e_tests/package.json:20 | workspace-dependency |
+| dependency | @karakeep/e2e_tests | @karakeep/sdk | packages/e2e_tests/package.json:21 | workspace-dependency |
+| dependency | @karakeep/e2e_tests | @karakeep/shared | packages/e2e_tests/package.json:22 | workspace-dependency |
+| dependency | @karakeep/e2e_tests | @karakeep/trpc | packages/e2e_tests/package.json:23 | workspace-dependency |
+| dev-dependency | @karakeep/e2e_tests | @karakeep/tsconfig | packages/e2e_tests/package.json:29 | workspace-dev-dependency |
+| dependency | @karakeep/open-api | @karakeep/shared | packages/open-api/package.json:9 | workspace-dependency |
+| dev-dependency | @karakeep/open-api | @karakeep/tsconfig | packages/open-api/package.json:13 | workspace-dev-dependency |
+| dependency | @karakeep/plugins | @karakeep/shared | packages/plugins/package.json:29 | workspace-dependency |
+| dev-dependency | @karakeep/plugins | @karakeep/tsconfig | packages/plugins/package.json:39 | workspace-dev-dependency |
+| dev-dependency | @karakeep/sdk | @karakeep/tsconfig | packages/sdk/package.json:25 | workspace-dev-dependency |
+| dependency | @karakeep/shared-react | @karakeep/shared | packages/shared-react/package.json:8 | workspace-dependency |
+| dependency | @karakeep/shared-react | @karakeep/trpc | packages/shared-react/package.json:9 | workspace-dependency |
+| dev-dependency | @karakeep/shared-react | @karakeep/tsconfig | packages/shared-react/package.json:23 | workspace-dev-dependency |
+| dependency | @karakeep/shared-server | @karakeep/db | packages/shared-server/package.json:8 | workspace-dependency |
+| dependency | @karakeep/shared-server | @karakeep/plugins | packages/shared-server/package.json:9 | workspace-dependency |
+| dependency | @karakeep/shared-server | @karakeep/shared | packages/shared-server/package.json:10 | workspace-dependency |
+| dev-dependency | @karakeep/shared-server | @karakeep/tsconfig | packages/shared-server/package.json:28 | workspace-dev-dependency |
+| dev-dependency | @karakeep/shared | @karakeep/tsconfig | packages/shared/package.json:21 | workspace-dev-dependency |
+| dependency | @karakeep/trpc | @karakeep/db | packages/trpc/package.json:16 | workspace-dependency |
+| dependency | @karakeep/trpc | @karakeep/shared | packages/trpc/package.json:17 | workspace-dependency |
+| dependency | @karakeep/trpc | @karakeep/shared-server | packages/trpc/package.json:18 | workspace-dependency |
+| dev-dependency | @karakeep/trpc | @karakeep/tsconfig | packages/trpc/package.json:32 | workspace-dev-dependency |
+| dev-dependency | @karakeep/tailwind-config | @karakeep/tsconfig | tooling/tailwind/package.json:28 | workspace-dev-dependency |
+| dependency | @karakeep/compare-models | @karakeep/sdk | tools/compare-models/package.json:14 | workspace-dependency |
+| dependency | @karakeep/compare-models | @karakeep/shared | tools/compare-models/package.json:15 | workspace-dependency |
+| dependency | @karakeep/seed-snapshot | @karakeep/shared | tools/seed-snapshot/package.json:17 | workspace-dependency |
+| dependency | @karakeep/seed-snapshot | @karakeep/trpc | tools/seed-snapshot/package.json:18 | workspace-dependency |
+| dev-dependency | @karakeep/seed-snapshot | @karakeep/tsconfig | tools/seed-snapshot/package.json:23 | workspace-dev-dependency |
 
 ## 8. External services and projects
 
@@ -910,12 +910,12 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Headless Chrome | servizio o API | docker/docker-compose.yml:23, packages/shared/config.ts:121 |  | apps/workers/workers/utils/browser.ts:222, apps/workers/workers/utils/browser.ts:238 |
 |  | servizio o API | packages/shared/config.ts:71 | openai | packages/shared/inference.ts:202 |
 |  | servizio o API | packages/shared/config.ts:82 | ollama | packages/shared/inference.ts:470 |
-|  | servizio o API | packages/shared/config.ts:279 | stripe | packages/trpc/routers/subscriptions.ts:39, packages/api/routes/webhooks.ts:14 |
-|  | servizio o API | packages/trpc/lib/revenueCat.ts:12, apps/mobile/lib/purchases.ts:13 | revenuecat | packages/trpc/lib/revenueCat.ts:184, apps/mobile/lib/purchases.ts:21, packages/api/routes/webhooks.ts:45 |
-|  | servizio o API | packages/shared/config.ts:69 | cloudflare.turnstile | packages/trpc/lib/turnstile.ts:34 |
+|  | gateway | packages/shared/config.ts:279 | stripe | packages/trpc/routers/subscriptions.ts:39, packages/api/routes/webhooks.ts:14 |
+|  | gateway | packages/trpc/lib/revenueCat.ts:12, apps/mobile/lib/purchases.ts:13 | revenuecat | packages/trpc/lib/revenueCat.ts:184, apps/mobile/lib/purchases.ts:21, packages/api/routes/webhooks.ts:45 |
+|  | autenticazione | packages/shared/config.ts:69 | cloudflare.turnstile | packages/trpc/lib/turnstile.ts:34 |
 | Custom OIDC provider | servizio o API | packages/shared/config.ts:61 |  | apps/web/server/auth.ts:379 |
 | SMTP mail server | servizio o API | packages/shared/config.ts:222 |  | packages/trpc/email.ts:17 |
-|  | storage | packages/shared/config.ts:234 | aws.s3 | packages/plugins/assetstore-s3/index.ts:27 |
+|  | database | packages/shared/config.ts:234 | aws.s3 | packages/plugins/assetstore-s3/index.ts:27 |
 |  | database | packages/shared/config.ts:276 | redis | packages/plugins/ratelimit-redis/src/index.ts:157 |
 | Restate | servizio o API | packages/plugins/queue-restate/src/env.ts:13 |  | packages/plugins/queue-restate/src/index.ts:136 |
 |  | servizio o API | packages/shared/config.ts:357, packages/shared/config.ts:364 | otel-collector | packages/shared-server/src/tracing.ts:73, packages/shared-server/src/eventLogger.ts:95 |
@@ -932,7 +932,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | monolith | altro | docker/Dockerfile:17 |  | apps/workers/workers/crawler/localCrawler.ts:171 |
 | External web pages and RSS feeds | servizio o API | apps/workers/workers/feedWorker.ts:60 |  | apps/workers/workers/crawlerWorker.ts, apps/workers/workers/feedWorker.ts |
 | User webhook endpoints | servizio o API | packages/trpc/models/webhooks.repo.ts:28 |  | apps/workers/workers/webhookWorker.ts:136 |
-| Garage S3 (tests) | storage | packages/e2e_tests/docker-compose.yml:119 |  | packages/e2e_tests/docker-compose.yml |
+| Garage S3 (tests) | database | packages/e2e_tests/docker-compose.yml:119 |  | packages/e2e_tests/docker-compose.yml |
 | aimock (tests) | servizio o API | packages/e2e_tests/docker-compose.yml:138 |  | packages/e2e_tests/docker-compose.yml |
 |  | servizio o API | packages/e2e_tests/docker-compose.yml:110 | nginx | packages/e2e_tests/docker-compose.yml |
 
@@ -1361,7 +1361,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | starts |  | Web app |  | . | ./start-dev.sh | project | dichiarato | docs/docs/08-development/01-setup.md:8 | ./start-dev.sh | Start Meilisearch (7700) and Chrome (9222) containers, install dependencies, migrate, then run pnpm web and pnpm workers in the background. |  | `{"tools": [{"name": "docker", "at": "start-dev.sh:28"}, {"name": "pnpm", "at": "start-dev.sh:20"}], "services": [{"name": "Meilisearch", "at": "start-dev.sh:28"}, {"name": "Headless Chrome", "at": "start-dev.sh:36"}]}` | not measured |  |  | yes |  |  |  |  | web | 3000 | start-dev.sh:100 | yes |  |  |  |
 | starts |  | Web app |  | docker | docker, compose, up, -d | project | dichiarato | docs/docs/02-installation/01-docker.md:73 | docker compose up -d | Self-hosted stack: the published all-in-one image (web and workers under s6), the karakeep-chrome image and Meilisearch, configured from a .env file. |  | `{"tools": [{"name": "docker", "at": "docker/docker-compose.yml"}], "env": [{"name": "NEXTAUTH_SECRET", "at": "docker/.env.sample:6"}, {"name": "NEXTAUTH_URL", "at": "docker/.env.sample:5"}, {"name": "MEILI_MASTER_KEY", "at": "docker/.env.sample:4"}, {"name": "KARAKEEP_VERSION", "at": "docker/docker-compose.yml:3"}]}` | not measured |  |  | yes |  |  | docker/docker-compose.yml |  | web | 3000 | docker/docker-compose.yml:11 | yes |  |  |  |
 | starts |  | Web app |  | . | docker, compose, -f, docker/docker-compose.dev.yml, up | project | dichiarato | docs/docs/08-development/01-setup.md:204 | docker-compose.dev.yml up | Development stack in containers: a prep service installs and migrates, then web (pnpm web) and workers (pnpm workers) run from the mounted source beside Chrome and Meilisearch. |  | `{"tools": [{"name": "docker", "at": "docker/docker-compose.dev.yml"}]}` | not measured |  |  | yes |  |  | docker/docker-compose.dev.yml |  | web | 3000 | docker/docker-compose.dev.yml:15 | yes |  |  |  |
-| starts | @karakeep/root |  |  | . | pnpm, dev | project | dichiarato | package.json:8 | turbo dev --parallel | Turborepo runs the dev script of every workspace package in parallel (web, extension, landing and others). | @karakeep/web, @karakeep/browser-extension, @karakeep/landing |  | not measured |  |  |  |  |  | turbo.json |  |  |  |  |  |  |  |  |
+| starts |  |  |  | . | pnpm, dev | project | dichiarato | package.json:8 | turbo dev --parallel | Turborepo runs the dev script of every workspace package in parallel (web, extension, landing and others). | @karakeep/web, @karakeep/browser-extension, @karakeep/landing |  | not measured |  |  | yes |  |  | turbo.json |  |  |  |  |  |  |  |  |
 | starts | @karakeep/web | Web app |  | apps/web | pnpm, start | project | dichiarato | apps/web/package.json:12 | next start | Serve the built Next.js web app (next start). |  |  | not measured |  | `[{"root": "apps/web", "argv": ["pnpm", "build"], "declared_in": "apps/web/package.json:11"}]` |  |  |  |  |  | web | 3000 | packages/shared/config.ts:20 |  |  |  |  |
 | starts | @karakeep/workers | Background workers |  | apps/workers | pnpm, run, start:prod | project | dichiarato | apps/workers/package.json:78 | node dist/index.js | Run the built workers bundle (node dist/index.js), as the s6 service of the image does. |  |  | not measured |  | `[{"root": "apps/workers", "argv": ["pnpm", "build"], "declared_in": "apps/workers/package.json:80"}]` |  |  |  |  |  |  |  |  |  |  |  |  |
 | starts | @karakeep/browser-extension | Browser extension |  | apps/browser-extension | pnpm, dev | project | dichiarato | apps/browser-extension/package.json:7 | vite | Vite dev server of the Chrome/Firefox extension (popup and background worker), to load unpacked in the browser. |  |  | not measured |  |  |  |  |  | apps/browser-extension/vite.config.ts |  | web | 5174 | apps/browser-extension/vite.config.ts:23 |  |  |  |  |

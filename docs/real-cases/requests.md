@@ -1,4 +1,4 @@
-# Requests API (`requests`)
+# Requests (`requests`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/requests/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 8 |
+| nodes | 9 |
 | flows | 2 |
 | flow steps | 7 |
 | modules | 1 |
@@ -32,16 +32,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members | family | role | mode | registry |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Python application | attore | external | Calls the installed Python library. | `[{"at": "docs/user/quickstart.rst:66", "has": "requests.get('https://httpbin.org/get'"}]` |  |  |  |  |  |
-| Requests API | funzionalità |  | Exports convenience functions that create a temporary session. | `[{"at": "src/requests/api.py:71", "has": "return session.request("}]` | src/requests/api.py, src/requests/__init__.py |  |  |  |  |
-| Requests session | funzionalità |  | Prepares request data and dispatches to a mounted adapter. | `[{"at": "src/requests/sessions.py:635", "has": "self.prepare_request(req)"}]` | src/requests/sessions.py, src/requests/models.py |  |  |  |  |
-| HTTP adapter | funzionalità |  | Invokes the transport and wraps its result as a Requests response. | `[{"at": "src/requests/adapters.py:748", "has": "self.build_response(request, resp)"}]` | src/requests/adapters.py |  |  |  |  |
-| urllib3 transport | servizio o API | external | Supplies pooled HTTP connections in the same process. | `[{"at": "src/requests/adapters.py:696", "has": "conn.urlopen("}]` |  | provider | HTTP client transport | Python library call |  |
-| Caller-selected HTTP server | servizio o API | external | Receives the request at the URL selected by the caller. | `[{"at": "docs/user/quickstart.rst:66", "has": "requests.get('https://httpbin.org/get'"}]` |  | provider | HTTP endpoint | HTTP or HTTPS |  |
-| Github Actions | servizio o API | external | Runs the test workflow on repository events. | `[{"at": ".github/workflows/run-tests.yml:39", "has": "make ci"}]` |  | provider | continuous integration | repository events | github.actions |
-| Test workflow | altro |  | Defines the Python and OS test matrix and pytest JUnit command. | `[{"at": ".github/workflows/run-tests.yml:39", "has": "make ci"}]` | .github/workflows/run-tests.yml, Makefile, tests |  |  |  |  |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Requests | altro |  |  | HTTP client library for Python with sessions, adapters, and test workflows. | . | `[{"at": "src/requests/api.py:71", "has": "return session.request("}]` |  |  |  |  |
+| Python application | attore | external |  | Calls the installed Python library. |  | `[{"at": "docs/user/quickstart.rst:66", "has": "requests.get('https://httpbin.org/get'"}]` |  |  |  |  |
+| Requests API | funzionalità |  | Requests | Exports convenience functions that create a temporary session. | src/requests/api.py, src/requests/__init__.py | `[{"at": "src/requests/api.py:71", "has": "return session.request("}]` |  |  |  |  |
+| Requests session | funzionalità |  | Requests | Prepares request data and dispatches to a mounted adapter. | src/requests/sessions.py, src/requests/models.py | `[{"at": "src/requests/sessions.py:635", "has": "self.prepare_request(req)"}]` |  |  |  |  |
+| HTTP adapter | funzionalità |  | Requests | Invokes the transport and wraps its result as a Requests response. | src/requests/adapters.py | `[{"at": "src/requests/adapters.py:748", "has": "self.build_response(request, resp)"}]` |  |  |  |  |
+| urllib3 transport | servizio o API | external |  | Supplies pooled HTTP connections in the same process. |  | `[{"at": "src/requests/adapters.py:696", "has": "conn.urlopen("}]` | provider | HTTP client transport | Python library call |  |
+| Caller-selected HTTP server | servizio o API | external |  | Receives the request at the URL selected by the caller. |  | `[{"at": "docs/user/quickstart.rst:66", "has": "requests.get('https://httpbin.org/get'"}]` | provider | HTTP endpoint | HTTP or HTTPS |  |
+| Github Actions | servizio o API | external |  | Runs the test workflow on repository events. |  | `[{"at": ".github/workflows/run-tests.yml:39", "has": "make ci"}]` | provider | continuous integration | repository events | github.actions |
+| Test workflow | altro |  | Requests | Defines the Python and OS test matrix and pytest JUnit command. | .github/workflows/run-tests.yml, Makefile, tests | `[{"at": ".github/workflows/run-tests.yml:39", "has": "make ci"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -121,9 +122,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| requests | library | . | setuptools | pyproject.toml |  | python | `[{"tool": "python", "version": ">=3.10", "declared_in": "pyproject.toml:17"}]` | Python, setuptools, urllib3, pytest | no | Python HTTP library: request functions, sessions with cookies and authentication, and a urllib3 transport adapter. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| requests | module | library |  | no | . | setuptools | pyproject.toml |  | python | `[{"tool": "python", "version": ">=3.10", "declared_in": "pyproject.toml:17"}]` | Python, setuptools, urllib3, pytest | Python HTTP library: request functions, sessions with cookies and authentication, and a urllib3 transport adapter. |
 
 ## 7. Edges between modules
 

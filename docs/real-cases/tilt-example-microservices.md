@@ -269,10 +269,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description | build |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | service | api | pip | api/requirements.txt |  | python, svg | `[{"tool": "python", "version": "3.10-slim-bullseye", "declared_in": "deploy/api.dockerfile:1"}]` | python, flask, werkzeug, python-avatars, pip, docker, kubernetes, tilt | `{"command": "flask run --host 0.0.0.0", "declared_in": "deploy/api.dockerfile:15", "port": 5000}` |  | yes | Flask API that generates random avatar SVGs with python-avatars. |  |
-| web | web | web | yarn | web/package.json | web/yarn.lock | javascript, html, css, svg | `[{"tool": "node", "version": "16-bullseye-slim", "declared_in": "deploy/web.dockerfile:1"}, {"tool": "yarn", "version": "lockfile v1", "declared_in": "web/yarn.lock:2"}]` | javascript, react, react-dom, vite, vitejs-plugin-react-refresh, fg-select-css, yarn, docker, kubernetes, tilt | `{"command": "yarn dev", "declared_in": "deploy/web.dockerfile:15", "port": 5173}` |  | yes | React and Vite single-page app that shows avatars fetched from the API through a /api proxy. | `{"command": "vite build", "declared_in": "web/package.json:7"}` |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description | build |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | module | service |  | yes | api | pip | api/requirements.txt |  | python, svg | `[{"tool": "python", "version": "3.10-slim-bullseye", "declared_in": "deploy/api.dockerfile:1"}]` | python, flask, werkzeug, python-avatars, pip, docker, kubernetes, tilt | `{"command": "flask run --host 0.0.0.0", "declared_in": "deploy/api.dockerfile:15", "port": 5000}` |  | Flask API that generates random avatar SVGs with python-avatars. |  |
+| web | module | app | web | yes | web | yarn | web/package.json | web/yarn.lock | javascript, html, css, svg | `[{"tool": "node", "version": "16-bullseye-slim", "declared_in": "deploy/web.dockerfile:1"}, {"tool": "yarn", "version": "lockfile v1", "declared_in": "web/yarn.lock:2"}]` | javascript, react, react-dom, vite, vitejs-plugin-react-refresh, fg-select-css, yarn, docker, kubernetes, tilt | `{"command": "yarn dev", "declared_in": "deploy/web.dockerfile:15", "port": 5173}` |  | React and Vite single-page app that shows avatars fetched from the API through a /api proxy. | `{"command": "vite build", "declared_in": "web/package.json:7"}` |
 
 ## 7. Edges between modules
 

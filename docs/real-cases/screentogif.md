@@ -824,29 +824,29 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | runnable | description | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ScreenToGif | windows | ScreenToGif | dotnet | ScreenToGif/ScreenToGif.csproj |  | csharp, xml, css | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif/ScreenToGif.csproj:3"}]` | csharp, dotnet, wpf, winforms, sharpdx, direct3d11, directshow, kgysoft-drawing, kgysoft-drawing-wpf, system-management, wmi, win32, ffmpeg, gifski | `{"command": "dotnet run", "declared_in": "ScreenToGif/ScreenToGif.csproj:5", "surface": "windows"}` | yes | WPF desktop app that records the screen, a webcam or a sketch board, with an editor that exports to GIF, video and other formats. |  |
-| ScreenToGif.Domain | library | ScreenToGif.Model | dotnet | ScreenToGif.Model/ScreenToGif.Domain.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Model/ScreenToGif.Domain.csproj:3"}]` | csharp, dotnet, wpf |  | no | Class library of the domain: enums, events, exceptions, interfaces, models and structs shared by the other projects. |  |
-| ScreenToGif.Native | library | ScreenToGif.Native | dotnet | ScreenToGif.Native/ScreenToGif.Native.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Native/ScreenToGif.Native.csproj:3"}]` | csharp, dotnet, wpf, winforms, win32 |  | no | Class library of the Win32 interop: external declarations, structs, constants and helpers. |  |
-| ScreenToGif.Util | library | ScreenToGif.Util | dotnet | ScreenToGif.Util/ScreenToGif.Util.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:3"}]` | csharp, dotnet, wpf, kgysoft-corelibraries, sharpcompress, system-drawing-common, named-pipes, ffmpeg, gifski |  | no | Class library of utilities: settings, codecs and encoders interop, inter-process channel, localization and helpers. |  |
-| ScreenToGif.ViewModel | library | ScreenToGif.ViewModel | dotnet | ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:3"}]` | csharp, dotnet, wpf, kgysoft-drawing-core, sharpcompress, ffmpeg, gifski |  | no | Class library of the view models of the recorders and the editor, with export and upload presets and tasks. |  |
-| ScreenToGif.Test | test | ScreenToGif.Test | dotnet | ScreenToGif.Test/ScreenToGif.Test.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}]` | csharp, dotnet, xunit, coverlet, wpf |  | no | xUnit test project: theme contrast, image comparison and Yandex upload tests. | `{"command": "dotnet test", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:13", "runner": "xunit", "source": "convention"}` |
-| Translator | windows | Other/Translator | dotnet | Other/Translator/Translator.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net8.0-windows", "declared_in": "Other/Translator/Translator.csproj:3"}]` | csharp, dotnet, wpf, microsoft-windows-compatibility | `{"command": "dotnet run", "declared_in": "Other/Translator/Translator.csproj:4", "surface": "windows"}` | yes | WPF companion app to translate the localization resources of ScreenToGif. |  |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | description | test |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ScreenToGif | module | app | windows | yes | ScreenToGif | dotnet | ScreenToGif/ScreenToGif.csproj |  | csharp, xml, css | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif/ScreenToGif.csproj:3"}]` | csharp, dotnet, wpf, winforms, sharpdx, direct3d11, directshow, kgysoft-drawing, kgysoft-drawing-wpf, system-management, wmi, win32, ffmpeg, gifski | `{"command": "dotnet run", "declared_in": "ScreenToGif/ScreenToGif.csproj:5", "surface": "windows"}` | WPF desktop app that records the screen, a webcam or a sketch board, with an editor that exports to GIF, video and other formats. |  |
+| ScreenToGif.Domain | module | library |  | no | ScreenToGif.Model | dotnet | ScreenToGif.Model/ScreenToGif.Domain.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Model/ScreenToGif.Domain.csproj:3"}]` | csharp, dotnet, wpf |  | Class library of the domain: enums, events, exceptions, interfaces, models and structs shared by the other projects. |  |
+| ScreenToGif.Native | module | library |  | no | ScreenToGif.Native | dotnet | ScreenToGif.Native/ScreenToGif.Native.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Native/ScreenToGif.Native.csproj:3"}]` | csharp, dotnet, wpf, winforms, win32 |  | Class library of the Win32 interop: external declarations, structs, constants and helpers. |  |
+| ScreenToGif.Util | module | library |  | no | ScreenToGif.Util | dotnet | ScreenToGif.Util/ScreenToGif.Util.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:3"}]` | csharp, dotnet, wpf, kgysoft-corelibraries, sharpcompress, system-drawing-common, named-pipes, ffmpeg, gifski |  | Class library of utilities: settings, codecs and encoders interop, inter-process channel, localization and helpers. |  |
+| ScreenToGif.ViewModel | module | library |  | no | ScreenToGif.ViewModel | dotnet | ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:3"}]` | csharp, dotnet, wpf, kgysoft-drawing-core, sharpcompress, ffmpeg, gifski |  | Class library of the view models of the recorders and the editor, with export and upload presets and tasks. |  |
+| ScreenToGif.Test | support | test |  | no | ScreenToGif.Test | dotnet | ScreenToGif.Test/ScreenToGif.Test.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}]` | csharp, dotnet, xunit, coverlet, wpf |  | xUnit test project: theme contrast, image comparison and Yandex upload tests. | `{"command": "dotnet test", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:13", "runner": "xunit", "source": "convention"}` |
+| Translator | module | app | windows | yes | Other/Translator | dotnet | Other/Translator/Translator.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net8.0-windows", "declared_in": "Other/Translator/Translator.csproj:3"}]` | csharp, dotnet, wpf, microsoft-windows-compatibility | `{"command": "dotnet run", "declared_in": "Other/Translator/Translator.csproj:4", "surface": "windows"}` | WPF companion app to translate the localization resources of ScreenToGif. |  |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| project_reference | ScreenToGif | ScreenToGif.Native | ScreenToGif/ScreenToGif.csproj:167 |
-| project_reference | ScreenToGif | ScreenToGif.ViewModel | ScreenToGif/ScreenToGif.csproj:168 |
-| project_reference | ScreenToGif.Native | ScreenToGif.Domain | ScreenToGif.Native/ScreenToGif.Native.csproj:75 |
-| project_reference | ScreenToGif.Util | ScreenToGif.Domain | ScreenToGif.Util/ScreenToGif.Util.csproj:91 |
-| project_reference | ScreenToGif.Util | ScreenToGif.Native | ScreenToGif.Util/ScreenToGif.Util.csproj:92 |
-| project_reference | ScreenToGif.ViewModel | ScreenToGif.Domain | ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:15 |
-| project_reference | ScreenToGif.ViewModel | ScreenToGif.Util | ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:16 |
-| project_reference | ScreenToGif.Test | ScreenToGif.ViewModel | ScreenToGif.Test/ScreenToGif.Test.csproj:27 |
-| project_reference | ScreenToGif.Test | ScreenToGif | ScreenToGif.Test/ScreenToGif.Test.csproj:28 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| project-reference | ScreenToGif | ScreenToGif.Native | ScreenToGif/ScreenToGif.csproj:167 | project_reference |
+| project-reference | ScreenToGif | ScreenToGif.ViewModel | ScreenToGif/ScreenToGif.csproj:168 | project_reference |
+| project-reference | ScreenToGif.Native | ScreenToGif.Domain | ScreenToGif.Native/ScreenToGif.Native.csproj:75 | project_reference |
+| project-reference | ScreenToGif.Util | ScreenToGif.Domain | ScreenToGif.Util/ScreenToGif.Util.csproj:91 | project_reference |
+| project-reference | ScreenToGif.Util | ScreenToGif.Native | ScreenToGif.Util/ScreenToGif.Util.csproj:92 | project_reference |
+| project-reference | ScreenToGif.ViewModel | ScreenToGif.Domain | ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:15 | project_reference |
+| project-reference | ScreenToGif.ViewModel | ScreenToGif.Util | ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:16 | project_reference |
+| project-reference | ScreenToGif.Test | ScreenToGif.ViewModel | ScreenToGif.Test/ScreenToGif.Test.csproj:27 | project_reference |
+| project-reference | ScreenToGif.Test | ScreenToGif | ScreenToGif.Test/ScreenToGif.Test.csproj:28 | project_reference |
 
 ## 8. External services and projects
 

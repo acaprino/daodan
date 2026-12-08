@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 451 |
 | routes joined to callers | 259 |
 | external calls | 31 |
-| stores | 45 |
+| stores | 48 |
 | declared commands | 65 |
 | proposed commands | 1 |
 | environment variables | 164 |
@@ -3983,21 +3983,21 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | declared_name | lockfile | languages | toolchains | technologies | start | test | lint | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | service | . | uv | pyproject.toml | mealie | uv.lock | python, shell, toml, jinja | `[{"tool": "python", "version": ">=3.14,<3.15", "declared_in": "pyproject.toml"}, {"tool": "python", "version": "3.14.10", "declared_in": "mise.toml"}, {"tool": "python", "version": "3.14-slim", "declared_in": "docker/Dockerfile"}, {"tool": "uv", "version": "0.13.7", "declared_in": "mise.toml"}, {"tool": "uv", "version": "0.13.7", "declared_in": "docker/Dockerfile"}, {"tool": "setuptools", "version": "84.2.1", "declared_in": "pyproject.toml"}]` | fastapi, starlette, uvicorn, sqlalchemy, alembic, pydantic, pydantic-settings, jinja, httpx, curl-cffi, requests, authlib, pyjwt, bcrypt, python-ldap, openai, apprise, paho-mqtt, yt-dlp, recipe-scrapers, extruct, beautifulsoup, lxml, html2text, ingredient-parser-nlp, pint, rapidfuzz, pillow, pillow-heif, fpdf2, orjson, psycopg2, python-dotenv, setuptools, uv, mise, docker, docker-compose, pytest, pytest-asyncio, pytest-xdist, freezegun, coverage, ruff, mypy, pylint, pre-commit, semgrep, zensical, pydantic-to-typescript2 | `{"command": "uv run python mealie/app.py", "declared_in": "mise.toml", "port": 9000}` | `{"command": "uv run pytest -n auto --dist loadfile", "declared_in": "mise.toml"}` | `{"command": "uv run ruff check .", "declared_in": "mise.toml"}` | yes | The Mealie back end: a FastAPI and SQLAlchemy API for recipes, meal plans and shopping lists, which also serves the built front end when packaged. |
-|  | web | frontend | pnpm | frontend/package.json | mealie | frontend/pnpm-lock.yaml | vue, typescript, javascript, css, scss | `[{"tool": "pnpm", "version": "12.20.0", "declared_in": "frontend/package.json"}, {"tool": "pnpm", "version": "12.20.0", "declared_in": "mise.toml"}, {"tool": "node", "version": "26", "declared_in": "mise.toml"}, {"tool": "node", "version": "26", "declared_in": "docker/Dockerfile"}]` | nuxtjs, vue, vuetify, vite, typescript, axios, vueuse, vue-i18n, nuxt-i18n, nuxt-fonts, vite-pwa, workbox, marked, dompurify, fuse.js, sse.js, date-fns, json-editor-vue, vue-draggable-plus, vue-advanced-cropper, mdi, sass, pnpm, vitest, vue-test-utils, jsdom, eslint, prettier, lint-staged | `{"command": "nuxt dev", "declared_in": "frontend/package.json", "port": 3000}` | `{"command": "vitest", "declared_in": "frontend/package.json"}` | `{"command": "pnpm lint:security && pnpm lint:js", "declared_in": "frontend/package.json"}` | yes | The Mealie web app, a Nuxt and Vuetify front end for the API. |
-| e2e | test | tests/e2e | pnpm | tests/e2e/package.json |  | tests/e2e/pnpm-lock.yaml | typescript | `[{"tool": "pnpm", "version": "11", "declared_in": "tests/e2e/package.json"}, {"tool": "pnpm", "version": "12.20.0", "declared_in": "mise.toml"}, {"tool": "node", "version": "26", "declared_in": "mise.toml"}]` | playwright, typescript, pnpm, docker-compose |  | `{"command": "pnpm playwright test", "declared_in": "mise.toml"}` |  | no | End-to-end Playwright tests that drive the web app of a Mealie container started with Docker Compose. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | declared_name | lockfile | languages | toolchains | technologies | start | test | lint | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | module | service |  | yes | . | uv | pyproject.toml | mealie | uv.lock | python, shell, toml, jinja | `[{"tool": "python", "version": ">=3.14,<3.15", "declared_in": "pyproject.toml"}, {"tool": "python", "version": "3.14.10", "declared_in": "mise.toml"}, {"tool": "python", "version": "3.14-slim", "declared_in": "docker/Dockerfile"}, {"tool": "uv", "version": "0.13.7", "declared_in": "mise.toml"}, {"tool": "uv", "version": "0.13.7", "declared_in": "docker/Dockerfile"}, {"tool": "setuptools", "version": "84.2.1", "declared_in": "pyproject.toml"}]` | fastapi, starlette, uvicorn, sqlalchemy, alembic, pydantic, pydantic-settings, jinja, httpx, curl-cffi, requests, authlib, pyjwt, bcrypt, python-ldap, openai, apprise, paho-mqtt, yt-dlp, recipe-scrapers, extruct, beautifulsoup, lxml, html2text, ingredient-parser-nlp, pint, rapidfuzz, pillow, pillow-heif, fpdf2, orjson, psycopg2, python-dotenv, setuptools, uv, mise, docker, docker-compose, pytest, pytest-asyncio, pytest-xdist, freezegun, coverage, ruff, mypy, pylint, pre-commit, semgrep, zensical, pydantic-to-typescript2 | `{"command": "uv run python mealie/app.py", "declared_in": "mise.toml", "port": 9000}` | `{"command": "uv run pytest -n auto --dist loadfile", "declared_in": "mise.toml"}` | `{"command": "uv run ruff check .", "declared_in": "mise.toml"}` | The Mealie back end: a FastAPI and SQLAlchemy API for recipes, meal plans and shopping lists, which also serves the built front end when packaged. |
+|  | module | app | web | yes | frontend | pnpm | frontend/package.json | mealie | frontend/pnpm-lock.yaml | vue, typescript, javascript, css, scss | `[{"tool": "pnpm", "version": "12.20.0", "declared_in": "frontend/package.json"}, {"tool": "pnpm", "version": "12.20.0", "declared_in": "mise.toml"}, {"tool": "node", "version": "26", "declared_in": "mise.toml"}, {"tool": "node", "version": "26", "declared_in": "docker/Dockerfile"}]` | nuxtjs, vue, vuetify, vite, typescript, axios, vueuse, vue-i18n, nuxt-i18n, nuxt-fonts, vite-pwa, workbox, marked, dompurify, fuse.js, sse.js, date-fns, json-editor-vue, vue-draggable-plus, vue-advanced-cropper, mdi, sass, pnpm, vitest, vue-test-utils, jsdom, eslint, prettier, lint-staged | `{"command": "nuxt dev", "declared_in": "frontend/package.json", "port": 3000}` | `{"command": "vitest", "declared_in": "frontend/package.json"}` | `{"command": "pnpm lint:security && pnpm lint:js", "declared_in": "frontend/package.json"}` | The Mealie web app, a Nuxt and Vuetify front end for the API. |
+| e2e | support | test |  | no | tests/e2e | pnpm | tests/e2e/package.json |  | tests/e2e/pnpm-lock.yaml | typescript | `[{"tool": "pnpm", "version": "11", "declared_in": "tests/e2e/package.json"}, {"tool": "pnpm", "version": "12.20.0", "declared_in": "mise.toml"}, {"tool": "node", "version": "26", "declared_in": "mise.toml"}]` | playwright, typescript, pnpm, docker-compose |  | `{"command": "pnpm playwright test", "declared_in": "mise.toml"}` |  | End-to-end Playwright tests that drive the web app of a Mealie container started with Docker Compose. |
 
 ## 7. Edges between modules
 
 | kind | from | to | declared_in | at | via |
 | --- | --- | --- | --- | --- | --- |
 | http | frontend | . | frontend/server/api/[...].ts:11 | frontend/nuxt.config.ts:80 | API_URL=http://localhost:9000, through the Nitro proxy of the dev server; in production the same origin |
-| static files | . | frontend | docker/Dockerfile:70, mise.toml:173 | mealie/routes/spa/__init__.py:284 | STATIC_FILES, the generated site copied into the package |
-| data import | frontend | . | frontend/nuxt.config.ts:142 | frontend/app/lang/locales/en-US.ts:6 | unit names of the seed files, for every locale |
-| code generation | . | frontend | mise.toml:60 | dev/code-generation/gen_ts_types.py:55 | TypeScript types and locale lists written into the front end |
-| browser test | e2e | . | tests/e2e/docker/docker-compose.yml:20 | tests/e2e/playwright.config.ts:28 | E2E_BASE_URL, http://localhost:9000 |
+| assets | . | frontend | docker/Dockerfile:70, mise.toml:173 | mealie/routes/spa/__init__.py:284 | STATIC_FILES, the generated site copied into the package |
+| dependency | frontend | . | frontend/nuxt.config.ts:142 | frontend/app/lang/locales/en-US.ts:6 | unit names of the seed files, for every locale |
+| codegen | . | frontend | mise.toml:60 | dev/code-generation/gen_ts_types.py:55 | TypeScript types and locale lists written into the front end |
+| tests | e2e | . | tests/e2e/docker/docker-compose.yml:20 | tests/e2e/playwright.config.ts:28 | E2E_BASE_URL, http://localhost:9000 |
 
 ## 8. External services and projects
 
@@ -4873,6 +4873,9 @@ None.
 | data/mealie.db | SQLite file | mealie/core/settings/db_providers.py:25 | filesystem | mealie/db/db_setup.py | mealie/db/db_setup.py, mealie/services/backups_v2/backup_v2.py::BackupV2._sqlite |  |
 | data/mealie.log | rotating log | mealie/core/logger/logconf.prod.json:42 | filesystem | mealie/core/root_logger.py |  |  |
 | data/session and token keys | two generated key files in the data directory | mealie/core/settings/settings.py:73 | filesystem | mealie/core/settings/settings.py::determine_secrets | mealie/core/settings/settings.py::determine_secrets | the keys that sign sessions and tokens; values never read here |
+| database/group_preferences | SQLAlchemy table, with recipes_ingredients, recipe_instructions, notes, recipe_nutrition, recipe_settings, recipe_assets and api_extras | mealie/db/models/group/group.py:33 | entità |  |  |  |
+| database/household_preferences | SQLAlchemy table, with recipes_ingredients, recipe_instructions, notes, recipe_nutrition, recipe_settings, recipe_assets and api_extras | mealie/db/models/household/household.py:29 | entità |  |  |  |
+| database/report_entries | SQLAlchemy table, with recipes_ingredients, recipe_instructions, notes, recipe_nutrition, recipe_settings, recipe_assets and api_extras | mealie/db/models/group/report.py:36 | entità |  |  |  |
 
 ## 13. Configuration
 

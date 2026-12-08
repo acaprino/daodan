@@ -839,26 +839,26 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lapce | desktop | . | cargo | Cargo.toml | Cargo.lock | rust, toml, yaml, dockerfile, hcl, makefile, shell, powershell, wix | `[{"tool": "rust", "version": "1.98.0", "declared_in": "Cargo.toml:31"}, {"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:30"}]` | rust, cargo, winresource, github-actions, docker-buildx-bake, wix, dpkg-deb, rpmbuild, make, codesign, hdiutil, typos, rustfmt, clippy | `{"command": "cargo run --profile fastdev --bin lapce", "declared_in": "Cargo.toml:144", "port": null}` | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | yes | Root package of the Lapce code editor that builds its two delivered binaries, the lapce editor and the lapce-proxy process. |
-| lapce-app | desktop | lapce-app | cargo | lapce-app/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-app/Cargo.toml:7"}]` | floem, alacritty_terminal, lsp-types, reqwest, notify, interprocess, include_dir, tracing, tracing-appender, toml_edit, nucleo, pulldown-cmark, zip, criterion | `{"command": "cargo run --profile fastdev --bin lapce", "declared_in": "Cargo.toml:144", "port": null}` | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | yes | The Lapce editor application on the Floem toolkit: windows, editor, panels, terminal, settings and plugin management. |
-| lapce-proxy | engine | lapce-proxy | cargo | lapce-proxy/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-proxy/Cargo.toml:7"}]` | git2, wasmtime, wasmtime-wasi, wasi-common, wasi-experimental-http-wasmtime, psp-types, lsp-types, jsonrpc-lite, alacritty_terminal, notify, ignore, grep-searcher, grep-regex, trash, reqwest, floem-editor-core |  | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | yes | Proxy process of Lapce that serves the editor's file, search, terminal, LSP, DAP and WASI plugin requests over JSON-RPC, locally or over SSH and WSL. |
-| lapce-rpc | library | lapce-rpc | cargo | lapce-rpc/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-rpc/Cargo.toml:8"}]` | serde, serde_json, lsp-types, crossbeam-channel, lapce-xi-rope |  | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | no | JSON-RPC message types and channels shared by the Lapce editor and its proxy. |
-| lapce-core | library | lapce-core | cargo | lapce-core/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-core/Cargo.toml:7"}]` | tree-sitter, libloading, directories, floem-editor-core, lapce-xi-rope, git2 |  | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | no | Core editing library of Lapce: syntax highlighting with tree-sitter, language and grammar loading, and directories. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lapce | module | app | desktop | yes | . | cargo | Cargo.toml | Cargo.lock | rust, toml, yaml, dockerfile, hcl, makefile, shell, powershell, wix | `[{"tool": "rust", "version": "1.98.0", "declared_in": "Cargo.toml:31"}, {"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:30"}]` | rust, cargo, winresource, github.actions, docker-buildx-bake, wix, dpkg-deb, rpmbuild, make, codesign, hdiutil, typos, rustfmt, clippy | `{"command": "cargo run --profile fastdev --bin lapce", "declared_in": "Cargo.toml:144", "port": null}` | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | Root package of the Lapce code editor that builds its two delivered binaries, the lapce editor and the lapce-proxy process. |
+| lapce-app | module | app | desktop | yes | lapce-app | cargo | lapce-app/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-app/Cargo.toml:7"}]` | floem, alacritty_terminal, lsp-types, reqwest, notify, interprocess, include_dir, tracing, tracing-appender, toml_edit, nucleo, pulldown-cmark, zip, criterion | `{"command": "cargo run --profile fastdev --bin lapce", "declared_in": "Cargo.toml:144", "port": null}` | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | The Lapce editor application on the Floem toolkit: windows, editor, panels, terminal, settings and plugin management. |
+| lapce-proxy | module | service |  | yes | lapce-proxy | cargo | lapce-proxy/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-proxy/Cargo.toml:7"}]` | git2, wasmtime, wasmtime-wasi, wasi-common, wasi-experimental-http-wasmtime, psp-types, lsp-types, jsonrpc-lite, alacritty_terminal, notify, ignore, grep-searcher, grep-regex, trash, reqwest, floem-editor-core |  | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | Proxy process of Lapce that serves the editor's file, search, terminal, LSP, DAP and WASI plugin requests over JSON-RPC, locally or over SSH and WSL. |
+| lapce-rpc | module | library |  | no | lapce-rpc | cargo | lapce-rpc/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-rpc/Cargo.toml:8"}]` | serde, serde_json, lsp-types, crossbeam-channel, lapce-xi-rope |  | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | JSON-RPC message types and channels shared by the Lapce editor and its proxy. |
+| lapce-core | module | library |  | no | lapce-core | cargo | lapce-core/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.98.0", "declared_in": "lapce-core/Cargo.toml:7"}]` | tree-sitter, libloading, directories, floem-editor-core, lapce-xi-rope, git2 |  | `{"command": "cargo test --profile ci --doc --workspace", "declared_in": ".github/workflows/ci.yml:74", "runner": "cargo test", "source": "ci"}` | Core editing library of Lapce: syntax highlighting with tree-sitter, language and grammar loading, and directories. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| path_dependency | lapce | lapce-app | Cargo.toml:11 |
-| path_dependency | lapce | lapce-proxy | Cargo.toml:12 |
-| workspace_dependency | lapce-app | lapce-core | lapce-app/Cargo.toml:23 |
-| workspace_dependency | lapce-app | lapce-proxy | lapce-app/Cargo.toml:24 |
-| workspace_dependency | lapce-app | lapce-rpc | lapce-app/Cargo.toml:25 |
-| workspace_dependency | lapce-proxy | lapce-core | lapce-proxy/Cargo.toml:37 |
-| workspace_dependency | lapce-proxy | lapce-rpc | lapce-proxy/Cargo.toml:38 |
-| workspace_dependency | lapce-core | lapce-rpc | lapce-core/Cargo.toml:22 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | lapce | lapce-app | Cargo.toml:11 | path_dependency |
+| dependency | lapce | lapce-proxy | Cargo.toml:12 | path_dependency |
+| dependency | lapce-app | lapce-core | lapce-app/Cargo.toml:23 | workspace_dependency |
+| dependency | lapce-app | lapce-proxy | lapce-app/Cargo.toml:24 | workspace_dependency |
+| dependency | lapce-app | lapce-rpc | lapce-app/Cargo.toml:25 | workspace_dependency |
+| dependency | lapce-proxy | lapce-core | lapce-proxy/Cargo.toml:37 | workspace_dependency |
+| dependency | lapce-proxy | lapce-rpc | lapce-proxy/Cargo.toml:38 | workspace_dependency |
+| dependency | lapce-core | lapce-rpc | lapce-core/Cargo.toml:22 | workspace_dependency |
 
 ## 8. External services and projects
 

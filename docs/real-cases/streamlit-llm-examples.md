@@ -407,9 +407,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | web | . | pip | requirements.txt |  | python | `[{"tool": "python", "version": "3.11", "declared_in": ".github/workflows/app-testing.yml:19"}, {"tool": "python", "version": "3.11-bullseye", "declared_in": ".devcontainer/devcontainer.json:4"}]` | python, streamlit, langchain, langchain-community, openai, anthropic, duckduckgo-search, trubrics, streamlit-feedback, pytest, black, mypy, pre-commit, ruff, watchdog, devcontainer, github-actions | `{"command": "streamlit run Chatbot.py --server.enableCORS false --server.enableXsrfProtection false", "declared_in": ".devcontainer/devcontainer.json:30", "port": 8501}` | `{"command": "pytest", "declared_in": "requirements-dev.txt:5", "runner": "pytest", "source": "convention"}` | yes | Streamlit multipage app of LLM examples: a chatbot, file Q&A with Anthropic, chat with web search, LangChain quickstarts and chat with user feedback. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | module | app | web | yes | . | pip | requirements.txt |  | python | `[{"tool": "python", "version": "3.11", "declared_in": ".github/workflows/app-testing.yml:19"}, {"tool": "python", "version": "3.11-bullseye", "declared_in": ".devcontainer/devcontainer.json:4"}]` | python, streamlit, langchain, langchain-community, openai, anthropic, duckduckgo-search, trubrics, streamlit-feedback, pytest, black, mypy, pre-commit, ruff, watchdog, devcontainer, github.actions | `{"command": "streamlit run Chatbot.py --server.enableCORS false --server.enableXsrfProtection false", "declared_in": ".devcontainer/devcontainer.json:30", "port": 8501}` | `{"command": "pytest", "declared_in": "requirements-dev.txt:5", "runner": "pytest", "source": "convention"}` | Streamlit multipage app of LLM examples: a chatbot, file Q&A with Anthropic, chat with web search, LangChain quickstarts and chat with user feedback. |
 
 ## 7. Edges between modules
 

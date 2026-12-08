@@ -261,44 +261,44 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| primer | workspace | . | npm | package.json | package-lock.json | typescript, javascript | npm, turborepo, vitest, playwright | no | Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts. |
-| codesandbox | example | examples/codesandbox | npm | examples/codesandbox/package.json | package-lock.json | typescript | npm, react, vite | no | Vite example app that uses @primer/react, the template of the CodeSandbox example. |
-| example-nextjs | example | examples/nextjs | npm | examples/nextjs/package.json | package-lock.json | typescript | npm, next.js, react | no | Next.js example app that uses @primer/react. |
-| example-theming | example | examples/theming | npm | examples/theming/package.json | package-lock.json | typescript | npm, next.js, react | no | Next.js example app that shows theming with @primer/react and a color preference cookie. |
-| @primer/react-canvas | library | packages/canvas | npm | packages/canvas/package.json | package-lock.json | typescript | npm | no | Prebundled build of @primer/react for canvas extensions, used through an import map without a build step. |
-| @primer/doc-gen | docs | packages/doc-gen | npm | packages/doc-gen/package.json | package-lock.json | typescript | npm | no | Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary). |
-| @primer/mcp | service | packages/mcp | npm | packages/mcp/package.json | package-lock.json | typescript, javascript | npm, node.js, model context protocol, rolldown | yes | MCP server that connects AI tools to the Primer Design System over stdio. |
-| postcss-preset-primer | tooling | packages/postcss-preset-primer | npm | packages/postcss-preset-primer/package.json | package-lock.json | typescript | npm | no | PostCSS preset with the plugins and mixins used for Primer. |
-| @primer/react | library | packages/react | npm | packages/react/package.json | package-lock.json | typescript, javascript | npm, react, vite, storybook, rolldown | no | React implementation of GitHub's Primer Design System, with its Storybook. |
-| @primer/react-compiler-check | tooling | packages/react-compiler-check | npm | packages/react-compiler-check/package.json | package-lock.json | typescript | npm | no | Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react. |
-| rolldown-plugin-import-css | tooling | packages/rolldown-plugin-import-css | npm | packages/rolldown-plugin-import-css/package.json | package-lock.json | typescript | npm | no | Rolldown plugin that emits the generated CSS beside transformed CSS Modules, used in the build of @primer/react. |
-| rolldown-plugin-preserve-directives | tooling | packages/rolldown-plugin-preserve-directives | npm | packages/rolldown-plugin-preserve-directives/package.json | package-lock.json | typescript | npm | no | Rolldown plugin that keeps module directives such as 'use client' in the built files. |
-| @primer/styled-react | library | packages/styled-react | npm | packages/styled-react/package.json | package-lock.json | typescript, javascript | npm, react, vite, storybook, rolldown | no | Styled-components variants of Primer React components, with their Storybook. |
-| @primer/vitest-config | test | packages/vitest-config | npm | packages/vitest-config/package.json | package-lock.json | typescript | npm | no | Shared Vitest configuration, setup and flaky-test reporter of the workspace. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| primer | support | workspace |  | no | . | npm | package.json | package-lock.json | typescript, javascript | npm, turborepo, vitest, playwright | Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts. |
+| codesandbox | support | example |  | no | examples/codesandbox | npm | examples/codesandbox/package.json | package-lock.json | typescript | npm, react, vite | Vite example app that uses @primer/react, the template of the CodeSandbox example. |
+| example-nextjs | support | example |  | no | examples/nextjs | npm | examples/nextjs/package.json | package-lock.json | typescript | npm, next.js, react | Next.js example app that uses @primer/react. |
+| example-theming | support | example |  | no | examples/theming | npm | examples/theming/package.json | package-lock.json | typescript | npm, next.js, react | Next.js example app that shows theming with @primer/react and a color preference cookie. |
+| @primer/react-canvas | module | library |  | no | packages/canvas | npm | packages/canvas/package.json | package-lock.json | typescript | npm | Prebundled build of @primer/react for canvas extensions, used through an import map without a build step. |
+| @primer/doc-gen | support | docs |  | no | packages/doc-gen | npm | packages/doc-gen/package.json | package-lock.json | typescript | npm | Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary). |
+| @primer/mcp | module | service |  | yes | packages/mcp | npm | packages/mcp/package.json | package-lock.json | typescript, javascript | npm, node.js, model context protocol, rolldown | MCP server that connects AI tools to the Primer Design System over stdio. |
+| postcss-preset-primer | support | tooling |  | no | packages/postcss-preset-primer | npm | packages/postcss-preset-primer/package.json | package-lock.json | typescript | npm | PostCSS preset with the plugins and mixins used for Primer. |
+| @primer/react | module | library |  | no | packages/react | npm | packages/react/package.json | package-lock.json | typescript, javascript | npm, react, vite, storybook, rolldown | React implementation of GitHub's Primer Design System, with its Storybook. |
+| @primer/react-compiler-check | support | tooling |  | no | packages/react-compiler-check | npm | packages/react-compiler-check/package.json | package-lock.json | typescript | npm | Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react. |
+| rolldown-plugin-import-css | support | tooling |  | no | packages/rolldown-plugin-import-css | npm | packages/rolldown-plugin-import-css/package.json | package-lock.json | typescript | npm | Rolldown plugin that emits the generated CSS beside transformed CSS Modules, used in the build of @primer/react. |
+| rolldown-plugin-preserve-directives | support | tooling |  | no | packages/rolldown-plugin-preserve-directives | npm | packages/rolldown-plugin-preserve-directives/package.json | package-lock.json | typescript | npm | Rolldown plugin that keeps module directives such as 'use client' in the built files. |
+| @primer/styled-react | module | library |  | no | packages/styled-react | npm | packages/styled-react/package.json | package-lock.json | typescript, javascript | npm, react, vite, storybook, rolldown | Styled-components variants of Primer React components, with their Storybook. |
+| @primer/vitest-config | support | test |  | no | packages/vitest-config | npm | packages/vitest-config/package.json | package-lock.json | typescript | npm | Shared Vitest configuration, setup and flaky-test reporter of the workspace. |
 
 ## 7. Edges between modules
 
-| kind | from | to | what | at |
-| --- | --- | --- | --- | --- |
-| workspace-dependency | codesandbox | @primer/react | Selected from the local npm workspace in package-lock.json. | examples/codesandbox/package.json:17 |
-| workspace-dependency | codesandbox | @primer/styled-react | Selected from the local npm workspace in package-lock.json. | examples/codesandbox/package.json:18 |
-| workspace-dependency | example-nextjs | @primer/react | Selected from the local npm workspace in package-lock.json. | examples/nextjs/package.json:13 |
-| workspace-dependency | example-nextjs | @primer/styled-react | Selected from the local npm workspace in package-lock.json. | examples/nextjs/package.json:14 |
-| workspace-dependency | example-theming | @primer/react | Selected from the local npm workspace in package-lock.json. | examples/theming/package.json:14 |
-| workspace-dependency | @primer/react-canvas | @primer/react | Selected from the local npm workspace in package-lock.json. | packages/canvas/package.json:26 |
-| workspace-dependency | @primer/mcp | @primer/react | Selected from the local npm workspace in package-lock.json. | packages/mcp/package.json:44 |
-| workspace-dependency | @primer/mcp | @primer/vitest-config | Selected from the local npm workspace in package-lock.json. | packages/mcp/package.json:51 |
-| workspace-dependency | @primer/react | @primer/doc-gen | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:107 |
-| workspace-dependency | @primer/react | @primer/react-compiler-check | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:108 |
-| workspace-dependency | @primer/react | postcss-preset-primer | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:158 |
-| workspace-dependency | @primer/react | rolldown-plugin-import-css | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:169 |
-| workspace-dependency | @primer/react | rolldown-plugin-preserve-directives | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:170 |
-| workspace-dependency | @primer/react-compiler-check | @primer/vitest-config | Selected from the local npm workspace in package-lock.json. | packages/react-compiler-check/package.json:15 |
-| workspace-dependency | @primer/styled-react | @primer/react | Selected from the local npm workspace in package-lock.json. | packages/styled-react/package.json:47 |
-| workspace-dependency | @primer/styled-react | postcss-preset-primer | Selected from the local npm workspace in package-lock.json. | packages/styled-react/package.json:56 |
-| workspace-dependency | @primer/styled-react | rolldown-plugin-preserve-directives | Selected from the local npm workspace in package-lock.json. | packages/styled-react/package.json:64 |
+| kind | from | to | what | at | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | codesandbox | @primer/react | Selected from the local npm workspace in package-lock.json. | examples/codesandbox/package.json:17 | workspace-dependency |
+| dependency | codesandbox | @primer/styled-react | Selected from the local npm workspace in package-lock.json. | examples/codesandbox/package.json:18 | workspace-dependency |
+| dependency | example-nextjs | @primer/react | Selected from the local npm workspace in package-lock.json. | examples/nextjs/package.json:13 | workspace-dependency |
+| dependency | example-nextjs | @primer/styled-react | Selected from the local npm workspace in package-lock.json. | examples/nextjs/package.json:14 | workspace-dependency |
+| dependency | example-theming | @primer/react | Selected from the local npm workspace in package-lock.json. | examples/theming/package.json:14 | workspace-dependency |
+| dependency | @primer/react-canvas | @primer/react | Selected from the local npm workspace in package-lock.json. | packages/canvas/package.json:26 | workspace-dependency |
+| dependency | @primer/mcp | @primer/react | Selected from the local npm workspace in package-lock.json. | packages/mcp/package.json:44 | workspace-dependency |
+| dependency | @primer/mcp | @primer/vitest-config | Selected from the local npm workspace in package-lock.json. | packages/mcp/package.json:51 | workspace-dependency |
+| dependency | @primer/react | @primer/doc-gen | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:107 | workspace-dependency |
+| dependency | @primer/react | @primer/react-compiler-check | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:108 | workspace-dependency |
+| dependency | @primer/react | postcss-preset-primer | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:158 | workspace-dependency |
+| dependency | @primer/react | rolldown-plugin-import-css | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:169 | workspace-dependency |
+| dependency | @primer/react | rolldown-plugin-preserve-directives | Selected from the local npm workspace in package-lock.json. | packages/react/package.json:170 | workspace-dependency |
+| dependency | @primer/react-compiler-check | @primer/vitest-config | Selected from the local npm workspace in package-lock.json. | packages/react-compiler-check/package.json:15 | workspace-dependency |
+| dependency | @primer/styled-react | @primer/react | Selected from the local npm workspace in package-lock.json. | packages/styled-react/package.json:47 | workspace-dependency |
+| dependency | @primer/styled-react | postcss-preset-primer | Selected from the local npm workspace in package-lock.json. | packages/styled-react/package.json:56 | workspace-dependency |
+| dependency | @primer/styled-react | rolldown-plugin-preserve-directives | Selected from the local npm workspace in package-lock.json. | packages/styled-react/package.json:64 | workspace-dependency |
 
 ## 8. External services and projects
 

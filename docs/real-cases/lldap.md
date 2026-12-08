@@ -70,7 +70,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Health check | funzionalità |  | Server |  | The healthcheck subcommand: it asks the running server for its root DSE over LDAP and LDAPS and for /health over HTTP. | server/src/healthcheck.rs | `[{"at": "server/src/main.rs:261", "has": "healthcheck::check_ldap"}, {"at": "server/src/healthcheck.rs:190", "has": "/health"}]` |  |  |  |  |  |  |
 | Configuration file | filesystem |  | Server |  | The TOML file of settings the server reads at start (lldap_config.toml, or the path of --config-file); in the image it is copied from the template into /data. | store:filesystem/lldap_config.toml, lldap_config.docker_template.toml | `[{"at": "server/src/cli.rs:111", "has": "lldap_config.toml"}, {"at": "server/src/configuration.rs:650", "has": "Toml::file"}]` |  |  |  |  |  |  |
 | Server key file | filesystem |  | Server |  | The file of the server's private OPAQUE key (server_key by default): read at start, created read-only when missing, unused when a key seed is set. | store:filesystem/server_key, server/src/configuration.rs::get_server_setup | `[{"at": "server/src/configuration.rs:138", "has": "server_key"}, {"at": "server/src/configuration.rs:402", "has": "write_to_readonly_file"}]` |  |  |  |  |  |  |
-| LDAPS certificate and key | filesystem |  | Server |  | The PEM certificate and private key files the LDAPS listener and the health check read when LDAPS is enabled. | store:filesystem/cert.pem, store:filesystem/key.pem, server/src/tls.rs::load_certificates, server/src/tls.rs::load_private_key | `[{"at": "server/src/ldap_server.rs:106", "has": "tls::load_certificates"}, {"at": "server/src/configuration.rs:74", "has": "cert.pem"}]` |  |  |  |  |  |  |
+| LDAPS certificate and key | filesystem |  | Server |  | The PEM certificate and private key files the LDAPS listener and the health check read when LDAPS is enabled. | store:filesystem/cert.pem and key.pem, server/src/tls.rs::load_certificates, server/src/tls.rs::load_private_key | `[{"at": "server/src/ldap_server.rs:106", "has": "tls::load_certificates"}, {"at": "server/src/configuration.rs:74", "has": "cert.pem"}]` |  |  |  |  |  |  |
 | Front-end assets folder | filesystem |  | Server |  | The folder (./app by default) the server reads index.html, the static files and the compiled WebAssembly package from at every request. | store:filesystem/assets_path, app/index.html, app/index_local.html, app/static | `[{"at": "server/src/tcp_server.rs:25", "has": "assets_path.join(\"index.html\")"}, {"at": "server/src/configuration.rs:144", "has": "./app"}]` |  |  |  |  |  |  |
 | Login | schermata |  | Web interface | Browser | The login form at /login, with the link to the password reset when it is enabled. | app/src/components/login.rs | `[{"at": "app/src/components/router.rs:5", "has": "/login"}, {"at": "app/src/components/app.rs:204", "has": "<LoginForm"}]` |  |  |  |  |  |  |
 | Password reset request | schermata |  | Web interface | Browser | The form at /reset-password/step1 where a user gives a user name or an e-mail address to receive a reset link. | app/src/components/reset_password_step1.rs | `[{"at": "app/src/components/router.rs:7", "has": "/reset-password/step1"}, {"at": "app/src/components/reset_password_step1.rs:122", "has": "Reset password"}]` |  |  |  |  |  |  |
@@ -101,7 +101,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Login token | entità |  | Database | Database | The hash of every signed token issued and not yet expired, with the flag that a logout sets to refuse it. | crates/domain-model/src/model/jwt_storage.rs, server/src/jwt_sql_tables.rs::JwtStorage, store:database/jwt_storage | `[{"at": "crates/domain-model/src/model/jwt_storage.rs:9", "has": "table_name = \"jwt_storage\""}]` |  |  |  |  |  |  |
 | Password reset token | entità |  | Database | Database | The one-time token mailed to reset a password, valid ten minutes. | crates/domain-model/src/model/password_reset_tokens.rs, server/src/jwt_sql_tables.rs::PasswordResetTokens, store:database/password_reset_tokens | `[{"at": "crates/domain-model/src/model/password_reset_tokens.rs:9", "has": "table_name = \"password_reset_tokens\""}]` |  |  |  |  |  |  |
 | Database metadata | entità |  | Database | Database | The single row that holds the version of the schema and the hash and origin of the server's private key. | crates/sql-backend-handler/src/sql_migrations.rs::Metadata, store:database/metadata | `[{"at": "crates/sql-backend-handler/src/sql_migrations.rs:108", "has": "enum Metadata"}, {"at": "crates/sql-backend-handler/src/sql_tables.rs:12", "has": "LAST_SCHEMA_VERSION"}]` |  |  |  |  |  |  |
-| Bootstrap files | filesystem |  | Bootstrap script |  | The folders of JSON files the bootstrap script reads: users, groups and the attribute schemas of both. | store:filesystem/bootstrap/user-configs, store:filesystem/bootstrap/group-configs, store:filesystem/bootstrap/user-schemas, store:filesystem/bootstrap/group-schemas | `[{"at": "scripts/bootstrap.sh:11", "has": "/bootstrap/user-configs"}, {"at": "scripts/bootstrap.sh:9", "has": "/bootstrap/user-schemas"}]` |  |  |  |  |  |  |
+| Bootstrap files | filesystem |  | Bootstrap script |  | The folders of JSON files the bootstrap script reads: users, groups and the attribute schemas of both. | store:filesystem/bootstrap | `[{"at": "scripts/bootstrap.sh:11", "has": "/bootstrap/user-configs"}, {"at": "scripts/bootstrap.sh:9", "has": "/bootstrap/user-schemas"}]` |  |  |  |  |  |  |
 | Administrator | attore | external |  |  | A member of lldap_admin: manages users, groups and schemas from the web interface, the API and LDAP. |  | `[{"at": "server/src/main.rs:162", "has": "lldap_admin"}, {"at": "app/src/components/banner.rs:27", "has": "props.is_admin"}]` |  | server/src/main.rs:173, app/src/components/banner.rs:27 |  |  |  |  |
 | Directory user | attore | external |  |  | A person with an account in the directory: logs in to the web interface to see and edit their own details and password. |  | `[{"at": "app/src/components/app.rs:94", "has": "AppRoute::UserDetails"}]` |  | app/src/components/app.rs:94 |  |  |  |  |
 | Operator | attore | external |  |  | The person who installs and runs the server: starts it, uses its subcommands, the two tools and the bootstrap script, and packs a release by hand. |  | `[{"at": "server/src/cli.rs:92", "has": "#[clap(name = \"run\")]"}, {"at": "set-password/src/main.rs:9", "has": "Set the password for a user in LLDAP"}]` |  | server/src/cli.rs:86, example_configs/lldap.service:14, scripts/bootstrap.sh:598 |  |  |  |  |
@@ -2272,97 +2272,97 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | packaging | aggregates | default_members | languages | toolchains | technologies | start | test | build | lint | runnable | description | aggregator |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | workspace | . | cargo | Cargo.toml | Cargo.lock | virtual workspace | lldap, lldap_app, lldap_migration_tool, lldap_set_password, lldap_access_control, lldap_auth, lldap_domain, lldap_domain_handlers, lldap_domain_model, lldap_frontend_options, lldap_graphql_server, lldap_ldap, lldap_opaque_handler, lldap_sql_backend_handler, lldap_test_utils, lldap_validation | lldap | shell, graphql, nix | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.91.0", "declared_in": "Cargo.toml"}, {"tool": "rust", "version": "1.91.0", "declared_in": ".github/workflows/rust.yml"}, {"tool": "rust", "version": "1.91.0", "declared_in": "flake.nix"}, {"tool": "rust", "version": "1.91-slim-bookworm", "declared_in": ".github/workflows/Dockerfile.dev"}, {"tool": "rust", "version": "1.89", "declared_in": ".devcontainer/Dockerfile"}, {"tool": "rust", "version": "alpine3.21", "declared_in": "Dockerfile"}, {"tool": "nix", "version": "nixos-unstable", "declared_in": "flake.nix"}]` | rust, cargo, bash, docker, podman, nix, make, cargo-nextest, graphql |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` | `{"command": "cargo build --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` | `{"command": "cargo clippy --tests --workspace -- -D warnings", "declared_in": ".github/workflows/rust.yml"}` | no | Virtual root of the Cargo workspace that groups the server, the web front end, the tools and the library crates of LLDAP. |  |
-| lldap | web | server | cargo | server/Cargo.toml | Cargo.lock |  |  |  | rust, graphql | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, actixweb, actix, juniper, sea-orm, sqlx-rust, sqlite, postgresql, mysql, serde, serde-json, clap, tokio, lettre, rustls, figment, opaque-ke, jwt, ldap3_proto, ldap3, reqwest, tracing, cron, graphql, graphql-client-rust, mockall | `{"command": "/app/lldap run --config-file /data/lldap_config.toml", "declared_in": "Dockerfile", "port": 17170, "ports": {"http": 17170, "ldap": 3890, "ldaps": 6360}}` | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | yes | LLDAP server: a light LDAP server with an Actix HTTP server that serves the web administration interface and the GraphQL API. | Cargo.toml |
-| lldap_app | web | app | cargo | app/Cargo.toml | Cargo.lock |  |  |  | rust, graphql, markup, css, javascript, shell | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust target", "version": "wasm32-unknown-unknown", "declared_in": "Dockerfile"}]` | rust, cargo, yew, yew-router, yew_form, gloo-net, web-sys, graphql, graphql-client-rust, jwt, validator, serde, serde-json, webassembly, wasm-bindgen, wasm-pack, bootstrap, bootstrapicons, fontawesome |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` | `{"command": "wasm-pack build --target web --release", "declared_in": "app/build.sh"}` |  | yes | Yew WebAssembly front end of LLDAP that administers users and groups in the browser, served by the server. | Cargo.toml |
-| lldap_migration_tool | cli | migration-tool | cargo | migration-tool/Cargo.toml | Cargo.lock |  |  |  | rust, graphql | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, ldap3, reqwest, requestty, graphql, graphql-client-rust, serde, serde-json |  |  |  |  | yes | Interactive command line tool that migrates users and groups from another LDAP server into LLDAP through its GraphQL API. | Cargo.toml |
-| lldap_set_password | cli | set-password | cargo | set-password/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, clap, reqwest, serde, serde-json | `{"command": "\"$LLDAP_SET_PASSWORD_PATH\" --base-url \"$LLDAP_URL\" --token \"$TOKEN\" --username \"$id\"", "declared_in": "scripts/bootstrap.sh"}` |  |  |  | yes | Command line tool that sets the password of an LLDAP user through the OPAQUE protocol of the server. | Cargo.toml |
-| lldap_access_control | library | crates/access-control | cargo | crates/access-control/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, tracing |  |  |  |  | no | Access control layer that restricts the backend handlers according to the permissions of the caller. | Cargo.toml |
-| lldap_auth | library | crates/auth | cargo | crates/auth/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, opaque-ke, rust-argon2, curve25519-dalek, sea-orm, serde |  |  |  |  | no | Authentication types and OPAQUE protocol helpers shared by the server, the front end and the tools. | Cargo.toml |
-| lldap_domain | library | crates/domain | cargo | crates/domain/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, juniper, sea-orm, serde, bincode, image |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | no | Domain types of LLDAP: users, groups, attributes and schema. | Cargo.toml |
-| lldap_domain_handlers | library | crates/domain-handlers | cargo | crates/domain-handlers/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, ldap3_proto, serde |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | no | Traits of the backend handlers that read and change users, groups and the schema. | Cargo.toml |
-| lldap_domain_model | library | crates/domain-model | cargo | crates/domain-model/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, sea-orm, serde, orion, bincode |  |  |  |  | no | SeaORM entities and model types of the LLDAP database. | Cargo.toml |
-| lldap_frontend_options | library | crates/frontend-options | cargo | crates/frontend-options/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, serde |  |  |  |  | no | Options that the server passes to the web front end. | Cargo.toml |
-| lldap_graphql_server | library | crates/graphql-server | cargo | crates/graphql-server/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, juniper, graphql, serde, serde-json, tracing, tokio, mockall |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | no | Juniper GraphQL schema, queries and mutations of the LLDAP API. | Cargo.toml |
-| lldap_ldap | library | crates/ldap | cargo | crates/ldap/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, ldap3_proto, tracing, tokio, mockall |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | no | LDAP protocol handler of LLDAP: binds, searches and changes over ldap3_proto. | Cargo.toml |
-| lldap_opaque_handler | library | crates/opaque-handler | cargo | crates/opaque-handler/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, mockall |  |  |  |  | no | Traits of the OPAQUE login and registration handlers. | Cargo.toml |
-| lldap_sql_backend_handler | library | crates/sql-backend-handler | cargo | crates/sql-backend-handler/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, sea-orm, sqlx-rust, sqlite, orion, ldap3_proto, serde, serde-json, tracing, tokio, mockall |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | no | SQL backend of LLDAP over SeaORM: the handlers, the migrations and the OPAQUE storage. | Cargo.toml |
-| lldap_test_utils | test | crates/test-utils | cargo | crates/test-utils/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, ldap3_proto, tracing, mockall |  |  |  |  | no | Mocks and helpers used by the tests of the other crates. | Cargo.toml |
-| lldap_validation | library | crates/validation | cargo | crates/validation/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | no | Validation helpers of attribute names and values. | Cargo.toml |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | packaging | aggregates | default_members | languages | toolchains | technologies | start | test | build | lint | description | aggregator |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | Cargo.lock | virtual workspace | lldap, lldap_app, lldap_migration_tool, lldap_set_password, lldap_access_control, lldap_auth, lldap_domain, lldap_domain_handlers, lldap_domain_model, lldap_frontend_options, lldap_graphql_server, lldap_ldap, lldap_opaque_handler, lldap_sql_backend_handler, lldap_test_utils, lldap_validation | lldap | shell, graphql, nix | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.91.0", "declared_in": "Cargo.toml"}, {"tool": "rust", "version": "1.91.0", "declared_in": ".github/workflows/rust.yml"}, {"tool": "rust", "version": "1.91.0", "declared_in": "flake.nix"}, {"tool": "rust", "version": "1.91-slim-bookworm", "declared_in": ".github/workflows/Dockerfile.dev"}, {"tool": "rust", "version": "1.89", "declared_in": ".devcontainer/Dockerfile"}, {"tool": "rust", "version": "alpine3.21", "declared_in": "Dockerfile"}, {"tool": "nix", "version": "nixos-unstable", "declared_in": "flake.nix"}]` | rust, cargo, bash, docker, podman, nix, make, cargo-nextest, graphql |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` | `{"command": "cargo build --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` | `{"command": "cargo clippy --tests --workspace -- -D warnings", "declared_in": ".github/workflows/rust.yml"}` | Virtual root of the Cargo workspace that groups the server, the web front end, the tools and the library crates of LLDAP. |  |
+| lldap | module | app | web | yes | server | cargo | server/Cargo.toml | Cargo.lock |  |  |  | rust, graphql | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, actixweb, actix, juniper, sea-orm, sqlx-rust, sqlite, postgresql, mysql, serde, serde-json, clap, tokio, lettre, rustls, figment, opaque-ke, jwt, ldap3_proto, ldap3, reqwest, tracing, cron, graphql, graphql-client-rust, mockall, bootstrap, bootstrapicons, fontawesome | `{"command": "/app/lldap run --config-file /data/lldap_config.toml", "declared_in": "Dockerfile", "port": 17170, "ports": {"http": 17170, "ldap": 3890, "ldaps": 6360}}` | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | LLDAP server: a light LDAP server with an Actix HTTP server that serves the web administration interface and the GraphQL API. | Cargo.toml |
+| lldap_app | module | app | web | yes | app | cargo | app/Cargo.toml | Cargo.lock |  |  |  | rust, graphql, markup, css, javascript, shell | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust target", "version": "wasm32-unknown-unknown", "declared_in": "Dockerfile"}]` | rust, cargo, yew, yew-router, yew_form, gloo-net, web-sys, graphql, graphql-client-rust, jwt, validator, serde, serde-json, webassembly, wasm-bindgen, wasm-pack, bootstrap, bootstrapicons, fontawesome |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` | `{"command": "wasm-pack build --target web --release", "declared_in": "app/build.sh"}` |  | Yew WebAssembly front end of LLDAP that administers users and groups in the browser, served by the server. | Cargo.toml |
+| lldap_migration_tool | module | cli |  | yes | migration-tool | cargo | migration-tool/Cargo.toml | Cargo.lock |  |  |  | rust, graphql | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, ldap3, reqwest, requestty, graphql, graphql-client-rust, serde, serde-json |  |  |  |  | Interactive command line tool that migrates users and groups from another LDAP server into LLDAP through its GraphQL API. | Cargo.toml |
+| lldap_set_password | module | cli |  | yes | set-password | cargo | set-password/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, clap, reqwest, serde, serde-json | `{"command": "\"$LLDAP_SET_PASSWORD_PATH\" --base-url \"$LLDAP_URL\" --token \"$TOKEN\" --username \"$id\"", "declared_in": "scripts/bootstrap.sh"}` |  |  |  | Command line tool that sets the password of an LLDAP user through the OPAQUE protocol of the server. | Cargo.toml |
+| lldap_access_control | module | library |  | no | crates/access-control | cargo | crates/access-control/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, tracing |  |  |  |  | Access control layer that restricts the backend handlers according to the permissions of the caller. | Cargo.toml |
+| lldap_auth | module | library |  | no | crates/auth | cargo | crates/auth/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, opaque-ke, rust-argon2, curve25519-dalek, sea-orm, serde |  |  |  |  | Authentication types and OPAQUE protocol helpers shared by the server, the front end and the tools. | Cargo.toml |
+| lldap_domain | module | library |  | no | crates/domain | cargo | crates/domain/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, juniper, sea-orm, serde, bincode, image |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | Domain types of LLDAP: users, groups, attributes and schema. | Cargo.toml |
+| lldap_domain_handlers | module | library |  | no | crates/domain-handlers | cargo | crates/domain-handlers/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, ldap3_proto, serde |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | Traits of the backend handlers that read and change users, groups and the schema. | Cargo.toml |
+| lldap_domain_model | module | library |  | no | crates/domain-model | cargo | crates/domain-model/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, sea-orm, serde, orion, bincode |  |  |  |  | SeaORM entities and model types of the LLDAP database. | Cargo.toml |
+| lldap_frontend_options | module | library |  | no | crates/frontend-options | cargo | crates/frontend-options/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, serde |  |  |  |  | Options that the server passes to the web front end. | Cargo.toml |
+| lldap_graphql_server | module | library |  | no | crates/graphql-server | cargo | crates/graphql-server/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, juniper, graphql, serde, serde-json, tracing, tokio, mockall |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | Juniper GraphQL schema, queries and mutations of the LLDAP API. | Cargo.toml |
+| lldap_ldap | module | library |  | no | crates/ldap | cargo | crates/ldap/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, ldap3_proto, tracing, tokio, mockall |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | LDAP protocol handler of LLDAP: binds, searches and changes over ldap3_proto. | Cargo.toml |
+| lldap_opaque_handler | module | library |  | no | crates/opaque-handler | cargo | crates/opaque-handler/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, mockall |  |  |  |  | Traits of the OPAQUE login and registration handlers. | Cargo.toml |
+| lldap_sql_backend_handler | module | library |  | no | crates/sql-backend-handler | cargo | crates/sql-backend-handler/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, sea-orm, sqlx-rust, sqlite, orion, ldap3_proto, serde, serde-json, tracing, tokio, mockall |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | SQL backend of LLDAP over SeaORM: the handlers, the migrations and the OPAQUE storage. | Cargo.toml |
+| lldap_test_utils | support | test |  | no | crates/test-utils | cargo | crates/test-utils/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, async-trait, ldap3_proto, tracing, mockall |  |  |  |  | Mocks and helpers used by the tests of the other crates. | Cargo.toml |
+| lldap_validation | module | library |  | no | crates/validation | cargo | crates/validation/Cargo.toml | Cargo.lock |  |  |  | rust | `[{"tool": "rust", "version": "1.91.0", "declared_in": "rust-toolchain.toml"}]` | rust, cargo |  | `{"command": "cargo test --verbose --workspace", "declared_in": ".github/workflows/rust.yml"}` |  |  | Validation helpers of attribute names and values. | Cargo.toml |
 
 ## 7. Edges between modules
 
 | kind | from | to | at | via |
 | --- | --- | --- | --- | --- |
-| path dependency | lldap | lldap_access_control | server/Cargo.toml:85 |  |
-| path dependency | lldap | lldap_auth | server/Cargo.toml:88 |  |
-| path dependency | lldap | lldap_domain | server/Cargo.toml:92 |  |
-| path dependency | lldap | lldap_domain_model | server/Cargo.toml:99 |  |
-| path dependency | lldap | lldap_domain_handlers | server/Cargo.toml:102 |  |
-| path dependency | lldap | lldap_frontend_options | server/Cargo.toml:105 |  |
-| path dependency | lldap | lldap_graphql_server | server/Cargo.toml:108 |  |
-| path dependency | lldap | lldap_ldap | server/Cargo.toml:111 |  |
-| path dependency | lldap | lldap_sql_backend_handler | server/Cargo.toml:114 |  |
-| path dependency | lldap | lldap_opaque_handler | server/Cargo.toml:117 |  |
-| path dependency | lldap | lldap_validation | server/Cargo.toml:120 |  |
-| path dependency (dev) | lldap | lldap_test_utils | server/Cargo.toml:157 |  |
-| path dependency | lldap_app | lldap_auth | app/Cargo.toml:60 |  |
-| path dependency | lldap_app | lldap_frontend_options | app/Cargo.toml:64 |  |
-| path dependency | lldap_app | lldap_validation | app/Cargo.toml:67 |  |
-| path dependency | lldap_migration_tool | lldap_auth | migration-tool/Cargo.toml:22 |  |
-| path dependency | lldap_set_password | lldap_auth | set-password/Cargo.toml:22 |  |
-| path dependency | lldap_access_control | lldap_auth | crates/access-control/Cargo.toml:16 |  |
-| path dependency | lldap_access_control | lldap_domain | crates/access-control/Cargo.toml:20 |  |
-| path dependency | lldap_access_control | lldap_domain_handlers | crates/access-control/Cargo.toml:23 |  |
-| path dependency | lldap_access_control | lldap_domain_model | crates/access-control/Cargo.toml:26 |  |
-| path dependency | lldap_domain_handlers | lldap_auth | crates/domain-handlers/Cargo.toml:27 |  |
-| path dependency | lldap_domain_handlers | lldap_domain | crates/domain-handlers/Cargo.toml:31 |  |
-| path dependency | lldap_domain_handlers | lldap_domain_model | crates/domain-handlers/Cargo.toml:34 |  |
-| path dependency | lldap_domain_model | lldap_auth | crates/domain-model/Cargo.toml:29 |  |
-| path dependency | lldap_domain_model | lldap_domain | crates/domain-model/Cargo.toml:33 |  |
-| path dependency | lldap_domain | lldap_auth | crates/domain/Cargo.toml:32 |  |
-| path dependency | lldap_graphql_server | lldap_access_control | crates/graphql-server/Cargo.toml:22 |  |
-| path dependency | lldap_graphql_server | lldap_auth | crates/graphql-server/Cargo.toml:25 |  |
-| path dependency | lldap_graphql_server | lldap_domain | crates/graphql-server/Cargo.toml:29 |  |
-| path dependency | lldap_graphql_server | lldap_domain_model | crates/graphql-server/Cargo.toml:32 |  |
-| path dependency | lldap_graphql_server | lldap_domain_handlers | crates/graphql-server/Cargo.toml:35 |  |
-| path dependency | lldap_graphql_server | lldap_ldap | crates/graphql-server/Cargo.toml:38 |  |
-| path dependency | lldap_graphql_server | lldap_sql_backend_handler | crates/graphql-server/Cargo.toml:41 |  |
-| path dependency | lldap_graphql_server | lldap_validation | crates/graphql-server/Cargo.toml:44 |  |
-| path dependency (dev) | lldap_graphql_server | lldap_test_utils | crates/graphql-server/Cargo.toml:60 |  |
-| path dependency | lldap_ldap | lldap_access_control | crates/ldap/Cargo.toml:27 |  |
-| path dependency | lldap_ldap | lldap_auth | crates/ldap/Cargo.toml:30 |  |
-| path dependency | lldap_ldap | lldap_domain | crates/ldap/Cargo.toml:34 |  |
-| path dependency | lldap_ldap | lldap_domain_handlers | crates/ldap/Cargo.toml:37 |  |
-| path dependency | lldap_ldap | lldap_domain_model | crates/ldap/Cargo.toml:40 |  |
-| path dependency | lldap_ldap | lldap_opaque_handler | crates/ldap/Cargo.toml:43 |  |
-| path dependency (dev) | lldap_ldap | lldap_test_utils | crates/ldap/Cargo.toml:46 |  |
-| path dependency | lldap_opaque_handler | lldap_auth | crates/opaque-handler/Cargo.toml:18 |  |
-| path dependency | lldap_opaque_handler | lldap_domain | crates/opaque-handler/Cargo.toml:22 |  |
-| path dependency | lldap_opaque_handler | lldap_domain_model | crates/opaque-handler/Cargo.toml:25 |  |
-| path dependency | lldap_sql_backend_handler | lldap_access_control | crates/sql-backend-handler/Cargo.toml:41 |  |
-| path dependency | lldap_sql_backend_handler | lldap_auth | crates/sql-backend-handler/Cargo.toml:44 |  |
-| path dependency | lldap_sql_backend_handler | lldap_domain | crates/sql-backend-handler/Cargo.toml:48 |  |
-| path dependency | lldap_sql_backend_handler | lldap_domain_handlers | crates/sql-backend-handler/Cargo.toml:51 |  |
-| path dependency | lldap_sql_backend_handler | lldap_domain_model | crates/sql-backend-handler/Cargo.toml:54 |  |
-| path dependency | lldap_sql_backend_handler | lldap_opaque_handler | crates/sql-backend-handler/Cargo.toml:57 |  |
-| path dependency (dev) | lldap_sql_backend_handler | lldap_test_utils | crates/sql-backend-handler/Cargo.toml:64 |  |
-| path dependency | lldap_test_utils | lldap_access_control | crates/test-utils/Cargo.toml:20 |  |
-| path dependency | lldap_test_utils | lldap_domain | crates/test-utils/Cargo.toml:23 |  |
-| path dependency | lldap_test_utils | lldap_domain_handlers | crates/test-utils/Cargo.toml:26 |  |
-| path dependency | lldap_test_utils | lldap_domain_model | crates/test-utils/Cargo.toml:29 |  |
-| path dependency | lldap_test_utils | lldap_opaque_handler | crates/test-utils/Cargo.toml:32 |  |
+| dependency | lldap | lldap_access_control | server/Cargo.toml:85 | path dependency |
+| dependency | lldap | lldap_auth | server/Cargo.toml:88 | path dependency |
+| dependency | lldap | lldap_domain | server/Cargo.toml:92 | path dependency |
+| dependency | lldap | lldap_domain_model | server/Cargo.toml:99 | path dependency |
+| dependency | lldap | lldap_domain_handlers | server/Cargo.toml:102 | path dependency |
+| dependency | lldap | lldap_frontend_options | server/Cargo.toml:105 | path dependency |
+| dependency | lldap | lldap_graphql_server | server/Cargo.toml:108 | path dependency |
+| dependency | lldap | lldap_ldap | server/Cargo.toml:111 | path dependency |
+| dependency | lldap | lldap_sql_backend_handler | server/Cargo.toml:114 | path dependency |
+| dependency | lldap | lldap_opaque_handler | server/Cargo.toml:117 | path dependency |
+| dependency | lldap | lldap_validation | server/Cargo.toml:120 | path dependency |
+| dev-dependency | lldap | lldap_test_utils | server/Cargo.toml:157 | path dependency (dev) |
+| dependency | lldap_app | lldap_auth | app/Cargo.toml:60 | path dependency |
+| dependency | lldap_app | lldap_frontend_options | app/Cargo.toml:64 | path dependency |
+| dependency | lldap_app | lldap_validation | app/Cargo.toml:67 | path dependency |
+| dependency | lldap_migration_tool | lldap_auth | migration-tool/Cargo.toml:22 | path dependency |
+| dependency | lldap_set_password | lldap_auth | set-password/Cargo.toml:22 | path dependency |
+| dependency | lldap_access_control | lldap_auth | crates/access-control/Cargo.toml:16 | path dependency |
+| dependency | lldap_access_control | lldap_domain | crates/access-control/Cargo.toml:20 | path dependency |
+| dependency | lldap_access_control | lldap_domain_handlers | crates/access-control/Cargo.toml:23 | path dependency |
+| dependency | lldap_access_control | lldap_domain_model | crates/access-control/Cargo.toml:26 | path dependency |
+| dependency | lldap_domain_handlers | lldap_auth | crates/domain-handlers/Cargo.toml:27 | path dependency |
+| dependency | lldap_domain_handlers | lldap_domain | crates/domain-handlers/Cargo.toml:31 | path dependency |
+| dependency | lldap_domain_handlers | lldap_domain_model | crates/domain-handlers/Cargo.toml:34 | path dependency |
+| dependency | lldap_domain_model | lldap_auth | crates/domain-model/Cargo.toml:29 | path dependency |
+| dependency | lldap_domain_model | lldap_domain | crates/domain-model/Cargo.toml:33 | path dependency |
+| dependency | lldap_domain | lldap_auth | crates/domain/Cargo.toml:32 | path dependency |
+| dependency | lldap_graphql_server | lldap_access_control | crates/graphql-server/Cargo.toml:22 | path dependency |
+| dependency | lldap_graphql_server | lldap_auth | crates/graphql-server/Cargo.toml:25 | path dependency |
+| dependency | lldap_graphql_server | lldap_domain | crates/graphql-server/Cargo.toml:29 | path dependency |
+| dependency | lldap_graphql_server | lldap_domain_model | crates/graphql-server/Cargo.toml:32 | path dependency |
+| dependency | lldap_graphql_server | lldap_domain_handlers | crates/graphql-server/Cargo.toml:35 | path dependency |
+| dependency | lldap_graphql_server | lldap_ldap | crates/graphql-server/Cargo.toml:38 | path dependency |
+| dependency | lldap_graphql_server | lldap_sql_backend_handler | crates/graphql-server/Cargo.toml:41 | path dependency |
+| dependency | lldap_graphql_server | lldap_validation | crates/graphql-server/Cargo.toml:44 | path dependency |
+| dev-dependency | lldap_graphql_server | lldap_test_utils | crates/graphql-server/Cargo.toml:60 | path dependency (dev) |
+| dependency | lldap_ldap | lldap_access_control | crates/ldap/Cargo.toml:27 | path dependency |
+| dependency | lldap_ldap | lldap_auth | crates/ldap/Cargo.toml:30 | path dependency |
+| dependency | lldap_ldap | lldap_domain | crates/ldap/Cargo.toml:34 | path dependency |
+| dependency | lldap_ldap | lldap_domain_handlers | crates/ldap/Cargo.toml:37 | path dependency |
+| dependency | lldap_ldap | lldap_domain_model | crates/ldap/Cargo.toml:40 | path dependency |
+| dependency | lldap_ldap | lldap_opaque_handler | crates/ldap/Cargo.toml:43 | path dependency |
+| dev-dependency | lldap_ldap | lldap_test_utils | crates/ldap/Cargo.toml:46 | path dependency (dev) |
+| dependency | lldap_opaque_handler | lldap_auth | crates/opaque-handler/Cargo.toml:18 | path dependency |
+| dependency | lldap_opaque_handler | lldap_domain | crates/opaque-handler/Cargo.toml:22 | path dependency |
+| dependency | lldap_opaque_handler | lldap_domain_model | crates/opaque-handler/Cargo.toml:25 | path dependency |
+| dependency | lldap_sql_backend_handler | lldap_access_control | crates/sql-backend-handler/Cargo.toml:41 | path dependency |
+| dependency | lldap_sql_backend_handler | lldap_auth | crates/sql-backend-handler/Cargo.toml:44 | path dependency |
+| dependency | lldap_sql_backend_handler | lldap_domain | crates/sql-backend-handler/Cargo.toml:48 | path dependency |
+| dependency | lldap_sql_backend_handler | lldap_domain_handlers | crates/sql-backend-handler/Cargo.toml:51 | path dependency |
+| dependency | lldap_sql_backend_handler | lldap_domain_model | crates/sql-backend-handler/Cargo.toml:54 | path dependency |
+| dependency | lldap_sql_backend_handler | lldap_opaque_handler | crates/sql-backend-handler/Cargo.toml:57 | path dependency |
+| dev-dependency | lldap_sql_backend_handler | lldap_test_utils | crates/sql-backend-handler/Cargo.toml:64 | path dependency (dev) |
+| dependency | lldap_test_utils | lldap_access_control | crates/test-utils/Cargo.toml:20 | path dependency |
+| dependency | lldap_test_utils | lldap_domain | crates/test-utils/Cargo.toml:23 | path dependency |
+| dependency | lldap_test_utils | lldap_domain_handlers | crates/test-utils/Cargo.toml:26 | path dependency |
+| dependency | lldap_test_utils | lldap_domain_model | crates/test-utils/Cargo.toml:29 | path dependency |
+| dependency | lldap_test_utils | lldap_opaque_handler | crates/test-utils/Cargo.toml:32 | path dependency |
 | http | lldap_app | lldap | app/src/infra/api.rs:36 | same origin, the base URL of the page (yew_router::utils::base_url) |
-| serves the built files | lldap | lldap_app | server/src/tcp_server.rs:159 | assets_path (./app): index.html, pkg and static |
+| assets | lldap | lldap_app | server/src/tcp_server.rs:159 | assets_path (./app): index.html, pkg and static |
 | http | lldap_migration_tool | lldap | migration-tool/src/lldap.rs:47 | the address the person types (LLDAP_URL prompt) |
 | http | lldap_set_password | lldap | set-password/src/main.rs:67 | --base-url |
 | http | . | lldap | scripts/bootstrap.sh:111 | LLDAP_URL |
-| process | . | lldap_set_password | scripts/bootstrap.sh:717 | LLDAP_SET_PASSWORD_PATH |
-| compile-time file | lldap_app | . | app/src/components/user_table.rs:14 | ../schema.graphql, read by graphql_client |
-| compile-time file | lldap_migration_tool | . | migration-tool/src/lldap.rs:87 | ../schema.graphql, read by graphql_client |
-| compile-time file (tests) | lldap | . | server/tests/common/graphql.rs:12 | ../schema.graphql, read by graphql_client |
+| launches | . | lldap_set_password | scripts/bootstrap.sh:717 | LLDAP_SET_PASSWORD_PATH |
+| build-dependency | lldap_app | . | app/src/components/user_table.rs:14 | ../schema.graphql, read by graphql_client |
+| build-dependency | lldap_migration_tool | . | migration-tool/src/lldap.rs:87 | ../schema.graphql, read by graphql_client |
+| tests | lldap | . | server/tests/common/graphql.rs:12 | ../schema.graphql, read by graphql_client |
 
 ## 8. External services and projects
 
@@ -2378,9 +2378,6 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | jsDelivr | servizio o API | app/index.html:10, app/index.html:16, app/index.html:20, app/index.html:25, app/static/libraries.txt:1, app/static/fonts/fonts.txt:1 |  | app/index.html, Dockerfile:87 |  |
 | cdnjs | servizio o API | app/index.html:30, app/static/libraries.txt:5 |  | app/index.html, Dockerfile:87 |  |
 | Google Fonts | servizio o API | app/index.html:34, app/static/fonts/fonts.txt:2 |  | app/index.html, Dockerfile:88 |  |
-|  | front-end library | app/index.html:10, app/index.html:16, app/static/libraries.txt:3 | bootstrap | app/src/components/banner.rs::DarkModeToggle |  |
-|  | front-end library | app/index.html:25, app/static/libraries.txt:4 | bootstrapicons | app/src/components/banner.rs::banner |  |
-|  | front-end library | app/index.html:30, app/static/libraries.txt:5 | fontawesome |  |  |
 |  | servizio o API | scripts/bootstrap.sh:521 | gravatar | scripts/bootstrap.sh::__common_user_mutation_query |  |
 | wsrv.nl | servizio o API | scripts/bootstrap.sh:529 |  | scripts/bootstrap.sh::__common_user_mutation_query |  |
 |  | servizio o API | .github/workflows/rust.yml, .github/workflows/docker-build-static.yml | github.actions |  |  |

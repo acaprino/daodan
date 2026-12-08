@@ -817,96 +817,96 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description | start |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | workspace | . | clojure-deps | deps.edn |  | clojure, shell | `[{"tool": "java", "version": "21", "declared_in": ".github/workflows/code-quality.yml:22"}, {"tool": "clojure", "version": "latest", "declared_in": ".github/workflows/code-quality.yml:25"}]` | clojure, tools.deps, kaocha, clj-kondo, cljfmt, rewrite-edn, rewrite-clj, malli, telemere, chassis, ring, jetty, slf4j, github-actions, bash | `{"command": "clojure -M:run code-quality", "declared_in": ".github/workflows/code-quality.yml:26", "runner": "kaocha", "source": "ci"}` | no | Monorepo root whose deps.edn :run alias gathers every Biff library's dev and test paths for the repository's maintenance tasks. |  |
-|  | config | deps | clojure-deps | deps/deps.edn |  | clojure |  | clojure, tools.deps, aero, babashka.fs, babashka.process, antq, cider-nrepl, codox, brotli4j, honeysql, next.jdbc, beholder, nippy, telemere, tufte, xtdb, hikaricp, chassis, cljfmt, hato, tools.build, chime, kaocha, malli, muuntaja, reitit, nrepl, sqlite, ring, jetty, rewrite-clj, deps-deploy, tick, cheshire, encore, refactor-nrepl |  | no | Shared dependency version catalog (deps.edn only) synced into the libraries' manifests. |  |
-| com.biffweb/admin | library | libs/admin | clojure-deps | libs/admin/deps.edn |  | clojure, css, javascript |  | clojure, ring, reitit, chassis, tailwind-css, tufte, telemere, encore, tick, tools.logging, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/admin/deps.edn:13", "runner": "kaocha", "source": "project"}` | no | Admin dashboard routes and module for Biff applications. |  |
-| com.biffweb/authenticate | library | libs/authenticate | clojure-deps | libs/authenticate/deps.edn |  | clojure |  | clojure, ring, ring-anti-forgery, ring-defaults, reitit, jetty, chassis, hato, tick, nrepl, cider-nrepl, slf4j, cloudflare-turnstile, google-recaptcha, hcaptcha, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/authenticate/deps.edn:11", "runner": "kaocha", "source": "project"}` | no | Reitit routes providing sign-in via a 6-digit email code, with a default sign-in page and pluggable captcha and email delivery. | `{"command": "clj -M:demo", "declared_in": "libs/authenticate/deps.edn:14", "port": 8080}` |
-| com.biffweb/background | library | libs/background | clojure-deps | libs/background/deps.edn |  | clojure |  | clojure, chime, tools.logging, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/background/deps.edn:7", "runner": "kaocha", "source": "project"}` | no | Convenience functions for in-memory scheduled tasks and queues. |  |
-| com.biffweb/config | library | libs/config | clojure-deps | libs/config/deps.edn |  | clojure |  | clojure, aero, dotenv, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/config/deps.edn:4", "runner": "kaocha", "source": "project"}` | no | Light Biff wrapper around Aero for loading application configuration. |  |
-| com.biffweb/core | library | libs/core | clojure-deps | libs/core/deps.edn |  | clojure |  | clojure, malli, tools.logging, jetty, tools.namespace, slf4j, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/core/deps.edn:6", "runner": "kaocha", "source": "project"}` | no | Interfaces and code that connect the other Biff libraries into modules of an application. | `{"command": "clj -M:demo -m com.example", "declared_in": "libs/core/deps.edn:9", "port": 8080}` |
-| com.biffweb/datastar | library | libs/datastar | clojure-deps | libs/datastar/deps.edn |  | clojure |  | clojure, datastar, sse, brotli4j, ring, ring-json, jetty, chassis, malli, data.json, tools.logging, slf4j, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/datastar/deps.edn:12", "runner": "kaocha", "source": "project"}` | no | Helpers for writing server-side-rendered web apps with Clojure and Datastar over SSE. | `{"command": "clj -M:demo", "declared_in": "libs/datastar/deps.edn:15", "port": 8080}` |
-| com.biffweb/defaults | config | libs/defaults | clojure-deps | libs/defaults/deps.edn |  | clojure |  | clojure, tools.deps |  | no | Manifest with no source that aggregates the default set of Biff libraries as dependencies. |  |
-| com.biffweb/fx | library | libs/fx | clojure-deps | libs/fx/deps.edn |  | clojure | `[{"tool": "clojure", "version": "latest", "declared_in": "libs/fx/pending-workflows/test.yml:18"}]` | clojure, hato, clj-kondo, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/fx/deps.edn:4", "runner": "kaocha", "source": "project"}` | no | Turns functions into pure state machines with an effect pipeline. |  |
-| com.biffweb/graph | library | libs/graph | clojure-deps | libs/graph/deps.edn |  | clojure |  | clojure, eql, telemere, clj-kondo, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/graph/deps.edn:5", "runner": "kaocha", "source": "project"}` | no | Structures an application's data model as a queryable EQL graph. |  |
-| com.biffweb/ring | library | libs/ring | clojure-deps | libs/ring/deps.edn |  | clojure, css |  | clojure, ring, ring-defaults, jetty, reitit, muuntaja, nippy, tools.logging, clj-kondo, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/ring/deps.edn:10", "runner": "kaocha", "source": "project"}` | no | Convenience helpers for Ring, Reitit and Jetty. |  |
-| com.biffweb/run | library | libs/run | clojure-deps | libs/run/deps.edn |  | clojure |  | clojure, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/run/deps.edn:2", "runner": "kaocha", "source": "project"}` | no | Lightweight clj-based task runner that dispatches clj -M:run <task> to project task functions. |  |
-|  | example | libs/run/demo | clojure-deps | libs/run/demo/deps.edn |  | clojure |  | clojure |  | no | Minimal demo project showing biff.run dispatching two sample tasks. |  |
-| com.biffweb/sqlite | library | libs/sqlite | clojure-deps | libs/sqlite/deps.edn |  | clojure |  | clojure, sqlite, sqlite-jdbc, next.jdbc, hikaricp, honeysql, malli, nippy, tools.logging, camel-snake-kebab, sqldef, litestream, s3, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/sqlite/deps.edn:17", "runner": "kaocha", "source": "project"}` | no | Convenience wrapper for using SQLite in Biff applications, with sqldef migrations and Litestream replication. |  |
-| com.biffweb/stuff | library | libs/stuff | clojure-deps | libs/stuff/deps.edn |  | clojure |  | clojure, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/stuff/deps.edn:2", "runner": "kaocha", "source": "project"}` | no | Shared utility namespaces used by the other Biff libraries. |  |
-| com.biffweb/tasks | library | libs/tasks | clojure-deps | libs/tasks/deps.edn |  | clojure, shell |  | clojure, babashka.fs, babashka.process, rewrite-edn, rewrite-clj, cider-nrepl, nrepl, antq, beholder, hato, tools.build, kaocha, data.json, tools.namespace, deps-deploy, tailwind-css, clj-kondo, cljfmt, caddy, systemd, ufw, ssh, incus, bash | `{"command": "clojure -M:run test", "declared_in": "libs/tasks/deps.edn:21", "runner": "kaocha", "source": "project"}` | no | Compilation of CLI tasks (format, lint, test, dev, nREPL, CSS, deploy) for Clojure projects, run through biff.run. |  |
-|  | test | libs/tasks/dev/com/biffweb/tasks/e2e-app | clojure-deps | libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn |  | clojure, css |  | clojure, nrepl, tailwind-css, kaocha, httpserver | `{"command": "clojure -M:run test", "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:134", "runner": "kaocha", "source": "project"}` | no | Fixture application that the biff.tasks end-to-end test initializes, builds, tests and deploys. | `{"command": "clojure -M:run dev", "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:172", "port": 18080}` |
-| com.biffweb/xtdb | library | libs/xtdb | clojure-deps | libs/xtdb/deps.edn |  | clojure |  | clojure, xtdb, hikaricp, honeysql, next.jdbc, nippy, s3, kafka, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/xtdb/deps.edn:14", "runner": "kaocha", "source": "project"}` | no | Convenience wrapper for using XTDB v2 in Biff applications. |  |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | test | description | start |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | clojure-deps | deps.edn |  | clojure, shell | `[{"tool": "java", "version": "21", "declared_in": ".github/workflows/code-quality.yml:22"}, {"tool": "clojure", "version": "latest", "declared_in": ".github/workflows/code-quality.yml:25"}]` | clojure, tools.deps, kaocha, clj-kondo, cljfmt, rewrite-edn, rewrite-clj, malli, telemere, chassis, ring, jetty, slf4j, github.actions, bash | `{"command": "clojure -M:run code-quality", "declared_in": ".github/workflows/code-quality.yml:26", "runner": "kaocha", "source": "ci"}` | Monorepo root whose deps.edn :run alias gathers every Biff library's dev and test paths for the repository's maintenance tasks. |  |
+|  | support | config |  | no | deps | clojure-deps | deps/deps.edn |  | clojure |  | clojure, tools.deps, aero, babashka.fs, babashka.process, antq, cider-nrepl, codox, brotli4j, honeysql, next.jdbc, beholder, nippy, telemere, tufte, xtdb, hikaricp, chassis, cljfmt, hato, tools.build, chime, kaocha, malli, muuntaja, reitit, nrepl, sqlite, ring, jetty, rewrite-clj, deps-deploy, tick, cheshire, encore, refactor-nrepl |  | Shared dependency version catalog (deps.edn only) synced into the libraries' manifests. |  |
+| com.biffweb/admin | module | library |  | no | libs/admin | clojure-deps | libs/admin/deps.edn |  | clojure, css, javascript |  | clojure, ring, reitit, chassis, tailwind-css, tufte, telemere, encore, tick, tools.logging, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/admin/deps.edn:13", "runner": "kaocha", "source": "project"}` | Admin dashboard routes and module for Biff applications. |  |
+| com.biffweb/authenticate | module | library |  | no | libs/authenticate | clojure-deps | libs/authenticate/deps.edn |  | clojure |  | clojure, ring, ring-anti-forgery, ring-defaults, reitit, jetty, chassis, hato, tick, nrepl, cider-nrepl, slf4j, cloudflare-turnstile, google-recaptcha, hcaptcha, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/authenticate/deps.edn:11", "runner": "kaocha", "source": "project"}` | Reitit routes providing sign-in via a 6-digit email code, with a default sign-in page and pluggable captcha and email delivery. | `{"command": "clj -M:demo", "declared_in": "libs/authenticate/deps.edn:14", "port": 8080}` |
+| com.biffweb/background | module | library |  | no | libs/background | clojure-deps | libs/background/deps.edn |  | clojure |  | clojure, chime, tools.logging, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/background/deps.edn:7", "runner": "kaocha", "source": "project"}` | Convenience functions for in-memory scheduled tasks and queues. |  |
+| com.biffweb/config | module | library |  | no | libs/config | clojure-deps | libs/config/deps.edn |  | clojure |  | clojure, aero, dotenv, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/config/deps.edn:4", "runner": "kaocha", "source": "project"}` | Light Biff wrapper around Aero for loading application configuration. |  |
+| com.biffweb/core | module | library |  | no | libs/core | clojure-deps | libs/core/deps.edn |  | clojure |  | clojure, malli, tools.logging, jetty, tools.namespace, slf4j, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/core/deps.edn:6", "runner": "kaocha", "source": "project"}` | Interfaces and code that connect the other Biff libraries into modules of an application. | `{"command": "clj -M:demo -m com.example", "declared_in": "libs/core/deps.edn:9", "port": 8080}` |
+| com.biffweb/datastar | module | library |  | no | libs/datastar | clojure-deps | libs/datastar/deps.edn |  | clojure |  | clojure, datastar, sse, brotli4j, ring, ring-json, jetty, chassis, malli, data.json, tools.logging, slf4j, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/datastar/deps.edn:12", "runner": "kaocha", "source": "project"}` | Helpers for writing server-side-rendered web apps with Clojure and Datastar over SSE. | `{"command": "clj -M:demo", "declared_in": "libs/datastar/deps.edn:15", "port": 8080}` |
+| com.biffweb/defaults | support | config |  | no | libs/defaults | clojure-deps | libs/defaults/deps.edn |  | clojure |  | clojure, tools.deps |  | Manifest with no source that aggregates the default set of Biff libraries as dependencies. |  |
+| com.biffweb/fx | module | library |  | no | libs/fx | clojure-deps | libs/fx/deps.edn |  | clojure | `[{"tool": "clojure", "version": "latest", "declared_in": "libs/fx/pending-workflows/test.yml:18"}]` | clojure, hato, clj-kondo, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/fx/deps.edn:4", "runner": "kaocha", "source": "project"}` | Turns functions into pure state machines with an effect pipeline. |  |
+| com.biffweb/graph | module | library |  | no | libs/graph | clojure-deps | libs/graph/deps.edn |  | clojure |  | clojure, eql, telemere, clj-kondo, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/graph/deps.edn:5", "runner": "kaocha", "source": "project"}` | Structures an application's data model as a queryable EQL graph. |  |
+| com.biffweb/ring | module | library |  | no | libs/ring | clojure-deps | libs/ring/deps.edn |  | clojure, css |  | clojure, ring, ring-defaults, jetty, reitit, muuntaja, nippy, tools.logging, clj-kondo, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/ring/deps.edn:10", "runner": "kaocha", "source": "project"}` | Convenience helpers for Ring, Reitit and Jetty. |  |
+| com.biffweb/run | module | library |  | no | libs/run | clojure-deps | libs/run/deps.edn |  | clojure |  | clojure, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/run/deps.edn:2", "runner": "kaocha", "source": "project"}` | Lightweight clj-based task runner that dispatches clj -M:run <task> to project task functions. |  |
+|  | support | example |  | no | libs/run/demo | clojure-deps | libs/run/demo/deps.edn |  | clojure |  | clojure |  | Minimal demo project showing biff.run dispatching two sample tasks. |  |
+| com.biffweb/sqlite | module | library |  | no | libs/sqlite | clojure-deps | libs/sqlite/deps.edn |  | clojure |  | clojure, sqlite, sqlite-jdbc, next.jdbc, hikaricp, honeysql, malli, nippy, tools.logging, camel-snake-kebab, sqldef, litestream, s3, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/sqlite/deps.edn:17", "runner": "kaocha", "source": "project"}` | Convenience wrapper for using SQLite in Biff applications, with sqldef migrations and Litestream replication. |  |
+| com.biffweb/stuff | module | library |  | no | libs/stuff | clojure-deps | libs/stuff/deps.edn |  | clojure |  | clojure, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/stuff/deps.edn:2", "runner": "kaocha", "source": "project"}` | Shared utility namespaces used by the other Biff libraries. |  |
+| com.biffweb/tasks | module | library |  | no | libs/tasks | clojure-deps | libs/tasks/deps.edn |  | clojure, shell |  | clojure, babashka.fs, babashka.process, rewrite-edn, rewrite-clj, cider-nrepl, nrepl, antq, beholder, hato, tools.build, kaocha, data.json, tools.namespace, deps-deploy, tailwind-css, clj-kondo, cljfmt, caddy, systemd, ufw, ssh, incus, bash | `{"command": "clojure -M:run test", "declared_in": "libs/tasks/deps.edn:21", "runner": "kaocha", "source": "project"}` | Compilation of CLI tasks (format, lint, test, dev, nREPL, CSS, deploy) for Clojure projects, run through biff.run. |  |
+|  | support | test |  | no | libs/tasks/dev/com/biffweb/tasks/e2e-app | clojure-deps | libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn |  | clojure, css |  | clojure, nrepl, tailwind-css, kaocha, httpserver | `{"command": "clojure -M:run test", "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:134", "runner": "kaocha", "source": "project"}` | Fixture application that the biff.tasks end-to-end test initializes, builds, tests and deploys. | `{"command": "clojure -M:run dev", "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:172", "port": 18080}` |
+| com.biffweb/xtdb | module | library |  | no | libs/xtdb | clojure-deps | libs/xtdb/deps.edn |  | clojure |  | clojure, xtdb, hikaricp, honeysql, next.jdbc, nippy, s3, kafka, kaocha | `{"command": "clojure -M:run test", "declared_in": "libs/xtdb/deps.edn:14", "runner": "kaocha", "source": "project"}` | Convenience wrapper for using XTDB v2 in Biff applications. |  |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in | scope |
-| --- | --- | --- | --- | --- |
-| path dependency | . | com.biffweb/admin | deps.edn:35 | dev |
-| path dependency | . | com.biffweb/authenticate | deps.edn:36 | dev |
-| path dependency | . | com.biffweb/background | deps.edn:37 | dev |
-| path dependency | . | com.biffweb/config | deps.edn:38 | dev |
-| path dependency | . | com.biffweb/core | deps.edn:39 | dev |
-| path dependency | . | com.biffweb/datastar | deps.edn:40 | dev |
-| path dependency | . | com.biffweb/fx | deps.edn:41 | dev |
-| path dependency | . | com.biffweb/graph | deps.edn:42 | dev |
-| path dependency | . | com.biffweb/ring | deps.edn:43 | dev |
-| path dependency | . | com.biffweb/sqlite | deps.edn:44 | dev |
-| path dependency | . | com.biffweb/tasks | deps.edn:45 | dev |
-| path dependency | . | com.biffweb/xtdb | deps.edn:46 | dev |
-| path dependency | deps | com.biffweb/tasks | deps/deps.edn:50 | dev |
-| path dependency | com.biffweb/admin | com.biffweb/core | libs/admin/deps.edn:3 | runtime |
-| path dependency | com.biffweb/admin | com.biffweb/fx | libs/admin/deps.edn:4 | runtime |
-| path dependency | com.biffweb/admin | com.biffweb/stuff | libs/admin/deps.edn:5 | runtime |
-| path dependency | com.biffweb/admin | com.biffweb/tasks | libs/admin/deps.edn:14 | dev |
-| path dependency | com.biffweb/authenticate | com.biffweb/fx | libs/authenticate/deps.edn:3 | runtime |
-| path dependency | com.biffweb/authenticate | com.biffweb/stuff | libs/authenticate/deps.edn:4 | runtime |
-| path dependency | com.biffweb/authenticate | com.biffweb/tasks | libs/authenticate/deps.edn:12 | dev |
-| path dependency | com.biffweb/background | com.biffweb/core | libs/background/deps.edn:4 | runtime |
-| path dependency | com.biffweb/background | com.biffweb/fx | libs/background/deps.edn:5 | runtime |
-| path dependency | com.biffweb/background | com.biffweb/tasks | libs/background/deps.edn:8 | dev |
-| path dependency | com.biffweb/config | com.biffweb/stuff | libs/config/deps.edn:3 | runtime |
-| path dependency | com.biffweb/config | com.biffweb/tasks | libs/config/deps.edn:5 | dev |
-| path dependency | com.biffweb/core | com.biffweb/stuff | libs/core/deps.edn:5 | runtime |
-| path dependency | com.biffweb/core | com.biffweb/tasks | libs/core/deps.edn:7 | dev |
-| path dependency | com.biffweb/datastar | com.biffweb/core | libs/datastar/deps.edn:5 | runtime |
-| path dependency | com.biffweb/datastar | com.biffweb/tasks | libs/datastar/deps.edn:13 | dev |
-| path dependency | com.biffweb/defaults | com.biffweb/core | libs/defaults/deps.edn:1 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/config | libs/defaults/deps.edn:2 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/fx | libs/defaults/deps.edn:3 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/graph | libs/defaults/deps.edn:4 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/sqlite | libs/defaults/deps.edn:5 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/ring | libs/defaults/deps.edn:6 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/datastar | libs/defaults/deps.edn:7 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/background | libs/defaults/deps.edn:8 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/authenticate | libs/defaults/deps.edn:9 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/admin | libs/defaults/deps.edn:10 | runtime |
-| path dependency | com.biffweb/defaults | com.biffweb/tasks | libs/defaults/deps.edn:12 | dev |
-| path dependency | com.biffweb/fx | com.biffweb/core | libs/fx/deps.edn:3 | runtime |
-| path dependency | com.biffweb/fx | com.biffweb/tasks | libs/fx/deps.edn:5 | dev |
-| path dependency | com.biffweb/graph | com.biffweb/core | libs/graph/deps.edn:3 | runtime |
-| path dependency | com.biffweb/graph | com.biffweb/fx | libs/graph/deps.edn:4 | runtime |
-| path dependency | com.biffweb/graph | com.biffweb/tasks | libs/graph/deps.edn:6 | dev |
-| path dependency | com.biffweb/ring | com.biffweb/core | libs/ring/deps.edn:3 | runtime |
-| path dependency | com.biffweb/ring | com.biffweb/tasks | libs/ring/deps.edn:11 | dev |
-| path dependency | com.biffweb/run | com.biffweb/tasks | libs/run/deps.edn:3 | dev |
-| path dependency | libs/run/demo | com.biffweb/run | libs/run/demo/deps.edn:3 | dev |
-| path dependency | com.biffweb/sqlite | com.biffweb/core | libs/sqlite/deps.edn:3 | runtime |
-| path dependency | com.biffweb/sqlite | com.biffweb/fx | libs/sqlite/deps.edn:4 | runtime |
-| path dependency | com.biffweb/sqlite | com.biffweb/graph | libs/sqlite/deps.edn:5 | runtime |
-| path dependency | com.biffweb/sqlite | com.biffweb/stuff | libs/sqlite/deps.edn:6 | runtime |
-| path dependency | com.biffweb/sqlite | com.biffweb/tasks | libs/sqlite/deps.edn:18 | dev |
-| path dependency | com.biffweb/stuff | com.biffweb/tasks | libs/stuff/deps.edn:3 | dev |
-| path dependency | com.biffweb/tasks | com.biffweb/core | libs/tasks/deps.edn:8 | runtime |
-| path dependency | com.biffweb/tasks | com.biffweb/run | libs/tasks/deps.edn:12 | runtime |
-| path dependency | com.biffweb/tasks | com.biffweb/config | libs/tasks/deps.edn:13 | runtime |
-| path dependency | com.biffweb/tasks | com.biffweb/stuff | libs/tasks/deps.edn:14 | runtime |
-| path dependency | libs/tasks/dev/com/biffweb/tasks/e2e-app | com.biffweb/tasks | libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:8 | dev |
-| path dependency | com.biffweb/xtdb | com.biffweb/core | libs/xtdb/deps.edn:3 | runtime |
-| path dependency | com.biffweb/xtdb | com.biffweb/fx | libs/xtdb/deps.edn:4 | runtime |
-| path dependency | com.biffweb/xtdb | com.biffweb/graph | libs/xtdb/deps.edn:5 | runtime |
-| path dependency | com.biffweb/xtdb | com.biffweb/tasks | libs/xtdb/deps.edn:19 | dev |
+| kind | from | to | declared_in | scope | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | . | com.biffweb/admin | deps.edn:35 | dev | path dependency |
+| dependency | . | com.biffweb/authenticate | deps.edn:36 | dev | path dependency |
+| dependency | . | com.biffweb/background | deps.edn:37 | dev | path dependency |
+| dependency | . | com.biffweb/config | deps.edn:38 | dev | path dependency |
+| dependency | . | com.biffweb/core | deps.edn:39 | dev | path dependency |
+| dependency | . | com.biffweb/datastar | deps.edn:40 | dev | path dependency |
+| dependency | . | com.biffweb/fx | deps.edn:41 | dev | path dependency |
+| dependency | . | com.biffweb/graph | deps.edn:42 | dev | path dependency |
+| dependency | . | com.biffweb/ring | deps.edn:43 | dev | path dependency |
+| dependency | . | com.biffweb/sqlite | deps.edn:44 | dev | path dependency |
+| dependency | . | com.biffweb/tasks | deps.edn:45 | dev | path dependency |
+| dependency | . | com.biffweb/xtdb | deps.edn:46 | dev | path dependency |
+| dependency | deps | com.biffweb/tasks | deps/deps.edn:50 | dev | path dependency |
+| dependency | com.biffweb/admin | com.biffweb/core | libs/admin/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/admin | com.biffweb/fx | libs/admin/deps.edn:4 | runtime | path dependency |
+| dependency | com.biffweb/admin | com.biffweb/stuff | libs/admin/deps.edn:5 | runtime | path dependency |
+| dependency | com.biffweb/admin | com.biffweb/tasks | libs/admin/deps.edn:14 | dev | path dependency |
+| dependency | com.biffweb/authenticate | com.biffweb/fx | libs/authenticate/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/authenticate | com.biffweb/stuff | libs/authenticate/deps.edn:4 | runtime | path dependency |
+| dependency | com.biffweb/authenticate | com.biffweb/tasks | libs/authenticate/deps.edn:12 | dev | path dependency |
+| dependency | com.biffweb/background | com.biffweb/core | libs/background/deps.edn:4 | runtime | path dependency |
+| dependency | com.biffweb/background | com.biffweb/fx | libs/background/deps.edn:5 | runtime | path dependency |
+| dependency | com.biffweb/background | com.biffweb/tasks | libs/background/deps.edn:8 | dev | path dependency |
+| dependency | com.biffweb/config | com.biffweb/stuff | libs/config/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/config | com.biffweb/tasks | libs/config/deps.edn:5 | dev | path dependency |
+| dependency | com.biffweb/core | com.biffweb/stuff | libs/core/deps.edn:5 | runtime | path dependency |
+| dependency | com.biffweb/core | com.biffweb/tasks | libs/core/deps.edn:7 | dev | path dependency |
+| dependency | com.biffweb/datastar | com.biffweb/core | libs/datastar/deps.edn:5 | runtime | path dependency |
+| dependency | com.biffweb/datastar | com.biffweb/tasks | libs/datastar/deps.edn:13 | dev | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/core | libs/defaults/deps.edn:1 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/config | libs/defaults/deps.edn:2 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/fx | libs/defaults/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/graph | libs/defaults/deps.edn:4 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/sqlite | libs/defaults/deps.edn:5 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/ring | libs/defaults/deps.edn:6 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/datastar | libs/defaults/deps.edn:7 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/background | libs/defaults/deps.edn:8 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/authenticate | libs/defaults/deps.edn:9 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/admin | libs/defaults/deps.edn:10 | runtime | path dependency |
+| dependency | com.biffweb/defaults | com.biffweb/tasks | libs/defaults/deps.edn:12 | dev | path dependency |
+| dependency | com.biffweb/fx | com.biffweb/core | libs/fx/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/fx | com.biffweb/tasks | libs/fx/deps.edn:5 | dev | path dependency |
+| dependency | com.biffweb/graph | com.biffweb/core | libs/graph/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/graph | com.biffweb/fx | libs/graph/deps.edn:4 | runtime | path dependency |
+| dependency | com.biffweb/graph | com.biffweb/tasks | libs/graph/deps.edn:6 | dev | path dependency |
+| dependency | com.biffweb/ring | com.biffweb/core | libs/ring/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/ring | com.biffweb/tasks | libs/ring/deps.edn:11 | dev | path dependency |
+| dependency | com.biffweb/run | com.biffweb/tasks | libs/run/deps.edn:3 | dev | path dependency |
+| dependency | libs/run/demo | com.biffweb/run | libs/run/demo/deps.edn:3 | dev | path dependency |
+| dependency | com.biffweb/sqlite | com.biffweb/core | libs/sqlite/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/sqlite | com.biffweb/fx | libs/sqlite/deps.edn:4 | runtime | path dependency |
+| dependency | com.biffweb/sqlite | com.biffweb/graph | libs/sqlite/deps.edn:5 | runtime | path dependency |
+| dependency | com.biffweb/sqlite | com.biffweb/stuff | libs/sqlite/deps.edn:6 | runtime | path dependency |
+| dependency | com.biffweb/sqlite | com.biffweb/tasks | libs/sqlite/deps.edn:18 | dev | path dependency |
+| dependency | com.biffweb/stuff | com.biffweb/tasks | libs/stuff/deps.edn:3 | dev | path dependency |
+| dependency | com.biffweb/tasks | com.biffweb/core | libs/tasks/deps.edn:8 | runtime | path dependency |
+| dependency | com.biffweb/tasks | com.biffweb/run | libs/tasks/deps.edn:12 | runtime | path dependency |
+| dependency | com.biffweb/tasks | com.biffweb/config | libs/tasks/deps.edn:13 | runtime | path dependency |
+| dependency | com.biffweb/tasks | com.biffweb/stuff | libs/tasks/deps.edn:14 | runtime | path dependency |
+| dependency | libs/tasks/dev/com/biffweb/tasks/e2e-app | com.biffweb/tasks | libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:8 | dev | path dependency |
+| dependency | com.biffweb/xtdb | com.biffweb/core | libs/xtdb/deps.edn:3 | runtime | path dependency |
+| dependency | com.biffweb/xtdb | com.biffweb/fx | libs/xtdb/deps.edn:4 | runtime | path dependency |
+| dependency | com.biffweb/xtdb | com.biffweb/graph | libs/xtdb/deps.edn:5 | runtime | path dependency |
+| dependency | com.biffweb/xtdb | com.biffweb/tasks | libs/xtdb/deps.edn:19 | dev | path dependency |
 
 ## 8. External services and projects
 

@@ -19,7 +19,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | nodes | 27 |
 | flows | 9 |
 | flow steps | 35 |
-| modules | 6 |
+| modules | 7 |
 | entry points | 19 |
 | routes joined to callers | 0 |
 | external calls | 0 |
@@ -405,38 +405,39 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| axum | library | axum | cargo | axum/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, http, hyper, matchit, multer, rust, serde, serde_json, tokio, tokio-tungstenite, tower, tower-http, tracing | no | Ergonomic and modular web framework built on tokio, tower and hyper. |
-| axum-core | library | axum-core | cargo | axum-core/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | bytes, cargo, http, http-body, rust, tower, tracing | no | Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates. |
-| axum-extra | library | axum-extra | cargo | axum-extra/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, cookie, headers, http, multer, prost, rust, serde, serde_json, tokio, tower, tracing | no | Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more). |
-| axum-macros | library | axum-macros | cargo | axum-macros/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}, {"tool": "rust", "version": "nightly-2026-05-04", "declared_in": "axum-macros/rust-toolchain:1"}]` | cargo, proc-macro2, quote, rust, syn, trybuild | no | Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives. |
-| tower-serve | library | tower-serve | cargo | tower-serve/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` | cargo, http, hyper, hyper-util, rust, tokio, tower, tracing | no | Serves a tower service over hyper with tokio, providing the serve function used by HTTP servers. |
-|  | example | examples | cargo | examples/Cargo.toml | examples/Cargo.lock | rust, html, javascript, sql, jinja | `[{"tool": "rust", "version": "1.75", "declared_in": "examples/Cargo.toml:8"}]` | axum, cargo, rust, tokio, tower, tower-http, tracing, wasm | no | Cargo workspace of standalone example programs showing how to use axum. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | languages | technologies | description | lockfile | toolchains |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | rust |  | Cargo workspace root aggregating the crates of axum. |  |  |
+| axum | module | library |  | no | axum | cargo | axum/Cargo.toml | rust | cargo, http, hyper, matchit, multer, rust, serde, serde_json, tokio, tokio-tungstenite, tower, tower-http, tracing | Ergonomic and modular web framework built on tokio, tower and hyper. | Cargo.lock | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` |
+| axum-core | module | library |  | no | axum-core | cargo | axum-core/Cargo.toml | rust | bytes, cargo, http, http-body, rust, tower, tracing | Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates. | Cargo.lock | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` |
+| axum-extra | module | library |  | no | axum-extra | cargo | axum-extra/Cargo.toml | rust | cargo, cookie, headers, http, multer, prost, rust, serde, serde_json, tokio, tower, tracing | Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more). | Cargo.lock | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` |
+| axum-macros | module | library |  | no | axum-macros | cargo | axum-macros/Cargo.toml | rust | cargo, proc-macro2, quote, rust, syn, trybuild | Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives. | Cargo.lock | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}, {"tool": "rust", "version": "nightly-2026-05-04", "declared_in": "axum-macros/rust-toolchain:1"}]` |
+| tower-serve | module | library |  | no | tower-serve | cargo | tower-serve/Cargo.toml | rust | cargo, http, hyper, hyper-util, rust, tokio, tower, tracing | Serves a tower service over hyper with tokio, providing the serve function used by HTTP servers. | Cargo.lock | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:6"}]` |
+|  | support | example |  | no | examples | cargo | examples/Cargo.toml | rust, html, javascript, sql, jinja | axum, cargo, rust, tokio, tower, tower-http, tracing, wasm | Cargo workspace of standalone example programs showing how to use axum. | examples/Cargo.lock | `[{"tool": "rust", "version": "1.75", "declared_in": "examples/Cargo.toml:8"}]` |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| cargo-dependency | axum | axum-core | axum/Cargo.toml:111 |
-| cargo-optional-dependency | axum | axum-macros | axum/Cargo.toml:131 |
-| cargo-optional-dependency | axum | tower-serve | axum/Cargo.toml:144 |
-| cargo-dev-dependency | axum | axum-extra | axum/Cargo.toml:187 |
-| cargo-dev-dependency | axum | axum-macros | axum/Cargo.toml:188 |
-| cargo-dev-dependency | axum-core | axum | axum-core/Cargo.toml:54 |
-| cargo-dev-dependency | axum-core | axum-extra | axum-core/Cargo.toml:55 |
-| cargo-dev-dependency | axum-core | axum-macros | axum-core/Cargo.toml:56 |
-| cargo-dependency | axum-extra | axum-core | axum-extra/Cargo.toml:101 |
-| cargo-optional-dependency | axum-extra | axum | axum-extra/Cargo.toml:114 |
-| cargo-optional-dependency | axum-extra | axum-macros | axum-extra/Cargo.toml:115 |
-| cargo-dev-dependency | axum-extra | axum | axum-extra/Cargo.toml:145 |
-| cargo-dev-dependency | axum-extra | axum-macros | axum-extra/Cargo.toml:146 |
-| cargo-dev-dependency | axum-macros | axum | axum-macros/Cargo.toml:35 |
-| cargo-dev-dependency | axum-macros | axum-extra | axum-macros/Cargo.toml:36 |
-| cargo-optional-dependency | tower-serve | axum-core | tower-serve/Cargo.toml:49 |
-| cargo-dev-dependency | tower-serve | axum | tower-serve/Cargo.toml:68 |
-| cargo-dependency | examples | axum | examples/simple-router-wasm/Cargo.toml:13 |
-| cargo-dependency | examples | axum-extra | examples/simple-router-wasm/Cargo.toml:16 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | axum | axum-core | axum/Cargo.toml:111 | cargo-dependency |
+| dependency | axum | axum-macros | axum/Cargo.toml:131 | cargo-optional-dependency |
+| dependency | axum | tower-serve | axum/Cargo.toml:144 | cargo-optional-dependency |
+| dev-dependency | axum | axum-extra | axum/Cargo.toml:187 | cargo-dev-dependency |
+| dev-dependency | axum | axum-macros | axum/Cargo.toml:188 | cargo-dev-dependency |
+| dev-dependency | axum-core | axum | axum-core/Cargo.toml:54 | cargo-dev-dependency |
+| dev-dependency | axum-core | axum-extra | axum-core/Cargo.toml:55 | cargo-dev-dependency |
+| dev-dependency | axum-core | axum-macros | axum-core/Cargo.toml:56 | cargo-dev-dependency |
+| dependency | axum-extra | axum-core | axum-extra/Cargo.toml:101 | cargo-dependency |
+| dependency | axum-extra | axum | axum-extra/Cargo.toml:114 | cargo-optional-dependency |
+| dependency | axum-extra | axum-macros | axum-extra/Cargo.toml:115 | cargo-optional-dependency |
+| dev-dependency | axum-extra | axum | axum-extra/Cargo.toml:145 | cargo-dev-dependency |
+| dev-dependency | axum-extra | axum-macros | axum-extra/Cargo.toml:146 | cargo-dev-dependency |
+| dev-dependency | axum-macros | axum | axum-macros/Cargo.toml:35 | cargo-dev-dependency |
+| dev-dependency | axum-macros | axum-extra | axum-macros/Cargo.toml:36 | cargo-dev-dependency |
+| dependency | tower-serve | axum-core | tower-serve/Cargo.toml:49 | cargo-optional-dependency |
+| dev-dependency | tower-serve | axum | tower-serve/Cargo.toml:68 | cargo-dev-dependency |
+| dependency | examples | axum | examples/simple-router-wasm/Cargo.toml:13 | cargo-dependency |
+| dependency | examples | axum-extra | examples/simple-router-wasm/Cargo.toml:16 | cargo-dependency |
 
 ## 8. External services and projects
 

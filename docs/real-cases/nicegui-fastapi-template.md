@@ -175,9 +175,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nicegui-fastapi-template | web | . | pip | requirements.txt |  | python, sql, yaml | NiceGUI, FastAPI, Uvicorn, SQLModel, PostgreSQL, Docker Compose | yes | A NiceGUI web app with FastAPI endpoints in one process: login, users and items pages and a REST API over SQLModel repositories on PostgreSQL. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| nicegui-fastapi-template | module | app | web | yes | . | pip | requirements.txt |  | python, sql, yaml | NiceGUI, FastAPI, Uvicorn, SQLModel, PostgreSQL, Docker Compose | A NiceGUI web app with FastAPI endpoints in one process: login, users and items pages and a REST API over SQLModel repositories on PostgreSQL. |
 
 ## 7. Edges between modules
 

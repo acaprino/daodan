@@ -22,7 +22,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | modules | 1 |
 | entry points | 20 |
 | routes joined to callers | 0 |
-| external calls | 6 |
+| external calls | 3 |
 | stores | 4 |
 | declared commands | 4 |
 | proposed commands | 6 |
@@ -32,29 +32,29 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | evidence | family | registry | role | mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CustomTkinter | applicazione |  |  | Python library and asset package for themed desktop interfaces. | `[{"at": "customtkinter/__init__.py:40", "has": "from .windows import CTk"}]` | customtkinter, pyproject.toml, setup.cfg |  |  |  |  |  |
-| Desktop examples and showroom | schermata |  | CustomTkinter | Widget showroom and example desktop windows. | `[{"at": "customtkinter/__init__.py:92", "has": "def run_showroom"}, {"at": "examples/simple_example.py:72", "has": "app.mainloop()"}]` | examples, customtkinter/__init__.py |  |  |  |  |  |
-| Widgets and window classes | funzionalità |  | CustomTkinter | Window classes and widgets handle interaction, geometry and styling. | `[{"at": "customtkinter/windows/ctk_tk.py:18", "has": "class CTk("}, {"at": "customtkinter/windows/widgets/ctk_button.py:13", "has": "class CTkButton("}]` | customtkinter/windows/ctk_tk.py, customtkinter/windows/ctk_toplevel.py, customtkinter/windows/widgets/ctk_button.py, customtkinter/windows/widgets/core_widget_classes |  |  |  |  |  |
-| Tk canvas rendering | funzionalità |  | CustomTkinter | DrawEngine uses Tk canvases with platform-selected paths for rounded controls. | `[{"at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:127", "has": "return self.__draw_rounded_rect_with_border_polygon_shapes"}]` | customtkinter/windows/widgets/core_rendering |  |  |  |  |  |
-| Theme manager | funzionalità |  | CustomTkinter | Loads named or custom theme JSON and selects platform-specific defaults. | `[{"at": "customtkinter/windows/widgets/theme/theme_manager.py:21", "has": "cls.theme = json.load(f)"}, {"at": "customtkinter/windows/widgets/theme/theme_manager.py:34", "has": "cls.theme[key] = cls.theme[key][\"macOS\"]"}]` | customtkinter/windows/widgets/theme/theme_manager.py |  |  |  |  |  |
-| Appearance mode tracker | funzionalità |  | CustomTkinter | Tracks explicit or system light/dark mode and notifies registered widgets. | `[{"at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48", "has": "darkdetect.theme()"}, {"at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:87", "has": "cls.update_callbacks()"}]` | customtkinter/windows/widgets/appearance_mode |  |  |  |  |  |
-| DPI and scaling tracker | funzionalità |  | CustomTkinter | Combines widget/window scaling settings with per-window DPI and notifies subscribers. | `[{"at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:22", "has": "* cls.widget_scaling"}, {"at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164", "has": "GetDpiForMonitor"}]` | customtkinter/windows/widgets/scaling |  |  |  |  |  |
-| Font registration | funzionalità |  | CustomTkinter | Registers bundled fonts on Windows and copies them into the Linux user font directory. | `[{"at": "customtkinter/windows/widgets/font/font_manager.py:53", "has": "cls.windows_load_font"}, {"at": "customtkinter/windows/widgets/font/font_manager.py:58", "has": "shutil.copy"}]` | customtkinter/windows/widgets/font |  |  |  |  |  |
-| Scaled image adapter | funzionalità |  | CustomTkinter | Caches Tk-compatible light and dark images by their scaled size. | `[{"at": "customtkinter/windows/widgets/image/ctk_image.py:101", "has": "ImageTk.PhotoImage(self._light_image.resize"}, {"at": "customtkinter/windows/widgets/image/ctk_image.py:111", "has": "def create_scaled_photo_image"}]` | customtkinter/windows/widgets/image |  |  |  |  |  |
-| Desktop test scripts | altro |  | CustomTkinter | Direct assertion harnesses and visual checks for windows and widgets. | `[{"at": "test/unit_tests/test_all.py:5", "has": "TestCTk().main()"}, {"at": "test/unit_tests/test_ctk.py:42", "has": "assert self.root_ctk.current_width"}]` | test |  |  |  |  |  |
-| Setuptools packaging | altro |  | CustomTkinter | PEP 517 setuptools backend and packaging configuration include theme, icon and font assets. | `[{"at": "pyproject.toml:3", "has": "setuptools.build_meta"}, {"at": "MANIFEST.in:5", "has": "include customtkinter/assets/themes/*"}]` | pyproject.toml, setup.cfg, MANIFEST.in |  |  |  |  |  |
-| Desktop user | attore | external |  | Interacts with desktop controls in the example or host application. | `[{"at": "customtkinter/windows/widgets/ctk_button.py:129", "has": "\"<ButtonRelease-1>\""}]` |  | customtkinter/windows/widgets/ctk_button.py:129 |  |  |  |  |
-| Application developer | attore | external |  | Imports the package and runs local demos, tests or release builds. | `[{"at": "Readme.md:69", "has": "import customtkinter"}, {"at": "dev-proces.md:24", "has": "python -m build"}]` |  | Readme.md:69, dev-proces.md:24 |  |  |  |  |
-| Tkinter desktop toolkit | servizio o API | external |  | Local Tk widget, canvas and main-loop API shipped with supported Python installations. | `[{"at": "customtkinter/windows/ctk_tk.py:1", "has": "import tkinter"}, {"at": "customtkinter/windows/ctk_tk.py:170", "has": "super().mainloop"}]` |  | customtkinter/windows/ctk_tk.py:1, customtkinter/windows/ctk_tk.py:170 | provider | tkinter | desktop rendering and event delivery | local Python API |
-| Windows display API | servizio o API | external |  | Windows APIs for monitor DPI and private font registration. | `[{"at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164", "has": "GetDpiForMonitor"}, {"at": "customtkinter/windows/widgets/font/font_manager.py:41", "has": "AddFontResourceExW"}]` |  | customtkinter/windows/widgets/scaling/scaling_tracker.py:164, customtkinter/windows/widgets/font/font_manager.py:41 | provider |  | system DPI and font registration | ctypes calls to Windows DLLs |
-| darkdetect appearance provider | servizio o API | external |  | Python dependency reporting the system appearance mode. | `[{"at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48", "has": "darkdetect.theme()"}]` |  | customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48 | provider |  | system theme detection | local Python API |
-| Pillow image toolkit | servizio o API | external |  | Optional image decoding, resizing and conversion to Tk PhotoImage. | `[{"at": "customtkinter/windows/widgets/image/ctk_image.py:3", "has": "from PIL import Image, ImageTk"}]` |  | customtkinter/windows/widgets/image/ctk_image.py:3 | provider | pillow | image decoding and scaling | local Python API |
-| Theme JSON resources | filesystem | external |  | Bundled named themes and optional caller-supplied JSON path. | `[{"at": "customtkinter/windows/widgets/theme/theme_manager.py:20", "has": "f\"{theme_name_or_path}.json\""}, {"at": "customtkinter/windows/widgets/theme/theme_manager.py:23", "has": "open(theme_name_or_path"}]` |  | customtkinter/windows/widgets/theme/theme_manager.py:20, customtkinter/windows/widgets/theme/theme_manager.py:23 |  |  |  |  |
-| Bundled fonts | filesystem | external |  | Roboto and shape-font files bundled in the Python package. | `[{"at": "customtkinter/windows/widgets/font/__init__.py:14", "has": "Roboto-Regular.ttf"}, {"at": "customtkinter/windows/widgets/font/__init__.py:18", "has": "CustomTkinter_shapes_font.otf"}]` |  | customtkinter/windows/widgets/font/__init__.py:14, customtkinter/windows/widgets/font/__init__.py:18 |  |  |  |  |
-| Linux per-user font directory | filesystem | external |  | Linux user font directory receiving copied bundled fonts. | `[{"at": "customtkinter/windows/widgets/font/font_manager.py:9", "has": "linux_font_path = \"~/.fonts/\""}, {"at": "customtkinter/windows/widgets/font/font_manager.py:58", "has": "shutil.copy"}]` |  | customtkinter/windows/widgets/font/font_manager.py:9, customtkinter/windows/widgets/font/font_manager.py:58 |  |  |  |  |
-| Example image files | filesystem | external |  | Bundled images loaded by desktop examples. | `[{"at": "examples/image_example.py:19", "has": "CustomTkinter_logo_single.png"}]` |  | examples/image_example.py:19 |  |  |  |  |
+| name | type | position | inside | what | proof | members | evidence | family | role | mode |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CustomTkinter | applicazione |  |  | Python library and asset package for themed desktop interfaces. | `[{"at": "customtkinter/__init__.py:40", "has": "from .windows import CTk"}]` | customtkinter, pyproject.toml, setup.cfg |  |  |  |  |
+| Desktop examples and showroom | schermata |  | CustomTkinter | Widget showroom and example desktop windows. | `[{"at": "customtkinter/__init__.py:92", "has": "def run_showroom"}, {"at": "examples/simple_example.py:72", "has": "app.mainloop()"}]` | examples, customtkinter/__init__.py |  |  |  |  |
+| Widgets and window classes | funzionalità |  | CustomTkinter | Window classes and widgets handle interaction, geometry and styling. | `[{"at": "customtkinter/windows/ctk_tk.py:18", "has": "class CTk("}, {"at": "customtkinter/windows/widgets/ctk_button.py:13", "has": "class CTkButton("}]` | customtkinter/windows/ctk_tk.py, customtkinter/windows/ctk_toplevel.py, customtkinter/windows/widgets/ctk_button.py, customtkinter/windows/widgets/core_widget_classes |  |  |  |  |
+| Tk canvas rendering | funzionalità |  | CustomTkinter | DrawEngine uses Tk canvases with platform-selected paths for rounded controls. | `[{"at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:127", "has": "return self.__draw_rounded_rect_with_border_polygon_shapes"}]` | customtkinter/windows/widgets/core_rendering |  |  |  |  |
+| Theme manager | funzionalità |  | CustomTkinter | Loads named or custom theme JSON and selects platform-specific defaults. | `[{"at": "customtkinter/windows/widgets/theme/theme_manager.py:21", "has": "cls.theme = json.load(f)"}, {"at": "customtkinter/windows/widgets/theme/theme_manager.py:34", "has": "cls.theme[key] = cls.theme[key][\"macOS\"]"}]` | customtkinter/windows/widgets/theme/theme_manager.py |  |  |  |  |
+| Appearance mode tracker | funzionalità |  | CustomTkinter | Tracks explicit or system light/dark mode and notifies registered widgets. | `[{"at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48", "has": "darkdetect.theme()"}, {"at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:87", "has": "cls.update_callbacks()"}]` | customtkinter/windows/widgets/appearance_mode |  |  |  |  |
+| DPI and scaling tracker | funzionalità |  | CustomTkinter | Combines widget/window scaling settings with per-window DPI and notifies subscribers. | `[{"at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:22", "has": "* cls.widget_scaling"}, {"at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164", "has": "GetDpiForMonitor"}]` | customtkinter/windows/widgets/scaling |  |  |  |  |
+| Font registration | funzionalità |  | CustomTkinter | Registers bundled fonts on Windows and copies them into the Linux user font directory. | `[{"at": "customtkinter/windows/widgets/font/font_manager.py:53", "has": "cls.windows_load_font"}, {"at": "customtkinter/windows/widgets/font/font_manager.py:58", "has": "shutil.copy"}]` | customtkinter/windows/widgets/font |  |  |  |  |
+| Scaled image adapter | funzionalità |  | CustomTkinter | Caches Tk-compatible light and dark images by their scaled size. | `[{"at": "customtkinter/windows/widgets/image/ctk_image.py:101", "has": "ImageTk.PhotoImage(self._light_image.resize"}, {"at": "customtkinter/windows/widgets/image/ctk_image.py:111", "has": "def create_scaled_photo_image"}]` | customtkinter/windows/widgets/image |  |  |  |  |
+| Desktop test scripts | altro |  | CustomTkinter | Direct assertion harnesses and visual checks for windows and widgets. | `[{"at": "test/unit_tests/test_all.py:5", "has": "TestCTk().main()"}, {"at": "test/unit_tests/test_ctk.py:42", "has": "assert self.root_ctk.current_width"}]` | test |  |  |  |  |
+| Setuptools packaging | altro |  | CustomTkinter | PEP 517 setuptools backend and packaging configuration include theme, icon and font assets. | `[{"at": "pyproject.toml:3", "has": "setuptools.build_meta"}, {"at": "MANIFEST.in:5", "has": "include customtkinter/assets/themes/*"}]` | pyproject.toml, setup.cfg, MANIFEST.in |  |  |  |  |
+| Desktop user | attore | external |  | Interacts with desktop controls in the example or host application. | `[{"at": "customtkinter/windows/widgets/ctk_button.py:129", "has": "\"<ButtonRelease-1>\""}]` |  | customtkinter/windows/widgets/ctk_button.py:129 |  |  |  |
+| Application developer | attore | external |  | Imports the package and runs local demos, tests or release builds. | `[{"at": "Readme.md:69", "has": "import customtkinter"}, {"at": "dev-proces.md:24", "has": "python -m build"}]` |  | Readme.md:69, dev-proces.md:24 |  |  |  |
+| Tkinter desktop toolkit | servizio o API | external |  | Local Tk widget, canvas and main-loop API shipped with supported Python installations. | `[{"at": "customtkinter/windows/ctk_tk.py:1", "has": "import tkinter"}, {"at": "customtkinter/windows/ctk_tk.py:170", "has": "super().mainloop"}]` |  | customtkinter/windows/ctk_tk.py:1, customtkinter/windows/ctk_tk.py:170 | provider | desktop rendering and event delivery | local Python API |
+| Windows display API | servizio o API | external |  | Windows APIs for monitor DPI and private font registration. | `[{"at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164", "has": "GetDpiForMonitor"}, {"at": "customtkinter/windows/widgets/font/font_manager.py:41", "has": "AddFontResourceExW"}]` |  | customtkinter/windows/widgets/scaling/scaling_tracker.py:164, customtkinter/windows/widgets/font/font_manager.py:41 | provider | system DPI and font registration | ctypes calls to Windows DLLs |
+| darkdetect appearance provider | servizio o API | external |  | Python dependency reporting the system appearance mode. | `[{"at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48", "has": "darkdetect.theme()"}]` |  | customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48 | provider | system theme detection | local Python API |
+| Pillow image toolkit | servizio o API | external |  | Optional image decoding, resizing and conversion to Tk PhotoImage. | `[{"at": "customtkinter/windows/widgets/image/ctk_image.py:3", "has": "from PIL import Image, ImageTk"}]` |  | customtkinter/windows/widgets/image/ctk_image.py:3 | provider | image decoding and scaling | local Python API |
+| Theme JSON resources | filesystem | external |  | Bundled named themes and optional caller-supplied JSON path. | `[{"at": "customtkinter/windows/widgets/theme/theme_manager.py:20", "has": "f\"{theme_name_or_path}.json\""}, {"at": "customtkinter/windows/widgets/theme/theme_manager.py:23", "has": "open(theme_name_or_path"}]` |  | customtkinter/windows/widgets/theme/theme_manager.py:20, customtkinter/windows/widgets/theme/theme_manager.py:23 |  |  |  |
+| Bundled fonts | filesystem | external |  | Roboto and shape-font files bundled in the Python package. | `[{"at": "customtkinter/windows/widgets/font/__init__.py:14", "has": "Roboto-Regular.ttf"}, {"at": "customtkinter/windows/widgets/font/__init__.py:18", "has": "CustomTkinter_shapes_font.otf"}]` |  | customtkinter/windows/widgets/font/__init__.py:14, customtkinter/windows/widgets/font/__init__.py:18 |  |  |  |
+| Linux per-user font directory | filesystem | external |  | Linux user font directory receiving copied bundled fonts. | `[{"at": "customtkinter/windows/widgets/font/font_manager.py:9", "has": "linux_font_path = \"~/.fonts/\""}, {"at": "customtkinter/windows/widgets/font/font_manager.py:58", "has": "shutil.copy"}]` |  | customtkinter/windows/widgets/font/font_manager.py:9, customtkinter/windows/widgets/font/font_manager.py:58 |  |  |  |
+| Example image files | filesystem | external |  | Bundled images loaded by desktop examples. | `[{"at": "examples/image_example.py:19", "has": "CustomTkinter_logo_single.png"}]` |  | examples/image_example.py:19 |  |  |  |
 
 ## 4. Flows
 
@@ -334,9 +334,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | note | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| customtkinter | library | . | setuptools | pyproject.toml |  | python, toml, ini, json, yaml, markdown | `[{"tool": "python", "version": ">=3.7", "declared_in": "setup.cfg:22"}]` | python, tkinter, setuptools, wheel, darkdetect, pillow, packaging, typing_extensions, tbump | One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree. | no | Python UI library of modern, themed and scalable widgets built on Tkinter. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | note | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| customtkinter | module | library |  | no | . | setuptools | pyproject.toml |  | python, toml, ini, json, yaml, markdown | `[{"tool": "python", "version": ">=3.7", "declared_in": "setup.cfg:22"}]` | python, tkinter, setuptools, wheel, darkdetect, pillow, packaging, typing_extensions, tbump | One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree. | Python UI library of modern, themed and scalable widgets built on Tkinter. |
 
 ## 7. Edges between modules
 
@@ -344,12 +344,10 @@ None.
 
 ## 8. External services and projects
 
-| name | type | declared_in | registry |
-| --- | --- | --- | --- |
-| Tkinter desktop toolkit | servizio o API | customtkinter/windows/ctk_tk.py:1 | tkinter |
-| Windows display API | servizio o API | customtkinter/windows/widgets/scaling/scaling_tracker.py:164, customtkinter/windows/widgets/font/font_manager.py:41 |  |
-| darkdetect appearance provider | servizio o API | customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:3 |  |
-| Pillow image toolkit | servizio o API | customtkinter/windows/widgets/image/ctk_image.py:3 | pillow |
+| name | type | declared_in |
+| --- | --- | --- |
+| Windows display API | servizio o API | customtkinter/windows/widgets/scaling/scaling_tracker.py:164, customtkinter/windows/widgets/font/font_manager.py:41 |
+| darkdetect appearance provider | servizio o API | customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:3 |
 
 ## 9. Entry points
 
@@ -401,12 +399,9 @@ None.
 
 | to | what | caller | at |
 | --- | --- | --- | --- |
-| Tkinter desktop toolkit | Run the Tk event loop | customtkinter/windows/ctk_tk.py:170 | customtkinter/windows/ctk_tk.py:170 |
-| Tkinter desktop toolkit | Create a Tk canvas polygon for rounded widget geometry | customtkinter/windows/widgets/core_rendering/draw_engine.py:139 | customtkinter/windows/widgets/core_rendering/draw_engine.py:139 |
 | Windows display API | Read effective Windows monitor DPI | customtkinter/windows/widgets/scaling/scaling_tracker.py:164 | customtkinter/windows/widgets/scaling/scaling_tracker.py:164 |
 | Windows display API | Register a private Windows font | customtkinter/windows/widgets/font/font_manager.py:46 | customtkinter/windows/widgets/font/font_manager.py:46 |
 | darkdetect appearance provider | Detect dark or light system appearance | customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48 | customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48 |
-| Pillow image toolkit | Resize the source and build a Tk photo image | customtkinter/windows/widgets/image/ctk_image.py:101 | customtkinter/windows/widgets/image/ctk_image.py:101 |
 
 ## 12. Stores
 

@@ -888,20 +888,20 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/apache/answer | web | . | go | go.mod | go.sum | go, yaml, json, html, xml, shell, makefile, dockerfile | `[{"tool": "go", "version": "1.25.0", "declared_in": "go.mod"}, {"tool": "go", "version": "1.25", "declared_in": "Dockerfile"}, {"tool": "go", "version": "1.23", "declared_in": ".github/workflows/lint.yml"}, {"tool": "go", "version": "1.23", "declared_in": ".github/workflows/build-binary-for-release.yml"}]` | go, gin, xorm, cobra, google-wire, pacman, viper, zap, sqlite, mysql, postgresql, robfig-cron, mcp-go, go-openai, gomail, resty, goldmark, bluemonday, swaggo, testify, dockertest, gomock, godotenv, snowflake, docker | `{"command": "/usr/bin/answer run -C /data/", "declared_in": "script/entrypoint.sh:21", "port": 80}` | `{"command": "go test ./internal/repo/repo_test", "declared_in": "Makefile:48", "runner": "go test", "source": "project"}` | yes | The Apache Answer Q&A platform: a Go server (Gin, XORM, Cobra CLI) that serves the API and the embedded web UI, with plugins, cron jobs and an MCP server. |
-| answer-static | web | ui | pnpm | ui/package.json | ui/pnpm-lock.yaml | typescript, javascript, scss, css, html, yaml, json | `[{"tool": "node", "version": "^20.19.0 \|\| >=22.12.0", "declared_in": "ui/package.json"}, {"tool": "node", "version": "20.19.0", "declared_in": ".github/workflows/build-binary-for-release.yml"}, {"tool": "pnpm", "version": "9.7.0", "declared_in": "ui/package.json"}, {"tool": "pnpm", "version": ">=9", "declared_in": "ui/package.json"}, {"tool": "pnpm", "version": "9.7.0", "declared_in": "Makefile"}, {"tool": "pnpm", "version": "9.7.0", "declared_in": "Dockerfile"}]` | typescript, react, react-router, vite, pnpm, bootstrap, react-bootstrap, sass, zustand, swr, axios, i18next, codemirror, marked, dayjs, lodash, eslint, prettier, husky | `{"command": "vite", "declared_in": "ui/package.json:7", "port": 3000}` |  | yes | The React and TypeScript web UI of Apache Answer, built with Vite and embedded into the Go binary. |
-| answer | config | charts | helm | charts/Chart.yaml |  | yaml |  | helm, kubernetes |  |  | no | Helm chart that deploys Apache Answer on Kubernetes. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/apache/answer | module | app | web | yes | . | go | go.mod | go.sum | go, yaml, json, html, xml, shell, makefile, dockerfile | `[{"tool": "go", "version": "1.25.0", "declared_in": "go.mod"}, {"tool": "go", "version": "1.25", "declared_in": "Dockerfile"}, {"tool": "go", "version": "1.23", "declared_in": ".github/workflows/lint.yml"}, {"tool": "go", "version": "1.23", "declared_in": ".github/workflows/build-binary-for-release.yml"}]` | go, gin, xorm, cobra, google-wire, pacman, viper, zap, sqlite, mysql, postgresql, robfig-cron, mcp-go, go-openai, gomail, resty, goldmark, bluemonday, swaggo, testify, dockertest, gomock, godotenv, snowflake, docker | `{"command": "/usr/bin/answer run -C /data/", "declared_in": "script/entrypoint.sh:21", "port": 80}` | `{"command": "go test ./internal/repo/repo_test", "declared_in": "Makefile:48", "runner": "go test", "source": "project"}` | The Apache Answer Q&A platform: a Go server (Gin, XORM, Cobra CLI) that serves the API and the embedded web UI, with plugins, cron jobs and an MCP server. |
+| answer-static | module | app | web | yes | ui | pnpm | ui/package.json | ui/pnpm-lock.yaml | typescript, javascript, scss, css, html, yaml, json | `[{"tool": "node", "version": "^20.19.0 \|\| >=22.12.0", "declared_in": "ui/package.json"}, {"tool": "node", "version": "20.19.0", "declared_in": ".github/workflows/build-binary-for-release.yml"}, {"tool": "pnpm", "version": "9.7.0", "declared_in": "ui/package.json"}, {"tool": "pnpm", "version": ">=9", "declared_in": "ui/package.json"}, {"tool": "pnpm", "version": "9.7.0", "declared_in": "Makefile"}, {"tool": "pnpm", "version": "9.7.0", "declared_in": "Dockerfile"}]` | typescript, react, react-router, vite, pnpm, bootstrap, react-bootstrap, sass, zustand, swr, axios, i18next, codemirror, marked, dayjs, lodash, eslint, prettier, husky | `{"command": "vite", "declared_in": "ui/package.json:7", "port": 3000}` |  | The React and TypeScript web UI of Apache Answer, built with Vite and embedded into the Go binary. |
+| answer | support | config |  | no | charts | helm | charts/Chart.yaml |  | yaml |  | helm, kubernetes |  |  | Helm chart that deploys Apache Answer on Kubernetes. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| http-client | answer-static | github.com/apache/answer | ui/vite.config.mts:110 |
-| embedded-assets | github.com/apache/answer | answer-static | ui/static.go:26 |
-| build-config-read | answer-static | github.com/apache/answer | ui/scripts/env.js:24 |
-| deployment-chart | answer | github.com/apache/answer | charts/Chart.yaml:19 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| http | answer-static | github.com/apache/answer | ui/vite.config.mts:110 | http-client |
+| embeds | github.com/apache/answer | answer-static | ui/static.go:26 | embedded-assets |
+| config | answer-static | github.com/apache/answer | ui/scripts/env.js:24 | build-config-read |
+| config | answer | github.com/apache/answer | charts/Chart.yaml:19 | deployment-chart |
 
 ## 8. External services and projects
 

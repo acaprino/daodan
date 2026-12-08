@@ -1,4 +1,4 @@
-# Ionic conference app (`ionic-react-conference`)
+# Ionic React Conference (`ionic-react-conference`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/ionic-react-conference/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 12 |
+| nodes | 13 |
 | flows | 4 |
 | flow steps | 13 |
 | modules | 5 |
@@ -32,20 +32,21 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | family | role | mode | registry |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ionic conference app | applicazione |  | Ionic React application with browser-style routing and packaged web assets. | src/App.tsx, src/main.tsx, src/theme, capacitor.config.json | `[{"at": "src/main.tsx:7", "has": "ReactDOM.createRoot"}]` |  |  |  |  |
-| Schedule and speaker screens | schermata |  | Lists the static conference schedule and linked session and speaker details. | src/pages/MainTabs.tsx, src/pages/SchedulePage.tsx, src/pages/SessionDetail.tsx, src/pages/SpeakerList.tsx, src/pages/SpeakerDetail.tsx | `[{"at": "src/pages/MainTabs.tsx:24", "has": "path=\"schedule\""}]` |  |  |  |  |
-| Demo profile and tutorial | schermata |  | Tutorial and local demo profile with an in-app login flag rather than a remote account service. | src/pages/Login.tsx, src/pages/Signup.tsx, src/pages/Account.tsx, src/pages/Tutorial.tsx | `[{"at": "src/pages/Login.tsx:39", "has": "setIsLoggedIn(true)"}]` |  |  |  |  |
-| Conference data and preferences | funzionalità |  | Loads static JSON and reads or writes local Capacitor Preferences. | src/data | `[{"at": "src/data/dataApi.ts:19", "has": "Promise.all([fetch(dataUrl), fetch(locationsUrl)])"}]` |  |  |  |  |
-| Conference data files | filesystem |  | Bundled JSON containing the fictional sessions, speakers and venues. | public/assets/data | `[{"at": "src/data/dataApi.ts:9", "has": "/assets/data/data.json"}]` |  |  |  |  |
-| Venue map | schermata |  | Leaflet venue map positioned from bundled locations and drawn with public tile requests. | src/pages/MapView.tsx | `[{"at": "src/pages/MapView.tsx:61", "has": "L.tileLayer"}]` |  |  |  |  |
-| Capacitor native shells | applicazione |  | Android BridgeActivity and iOS app delegate load the built web application. | android, ios | `[{"at": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java:5", "has": "extends BridgeActivity"}]` |  |  |  |  |
-| CI validation and sync | altro |  | Browser tests in CI and dependency-branch native project synchronization. | .github/workflows, e2e, playwright.config.ts, vite.config.ts | `[{"at": ".github/workflows/capacitor-sync.yml:38", "has": "npx cap sync"}]` |  |  |  |  |
-| Conference demo visitor | attore | external | Browses the demo or uses the local profile controls. |  | `[{"at": "src/pages/SchedulePage.tsx:141", "has": "<SessionList schedule={schedule}"}]` |  |  |  |  |
-| Device preferences | filesystem | external | Browser storage or operating-system local Preferences backing store. |  | `[{"at": "src/data/dataApi.ts:1", "has": "@capacitor/preferences"}]` |  |  |  |  |
-| OpenStreetMap tiles | servizio o API | external | Provides the map background raster tiles. |  | `[{"at": "src/pages/MapView.tsx:61", "has": "tile.openstreetmap.org"}]` | provider | Map tiles for Leaflet venue view | HTTPS image tiles |  |
-| Github Actions | servizio o API | external | Runs validation and Capacitor sync workflows. |  | `[{"at": ".github/workflows/CI.yml:5", "has": "name: Install Dependencies, Lint, Build and Test"}]` | provider | Build, browser test, and sync automation | GitHub Actions workflow | github.actions |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ionic React Conference | altro |  |  | Ionic React conference schedule, speakers, map, and account sample app. | . | `[{"at": "src/main.tsx:7", "has": "ReactDOM.createRoot"}]` |  |  |  |  |
+| Ionic conference app | applicazione |  | Ionic React Conference | Ionic React application with browser-style routing and packaged web assets. | src/App.tsx, src/main.tsx, src/theme, capacitor.config.json | `[{"at": "src/main.tsx:7", "has": "ReactDOM.createRoot"}]` |  |  |  |  |
+| Schedule and speaker screens | schermata |  | Ionic React Conference | Lists the static conference schedule and linked session and speaker details. | src/pages/MainTabs.tsx, src/pages/SchedulePage.tsx, src/pages/SessionDetail.tsx, src/pages/SpeakerList.tsx, src/pages/SpeakerDetail.tsx | `[{"at": "src/pages/MainTabs.tsx:24", "has": "path=\"schedule\""}]` |  |  |  |  |
+| Demo profile and tutorial | schermata |  | Ionic React Conference | Tutorial and local demo profile with an in-app login flag rather than a remote account service. | src/pages/Login.tsx, src/pages/Signup.tsx, src/pages/Account.tsx, src/pages/Tutorial.tsx | `[{"at": "src/pages/Login.tsx:39", "has": "setIsLoggedIn(true)"}]` |  |  |  |  |
+| Conference data and preferences | funzionalità |  | Ionic React Conference | Loads static JSON and reads or writes local Capacitor Preferences. | src/data | `[{"at": "src/data/dataApi.ts:19", "has": "Promise.all([fetch(dataUrl), fetch(locationsUrl)])"}]` |  |  |  |  |
+| Conference data files | filesystem |  | Ionic React Conference | Bundled JSON containing the fictional sessions, speakers and venues. | public/assets/data | `[{"at": "src/data/dataApi.ts:9", "has": "/assets/data/data.json"}]` |  |  |  |  |
+| Venue map | schermata |  | Ionic React Conference | Leaflet venue map positioned from bundled locations and drawn with public tile requests. | src/pages/MapView.tsx | `[{"at": "src/pages/MapView.tsx:61", "has": "L.tileLayer"}]` |  |  |  |  |
+| Capacitor native shells | applicazione |  | Ionic React Conference | Android BridgeActivity and iOS app delegate load the built web application. | android, ios | `[{"at": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java:5", "has": "extends BridgeActivity"}]` |  |  |  |  |
+| CI validation and sync | altro |  | Ionic React Conference | Browser tests in CI and dependency-branch native project synchronization. | .github/workflows, e2e, playwright.config.ts, vite.config.ts | `[{"at": ".github/workflows/capacitor-sync.yml:38", "has": "npx cap sync"}]` |  |  |  |  |
+| Conference demo visitor | attore | external |  | Browses the demo or uses the local profile controls. |  | `[{"at": "src/pages/SchedulePage.tsx:141", "has": "<SessionList schedule={schedule}"}]` |  |  |  |  |
+| Device preferences | filesystem | external |  | Browser storage or operating-system local Preferences backing store. |  | `[{"at": "src/data/dataApi.ts:1", "has": "@capacitor/preferences"}]` |  |  |  |  |
+| OpenStreetMap tiles | servizio o API | external |  | Provides the map background raster tiles. |  | `[{"at": "src/pages/MapView.tsx:61", "has": "tile.openstreetmap.org"}]` | provider | Map tiles for Leaflet venue view | HTTPS image tiles |  |
+| Github Actions | servizio o API | external |  | Runs validation and Capacitor sync workflows. |  | `[{"at": ".github/workflows/CI.yml:5", "has": "name: Install Dependencies, Lint, Build and Test"}]` | provider | Build, browser test, and sync automation | GitHub Actions workflow | github.actions |
 
 ## 4. Flows
 
@@ -185,23 +186,23 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ionic-react-conference-app | web | . | npm | package.json | package-lock.json | typescript, tsx | react, ionic, vite, vitest, playwright, capacitor | yes | Ionic React conference app built with Vite: schedule, speakers, map and session details from static data, with local preferences. |
-| Android Gradle root | workspace | android | gradle | android/build.gradle |  | groovy | gradle, android-gradle-plugin | no | Root Gradle project of the Capacitor Android shell that includes the :app subproject. |
-| :app | android | android/app | gradle | android/app/build.gradle |  | java, xml, groovy | android, capacitor | yes | Capacitor Android shell that runs the conference web app in a native WebView. |
-| App | ios | ios/App | xcode | ios/App/App.xcodeproj/project.pbxproj | ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | ios, xcode, capacitor | yes | Capacitor iOS shell that runs the conference web app in a native WKWebView. |
-| CapApp-SPM | config | ios/App/CapApp-SPM | swiftpm | ios/App/CapApp-SPM/Package.swift |  | swift | swift, swift-package-manager | no | Swift package managed by the Capacitor CLI that declares the iOS shell's Capacitor plugin dependencies, with a one-line placeholder source. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ionic-react-conference-app | module | app | web | yes | . | npm | package.json | package-lock.json | typescript, tsx | react, ionic, vite, vitest, playwright, capacitor | Ionic React conference app built with Vite: schedule, speakers, map and session details from static data, with local preferences. |
+| Android Gradle root | support | workspace |  | no | android | gradle | android/build.gradle |  | groovy | gradle, android-gradle-plugin | Root Gradle project of the Capacitor Android shell that includes the :app subproject. |
+| :app | module | app | android | yes | android/app | gradle | android/app/build.gradle |  | java, xml, groovy | android, capacitor | Capacitor Android shell that runs the conference web app in a native WebView. |
+| App | module | app | ios | yes | ios/App | xcode | ios/App/App.xcodeproj/project.pbxproj | ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | ios, xcode, capacitor | Capacitor iOS shell that runs the conference web app in a native WKWebView. |
+| CapApp-SPM | support | config |  | no | ios/App/CapApp-SPM | swiftpm | ios/App/CapApp-SPM/Package.swift |  | swift | swift, swift-package-manager | Swift package managed by the Capacitor CLI that declares the iOS shell's Capacitor plugin dependencies, with a one-line placeholder source. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| gradle-include | Android Gradle root | :app | android/settings.gradle:1 |
-| capacitor-web-assets | :app | ionic-react-conference-app | capacitor.config.json:6 |
-| capacitor-web-assets | App | ionic-react-conference-app | capacitor.config.json:6 |
-| swift-package-reference | App | CapApp-SPM | ios/App/App.xcodeproj/project.pbxproj:367 |
-| local-capacitor-plugin-dependencies | CapApp-SPM | ionic-react-conference-app | ios/App/CapApp-SPM/Package.swift:15 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | Android Gradle root | :app | android/settings.gradle:1 | gradle-include |
+| assets | :app | ionic-react-conference-app | capacitor.config.json:6 | capacitor-web-assets |
+| assets | App | ionic-react-conference-app | capacitor.config.json:6 | capacitor-web-assets |
+| project-reference | App | CapApp-SPM | ios/App/App.xcodeproj/project.pbxproj:367 | swift-package-reference |
+| dependency | CapApp-SPM | ionic-react-conference-app | ios/App/CapApp-SPM/Package.swift:15 | local-capacitor-plugin-dependencies |
 
 ## 8. External services and projects
 

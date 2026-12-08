@@ -163,5 +163,37 @@
   "saas-service",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "paperless-ngx",
+   "kind": "python-package",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "paperless-ngx-ui",
+   "kind": "npm-package",
+   "root": "src-ui",
+   "manifest": "src-ui/package.json",
+   "source_roots": [
+    "src-ui"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "src/paperless_mail/templates",
+   "kind": "npm-package",
+   "root": "src/paperless_mail/templates",
+   "manifest": "src/paperless_mail/templates/package.json",
+   "source_roots": [
+    "src/paperless_mail/templates"
+   ],
+   "depends_on": []
+  }
  ]
 }

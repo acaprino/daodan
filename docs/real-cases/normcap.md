@@ -172,9 +172,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| normcap | desktop | . | uv | pyproject.toml | uv.lock | python | PySide6, Tesseract, ZXing-C++, uv, Poethepoet, Briefcase | yes | Qt for Python (PySide6) OCR tool that captures a screen region, recognizes its text or codes locally and copies the result. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| normcap | module | app | desktop | yes | . | uv | pyproject.toml | uv.lock | python | PySide6, Tesseract, ZXing-C++, uv, Poethepoet, Briefcase | Qt for Python (PySide6) OCR tool that captures a screen region, recognizes its text or codes locally and copies the result. |
 
 ## 7. Edges between modules
 

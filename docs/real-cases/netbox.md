@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 552 |
 | routes joined to callers | 26 |
 | external calls | 19 |
-| stores | 43 |
+| stores | 76 |
 | declared commands | 62 |
 | proposed commands | 2 |
 | environment variables | 40 |
@@ -135,7 +135,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Background request | coda |  | Background worker | Redis | The jobs that replay a bulk page or a bulk API write in the worker. | netbox/netbox/jobs.py::AsyncViewJob, netbox/netbox/jobs.py::AsyncAPIJob, netbox/utilities/jobs.py | `[{"at": "netbox/netbox/jobs.py:281", "has": "class AsyncViewJob"}]` |  |  |  |  |  |  |  |
 | System housekeeping | lavoro a orario |  | Background worker | Redis | The daily job: census report, expired sessions, old change records, old jobs, new releases. | netbox/core/jobs.py::SystemHousekeepingJob | `[{"at": "netbox/core/jobs.py:61", "has": "INTERVAL_DAILY"}]` |  |  |  |  |  |  |  |
 | Search index safety net | lavoro a orario |  | Background worker | Redis | The job that every five minutes recovers the search updates that were never applied. | netbox/netbox/search/jobs.py::SearchCacheSafetyNetJob | `[{"at": "netbox/netbox/search/jobs.py:49", "has": "interval=5"}]` |  |  |  |  |  |  |  |
-| Application cache | database |  | NetBox | Redis | Django's cache on Redis: dynamic configuration, latest release, plugin catalog, feeds, API schema. | netbox/netbox/settings.py::CACHES, store:redis/config, store:redis/latest_release | `[{"at": "netbox/netbox/settings.py:422", "has": "django_redis.cache.RedisCache"}]` |  |  |  |  |  |  |  |
+| Application cache | database |  | NetBox | Redis | Django's cache on Redis: dynamic configuration, latest release, plugin catalog, feeds, API schema. | netbox/netbox/settings.py::CACHES, store:redis caching/config, store:redis caching/latest_release | `[{"at": "netbox/netbox/settings.py:422", "has": "django_redis.cache.RedisCache"}]` |  |  |  |  |  |  |  |
 | Media folder | filesystem |  | Application core | Linux server | The uploaded image attachments and device type images (MEDIA_ROOT), unless another storage is configured. | netbox/media | `[{"at": "netbox/netbox/settings.py:172", "has": "MEDIA_ROOT"}]` |  |  |  |  |  |  |  |
 | Scripts folder | filesystem |  | Application core | Linux server | The uploaded or synchronized script modules (SCRIPTS_ROOT) and the legacy reports folder. | netbox/scripts, netbox/reports | `[{"at": "netbox/netbox/settings.py:209", "has": "SCRIPTS_ROOT"}]` |  |  |  |  |  |  |  |
 | Static files folder | filesystem |  | Web interface | Linux server | The collected static files and the rendered documentation, served by the reverse proxy. | netbox/netbox/settings.py::STATIC_ROOT | `[{"at": "netbox/netbox/settings.py:625", "has": "STATIC_ROOT"}]` |  |  |  |  |  |  |  |
@@ -2565,22 +2565,22 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | dependencies_in | languages | toolchains | technologies | start | test | lint | runnable | description | declared_name | lockfile | workspaces | build | workspace_of |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| netbox | web | . | hatch | pyproject.toml | `{"declared_in": "requirements.txt"}` | python, markup, javascript, shell | `[{"tool": "python", "version": ">=3.12", "declared_in": "pyproject.toml:11"}, {"tool": "python", "version": "3.12, 3.13, 3.14", "declared_in": ".github/workflows/ci.yml:105"}, {"tool": "python", "version": "3.12", "declared_in": ".readthedocs.yaml:5"}, {"tool": "ruff", "version": "0.17.4", "declared_in": "pyproject.toml:51"}]` | django, django-rest-framework, drf-spectacular, strawberry-graphql, strawberry-graphql-django, rq, django-rq, django-tables2, django-filter, django-htmx, django-mptt, django-taggit, django-redis, django-storages, django-prometheus, django-cors-headers, django-debug-toolbar, django-timezone-field, django-rich, django-pgware, social-auth-app-django, social-auth-core, sorl-thumbnail, pillow, jinja, jsonschema, markdown, pymdown-extensions, feedparser, netaddr, nh3, psycopg, pyyaml, requests, svgwrite, tablib, colorama, gunicorn, uwsgi, mkdocs, mkdocstrings, zensical, django-auth-ldap, python3-saml, sentry-sdk, django-storage-swift, boto3, dulwich, hatch, ruff, pre-commit, coverage, tblib, twine, uv | `{"command": "/opt/netbox/venv/bin/gunicorn --pid /var/tmp/netbox.pid --pythonpath /opt/netbox/netbox --config /opt/netbox/gunicorn.py netbox.wsgi", "declared_in": "contrib/netbox.service:16", "port": 8001}` | `{"command": "python netbox/manage.py test netbox/ --parallel --keepdb --timing", "declared_in": ".github/workflows/ci.yml:227"}` | `{"command": "ruff check --output-format=github", "declared_in": ".github/workflows/ci.yml:89"}` | yes | NetBox, the Django web application, REST and GraphQL API that is the source of truth for network automation. |  |  |  |  |  |
-|  | library | netbox/project-static | yarn | netbox/project-static/package.json |  | typescript, javascript, css | `[{"tool": "yarn", "version": "1.22.22", "declared_in": "netbox/project-static/package.json:60"}, {"tool": "node", "version": "20.x", "declared_in": ".github/workflows/ci.yml:253"}]` | bootstrap, tabler, htmx, popperjs, tom-select, flatpickr, gridstack, clipboard, query-string, materialdesignicons, typeface-inter, typeface-roboto-mono, sass, esbuild, esbuild-sass-plugin, typescript, eslint, prettier |  |  | `{"command": "eslint ./src/**/*.ts", "declared_in": "netbox/project-static/package.json:19"}` | no | TypeScript and Sass sources of NetBox's front end, bundled with esbuild into the static files the application serves. | netbox | netbox/project-static/yarn.lock | netbox-graphiql | `{"command": "node bundle.cjs", "declared_in": "netbox/project-static/package.json:12"}` |  |
-| netbox-graphiql | config | netbox/project-static/netbox-graphiql | yarn | netbox/project-static/netbox-graphiql/package.json |  |  | `[{"tool": "yarn", "version": "1.22.22", "declared_in": "netbox/project-static/package.json:60"}]` | react, graphiql, graphql, js-cookie |  |  |  | no | Yarn workspace that pins the GraphiQL, React and js-cookie files the bundle copies for NetBox's GraphiQL page. |  |  |  |  | netbox/project-static/package.json |
+| name | category | kind | surfaces | runnable | root | tool | manifest | dependencies_in | languages | toolchains | technologies | start | test | lint | description | declared_name | lockfile | workspaces | build | workspace_of |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| netbox | module | app | web | yes | . | hatch | pyproject.toml | `{"declared_in": "requirements.txt"}` | python, markup, javascript, shell | `[{"tool": "python", "version": ">=3.12", "declared_in": "pyproject.toml:11"}, {"tool": "python", "version": "3.12, 3.13, 3.14", "declared_in": ".github/workflows/ci.yml:105"}, {"tool": "python", "version": "3.12", "declared_in": ".readthedocs.yaml:5"}, {"tool": "ruff", "version": "0.17.4", "declared_in": "pyproject.toml:51"}]` | django, django-rest-framework, drf-spectacular, strawberry-graphql, strawberry-graphql-django, rq, django-rq, django-tables2, django-filter, django-htmx, django-mptt, django-taggit, django-redis, django-storages, django-prometheus, django-cors-headers, django-debug-toolbar, django-timezone-field, django-rich, django-pgware, social-auth-app-django, social-auth-core, sorl-thumbnail, pillow, jinja, jsonschema, markdown, pymdown-extensions, feedparser, netaddr, nh3, psycopg, pyyaml, requests, svgwrite, tablib, colorama, gunicorn, uwsgi, mkdocs, mkdocstrings, zensical, django-auth-ldap, python3-saml, sentry-sdk, django-storage-swift, boto3, dulwich, hatch, ruff, pre-commit, coverage, tblib, twine, uv | `{"command": "/opt/netbox/venv/bin/gunicorn --pid /var/tmp/netbox.pid --pythonpath /opt/netbox/netbox --config /opt/netbox/gunicorn.py netbox.wsgi", "declared_in": "contrib/netbox.service:16", "port": 8001}` | `{"command": "python netbox/manage.py test netbox/ --parallel --keepdb --timing", "declared_in": ".github/workflows/ci.yml:227"}` | `{"command": "ruff check --output-format=github", "declared_in": ".github/workflows/ci.yml:89"}` | NetBox, the Django web application, REST and GraphQL API that is the source of truth for network automation. |  |  |  |  |  |
+|  | module | library |  | no | netbox/project-static | yarn | netbox/project-static/package.json |  | typescript, javascript, css | `[{"tool": "yarn", "version": "1.22.22", "declared_in": "netbox/project-static/package.json:60"}, {"tool": "node", "version": "20.x", "declared_in": ".github/workflows/ci.yml:253"}]` | bootstrap, tabler, htmx, popperjs, tom-select, flatpickr, gridstack, clipboard, query-string, materialdesignicons, typeface-inter, typeface-roboto-mono, sass, esbuild, esbuild-sass-plugin, typescript, eslint, prettier |  |  | `{"command": "eslint ./src/**/*.ts", "declared_in": "netbox/project-static/package.json:19"}` | TypeScript and Sass sources of NetBox's front end, bundled with esbuild into the static files the application serves. | netbox | netbox/project-static/yarn.lock | netbox-graphiql | `{"command": "node bundle.cjs", "declared_in": "netbox/project-static/package.json:12"}` |  |
+| netbox-graphiql | support | config |  | no | netbox/project-static/netbox-graphiql | yarn | netbox/project-static/netbox-graphiql/package.json |  |  | `[{"tool": "yarn", "version": "1.22.22", "declared_in": "netbox/project-static/package.json:60"}]` | react, graphiql, graphql, js-cookie |  |  |  | Yarn workspace that pins the GraphiQL, React and js-cookie files the bundle copies for NetBox's GraphiQL page. |  |  |  |  | netbox/project-static/package.json |
 
 ## 7. Edges between modules
 
 | kind | from | to | at | via |
 | --- | --- | --- | --- | --- |
-| workspace member | netbox/project-static | netbox-graphiql | netbox/project-static/package.json:9 |  |
-| build: copies the files of its dependencies into dist/graphiql | netbox/project-static | netbox-graphiql | netbox/project-static/bundle.cjs:40 |  |
-| static files: dist, img and js are collected | netbox | netbox/project-static | netbox/netbox/settings.py:628 |  |
-| page loads the bundle | netbox | netbox/project-static | netbox/templates/base/base.html:56 |  |
-| page loads the copied GraphiQL files | netbox | netbox-graphiql | netbox/templates/graphql/graphiql.html:59 |  |
-| package: dist is included in the wheel | netbox | netbox/project-static | pyproject.toml:127 |  |
+| workspace-member | netbox/project-static | netbox-graphiql | netbox/project-static/package.json:9 | workspace member |
+| assets | netbox/project-static | netbox-graphiql | netbox/project-static/bundle.cjs:40 | build: copies the files of its dependencies into dist/graphiql |
+| assets | netbox | netbox/project-static | netbox/netbox/settings.py:628 | static files: dist, img and js are collected |
+| assets | netbox | netbox/project-static | netbox/templates/base/base.html:56 | page loads the bundle |
+| assets | netbox | netbox-graphiql | netbox/templates/graphql/graphiql.html:59 | page loads the copied GraphiQL files |
+| dependency | netbox | netbox/project-static | pyproject.toml:127 | package: dist is included in the wheel |
 | http | netbox/project-static | netbox | netbox/project-static/src/util.ts:112 | same origin; the addresses are in data-url attributes of the pages |
 
 ## 8. External services and projects
@@ -3317,6 +3317,39 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | browser storage/colour mode | localStorage | netbox/project-static/src/colorMode.ts::COLOR_MODE_KEY | database | netbox/project-static/src/colorMode.ts:19 | netbox/project-static/src/colorMode.ts:42, netbox/project-static/src/colorMode.ts:66, netbox/project-static/src/colorMode.ts:81 |
 | browser storage/interface state | localStorage, the state objects of the interface | netbox/project-static/src/state/index.ts | database | netbox/project-static/src/state/index.ts:140 | netbox/project-static/src/state/index.ts:149 |
 | session cookie | browser cookie SESSION_COOKIE_NAME | netbox/netbox/settings.py:219 | entità | netbox/account/views.py::LoginView.post | netbox/netbox/settings.py:534 |
+| postgres/dcim_region | postgres table | netbox/dcim/models/sites.py:28 | entità |  |  |
+| postgres/dcim_location | postgres table | netbox/dcim/models/sites.py:301 | entità |  |  |
+| postgres/dcim_devicetype | postgres table | netbox/dcim/models/devices.py:66 | entità |  |  |
+| postgres/dcim_module | postgres table | netbox/dcim/models/modules.py:374 | entità |  |  |
+| postgres/dcim_interface | postgres table | netbox/dcim/models/device_components.py:998 | entità |  |  |
+| postgres/dcim_consoleport | postgres table | netbox/dcim/models/device_components.py:998 | entità |  |  |
+| postgres/dcim_powerport | postgres table | netbox/dcim/models/device_components.py:998 | entità |  |  |
+| postgres/dcim_cabletermination | postgres table | netbox/dcim/models/cables.py:96 | entità |  |  |
+| postgres/dcim_powerfeed | postgres table | netbox/dcim/models/power.py:73 | entità |  |  |
+| postgres/dcim_coolingfeed | postgres table | netbox/dcim/models/cooling.py:103 | entità |  |  |
+| postgres/ipam_iprange | postgres table | netbox/ipam/models/ip.py:648 | entità |  |  |
+| postgres/ipam_vrf | postgres table | netbox/ipam/models/vrfs.py:13 | entità |  |  |
+| postgres/ipam_asn | postgres table | netbox/ipam/models/asns.py:123 | entità |  |  |
+| postgres/ipam_service | postgres table | netbox/ipam/models/services.py:157 | entità |  |  |
+| postgres/circuits_circuit | postgres table | netbox/circuits/models/circuits.py:48 | entità |  |  |
+| postgres/circuits_provider | postgres table | netbox/circuits/models/providers.py:15 | entità |  |  |
+| postgres/circuits_virtualcircuit | postgres table | netbox/circuits/models/virtual_circuits.py:33 | entità |  |  |
+| postgres/tenancy_tenant | postgres table | netbox/tenancy/models/tenants.py:60 | entità |  |  |
+| postgres/tenancy_contact | postgres table | netbox/tenancy/models/contacts.py:75 | entità |  |  |
+| postgres/tenancy_contactassignment | postgres table | netbox/tenancy/models/contacts.py:75 | entità |  |  |
+| postgres/virtualization_cluster | postgres table | netbox/virtualization/models/clusters.py:47 | entità |  |  |
+| postgres/virtualization_virtualmachine | postgres table | netbox/virtualization/models/virtualmachines.py:101 | entità |  |  |
+| postgres/vpn_tunnel | postgres table | netbox/vpn/models/tunnels.py:29 | entità |  |  |
+| postgres/vpn_l2vpn | postgres table | netbox/vpn/models/l2vpn.py:18 | entità |  |  |
+| postgres/wireless_wirelesslan | postgres table | netbox/wireless/models.py:78 | entità |  |  |
+| postgres/wireless_wirelesslink | postgres table | netbox/wireless/models.py:132 | entità |  |  |
+| postgres/users_group | postgres table | netbox/users/models/users.py:113 | entità |  |  |
+| postgres/users_owner | postgres table | netbox/users/models/owners.py:36 | entità |  |  |
+| postgres/core_autosyncrecord | postgres table | netbox/core/models/data.py:300 | entità |  |  |
+| postgres/extras_customfieldchoiceset | postgres table | netbox/extras/models/customfields.py:143 | entità |  |  |
+| postgres/extras_tag | postgres table | netbox/extras/models/tags.py:25 | entità |  |  |
+| postgres/extras_savedfilter | postgres table | netbox/extras/models/models.py:584 | entità |  |  |
+| postgres/extras_tableconfig | postgres table | netbox/extras/models/models.py:584 | entità |  |  |
 
 ## 13. Configuration
 

@@ -325,9 +325,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| solid-hackernews | web | . | pnpm | package.json | pnpm-lock.yaml | javascript, css, json, toml, yaml, markdown |  | javascript, jsx, solidjs, solid-router, rollup, babel, terser, cloudflare-workers, wrangler, kv-asset-handler, serve, pnpm, prettier | `{"command": "serve public -l 3000 -s & rollup -w -c", "declared_in": "package.json:8", "port": 3000}` | `{"command": "rollup -c --environment production", "declared_in": "package.json:9"}` |  | yes | Client-side SolidJS Hacker News reader built with Rollup and served as static assets by a Cloudflare Worker. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| solid-hackernews | module | app | web | yes | . | pnpm | package.json | pnpm-lock.yaml | javascript, css, json, toml, yaml, markdown |  | javascript, jsx, solidjs, solid-router, rollup, babel, terser, cloudflare-workers, wrangler, kv-asset-handler, serve, pnpm, prettier | `{"command": "serve public -l 3000 -s & rollup -w -c", "declared_in": "package.json:8", "port": 3000}` | `{"command": "rollup -c --environment production", "declared_in": "package.json:9"}` |  | Client-side SolidJS Hacker News reader built with Rollup and served as static assets by a Cloudflare Worker. |
 
 ## 7. Edges between modules
 

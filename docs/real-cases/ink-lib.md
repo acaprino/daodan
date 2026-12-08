@@ -251,9 +251,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ink | library | . | npm | package.json |  | typescript | typescript, node.js, npm, react, react-reconciler, yoga-layout, tsx, node-pty | no | React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ink | module | library |  | no | . | npm | package.json |  | typescript | typescript, node.js, npm, react, react-reconciler, yoga-layout, tsx, node-pty | React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal. |
 
 ## 7. Edges between modules
 

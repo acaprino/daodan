@@ -93,15 +93,27 @@ def test_same_root_module_identity_and_merging():
 
     units = [
         {"name": "bookstack", "root": ".", "tool": "composer"},
-        {"name": None, "root": ".", "tool": "npm"},
+        {"name": None, "root": ".", "tool": "pip"},
         {"name": "codex-monitor", "root": ".", "tool": "npm"},
         {"name": "codex-monitor", "root": "src-tauri", "tool": "cargo"},
     ]
     assert mt.unit_key("bookstack", ".", "composer", all_units=units) == "bookstack"
     assert mt.unit_key("codex-monitor", ".", "npm", all_units=units) == "codex-monitor@."
     assert mt.unit_key("codex-monitor", "src-tauri", "cargo", all_units=units) == "codex-monitor@src-tauri"
-    assert mt.unit_key(None, ".", "npm", all_units=units) == ".@npm"
+    assert mt.unit_key(None, ".", "pip", all_units=units) == ".@pip"
     assert mt.duplicate_unit_identities(units) == []
+
+    # Unnamed overlay alongside named manifest in the same ecosystem and root must be flagged
+    unnamed_overlay = [
+        {"name": None, "root": ".", "tool": "npm"},
+        {"name": "web", "root": ".", "tool": "pnpm"},
+    ]
+    assert any("unnamed overlay" in err for err in mt.duplicate_unit_identities(unnamed_overlay))
+    assert any("unnamed overlay" in err for err in mt.duplicate_unit_identities(list(reversed(unnamed_overlay))))
+
+    # norm_root simplifies leading ./ and backslashes cleanly
+    assert mt.norm_root("./apps\\web/") == "apps/web"
+    assert mt.norm_root("./") == "."
 
     # Same-root, same-ecosystem duplicate (jhipster-sample package.json + angular.json) must be flagged
     jhipster_dup = [

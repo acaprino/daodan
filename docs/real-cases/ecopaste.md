@@ -307,16 +307,16 @@ None.
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| eco-paste | webview | . | pnpm | package.json | pnpm-lock.yaml | typescript, javascript, scss, html | `[{"tool": "node", "version": ">=20", "declared_in": "package.json:19"}, {"tool": "node", "version": "24", "declared_in": ".github/workflows/pr-check.yml:70"}, {"tool": "pnpm", "version": "10.33.1", "declared_in": "package.json:17"}]` | pnpm, React, Ant Design, Valtio, UnoCSS, Vite, TypeScript | yes | React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview. |
-| EcoPaste | webview | src-tauri | cargo | src-tauri/Cargo.toml | src-tauri/Cargo.lock | rust, sql | `[{"tool": "rust", "version": "1.96.0", "declared_in": "rust-toolchain.toml:2"}]` | Rust, Cargo, Tauri, Tokio, SQLx, SQLite, clipboard-rs | yes | Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| eco-paste | module | app | webview | yes | . | pnpm | package.json | pnpm-lock.yaml | typescript, javascript, scss, html | `[{"tool": "node", "version": ">=20", "declared_in": "package.json:19"}, {"tool": "node", "version": "24", "declared_in": ".github/workflows/pr-check.yml:70"}, {"tool": "pnpm", "version": "10.33.1", "declared_in": "package.json:17"}]` | pnpm, React, Ant Design, Valtio, UnoCSS, Vite, TypeScript | React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview. |
+| EcoPaste | module | app | webview | yes | src-tauri | cargo | src-tauri/Cargo.toml | src-tauri/Cargo.lock | rust, sql | `[{"tool": "rust", "version": "1.96.0", "declared_in": "rust-toolchain.toml:2"}]` | Rust, Cargo, Tauri, Tokio, SQLx, SQLite, clipboard-rs | Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview. |
 
 ## 7. Edges between modules
 
-| kind | from | to | what | at |
-| --- | --- | --- | --- | --- |
-| invoke | eco-paste | EcoPaste | Typed frontend wrappers invoke Tauri handlers. | src/commands/index.ts:832 |
+| kind | from | to | what | at | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | eco-paste | EcoPaste | Typed frontend wrappers invoke Tauri handlers. | src/commands/index.ts:832 | invoke |
 
 ## 8. External services and projects
 

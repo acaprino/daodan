@@ -1,4 +1,4 @@
-# Superfile TUI (`superfile`)
+# Superfile (`superfile`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/superfile/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 9 |
+| nodes | 10 |
 | flows | 2 |
 | flow steps | 7 |
 | modules | 2 |
@@ -32,17 +32,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | registry | family | role | mode |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Terminal user | attore | external |  | Starts the file manager and chooses a directory. | `[{"at": "website/src/content/docs/reference/cli.md:18", "has": "spf ~/projects /tmp"}]` |  |  |  |  |  |
-| Superfile TUI | applicazione |  |  | Launches the Bubble Tea file manager. | `[{"at": "src/cmd/main.go:164", "has": "tea.NewProgram("}]` | main.go, src/cmd |  |  |  |  |
-| File manager model | funzionalità |  | Superfile TUI | Handles terminal messages and updates file panel state. | `[{"at": "src/internal/model.go:125", "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"}]` | src/internal/model.go |  |  |  |  |
-| Directory panel | funzionalità |  | Superfile TUI | Resolves the current directory and refreshes visible entries. | `[{"at": "src/internal/ui/filepanel/get_elements.go:18", "has": "os.ReadDir(m.Location)"}]` | src/internal/ui/filepanel, src/internal/ui/filemodel |  |  |  |  |
-| Local filesystem | filesystem | external |  | Provides files and directories for the current panel. | `[{"at": "src/internal/ui/filepanel/get_elements.go:18", "has": "os.ReadDir(m.Location)"}]` |  |  |  |  |  |
-| Interactive terminal | dispositivo | external |  | Displays file panels and supplies input. | `[{"at": "src/internal/model.go:600", "has": "m.fileModel.Render()"}]` |  |  |  |  |  |
-| Github Actions | servizio o API | external |  | Runs workflow tasks on repository events. | `[{"at": ".github/workflows/superfile-build-test.yml:55", "has": "go test -v ./..."}]` |  | github.actions | provider | continuous integration | repository events |
-| Go CI checks | altro |  |  | Builds and tests Go packages on Linux, macOS and Windows. | `[{"at": ".github/workflows/superfile-build-test.yml:55", "has": "go test -v ./..."}]` | .github/workflows/superfile-build-test.yml |  |  |  |  |
-| Documentation website | applicazione |  |  | Serves the separate Astro documentation. | `[{"at": "website/README.md:12", "has": "pnpm dev"}]` | website |  |  |  |  |
+| Superfile | altro |  |  | Modern terminal file manager, CI checks, and documentation site. | . | `[{"at": "src/cmd/main.go:164", "has": "tea.NewProgram("}]` |  |  |  |  |
+| Terminal user | attore | external |  | Starts the file manager and chooses a directory. |  | `[{"at": "website/src/content/docs/reference/cli.md:18", "has": "spf ~/projects /tmp"}]` |  |  |  |  |
+| Superfile TUI | applicazione |  | Superfile | Launches the Bubble Tea file manager. | main.go, src/cmd | `[{"at": "src/cmd/main.go:164", "has": "tea.NewProgram("}]` |  |  |  |  |
+| File manager model | funzionalità |  | Superfile TUI | Handles terminal messages and updates file panel state. | src/internal/model.go | `[{"at": "src/internal/model.go:125", "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"}]` |  |  |  |  |
+| Directory panel | funzionalità |  | Superfile TUI | Resolves the current directory and refreshes visible entries. | src/internal/ui/filepanel, src/internal/ui/filemodel | `[{"at": "src/internal/ui/filepanel/get_elements.go:18", "has": "os.ReadDir(m.Location)"}]` |  |  |  |  |
+| Local filesystem | filesystem | external |  | Provides files and directories for the current panel. |  | `[{"at": "src/internal/ui/filepanel/get_elements.go:18", "has": "os.ReadDir(m.Location)"}]` |  |  |  |  |
+| Interactive terminal | dispositivo | external |  | Displays file panels and supplies input. |  | `[{"at": "src/internal/model.go:600", "has": "m.fileModel.Render()"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Runs workflow tasks on repository events. |  | `[{"at": ".github/workflows/superfile-build-test.yml:55", "has": "go test -v ./..."}]` | github.actions | provider | continuous integration | repository events |
+| Go CI checks | altro |  | Superfile | Builds and tests Go packages on Linux, macOS and Windows. | .github/workflows/superfile-build-test.yml | `[{"at": ".github/workflows/superfile-build-test.yml:55", "has": "go test -v ./..."}]` |  |  |  |  |
+| Documentation website | applicazione |  | Superfile | Serves the separate Astro documentation. | website | `[{"at": "website/README.md:12", "has": "pnpm dev"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -123,10 +124,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/yorukot/superfile | tui | . | go | go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}]` | Go, Bubble Tea, Bubbles, Lip Gloss | yes | superfile (spf), a terminal file manager in Go built on Bubble Tea. |
-| superfile-website | docs | website | pnpm | website/package.json | website/pnpm-lock.yaml | javascript, astro | `[{"tool": "node", "version": "22", "declared_in": ".github/workflows/website-ci.yml:49"}, {"tool": "pnpm", "version": "10.34.9", "declared_in": "website/package.json:27"}]` | Astro, Pagefind | no | The Astro Starlight documentation website of superfile. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/yorukot/superfile | module | app | tui | yes | . | go | go.mod |  | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}]` | Go, Bubble Tea, Bubbles, Lip Gloss | superfile (spf), a terminal file manager in Go built on Bubble Tea. |
+| superfile-website | support | docs |  | no | website | pnpm | website/package.json | website/pnpm-lock.yaml | javascript, astro | `[{"tool": "node", "version": "22", "declared_in": ".github/workflows/website-ci.yml:49"}, {"tool": "pnpm", "version": "10.34.9", "declared_in": "website/package.json:27"}]` | Astro, Pagefind | The Astro Starlight documentation website of superfile. |
 
 ## 7. Edges between modules
 

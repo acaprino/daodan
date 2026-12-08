@@ -116,5 +116,27 @@
   "service-from-config",
   "saas-service",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "epic-stack-template",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "remix.init",
+   "kind": "npm-package",
+   "root": "remix.init",
+   "manifest": "remix.init/package.json",
+   "source_roots": [
+    "remix.init"
+   ],
+   "depends_on": []
+  }
  ]
 }

@@ -53,5 +53,17 @@
  "cases": [
   "test-only-framework",
   "service-from-config"
+ ],
+ "units": [
+  {
+   "name": "github.com/create-go-app/fiber-go-template",
+   "kind": "go-module",
+   "root": ".",
+   "manifest": "go.mod",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

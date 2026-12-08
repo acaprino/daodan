@@ -152,5 +152,27 @@
   "saas-service",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "bookstackapp/bookstack",
+   "kind": "composer-package",
+   "root": ".",
+   "manifest": "composer.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ".",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

@@ -187,6 +187,16 @@ def test_l4_verifier_falls_back_to_raw_on_truncated_graphql_blob(tmp_path):
     errs = verify_corpus.check_l4_veracity("bigfile", fetcher, fixtures=tmp_path)
     assert any("empty line" in e for e in errs)
 
+    # Important #5: `has` without `:line` must not be silently skipped by L4
+    system["nodes"][0]["proof"] = [{"at": big_path, "has": "public void Save()"}]
+    _write_case(tmp_path, "bigfile", source=source, system=system, graph=graph, commands=commands, expected=expected)
+    errs = verify_corpus.check_l4_veracity("bigfile", fetcher, fixtures=tmp_path)
+    assert any("requires a line number" in e for e in errs)
+
+    # Important #4: self-loop in module_edges must be rejected by strict_shape
+    graph["module_edges"] = [{"from": "demo", "to": "demo", "kind": "dependency"}]
+    assert any("self-loop" in e for e in real_references.strict_shape("bigfile", graph))
+
 
 def test_place_parser_handles_spaces_and_nested_symbols_in_checkers(tmp_path):
     """Review Focus #3: both `reference.py` and `real_references.py` accept spaces in paths and reject empty lines."""
@@ -203,3 +213,32 @@ def test_place_parser_handles_spaces_and_nested_symbols_in_checkers(tmp_path):
     assert real_references._place_problem("MonitorControl/View Controllers/Main.swift:3", tmp_path) is None
     assert real_references._place_problem("MonitorControl/View Controllers/Main.swift::Main.load", tmp_path) is None
     assert real_references._place_problem("MonitorControl/View Controllers/Main.swift:2", tmp_path) is not None
+
+
+def test_l1_verifies_generated_daodan_and_catches_sync_drift(tmp_path, monkeypatch):
+    source, system, graph, commands, expected = _minimal_valid("okcase")
+    folder = _write_case(tmp_path, "okcase", source=source, system=system, graph=graph, commands=commands, expected=expected)
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    blobs = ["package.json", "src/app.ts"]
+    trees = ["src"]
+    (cache_dir / "okcase.json").write_text(
+        json.dumps({"commit": source["commit"], "committed_at": "2026-12-08T12:00:00Z", "blobs": blobs, "trees": trees}),
+        encoding="utf-8",
+    )
+    import project_files
+    monkeypatch.setattr(real_references, "FIXTURES", tmp_path)
+    project_files.write_from_tree("okcase", blobs, "2026-12-08T12:00:00Z", trees=trees, strict=True)
+    assert verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path) == []
+
+    # Mutate module taxonomy attributes without changing node UUIDs -> L1 attribute sync must flag it
+    graph["modules"][0]["description"] = "Changed description without regenerating."
+    (folder / "graph.json").write_text(json.dumps(graph), encoding="utf-8")
+    errs_attr = verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path)
+    assert any("node attributes out of sync" in e for e in errs_attr)
+
+    # Mutate graph.json adding a new store -> L1 UUID sync must flag out-of-sync
+    graph["stores"]["db/items"] = {"node_type": "entità", "writes": [], "reads": []}
+    (folder / "graph.json").write_text(json.dumps(graph), encoding="utf-8")
+    errs = verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path)
+    assert any("out of sync" in e for e in errs)

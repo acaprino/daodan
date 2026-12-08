@@ -1,4 +1,4 @@
-# Responsively desktop app (`responsively-app`)
+# Responsively App (`responsively-app`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/responsively-app/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 6 |
+| nodes | 7 |
 | flows | 3 |
 | flow steps | 6 |
 | modules | 4 |
@@ -32,14 +32,15 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members |
+| name | type | position | inside | what | members | proof |
 | --- | --- | --- | --- | --- | --- | --- |
-| Frontend developer | attore | external |  | Starts the app and previews a page at several device sizes. | `[{"at": "CONTRIBUTING.md:51", "has": "yarn dev"}]` |  |
-| Responsively desktop app | applicazione |  |  | Hosts the Electron window and routes deep links into the main window. | `[{"at": "desktop-app/src/main/main.ts:263", "has": "new BrowserWindow("}]` | desktop-app/src/main |
-| Desktop preview webviews | schermata |  | Responsively desktop app | Renders and configures a webview for each preview device. | `[{"at": "desktop-app/src/renderer/components/Previewer/Device/useWebviewLifecycle.ts:17", "has": "webview.addEventListener('dom-ready'"}]` | desktop-app/src/renderer |
-| Browser extension | applicazione |  |  | Sends the active browser tab to the desktop via a protocol link. | `[{"at": "browser-extension/src/popup.js:37", "has": "responsively://"}]` | browser-extension/src |
-| MCP bootstrap | funzionalità |  |  | Loads the built-in stdio bridge from the installed app. | `[{"at": "responsively-mcp/index.js:61", "has": "require(entry)"}]` | responsively-mcp |
-| MCP client | attore | external |  | Starts the documented stdio bootstrap from an MCP client. | `[{"at": "responsively-mcp/README.md:32", "has": "@responsively/mcp"}]` |  |
+| Responsively App | altro |  |  | Responsive web development desktop browser, extension, and MCP helper. | . | `[{"at": "desktop-app/src/main/main.ts:263", "has": "new BrowserWindow("}]` |
+| Frontend developer | attore | external |  | Starts the app and previews a page at several device sizes. |  | `[{"at": "CONTRIBUTING.md:51", "has": "yarn dev"}]` |
+| Responsively desktop app | applicazione |  | Responsively App | Hosts the Electron window and routes deep links into the main window. | desktop-app/src/main | `[{"at": "desktop-app/src/main/main.ts:263", "has": "new BrowserWindow("}]` |
+| Desktop preview webviews | schermata |  | Responsively desktop app | Renders and configures a webview for each preview device. | desktop-app/src/renderer | `[{"at": "desktop-app/src/renderer/components/Previewer/Device/useWebviewLifecycle.ts:17", "has": "webview.addEventListener('dom-ready'"}]` |
+| Browser extension | applicazione |  | Responsively App | Sends the active browser tab to the desktop via a protocol link. | browser-extension/src | `[{"at": "browser-extension/src/popup.js:37", "has": "responsively://"}]` |
+| MCP bootstrap | funzionalità |  | Responsively App | Loads the built-in stdio bridge from the installed app. | responsively-mcp | `[{"at": "responsively-mcp/index.js:61", "has": "require(entry)"}]` |
+| MCP client | attore | external |  | Starts the documented stdio bootstrap from an MCP client. |  | `[{"at": "responsively-mcp/README.md:32", "has": "@responsively/mcp"}]` |
 
 ## 4. Flows
 
@@ -146,20 +147,20 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Responsively-App | webview | desktop-app | yarn | desktop-app/package.json | desktop-app/yarn.lock | typescript, javascript | Electron, React, Webpack, Vitest, Playwright, Electron Builder | yes | Electron desktop browser that shows a web page in many device viewports at once for responsive development. |
-| Responsively-Helper | plugin | browser-extension | npm | browser-extension/package.json | browser-extension/package-lock.json | javascript | Manifest V3, React, Webpack | no | Browser extension that opens the current page in Responsively App. |
-| @responsively/mcp | service | responsively-mcp | npm | responsively-mcp/package.json |  | javascript | Node.js, MCP stdio | yes | Stdio MCP server bootstrap that finds the installed Responsively App and runs its bundled MCP bridge. |
-| ResponsivelyApp | config | desktop-app/release/app | yarn | desktop-app/release/app/package.json | desktop-app/release/app/yarn.lock | javascript | Electron Builder | no | Release manifest of the packaged Electron app, holding its native dependencies for electron-builder. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Responsively-App | module | app | webview | yes | desktop-app | yarn | desktop-app/package.json | desktop-app/yarn.lock | typescript, javascript | Electron, React, Webpack, Vitest, Playwright, Electron Builder | Electron desktop browser that shows a web page in many device viewports at once for responsive development. |
+| Responsively-Helper | module | plugin |  | no | browser-extension | npm | browser-extension/package.json | browser-extension/package-lock.json | javascript | Manifest V3, React, Webpack | Browser extension that opens the current page in Responsively App. |
+| @responsively/mcp | module | service |  | yes | responsively-mcp | npm | responsively-mcp/package.json |  | javascript | Node.js, MCP stdio | Stdio MCP server bootstrap that finds the installed Responsively App and runs its bundled MCP bridge. |
+| ResponsivelyApp | support | config |  | no | desktop-app/release/app | yarn | desktop-app/release/app/package.json | desktop-app/release/app/yarn.lock | javascript | Electron Builder | Release manifest of the packaged Electron app, holding its native dependencies for electron-builder. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| packaging | Responsively-App | ResponsivelyApp | desktop-app/package.json:33 |
-| native protocol | Responsively-Helper | Responsively-App | browser-extension/src/popup.js:37 |
-| loads bundled bridge | @responsively/mcp | Responsively-App | responsively-mcp/index.js:61 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | Responsively-App | ResponsivelyApp | desktop-app/package.json:33 | packaging |
+| codegen | Responsively-Helper | Responsively-App | browser-extension/src/popup.js:37 | native protocol |
+| assets | @responsively/mcp | Responsively-App | responsively-mcp/index.js:61 | loads bundled bridge |
 
 ## 8. External services and projects
 

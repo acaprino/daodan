@@ -122,5 +122,37 @@
   "saas-service",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "wallabag/wallabag",
+   "kind": "composer-package",
+   "root": ".",
+   "manifest": "composer.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "wallabag",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "github.com/wallabag/wallabag/doc",
+   "kind": "hugo-site",
+   "root": "doc",
+   "manifest": "doc/go.mod",
+   "source_roots": [
+    "doc"
+   ],
+   "depends_on": []
+  }
  ]
 }

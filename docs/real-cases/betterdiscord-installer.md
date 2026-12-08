@@ -534,17 +534,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| installer | webview | . | go | go.mod | go.sum | go, javascript, shell, nsis | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod"}, {"tool": "goreleaser", "version": "~> v2", "declared_in": ".github/workflows/ci.yml:62"}]` | go, wails, gopsutil, winres, pkg-browser, goreleaser, taskfile, github-actions, appimage, nsis | `{"command": "wails dev", "declared_in": "Taskfile.yml:15", "port": null}` | `{"command": "go test ./...", "declared_in": ".github/workflows/ci.yml:78", "runner": "go test", "source": "ci"}` | yes | Go and Wails desktop app that finds Discord installations and installs, repairs or removes BetterDiscord by injecting into app.asar on Windows, macOS, Linux and WSL. |
-| betterdiscord-installer | webview | frontend | bun | frontend/package.json | frontend/bun.lock | svelte, typescript, javascript, html, css | `[{"tool": "bun", "version": "1.3.14", "declared_in": ".github/workflows/ci.yml:29"}]` | bun, svelte, sveltekit, vite, vitest, typescript, eslint, testing-library, jsdom, focus-visible, wails-runtime | `{"command": "bun run --bun vite dev", "declared_in": "frontend/package.json:10", "port": null}` | `{"command": "vitest", "declared_in": "frontend/package.json:17", "runner": "vitest", "source": "project"}` | yes | Svelte and SvelteKit installer wizard interface that the Wails web view loads and that calls the Go backend bindings. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| installer | module | app | webview | yes | . | go | go.mod | go.sum | go, javascript, shell, nsis | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod"}, {"tool": "goreleaser", "version": "~> v2", "declared_in": ".github/workflows/ci.yml:62"}]` | go, wails, gopsutil, winres, pkg-browser, goreleaser, taskfile, github.actions, appimage, nsis | `{"command": "wails dev", "declared_in": "Taskfile.yml:15", "port": null}` | `{"command": "go test ./...", "declared_in": ".github/workflows/ci.yml:78", "runner": "go test", "source": "ci"}` | Go and Wails desktop app that finds Discord installations and installs, repairs or removes BetterDiscord by injecting into app.asar on Windows, macOS, Linux and WSL. |
+| betterdiscord-installer | module | app | webview | yes | frontend | bun | frontend/package.json | frontend/bun.lock | svelte, typescript, javascript, html, css | `[{"tool": "bun", "version": "1.3.14", "declared_in": ".github/workflows/ci.yml:29"}]` | bun, svelte, sveltekit, vite, vitest, typescript, eslint, testing-library, jsdom, focus-visible, wails-runtime | `{"command": "bun run --bun vite dev", "declared_in": "frontend/package.json:10", "port": null}` | `{"command": "vitest", "declared_in": "frontend/package.json:17", "runner": "vitest", "source": "project"}` | Svelte and SvelteKit installer wizard interface that the Wails web view loads and that calls the Go backend bindings. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in | note |
-| --- | --- | --- | --- | --- |
-| wails-ipc-binding | betterdiscord-installer | installer | main.go:52, wails.json:9, frontend/svelte.config.js:13 | Frontend invokes Go methods bound via Wails (@api, @app, @models) and subscribes to Wails runtime events (log, success, failure, reset, navigate). |
-| embedded-assets | installer | betterdiscord-installer | main.go:17, wails.json:6, scripts/build-frontend.sh:7 | Go embeds static SvelteKit build artifacts from frontend/build via //go:embed all:frontend/build. |
+| kind | from | to | declared_in | note | via |
+| --- | --- | --- | --- | --- | --- |
+| ipc | betterdiscord-installer | installer | main.go:52, wails.json:9, frontend/svelte.config.js:13 | Frontend invokes Go methods bound via Wails (@api, @app, @models) and subscribes to Wails runtime events (log, success, failure, reset, navigate). | wails-ipc-binding |
+| embeds | installer | betterdiscord-installer | main.go:17, wails.json:6, scripts/build-frontend.sh:7 | Go embeds static SvelteKit build artifacts from frontend/build via //go:embed all:frontend/build. | embedded-assets |
 
 ## 8. External services and projects
 

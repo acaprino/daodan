@@ -632,6 +632,16 @@
      "web/src/js/app.tsx"
     ]
    }
+  },
+  {
+   "name": "docs",
+   "kind": "hugo-site",
+   "root": "docs",
+   "manifest": "docs/src/config.toml",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
   }
  ],
  "workspace": null,

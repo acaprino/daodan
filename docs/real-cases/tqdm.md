@@ -1,4 +1,4 @@
-# tqdm stream filter (`tqdm`)
+# tqdm (`tqdm`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/tqdm/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 8 |
+| nodes | 9 |
 | flows | 5 |
 | flow steps | 12 |
 | modules | 1 |
@@ -32,16 +32,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members |
-| --- | --- | --- | --- | --- | --- |
-| Developer | attore | external | Runs a pipeline or imports the progress library. | `[{"at": "README.rst:226", "has": "python -m tqdm"}]` |  |
-| tqdm stream filter | applicazione |  | Reads stdin and forwards it while consuming progress updates. | `[{"at": "tqdm/cli.py:309", "has": "tqdm(stdin, **tqdm_args)"}, {"at": "tqdm/cli.py:310", "has": "write(i)"}]` | tqdm/cli.py, tqdm/__main__.py |
-| Progress meter | funzionalità |  | Wraps iteration, updates counts and renders at configured intervals. | `[{"at": "tqdm/std.py:1203", "has": "def update(self, n=1)"}]` | tqdm/std.py |
-| Terminal output | dispositivo | external | Displays the progress report on stderr in the default pipeline mode. | `[{"at": "tqdm/cli.py:156", "has": "fp=sys.stderr"}, {"at": "tqdm/cli.py:224", "has": "{'file': fp}"}]` |  |
-| Notebook progress widget | schermata |  | The IPython/Jupyter renderer creates an ipywidgets progress bar and updates its value. | `[{"at": "tqdm/notebook.py:112", "has": "IProgress(min=0, max=total)"}, {"at": "tqdm/notebook.py:159", "has": "pbar.value = self.n"}]` | tqdm/notebook.py |
-| Pipeline stdin and stdout | dispositivo | external | Pipeline streams deliver stdin to tqdm and carry the unchanged default payload on stdout. | `[{"at": "tqdm/cli.py:259", "has": "getattr(sys.stdin, 'buffer', sys.stdin)"}]` |  |
-| Matplotlib progress window | schermata |  | The experimental Matplotlib renderer plots current and overall progress rates. It draws a percentage bar when total is known. | `[{"at": "tqdm/gui.py:49", "has": "plt.subplots(figsize=(9, 2.2))"}]` | tqdm/gui.py |
-| Tk progress window | schermata |  | The experimental Tk renderer uses a ttk progress bar and can provide a cancel button when the caller supplies a callback. | `[{"at": "tqdm/tk.py:88", "has": "ttk.Progressbar("}]` | tqdm/tk.py |
+| name | type | position | inside | what | members | proof |
+| --- | --- | --- | --- | --- | --- | --- |
+| tqdm | altro |  |  | Fast, extensible progress bar library and CLI for Python. | . | `[{"at": "tqdm/cli.py:309", "has": "tqdm(stdin, **tqdm_args)"}]` |
+| Developer | attore | external |  | Runs a pipeline or imports the progress library. |  | `[{"at": "README.rst:226", "has": "python -m tqdm"}]` |
+| tqdm stream filter | applicazione |  | tqdm | Reads stdin and forwards it while consuming progress updates. | tqdm/cli.py, tqdm/__main__.py | `[{"at": "tqdm/cli.py:309", "has": "tqdm(stdin, **tqdm_args)"}, {"at": "tqdm/cli.py:310", "has": "write(i)"}]` |
+| Progress meter | funzionalità |  | tqdm | Wraps iteration, updates counts and renders at configured intervals. | tqdm/std.py | `[{"at": "tqdm/std.py:1203", "has": "def update(self, n=1)"}]` |
+| Terminal output | dispositivo | external |  | Displays the progress report on stderr in the default pipeline mode. |  | `[{"at": "tqdm/cli.py:156", "has": "fp=sys.stderr"}, {"at": "tqdm/cli.py:224", "has": "{'file': fp}"}]` |
+| Notebook progress widget | schermata |  | tqdm | The IPython/Jupyter renderer creates an ipywidgets progress bar and updates its value. | tqdm/notebook.py | `[{"at": "tqdm/notebook.py:112", "has": "IProgress(min=0, max=total)"}, {"at": "tqdm/notebook.py:159", "has": "pbar.value = self.n"}]` |
+| Pipeline stdin and stdout | dispositivo | external |  | Pipeline streams deliver stdin to tqdm and carry the unchanged default payload on stdout. |  | `[{"at": "tqdm/cli.py:259", "has": "getattr(sys.stdin, 'buffer', sys.stdin)"}]` |
+| Matplotlib progress window | schermata |  | tqdm | The experimental Matplotlib renderer plots current and overall progress rates. It draws a percentage bar when total is known. | tqdm/gui.py | `[{"at": "tqdm/gui.py:49", "has": "plt.subplots(figsize=(9, 2.2))"}]` |
+| Tk progress window | schermata |  | tqdm | The experimental Tk renderer uses a ttk progress bar and can provide a cancel button when the caller supplies a callback. | tqdm/tk.py | `[{"at": "tqdm/tk.py:88", "has": "ttk.Progressbar("}]` |
 
 ## 4. Flows
 
@@ -202,9 +203,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tqdm | cli | . | pip | pyproject.toml |  | python | setuptools, tox, pytest, IPython, ipywidgets, Matplotlib, Tkinter | yes | Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tqdm | module | cli |  | yes | . | pip | pyproject.toml |  | python | setuptools, tox, pytest, IPython, ipywidgets, Matplotlib, Tkinter | Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe. |
 
 ## 7. Edges between modules
 

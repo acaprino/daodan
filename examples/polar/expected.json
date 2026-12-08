@@ -840,5 +840,417 @@
   "framework-from-files",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": ".",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "polar",
+   "kind": "python-package",
+   "root": "server",
+   "manifest": "server/pyproject.toml",
+   "source_roots": [
+    "server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "react-email-pkg",
+   "kind": "npm-package",
+   "root": "server/emails",
+   "manifest": "server/emails/package.json",
+   "source_roots": [
+    "server/emails"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "backoffice",
+   "kind": "npm-package",
+   "root": "server/polar/backoffice",
+   "manifest": "server/polar/backoffice/package.json",
+   "source_roots": [
+    "server/polar/backoffice"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "image-resizer",
+   "kind": "python-package",
+   "root": "lambda/image-resizer",
+   "manifest": "lambda/image-resizer/pyproject.toml",
+   "source_roots": [
+    "lambda/image-resizer"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "dev/cli",
+   "kind": "python-package",
+   "root": "dev/cli",
+   "manifest": "dev/cli/pyproject.toml",
+   "source_roots": [
+    "dev/cli"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "polar",
+   "kind": "npm-package",
+   "root": "clients",
+   "manifest": "clients/package.json",
+   "source_roots": [
+    "clients"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "web",
+   "kind": "npm-package",
+   "root": "clients/apps/web",
+   "manifest": "clients/apps/web/package.json",
+   "source_roots": [
+    "clients/apps/web"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/app",
+   "kind": "npm-package",
+   "root": "clients/apps/app",
+   "manifest": "clients/apps/app/package.json",
+   "source_roots": [
+    "clients/apps/app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "mcp",
+   "kind": "npm-package",
+   "root": "clients/apps/mcp",
+   "manifest": "clients/apps/mcp/package.json",
+   "source_roots": [
+    "clients/apps/mcp"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "orbit-playground",
+   "kind": "npm-package",
+   "root": "clients/apps/orbit",
+   "manifest": "clients/apps/orbit/package.json",
+   "source_roots": [
+    "clients/apps/orbit"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "demo-app",
+   "kind": "npm-package",
+   "root": "clients/apps/demo-app",
+   "manifest": "clients/apps/demo-app/package.json",
+   "source_roots": [
+    "clients/apps/demo-app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/checkout",
+   "kind": "npm-package",
+   "root": "clients/packages/checkout",
+   "manifest": "clients/packages/checkout/package.json",
+   "source_roots": [
+    "clients/packages/checkout"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/cli",
+   "kind": "npm-package",
+   "root": "clients/packages/cli",
+   "manifest": "clients/packages/cli/package.json",
+   "source_roots": [
+    "clients/packages/cli"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/client",
+   "kind": "npm-package",
+   "root": "clients/packages/client",
+   "manifest": "clients/packages/client/package.json",
+   "source_roots": [
+    "clients/packages/client"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/currency",
+   "kind": "npm-package",
+   "root": "clients/packages/currency",
+   "manifest": "clients/packages/currency/package.json",
+   "source_roots": [
+    "clients/packages/currency"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/i18n",
+   "kind": "npm-package",
+   "root": "clients/packages/i18n",
+   "manifest": "clients/packages/i18n/package.json",
+   "source_roots": [
+    "clients/packages/i18n"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/orbit",
+   "kind": "npm-package",
+   "root": "clients/packages/orbit",
+   "manifest": "clients/packages/orbit/package.json",
+   "source_roots": [
+    "clients/packages/orbit"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/oxlint-config",
+   "kind": "npm-package",
+   "root": "clients/packages/oxlint-config",
+   "manifest": "clients/packages/oxlint-config/package.json",
+   "source_roots": [
+    "clients/packages/oxlint-config"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/polar",
+   "kind": "npm-package",
+   "root": "clients/packages/polar",
+   "manifest": "clients/packages/polar/package.json",
+   "source_roots": [
+    "clients/packages/polar"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/typescript-config",
+   "kind": "npm-package",
+   "root": "clients/packages/typescript-config",
+   "manifest": "clients/packages/typescript-config/package.json",
+   "source_roots": [
+    "clients/packages/typescript-config"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/ui",
+   "kind": "npm-package",
+   "root": "clients/packages/ui",
+   "manifest": "clients/packages/ui/package.json",
+   "source_roots": [
+    "clients/packages/ui"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/adapter-utils",
+   "kind": "npm-package",
+   "root": "clients/adapters/adapter-utils",
+   "manifest": "clients/adapters/adapter-utils/package.json",
+   "source_roots": [
+    "clients/adapters/adapter-utils"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/better-auth",
+   "kind": "npm-package",
+   "root": "clients/adapters/better-auth",
+   "manifest": "clients/adapters/better-auth/package.json",
+   "source_roots": [
+    "clients/adapters/better-auth"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "example",
+   "kind": "npm-package",
+   "root": "clients/adapters/better-auth/example",
+   "manifest": "clients/adapters/better-auth/example/package.json",
+   "source_roots": [
+    "clients/adapters/better-auth/example"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/nextjs",
+   "kind": "npm-package",
+   "root": "clients/adapters/nextjs",
+   "manifest": "clients/adapters/nextjs/package.json",
+   "source_roots": [
+    "clients/adapters/nextjs"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/nuxt",
+   "kind": "npm-package",
+   "root": "clients/adapters/nuxt",
+   "manifest": "clients/adapters/nuxt/package.json",
+   "source_roots": [
+    "clients/adapters/nuxt"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "polar-nuxt-playground",
+   "kind": "npm-package",
+   "root": "clients/adapters/nuxt/playground",
+   "manifest": "clients/adapters/nuxt/playground/package.json",
+   "source_roots": [
+    "clients/adapters/nuxt/playground"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "basic",
+   "kind": "npm-package",
+   "root": "clients/adapters/nuxt/test/fixtures/basic",
+   "manifest": "clients/adapters/nuxt/test/fixtures/basic/package.json",
+   "source_roots": [
+    "clients/adapters/nuxt/test/fixtures/basic"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/tanstack-start",
+   "kind": "npm-package",
+   "root": "clients/adapters/tanstack-start",
+   "manifest": "clients/adapters/tanstack-start/package.json",
+   "source_roots": [
+    "clients/adapters/tanstack-start"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/box-codemod",
+   "kind": "npm-package",
+   "root": "clients/scripts/box-codemod",
+   "manifest": "clients/scripts/box-codemod/package.json",
+   "source_roots": [
+    "clients/scripts/box-codemod"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "polar-docs",
+   "kind": "npm-package",
+   "root": "docs",
+   "manifest": "docs/package.json",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "polar-handbook",
+   "kind": "npm-package",
+   "root": "handbook",
+   "manifest": "handbook/package.json",
+   "source_roots": [
+    "handbook"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "polar-sdk",
+   "kind": "python-package",
+   "root": "sdk/python",
+   "manifest": "sdk/python/pyproject.toml",
+   "source_roots": [
+    "sdk/python"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/sdk",
+   "kind": "npm-package",
+   "root": "sdk/typescript",
+   "manifest": "sdk/typescript/package.json",
+   "source_roots": [
+    "sdk/typescript"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/cli-commands",
+   "kind": "npm-package",
+   "root": "sdk/cli-commands",
+   "manifest": "sdk/cli-commands/package.json",
+   "source_roots": [
+    "sdk/cli-commands"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@polar-sh/sdk-e2e",
+   "kind": "npm-package",
+   "root": "sdk/e2e",
+   "manifest": "sdk/e2e/package.json",
+   "source_roots": [
+    "sdk/e2e"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "polar-sdk-e2e",
+   "kind": "python-package",
+   "root": "sdk/e2e",
+   "manifest": "sdk/e2e/pyproject.toml",
+   "source_roots": [
+    "sdk/e2e"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "generator",
+   "kind": "python-package",
+   "root": "sdk/generator",
+   "manifest": "sdk/generator/pyproject.toml",
+   "source_roots": [
+    "sdk/generator"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform",
+   "kind": "terraform-unit",
+   "root": "terraform",
+   "manifest": "terraform/production/terraform.tf",
+   "source_roots": [
+    "terraform"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "infra/tailscale",
+   "kind": "docker-project",
+   "root": "infra/tailscale",
+   "manifest": "infra/tailscale/Dockerfile",
+   "source_roots": [
+    "infra/tailscale"
+   ],
+   "depends_on": []
+  }
  ]
 }

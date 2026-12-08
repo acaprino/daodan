@@ -19,12 +19,11 @@ from __future__ import annotations
 import argparse
 import json
 import posixpath
-import re
 import subprocess
 import sys
-import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
@@ -40,7 +39,6 @@ import project_rows  # noqa: E402
 import real_references  # noqa: E402
 import reference  # noqa: E402
 import service_registry  # noqa: E402
-import system_map  # noqa: E402
 
 NEAR = reference.NEAR
 APP_ID = 0x44414F44
@@ -89,8 +87,10 @@ def check_l1_sqlite(
                 errors.append(f"{case} [L1]: application_id={app_id:#x}, expected {APP_ID:#x}")
             if user_ver != 1:
                 errors.append(f"{case} [L1]: user_version={user_ver}, expected 1")
-            check_errs = project_file.check(db)
-            errors += [f"{case} [L1]: project_file.check: {e}" for e in check_errs]
+            head = project_file.head(db)
+            if head != 1:
+                errors.append(f"{case} [L1]: head_rev={head}, expected 1 for generated reference")
+            project_file.check(db, head)
             src = project_file.source_of(db)
             if src.get("repository_uri") != source.get("repo"):
                 errors.append(f"{case} [L1]: repository_uri {src.get('repository_uri')!r} != {source.get('repo')!r}")
@@ -99,34 +99,63 @@ def check_l1_sqlite(
             committed_at = src.get("git_committed_at") or ""
             if not committed_at.endswith("Z"):
                 errors.append(f"{case} [L1]: git_committed_at {committed_at!r} is not UTC (Z)")
-            head = project_file.head(db)
-            if head != 1:
-                errors.append(f"{case} [L1]: head_rev={head}, expected 1 for generated reference")
             env = project_rows.to_envelope(db)
             if env.get("schema") != "daodan/visual@1":
                 errors.append(f"{case} [L1]: unexpected envelope schema {env.get('schema')!r}")
             if cache_dir is not None and (cache_dir / f"{case}.json").is_file():
                 cached = json.loads((cache_dir / f"{case}.json").read_text(encoding="utf-8"))
                 blobs = frozenset(cached.get("blobs") or ())
-                folders = frozenset(posixpath.join(*parts[:i]) for f in blobs
-                                    for parts in [f.split("/")] for i in range(1, len(parts)))
+                if "trees" in cached:
+                    folders = frozenset(cached.get("trees") or ())
+                else:
+                    folder_set: set[str] = set()
+                    for f in blobs:
+                        parent = posixpath.dirname(f)
+                        while parent and parent not in folder_set:
+                            folder_set.add(parent)
+                            parent = posixpath.dirname(parent)
+                    folders = frozenset(folder_set)
                 expected_rows = project_files.rows_of(
                     source, system, graph, commands or {}, folders, files=blobs, strict=True
                 )
-                expected_keys = {r["key"] for r in expected_rows if r["kind"] in ("node", "edge", "flow")}
-                actual_state = project_file.state(db, head)
-                actual_keys = {
-                    ((r["fields"].get("attributes") or {}).get("identity") or {}).get("key")
-                    for r in actual_state.values()
-                    if r["kind"] in ("node", "edge", "flow")
+                all_kinds = ("node", "edge", "flow", "variant", "step", "gap")
+                id_to_row = {
+                    str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")): r
+                    for r in expected_rows
+                    if r["kind"] in all_kinds
                 }
-                missing_k = sorted(expected_keys - actual_keys)
-                extra_k = sorted(k for k in (actual_keys - expected_keys) if k is not None)
-                if missing_k or extra_k:
+                expected_ids = set(id_to_row)
+                actual_state = project_file.state(db, head)
+                actual_ids = {
+                    oid for oid, r in actual_state.items()
+                    if r["kind"] in all_kinds
+                }
+                missing_ids = sorted(expected_ids - actual_ids)
+                extra_ids = sorted(actual_ids - expected_ids)
+                if missing_ids or extra_ids:
+                    missing_sample = [id_to_row[oid]["key"] for oid in missing_ids[:3]]
                     errors.append(
                         f"{case} [L1]: .daodan out of sync with generator "
-                        f"(missing={len(missing_k)} e.g. {missing_k[:3]}, extra={len(extra_k)} e.g. {extra_k[:3]})"
+                        f"(missing={len(missing_ids)} e.g. {missing_sample}, extra={len(extra_ids)})"
                     )
+                else:
+                    drifted_nodes: list[str] = []
+                    for oid, exp_row in id_to_row.items():
+                        if exp_row["kind"] != "node":
+                            continue
+                        exp_f = exp_row["fields"]
+                        act_f = actual_state[oid]["fields"]
+                        if (
+                            act_f.get("name") != exp_f.get("name")
+                            or act_f.get("species") != exp_f.get("species")
+                            or (act_f.get("attributes") or {}) != (exp_f.get("attributes") or {})
+                        ):
+                            drifted_nodes.append(exp_row["key"])
+                    if drifted_nodes:
+                        errors.append(
+                            f"{case} [L1]: .daodan node attributes out of sync with generator "
+                            f"({len(drifted_nodes)} nodes e.g. {drifted_nodes[:3]})"
+                        )
     except Exception as exc:
         errors.append(f"{case} [L1]: failed to open/verify {daodan_path.name}: {exc}")
     return errors
@@ -167,9 +196,10 @@ def check_l2_coherence(
                 if sname not in stores:
                     errors.append(f"{case} [L2]: system node {node['name']!r} cites {member!r} missing from graph.stores")
 
-    # Externals & species parity against service-registry.json and across system.json <-> graph.json
+    # Externals: valid external species, no framework/library registry ids, sys_ext_regs <= graph_ext_regs,
+    # and species agreement across system.json <-> graph.json for shared registry ids.
     reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
-    sys_ext_types: dict[str, str] = {}
+    sys_ext_types: dict[str, set[str]] = {}
     for node in system.get("nodes", []):
         if node.get("position") != "external":
             continue
@@ -183,9 +213,9 @@ def check_l2_coherence(
             if cat in ("framework", "library"):
                 errors.append(f"{case} [L2]: system external {node['name']!r} uses {cat} registry id {reg!r}")
             elif ntype not in NON_SERVICE_EXTERNAL_SPECIES and isinstance(ntype, str):
-                sys_ext_types[reg] = ntype
+                sys_ext_types.setdefault(reg, set()).add(ntype)
 
-    graph_ext_types: dict[str, str] = {}
+    graph_ext_types: dict[str, set[str]] = {}
     for ext in graph.get("externals", []):
         etype = ext.get("type")
         if etype not in VALID_EXTERNAL_SPECIES:
@@ -194,16 +224,16 @@ def check_l2_coherence(
             )
         reg = ext.get("registry")
         if reg and reg in reg_entries and etype not in NON_SERVICE_EXTERNAL_SPECIES and isinstance(etype, str):
-            graph_ext_types[reg] = etype
+            graph_ext_types.setdefault(reg, set()).add(etype)
 
     only_sys = sorted(set(sys_ext_types) - set(graph_ext_types))
     if only_sys:
         errors.append(f"{case} [L2]: external registry ids in system.json missing from graph.json: {only_sys}")
     for reg in sorted(set(sys_ext_types) & set(graph_ext_types)):
-        if sys_ext_types[reg] != graph_ext_types[reg]:
+        if not (graph_ext_types[reg] <= sys_ext_types[reg]):
             errors.append(
-                f"{case} [L2]: external {reg!r} species disagree between system.json ({sys_ext_types[reg]!r}) "
-                f"and graph.json ({graph_ext_types[reg]!r})"
+                f"{case} [L2]: external {reg!r} species disagree between system.json ({sorted(sys_ext_types[reg])!r}) "
+                f"and graph.json ({sorted(graph_ext_types[reg])!r})"
             )
 
     # Zero silent drops in project_files.rows_of(strict=True)
@@ -318,9 +348,13 @@ def check_l3_completeness(
         errors.append(f"{case} [L3]: expected.json lacks 'units' field")
     else:
         exp_roots = {module_taxonomy.norm_root(u.get("root")) for u in expected.get("units", []) if isinstance(u, dict)}
-        if exp_roots != covered_roots:
-            only_exp = sorted(exp_roots - covered_roots)
-            only_graph = sorted(covered_roots - exp_roots)
+        ws = expected.get("workspace")
+        ws_list = ws if isinstance(ws, list) else ([ws] if isinstance(ws, dict) else [])
+        ws_roots = {module_taxonomy.norm_root(w.get("root")) for w in ws_list if isinstance(w, dict) and w.get("root")}
+        effective_exp_roots = exp_roots | (ws_roots & covered_roots)
+        if effective_exp_roots != covered_roots:
+            only_exp = sorted(effective_exp_roots - covered_roots)
+            only_graph = sorted(covered_roots - effective_exp_roots)
             errors.append(
                 f"{case} [L3]: expected.json unit roots disagree with graph.json "
                 f"(only_expected={only_exp[:5]}, only_graph={only_graph[:5]})"
@@ -466,14 +500,19 @@ def _collect_veracity_checks(system: dict, graph: dict, commands: dict | None) -
             routes.append((f"route {route.get('path')}", route["at"], lit))
 
     if commands:
-        for place in real_references._places(commands, None, real_references.COMMAND_PLACES):
-            citations.append(("commands", place, None))
+        # Exclude `declared_in` and `at` on top-level commands/logins from the generic pass to avoid double-checking them.
+        cmd_with_has: set[str] = set()
         for idx, cmd in enumerate(commands.get("commands", [])):
             if cmd.get("declared_in"):
                 citations.append((f"command[{idx}]", cmd["declared_in"], cmd.get("has")))
+                cmd_with_has.add(cmd["declared_in"])
         for idx, login in enumerate(commands.get("logins", [])):
             if login.get("at"):
                 citations.append((f"login[{idx}]", login["at"], login.get("has")))
+                cmd_with_has.add(login["at"])
+        for place in real_references._places(commands, None, real_references.COMMAND_PLACES):
+            if place not in cmd_with_has:
+                citations.append(("commands", place, None))
 
     for where, place, _ in citations:
         parsed = real_references.parse_place(place)
@@ -544,7 +583,11 @@ def check_l4_veracity(
             continue
         rel, line, _ = parsed
         rel = rel.rstrip("/")
-        if line is None or rel not in lines_by_file:
+        if line is None:
+            if has:
+                errors.append(f"{case} [L4] {where}: {place!r} requires a line number to verify has={has!r}")
+            continue
+        if rel not in lines_by_file:
             continue
         lines = lines_by_file[rel]
         if not (1 <= line <= len(lines)):

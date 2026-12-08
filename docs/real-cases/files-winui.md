@@ -1,4 +1,4 @@
-# Files desktop app (`files-winui`)
+# Files (`files-winui`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/files-winui/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 10 |
+| nodes | 11 |
 | flows | 4 |
 | flow steps | 12 |
 | modules | 14 |
@@ -32,18 +32,19 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | registry | family | role | mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Files desktop app | applicazione |  | WinUI application entry and Windows activation. | src/Files.App/Program.cs, src/Files.App/App.xaml.cs, src/Files.App/Package.appxmanifest | `[{"at": "src/Files.App/Program.cs:153", "has": "Application.Start"}]` |  |  |  |  |
-| File browser and settings | schermata |  | File navigation and setting preferences from the WinUI interface. | src/Files.App/Views, src/Files.App/ViewModels, src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs | `[{"at": "src/Files.App/App.xaml.cs:168", "has": "MainWindow.Instance.ShowMainPage"}]` |  |  |  |  |
-| Files COM server | applicazione |  | Out-of-process WinRT service activates managed components and persists per-package settings. | src/Files.App.Server/Program.cs, src/Files.App.Server/Services, src/Files.App.Server/Settings | `[{"at": "src/Files.App.Server/Program.cs:73", "has": "RoRegisterActivationFactories"}]` |  |  |  |  |
-| Storage and shell integration | funzionalità |  | Storage abstractions and native Windows shell components, including the launcher and Open/Save dialogs. | src/Files.Storage, src/Files.App.OpenDialog, src/Files.App.SaveDialog, src/Files.App.Launcher | `[{"at": "src/Files.App.Launcher/FilesLauncher.cpp:39", "has": "WINAPI WinMain"}]` |  |  |  |  |
-| Interaction test automation | altro |  | Solution validation packages the Windows app and runs Appium interaction tests. | tests/Files.InteractionTests, tests/Files.App.UITests, .github/workflows | `[{"at": ".github/workflows/ci.yml:351", "has": "dotnet test"}]` |  |  |  |  |
-| Windows user | attore | external | Opens the desktop file manager and uses its views. |  | `[{"at": "src/Files.App/App.xaml.cs:168", "has": "ShowMainPage"}]` |  |  |  |  |
-| Windows desktop | dispositivo | external | Provides WinUI windows, packaged activation and the COM runtime. |  | `[{"at": "src/Files.App.Server/Program.cs:42", "has": "RoInitialize"}]` |  |  |  |  |
-| Package-local settings files | filesystem | external | Holds settings files in the server package local folder. |  | `[{"at": "src/Files.App.Server/Settings/SettingsStore.cs:35", "has": "ApplicationData.Current.LocalFolder.Path"}]` |  |  |  |  |
-| Github Actions | servizio o API | external | Builds and tests the Windows artifacts. |  | `[{"at": ".github/workflows/ci.yml:10", "has": "name: Files CI"}]` | github.actions | provider | Windows CI and release automation | GitHub Actions workflow |
-| Windows filesystem | filesystem | external | Supplies local file and folder entries requested by the browser. |  | `[{"at": "src/Files.App/ViewModels/ShellViewModel.cs:2470", "has": "FindFirstFileExFromAppSafe"}]` |  |  |  |  |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Files | altro |  |  | Modern Windows file manager built with WinUI 3 and shell extensions. | . | `[{"at": "src/Files.App/Program.cs:153", "has": "Application.Start"}]` |  |  |  |  |
+| Files desktop app | applicazione |  | Files | WinUI application entry and Windows activation. | src/Files.App/Program.cs, src/Files.App/App.xaml.cs, src/Files.App/Package.appxmanifest | `[{"at": "src/Files.App/Program.cs:153", "has": "Application.Start"}]` |  |  |  |  |
+| File browser and settings | schermata |  | Files | File navigation and setting preferences from the WinUI interface. | src/Files.App/Views, src/Files.App/ViewModels, src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs | `[{"at": "src/Files.App/App.xaml.cs:168", "has": "MainWindow.Instance.ShowMainPage"}]` |  |  |  |  |
+| Files COM server | applicazione |  | Files | Out-of-process WinRT service activates managed components and persists per-package settings. | src/Files.App.Server/Program.cs, src/Files.App.Server/Services, src/Files.App.Server/Settings | `[{"at": "src/Files.App.Server/Program.cs:73", "has": "RoRegisterActivationFactories"}]` |  |  |  |  |
+| Storage and shell integration | funzionalità |  | Files | Storage abstractions and native Windows shell components, including the launcher and Open/Save dialogs. | src/Files.Storage, src/Files.App.OpenDialog, src/Files.App.SaveDialog, src/Files.App.Launcher | `[{"at": "src/Files.App.Launcher/FilesLauncher.cpp:39", "has": "WINAPI WinMain"}]` |  |  |  |  |
+| Interaction test automation | altro |  | Files | Solution validation packages the Windows app and runs Appium interaction tests. | tests/Files.InteractionTests, tests/Files.App.UITests, .github/workflows | `[{"at": ".github/workflows/ci.yml:351", "has": "dotnet test"}]` |  |  |  |  |
+| Windows user | attore | external |  | Opens the desktop file manager and uses its views. |  | `[{"at": "src/Files.App/App.xaml.cs:168", "has": "ShowMainPage"}]` |  |  |  |  |
+| Windows desktop | dispositivo | external |  | Provides WinUI windows, packaged activation and the COM runtime. |  | `[{"at": "src/Files.App.Server/Program.cs:42", "has": "RoInitialize"}]` |  |  |  |  |
+| Package-local settings files | filesystem | external |  | Holds settings files in the server package local folder. |  | `[{"at": "src/Files.App.Server/Settings/SettingsStore.cs:35", "has": "ApplicationData.Current.LocalFolder.Path"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Builds and tests the Windows artifacts. |  | `[{"at": ".github/workflows/ci.yml:10", "has": "name: Files CI"}]` | github.actions | provider | Windows CI and release automation | GitHub Actions workflow |
+| Windows filesystem | filesystem | external |  | Supplies local file and folder entries requested by the browser. |  | `[{"at": "src/Files.App/ViewModels/ShellViewModel.cs:2470", "has": "FindFirstFileExFromAppSafe"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -191,44 +192,44 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Files.SourceGenerators | plugin | src/Files.SourceGenerators | msbuild | src/Files.SourceGenerators/Files.SourceGenerators.csproj |  | csharp, xml | .NET, msbuild | no | Roslyn source generators and analyzers that the compiler loads to generate code for the Files projects. |
-| Files.Storage | library | src/Files.Storage | msbuild | src/Files.Storage/Files.Storage.csproj |  | csharp, xml | .NET, msbuild | no | Storage abstractions and implementations (local, FTP, archives) used by the Files app. |
-| Files.Shared | library | src/Files.Shared | msbuild | src/Files.Shared/Files.Shared.csproj |  | csharp, xml | .NET, msbuild | no | Shared helpers, extensions and services used across the Files projects. |
-| Files.App.BackgroundTasks | library | src/Files.App.BackgroundTasks | msbuild | src/Files.App.BackgroundTasks/Files.App.BackgroundTasks.csproj |  | csharp, xml | .NET, msbuild | no | Windows Runtime component with the background tasks Windows runs for the Files app. |
-| Files.App.Controls | library | src/Files.App.Controls | msbuild | src/Files.App.Controls/Files.App.Controls.csproj |  | csharp, xml | .NET, msbuild | no | WinUI controls of the Files app: breadcrumb bar, omnibar, sidebar, toolbar, themed icons and storage controls. |
-| Files.App.Launcher | cli | src/Files.App.Launcher | msbuild | src/Files.App.Launcher/Files.App.Launcher.vcxproj |  | cpp, xml | msbuild, C++ | yes | Native launcher that Windows runs to open folders in Files instead of File Explorer. |
-| Files.App.OpenDialog | plugin | src/Files.App.OpenDialog | msbuild | src/Files.App.OpenDialog/Files.App.OpenDialog.vcxproj |  | cpp, xml | msbuild, C++ | no | Native COM library that replaces the Windows open-file dialog with Files in other applications (64-bit). |
-| Files.App.OpenDialog.Win32 | plugin | src/Files.App.OpenDialog | msbuild | src/Files.App.OpenDialog/Files.App.OpenDialog.Win32.vcxproj |  | cpp, xml | msbuild, C++ | no | Native COM library that replaces the Windows open-file dialog with Files in other applications (32-bit). |
-| Files.App.SaveDialog | plugin | src/Files.App.SaveDialog | msbuild | src/Files.App.SaveDialog/Files.App.SaveDialog.vcxproj |  | cpp, xml | msbuild, C++ | no | Native COM library that replaces the Windows save-file dialog with Files in other applications (64-bit). |
-| Files.App.SaveDialog.Win32 | plugin | src/Files.App.SaveDialog | msbuild | src/Files.App.SaveDialog/Files.App.SaveDialog.Win32.vcxproj |  | cpp, xml | msbuild, C++ | no | Native COM library that replaces the Windows save-file dialog with Files in other applications (32-bit). |
-| Files.App.Server | service | src/Files.App.Server | msbuild | src/Files.App.Server/Files.App.Server.csproj |  | csharp, xml | .NET, msbuild | yes | Out-of-process Windows Runtime COM server that Windows activates for the Files app. |
-| Files.App | windows | src/Files.App | msbuild | src/Files.App/Files.App.csproj |  | csharp, xml | .NET, msbuild | yes | The Files file manager, a WinUI 3 desktop app for Windows. |
-| Files.App.UITests | example | tests/Files.App.UITests | msbuild | tests/Files.App.UITests/Files.App.UITests.csproj |  | csharp, xml | .NET, msbuild | no | WinUI showcase app that displays the Files.App.Controls controls page by page. |
-| Files.InteractionTests | test | tests/Files.InteractionTests | msbuild | tests/Files.InteractionTests/Files.InteractionTests.csproj |  | csharp, xml | .NET, msbuild | no | MSTest interaction tests that drive the packaged Files app through Appium and WinAppDriver. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Files.SourceGenerators | module | plugin |  | no | src/Files.SourceGenerators | msbuild | src/Files.SourceGenerators/Files.SourceGenerators.csproj |  | csharp, xml | .NET, msbuild | Roslyn source generators and analyzers that the compiler loads to generate code for the Files projects. |
+| Files.Storage | module | library |  | no | src/Files.Storage | msbuild | src/Files.Storage/Files.Storage.csproj |  | csharp, xml | .NET, msbuild | Storage abstractions and implementations (local, FTP, archives) used by the Files app. |
+| Files.Shared | module | library |  | no | src/Files.Shared | msbuild | src/Files.Shared/Files.Shared.csproj |  | csharp, xml | .NET, msbuild | Shared helpers, extensions and services used across the Files projects. |
+| Files.App.BackgroundTasks | module | library |  | no | src/Files.App.BackgroundTasks | msbuild | src/Files.App.BackgroundTasks/Files.App.BackgroundTasks.csproj |  | csharp, xml | .NET, msbuild | Windows Runtime component with the background tasks Windows runs for the Files app. |
+| Files.App.Controls | module | library |  | no | src/Files.App.Controls | msbuild | src/Files.App.Controls/Files.App.Controls.csproj |  | csharp, xml | .NET, msbuild | WinUI controls of the Files app: breadcrumb bar, omnibar, sidebar, toolbar, themed icons and storage controls. |
+| Files.App.Launcher | module | cli |  | yes | src/Files.App.Launcher | msbuild | src/Files.App.Launcher/Files.App.Launcher.vcxproj |  | cpp, xml | msbuild, C++ | Native launcher that Windows runs to open folders in Files instead of File Explorer. |
+| Files.App.OpenDialog | module | plugin |  | no | src/Files.App.OpenDialog | msbuild | src/Files.App.OpenDialog/Files.App.OpenDialog.vcxproj |  | cpp, xml | msbuild, C++ | Native COM library that replaces the Windows open-file dialog with Files in other applications (64-bit). |
+| Files.App.OpenDialog.Win32 | module | plugin |  | no | src/Files.App.OpenDialog | msbuild | src/Files.App.OpenDialog/Files.App.OpenDialog.Win32.vcxproj |  | cpp, xml | msbuild, C++ | Native COM library that replaces the Windows open-file dialog with Files in other applications (32-bit). |
+| Files.App.SaveDialog | module | plugin |  | no | src/Files.App.SaveDialog | msbuild | src/Files.App.SaveDialog/Files.App.SaveDialog.vcxproj |  | cpp, xml | msbuild, C++ | Native COM library that replaces the Windows save-file dialog with Files in other applications (64-bit). |
+| Files.App.SaveDialog.Win32 | module | plugin |  | no | src/Files.App.SaveDialog | msbuild | src/Files.App.SaveDialog/Files.App.SaveDialog.Win32.vcxproj |  | cpp, xml | msbuild, C++ | Native COM library that replaces the Windows save-file dialog with Files in other applications (32-bit). |
+| Files.App.Server | module | service |  | yes | src/Files.App.Server | msbuild | src/Files.App.Server/Files.App.Server.csproj |  | csharp, xml | .NET, msbuild | Out-of-process Windows Runtime COM server that Windows activates for the Files app. |
+| Files.App | module | app | windows | yes | src/Files.App | msbuild | src/Files.App/Files.App.csproj |  | csharp, xml | .NET, msbuild | The Files file manager, a WinUI 3 desktop app for Windows. |
+| Files.App.UITests | support | example |  | no | tests/Files.App.UITests | msbuild | tests/Files.App.UITests/Files.App.UITests.csproj |  | csharp, xml | .NET, msbuild | WinUI showcase app that displays the Files.App.Controls controls page by page. |
+| Files.InteractionTests | support | test |  | no | tests/Files.InteractionTests | msbuild | tests/Files.InteractionTests/Files.InteractionTests.csproj |  | csharp, xml | .NET, msbuild | MSTest interaction tests that drive the packaged Files app through Appium and WinAppDriver. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| project-reference | Files.Storage | Files.SourceGenerators | src/Files.Storage/Files.Storage.csproj |
-| project-reference | Files.Storage | Files.Shared | src/Files.Storage/Files.Storage.csproj |
-| project-reference | Files.App.Controls | Files.SourceGenerators | src/Files.App.Controls/Files.App.Controls.csproj |
-| project-reference | Files.App.Server | Files.Storage | src/Files.App.Server/Files.App.Server.csproj |
-| project-reference | Files.App.Server | Files.Shared | src/Files.App.Server/Files.App.Server.csproj |
-| project-reference | Files.App | Files.App.BackgroundTasks | src/Files.App/Files.App.csproj |
-| project-reference | Files.App | Files.App.Controls | src/Files.App/Files.App.csproj |
-| project-reference | Files.App | Files.Storage | src/Files.App/Files.App.csproj |
-| project-reference | Files.App | Files.Shared | src/Files.App/Files.App.csproj |
-| project-reference | Files.App | Files.SourceGenerators | src/Files.App/Files.App.csproj |
-| solution-build-dependency | Files.App | Files.App.Launcher | Files.slnx |
-| solution-build-dependency | Files.App | Files.App.OpenDialog | Files.slnx |
-| solution-build-dependency | Files.App | Files.App.OpenDialog.Win32 | Files.slnx |
-| solution-build-dependency | Files.App | Files.App.SaveDialog | Files.slnx |
-| solution-build-dependency | Files.App | Files.App.SaveDialog.Win32 | Files.slnx |
-| solution-build-dependency | Files.App | Files.App.Server | Files.slnx |
-| project-reference | Files.App.UITests | Files.App.Controls | tests/Files.App.UITests/Files.App.UITests.csproj |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| project-reference | Files.Storage | Files.SourceGenerators | src/Files.Storage/Files.Storage.csproj |  |
+| project-reference | Files.Storage | Files.Shared | src/Files.Storage/Files.Storage.csproj |  |
+| project-reference | Files.App.Controls | Files.SourceGenerators | src/Files.App.Controls/Files.App.Controls.csproj |  |
+| project-reference | Files.App.Server | Files.Storage | src/Files.App.Server/Files.App.Server.csproj |  |
+| project-reference | Files.App.Server | Files.Shared | src/Files.App.Server/Files.App.Server.csproj |  |
+| project-reference | Files.App | Files.App.BackgroundTasks | src/Files.App/Files.App.csproj |  |
+| project-reference | Files.App | Files.App.Controls | src/Files.App/Files.App.csproj |  |
+| project-reference | Files.App | Files.Storage | src/Files.App/Files.App.csproj |  |
+| project-reference | Files.App | Files.Shared | src/Files.App/Files.App.csproj |  |
+| project-reference | Files.App | Files.SourceGenerators | src/Files.App/Files.App.csproj |  |
+| build-dependency | Files.App | Files.App.Launcher | Files.slnx | solution-build-dependency |
+| build-dependency | Files.App | Files.App.OpenDialog | Files.slnx | solution-build-dependency |
+| build-dependency | Files.App | Files.App.OpenDialog.Win32 | Files.slnx | solution-build-dependency |
+| build-dependency | Files.App | Files.App.SaveDialog | Files.slnx | solution-build-dependency |
+| build-dependency | Files.App | Files.App.SaveDialog.Win32 | Files.slnx | solution-build-dependency |
+| build-dependency | Files.App | Files.App.Server | Files.slnx | solution-build-dependency |
+| project-reference | Files.App.UITests | Files.App.Controls | tests/Files.App.UITests/Files.App.UITests.csproj |  |
 
 ## 8. External services and projects
 

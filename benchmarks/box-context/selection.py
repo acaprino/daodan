@@ -50,11 +50,24 @@ def _classification(record: dict) -> tuple[str | None, str | None, tuple[str, ..
 
 
 def _types(case: str, said: list[dict], rows: list[dict]) -> tuple[int, int]:
-    """Of the answers on modules the reference has (same folder and name), how many match its (category, kind, surfaces)."""
-    reference = {(one["root"], one["name"] or one["root"]): _classification(one)
-                 for one in json.loads((cases.EXAMPLES / case / "graph.json").read_text(encoding="utf-8"))["modules"]}
-    roots = {row["unit"]: row["root"] for row in rows}
-    pairs = [(reference.get((roots.get(one["unit"]), one["unit"])), _classification(one)) for one in said]
+    """Of the answers on modules the reference has (matched by canonical `unit_key` or `(root, name)`), how many match its (category, kind, surfaces)."""
+    from daodan.core.module_taxonomy import norm_root, unit_key
+    ref_mods = json.loads((cases.EXAMPLES / case / "graph.json").read_text(encoding="utf-8"))["modules"]
+    by_ukey = {
+        unit_key(one.get("name"), one.get("root"), one.get("tool"), all_units=ref_mods): _classification(one)
+        for one in ref_mods
+    }
+    by_pair = {(norm_root(one.get("root")), one.get("name") or norm_root(one.get("root"))): _classification(one)
+               for one in ref_mods}
+    roots = {row["unit"]: norm_root(row.get("root")) for row in rows}
+    pairs = []
+    for one in said:
+        u = one["unit"]
+        wanted = by_ukey.get(u)
+        if wanted is None:
+            base = u.split("@", 1)[0].strip() if "@" in u else u
+            wanted = by_pair.get((roots.get(u), base)) or by_pair.get((roots.get(u), u))
+        pairs.append((wanted, _classification(one)))
     known = [(wanted, got) for wanted, got in pairs if wanted is not None]
     return len(known), sum(wanted == got for wanted, got in known)
 

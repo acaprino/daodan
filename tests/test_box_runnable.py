@@ -162,12 +162,18 @@ def test_the_registry_is_each_row_with_the_model_s_words():
     asked = given(web, lib)
     record = boxes.run(runnable.BOX, asked, Said(answer(
         verdict("Web", category="module", kind="app", surfaces=["web"], description="The pages."))))
+    # Input `kind` (manifest kind) and stack `surfaces` stay intact; model words live under module_* fields.
     assert runnable.registry(asked, record) == [
-        {**web, "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "description": "The pages."},
-        {**lib, "category": None, "kind": None, "surfaces": None, "runnable": None, "description": None}]
+        {**web, "module_category": "module", "module_kind": "app", "module_surfaces": ["web"],
+         "runnable": True, "description": "The pages."},
+        {**lib, "module_category": None, "module_kind": None, "module_surfaces": None,
+         "runnable": None, "description": None}]
     assert runnable.registry(asked, None) == [
-        {**one, "category": None, "kind": None, "surfaces": None, "runnable": None, "description": None}
+        {**one, "module_category": None, "module_kind": None, "module_surfaces": None,
+         "runnable": None, "description": None}
         for one in (web, lib)]
+    assert runnable.registry(asked, None)[0]["kind"] == "npm-package"
+    assert runnable.registry(asked, None)[0]["surfaces"] == ["web"]
 
 
 def test_more_modules_than_a_call_holds_go_in_several_and_a_failed_call_leaves_its_modules_in(monkeypatch):
@@ -216,7 +222,7 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
              "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
     rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
                                                        premap_record=found)["modules"]}
-    assert list(rows) == ["core @libs/core", "desk", "shop", "tool @tools/a", "tool @tools/b"]
+    assert list(rows) == ["core@libs/core", "desk", "shop", "tool@tools/a", "tool@tools/b"]
     assert rows["desk"] == {
         "id": "desk", "unit": "desk", "root": "apps/desk", "manifest": "apps/desk/package.json", "kind": "npm-package",
         "says": None, "languages": [], "files": 0, "tools": ["node"], "frameworks": ["electron"],
@@ -225,7 +231,7 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
     shop = rows["shop"]
     assert (shop["says"], shop["languages"], shop["files"]) == ("A shop", ["typescript", "css", "html"], 12)
     assert shop["surfaces"] == [] and shop["starts"] == ["npm start"] and shop["commands"] == ["up"]
-    core = rows["core @libs/core"]
+    core = rows["core@libs/core"]
     assert (core["id"], core["used_by"], core["starts"]) == ("core", ["desk"], [])  # a test is no start
 
 
@@ -251,7 +257,8 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     assert record["state"] == "ran" and record["output"]["modules"][0]["id"] == asked["modules"][0]["id"]
     assert runnable.state(manifest, environment={}) == "fresh" and runnable.ensure(manifest, environment={}) == record
     reg = runnable.registry(asked, record)[0]
-    assert (reg["category"], reg["kind"], reg["surfaces"]) == ("module", "app", ["web"])
+    assert (reg["module_category"], reg["module_kind"], reg["module_surfaces"]) == ("module", "app", ["web"])
+    assert reg["kind"] == "npm-package"
     assert runnable.units(asked, record) == ["shop"]
     other = {"starts": [{"root": ".", "argv": ["npm", "start"]}]}  # the pre-map found another start: asked again
     assert runnable.state(manifest, premap_record=other, environment={}) == "stale"

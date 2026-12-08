@@ -1,4 +1,4 @@
-# Iced application API (`iced-lib`)
+# Iced (`iced-lib`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/iced-lib/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 10 |
+| nodes | 11 |
 | flows | 4 |
 | flow steps | 13 |
 | modules | 73 |
@@ -32,18 +32,19 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | registry | family | role | mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Iced application API | funzionalità |  | Combines boot, update and view functions to construct and run an application. | src | `[{"at": "src/application.rs:82", "has": "pub fn application"}]` |  |  |  |  |
-| Window and event runtime | funzionalità |  | Runs native window events and updates the widget interface. | winit/src, runtime/src, program/src | `[{"at": "winit/src/lib.rs:423", "has": "event_loop.run_app"}]` |  |  |  |  |
-| Widgets and rendering | funzionalità |  | Renders composed widgets using the selected GPU or CPU backend. | widget/src, renderer/src, wgpu/src, vello_cpu/src | `[{"at": "runtime/src/user_interface.rs:557", "has": "pub fn draw"}]` |  |  |  |  |
-| Todos example | applicazione |  | Desktop or browser task tracker with asynchronous state persistence. | examples/todos | `[{"at": "examples/todos/src/main.rs:23", "has": "iced::application(Todos::new, Todos::update, Todos::view)"}]` |  |  |  |  |
-| Workspace test automation | altro |  | Runs workspace targets on a cross-platform Rust matrix using a software backend. | .github/workflows, test/src, tester/src | `[{"at": ".github/workflows/test.yml:8", "has": "ICED_TEST_BACKEND: vello_cpu"}]` |  |  |  |  |
-| Example user | attore | external | Starts the example and interacts with its widgets. |  | `[{"at": "examples/README.md:41", "has": "cargo run --package todos"}]` |  |  |  |  |
-| Native GUI display | dispositivo | external | Shows the rendered widget tree and provides window events. |  | `[{"at": "winit/src/lib.rs:176", "has": "ApplicationHandler"}]` |  |  |  |  |
-| Todos JSON file | filesystem | external | Holds the example's native tasks in the user data directory. |  | `[{"at": "examples/todos/src/main.rs:508", "has": "path.push(\"todos.json\")"}]` |  |  |  |  |
-| Browser local storage | filesystem | external | Holds example tasks under the state key in a browser. |  | `[{"at": "examples/todos/src/main.rs:552", "has": "window.local_storage()"}]` |  |  |  |  |
-| Github Actions | servizio o API | external | Builds examples and validates the workspace. |  | `[{"at": ".github/workflows/test.yml:1", "has": "name: Test"}]` | github.actions | provider | Rust builds and tests | GitHub Actions workflow |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Iced | altro |  |  | Cross-platform GUI library for Rust with runtime, renderers, and examples. | . | `[{"at": "src/application.rs:82", "has": "pub fn application"}]` |  |  |  |  |
+| Iced application API | funzionalità |  | Iced | Combines boot, update and view functions to construct and run an application. | src | `[{"at": "src/application.rs:82", "has": "pub fn application"}]` |  |  |  |  |
+| Window and event runtime | funzionalità |  | Iced | Runs native window events and updates the widget interface. | winit/src, runtime/src, program/src | `[{"at": "winit/src/lib.rs:423", "has": "event_loop.run_app"}]` |  |  |  |  |
+| Widgets and rendering | funzionalità |  | Iced | Renders composed widgets using the selected GPU or CPU backend. | widget/src, renderer/src, wgpu/src, vello_cpu/src | `[{"at": "runtime/src/user_interface.rs:557", "has": "pub fn draw"}]` |  |  |  |  |
+| Todos example | applicazione |  | Iced | Desktop or browser task tracker with asynchronous state persistence. | examples/todos | `[{"at": "examples/todos/src/main.rs:23", "has": "iced::application(Todos::new, Todos::update, Todos::view)"}]` |  |  |  |  |
+| Workspace test automation | altro |  | Iced | Runs workspace targets on a cross-platform Rust matrix using a software backend. | .github/workflows, test/src, tester/src | `[{"at": ".github/workflows/test.yml:8", "has": "ICED_TEST_BACKEND: vello_cpu"}]` |  |  |  |  |
+| Example user | attore | external |  | Starts the example and interacts with its widgets. |  | `[{"at": "examples/README.md:41", "has": "cargo run --package todos"}]` |  |  |  |  |
+| Native GUI display | dispositivo | external |  | Shows the rendered widget tree and provides window events. |  | `[{"at": "winit/src/lib.rs:176", "has": "ApplicationHandler"}]` |  |  |  |  |
+| Todos JSON file | filesystem | external |  | Holds the example's native tasks in the user data directory. |  | `[{"at": "examples/todos/src/main.rs:508", "has": "path.push(\"todos.json\")"}]` |  |  |  |  |
+| Browser local storage | filesystem | external |  | Holds example tasks under the state key in a browser. |  | `[{"at": "examples/todos/src/main.rs:552", "has": "window.local_storage()"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Builds examples and validates the workspace. |  | `[{"at": ".github/workflows/test.yml:1", "has": "name: Test"}]` | github.actions | provider | Rust builds and tests | GitHub Actions workflow |
 
 ## 4. Flows
 
@@ -251,198 +252,196 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iced | library | . | cargo | Cargo.toml | Cargo.lock | rust | cargo, rust | no | Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API. |
-| iced_beacon | library | beacon | cargo | beacon/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Client/server protocol used to monitor and supervise iced applications. |
-| iced_core | library | core | cargo | core/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Core types and ideas of iced shared by every other crate (layout, widgets, events, colors). |
-| iced_debug | library | debug | cargo | debug/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Pluggable debugging API that iced applications call to report metrics and hot reloading. |
-| iced_devtools | library | devtools | cargo | devtools/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Developer tools overlay that can be attached to any iced program. |
-| arc | example | examples/arc | cargo | examples/arc/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that uses the `Canvas` widget to draw a rotating arc. |
-| bezier_tool | example | examples/bezier_tool | cargo | examples/bezier_tool/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget. |
-| changelog | example | examples/changelog | cargo | examples/changelog/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating changelog. |
-| checkbox | example | examples/checkbox | cargo | examples/checkbox/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A box that can be checked. |
-| clock | example | examples/clock | cargo | examples/clock/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time. |
-| color_palette | example | examples/color_palette | cargo | examples/color_palette/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A color palette generator, based on a user-defined root color. |
-| combo_box | example | examples/combo_box | cargo | examples/combo_box/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A dropdown list of searchable and selectable options. |
-| component | example | examples/component | cargo | examples/component/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating component. |
-| counter | example | examples/counter | cargo | examples/counter/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: The classic counter example explained in the `README`. |
-| custom_quad | example | examples/custom_quad | cargo | examples/custom_quad/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating custom quad. |
-| custom_shader | example | examples/custom_shader | cargo | examples/custom_shader/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating custom shader. |
-| custom_widget | example | examples/custom_widget | cargo | examples/custom_widget/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A demonstration of how to build a custom widget that draws a circle. |
-| delineate | example | examples/delineate | cargo | examples/delineate/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating delineate. |
-| download_progress | example | examples/download_progress | cargo | examples/download_progress/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress. |
-| editor | example | examples/editor | cargo | examples/editor/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating editor. |
-| events | example | examples/events | cargo | examples/events/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A log of native events displayed using a conditional `Subscription`. |
-| exit | example | examples/exit | cargo | examples/exit/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: how to exit an application based on user input. |
-| ferris | example | examples/ferris | cargo | examples/ferris/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating ferris. |
-| gallery | example | examples/gallery | cargo | examples/gallery/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating gallery. |
-| game_of_life | example | examples/game_of_life | cargo | examples/game_of_life/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An interactive version of the Game of Life, invented by John Horton Conway. |
-| geometry | example | examples/geometry | cargo | examples/geometry/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`. |
-| gradient | example | examples/gradient | cargo | examples/gradient/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating gradient. |
-| integration | example | examples/integration | cargo | examples/integration/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application. |
-| layout | example | examples/layout | cargo | examples/layout/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating layout. |
-| lazy | example | examples/lazy | cargo | examples/lazy/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating lazy. |
-| loading_spinners | example | examples/loading_spinners | cargo | examples/loading_spinners/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: Example implementation of animated indeterminate loading spinners. |
-| loupe | example | examples/loupe | cargo | examples/loupe/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating loupe. |
-| markdown | example | examples/markdown | cargo | examples/markdown/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating markdown. |
-| modal | example | examples/modal | cargo | examples/modal/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating modal. |
-| multi_window | example | examples/multi_window | cargo | examples/multi_window/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating multi window. |
-| multitouch | example | examples/multitouch | cargo | examples/multitouch/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating multitouch. |
-| pane_grid | example | examples/pane_grid | cargo | examples/pane_grid/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A grid of panes that can be split, resized, and reorganized. |
-| pick_list | example | examples/pick_list | cargo | examples/pick_list/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A dropdown list of selectable options. |
-| pokedex | example | examples/pokedex | cargo | examples/pokedex/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that loads a random Pokédex entry using the PokéAPI. |
-| progress_bar | example | examples/progress_bar | cargo | examples/progress_bar/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple progress bar that can be filled by using a slider. |
-| qr_code | example | examples/qr_code | cargo | examples/qr_code/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A basic QR code generator that showcases the `QRCode` widget. |
-| sandpiles | example | examples/sandpiles | cargo | examples/sandpiles/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating sandpiles. |
-| screenshot | example | examples/screenshot | cargo | examples/screenshot/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating screenshot. |
-| scrollable | example | examples/scrollable | cargo | examples/scrollable/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An example showcasing the various size and style options for the Scrollable. |
-| sierpinski_triangle | example | examples/sierpinski_triangle | cargo | examples/sierpinski_triangle/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple Sierpiński triangle Emulator, use canvas and slider. |
-| slider | example | examples/slider | cargo | examples/slider/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values. |
-| solar_system | example | examples/solar_system | cargo | examples/solar_system/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms. |
-| stopwatch | example | examples/stopwatch | cargo | examples/stopwatch/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A watch with start/stop and reset buttons showcasing how to listen to time. |
-| styling | example | examples/styling | cargo | examples/styling/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An example showcasing custom styling with a light and dark theme. |
-| svg | example | examples/svg | cargo | examples/svg/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget. |
-| system_information | example | examples/system_information | cargo | examples/system_information/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating system information. |
-| table | example | examples/table | cargo | examples/table/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating table. |
-| text | example | examples/text | cargo | examples/text/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating text. |
-| the_matrix | example | examples/the_matrix | cargo | examples/the_matrix/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating the matrix. |
-| toast | example | examples/toast | cargo | examples/toast/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating toast. |
-| todos | example | examples/todos | cargo | examples/todos/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A todos tracker inspired by TodoMVC. |
-| tour | example | examples/tour | cargo | examples/tour/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced. |
-| url_handler | example | examples/url_handler | cargo | examples/url_handler/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating url handler. |
-| vectorial_text | example | examples/vectorial_text | cargo | examples/vectorial_text/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating vectorial text. |
-| websocket | example | examples/websocket | cargo | examples/websocket/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple example that keeps a WebSocket connection open to an echo server. |
-| iced_futures | library | futures | cargo | futures/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Commands, subscriptions and future executors used by the iced runtime. |
-| iced_graphics | library | graphics | cargo | graphics/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Backend-agnostic graphics types used to build an iced renderer. |
-| iced_highlighter | library | highlighter | cargo | highlighter/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Syntax highlighter for iced text editors. |
-| iced_program | library | program | cargo | program/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Definition of an iced program shared by the runtimes and tools. |
-| iced_renderer | library | renderer | cargo | renderer/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Official iced renderer that selects between the wgpu and vello_cpu backends. |
-| iced_runtime | library | runtime | cargo | runtime/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Renderer-agnostic runtime of iced that drives the user interface and tasks. |
-| iced_selector | library | selector | cargo | selector/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Abstractions for selecting data from the iced widget tree. |
-| iced_test | test | test | cargo | test/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Library for testing iced applications in headless mode. |
-| iced_tester | library | tester | cargo | tester/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Test recorder, editor and runner attached to an iced application at run time through the tester feature. |
-| iced_vello_cpu | library | vello_cpu | cargo | vello_cpu/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Software renderer for iced built on vello_cpu. |
-| iced_wgpu | library | wgpu | cargo | wgpu/Cargo.toml | Cargo.lock | rust | cargo, rust, wgpu | no | GPU renderer for iced built on wgpu. |
-| iced_widget | library | widget | cargo | widget/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Built-in widgets of iced. |
-| iced_winit | library | winit | cargo | winit/Cargo.toml | Cargo.lock | rust | cargo, rust, winit | no | Native windowing runtime for iced built on winit. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iced | module | library |  | no | . | cargo | Cargo.toml | Cargo.lock | rust | cargo, rust | Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API. |
+| iced_beacon | module | library |  | no | beacon | cargo | beacon/Cargo.toml | Cargo.lock | rust | cargo, rust | Client/server protocol used to monitor and supervise iced applications. |
+| iced_core | module | library |  | no | core | cargo | core/Cargo.toml | Cargo.lock | rust | cargo, rust | Core types and ideas of iced shared by every other crate (layout, widgets, events, colors). |
+| iced_debug | module | library |  | no | debug | cargo | debug/Cargo.toml | Cargo.lock | rust | cargo, rust | Pluggable debugging API that iced applications call to report metrics and hot reloading. |
+| iced_devtools | module | library |  | no | devtools | cargo | devtools/Cargo.toml | Cargo.lock | rust | cargo, rust | Developer tools overlay that can be attached to any iced program. |
+| arc | support | example |  | no | examples/arc | cargo | examples/arc/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An application that uses the `Canvas` widget to draw a rotating arc. |
+| bezier_tool | support | example |  | no | examples/bezier_tool | cargo | examples/bezier_tool/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget. |
+| changelog | support | example |  | no | examples/changelog | cargo | examples/changelog/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating changelog. |
+| checkbox | support | example |  | no | examples/checkbox | cargo | examples/checkbox/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A box that can be checked. |
+| clock | support | example |  | no | examples/clock | cargo | examples/clock/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time. |
+| color_palette | support | example |  | no | examples/color_palette | cargo | examples/color_palette/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A color palette generator, based on a user-defined root color. |
+| combo_box | support | example |  | no | examples/combo_box | cargo | examples/combo_box/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A dropdown list of searchable and selectable options. |
+| component | support | example |  | no | examples/component | cargo | examples/component/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating component. |
+| counter | support | example |  | no | examples/counter | cargo | examples/counter/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: The classic counter example explained in the `README`. |
+| custom_quad | support | example |  | no | examples/custom_quad | cargo | examples/custom_quad/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating custom quad. |
+| custom_shader | support | example |  | no | examples/custom_shader | cargo | examples/custom_shader/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating custom shader. |
+| custom_widget | support | example |  | no | examples/custom_widget | cargo | examples/custom_widget/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A demonstration of how to build a custom widget that draws a circle. |
+| delineate | support | example |  | no | examples/delineate | cargo | examples/delineate/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating delineate. |
+| download_progress | support | example |  | no | examples/download_progress | cargo | examples/download_progress/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress. |
+| editor | support | example |  | no | examples/editor | cargo | examples/editor/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating editor. |
+| events | support | example |  | no | examples/events | cargo | examples/events/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A log of native events displayed using a conditional `Subscription`. |
+| exit | support | example |  | no | examples/exit | cargo | examples/exit/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: how to exit an application based on user input. |
+| ferris | support | example |  | no | examples/ferris | cargo | examples/ferris/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating ferris. |
+| gallery | support | example |  | no | examples/gallery | cargo | examples/gallery/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating gallery. |
+| game_of_life | support | example |  | no | examples/game_of_life | cargo | examples/game_of_life/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An interactive version of the Game of Life, invented by John Horton Conway. |
+| geometry | support | example |  | no | examples/geometry | cargo | examples/geometry/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`. |
+| gradient | support | example |  | no | examples/gradient | cargo | examples/gradient/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating gradient. |
+| integration | support | example |  | no | examples/integration | cargo | examples/integration/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application. |
+| layout | support | example |  | no | examples/layout | cargo | examples/layout/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating layout. |
+| lazy | support | example |  | no | examples/lazy | cargo | examples/lazy/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating lazy. |
+| loading_spinners | support | example |  | no | examples/loading_spinners | cargo | examples/loading_spinners/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: Example implementation of animated indeterminate loading spinners. |
+| loupe | support | example |  | no | examples/loupe | cargo | examples/loupe/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating loupe. |
+| markdown | support | example |  | no | examples/markdown | cargo | examples/markdown/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating markdown. |
+| modal | support | example |  | no | examples/modal | cargo | examples/modal/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating modal. |
+| multi_window | support | example |  | no | examples/multi_window | cargo | examples/multi_window/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating multi window. |
+| multitouch | support | example |  | no | examples/multitouch | cargo | examples/multitouch/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating multitouch. |
+| pane_grid | support | example |  | no | examples/pane_grid | cargo | examples/pane_grid/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A grid of panes that can be split, resized, and reorganized. |
+| pick_list | support | example |  | no | examples/pick_list | cargo | examples/pick_list/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A dropdown list of selectable options. |
+| pokedex | support | example |  | no | examples/pokedex | cargo | examples/pokedex/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An application that loads a random Pokédex entry using the PokéAPI. |
+| progress_bar | support | example |  | no | examples/progress_bar | cargo | examples/progress_bar/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A simple progress bar that can be filled by using a slider. |
+| qr_code | support | example |  | no | examples/qr_code | cargo | examples/qr_code/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A basic QR code generator that showcases the `QRCode` widget. |
+| sandpiles | support | example |  | no | examples/sandpiles | cargo | examples/sandpiles/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating sandpiles. |
+| screenshot | support | example |  | no | examples/screenshot | cargo | examples/screenshot/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating screenshot. |
+| scrollable | support | example |  | no | examples/scrollable | cargo | examples/scrollable/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An example showcasing the various size and style options for the Scrollable. |
+| sierpinski_triangle | support | example |  | no | examples/sierpinski_triangle | cargo | examples/sierpinski_triangle/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A simple Sierpiński triangle Emulator, use canvas and slider. |
+| slider | support | example |  | no | examples/slider | cargo | examples/slider/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values. |
+| solar_system | support | example |  | no | examples/solar_system | cargo | examples/solar_system/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms. |
+| stopwatch | support | example |  | no | examples/stopwatch | cargo | examples/stopwatch/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A watch with start/stop and reset buttons showcasing how to listen to time. |
+| styling | support | example |  | no | examples/styling | cargo | examples/styling/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An example showcasing custom styling with a light and dark theme. |
+| svg | support | example |  | no | examples/svg | cargo | examples/svg/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget. |
+| system_information | support | example |  | no | examples/system_information | cargo | examples/system_information/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating system information. |
+| table | support | example |  | no | examples/table | cargo | examples/table/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating table. |
+| text | support | example |  | no | examples/text | cargo | examples/text/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating text. |
+| the_matrix | support | example |  | no | examples/the_matrix | cargo | examples/the_matrix/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating the matrix. |
+| toast | support | example |  | no | examples/toast | cargo | examples/toast/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating toast. |
+| todos | support | example |  | no | examples/todos | cargo | examples/todos/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A todos tracker inspired by TodoMVC. |
+| tour | support | example |  | no | examples/tour | cargo | examples/tour/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced. |
+| url_handler | support | example |  | no | examples/url_handler | cargo | examples/url_handler/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating url handler. |
+| vectorial_text | support | example |  | no | examples/vectorial_text | cargo | examples/vectorial_text/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example application demonstrating vectorial text. |
+| websocket | support | example |  | no | examples/websocket | cargo | examples/websocket/Cargo.toml | Cargo.lock | rust | cargo, rust | Iced example: A simple example that keeps a WebSocket connection open to an echo server. |
+| iced_futures | module | library |  | no | futures | cargo | futures/Cargo.toml | Cargo.lock | rust | cargo, rust | Commands, subscriptions and future executors used by the iced runtime. |
+| iced_graphics | module | library |  | no | graphics | cargo | graphics/Cargo.toml | Cargo.lock | rust | cargo, rust | Backend-agnostic graphics types used to build an iced renderer. |
+| iced_highlighter | module | library |  | no | highlighter | cargo | highlighter/Cargo.toml | Cargo.lock | rust | cargo, rust | Syntax highlighter for iced text editors. |
+| iced_program | module | library |  | no | program | cargo | program/Cargo.toml | Cargo.lock | rust | cargo, rust | Definition of an iced program shared by the runtimes and tools. |
+| iced_renderer | module | library |  | no | renderer | cargo | renderer/Cargo.toml | Cargo.lock | rust | cargo, rust | Official iced renderer that selects between the wgpu and vello_cpu backends. |
+| iced_runtime | module | library |  | no | runtime | cargo | runtime/Cargo.toml | Cargo.lock | rust | cargo, rust | Renderer-agnostic runtime of iced that drives the user interface and tasks. |
+| iced_selector | module | library |  | no | selector | cargo | selector/Cargo.toml | Cargo.lock | rust | cargo, rust | Abstractions for selecting data from the iced widget tree. |
+| iced_test | support | test |  | no | test | cargo | test/Cargo.toml | Cargo.lock | rust | cargo, rust | Library for testing iced applications in headless mode. |
+| iced_tester | module | library |  | no | tester | cargo | tester/Cargo.toml | Cargo.lock | rust | cargo, rust | Test recorder, editor and runner attached to an iced application at run time through the tester feature. |
+| iced_vello_cpu | module | library |  | no | vello_cpu | cargo | vello_cpu/Cargo.toml | Cargo.lock | rust | cargo, rust | Software renderer for iced built on vello_cpu. |
+| iced_wgpu | module | library |  | no | wgpu | cargo | wgpu/Cargo.toml | Cargo.lock | rust | cargo, rust, wgpu | GPU renderer for iced built on wgpu. |
+| iced_widget | module | library |  | no | widget | cargo | widget/Cargo.toml | Cargo.lock | rust | cargo, rust | Built-in widgets of iced. |
+| iced_winit | module | library |  | no | winit | cargo | winit/Cargo.toml | Cargo.lock | rust | cargo, rust, winit | Native windowing runtime for iced built on winit. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | scope |
-| --- | --- | --- | --- | --- |
-| cargo-path-dependency | iced | iced_debug | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_core | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_futures | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_renderer | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_runtime | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_widget | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_winit | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_devtools | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_tester | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced_highlighter | Cargo.toml | runtime |
-| cargo-path-dependency | iced | iced | Cargo.toml | dev |
-| cargo-path-dependency | iced | iced_test | Cargo.toml | dev |
-| cargo-path-dependency | iced | iced_wgpu | Cargo.toml | dev |
-| cargo-path-dependency | iced_beacon | iced_core | beacon/Cargo.toml | runtime |
-| cargo-path-dependency | iced_debug | iced_core | debug/Cargo.toml | runtime |
-| cargo-path-dependency | iced_debug | iced_futures | debug/Cargo.toml | runtime |
-| cargo-path-dependency | iced_debug | iced_beacon | debug/Cargo.toml | runtime |
-| cargo-path-dependency | iced_devtools | iced_debug | devtools/Cargo.toml | runtime |
-| cargo-path-dependency | iced_devtools | iced_widget | devtools/Cargo.toml | runtime |
-| cargo-path-dependency | iced_devtools | iced_program | devtools/Cargo.toml | runtime |
-| cargo-path-dependency | arc | iced | examples/arc/Cargo.toml | runtime |
-| cargo-path-dependency | bezier_tool | iced | examples/bezier_tool/Cargo.toml | runtime |
-| cargo-path-dependency | changelog | iced | examples/changelog/Cargo.toml | runtime |
-| cargo-path-dependency | checkbox | iced | examples/checkbox/Cargo.toml | runtime |
-| cargo-path-dependency | clock | iced | examples/clock/Cargo.toml | runtime |
-| cargo-path-dependency | color_palette | iced | examples/color_palette/Cargo.toml | runtime |
-| cargo-path-dependency | combo_box | iced | examples/combo_box/Cargo.toml | runtime |
-| cargo-path-dependency | component | iced | examples/component/Cargo.toml | runtime |
-| cargo-path-dependency | counter | iced | examples/counter/Cargo.toml | runtime |
-| cargo-path-dependency | counter | iced_test | examples/counter/Cargo.toml | dev |
-| cargo-path-dependency | custom_quad | iced | examples/custom_quad/Cargo.toml | runtime |
-| cargo-path-dependency | custom_shader | iced | examples/custom_shader/Cargo.toml | runtime |
-| cargo-path-dependency | custom_widget | iced | examples/custom_widget/Cargo.toml | runtime |
-| cargo-path-dependency | delineate | iced | examples/delineate/Cargo.toml | runtime |
-| cargo-path-dependency | download_progress | iced | examples/download_progress/Cargo.toml | runtime |
-| cargo-path-dependency | editor | iced | examples/editor/Cargo.toml | runtime |
-| cargo-path-dependency | events | iced | examples/events/Cargo.toml | runtime |
-| cargo-path-dependency | exit | iced | examples/exit/Cargo.toml | runtime |
-| cargo-path-dependency | ferris | iced | examples/ferris/Cargo.toml | runtime |
-| cargo-path-dependency | gallery | iced | examples/gallery/Cargo.toml | runtime |
-| cargo-path-dependency | game_of_life | iced | examples/game_of_life/Cargo.toml | runtime |
-| cargo-path-dependency | geometry | iced | examples/geometry/Cargo.toml | runtime |
-| cargo-path-dependency | gradient | iced | examples/gradient/Cargo.toml | runtime |
-| cargo-path-dependency | integration | iced_winit | examples/integration/Cargo.toml | runtime |
-| cargo-path-dependency | integration | iced_wgpu | examples/integration/Cargo.toml | runtime |
-| cargo-path-dependency | integration | iced_widget | examples/integration/Cargo.toml | runtime |
-| cargo-path-dependency | layout | iced | examples/layout/Cargo.toml | runtime |
-| cargo-path-dependency | lazy | iced | examples/lazy/Cargo.toml | runtime |
-| cargo-path-dependency | loading_spinners | iced | examples/loading_spinners/Cargo.toml | runtime |
-| cargo-path-dependency | loupe | iced | examples/loupe/Cargo.toml | runtime |
-| cargo-path-dependency | markdown | iced | examples/markdown/Cargo.toml | runtime |
-| cargo-path-dependency | modal | iced | examples/modal/Cargo.toml | runtime |
-| cargo-path-dependency | multi_window | iced | examples/multi_window/Cargo.toml | runtime |
-| cargo-path-dependency | multitouch | iced | examples/multitouch/Cargo.toml | runtime |
-| cargo-path-dependency | pane_grid | iced | examples/pane_grid/Cargo.toml | runtime |
-| cargo-path-dependency | pick_list | iced | examples/pick_list/Cargo.toml | runtime |
-| cargo-path-dependency | pokedex | iced | examples/pokedex/Cargo.toml | runtime |
-| cargo-path-dependency | progress_bar | iced | examples/progress_bar/Cargo.toml | runtime |
-| cargo-path-dependency | qr_code | iced | examples/qr_code/Cargo.toml | runtime |
-| cargo-path-dependency | sandpiles | iced | examples/sandpiles/Cargo.toml | runtime |
-| cargo-path-dependency | screenshot | iced | examples/screenshot/Cargo.toml | runtime |
-| cargo-path-dependency | scrollable | iced | examples/scrollable/Cargo.toml | runtime |
-| cargo-path-dependency | sierpinski_triangle | iced | examples/sierpinski_triangle/Cargo.toml | runtime |
-| cargo-path-dependency | slider | iced | examples/slider/Cargo.toml | runtime |
-| cargo-path-dependency | solar_system | iced | examples/solar_system/Cargo.toml | runtime |
-| cargo-path-dependency | stopwatch | iced | examples/stopwatch/Cargo.toml | runtime |
-| cargo-path-dependency | styling | iced | examples/styling/Cargo.toml | runtime |
-| cargo-path-dependency | styling | iced_test | examples/styling/Cargo.toml | dev |
-| cargo-path-dependency | svg | iced | examples/svg/Cargo.toml | runtime |
-| cargo-path-dependency | system_information | iced | examples/system_information/Cargo.toml | runtime |
-| cargo-path-dependency | table | iced | examples/table/Cargo.toml | runtime |
-| cargo-path-dependency | text | iced | examples/text/Cargo.toml | runtime |
-| cargo-path-dependency | the_matrix | iced | examples/the_matrix/Cargo.toml | runtime |
-| cargo-path-dependency | toast | iced | examples/toast/Cargo.toml | runtime |
-| cargo-path-dependency | todos | iced | examples/todos/Cargo.toml | runtime |
-| cargo-path-dependency | todos | iced_test | examples/todos/Cargo.toml | dev |
-| cargo-path-dependency | tour | iced | examples/tour/Cargo.toml | runtime |
-| cargo-path-dependency | url_handler | iced | examples/url_handler/Cargo.toml | runtime |
-| cargo-path-dependency | vectorial_text | iced | examples/vectorial_text/Cargo.toml | runtime |
-| cargo-path-dependency | websocket | iced | examples/websocket/Cargo.toml | runtime |
-| cargo-path-dependency | iced_futures | iced_core | futures/Cargo.toml | runtime |
-| cargo-path-dependency | iced_graphics | iced_core | graphics/Cargo.toml | runtime |
-| cargo-path-dependency | iced_graphics | iced_futures | graphics/Cargo.toml | runtime |
-| cargo-path-dependency | iced_highlighter | iced_core | highlighter/Cargo.toml | runtime |
-| cargo-path-dependency | iced_program | iced_graphics | program/Cargo.toml | runtime |
-| cargo-path-dependency | iced_program | iced_runtime | program/Cargo.toml | runtime |
-| cargo-path-dependency | iced_renderer | iced_graphics | renderer/Cargo.toml | runtime |
-| cargo-path-dependency | iced_renderer | iced_vello_cpu | renderer/Cargo.toml | runtime |
-| cargo-path-dependency | iced_renderer | iced_wgpu | renderer/Cargo.toml | runtime |
-| cargo-path-dependency | iced_runtime | iced_core | runtime/Cargo.toml | runtime |
-| cargo-path-dependency | iced_runtime | iced_futures | runtime/Cargo.toml | runtime |
-| cargo-path-dependency | iced_runtime | iced_selector | runtime/Cargo.toml | runtime |
-| cargo-path-dependency | iced_selector | iced_core | selector/Cargo.toml | runtime |
-| cargo-path-dependency | iced_test | iced_runtime | test/Cargo.toml | runtime |
-| cargo-path-dependency | iced_test | iced_program | test/Cargo.toml | runtime |
-| cargo-path-dependency | iced_test | iced_selector | test/Cargo.toml | runtime |
-| cargo-path-dependency | iced_test | iced_futures | test/Cargo.toml | runtime |
-| cargo-path-dependency | iced_test | iced_renderer | test/Cargo.toml | runtime |
-| cargo-path-dependency | iced_tester | iced_test | tester/Cargo.toml | runtime |
-| cargo-path-dependency | iced_tester | iced_widget | tester/Cargo.toml | runtime |
-| cargo-path-dependency | iced_vello_cpu | iced_debug | vello_cpu/Cargo.toml | runtime |
-| cargo-path-dependency | iced_vello_cpu | iced_graphics | vello_cpu/Cargo.toml | runtime |
-| cargo-path-dependency | iced_wgpu | iced_debug | wgpu/Cargo.toml | runtime |
-| cargo-path-dependency | iced_wgpu | iced_graphics | wgpu/Cargo.toml | runtime |
-| cargo-path-dependency | iced_widget | iced_renderer | widget/Cargo.toml | runtime |
-| cargo-path-dependency | iced_widget | iced_runtime | widget/Cargo.toml | runtime |
-| cargo-path-dependency | iced_widget | iced_highlighter | widget/Cargo.toml | runtime |
-| cargo-path-dependency | iced_widget | iced_test | widget/Cargo.toml | dev |
-| cargo-path-dependency | iced_widget | iced_widget | widget/Cargo.toml | dev |
-| cargo-path-dependency | iced_winit | iced_debug | winit/Cargo.toml | runtime |
-| cargo-path-dependency | iced_winit | iced_program | winit/Cargo.toml | runtime |
-| cargo-path-dependency | iced_winit | iced_runtime | winit/Cargo.toml | runtime |
+| kind | from | to | at | scope | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | iced | iced_debug | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_core | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_futures | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_renderer | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_runtime | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_widget | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_winit | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_devtools | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_tester | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_highlighter | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced | iced_test | Cargo.toml | dev | cargo-path-dependency |
+| dependency | iced | iced_wgpu | Cargo.toml | dev | cargo-path-dependency |
+| dependency | iced_beacon | iced_core | beacon/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_debug | iced_core | debug/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_debug | iced_futures | debug/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_debug | iced_beacon | debug/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_devtools | iced_debug | devtools/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_devtools | iced_widget | devtools/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_devtools | iced_program | devtools/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | arc | iced | examples/arc/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | bezier_tool | iced | examples/bezier_tool/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | changelog | iced | examples/changelog/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | checkbox | iced | examples/checkbox/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | clock | iced | examples/clock/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | color_palette | iced | examples/color_palette/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | combo_box | iced | examples/combo_box/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | component | iced | examples/component/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | counter | iced | examples/counter/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | counter | iced_test | examples/counter/Cargo.toml | dev | cargo-path-dependency |
+| dependency | custom_quad | iced | examples/custom_quad/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | custom_shader | iced | examples/custom_shader/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | custom_widget | iced | examples/custom_widget/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | delineate | iced | examples/delineate/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | download_progress | iced | examples/download_progress/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | editor | iced | examples/editor/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | events | iced | examples/events/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | exit | iced | examples/exit/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | ferris | iced | examples/ferris/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | gallery | iced | examples/gallery/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | game_of_life | iced | examples/game_of_life/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | geometry | iced | examples/geometry/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | gradient | iced | examples/gradient/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | integration | iced_winit | examples/integration/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | integration | iced_wgpu | examples/integration/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | integration | iced_widget | examples/integration/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | layout | iced | examples/layout/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | lazy | iced | examples/lazy/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | loading_spinners | iced | examples/loading_spinners/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | loupe | iced | examples/loupe/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | markdown | iced | examples/markdown/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | modal | iced | examples/modal/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | multi_window | iced | examples/multi_window/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | multitouch | iced | examples/multitouch/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | pane_grid | iced | examples/pane_grid/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | pick_list | iced | examples/pick_list/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | pokedex | iced | examples/pokedex/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | progress_bar | iced | examples/progress_bar/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | qr_code | iced | examples/qr_code/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | sandpiles | iced | examples/sandpiles/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | screenshot | iced | examples/screenshot/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | scrollable | iced | examples/scrollable/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | sierpinski_triangle | iced | examples/sierpinski_triangle/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | slider | iced | examples/slider/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | solar_system | iced | examples/solar_system/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | stopwatch | iced | examples/stopwatch/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | styling | iced | examples/styling/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | styling | iced_test | examples/styling/Cargo.toml | dev | cargo-path-dependency |
+| dependency | svg | iced | examples/svg/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | system_information | iced | examples/system_information/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | table | iced | examples/table/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | text | iced | examples/text/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | the_matrix | iced | examples/the_matrix/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | toast | iced | examples/toast/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | todos | iced | examples/todos/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | todos | iced_test | examples/todos/Cargo.toml | dev | cargo-path-dependency |
+| dependency | tour | iced | examples/tour/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | url_handler | iced | examples/url_handler/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | vectorial_text | iced | examples/vectorial_text/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | websocket | iced | examples/websocket/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_futures | iced_core | futures/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_graphics | iced_core | graphics/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_graphics | iced_futures | graphics/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_highlighter | iced_core | highlighter/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_program | iced_graphics | program/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_program | iced_runtime | program/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_renderer | iced_graphics | renderer/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_renderer | iced_vello_cpu | renderer/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_renderer | iced_wgpu | renderer/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_runtime | iced_core | runtime/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_runtime | iced_futures | runtime/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_runtime | iced_selector | runtime/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_selector | iced_core | selector/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_test | iced_runtime | test/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_test | iced_program | test/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_test | iced_selector | test/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_test | iced_futures | test/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_test | iced_renderer | test/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_tester | iced_test | tester/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_tester | iced_widget | tester/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_vello_cpu | iced_debug | vello_cpu/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_vello_cpu | iced_graphics | vello_cpu/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_wgpu | iced_debug | wgpu/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_wgpu | iced_graphics | wgpu/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_widget | iced_renderer | widget/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_widget | iced_runtime | widget/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_widget | iced_highlighter | widget/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_widget | iced_test | widget/Cargo.toml | dev | cargo-path-dependency |
+| dependency | iced_winit | iced_debug | winit/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_winit | iced_program | winit/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | iced_winit | iced_runtime | winit/Cargo.toml | runtime | cargo-path-dependency |
 
 ## 8. External services and projects
 

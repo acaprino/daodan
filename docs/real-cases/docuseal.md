@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 426 |
 | routes joined to callers | 139 |
 | external calls | 16 |
-| stores | 47 |
+| stores | 49 |
 | declared commands | 34 |
 | proposed commands | 1 |
 | environment variables | 85 |
@@ -2288,19 +2288,19 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | web | . | bundler | Gemfile | Gemfile.lock | ruby, markup | `[{"tool": "ruby", "version": "4.0.9", "declared_in": "Gemfile:5"}, {"tool": "ruby", "version": "4.0.9", "declared_in": "Dockerfile:1"}, {"tool": "bundler", "version": "4.0.3", "declared_in": "Gemfile.lock"}]` | rails, sidekiq, puma, devise, cancancan, hexapdf, ruby-vips, onnxruntime, turbo-rails, shakapacker, rspec, capybara, cuprite, rubocop, erb_lint, brakeman, docker | `{"command": "bundle exec puma -C /app/config/puma.rb --dir /app", "declared_in": "Dockerfile:108", "port": 3000}` | `{"command": "bundle exec rspec", "declared_in": ".github/workflows/ci.yml:169"}` | yes | DocuSeal Rails web app for creating, filling and signing PDF documents, with Sidekiq jobs and an API. |
-| docuseal | library | . | yarn | package.json | yarn.lock | javascript, vue, css | `[{"tool": "yarn", "version": "1.22.22", "declared_in": "package.json"}, {"tool": "node", "version": "20.19.0", "declared_in": ".github/workflows/ci.yml:65"}]` | vue, hotwire-turbo, github-catalyst, tailwind, daisyui, webpack, shakapacker, babel, sass, tiptap, codemirror, chart.js, eslint | `{"command": "bundle exec ./bin/shakapacker-dev-server", "declared_in": "Procfile.dev:2", "port": 3035}` |  | no | Vue, Turbo and Catalyst front end of DocuSeal (template builder, signing form, web components), bundled by Shakapacker and served by the Rails app. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | module | app | web | yes | . | bundler | Gemfile | Gemfile.lock | ruby, markup | `[{"tool": "ruby", "version": "4.0.9", "declared_in": "Gemfile:5"}, {"tool": "ruby", "version": "4.0.9", "declared_in": "Dockerfile:1"}, {"tool": "bundler", "version": "4.0.3", "declared_in": "Gemfile.lock"}]` | rails, sidekiq, puma, devise, cancancan, hexapdf, ruby-vips, onnxruntime, turbo-rails, shakapacker, rspec, capybara, cuprite, rubocop, erb_lint, brakeman, docker | `{"command": "bundle exec puma -C /app/config/puma.rb --dir /app", "declared_in": "Dockerfile:108", "port": 3000}` | `{"command": "bundle exec rspec", "declared_in": ".github/workflows/ci.yml:169"}` | DocuSeal Rails web app for creating, filling and signing PDF documents, with Sidekiq jobs and an API. |
+| docuseal | module | library |  | no | . | yarn | package.json | yarn.lock | javascript, vue, css | `[{"tool": "yarn", "version": "1.22.22", "declared_in": "package.json"}, {"tool": "node", "version": "20.19.0", "declared_in": ".github/workflows/ci.yml:65"}]` | vue, hotwire-turbo, github-catalyst, tailwind, daisyui, webpack, shakapacker, babel, sass, tiptap, codemirror, chart.js, eslint | `{"command": "bundle exec ./bin/shakapacker-dev-server", "declared_in": "Procfile.dev:2", "port": 3035}` |  | Vue, Turbo and Catalyst front end of DocuSeal (template builder, signing form, web components), bundled by Shakapacker and served by the Rails app. |
 
 ## 7. Edges between modules
 
 | kind | from | to | at | via |
 | --- | --- | --- | --- | --- |
-| serves the webpack bundle | . | docuseal | app/views/layouts/application.html.erb:14 | javascript_pack_tag of the packs rollbar, application, form and draw, compiled into public/packs |
-| builds | . | docuseal | config/shakapacker.yml:8 | shakapacker_precompile: rake assets:precompile compiles app/javascript |
-| http | docuseal | . | app/javascript/template_builder/builder.vue:3853 | same-origin fetch of the Rails routes; baseUrl is empty in the app and set when embedded |
-| reads sources | docuseal | . | tailwind.application.config.js:7 | Tailwind scans the ERB views for class names |
+| assets | .@bundler | docuseal | app/views/layouts/application.html.erb:14 | javascript_pack_tag of the packs rollbar, application, form and draw, compiled into public/packs |
+| build-dependency | .@bundler | docuseal | config/shakapacker.yml:8 | shakapacker_precompile: rake assets:precompile compiles app/javascript |
+| http | docuseal | .@bundler | app/javascript/template_builder/builder.vue:3853 | same-origin fetch of the Rails routes; baseUrl is empty in the app and set when embedded |
+| dependency | docuseal | .@bundler | tailwind.application.config.js:7 | Tailwind scans the ERB views for class names |
 
 ## 8. External services and projects
 
@@ -2333,337 +2333,337 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | module | method | path | handler | at | literal | served_by | only |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| . | GET | / | app/controllers/dashboard_controller.rb::DashboardController.index | config/routes.rb:12 | root 'dashboard#index' |  |  |
-| . | GET | /up |  | config/routes.rb:14 | get 'up' | rails/health#show (Rails) |  |
-| . | GET | /manifest | app/controllers/pwa_controller.rb | config/routes.rb:15 | get 'manifest' |  |  |
-| . | ANY | /letter_opener |  | config/routes.rb:4 | at: '/letter_opener' | LetterOpenerWeb::Engine (gem) | development |
-| . | ANY | /jobs |  | config/routes.rb:8 | '/jobs' | Sidekiq::Web (gem) | a signed-in administrator, not multitenant |
-| . | GET | /sign_in | app/controllers/sessions_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
-| . | POST | /sign_in | app/controllers/sessions_controller.rb::SessionsController.create | config/routes.rb:17 | devise_for :users |  |  |
-| . | DELETE | /sign_out | app/controllers/sessions_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
-| . | GET | /password/new | app/controllers/passwords_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
-| . | POST | /password | app/controllers/passwords_controller.rb::PasswordsController.create | config/routes.rb:17 | devise_for :users |  |  |
-| . | GET | /password/edit | app/controllers/passwords_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
-| . | PATCH | /password | app/controllers/passwords_controller.rb::PasswordsController.update | config/routes.rb:17 | devise_for :users |  |  |
-| . | PUT | /password | app/controllers/passwords_controller.rb::PasswordsController.update | config/routes.rb:17 | devise_for :users |  |  |
-| . | GET | /invitation | app/controllers/invitations_controller.rb | config/routes.rb:22 | get '' => :edit |  |  |
-| . | PATCH | /invitation | app/controllers/invitations_controller.rb::InvitationsController.update | config/routes.rb:21 | resource :invitation |  |  |
-| . | PUT | /invitation | app/controllers/invitations_controller.rb::InvitationsController.update | config/routes.rb:21 | resource :invitation |  |  |
-| . | GET | /api/user | app/controllers/api/users_controller.rb::Api::UsersController.show | config/routes.rb:27 | resource :user |  |  |
-| . | POST | /api/submitter_form_views | app/controllers/api/submitter_form_views_controller.rb::Api::SubmitterFormViewsController.create | config/routes.rb:28 | resources :submitter_form_views |  |  |
-| . | GET | /api/submitters | app/controllers/api/submitters_controller.rb::Api::SubmittersController.index | config/routes.rb:29 | resources :submitters |  |  |
-| . | GET | /api/submitters/:id | app/controllers/api/submitters_controller.rb::Api::SubmittersController.show | config/routes.rb:29 | resources :submitters |  |  |
-| . | PATCH | /api/submitters/:id | app/controllers/api/submitters_controller.rb::Api::SubmittersController.update | config/routes.rb:29 | resources :submitters |  |  |
-| . | PUT | /api/submitters/:id | app/controllers/api/submitters_controller.rb::Api::SubmittersController.update | config/routes.rb:29 | resources :submitters |  |  |
-| . | GET | /api/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.index | config/routes.rb:30 | resources :submissions |  |  |
-| . | POST | /api/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:30 | resources :submissions |  |  |
-| . | GET | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.show | config/routes.rb:30 | resources :submissions |  |  |
-| . | PATCH | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.update | config/routes.rb:30 | resources :submissions |  |  |
-| . | PUT | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.update | config/routes.rb:30 | resources :submissions |  |  |
-| . | DELETE | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.destroy | config/routes.rb:30 | resources :submissions |  |  |
-| . | GET | /api/submissions/:submission_id/documents | app/controllers/api/submission_documents_controller.rb::Api::SubmissionDocumentsController.index | config/routes.rb:31 | resources :documents |  |  |
-| . | POST | /api/submissions/init | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:33 | resources :init |  |  |
-| . | POST | /api/submissions/emails | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:34 | resources :emails |  |  |
-| . | GET | /api/templates | app/controllers/api/templates_controller.rb::Api::TemplatesController.index | config/routes.rb:37 | resources :templates |  |  |
-| . | GET | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.show | config/routes.rb:37 | resources :templates |  |  |
-| . | PATCH | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.update | config/routes.rb:37 | resources :templates |  |  |
-| . | PUT | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.update | config/routes.rb:37 | resources :templates |  |  |
-| . | DELETE | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.destroy | config/routes.rb:37 | resources :templates |  |  |
-| . | POST | /api/templates/:template_id/clone | app/controllers/api/templates_clone_controller.rb::Api::TemplatesCloneController.create | config/routes.rb:38 | resources :clone |  |  |
-| . | GET | /api/templates/:template_id/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.index | config/routes.rb:39 | resources :submissions |  |  |
-| . | POST | /api/templates/:template_id/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:39 | resources :submissions |  |  |
-| . | POST | /api/tools/merge | app/controllers/api/tools_controller.rb::Api::ToolsController.merge | config/routes.rb:42 | post :merge |  |  |
-| . | POST | /api/tools/verify | app/controllers/api/tools_controller.rb::Api::ToolsController.verify | config/routes.rb:43 | post :verify |  |  |
-| . | GET | /api/events/form/:type | app/controllers/api/form_events_controller.rb::Api::FormEventsController.index | config/routes.rb:46 | form/:type |  |  |
-| . | GET | /api/events/submission/:type | app/controllers/api/submission_events_controller.rb::Api::SubmissionEventsController.index | config/routes.rb:47 | submission/:type |  |  |
-| . | POST | /verify_pdf_signature | app/controllers/verify_pdf_signature_controller.rb::VerifyPdfSignatureController.create | config/routes.rb:51 | resources :verify_pdf_signature |  |  |
-| . | GET | /mfa_setup | app/controllers/mfa_setup_controller.rb::MfaSetupController.show | config/routes.rb:52 | resource :mfa_setup |  |  |
-| . | GET | /mfa_setup/new | app/controllers/mfa_setup_controller.rb::MfaSetupController.new | config/routes.rb:52 | resource :mfa_setup |  |  |
-| . | GET | /mfa_setup/edit | app/controllers/mfa_setup_controller.rb::MfaSetupController.edit | config/routes.rb:52 | resource :mfa_setup |  |  |
-| . | POST | /mfa_setup | app/controllers/mfa_setup_controller.rb::MfaSetupController.create | config/routes.rb:52 | resource :mfa_setup |  |  |
-| . | DELETE | /mfa_setup | app/controllers/mfa_setup_controller.rb::MfaSetupController.destroy | config/routes.rb:52 | resource :mfa_setup |  |  |
-| . | POST | /account_configs | app/controllers/account_configs_controller.rb::AccountConfigsController.create | config/routes.rb:53 | resources :account_configs |  |  |
-| . | DELETE | /account_configs/:id | app/controllers/account_configs_controller.rb::AccountConfigsController.destroy | config/routes.rb:53 | resources :account_configs |  |  |
-| . | POST | /account_custom_fields | app/controllers/account_custom_fields_controller.rb::AccountCustomFieldsController.create | config/routes.rb:54 | resources :account_custom_fields |  |  |
-| . | POST | /user_configs | app/controllers/user_configs_controller.rb::UserConfigsController.create | config/routes.rb:55 | resources :user_configs |  |  |
-| . | DELETE | /encrypted_user_configs/:id | app/controllers/encrypted_user_configs_controller.rb::EncryptedUserConfigsController.destroy | config/routes.rb:56 | resources :encrypted_user_configs |  |  |
-| . | POST | /timestamp_server | app/controllers/timestamp_server_controller.rb::TimestampServerController.create | config/routes.rb:57 | resources :timestamp_server |  | not multitenant |
-| . | GET | /dashboard | app/controllers/dashboard_controller.rb::DashboardController.index | config/routes.rb:58 | resources :dashboard |  |  |
-| . | GET | /search | app/controllers/search_controller.rb::SearchController.index | config/routes.rb:59 | resources :search |  |  |
-| . | GET | /setup | app/controllers/setup_controller.rb::SetupController.index | config/routes.rb:60 | resources :setup |  |  |
-| . | POST | /setup | app/controllers/setup_controller.rb::SetupController.create | config/routes.rb:60 | resources :setup |  |  |
-| . | GET | /newsletter | app/controllers/newsletters_controller.rb::NewslettersController.show | config/routes.rb:61 | resource :newsletter |  |  |
-| . | PATCH | /newsletter | app/controllers/newsletters_controller.rb::NewslettersController.update | config/routes.rb:61 | resource :newsletter |  |  |
-| . | PUT | /newsletter | app/controllers/newsletters_controller.rb::NewslettersController.update | config/routes.rb:61 | resource :newsletter |  |  |
-| . | GET | /users/new | app/controllers/users_controller.rb::UsersController.new | config/routes.rb:62 | resources :users |  |  |
-| . | POST | /users | app/controllers/users_controller.rb::UsersController.create | config/routes.rb:62 | resources :users |  |  |
-| . | GET | /users/:id/edit | app/controllers/users_controller.rb::UsersController.edit | config/routes.rb:62 | resources :users |  |  |
-| . | PATCH | /users/:id | app/controllers/users_controller.rb::UsersController.update | config/routes.rb:62 | resources :users |  |  |
-| . | PUT | /users/:id | app/controllers/users_controller.rb::UsersController.update | config/routes.rb:62 | resources :users |  |  |
-| . | DELETE | /users/:id | app/controllers/users_controller.rb::UsersController.destroy | config/routes.rb:62 | resources :users |  |  |
-| . | PATCH | /users/:user_id/send_reset_password | app/controllers/users_send_reset_password_controller.rb::UsersSendResetPasswordController.update | config/routes.rb:63 | resource :send_reset_password |  |  |
-| . | PUT | /users/:user_id/send_reset_password | app/controllers/users_send_reset_password_controller.rb::UsersSendResetPasswordController.update | config/routes.rb:63 | resource :send_reset_password |  |  |
-| . | GET | /user_signature/edit | app/controllers/user_signatures_controller.rb::UserSignaturesController.edit | config/routes.rb:65 | resource :user_signature |  |  |
-| . | PATCH | /user_signature | app/controllers/user_signatures_controller.rb::UserSignaturesController.update | config/routes.rb:65 | resource :user_signature |  |  |
-| . | PUT | /user_signature | app/controllers/user_signatures_controller.rb::UserSignaturesController.update | config/routes.rb:65 | resource :user_signature |  |  |
-| . | DELETE | /user_signature | app/controllers/user_signatures_controller.rb::UserSignaturesController.destroy | config/routes.rb:65 | resource :user_signature |  |  |
-| . | GET | /user_initials/edit | app/controllers/user_initials_controller.rb::UserInitialsController.edit | config/routes.rb:66 | resource :user_initials |  |  |
-| . | PATCH | /user_initials | app/controllers/user_initials_controller.rb::UserInitialsController.update | config/routes.rb:66 | resource :user_initials |  |  |
-| . | PUT | /user_initials | app/controllers/user_initials_controller.rb::UserInitialsController.update | config/routes.rb:66 | resource :user_initials |  |  |
-| . | DELETE | /user_initials | app/controllers/user_initials_controller.rb::UserInitialsController.destroy | config/routes.rb:66 | resource :user_initials |  |  |
-| . | GET | /submissions/archived | app/controllers/submissions_archived_controller.rb::SubmissionsArchivedController.index | config/routes.rb:67 | submissions/archived |  |  |
-| . | GET | /submissions | app/controllers/submissions_dashboard_controller.rb::SubmissionsDashboardController.index | config/routes.rb:68 | resources :submissions |  |  |
-| . | GET | /submissions/:id | app/controllers/submissions_controller.rb::SubmissionsController.show | config/routes.rb:69 | resources :submissions |  |  |
-| . | DELETE | /submissions/:id | app/controllers/submissions_controller.rb::SubmissionsController.destroy | config/routes.rb:69 | resources :submissions |  |  |
-| . | POST | /submissions/:submission_id/unarchive | app/controllers/submissions_unarchive_controller.rb::SubmissionsUnarchiveController.create | config/routes.rb:70 | resources :unarchive |  |  |
-| . | GET | /submissions/:submission_id/events | app/controllers/submission_events_controller.rb::SubmissionEventsController.index | config/routes.rb:71 | resources :events |  |  |
-| . | GET | /submissions/:submission_id/download | app/controllers/submissions_download_controller.rb::SubmissionsDownloadController.index | config/routes.rb:72 | resources :download |  |  |
-| . | POST | /submissions/:submission_id/resend_email | app/controllers/submissions_resend_email_controller.rb::SubmissionsResendEmailController.create | config/routes.rb:73 | resources :resend_email |  |  |
-| . | GET | /submissions/:id/:tab | app/controllers/submissions_controller.rb::SubmissionsController.show | config/routes.rb:74 | :tab |  |  |
-| . | GET | /submitters/:id/edit | app/controllers/submitters_controller.rb::SubmittersController.edit | config/routes.rb:76 | resources :submitters |  |  |
-| . | PATCH | /submitters/:id | app/controllers/submitters_controller.rb::SubmittersController.update | config/routes.rb:76 | resources :submitters |  |  |
-| . | PUT | /submitters/:id | app/controllers/submitters_controller.rb::SubmittersController.update | config/routes.rb:76 | resources :submitters |  |  |
-| . | GET | /console_redirect | app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index | config/routes.rb:77 | resources :console_redirect |  |  |
-| . | GET | /upgrade | app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index | config/routes.rb:78 | resources :upgrade |  |  |
-| . | GET | /manage | app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index | config/routes.rb:79 | resources :manage |  |  |
-| . | POST | /testing_account | app/controllers/testing_accounts_controller.rb::TestingAccountsController.create | config/routes.rb:80 | resource :testing_account |  |  |
-| . | DELETE | /testing_account | app/controllers/testing_accounts_controller.rb::TestingAccountsController.destroy | config/routes.rb:80 | resource :testing_account |  |  |
-| . | GET | /testing_api_settings | app/controllers/testing_api_settings_controller.rb::TestingApiSettingsController.index | config/routes.rb:81 | resources :testing_api_settings |  |  |
-| . | GET | /submitters_autocomplete | app/controllers/submitters_autocomplete_controller.rb::SubmittersAutocompleteController.index | config/routes.rb:82 | resources :submitters_autocomplete |  |  |
-| . | PATCH | /submitters_resubmit/:id | app/controllers/submitters_resubmit_controller.rb::SubmittersResubmitController.update | config/routes.rb:83 | resources :submitters_resubmit |  |  |
-| . | PUT | /submitters_resubmit/:id | app/controllers/submitters_resubmit_controller.rb::SubmittersResubmitController.update | config/routes.rb:83 | resources :submitters_resubmit |  |  |
-| . | GET | /template_folders_autocomplete | app/controllers/template_folders_autocomplete_controller.rb::TemplateFoldersAutocompleteController.index | config/routes.rb:84 | resources :template_folders_autocomplete |  |  |
-| . | GET | /webhook_secret/:id | app/controllers/webhook_secret_controller.rb::WebhookSecretController.show | config/routes.rb:85 | resources :webhook_secret |  |  |
-| . | PATCH | /webhook_secret/:id | app/controllers/webhook_secret_controller.rb::WebhookSecretController.update | config/routes.rb:85 | resources :webhook_secret |  |  |
-| . | PUT | /webhook_secret/:id | app/controllers/webhook_secret_controller.rb::WebhookSecretController.update | config/routes.rb:85 | resources :webhook_secret |  |  |
-| . | GET | /webhook_hmac/:id | app/controllers/webhook_hmac_controller.rb::WebhookHmacController.show | config/routes.rb:86 | resources :webhook_hmac |  |  |
-| . | PATCH | /webhook_preferences/:id | app/controllers/webhook_preferences_controller.rb::WebhookPreferencesController.update | config/routes.rb:87 | resources :webhook_preferences |  |  |
-| . | PUT | /webhook_preferences/:id | app/controllers/webhook_preferences_controller.rb::WebhookPreferencesController.update | config/routes.rb:87 | resources :webhook_preferences |  |  |
-| . | POST | /templates_upload | app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.create | config/routes.rb:88 | resource :templates_upload |  |  |
-| . | GET | /new | app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.show | config/routes.rb:90 | path: 'new' |  | a signed-in user |
-| . | GET | /templates/archived | app/controllers/templates_archived_controller.rb::TemplatesArchivedController.index | config/routes.rb:92 | templates/archived |  |  |
-| . | GET | /templates/shared | app/controllers/templates_shared_controller.rb::TemplatesSharedController.index | config/routes.rb:93 | templates/shared |  |  |
-| . | GET | /folders/:id | app/controllers/template_folders_controller.rb::TemplateFoldersController.show | config/routes.rb:94 | resources :folders |  |  |
-| . | GET | /folders/:id/edit | app/controllers/template_folders_controller.rb::TemplateFoldersController.edit | config/routes.rb:94 | resources :folders |  |  |
-| . | PATCH | /folders/:id | app/controllers/template_folders_controller.rb::TemplateFoldersController.update | config/routes.rb:94 | resources :folders |  |  |
-| . | PUT | /folders/:id | app/controllers/template_folders_controller.rb::TemplateFoldersController.update | config/routes.rb:94 | resources :folders |  |  |
-| . | POST | /template_sharings_testing | app/controllers/template_sharings_testing_controller.rb::TemplateSharingsTestingController.create | config/routes.rb:95 | resources :template_sharings_testing |  |  |
-| . | GET | /templates | app/controllers/templates_dashboard_controller.rb::TemplatesDashboardController.index | config/routes.rb:96 | resources :templates |  |  |
-| . | GET | /submissions_filters/:name | app/controllers/submissions_filters_controller.rb::SubmissionsFiltersController.show | config/routes.rb:97 | resources :submissions_filters |  |  |
-| . | GET | /templates/new | app/controllers/templates_controller.rb::TemplatesController.new | config/routes.rb:98 | resources :templates |  |  |
-| . | POST | /templates | app/controllers/templates_controller.rb::TemplatesController.create | config/routes.rb:98 | resources :templates |  |  |
-| . | GET | /templates/:id/edit | app/controllers/templates_controller.rb::TemplatesController.edit | config/routes.rb:98 | resources :templates |  |  |
-| . | PATCH | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.update | config/routes.rb:98 | resources :templates |  |  |
-| . | PUT | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.update | config/routes.rb:98 | resources :templates |  |  |
-| . | GET | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.show | config/routes.rb:98 | resources :templates |  |  |
-| . | DELETE | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.destroy | config/routes.rb:98 | resources :templates |  |  |
-| . | GET | /templates/:template_id/clone/new | app/controllers/templates_clone_controller.rb::TemplatesCloneController.new | config/routes.rb:99 | resources :clone |  |  |
-| . | POST | /templates/:template_id/clone | app/controllers/templates_clone_controller.rb::TemplatesCloneController.create | config/routes.rb:99 | resources :clone |  |  |
-| . | GET | /templates/:template_id/debug | app/controllers/templates_debug_controller.rb::TemplatesDebugController.show | config/routes.rb:100 | resource :debug |  | development |
-| . | GET | /templates/:template_id/documents | app/controllers/template_documents_controller.rb::TemplateDocumentsController.index | config/routes.rb:101 | resources :documents |  |  |
-| . | POST | /templates/:template_id/documents | app/controllers/template_documents_controller.rb::TemplateDocumentsController.create | config/routes.rb:101 | resources :documents |  |  |
-| . | POST | /templates/:template_id/documents_modify | app/controllers/template_documents_modify_controller.rb::TemplateDocumentsModifyController.create | config/routes.rb:102 | resources :documents_modify |  |  |
-| . | GET | /templates/:template_id/documents_page_objects | app/controllers/template_documents_page_objects_controller.rb::TemplateDocumentsPageObjectsController.index | config/routes.rb:103 | resources :documents_page_objects |  |  |
-| . | GET | /templates/:template_id/documents_crop | app/controllers/template_documents_crop_controller.rb::TemplateDocumentsCropController.index | config/routes.rb:104 | resources :documents_crop |  |  |
-| . | POST | /templates/:template_id/documents_crop | app/controllers/template_documents_crop_controller.rb::TemplateDocumentsCropController.create | config/routes.rb:104 | resources :documents_crop |  |  |
-| . | POST | /templates/:template_id/clone_and_replace | app/controllers/templates_clone_and_replace_controller.rb::TemplatesCloneAndReplaceController.create | config/routes.rb:105 | resources :clone_and_replace |  |  |
-| . | POST | /templates/:template_id/detect_fields | app/controllers/templates_detect_fields_controller.rb::TemplatesDetectFieldsController.create | config/routes.rb:106 | resources :detect_fields |  | not multitenant |
-| . | POST | /templates/:template_id/restore | app/controllers/templates_restore_controller.rb::TemplatesRestoreController.create | config/routes.rb:107 | resources :restore |  |  |
-| . | GET | /templates/:template_id/archived | app/controllers/templates_archived_submissions_controller.rb::TemplatesArchivedSubmissionsController.index | config/routes.rb:108 | resources :archived |  |  |
-| . | GET | /templates/:template_id/submissions/new | app/controllers/submissions_controller.rb::SubmissionsController.new | config/routes.rb:109 | resources :submissions |  |  |
-| . | POST | /templates/:template_id/submissions | app/controllers/submissions_controller.rb::SubmissionsController.create | config/routes.rb:109 | resources :submissions |  |  |
-| . | GET | /templates/:template_id/folder/edit | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.edit | config/routes.rb:110 | resource :folder |  |  |
-| . | PATCH | /templates/:template_id/folder | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.update | config/routes.rb:110 | resource :folder |  |  |
-| . | PUT | /templates/:template_id/folder | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.update | config/routes.rb:110 | resource :folder |  |  |
-| . | GET | /templates/:template_id/preview | app/controllers/templates_preview_controller.rb::TemplatesPreviewController.show | config/routes.rb:111 | resource :preview |  |  |
-| . | GET | /templates/:template_id/form | app/controllers/templates_form_preview_controller.rb::TemplatesFormPreviewController.show | config/routes.rb:112 | resource :form |  |  |
-| . | GET | /templates/:template_id/code_modal | app/controllers/templates_code_modal_controller.rb::TemplatesCodeModalController.show | config/routes.rb:113 | resource :code_modal |  |  |
-| . | GET | /templates/:template_id/preferences | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.show | config/routes.rb:114 | resource :preferences |  |  |
-| . | POST | /templates/:template_id/preferences | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create | config/routes.rb:114 | resource :preferences |  |  |
-| . | DELETE | /templates/:template_id/preferences | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.destroy | config/routes.rb:114 | resource :preferences |  |  |
-| . | GET | /templates/:template_id/versions | app/controllers/templates_versions_controller.rb::TemplatesVersionsController.index | config/routes.rb:115 | resources :versions |  |  |
-| . | GET | /templates/:template_id/versions/:id | app/controllers/templates_versions_controller.rb::TemplatesVersionsController.show | config/routes.rb:115 | resources :versions |  |  |
-| . | POST | /templates/:template_id/versions | app/controllers/templates_versions_controller.rb::TemplatesVersionsController.create | config/routes.rb:115 | resources :versions |  |  |
-| . | GET | /templates/:template_id/share_link | app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.show | config/routes.rb:116 | resource :share_link |  |  |
-| . | POST | /templates/:template_id/share_link | app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.create | config/routes.rb:116 | resource :share_link |  |  |
-| . | GET | /templates/:template_id/share_link_qr | app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show | config/routes.rb:117 | resource :share_link_qr |  |  |
-| . | POST | /templates/:template_id/recipients | app/controllers/templates_recipients_controller.rb::TemplatesRecipientsController.create | config/routes.rb:118 | resources :recipients |  |  |
-| . | POST | /templates/:template_id/prefillable_fields | app/controllers/templates_prefillable_fields_controller.rb::TemplatesPrefillableFieldsController.create | config/routes.rb:119 | resources :prefillable_fields |  |  |
-| . | GET | /templates/:template_id/submissions_export | app/controllers/submissions_export_controller.rb::SubmissionsExportController.index | config/routes.rb:120 | resources :submissions_export |  |  |
-| . | GET | /templates/:template_id/submissions_export/new | app/controllers/submissions_export_controller.rb::SubmissionsExportController.new | config/routes.rb:120 | resources :submissions_export |  |  |
-| . | GET | /preview/:signed_key/:id | app/controllers/preview_document_page_controller.rb::PreviewDocumentPageController.show | config/routes.rb:122 | /preview/:signed_key |  |  |
-| . | GET | /file/:signed_uuid/*filename | app/controllers/api/active_storage_blobs_proxy_controller.rb::Api::ActiveStorageBlobsProxyController.show | config/routes.rb:123 |  |  |  |
-| . | GET | /blobs_proxy/:signed_uuid/*filename | app/controllers/api/active_storage_blobs_proxy_controller.rb::Api::ActiveStorageBlobsProxyController.show | config/routes.rb:125 |  |  |  |
-| . | GET | /disk/:encoded_key/*filename |  | config/routes.rb:129 |  | active_storage/disk#show (Active Storage) | not multitenant, or a local environment |
-| . | GET | /d/:slug | app/controllers/start_form_controller.rb::StartFormController.show | config/routes.rb:134 | resources :start_form |  |  |
-| . | PATCH | /d/:slug | app/controllers/start_form_controller.rb::StartFormController.update | config/routes.rb:134 | resources :start_form |  |  |
-| . | PUT | /d/:slug | app/controllers/start_form_controller.rb::StartFormController.update | config/routes.rb:134 | resources :start_form |  |  |
-| . | GET | /d/:start_form_slug/completed | app/controllers/start_form_controller.rb::StartFormController.completed | config/routes.rb:135 | get :completed |  |  |
-| . | PATCH | /resubmit_form | app/controllers/start_form_resubmit_controller.rb::StartFormResubmitController.update | config/routes.rb:138 | resource :resubmit_form |  |  |
-| . | PUT | /resubmit_form | app/controllers/start_form_resubmit_controller.rb::StartFormResubmitController.update | config/routes.rb:138 | resource :resubmit_form |  |  |
-| . | PATCH | /start_form_self/:id | app/controllers/start_form_self_controller.rb::StartFormSelfController.update | config/routes.rb:139 | resources :start_form_self |  |  |
-| . | PUT | /start_form_self/:id | app/controllers/start_form_self_controller.rb::StartFormSelfController.update | config/routes.rb:139 | resources :start_form_self |  |  |
-| . | POST | /submit_form_email_2fa | app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.create | config/routes.rb:140 | resource :submit_form_email_2fa |  |  |
-| . | PATCH | /submit_form_email_2fa | app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.update | config/routes.rb:140 | resource :submit_form_email_2fa |  |  |
-| . | PUT | /submit_form_email_2fa | app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.update | config/routes.rb:140 | resource :submit_form_email_2fa |  |  |
-| . | POST | /start_form_email_2fa_send | app/controllers/start_form_email_2fa_send_controller.rb::StartFormEmail2faSendController.create | config/routes.rb:141 | resources :start_form_email_2fa_send |  |  |
-| . | GET | /success | app/controllers/submit_form_controller.rb::SubmitFormController.success | config/routes.rb:144 | get :success |  |  |
-| . | GET | /s/:slug | app/controllers/submit_form_controller.rb::SubmitFormController.show | config/routes.rb:147 | path: 's', param: 'slug' |  |  |
-| . | PATCH | /s/:slug | app/controllers/submit_form_controller.rb::SubmitFormController.update | config/routes.rb:147 | path: 's', param: 'slug' |  |  |
-| . | PUT | /s/:slug | app/controllers/submit_form_controller.rb::SubmitFormController.update | config/routes.rb:147 | path: 's', param: 'slug' |  |  |
-| . | GET | /s/:submit_form_slug/values | app/controllers/submit_form_values_controller.rb::SubmitFormValuesController.index | config/routes.rb:148 | resources :values |  |  |
-| . | GET | /s/:submit_form_slug/download | app/controllers/submit_form_download_controller.rb::SubmitFormDownloadController.index | config/routes.rb:149 | resources :download |  |  |
-| . | GET | /s/:submit_form_slug/documents | app/controllers/submit_form_completed_download_controller.rb::SubmitFormCompletedDownloadController.index | config/routes.rb:150 | resources :documents |  |  |
-| . | POST | /s/:submit_form_slug/decline | app/controllers/submit_form_decline_controller.rb::SubmitFormDeclineController.create | config/routes.rb:151 | resources :decline |  |  |
-| . | POST | /s/:submit_form_slug/delegate | app/controllers/submit_form_delegate_controller.rb::SubmitFormDelegateController.create | config/routes.rb:152 | resources :delegate |  |  |
-| . | POST | /s/:submit_form_slug/invite | app/controllers/submit_form_invite_controller.rb::SubmitFormInviteController.create | config/routes.rb:153 | resources :invite |  |  |
-| . | GET | /s/:submit_form_slug/metadata | app/controllers/submit_form_metadata_controller.rb::SubmitFormMetadataController.index | config/routes.rb:154 | resources :metadata |  |  |
-| . | POST | /s/:submit_form_slug/click_email | app/controllers/submit_form_click_email_controller.rb::SubmitFormClickEmailController.create | config/routes.rb:155 | resource :click_email |  |  |
-| . | POST | /s/:submit_form_slug/view | app/controllers/submit_form_view_controller.rb::SubmitFormViewController.create | config/routes.rb:156 | resources :view |  |  |
-| . | POST | /s/:submit_form_slug/upload | app/controllers/submit_form_upload_controller.rb::SubmitFormUploadController.create | config/routes.rb:157 | resources :upload |  |  |
-| . | POST | /s/:submit_form_slug/prefill_attachments | app/controllers/submit_form_prefill_attachments_controller.rb::SubmitFormPrefillAttachmentsController.create | config/routes.rb:158 | resources :prefill_attachments |  |  |
-| . | GET | /s/:submit_form_slug/debug | app/controllers/submissions_debug_controller.rb::SubmissionsDebugController.index | config/routes.rb:159 | resources :debug |  | development |
-| . | GET | /s/:submit_form_slug/completed | app/controllers/submit_form_controller.rb::SubmitFormController.completed | config/routes.rb:160 | get :completed |  |  |
-| . | GET | /s/:submit_form_slug/delegated | app/controllers/submit_form_controller.rb::SubmitFormController.delegated | config/routes.rb:161 | get :delegated |  |  |
-| . | GET | /p/:slug | app/controllers/submit_form_draw_signature_controller.rb::SubmitFormDrawSignatureController.show | config/routes.rb:164 | path: 'p' |  |  |
-| . | GET | /e/:slug | app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.show | config/routes.rb:166 | path: 'e' |  |  |
-| . | GET | /e/:submissions_preview_slug/completed | app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.completed | config/routes.rb:167 | get :completed |  |  |
-| . | GET | /e/:submissions_preview_slug/download | app/controllers/submissions_preview_download_controller.rb::SubmissionsPreviewDownloadController.index | config/routes.rb:168 | resources :download |  |  |
-| . | POST | /send_submission_email | app/controllers/send_submission_email_controller.rb::SendSubmissionEmailController.create | config/routes.rb:171 | resources :send_submission_email |  |  |
-| . | GET | /submitters/:submitter_id/download | app/controllers/submitters_download_controller.rb::SubmittersDownloadController.index | config/routes.rb:174 | resources :download |  | a numeric id |
-| . | POST | /submitters/:submitter_id/send_email | app/controllers/submitters_send_email_controller.rb::SubmittersSendEmailController.create | config/routes.rb:175 | resources :send_email |  |  |
-| . | GET | /submitters/:submitter_slug/download | app/controllers/submit_form_completed_download_controller.rb::SubmitFormCompletedDownloadController.index | config/routes.rb:179 | resources :download |  |  |
-| . | GET | /settings | app/controllers/settings_controller.rb::SettingsController.index | config/routes.rb:182 | resources :settings |  |  |
-| . | GET | /settings/storage | app/controllers/storage_settings_controller.rb::StorageSettingsController.index | config/routes.rb:186 | resources :storage |  | not multitenant |
-| . | POST | /settings/storage | app/controllers/storage_settings_controller.rb::StorageSettingsController.create | config/routes.rb:186 | resources :storage |  | not multitenant |
-| . | POST | /settings/search_entries_reindex | app/controllers/search_entries_reindex_controller.rb::SearchEntriesReindexController.create | config/routes.rb:187 | resources :search_entries_reindex |  | not multitenant |
-| . | GET | /settings/sms | app/controllers/sms_settings_controller.rb::SmsSettingsController.index | config/routes.rb:188 | resources :sms |  | not multitenant |
-| . | GET | /settings/mcp | app/controllers/mcp_settings_controller.rb::McpSettingsController.index | config/routes.rb:189 | resources :mcp |  | not multitenant |
-| . | GET | /settings/mcp/new | app/controllers/mcp_settings_controller.rb | config/routes.rb:189 | resources :mcp |  | not multitenant |
-| . | POST | /settings/mcp | app/controllers/mcp_settings_controller.rb::McpSettingsController.create | config/routes.rb:189 | resources :mcp |  | not multitenant |
-| . | DELETE | /settings/mcp/:id | app/controllers/mcp_settings_controller.rb::McpSettingsController.destroy | config/routes.rb:189 | resources :mcp |  | not multitenant |
-| . | GET | /settings/api | app/controllers/api_settings_controller.rb::ApiSettingsController.index | config/routes.rb:192 | resources :api |  | demo or not multitenant |
-| . | POST | /settings/api | app/controllers/api_settings_controller.rb::ApiSettingsController.create | config/routes.rb:192 | resources :api |  | demo or not multitenant |
-| . | GET | /settings/reveal_access_token | app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.show | config/routes.rb:193 | resource :reveal_access_token |  | demo or not multitenant |
-| . | POST | /settings/reveal_access_token | app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.create | config/routes.rb:193 | resource :reveal_access_token |  | demo or not multitenant |
-| . | GET | /settings/email | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.index | config/routes.rb:195 | resources :email |  |  |
-| . | POST | /settings/email | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.create | config/routes.rb:195 | resources :email |  |  |
-| . | DELETE | /settings/email/:id | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.destroy | config/routes.rb:195 | resources :email |  |  |
-| . | GET | /settings/sso | app/controllers/sso_settings_controller.rb::SsoSettingsController.index | config/routes.rb:196 | resources :sso |  |  |
-| . | GET | /settings/notifications | app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.index | config/routes.rb:197 | resources :notifications |  |  |
-| . | POST | /settings/notifications | app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.create | config/routes.rb:197 | resources :notifications |  |  |
-| . | GET | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.show | config/routes.rb:198 | resource :esign |  |  |
-| . | GET | /settings/esign/new | app/controllers/esign_settings_controller.rb::EsignSettingsController.new | config/routes.rb:198 | resource :esign |  |  |
-| . | POST | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.create | config/routes.rb:198 | resource :esign |  |  |
-| . | PATCH | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.update | config/routes.rb:198 | resource :esign |  |  |
-| . | PUT | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.update | config/routes.rb:198 | resource :esign |  |  |
-| . | DELETE | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.destroy | config/routes.rb:198 | resource :esign |  |  |
-| . | GET | /settings/users | app/controllers/users_controller.rb::UsersController.index | config/routes.rb:199 | resources :users |  |  |
-| . | GET | /settings/users/:status | app/controllers/users_controller.rb::UsersController.index | config/routes.rb:200 | users/:status |  |  |
-| . | GET | /settings/personalization | app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.show | config/routes.rb:204 | resource :personalization |  |  |
-| . | POST | /settings/personalization | app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create | config/routes.rb:204 | resource :personalization |  |  |
-| . | GET | /settings/webhooks | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.index | config/routes.rb:205 | resources :webhooks |  |  |
-| . | GET | /settings/webhooks/new | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.new | config/routes.rb:205 | resources :webhooks |  |  |
-| . | POST | /settings/webhooks | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.create | config/routes.rb:205 | resources :webhooks |  |  |
-| . | GET | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.show | config/routes.rb:205 | resources :webhooks |  |  |
-| . | PATCH | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update | config/routes.rb:205 | resources :webhooks |  |  |
-| . | PUT | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update | config/routes.rb:205 | resources :webhooks |  |  |
-| . | DELETE | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.destroy | config/routes.rb:205 | resources :webhooks |  |  |
-| . | POST | /settings/webhooks/:webhook_id/resend | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.resend | config/routes.rb:206 | post :resend |  |  |
-| . | GET | /settings/webhooks/:webhook_id/events/:id | app/controllers/webhook_events_controller.rb::WebhookEventsController.show | config/routes.rb:208 | resources :events |  |  |
-| . | POST | /settings/webhooks/:webhook_id/events/:id/resend | app/controllers/webhook_events_controller.rb::WebhookEventsController.resend | config/routes.rb:209 | post :resend |  |  |
-| . | POST | /settings/webhooks/:webhook_id/events/:id/refresh | app/controllers/webhook_events_controller.rb::WebhookEventsController.refresh | config/routes.rb:210 | post :refresh |  |  |
-| . | GET | /settings/account | app/controllers/accounts_controller.rb::AccountsController.show | config/routes.rb:213 | resource :account |  |  |
-| . | PATCH | /settings/account | app/controllers/accounts_controller.rb::AccountsController.update | config/routes.rb:213 | resource :account |  |  |
-| . | PUT | /settings/account | app/controllers/accounts_controller.rb::AccountsController.update | config/routes.rb:213 | resource :account |  |  |
-| . | DELETE | /settings/account | app/controllers/accounts_controller.rb::AccountsController.destroy | config/routes.rb:213 | resource :account |  |  |
-| . | GET | /settings/profile | app/controllers/profile_controller.rb::ProfileController.index | config/routes.rb:214 | resources :profile |  |  |
-| . | PATCH | /settings/profile/update_contact | app/controllers/profile_controller.rb::ProfileController.update_contact | config/routes.rb:216 | patch :update_contact |  |  |
-| . | PATCH | /settings/profile/update_password | app/controllers/profile_controller.rb::ProfileController.update_password | config/routes.rb:217 | patch :update_password |  |  |
-| . | GET | /mcp | app/controllers/mcp_controller.rb::McpController.call | config/routes.rb:223 |  |  |  |
-| . | POST | /mcp | app/controllers/mcp_controller.rb::McpController.call | config/routes.rb:223 |  |  |  |
-| . | GET | /js/:filename | app/controllers/embed_scripts_controller.rb::EmbedScriptsController.show | config/routes.rb:225 |  |  |  |
+| .@bundler | GET | / | app/controllers/dashboard_controller.rb::DashboardController.index | config/routes.rb:12 | root 'dashboard#index' |  |  |
+| .@bundler | GET | /up |  | config/routes.rb:14 | get 'up' | rails/health#show (Rails) |  |
+| .@bundler | GET | /manifest | app/controllers/pwa_controller.rb | config/routes.rb:15 | get 'manifest' |  |  |
+| .@bundler | ANY | /letter_opener |  | config/routes.rb:4 | at: '/letter_opener' | LetterOpenerWeb::Engine (gem) | development |
+| .@bundler | ANY | /jobs |  | config/routes.rb:8 | '/jobs' | Sidekiq::Web (gem) | a signed-in administrator, not multitenant |
+| .@bundler | GET | /sign_in | app/controllers/sessions_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | POST | /sign_in | app/controllers/sessions_controller.rb::SessionsController.create | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | DELETE | /sign_out | app/controllers/sessions_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | GET | /password/new | app/controllers/passwords_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | POST | /password | app/controllers/passwords_controller.rb::PasswordsController.create | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | GET | /password/edit | app/controllers/passwords_controller.rb | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | PATCH | /password | app/controllers/passwords_controller.rb::PasswordsController.update | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | PUT | /password | app/controllers/passwords_controller.rb::PasswordsController.update | config/routes.rb:17 | devise_for :users |  |  |
+| .@bundler | GET | /invitation | app/controllers/invitations_controller.rb | config/routes.rb:22 | get '' => :edit |  |  |
+| .@bundler | PATCH | /invitation | app/controllers/invitations_controller.rb::InvitationsController.update | config/routes.rb:21 | resource :invitation |  |  |
+| .@bundler | PUT | /invitation | app/controllers/invitations_controller.rb::InvitationsController.update | config/routes.rb:21 | resource :invitation |  |  |
+| .@bundler | GET | /api/user | app/controllers/api/users_controller.rb::Api::UsersController.show | config/routes.rb:27 | resource :user |  |  |
+| .@bundler | POST | /api/submitter_form_views | app/controllers/api/submitter_form_views_controller.rb::Api::SubmitterFormViewsController.create | config/routes.rb:28 | resources :submitter_form_views |  |  |
+| .@bundler | GET | /api/submitters | app/controllers/api/submitters_controller.rb::Api::SubmittersController.index | config/routes.rb:29 | resources :submitters |  |  |
+| .@bundler | GET | /api/submitters/:id | app/controllers/api/submitters_controller.rb::Api::SubmittersController.show | config/routes.rb:29 | resources :submitters |  |  |
+| .@bundler | PATCH | /api/submitters/:id | app/controllers/api/submitters_controller.rb::Api::SubmittersController.update | config/routes.rb:29 | resources :submitters |  |  |
+| .@bundler | PUT | /api/submitters/:id | app/controllers/api/submitters_controller.rb::Api::SubmittersController.update | config/routes.rb:29 | resources :submitters |  |  |
+| .@bundler | GET | /api/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.index | config/routes.rb:30 | resources :submissions |  |  |
+| .@bundler | POST | /api/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:30 | resources :submissions |  |  |
+| .@bundler | GET | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.show | config/routes.rb:30 | resources :submissions |  |  |
+| .@bundler | PATCH | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.update | config/routes.rb:30 | resources :submissions |  |  |
+| .@bundler | PUT | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.update | config/routes.rb:30 | resources :submissions |  |  |
+| .@bundler | DELETE | /api/submissions/:id | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.destroy | config/routes.rb:30 | resources :submissions |  |  |
+| .@bundler | GET | /api/submissions/:submission_id/documents | app/controllers/api/submission_documents_controller.rb::Api::SubmissionDocumentsController.index | config/routes.rb:31 | resources :documents |  |  |
+| .@bundler | POST | /api/submissions/init | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:33 | resources :init |  |  |
+| .@bundler | POST | /api/submissions/emails | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:34 | resources :emails |  |  |
+| .@bundler | GET | /api/templates | app/controllers/api/templates_controller.rb::Api::TemplatesController.index | config/routes.rb:37 | resources :templates |  |  |
+| .@bundler | GET | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.show | config/routes.rb:37 | resources :templates |  |  |
+| .@bundler | PATCH | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.update | config/routes.rb:37 | resources :templates |  |  |
+| .@bundler | PUT | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.update | config/routes.rb:37 | resources :templates |  |  |
+| .@bundler | DELETE | /api/templates/:id | app/controllers/api/templates_controller.rb::Api::TemplatesController.destroy | config/routes.rb:37 | resources :templates |  |  |
+| .@bundler | POST | /api/templates/:template_id/clone | app/controllers/api/templates_clone_controller.rb::Api::TemplatesCloneController.create | config/routes.rb:38 | resources :clone |  |  |
+| .@bundler | GET | /api/templates/:template_id/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.index | config/routes.rb:39 | resources :submissions |  |  |
+| .@bundler | POST | /api/templates/:template_id/submissions | app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create | config/routes.rb:39 | resources :submissions |  |  |
+| .@bundler | POST | /api/tools/merge | app/controllers/api/tools_controller.rb::Api::ToolsController.merge | config/routes.rb:42 | post :merge |  |  |
+| .@bundler | POST | /api/tools/verify | app/controllers/api/tools_controller.rb::Api::ToolsController.verify | config/routes.rb:43 | post :verify |  |  |
+| .@bundler | GET | /api/events/form/:type | app/controllers/api/form_events_controller.rb::Api::FormEventsController.index | config/routes.rb:46 | form/:type |  |  |
+| .@bundler | GET | /api/events/submission/:type | app/controllers/api/submission_events_controller.rb::Api::SubmissionEventsController.index | config/routes.rb:47 | submission/:type |  |  |
+| .@bundler | POST | /verify_pdf_signature | app/controllers/verify_pdf_signature_controller.rb::VerifyPdfSignatureController.create | config/routes.rb:51 | resources :verify_pdf_signature |  |  |
+| .@bundler | GET | /mfa_setup | app/controllers/mfa_setup_controller.rb::MfaSetupController.show | config/routes.rb:52 | resource :mfa_setup |  |  |
+| .@bundler | GET | /mfa_setup/new | app/controllers/mfa_setup_controller.rb::MfaSetupController.new | config/routes.rb:52 | resource :mfa_setup |  |  |
+| .@bundler | GET | /mfa_setup/edit | app/controllers/mfa_setup_controller.rb::MfaSetupController.edit | config/routes.rb:52 | resource :mfa_setup |  |  |
+| .@bundler | POST | /mfa_setup | app/controllers/mfa_setup_controller.rb::MfaSetupController.create | config/routes.rb:52 | resource :mfa_setup |  |  |
+| .@bundler | DELETE | /mfa_setup | app/controllers/mfa_setup_controller.rb::MfaSetupController.destroy | config/routes.rb:52 | resource :mfa_setup |  |  |
+| .@bundler | POST | /account_configs | app/controllers/account_configs_controller.rb::AccountConfigsController.create | config/routes.rb:53 | resources :account_configs |  |  |
+| .@bundler | DELETE | /account_configs/:id | app/controllers/account_configs_controller.rb::AccountConfigsController.destroy | config/routes.rb:53 | resources :account_configs |  |  |
+| .@bundler | POST | /account_custom_fields | app/controllers/account_custom_fields_controller.rb::AccountCustomFieldsController.create | config/routes.rb:54 | resources :account_custom_fields |  |  |
+| .@bundler | POST | /user_configs | app/controllers/user_configs_controller.rb::UserConfigsController.create | config/routes.rb:55 | resources :user_configs |  |  |
+| .@bundler | DELETE | /encrypted_user_configs/:id | app/controllers/encrypted_user_configs_controller.rb::EncryptedUserConfigsController.destroy | config/routes.rb:56 | resources :encrypted_user_configs |  |  |
+| .@bundler | POST | /timestamp_server | app/controllers/timestamp_server_controller.rb::TimestampServerController.create | config/routes.rb:57 | resources :timestamp_server |  | not multitenant |
+| .@bundler | GET | /dashboard | app/controllers/dashboard_controller.rb::DashboardController.index | config/routes.rb:58 | resources :dashboard |  |  |
+| .@bundler | GET | /search | app/controllers/search_controller.rb::SearchController.index | config/routes.rb:59 | resources :search |  |  |
+| .@bundler | GET | /setup | app/controllers/setup_controller.rb::SetupController.index | config/routes.rb:60 | resources :setup |  |  |
+| .@bundler | POST | /setup | app/controllers/setup_controller.rb::SetupController.create | config/routes.rb:60 | resources :setup |  |  |
+| .@bundler | GET | /newsletter | app/controllers/newsletters_controller.rb::NewslettersController.show | config/routes.rb:61 | resource :newsletter |  |  |
+| .@bundler | PATCH | /newsletter | app/controllers/newsletters_controller.rb::NewslettersController.update | config/routes.rb:61 | resource :newsletter |  |  |
+| .@bundler | PUT | /newsletter | app/controllers/newsletters_controller.rb::NewslettersController.update | config/routes.rb:61 | resource :newsletter |  |  |
+| .@bundler | GET | /users/new | app/controllers/users_controller.rb::UsersController.new | config/routes.rb:62 | resources :users |  |  |
+| .@bundler | POST | /users | app/controllers/users_controller.rb::UsersController.create | config/routes.rb:62 | resources :users |  |  |
+| .@bundler | GET | /users/:id/edit | app/controllers/users_controller.rb::UsersController.edit | config/routes.rb:62 | resources :users |  |  |
+| .@bundler | PATCH | /users/:id | app/controllers/users_controller.rb::UsersController.update | config/routes.rb:62 | resources :users |  |  |
+| .@bundler | PUT | /users/:id | app/controllers/users_controller.rb::UsersController.update | config/routes.rb:62 | resources :users |  |  |
+| .@bundler | DELETE | /users/:id | app/controllers/users_controller.rb::UsersController.destroy | config/routes.rb:62 | resources :users |  |  |
+| .@bundler | PATCH | /users/:user_id/send_reset_password | app/controllers/users_send_reset_password_controller.rb::UsersSendResetPasswordController.update | config/routes.rb:63 | resource :send_reset_password |  |  |
+| .@bundler | PUT | /users/:user_id/send_reset_password | app/controllers/users_send_reset_password_controller.rb::UsersSendResetPasswordController.update | config/routes.rb:63 | resource :send_reset_password |  |  |
+| .@bundler | GET | /user_signature/edit | app/controllers/user_signatures_controller.rb::UserSignaturesController.edit | config/routes.rb:65 | resource :user_signature |  |  |
+| .@bundler | PATCH | /user_signature | app/controllers/user_signatures_controller.rb::UserSignaturesController.update | config/routes.rb:65 | resource :user_signature |  |  |
+| .@bundler | PUT | /user_signature | app/controllers/user_signatures_controller.rb::UserSignaturesController.update | config/routes.rb:65 | resource :user_signature |  |  |
+| .@bundler | DELETE | /user_signature | app/controllers/user_signatures_controller.rb::UserSignaturesController.destroy | config/routes.rb:65 | resource :user_signature |  |  |
+| .@bundler | GET | /user_initials/edit | app/controllers/user_initials_controller.rb::UserInitialsController.edit | config/routes.rb:66 | resource :user_initials |  |  |
+| .@bundler | PATCH | /user_initials | app/controllers/user_initials_controller.rb::UserInitialsController.update | config/routes.rb:66 | resource :user_initials |  |  |
+| .@bundler | PUT | /user_initials | app/controllers/user_initials_controller.rb::UserInitialsController.update | config/routes.rb:66 | resource :user_initials |  |  |
+| .@bundler | DELETE | /user_initials | app/controllers/user_initials_controller.rb::UserInitialsController.destroy | config/routes.rb:66 | resource :user_initials |  |  |
+| .@bundler | GET | /submissions/archived | app/controllers/submissions_archived_controller.rb::SubmissionsArchivedController.index | config/routes.rb:67 | submissions/archived |  |  |
+| .@bundler | GET | /submissions | app/controllers/submissions_dashboard_controller.rb::SubmissionsDashboardController.index | config/routes.rb:68 | resources :submissions |  |  |
+| .@bundler | GET | /submissions/:id | app/controllers/submissions_controller.rb::SubmissionsController.show | config/routes.rb:69 | resources :submissions |  |  |
+| .@bundler | DELETE | /submissions/:id | app/controllers/submissions_controller.rb::SubmissionsController.destroy | config/routes.rb:69 | resources :submissions |  |  |
+| .@bundler | POST | /submissions/:submission_id/unarchive | app/controllers/submissions_unarchive_controller.rb::SubmissionsUnarchiveController.create | config/routes.rb:70 | resources :unarchive |  |  |
+| .@bundler | GET | /submissions/:submission_id/events | app/controllers/submission_events_controller.rb::SubmissionEventsController.index | config/routes.rb:71 | resources :events |  |  |
+| .@bundler | GET | /submissions/:submission_id/download | app/controllers/submissions_download_controller.rb::SubmissionsDownloadController.index | config/routes.rb:72 | resources :download |  |  |
+| .@bundler | POST | /submissions/:submission_id/resend_email | app/controllers/submissions_resend_email_controller.rb::SubmissionsResendEmailController.create | config/routes.rb:73 | resources :resend_email |  |  |
+| .@bundler | GET | /submissions/:id/:tab | app/controllers/submissions_controller.rb::SubmissionsController.show | config/routes.rb:74 | :tab |  |  |
+| .@bundler | GET | /submitters/:id/edit | app/controllers/submitters_controller.rb::SubmittersController.edit | config/routes.rb:76 | resources :submitters |  |  |
+| .@bundler | PATCH | /submitters/:id | app/controllers/submitters_controller.rb::SubmittersController.update | config/routes.rb:76 | resources :submitters |  |  |
+| .@bundler | PUT | /submitters/:id | app/controllers/submitters_controller.rb::SubmittersController.update | config/routes.rb:76 | resources :submitters |  |  |
+| .@bundler | GET | /console_redirect | app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index | config/routes.rb:77 | resources :console_redirect |  |  |
+| .@bundler | GET | /upgrade | app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index | config/routes.rb:78 | resources :upgrade |  |  |
+| .@bundler | GET | /manage | app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index | config/routes.rb:79 | resources :manage |  |  |
+| .@bundler | POST | /testing_account | app/controllers/testing_accounts_controller.rb::TestingAccountsController.create | config/routes.rb:80 | resource :testing_account |  |  |
+| .@bundler | DELETE | /testing_account | app/controllers/testing_accounts_controller.rb::TestingAccountsController.destroy | config/routes.rb:80 | resource :testing_account |  |  |
+| .@bundler | GET | /testing_api_settings | app/controllers/testing_api_settings_controller.rb::TestingApiSettingsController.index | config/routes.rb:81 | resources :testing_api_settings |  |  |
+| .@bundler | GET | /submitters_autocomplete | app/controllers/submitters_autocomplete_controller.rb::SubmittersAutocompleteController.index | config/routes.rb:82 | resources :submitters_autocomplete |  |  |
+| .@bundler | PATCH | /submitters_resubmit/:id | app/controllers/submitters_resubmit_controller.rb::SubmittersResubmitController.update | config/routes.rb:83 | resources :submitters_resubmit |  |  |
+| .@bundler | PUT | /submitters_resubmit/:id | app/controllers/submitters_resubmit_controller.rb::SubmittersResubmitController.update | config/routes.rb:83 | resources :submitters_resubmit |  |  |
+| .@bundler | GET | /template_folders_autocomplete | app/controllers/template_folders_autocomplete_controller.rb::TemplateFoldersAutocompleteController.index | config/routes.rb:84 | resources :template_folders_autocomplete |  |  |
+| .@bundler | GET | /webhook_secret/:id | app/controllers/webhook_secret_controller.rb::WebhookSecretController.show | config/routes.rb:85 | resources :webhook_secret |  |  |
+| .@bundler | PATCH | /webhook_secret/:id | app/controllers/webhook_secret_controller.rb::WebhookSecretController.update | config/routes.rb:85 | resources :webhook_secret |  |  |
+| .@bundler | PUT | /webhook_secret/:id | app/controllers/webhook_secret_controller.rb::WebhookSecretController.update | config/routes.rb:85 | resources :webhook_secret |  |  |
+| .@bundler | GET | /webhook_hmac/:id | app/controllers/webhook_hmac_controller.rb::WebhookHmacController.show | config/routes.rb:86 | resources :webhook_hmac |  |  |
+| .@bundler | PATCH | /webhook_preferences/:id | app/controllers/webhook_preferences_controller.rb::WebhookPreferencesController.update | config/routes.rb:87 | resources :webhook_preferences |  |  |
+| .@bundler | PUT | /webhook_preferences/:id | app/controllers/webhook_preferences_controller.rb::WebhookPreferencesController.update | config/routes.rb:87 | resources :webhook_preferences |  |  |
+| .@bundler | POST | /templates_upload | app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.create | config/routes.rb:88 | resource :templates_upload |  |  |
+| .@bundler | GET | /new | app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.show | config/routes.rb:90 | path: 'new' |  | a signed-in user |
+| .@bundler | GET | /templates/archived | app/controllers/templates_archived_controller.rb::TemplatesArchivedController.index | config/routes.rb:92 | templates/archived |  |  |
+| .@bundler | GET | /templates/shared | app/controllers/templates_shared_controller.rb::TemplatesSharedController.index | config/routes.rb:93 | templates/shared |  |  |
+| .@bundler | GET | /folders/:id | app/controllers/template_folders_controller.rb::TemplateFoldersController.show | config/routes.rb:94 | resources :folders |  |  |
+| .@bundler | GET | /folders/:id/edit | app/controllers/template_folders_controller.rb::TemplateFoldersController.edit | config/routes.rb:94 | resources :folders |  |  |
+| .@bundler | PATCH | /folders/:id | app/controllers/template_folders_controller.rb::TemplateFoldersController.update | config/routes.rb:94 | resources :folders |  |  |
+| .@bundler | PUT | /folders/:id | app/controllers/template_folders_controller.rb::TemplateFoldersController.update | config/routes.rb:94 | resources :folders |  |  |
+| .@bundler | POST | /template_sharings_testing | app/controllers/template_sharings_testing_controller.rb::TemplateSharingsTestingController.create | config/routes.rb:95 | resources :template_sharings_testing |  |  |
+| .@bundler | GET | /templates | app/controllers/templates_dashboard_controller.rb::TemplatesDashboardController.index | config/routes.rb:96 | resources :templates |  |  |
+| .@bundler | GET | /submissions_filters/:name | app/controllers/submissions_filters_controller.rb::SubmissionsFiltersController.show | config/routes.rb:97 | resources :submissions_filters |  |  |
+| .@bundler | GET | /templates/new | app/controllers/templates_controller.rb::TemplatesController.new | config/routes.rb:98 | resources :templates |  |  |
+| .@bundler | POST | /templates | app/controllers/templates_controller.rb::TemplatesController.create | config/routes.rb:98 | resources :templates |  |  |
+| .@bundler | GET | /templates/:id/edit | app/controllers/templates_controller.rb::TemplatesController.edit | config/routes.rb:98 | resources :templates |  |  |
+| .@bundler | PATCH | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.update | config/routes.rb:98 | resources :templates |  |  |
+| .@bundler | PUT | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.update | config/routes.rb:98 | resources :templates |  |  |
+| .@bundler | GET | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.show | config/routes.rb:98 | resources :templates |  |  |
+| .@bundler | DELETE | /templates/:id | app/controllers/templates_controller.rb::TemplatesController.destroy | config/routes.rb:98 | resources :templates |  |  |
+| .@bundler | GET | /templates/:template_id/clone/new | app/controllers/templates_clone_controller.rb::TemplatesCloneController.new | config/routes.rb:99 | resources :clone |  |  |
+| .@bundler | POST | /templates/:template_id/clone | app/controllers/templates_clone_controller.rb::TemplatesCloneController.create | config/routes.rb:99 | resources :clone |  |  |
+| .@bundler | GET | /templates/:template_id/debug | app/controllers/templates_debug_controller.rb::TemplatesDebugController.show | config/routes.rb:100 | resource :debug |  | development |
+| .@bundler | GET | /templates/:template_id/documents | app/controllers/template_documents_controller.rb::TemplateDocumentsController.index | config/routes.rb:101 | resources :documents |  |  |
+| .@bundler | POST | /templates/:template_id/documents | app/controllers/template_documents_controller.rb::TemplateDocumentsController.create | config/routes.rb:101 | resources :documents |  |  |
+| .@bundler | POST | /templates/:template_id/documents_modify | app/controllers/template_documents_modify_controller.rb::TemplateDocumentsModifyController.create | config/routes.rb:102 | resources :documents_modify |  |  |
+| .@bundler | GET | /templates/:template_id/documents_page_objects | app/controllers/template_documents_page_objects_controller.rb::TemplateDocumentsPageObjectsController.index | config/routes.rb:103 | resources :documents_page_objects |  |  |
+| .@bundler | GET | /templates/:template_id/documents_crop | app/controllers/template_documents_crop_controller.rb::TemplateDocumentsCropController.index | config/routes.rb:104 | resources :documents_crop |  |  |
+| .@bundler | POST | /templates/:template_id/documents_crop | app/controllers/template_documents_crop_controller.rb::TemplateDocumentsCropController.create | config/routes.rb:104 | resources :documents_crop |  |  |
+| .@bundler | POST | /templates/:template_id/clone_and_replace | app/controllers/templates_clone_and_replace_controller.rb::TemplatesCloneAndReplaceController.create | config/routes.rb:105 | resources :clone_and_replace |  |  |
+| .@bundler | POST | /templates/:template_id/detect_fields | app/controllers/templates_detect_fields_controller.rb::TemplatesDetectFieldsController.create | config/routes.rb:106 | resources :detect_fields |  | not multitenant |
+| .@bundler | POST | /templates/:template_id/restore | app/controllers/templates_restore_controller.rb::TemplatesRestoreController.create | config/routes.rb:107 | resources :restore |  |  |
+| .@bundler | GET | /templates/:template_id/archived | app/controllers/templates_archived_submissions_controller.rb::TemplatesArchivedSubmissionsController.index | config/routes.rb:108 | resources :archived |  |  |
+| .@bundler | GET | /templates/:template_id/submissions/new | app/controllers/submissions_controller.rb::SubmissionsController.new | config/routes.rb:109 | resources :submissions |  |  |
+| .@bundler | POST | /templates/:template_id/submissions | app/controllers/submissions_controller.rb::SubmissionsController.create | config/routes.rb:109 | resources :submissions |  |  |
+| .@bundler | GET | /templates/:template_id/folder/edit | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.edit | config/routes.rb:110 | resource :folder |  |  |
+| .@bundler | PATCH | /templates/:template_id/folder | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.update | config/routes.rb:110 | resource :folder |  |  |
+| .@bundler | PUT | /templates/:template_id/folder | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.update | config/routes.rb:110 | resource :folder |  |  |
+| .@bundler | GET | /templates/:template_id/preview | app/controllers/templates_preview_controller.rb::TemplatesPreviewController.show | config/routes.rb:111 | resource :preview |  |  |
+| .@bundler | GET | /templates/:template_id/form | app/controllers/templates_form_preview_controller.rb::TemplatesFormPreviewController.show | config/routes.rb:112 | resource :form |  |  |
+| .@bundler | GET | /templates/:template_id/code_modal | app/controllers/templates_code_modal_controller.rb::TemplatesCodeModalController.show | config/routes.rb:113 | resource :code_modal |  |  |
+| .@bundler | GET | /templates/:template_id/preferences | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.show | config/routes.rb:114 | resource :preferences |  |  |
+| .@bundler | POST | /templates/:template_id/preferences | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create | config/routes.rb:114 | resource :preferences |  |  |
+| .@bundler | DELETE | /templates/:template_id/preferences | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.destroy | config/routes.rb:114 | resource :preferences |  |  |
+| .@bundler | GET | /templates/:template_id/versions | app/controllers/templates_versions_controller.rb::TemplatesVersionsController.index | config/routes.rb:115 | resources :versions |  |  |
+| .@bundler | GET | /templates/:template_id/versions/:id | app/controllers/templates_versions_controller.rb::TemplatesVersionsController.show | config/routes.rb:115 | resources :versions |  |  |
+| .@bundler | POST | /templates/:template_id/versions | app/controllers/templates_versions_controller.rb::TemplatesVersionsController.create | config/routes.rb:115 | resources :versions |  |  |
+| .@bundler | GET | /templates/:template_id/share_link | app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.show | config/routes.rb:116 | resource :share_link |  |  |
+| .@bundler | POST | /templates/:template_id/share_link | app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.create | config/routes.rb:116 | resource :share_link |  |  |
+| .@bundler | GET | /templates/:template_id/share_link_qr | app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show | config/routes.rb:117 | resource :share_link_qr |  |  |
+| .@bundler | POST | /templates/:template_id/recipients | app/controllers/templates_recipients_controller.rb::TemplatesRecipientsController.create | config/routes.rb:118 | resources :recipients |  |  |
+| .@bundler | POST | /templates/:template_id/prefillable_fields | app/controllers/templates_prefillable_fields_controller.rb::TemplatesPrefillableFieldsController.create | config/routes.rb:119 | resources :prefillable_fields |  |  |
+| .@bundler | GET | /templates/:template_id/submissions_export | app/controllers/submissions_export_controller.rb::SubmissionsExportController.index | config/routes.rb:120 | resources :submissions_export |  |  |
+| .@bundler | GET | /templates/:template_id/submissions_export/new | app/controllers/submissions_export_controller.rb::SubmissionsExportController.new | config/routes.rb:120 | resources :submissions_export |  |  |
+| .@bundler | GET | /preview/:signed_key/:id | app/controllers/preview_document_page_controller.rb::PreviewDocumentPageController.show | config/routes.rb:122 | /preview/:signed_key |  |  |
+| .@bundler | GET | /file/:signed_uuid/*filename | app/controllers/api/active_storage_blobs_proxy_controller.rb::Api::ActiveStorageBlobsProxyController.show | config/routes.rb:123 |  |  |  |
+| .@bundler | GET | /blobs_proxy/:signed_uuid/*filename | app/controllers/api/active_storage_blobs_proxy_controller.rb::Api::ActiveStorageBlobsProxyController.show | config/routes.rb:125 |  |  |  |
+| .@bundler | GET | /disk/:encoded_key/*filename |  | config/routes.rb:129 |  | active_storage/disk#show (Active Storage) | not multitenant, or a local environment |
+| .@bundler | GET | /d/:slug | app/controllers/start_form_controller.rb::StartFormController.show | config/routes.rb:134 | resources :start_form |  |  |
+| .@bundler | PATCH | /d/:slug | app/controllers/start_form_controller.rb::StartFormController.update | config/routes.rb:134 | resources :start_form |  |  |
+| .@bundler | PUT | /d/:slug | app/controllers/start_form_controller.rb::StartFormController.update | config/routes.rb:134 | resources :start_form |  |  |
+| .@bundler | GET | /d/:start_form_slug/completed | app/controllers/start_form_controller.rb::StartFormController.completed | config/routes.rb:135 | get :completed |  |  |
+| .@bundler | PATCH | /resubmit_form | app/controllers/start_form_resubmit_controller.rb::StartFormResubmitController.update | config/routes.rb:138 | resource :resubmit_form |  |  |
+| .@bundler | PUT | /resubmit_form | app/controllers/start_form_resubmit_controller.rb::StartFormResubmitController.update | config/routes.rb:138 | resource :resubmit_form |  |  |
+| .@bundler | PATCH | /start_form_self/:id | app/controllers/start_form_self_controller.rb::StartFormSelfController.update | config/routes.rb:139 | resources :start_form_self |  |  |
+| .@bundler | PUT | /start_form_self/:id | app/controllers/start_form_self_controller.rb::StartFormSelfController.update | config/routes.rb:139 | resources :start_form_self |  |  |
+| .@bundler | POST | /submit_form_email_2fa | app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.create | config/routes.rb:140 | resource :submit_form_email_2fa |  |  |
+| .@bundler | PATCH | /submit_form_email_2fa | app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.update | config/routes.rb:140 | resource :submit_form_email_2fa |  |  |
+| .@bundler | PUT | /submit_form_email_2fa | app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.update | config/routes.rb:140 | resource :submit_form_email_2fa |  |  |
+| .@bundler | POST | /start_form_email_2fa_send | app/controllers/start_form_email_2fa_send_controller.rb::StartFormEmail2faSendController.create | config/routes.rb:141 | resources :start_form_email_2fa_send |  |  |
+| .@bundler | GET | /success | app/controllers/submit_form_controller.rb::SubmitFormController.success | config/routes.rb:144 | get :success |  |  |
+| .@bundler | GET | /s/:slug | app/controllers/submit_form_controller.rb::SubmitFormController.show | config/routes.rb:147 | path: 's', param: 'slug' |  |  |
+| .@bundler | PATCH | /s/:slug | app/controllers/submit_form_controller.rb::SubmitFormController.update | config/routes.rb:147 | path: 's', param: 'slug' |  |  |
+| .@bundler | PUT | /s/:slug | app/controllers/submit_form_controller.rb::SubmitFormController.update | config/routes.rb:147 | path: 's', param: 'slug' |  |  |
+| .@bundler | GET | /s/:submit_form_slug/values | app/controllers/submit_form_values_controller.rb::SubmitFormValuesController.index | config/routes.rb:148 | resources :values |  |  |
+| .@bundler | GET | /s/:submit_form_slug/download | app/controllers/submit_form_download_controller.rb::SubmitFormDownloadController.index | config/routes.rb:149 | resources :download |  |  |
+| .@bundler | GET | /s/:submit_form_slug/documents | app/controllers/submit_form_completed_download_controller.rb::SubmitFormCompletedDownloadController.index | config/routes.rb:150 | resources :documents |  |  |
+| .@bundler | POST | /s/:submit_form_slug/decline | app/controllers/submit_form_decline_controller.rb::SubmitFormDeclineController.create | config/routes.rb:151 | resources :decline |  |  |
+| .@bundler | POST | /s/:submit_form_slug/delegate | app/controllers/submit_form_delegate_controller.rb::SubmitFormDelegateController.create | config/routes.rb:152 | resources :delegate |  |  |
+| .@bundler | POST | /s/:submit_form_slug/invite | app/controllers/submit_form_invite_controller.rb::SubmitFormInviteController.create | config/routes.rb:153 | resources :invite |  |  |
+| .@bundler | GET | /s/:submit_form_slug/metadata | app/controllers/submit_form_metadata_controller.rb::SubmitFormMetadataController.index | config/routes.rb:154 | resources :metadata |  |  |
+| .@bundler | POST | /s/:submit_form_slug/click_email | app/controllers/submit_form_click_email_controller.rb::SubmitFormClickEmailController.create | config/routes.rb:155 | resource :click_email |  |  |
+| .@bundler | POST | /s/:submit_form_slug/view | app/controllers/submit_form_view_controller.rb::SubmitFormViewController.create | config/routes.rb:156 | resources :view |  |  |
+| .@bundler | POST | /s/:submit_form_slug/upload | app/controllers/submit_form_upload_controller.rb::SubmitFormUploadController.create | config/routes.rb:157 | resources :upload |  |  |
+| .@bundler | POST | /s/:submit_form_slug/prefill_attachments | app/controllers/submit_form_prefill_attachments_controller.rb::SubmitFormPrefillAttachmentsController.create | config/routes.rb:158 | resources :prefill_attachments |  |  |
+| .@bundler | GET | /s/:submit_form_slug/debug | app/controllers/submissions_debug_controller.rb::SubmissionsDebugController.index | config/routes.rb:159 | resources :debug |  | development |
+| .@bundler | GET | /s/:submit_form_slug/completed | app/controllers/submit_form_controller.rb::SubmitFormController.completed | config/routes.rb:160 | get :completed |  |  |
+| .@bundler | GET | /s/:submit_form_slug/delegated | app/controllers/submit_form_controller.rb::SubmitFormController.delegated | config/routes.rb:161 | get :delegated |  |  |
+| .@bundler | GET | /p/:slug | app/controllers/submit_form_draw_signature_controller.rb::SubmitFormDrawSignatureController.show | config/routes.rb:164 | path: 'p' |  |  |
+| .@bundler | GET | /e/:slug | app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.show | config/routes.rb:166 | path: 'e' |  |  |
+| .@bundler | GET | /e/:submissions_preview_slug/completed | app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.completed | config/routes.rb:167 | get :completed |  |  |
+| .@bundler | GET | /e/:submissions_preview_slug/download | app/controllers/submissions_preview_download_controller.rb::SubmissionsPreviewDownloadController.index | config/routes.rb:168 | resources :download |  |  |
+| .@bundler | POST | /send_submission_email | app/controllers/send_submission_email_controller.rb::SendSubmissionEmailController.create | config/routes.rb:171 | resources :send_submission_email |  |  |
+| .@bundler | GET | /submitters/:submitter_id/download | app/controllers/submitters_download_controller.rb::SubmittersDownloadController.index | config/routes.rb:174 | resources :download |  | a numeric id |
+| .@bundler | POST | /submitters/:submitter_id/send_email | app/controllers/submitters_send_email_controller.rb::SubmittersSendEmailController.create | config/routes.rb:175 | resources :send_email |  |  |
+| .@bundler | GET | /submitters/:submitter_slug/download | app/controllers/submit_form_completed_download_controller.rb::SubmitFormCompletedDownloadController.index | config/routes.rb:179 | resources :download |  |  |
+| .@bundler | GET | /settings | app/controllers/settings_controller.rb::SettingsController.index | config/routes.rb:182 | resources :settings |  |  |
+| .@bundler | GET | /settings/storage | app/controllers/storage_settings_controller.rb::StorageSettingsController.index | config/routes.rb:186 | resources :storage |  | not multitenant |
+| .@bundler | POST | /settings/storage | app/controllers/storage_settings_controller.rb::StorageSettingsController.create | config/routes.rb:186 | resources :storage |  | not multitenant |
+| .@bundler | POST | /settings/search_entries_reindex | app/controllers/search_entries_reindex_controller.rb::SearchEntriesReindexController.create | config/routes.rb:187 | resources :search_entries_reindex |  | not multitenant |
+| .@bundler | GET | /settings/sms | app/controllers/sms_settings_controller.rb::SmsSettingsController.index | config/routes.rb:188 | resources :sms |  | not multitenant |
+| .@bundler | GET | /settings/mcp | app/controllers/mcp_settings_controller.rb::McpSettingsController.index | config/routes.rb:189 | resources :mcp |  | not multitenant |
+| .@bundler | GET | /settings/mcp/new | app/controllers/mcp_settings_controller.rb | config/routes.rb:189 | resources :mcp |  | not multitenant |
+| .@bundler | POST | /settings/mcp | app/controllers/mcp_settings_controller.rb::McpSettingsController.create | config/routes.rb:189 | resources :mcp |  | not multitenant |
+| .@bundler | DELETE | /settings/mcp/:id | app/controllers/mcp_settings_controller.rb::McpSettingsController.destroy | config/routes.rb:189 | resources :mcp |  | not multitenant |
+| .@bundler | GET | /settings/api | app/controllers/api_settings_controller.rb::ApiSettingsController.index | config/routes.rb:192 | resources :api |  | demo or not multitenant |
+| .@bundler | POST | /settings/api | app/controllers/api_settings_controller.rb::ApiSettingsController.create | config/routes.rb:192 | resources :api |  | demo or not multitenant |
+| .@bundler | GET | /settings/reveal_access_token | app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.show | config/routes.rb:193 | resource :reveal_access_token |  | demo or not multitenant |
+| .@bundler | POST | /settings/reveal_access_token | app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.create | config/routes.rb:193 | resource :reveal_access_token |  | demo or not multitenant |
+| .@bundler | GET | /settings/email | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.index | config/routes.rb:195 | resources :email |  |  |
+| .@bundler | POST | /settings/email | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.create | config/routes.rb:195 | resources :email |  |  |
+| .@bundler | DELETE | /settings/email/:id | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.destroy | config/routes.rb:195 | resources :email |  |  |
+| .@bundler | GET | /settings/sso | app/controllers/sso_settings_controller.rb::SsoSettingsController.index | config/routes.rb:196 | resources :sso |  |  |
+| .@bundler | GET | /settings/notifications | app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.index | config/routes.rb:197 | resources :notifications |  |  |
+| .@bundler | POST | /settings/notifications | app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.create | config/routes.rb:197 | resources :notifications |  |  |
+| .@bundler | GET | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.show | config/routes.rb:198 | resource :esign |  |  |
+| .@bundler | GET | /settings/esign/new | app/controllers/esign_settings_controller.rb::EsignSettingsController.new | config/routes.rb:198 | resource :esign |  |  |
+| .@bundler | POST | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.create | config/routes.rb:198 | resource :esign |  |  |
+| .@bundler | PATCH | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.update | config/routes.rb:198 | resource :esign |  |  |
+| .@bundler | PUT | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.update | config/routes.rb:198 | resource :esign |  |  |
+| .@bundler | DELETE | /settings/esign | app/controllers/esign_settings_controller.rb::EsignSettingsController.destroy | config/routes.rb:198 | resource :esign |  |  |
+| .@bundler | GET | /settings/users | app/controllers/users_controller.rb::UsersController.index | config/routes.rb:199 | resources :users |  |  |
+| .@bundler | GET | /settings/users/:status | app/controllers/users_controller.rb::UsersController.index | config/routes.rb:200 | users/:status |  |  |
+| .@bundler | GET | /settings/personalization | app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.show | config/routes.rb:204 | resource :personalization |  |  |
+| .@bundler | POST | /settings/personalization | app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create | config/routes.rb:204 | resource :personalization |  |  |
+| .@bundler | GET | /settings/webhooks | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.index | config/routes.rb:205 | resources :webhooks |  |  |
+| .@bundler | GET | /settings/webhooks/new | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.new | config/routes.rb:205 | resources :webhooks |  |  |
+| .@bundler | POST | /settings/webhooks | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.create | config/routes.rb:205 | resources :webhooks |  |  |
+| .@bundler | GET | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.show | config/routes.rb:205 | resources :webhooks |  |  |
+| .@bundler | PATCH | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update | config/routes.rb:205 | resources :webhooks |  |  |
+| .@bundler | PUT | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update | config/routes.rb:205 | resources :webhooks |  |  |
+| .@bundler | DELETE | /settings/webhooks/:id | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.destroy | config/routes.rb:205 | resources :webhooks |  |  |
+| .@bundler | POST | /settings/webhooks/:webhook_id/resend | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.resend | config/routes.rb:206 | post :resend |  |  |
+| .@bundler | GET | /settings/webhooks/:webhook_id/events/:id | app/controllers/webhook_events_controller.rb::WebhookEventsController.show | config/routes.rb:208 | resources :events |  |  |
+| .@bundler | POST | /settings/webhooks/:webhook_id/events/:id/resend | app/controllers/webhook_events_controller.rb::WebhookEventsController.resend | config/routes.rb:209 | post :resend |  |  |
+| .@bundler | POST | /settings/webhooks/:webhook_id/events/:id/refresh | app/controllers/webhook_events_controller.rb::WebhookEventsController.refresh | config/routes.rb:210 | post :refresh |  |  |
+| .@bundler | GET | /settings/account | app/controllers/accounts_controller.rb::AccountsController.show | config/routes.rb:213 | resource :account |  |  |
+| .@bundler | PATCH | /settings/account | app/controllers/accounts_controller.rb::AccountsController.update | config/routes.rb:213 | resource :account |  |  |
+| .@bundler | PUT | /settings/account | app/controllers/accounts_controller.rb::AccountsController.update | config/routes.rb:213 | resource :account |  |  |
+| .@bundler | DELETE | /settings/account | app/controllers/accounts_controller.rb::AccountsController.destroy | config/routes.rb:213 | resource :account |  |  |
+| .@bundler | GET | /settings/profile | app/controllers/profile_controller.rb::ProfileController.index | config/routes.rb:214 | resources :profile |  |  |
+| .@bundler | PATCH | /settings/profile/update_contact | app/controllers/profile_controller.rb::ProfileController.update_contact | config/routes.rb:216 | patch :update_contact |  |  |
+| .@bundler | PATCH | /settings/profile/update_password | app/controllers/profile_controller.rb::ProfileController.update_password | config/routes.rb:217 | patch :update_password |  |  |
+| .@bundler | GET | /mcp | app/controllers/mcp_controller.rb::McpController.call | config/routes.rb:223 |  |  |  |
+| .@bundler | POST | /mcp | app/controllers/mcp_controller.rb::McpController.call | config/routes.rb:223 |  |  |  |
+| .@bundler | GET | /js/:filename | app/controllers/embed_scripts_controller.rb::EmbedScriptsController.show | config/routes.rb:225 |  |  |  |
 
 ### page
 
 | module | template | rendered_by | route | also | only |
 | --- | --- | --- | --- | --- | --- |
-| . | app/views/pages/landing.html.erb | app/controllers/dashboard_controller.rb::DashboardController.maybe_render_landing | / |  |  |
-| . | app/views/templates_dashboard/index.html.erb | app/controllers/templates_dashboard_controller.rb::TemplatesDashboardController.index | /templates | / and /dashboard |  |
-| . | app/views/submissions_dashboard/index.html.erb | app/controllers/submissions_dashboard_controller.rb::SubmissionsDashboardController.index | /submissions | / when the cookie dashboard_view is submissions |  |
-| . | app/views/devise/sessions/new.html.erb | app/controllers/sessions_controller.rb | /sign_in |  |  |
-| . | app/views/devise/sessions/otp.html.erb | app/controllers/sessions_controller.rb::SessionsController.create | /sign_in |  |  |
-| . | app/views/devise/passwords/new.html.erb | app/controllers/passwords_controller.rb | /password/new |  |  |
-| . | app/views/devise/passwords/edit.html.erb | app/controllers/passwords_controller.rb | /password/edit |  |  |
-| . | app/views/invitations/edit.html.erb | app/controllers/invitations_controller.rb | /invitation |  |  |
-| . | app/views/setup/index.html.erb | app/controllers/setup_controller.rb::SetupController.index | /setup |  |  |
-| . | app/views/newsletters/show.html.erb | app/controllers/newsletters_controller.rb::NewslettersController.show | /newsletter |  |  |
-| . | app/views/mfa_setup/show.html.erb | app/controllers/mfa_setup_controller.rb::MfaSetupController.show | /mfa_setup |  |  |
-| . | app/views/mfa_setup/new.html.erb | app/controllers/mfa_setup_controller.rb::MfaSetupController.new | /mfa_setup/new |  |  |
-| . | app/views/mfa_setup/edit.html.erb | app/controllers/mfa_setup_controller.rb::MfaSetupController.edit | /mfa_setup/edit |  |  |
-| . | app/views/search/index.html.erb | app/controllers/search_controller.rb::SearchController.index | /search |  |  |
-| . | app/views/templates/new.html.erb | app/controllers/templates_controller.rb::TemplatesController.new | /templates/new |  |  |
-| . | app/views/templates/show.html.erb | app/controllers/templates_controller.rb::TemplatesController.show | /templates/:id |  |  |
-| . | app/views/templates/edit.html.erb | app/controllers/templates_controller.rb::TemplatesController.edit | /templates/:id/edit |  |  |
-| . | app/views/templates_archived/index.html.erb | app/controllers/templates_archived_controller.rb::TemplatesArchivedController.index | /templates/archived |  |  |
-| . | app/views/templates_shared/index.html.erb | app/controllers/templates_shared_controller.rb::TemplatesSharedController.index | /templates/shared |  |  |
-| . | app/views/templates_archived_submissions/index.html.erb | app/controllers/templates_archived_submissions_controller.rb::TemplatesArchivedSubmissionsController.index | /templates/:template_id/archived |  |  |
-| . | app/views/templates_clone/new.html.erb | app/controllers/templates_clone_controller.rb::TemplatesCloneController.new | /templates/:template_id/clone/new |  |  |
-| . | app/views/templates_code_modal/show.html.erb | app/controllers/templates_code_modal_controller.rb::TemplatesCodeModalController.show | /templates/:template_id/code_modal |  |  |
-| . | app/views/templates_folders/edit.html.erb | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.edit | /templates/:template_id/folder/edit |  |  |
-| . | app/views/templates_form_preview/show.html.erb | app/controllers/templates_form_preview_controller.rb::TemplatesFormPreviewController.show | /templates/:template_id/form |  |  |
-| . | app/views/templates_preferences/show.html.erb | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.show | /templates/:template_id/preferences |  |  |
-| . | app/views/templates_preview/show.html.erb | app/controllers/templates_preview_controller.rb::TemplatesPreviewController.show | /templates/:template_id/preview |  |  |
-| . | app/views/templates_share_link/show.html.erb | app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.show | /templates/:template_id/share_link |  |  |
-| . | app/views/templates_share_link_qr/show.html.erb | app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show | /templates/:template_id/share_link_qr |  |  |
-| . | app/views/templates_share_link_qr/disabled.html.erb | app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show | /templates/:template_id/share_link_qr |  |  |
-| . | app/views/templates_uploads/show.html.erb | app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.show | /new |  |  |
-| . | app/views/template_folders/show.html.erb | app/controllers/template_folders_controller.rb::TemplateFoldersController.show | /folders/:id |  |  |
-| . | app/views/template_folders/edit.html.erb | app/controllers/template_folders_controller.rb::TemplateFoldersController.edit | /folders/:id/edit |  |  |
-| . | app/views/submissions/new.html.erb | app/controllers/submissions_controller.rb::SubmissionsController.new | /templates/:template_id/submissions/new |  |  |
-| . | app/views/submissions/show.html.erb | app/controllers/submissions_controller.rb::SubmissionsController.show | /submissions/:id | /e/:slug, rendered by SubmissionsPreviewController |  |
-| . | app/views/submissions_archived/index.html.erb | app/controllers/submissions_archived_controller.rb::SubmissionsArchivedController.index | /submissions/archived |  |  |
-| . | app/views/submissions_export/new.html.erb | app/controllers/submissions_export_controller.rb::SubmissionsExportController.new | /templates/:template_id/submissions_export/new |  |  |
-| . | app/views/submissions_filters/status.html.erb | app/controllers/submissions_filters_controller.rb::SubmissionsFiltersController.show | /submissions_filters/:name | author, completed_at, created_at and folder, by the name of the path |  |
-| . | app/views/submission_events/index.html.erb | app/controllers/submission_events_controller.rb::SubmissionEventsController.index | /submissions/:submission_id/events |  |  |
-| . | app/views/submitters/edit.html.erb | app/controllers/submitters_controller.rb::SubmittersController.edit | /submitters/:id/edit |  |  |
-| . | app/views/settings/index.html.erb | app/controllers/settings_controller.rb::SettingsController.index | /settings |  |  |
-| . | app/views/profile/index.html.erb | app/controllers/profile_controller.rb::ProfileController.index | /settings/profile |  |  |
-| . | app/views/accounts/show.html.erb | app/controllers/accounts_controller.rb::AccountsController.show | /settings/account |  |  |
-| . | app/views/email_smtp_settings/index.html.erb | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.index | /settings/email |  |  |
-| . | app/views/storage_settings/index.html.erb | app/controllers/storage_settings_controller.rb::StorageSettingsController.index | /settings/storage |  |  |
-| . | app/views/notifications_settings/index.html.erb | app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.index | /settings/notifications |  |  |
-| . | app/views/esign_settings/show.html.erb | app/controllers/esign_settings_controller.rb::EsignSettingsController.show | /settings/esign |  |  |
-| . | app/views/esign_settings/new.html.erb | app/controllers/esign_settings_controller.rb::EsignSettingsController.new | /settings/esign/new |  |  |
-| . | app/views/personalization_settings/show.html.erb | app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.show | /settings/personalization |  |  |
-| . | app/views/users/index.html.erb | app/controllers/users_controller.rb::UsersController.index | /settings/users |  |  |
-| . | app/views/users/new.html.erb | app/controllers/users_controller.rb::UsersController.new | /users/new |  |  |
-| . | app/views/users/edit.html.erb | app/controllers/users_controller.rb::UsersController.edit | /users/:id/edit |  |  |
-| . | app/views/user_signatures/edit.html.erb | app/controllers/user_signatures_controller.rb::UserSignaturesController.edit | /user_signature/edit |  |  |
-| . | app/views/user_initials/edit.html.erb | app/controllers/user_initials_controller.rb::UserInitialsController.edit | /user_initials/edit |  |  |
-| . | app/views/api_settings/index.html.erb | app/controllers/api_settings_controller.rb::ApiSettingsController.index | /settings/api |  |  |
-| . | app/views/reveal_access_token/show.html.erb | app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.show | /settings/reveal_access_token |  |  |
-| . | app/views/testing_api_settings/index.html.erb | app/controllers/testing_api_settings_controller.rb::TestingApiSettingsController.index | /testing_api_settings |  |  |
-| . | app/views/webhook_settings/index.html.erb | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.index | /settings/webhooks |  | with more than one webhook URL |
-| . | app/views/webhook_settings/show.html.erb | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.show | /settings/webhooks/:id | /settings/webhooks with at most one URL |  |
-| . | app/views/webhook_settings/new.html.erb | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.new | /settings/webhooks/new |  |  |
-| . | app/views/webhook_events/show.html.erb | app/controllers/webhook_events_controller.rb::WebhookEventsController.show | /settings/webhooks/:webhook_id/events/:id |  |  |
-| . | app/views/webhook_secret/show.erb | app/controllers/webhook_secret_controller.rb::WebhookSecretController.show | /webhook_secret/:id |  |  |
-| . | app/views/webhook_hmac/show.html.erb | app/controllers/webhook_hmac_controller.rb::WebhookHmacController.show | /webhook_hmac/:id |  |  |
-| . | app/views/sso_settings/index.html.erb | app/controllers/sso_settings_controller.rb::SsoSettingsController.index | /settings/sso |  |  |
-| . | app/views/sms_settings/index.html.erb | app/controllers/sms_settings_controller.rb::SmsSettingsController.index | /settings/sms |  |  |
-| . | app/views/mcp_settings/index.html.erb | app/controllers/mcp_settings_controller.rb::McpSettingsController.index | /settings/mcp |  |  |
-| . | app/views/mcp_settings/new.html.erb | app/controllers/mcp_settings_controller.rb | /settings/mcp/new |  |  |
-| . | app/views/start_form/show.html.erb | app/controllers/start_form_controller.rb::StartFormController.show | /d/:slug | private, email_verification and error, by its state |  |
-| . | app/views/start_form/completed.html.erb | app/controllers/start_form_controller.rb::StartFormController.completed | /d/:start_form_slug/completed |  |  |
-| . | app/views/submit_form/show.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.show | /s/:slug | email_2fa, awaiting, archived, expired and declined, by its state |  |
-| . | app/views/submit_form/completed.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.completed | /s/:submit_form_slug/completed |  |  |
-| . | app/views/submit_form/delegated.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.delegated | /s/:submit_form_slug/delegated |  |  |
-| . | app/views/submit_form/success.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.success | /success |  |  |
-| . | app/views/send_submission_email/success.html.erb | app/controllers/send_submission_email_controller.rb::SendSubmissionEmailController.create | /send_submission_email |  |  |
-| . | app/views/submit_form_draw_signature/show.html.erb | app/controllers/submit_form_draw_signature_controller.rb::SubmitFormDrawSignatureController.show | /p/:slug |  |  |
-| . | app/views/submissions_preview/completed.html.erb | app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.completed | /e/:submissions_preview_slug/completed |  |  |
-| . | app/views/pwa/manifest.json.erb | app/controllers/pwa_controller.rb | /manifest |  |  |
+| .@bundler | app/views/pages/landing.html.erb | app/controllers/dashboard_controller.rb::DashboardController.maybe_render_landing | / |  |  |
+| .@bundler | app/views/templates_dashboard/index.html.erb | app/controllers/templates_dashboard_controller.rb::TemplatesDashboardController.index | /templates | / and /dashboard |  |
+| .@bundler | app/views/submissions_dashboard/index.html.erb | app/controllers/submissions_dashboard_controller.rb::SubmissionsDashboardController.index | /submissions | / when the cookie dashboard_view is submissions |  |
+| .@bundler | app/views/devise/sessions/new.html.erb | app/controllers/sessions_controller.rb | /sign_in |  |  |
+| .@bundler | app/views/devise/sessions/otp.html.erb | app/controllers/sessions_controller.rb::SessionsController.create | /sign_in |  |  |
+| .@bundler | app/views/devise/passwords/new.html.erb | app/controllers/passwords_controller.rb | /password/new |  |  |
+| .@bundler | app/views/devise/passwords/edit.html.erb | app/controllers/passwords_controller.rb | /password/edit |  |  |
+| .@bundler | app/views/invitations/edit.html.erb | app/controllers/invitations_controller.rb | /invitation |  |  |
+| .@bundler | app/views/setup/index.html.erb | app/controllers/setup_controller.rb::SetupController.index | /setup |  |  |
+| .@bundler | app/views/newsletters/show.html.erb | app/controllers/newsletters_controller.rb::NewslettersController.show | /newsletter |  |  |
+| .@bundler | app/views/mfa_setup/show.html.erb | app/controllers/mfa_setup_controller.rb::MfaSetupController.show | /mfa_setup |  |  |
+| .@bundler | app/views/mfa_setup/new.html.erb | app/controllers/mfa_setup_controller.rb::MfaSetupController.new | /mfa_setup/new |  |  |
+| .@bundler | app/views/mfa_setup/edit.html.erb | app/controllers/mfa_setup_controller.rb::MfaSetupController.edit | /mfa_setup/edit |  |  |
+| .@bundler | app/views/search/index.html.erb | app/controllers/search_controller.rb::SearchController.index | /search |  |  |
+| .@bundler | app/views/templates/new.html.erb | app/controllers/templates_controller.rb::TemplatesController.new | /templates/new |  |  |
+| .@bundler | app/views/templates/show.html.erb | app/controllers/templates_controller.rb::TemplatesController.show | /templates/:id |  |  |
+| .@bundler | app/views/templates/edit.html.erb | app/controllers/templates_controller.rb::TemplatesController.edit | /templates/:id/edit |  |  |
+| .@bundler | app/views/templates_archived/index.html.erb | app/controllers/templates_archived_controller.rb::TemplatesArchivedController.index | /templates/archived |  |  |
+| .@bundler | app/views/templates_shared/index.html.erb | app/controllers/templates_shared_controller.rb::TemplatesSharedController.index | /templates/shared |  |  |
+| .@bundler | app/views/templates_archived_submissions/index.html.erb | app/controllers/templates_archived_submissions_controller.rb::TemplatesArchivedSubmissionsController.index | /templates/:template_id/archived |  |  |
+| .@bundler | app/views/templates_clone/new.html.erb | app/controllers/templates_clone_controller.rb::TemplatesCloneController.new | /templates/:template_id/clone/new |  |  |
+| .@bundler | app/views/templates_code_modal/show.html.erb | app/controllers/templates_code_modal_controller.rb::TemplatesCodeModalController.show | /templates/:template_id/code_modal |  |  |
+| .@bundler | app/views/templates_folders/edit.html.erb | app/controllers/templates_folders_controller.rb::TemplatesFoldersController.edit | /templates/:template_id/folder/edit |  |  |
+| .@bundler | app/views/templates_form_preview/show.html.erb | app/controllers/templates_form_preview_controller.rb::TemplatesFormPreviewController.show | /templates/:template_id/form |  |  |
+| .@bundler | app/views/templates_preferences/show.html.erb | app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.show | /templates/:template_id/preferences |  |  |
+| .@bundler | app/views/templates_preview/show.html.erb | app/controllers/templates_preview_controller.rb::TemplatesPreviewController.show | /templates/:template_id/preview |  |  |
+| .@bundler | app/views/templates_share_link/show.html.erb | app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.show | /templates/:template_id/share_link |  |  |
+| .@bundler | app/views/templates_share_link_qr/show.html.erb | app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show | /templates/:template_id/share_link_qr |  |  |
+| .@bundler | app/views/templates_share_link_qr/disabled.html.erb | app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show | /templates/:template_id/share_link_qr |  |  |
+| .@bundler | app/views/templates_uploads/show.html.erb | app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.show | /new |  |  |
+| .@bundler | app/views/template_folders/show.html.erb | app/controllers/template_folders_controller.rb::TemplateFoldersController.show | /folders/:id |  |  |
+| .@bundler | app/views/template_folders/edit.html.erb | app/controllers/template_folders_controller.rb::TemplateFoldersController.edit | /folders/:id/edit |  |  |
+| .@bundler | app/views/submissions/new.html.erb | app/controllers/submissions_controller.rb::SubmissionsController.new | /templates/:template_id/submissions/new |  |  |
+| .@bundler | app/views/submissions/show.html.erb | app/controllers/submissions_controller.rb::SubmissionsController.show | /submissions/:id | /e/:slug, rendered by SubmissionsPreviewController |  |
+| .@bundler | app/views/submissions_archived/index.html.erb | app/controllers/submissions_archived_controller.rb::SubmissionsArchivedController.index | /submissions/archived |  |  |
+| .@bundler | app/views/submissions_export/new.html.erb | app/controllers/submissions_export_controller.rb::SubmissionsExportController.new | /templates/:template_id/submissions_export/new |  |  |
+| .@bundler | app/views/submissions_filters/status.html.erb | app/controllers/submissions_filters_controller.rb::SubmissionsFiltersController.show | /submissions_filters/:name | author, completed_at, created_at and folder, by the name of the path |  |
+| .@bundler | app/views/submission_events/index.html.erb | app/controllers/submission_events_controller.rb::SubmissionEventsController.index | /submissions/:submission_id/events |  |  |
+| .@bundler | app/views/submitters/edit.html.erb | app/controllers/submitters_controller.rb::SubmittersController.edit | /submitters/:id/edit |  |  |
+| .@bundler | app/views/settings/index.html.erb | app/controllers/settings_controller.rb::SettingsController.index | /settings |  |  |
+| .@bundler | app/views/profile/index.html.erb | app/controllers/profile_controller.rb::ProfileController.index | /settings/profile |  |  |
+| .@bundler | app/views/accounts/show.html.erb | app/controllers/accounts_controller.rb::AccountsController.show | /settings/account |  |  |
+| .@bundler | app/views/email_smtp_settings/index.html.erb | app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.index | /settings/email |  |  |
+| .@bundler | app/views/storage_settings/index.html.erb | app/controllers/storage_settings_controller.rb::StorageSettingsController.index | /settings/storage |  |  |
+| .@bundler | app/views/notifications_settings/index.html.erb | app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.index | /settings/notifications |  |  |
+| .@bundler | app/views/esign_settings/show.html.erb | app/controllers/esign_settings_controller.rb::EsignSettingsController.show | /settings/esign |  |  |
+| .@bundler | app/views/esign_settings/new.html.erb | app/controllers/esign_settings_controller.rb::EsignSettingsController.new | /settings/esign/new |  |  |
+| .@bundler | app/views/personalization_settings/show.html.erb | app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.show | /settings/personalization |  |  |
+| .@bundler | app/views/users/index.html.erb | app/controllers/users_controller.rb::UsersController.index | /settings/users |  |  |
+| .@bundler | app/views/users/new.html.erb | app/controllers/users_controller.rb::UsersController.new | /users/new |  |  |
+| .@bundler | app/views/users/edit.html.erb | app/controllers/users_controller.rb::UsersController.edit | /users/:id/edit |  |  |
+| .@bundler | app/views/user_signatures/edit.html.erb | app/controllers/user_signatures_controller.rb::UserSignaturesController.edit | /user_signature/edit |  |  |
+| .@bundler | app/views/user_initials/edit.html.erb | app/controllers/user_initials_controller.rb::UserInitialsController.edit | /user_initials/edit |  |  |
+| .@bundler | app/views/api_settings/index.html.erb | app/controllers/api_settings_controller.rb::ApiSettingsController.index | /settings/api |  |  |
+| .@bundler | app/views/reveal_access_token/show.html.erb | app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.show | /settings/reveal_access_token |  |  |
+| .@bundler | app/views/testing_api_settings/index.html.erb | app/controllers/testing_api_settings_controller.rb::TestingApiSettingsController.index | /testing_api_settings |  |  |
+| .@bundler | app/views/webhook_settings/index.html.erb | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.index | /settings/webhooks |  | with more than one webhook URL |
+| .@bundler | app/views/webhook_settings/show.html.erb | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.show | /settings/webhooks/:id | /settings/webhooks with at most one URL |  |
+| .@bundler | app/views/webhook_settings/new.html.erb | app/controllers/webhook_settings_controller.rb::WebhookSettingsController.new | /settings/webhooks/new |  |  |
+| .@bundler | app/views/webhook_events/show.html.erb | app/controllers/webhook_events_controller.rb::WebhookEventsController.show | /settings/webhooks/:webhook_id/events/:id |  |  |
+| .@bundler | app/views/webhook_secret/show.erb | app/controllers/webhook_secret_controller.rb::WebhookSecretController.show | /webhook_secret/:id |  |  |
+| .@bundler | app/views/webhook_hmac/show.html.erb | app/controllers/webhook_hmac_controller.rb::WebhookHmacController.show | /webhook_hmac/:id |  |  |
+| .@bundler | app/views/sso_settings/index.html.erb | app/controllers/sso_settings_controller.rb::SsoSettingsController.index | /settings/sso |  |  |
+| .@bundler | app/views/sms_settings/index.html.erb | app/controllers/sms_settings_controller.rb::SmsSettingsController.index | /settings/sms |  |  |
+| .@bundler | app/views/mcp_settings/index.html.erb | app/controllers/mcp_settings_controller.rb::McpSettingsController.index | /settings/mcp |  |  |
+| .@bundler | app/views/mcp_settings/new.html.erb | app/controllers/mcp_settings_controller.rb | /settings/mcp/new |  |  |
+| .@bundler | app/views/start_form/show.html.erb | app/controllers/start_form_controller.rb::StartFormController.show | /d/:slug | private, email_verification and error, by its state |  |
+| .@bundler | app/views/start_form/completed.html.erb | app/controllers/start_form_controller.rb::StartFormController.completed | /d/:start_form_slug/completed |  |  |
+| .@bundler | app/views/submit_form/show.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.show | /s/:slug | email_2fa, awaiting, archived, expired and declined, by its state |  |
+| .@bundler | app/views/submit_form/completed.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.completed | /s/:submit_form_slug/completed |  |  |
+| .@bundler | app/views/submit_form/delegated.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.delegated | /s/:submit_form_slug/delegated |  |  |
+| .@bundler | app/views/submit_form/success.html.erb | app/controllers/submit_form_controller.rb::SubmitFormController.success | /success |  |  |
+| .@bundler | app/views/send_submission_email/success.html.erb | app/controllers/send_submission_email_controller.rb::SendSubmissionEmailController.create | /send_submission_email |  |  |
+| .@bundler | app/views/submit_form_draw_signature/show.html.erb | app/controllers/submit_form_draw_signature_controller.rb::SubmitFormDrawSignatureController.show | /p/:slug |  |  |
+| .@bundler | app/views/submissions_preview/completed.html.erb | app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.completed | /e/:submissions_preview_slug/completed |  |  |
+| .@bundler | app/views/pwa/manifest.json.erb | app/controllers/pwa_controller.rb | /manifest |  |  |
 
 ### action
 
@@ -2719,10 +2719,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | module | symbol | how |
 | --- | --- | --- |
-| . | config.ru | Rack entry: puma -C config/puma.rb, or rails s |
-| . | config/puma.rb | the Puma configuration loads config/dotenv.rb and the redis_server and sidekiq_embed plugins |
-| . | lib/puma/plugin/sidekiq_embed.rb::start_sidekiq! | Sidekiq embedded in the Puma process |
-| . | Rakefile | rake tasks of Rails and shakapacker |
+| .@bundler | config.ru | Rack entry: puma -C config/puma.rb, or rails s |
+| .@bundler | config/puma.rb | the Puma configuration loads config/dotenv.rb and the redis_server and sidekiq_embed plugins |
+| .@bundler | lib/puma/plugin/sidekiq_embed.rb::start_sidekiq! | Sidekiq embedded in the Puma process |
+| .@bundler | Rakefile | rake tasks of Rails and shakapacker |
 | docuseal | app/javascript/application.js | webpack entry of the signed-in pages |
 | docuseal | app/javascript/form.js | webpack entry of the signing pages |
 | docuseal | app/javascript/draw.js | webpack entry of the draw signature page |
@@ -2733,35 +2733,35 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | module | what | symbol | at | every |
 | --- | --- | --- | --- | --- |
-| . | ProcessSubmissionExpiredJob at the submission's expire_at | app/jobs/process_submission_expired_job.rb::ProcessSubmissionExpiredJob.perform | lib/submissions/create_from_submitters.rb:185 | once per submission (perform_at); also from lib/submissions.rb, lib/submitters/start_form.rb and the submissions API |
-| . | retry of a webhook delivery after 2^attempt minutes | app/jobs/send_form_completed_webhook_request_job.rb::SendFormCompletedWebhookRequestJob.perform | app/jobs/send_form_completed_webhook_request_job.rb:35 | perform_in, in each of the 11 webhook jobs |
-| . | check that the forked redis-server is alive | lib/puma/plugin/redis_server.rb::monitor_redis | lib/puma/plugin/redis_server.rb:29 | 5 seconds |
+| .@bundler | ProcessSubmissionExpiredJob at the submission's expire_at | app/jobs/process_submission_expired_job.rb::ProcessSubmissionExpiredJob.perform | lib/submissions/create_from_submitters.rb:185 | once per submission (perform_at); also from lib/submissions.rb, lib/submitters/start_form.rb and the submissions API |
+| .@bundler | retry of a webhook delivery after 2^attempt minutes | app/jobs/send_form_completed_webhook_request_job.rb::SendFormCompletedWebhookRequestJob.perform | app/jobs/send_form_completed_webhook_request_job.rb:35 | perform_in, in each of the 11 webhook jobs |
+| .@bundler | check that the forked redis-server is alive | lib/puma/plugin/redis_server.rb::monitor_redis | lib/puma/plugin/redis_server.rb:29 | 5 seconds |
 
 ### event
 
 | module | what | symbol | at | runs_in |
 | --- | --- | --- | --- | --- |
-| . | Sidekiq job of the default queue | app/jobs/process_submitter_completion_job.rb::ProcessSubmitterCompletionJob.perform | lib/submitters/submit_values.rb:41 |  |
-| . | Sidekiq job of the default queue | app/jobs/process_submission_expired_job.rb::ProcessSubmissionExpiredJob.perform | lib/submissions.rb:140 |  |
-| . | Sidekiq job of the default queue | app/jobs/send_submitter_invitation_email_job.rb::SendSubmitterInvitationEmailJob.perform | lib/submitters.rb:195 |  |
-| . | Sidekiq job of the default queue | app/jobs/send_submitter_verification_email_job.rb::SendSubmitterVerificationEmailJob.perform | app/controllers/submit_form_email_2fas_controller.rb:45 |  |
-| . | Sidekiq job of the default queue | app/jobs/send_confirmation_instructions_job.rb::SendConfirmationInstructionsJob.perform | app/controllers/profile_controller.rb:13 |  |
-| . | Sidekiq job of the default queue | app/jobs/reindex_all_search_entries_job.rb::ReindexAllSearchEntriesJob.perform | app/controllers/search_entries_reindex_controller.rb:7 |  |
-| . | Sidekiq job of the default queue | app/jobs/reindex_search_entry_job.rb::ReindexSearchEntryJob.perform | lib/search_entries.rb:23 |  |
-| . | Sidekiq job of the default queue, without retry | app/jobs/send_test_webhook_request_job.rb::SendTestWebhookRequestJob.perform | app/controllers/webhook_settings_controller.rb:71 |  |
-| . | webhooks queue, form.started | app/jobs/send_form_started_webhook_request_job.rb::SendFormStartedWebhookRequestJob.perform | lib/webhook_urls.rb:5 |  |
-| . | webhooks queue, form.completed | app/jobs/send_form_completed_webhook_request_job.rb::SendFormCompletedWebhookRequestJob.perform | app/jobs/process_submitter_completion_job.rb:105 |  |
-| . | webhooks queue, form.declined | app/jobs/send_form_declined_webhook_request_job.rb::SendFormDeclinedWebhookRequestJob.perform | lib/webhook_urls.rb:7 |  |
-| . | webhooks queue, form.viewed | app/jobs/send_form_viewed_webhook_request_job.rb::SendFormViewedWebhookRequestJob.perform | lib/webhook_urls.rb:8 |  |
-| . | webhooks queue, submission.created | app/jobs/send_submission_created_webhook_request_job.rb::SendSubmissionCreatedWebhookRequestJob.perform | lib/webhook_urls.rb:9 |  |
-| . | webhooks queue, submission.completed | app/jobs/send_submission_completed_webhook_request_job.rb::SendSubmissionCompletedWebhookRequestJob.perform | app/jobs/process_submitter_completion_job.rb:114 |  |
-| . | webhooks queue, submission.expired | app/jobs/send_submission_expired_webhook_request_job.rb::SendSubmissionExpiredWebhookRequestJob.perform | lib/webhook_urls.rb:11 |  |
-| . | webhooks queue, submission.archived | app/jobs/send_submission_archived_webhook_request_job.rb::SendSubmissionArchivedWebhookRequestJob.perform | lib/webhook_urls.rb:12 |  |
-| . | webhooks queue, template.created | app/jobs/send_template_created_webhook_request_job.rb::SendTemplateCreatedWebhookRequestJob.perform | lib/webhook_urls.rb:13 |  |
-| . | webhooks queue, template.updated | app/jobs/send_template_updated_webhook_request_job.rb::SendTemplateUpdatedWebhookRequestJob.perform | lib/webhook_urls.rb:14 |  |
-| . | webhooks queue, template.archived | app/jobs/send_template_archived_webhook_request_job.rb::SendTemplateArchivedWebhookRequestJob.perform | lib/webhook_urls.rb:15 |  |
-| . | deliver_later! of the mailers (queue mailers) | app/mailers/application_mailer.rb::ApplicationMailer | app/jobs/process_submitter_completion_job.rb:139 |  |
-| . | migrations at each production boot, unless RUN_MIGRATIONS is false |  | config/initializers/migrate.rb:4 |  |
+| .@bundler | Sidekiq job of the default queue | app/jobs/process_submitter_completion_job.rb::ProcessSubmitterCompletionJob.perform | lib/submitters/submit_values.rb:41 |  |
+| .@bundler | Sidekiq job of the default queue | app/jobs/process_submission_expired_job.rb::ProcessSubmissionExpiredJob.perform | lib/submissions.rb:140 |  |
+| .@bundler | Sidekiq job of the default queue | app/jobs/send_submitter_invitation_email_job.rb::SendSubmitterInvitationEmailJob.perform | lib/submitters.rb:195 |  |
+| .@bundler | Sidekiq job of the default queue | app/jobs/send_submitter_verification_email_job.rb::SendSubmitterVerificationEmailJob.perform | app/controllers/submit_form_email_2fas_controller.rb:45 |  |
+| .@bundler | Sidekiq job of the default queue | app/jobs/send_confirmation_instructions_job.rb::SendConfirmationInstructionsJob.perform | app/controllers/profile_controller.rb:13 |  |
+| .@bundler | Sidekiq job of the default queue | app/jobs/reindex_all_search_entries_job.rb::ReindexAllSearchEntriesJob.perform | app/controllers/search_entries_reindex_controller.rb:7 |  |
+| .@bundler | Sidekiq job of the default queue | app/jobs/reindex_search_entry_job.rb::ReindexSearchEntryJob.perform | lib/search_entries.rb:23 |  |
+| .@bundler | Sidekiq job of the default queue, without retry | app/jobs/send_test_webhook_request_job.rb::SendTestWebhookRequestJob.perform | app/controllers/webhook_settings_controller.rb:71 |  |
+| .@bundler | webhooks queue, form.started | app/jobs/send_form_started_webhook_request_job.rb::SendFormStartedWebhookRequestJob.perform | lib/webhook_urls.rb:5 |  |
+| .@bundler | webhooks queue, form.completed | app/jobs/send_form_completed_webhook_request_job.rb::SendFormCompletedWebhookRequestJob.perform | app/jobs/process_submitter_completion_job.rb:105 |  |
+| .@bundler | webhooks queue, form.declined | app/jobs/send_form_declined_webhook_request_job.rb::SendFormDeclinedWebhookRequestJob.perform | lib/webhook_urls.rb:7 |  |
+| .@bundler | webhooks queue, form.viewed | app/jobs/send_form_viewed_webhook_request_job.rb::SendFormViewedWebhookRequestJob.perform | lib/webhook_urls.rb:8 |  |
+| .@bundler | webhooks queue, submission.created | app/jobs/send_submission_created_webhook_request_job.rb::SendSubmissionCreatedWebhookRequestJob.perform | lib/webhook_urls.rb:9 |  |
+| .@bundler | webhooks queue, submission.completed | app/jobs/send_submission_completed_webhook_request_job.rb::SendSubmissionCompletedWebhookRequestJob.perform | app/jobs/process_submitter_completion_job.rb:114 |  |
+| .@bundler | webhooks queue, submission.expired | app/jobs/send_submission_expired_webhook_request_job.rb::SendSubmissionExpiredWebhookRequestJob.perform | lib/webhook_urls.rb:11 |  |
+| .@bundler | webhooks queue, submission.archived | app/jobs/send_submission_archived_webhook_request_job.rb::SendSubmissionArchivedWebhookRequestJob.perform | lib/webhook_urls.rb:12 |  |
+| .@bundler | webhooks queue, template.created | app/jobs/send_template_created_webhook_request_job.rb::SendTemplateCreatedWebhookRequestJob.perform | lib/webhook_urls.rb:13 |  |
+| .@bundler | webhooks queue, template.updated | app/jobs/send_template_updated_webhook_request_job.rb::SendTemplateUpdatedWebhookRequestJob.perform | lib/webhook_urls.rb:14 |  |
+| .@bundler | webhooks queue, template.archived | app/jobs/send_template_archived_webhook_request_job.rb::SendTemplateArchivedWebhookRequestJob.perform | lib/webhook_urls.rb:15 |  |
+| .@bundler | deliver_later! of the mailers (queue mailers) | app/mailers/application_mailer.rb::ApplicationMailer | app/jobs/process_submitter_completion_job.rb:139 |  |
+| .@bundler | migrations at each production boot, unless RUN_MIGRATIONS is false |  | config/initializers/migrate.rb:4 |  |
 |  | CI workflow, on every push |  | .github/workflows/ci.yml:3 | Github Actions |
 |  | Docker image workflow, on a tag *.*.* |  | .github/workflows/docker.yml:6 | Github Actions |
 
@@ -2769,31 +2769,31 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | module | symbol | at | runs |
 | --- | --- | --- | --- |
-| . | app/controllers/application_controller.rb::ApplicationController.maybe_redirect_to_setup | app/controllers/application_controller.rb:13 | before an action of a visitor who is not signed in: to /setup while no user exists |
-| . | app/controllers/application_controller.rb::ApplicationController | app/controllers/application_controller.rb:14 | Devise authenticate_user! before every action that does not skip it |
-| . | app/controllers/api/api_base_controller.rb::Api::ApiBaseController.authenticate_user! | app/controllers/api/api_base_controller.rb:15 | before every API action that does not skip it |
-| . | app/controllers/mcp/mcp_base_controller.rb::Mcp::McpBaseController.verify_mcp_enabled! | app/controllers/mcp/mcp_base_controller.rb:8 | before every MCP request |
-| . | lib/normalize_client_ip_middleware.rb::NormalizeClientIpMiddleware | config/application.rb:56 | Rack middleware on every request |
-| . | lib/api_path_consider_json_middleware.rb::ApiPathConsiderJsonMiddleware | config/application.rb:57 | Rack middleware on every request |
-| . | app/controllers/errors_controller.rb::ErrorsController.show | config/application.rb:48 | exceptions_app of an unhandled error |
-| . | lib/action_mailer_configs_interceptor.rb::ActionMailerConfigsInterceptor.delivering_email | app/mailers/application_mailer.rb:7 | before every e-mail |
-| . | lib/action_mailer_events_observer.rb::ActionMailerEventsObserver.delivered_email | app/mailers/application_mailer.rb:11 | after every e-mail |
-| . | lib/load_active_storage_configs.rb::LoadActiveStorageConfigs.call | config/initializers/active_storage.rb:70 | at boot: the storage service of the settings |
+| .@bundler | app/controllers/application_controller.rb::ApplicationController.maybe_redirect_to_setup | app/controllers/application_controller.rb:13 | before an action of a visitor who is not signed in: to /setup while no user exists |
+| .@bundler | app/controllers/application_controller.rb::ApplicationController | app/controllers/application_controller.rb:14 | Devise authenticate_user! before every action that does not skip it |
+| .@bundler | app/controllers/api/api_base_controller.rb::Api::ApiBaseController.authenticate_user! | app/controllers/api/api_base_controller.rb:15 | before every API action that does not skip it |
+| .@bundler | app/controllers/mcp/mcp_base_controller.rb::Mcp::McpBaseController.verify_mcp_enabled! | app/controllers/mcp/mcp_base_controller.rb:8 | before every MCP request |
+| .@bundler | lib/normalize_client_ip_middleware.rb::NormalizeClientIpMiddleware | config/application.rb:56 | Rack middleware on every request |
+| .@bundler | lib/api_path_consider_json_middleware.rb::ApiPathConsiderJsonMiddleware | config/application.rb:57 | Rack middleware on every request |
+| .@bundler | app/controllers/errors_controller.rb::ErrorsController.show | config/application.rb:48 | exceptions_app of an unhandled error |
+| .@bundler | lib/action_mailer_configs_interceptor.rb::ActionMailerConfigsInterceptor.delivering_email | app/mailers/application_mailer.rb:7 | before every e-mail |
+| .@bundler | lib/action_mailer_events_observer.rb::ActionMailerEventsObserver.delivered_email | app/mailers/application_mailer.rb:11 | after every e-mail |
+| .@bundler | lib/load_active_storage_configs.rb::LoadActiveStorageConfigs.call | config/initializers/active_storage.rb:70 | at boot: the storage service of the settings |
 
 ### test
 
 | module | at | runner | also | drives |
 | --- | --- | --- | --- | --- |
-| . | spec/jobs/process_submission_expired_job_spec.rb | rspec |  |  |
-| . | spec/jobs/process_submitter_completion_job_spec.rb | rspec |  |  |
-| . | spec/jobs/send_form_completed_webhook_request_job_spec.rb | rspec | 10 more spec files of the webhook jobs in spec/jobs |  |
-| . | spec/lib/params/base_validator_spec.rb | rspec |  |  |
-| . | spec/requests/forms_spec.rb | rspec |  |  |
-| . | spec/requests/submissions_spec.rb | rspec |  |  |
-| . | spec/requests/submitters_spec.rb | rspec |  |  |
-| . | spec/requests/templates_spec.rb | rspec |  |  |
-| . | spec/requests/tools_spec.rb | rspec |  |  |
-| . | spec/system/sign_in_spec.rb | rspec |  | the pages, with Capybara and Cuprite; 21 more spec files in spec/system |
+| .@bundler | spec/jobs/process_submission_expired_job_spec.rb | rspec |  |  |
+| .@bundler | spec/jobs/process_submitter_completion_job_spec.rb | rspec |  |  |
+| .@bundler | spec/jobs/send_form_completed_webhook_request_job_spec.rb | rspec | 10 more spec files of the webhook jobs in spec/jobs |  |
+| .@bundler | spec/lib/params/base_validator_spec.rb | rspec |  |  |
+| .@bundler | spec/requests/forms_spec.rb | rspec |  |  |
+| .@bundler | spec/requests/submissions_spec.rb | rspec |  |  |
+| .@bundler | spec/requests/submitters_spec.rb | rspec |  |  |
+| .@bundler | spec/requests/templates_spec.rb | rspec |  |  |
+| .@bundler | spec/requests/tools_spec.rb | rspec |  |  |
+| .@bundler | spec/system/sign_in_spec.rb | rspec |  | the pages, with Capybara and Cuprite; 21 more spec files in spec/system |
 
 ## 10. Routes and their callers
 
@@ -3011,6 +3011,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | files/attachments | Active Storage Disk service | config/storage.yml:3 | filesystem | lib/templates/create_attachments.rb:78 | app/controllers/preview_document_page_controller.rb:47 |
 | files/tmp attachment previews | temporary copies of documents | app/controllers/preview_document_page_controller.rb:51 | filesystem | app/controllers/preview_document_page_controller.rb:62 | app/controllers/preview_document_page_controller.rb::PreviewDocumentPageController.open_attachment_io |
 | files/model.onnx | field detection model, downloaded at the image build | lib/templates/image_to_fields.rb:17, Dockerfile:11 | filesystem | Dockerfile:91 | lib/templates/image_to_fields.rb:522 |
+| database/document_generation_events | table | app/models/document_generation_event.rb:22 | entità |  |  |
+| database/active_storage_attachments | table | db/schema.rb:81 | entità |  |  |
 
 ## 13. Configuration
 
@@ -3038,38 +3040,38 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | kind | unit | interface | inside | root | argv | source | grade | declared_in | has | what | env | runner | scope | needs | before | note | in_daodan | surface | port | evidence | port_in | from_docs | configured_in | whole_system | ports | targets | also_in | shell |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tests | . |  |  | . | bundle, exec, rspec | ci | dichiarato | .github/workflows/ci.yml:169 | bundle exec rspec | Runs the whole RSpec suite: job, request and library specs, and the system specs that drive a browser. | `{"RAILS_ENV": "test", "NODE_ENV": "test", "COVERAGE": "true"}` | rspec | integration | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}], "tools": [{"name": "ruby 4.0.9 (Alpine image)", "at": ".github/workflows/ci.yml:116"}, {"name": "vips, leptonica, chromium, nodejs, yarn (apk)", "at": ".github/workflows/ci.yml:133"}, {"name": "libpdfium.so", "at": ".github/workflows/ci.yml:157"}]}` | `[{"root": ".", "argv": ["bundle", "install", "--jobs", "4", "--retry", "4"], "declared_in": ".github/workflows/ci.yml:153"}, {"root": ".", "argv": ["yarn", "install"], "declared_in": ".github/workflows/ci.yml:154"}, {"root": ".", "argv": ["bundle", "exec", "rake", "db:create"], "declared_in": ".github/workflows/ci.yml:166"}, {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": ".github/workflows/ci.yml:167"}, {"root": ".", "argv": ["bundle", "exec", "rake", "assets:precompile"], "declared_in": ".github/workflows/ci.yml:168"}]` | One command runs 41 spec files: 22 of spec/system, 5 of spec/requests, 13 of spec/jobs, 1 of spec/lib; jobs are faked and the network is closed, so no Redis and no external service is needed. | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| tests | . | Web app |  | . | bundle, exec, rspec | ci | dichiarato | .github/workflows/ci.yml:169 | bundle exec rspec | The system specs of the suite drive the signed-in pages with Capybara and Cuprite on a headless Chromium. | `{"RAILS_ENV": "test", "NODE_ENV": "test", "COVERAGE": "true"}` | rspec | ui | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}], "tools": [{"name": "chromium (apk)", "at": ".github/workflows/ci.yml:133"}]}` | `[{"root": ".", "argv": ["bundle", "exec", "rake", "assets:precompile"], "declared_in": ".github/workflows/ci.yml:168"}]` | Part of the same command; Capybara starts Puma itself on a free port (spec/rails_helper.rb:20). HEADLESS=false opens the browser's window. | not measured | web |  |  |  |  |  |  |  |  |  |  |
-| tests | . | Public signing pages |  | . | bundle, exec, rspec | ci | dichiarato | .github/workflows/ci.yml:169 | bundle exec rspec | The system specs of the signing form and of the share link drive the public pages with Capybara and Cuprite. | `{"RAILS_ENV": "test", "NODE_ENV": "test", "COVERAGE": "true"}` | rspec | ui | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}], "tools": [{"name": "chromium (apk)", "at": ".github/workflows/ci.yml:133"}]}` | `[{"root": ".", "argv": ["bundle", "exec", "rake", "assets:precompile"], "declared_in": ".github/workflows/ci.yml:168"}]` | Part of the same command. | not measured | web |  | spec/system/signing_form_spec.rb:12 |  |  |  |  |  |  |  |  |
-| starts | . | Web app |  | . | bundle, exec, rails, s, -p, 3000 | project | dichiarato | Procfile.dev:1 | bundle exec rails s -p 3000 | Starts the Rails server for development; the Puma plugins fork a local Redis and embed Sidekiq. | `{"PORT": "3000"}` |  |  | `{"services": [{"name": "PostgreSQL with the database docuseal_dev", "at": "config/database.yml:8"}], "tools": [{"name": "redis-server", "at": "lib/puma/plugin/redis_server.rb:56"}, {"name": "libvips", "at": ".github/workflows/ci.yml:107"}, {"name": "leptonica", "at": ".github/workflows/ci.yml:107"}], "commands": [{"name": "bundle exec ./bin/shakapacker-dev-server", "at": "Procfile.dev:2"}]}` |  |  | not measured | web | 3000 |  | Procfile.dev:1 |  |  |  |  |  |  |  |
-| starts | . | Public signing pages |  | . | bundle, exec, rails, s, -p, 3000 | project | dichiarato | Procfile.dev:1 | bundle exec rails s -p 3000 | The same server offers the signing pages (/d, /s, /p, /e). | `{"PORT": "3000"}` |  |  | `{"services": [{"name": "PostgreSQL with the database docuseal_dev", "at": "config/database.yml:8"}], "tools": [{"name": "redis-server", "at": "lib/puma/plugin/redis_server.rb:56"}]}` |  |  | not measured | web | 3000 |  | Procfile.dev:1 |  |  |  |  |  |  |  |
+| tests | .@bundler |  |  | . | bundle, exec, rspec | ci | dichiarato | .github/workflows/ci.yml:169 | bundle exec rspec | Runs the whole RSpec suite: job, request and library specs, and the system specs that drive a browser. | `{"RAILS_ENV": "test", "NODE_ENV": "test", "COVERAGE": "true"}` | rspec | integration | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}], "tools": [{"name": "ruby 4.0.9 (Alpine image)", "at": ".github/workflows/ci.yml:116"}, {"name": "vips, leptonica, chromium, nodejs, yarn (apk)", "at": ".github/workflows/ci.yml:133"}, {"name": "libpdfium.so", "at": ".github/workflows/ci.yml:157"}]}` | `[{"root": ".", "argv": ["bundle", "install", "--jobs", "4", "--retry", "4"], "declared_in": ".github/workflows/ci.yml:153"}, {"root": ".", "argv": ["yarn", "install"], "declared_in": ".github/workflows/ci.yml:154"}, {"root": ".", "argv": ["bundle", "exec", "rake", "db:create"], "declared_in": ".github/workflows/ci.yml:166"}, {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": ".github/workflows/ci.yml:167"}, {"root": ".", "argv": ["bundle", "exec", "rake", "assets:precompile"], "declared_in": ".github/workflows/ci.yml:168"}]` | One command runs 41 spec files: 22 of spec/system, 5 of spec/requests, 13 of spec/jobs, 1 of spec/lib; jobs are faked and the network is closed, so no Redis and no external service is needed. | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| tests | .@bundler | Web app |  | . | bundle, exec, rspec | ci | dichiarato | .github/workflows/ci.yml:169 | bundle exec rspec | The system specs of the suite drive the signed-in pages with Capybara and Cuprite on a headless Chromium. | `{"RAILS_ENV": "test", "NODE_ENV": "test", "COVERAGE": "true"}` | rspec | ui | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}], "tools": [{"name": "chromium (apk)", "at": ".github/workflows/ci.yml:133"}]}` | `[{"root": ".", "argv": ["bundle", "exec", "rake", "assets:precompile"], "declared_in": ".github/workflows/ci.yml:168"}]` | Part of the same command; Capybara starts Puma itself on a free port (spec/rails_helper.rb:20). HEADLESS=false opens the browser's window. | not measured | web |  |  |  |  |  |  |  |  |  |  |
+| tests | .@bundler | Public signing pages |  | . | bundle, exec, rspec | ci | dichiarato | .github/workflows/ci.yml:169 | bundle exec rspec | The system specs of the signing form and of the share link drive the public pages with Capybara and Cuprite. | `{"RAILS_ENV": "test", "NODE_ENV": "test", "COVERAGE": "true"}` | rspec | ui | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}], "tools": [{"name": "chromium (apk)", "at": ".github/workflows/ci.yml:133"}]}` | `[{"root": ".", "argv": ["bundle", "exec", "rake", "assets:precompile"], "declared_in": ".github/workflows/ci.yml:168"}]` | Part of the same command. | not measured | web |  | spec/system/signing_form_spec.rb:12 |  |  |  |  |  |  |  |  |
+| starts | .@bundler | Web app |  | . | bundle, exec, rails, s, -p, 3000 | project | dichiarato | Procfile.dev:1 | bundle exec rails s -p 3000 | Starts the Rails server for development; the Puma plugins fork a local Redis and embed Sidekiq. | `{"PORT": "3000"}` |  |  | `{"services": [{"name": "PostgreSQL with the database docuseal_dev", "at": "config/database.yml:8"}], "tools": [{"name": "redis-server", "at": "lib/puma/plugin/redis_server.rb:56"}, {"name": "libvips", "at": ".github/workflows/ci.yml:107"}, {"name": "leptonica", "at": ".github/workflows/ci.yml:107"}], "commands": [{"name": "bundle exec ./bin/shakapacker-dev-server", "at": "Procfile.dev:2"}]}` |  |  | not measured | web | 3000 |  | Procfile.dev:1 |  |  |  |  |  |  |  |
+| starts | .@bundler | Public signing pages |  | . | bundle, exec, rails, s, -p, 3000 | project | dichiarato | Procfile.dev:1 | bundle exec rails s -p 3000 | The same server offers the signing pages (/d, /s, /p, /e). | `{"PORT": "3000"}` |  |  | `{"services": [{"name": "PostgreSQL with the database docuseal_dev", "at": "config/database.yml:8"}], "tools": [{"name": "redis-server", "at": "lib/puma/plugin/redis_server.rb:56"}]}` |  |  | not measured | web | 3000 |  | Procfile.dev:1 |  |  |  |  |  |  |  |
 | starts | docuseal |  |  | . | bundle, exec, ./bin/shakapacker-dev-server | project | dichiarato | Procfile.dev:2 | bundle exec ./bin/shakapacker-dev-server | Starts the webpack dev server that serves the JavaScript and CSS packs. |  |  |  | `{"tools": [{"name": "node", "at": ".github/workflows/ci.yml:65"}], "commands": [{"name": "yarn install", "at": ".github/workflows/ci.yml:154"}]}` |  |  | not measured |  | 3035 |  | config/shakapacker.yml:24 |  |  |  |  |  |  |  |
-| starts | . |  |  | . | puma, -p, $PORT, -C, ./config/puma.rb | project | dichiarato | Procfile:1 | puma -p $PORT | The web process of a platform that reads a Procfile. |  |  |  | `{"env": [{"name": "PORT", "at": "Procfile:1"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| starts | . | Web app |  | . | /app/bin/bundle, exec, puma, -C, /app/config/puma.rb, --dir, /app | project | dichiarato | Dockerfile:108 | /app/bin/bundle | The command of the image: Puma in production with the embedded Sidekiq and a local Redis; SQLite when DATABASE_URL is empty. |  |  |  |  |  | The image runs in /data/docuseal, where docuseal.env, db.sqlite3 and attachments are written; migrations run at boot. | not measured | web | 3000 |  | Dockerfile:107 |  |  |  |  |  |  |  |
-| starts | . | Web app |  | . | docker, run, --name, docuseal, -p, 3000:3000, -v.:/data, docuseal/docuseal | project | dichiarato | README.md:75 | docker run --name docuseal | Runs the published image alone, with SQLite. |  |  |  |  |  | It starts the image of Docker Hub, not this checkout. | not measured | web | 3000 |  | README.md:75 | yes | Dockerfile:108 |  |  |  |  |  |
+| starts | .@bundler |  |  | . | puma, -p, $PORT, -C, ./config/puma.rb | project | dichiarato | Procfile:1 | puma -p $PORT | The web process of a platform that reads a Procfile. |  |  |  | `{"env": [{"name": "PORT", "at": "Procfile:1"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| starts | .@bundler | Web app |  | . | /app/bin/bundle, exec, puma, -C, /app/config/puma.rb, --dir, /app | project | dichiarato | Dockerfile:108 | /app/bin/bundle | The command of the image: Puma in production with the embedded Sidekiq and a local Redis; SQLite when DATABASE_URL is empty. |  |  |  |  |  | The image runs in /data/docuseal, where docuseal.env, db.sqlite3 and attachments are written; migrations run at boot. | not measured | web | 3000 |  | Dockerfile:107 |  |  |  |  |  |  |  |
+| starts | .@bundler | Web app |  | . | docker, run, --name, docuseal, -p, 3000:3000, -v.:/data, docuseal/docuseal | project | dichiarato | README.md:75 | docker run --name docuseal | Runs the published image alone, with SQLite. |  |  |  |  |  | It starts the image of Docker Hub, not this checkout. | not measured | web | 3000 |  | README.md:75 | yes | Dockerfile:108 |  |  |  |  |  |
 | starts |  |  |  | . | sudo, HOST=your-domain-name.com, docker, compose, up | project | dichiarato | README.md:89 | docker compose up | Starts the published image, a Postgres and a Caddy reverse proxy on a domain. |  |  |  | `{"env": [{"name": "HOST", "at": "docker-compose.yml:31"}], "tools": [{"name": "docker compose", "at": "README.md:87"}]}` |  | It starts the image of Docker Hub, not this checkout. The caddy service has its own command, caddy reverse-proxy --from $HOST --to app:3000 (docker-compose.yml:31). | not measured |  |  |  |  | yes | docker-compose.yml:1 | yes | `[{"service": "app", "port": 3000, "port_in": "docker-compose.yml:8"}, {"service": "caddy", "port": 80, "port_in": "docker-compose.yml:33"}, {"service": "caddy", "port": 443, "port_in": "docker-compose.yml:34"}]` |  |  |  |
 | builds | docuseal |  |  | . | ./bin/shakapacker | project | dichiarato | Dockerfile:45 | ./bin/shakapacker | Compiles the packs into public/packs in the webpack stage of the image. |  |  |  | `{"env": [{"name": "RAILS_ENV", "at": "Dockerfile:22"}, {"name": "NODE_ENV", "at": "Dockerfile:23"}]}` | `[{"root": ".", "argv": ["gem", "install", "shakapacker"], "declared_in": "Dockerfile:28"}, {"root": ".", "argv": ["yarn", "install", "--network-timeout", "1000000"], "declared_in": "Dockerfile:32"}]` | The stage first writes a Gemfile that holds only shakapacker. | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| builds | . |  |  | . | bundle, exec, rake, assets:precompile | ci | dichiarato | .github/workflows/ci.yml:168 | bundle exec rake assets:precompile | Compiles the packs of the module docuseal into public/packs-test before the specs. | `{"RAILS_ENV": "test", "NODE_ENV": "test"}` |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| builds | . |  |  | . | bundle, exec, bootsnap, precompile, -j, 1, --gemfile, app/, lib/ | project | dichiarato | Dockerfile:96 | bootsnap precompile | Precompiles the Bootsnap cache in the image. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | apk, add, --no-cache, build-base, git, libpq-dev, yaml-dev, nodejs, yarn, tar, zstd, gzip, wget, unzip, vips, leptonica, chromium | ci | dichiarato | .github/workflows/ci.yml:133 | apk add --no-cache build-base | Installs the system packages of the specs on Alpine. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  | ., docuseal |  |  |
-| prepares | . |  |  | . | gem, install, bundler | ci | dichiarato | .github/workflows/ci.yml:151 | gem install bundler | Installs Bundler. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | .github/workflows/ci.yml:25, .github/workflows/ci.yml:50, .github/workflows/ci.yml:102 |  |
-| prepares | . |  |  | . | bundle, config, path, vendor/bundle | ci | dichiarato | .github/workflows/ci.yml:152 | bundle config path vendor/bundle | Puts the gems in vendor/bundle, which the workflow caches. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | .github/workflows/ci.yml:26, .github/workflows/ci.yml:51, .github/workflows/ci.yml:103 |  |
-| prepares | . |  |  | . | bundle, install, --jobs, 4, --retry, 4 | ci | dichiarato | .github/workflows/ci.yml:153 | bundle install --jobs 4 --retry 4 | Installs the gems. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | .github/workflows/ci.yml:27, .github/workflows/ci.yml:52, .github/workflows/ci.yml:104 |  |
+| builds | .@bundler |  |  | . | bundle, exec, rake, assets:precompile | ci | dichiarato | .github/workflows/ci.yml:168 | bundle exec rake assets:precompile | Compiles the packs of the module docuseal into public/packs-test before the specs. | `{"RAILS_ENV": "test", "NODE_ENV": "test"}` |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| builds | .@bundler |  |  | . | bundle, exec, bootsnap, precompile, -j, 1, --gemfile, app/, lib/ | project | dichiarato | Dockerfile:96 | bootsnap precompile | Precompiles the Bootsnap cache in the image. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | docuseal |  |  | . | apk, add, --no-cache, build-base, git, libpq-dev, yaml-dev, nodejs, yarn, tar, zstd, gzip, wget, unzip, vips, leptonica, chromium | ci | dichiarato | .github/workflows/ci.yml:133 | apk add --no-cache build-base | Installs the system packages of the specs on Alpine. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  | docuseal |  |  |
+| prepares | .@bundler |  |  | . | gem, install, bundler | ci | dichiarato | .github/workflows/ci.yml:151 | gem install bundler | Installs Bundler. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | .github/workflows/ci.yml:25, .github/workflows/ci.yml:50, .github/workflows/ci.yml:102 |  |
+| prepares | .@bundler |  |  | . | bundle, config, path, vendor/bundle | ci | dichiarato | .github/workflows/ci.yml:152 | bundle config path vendor/bundle | Puts the gems in vendor/bundle, which the workflow caches. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | .github/workflows/ci.yml:26, .github/workflows/ci.yml:51, .github/workflows/ci.yml:103 |  |
+| prepares | .@bundler |  |  | . | bundle, install, --jobs, 4, --retry, 4 | ci | dichiarato | .github/workflows/ci.yml:153 | bundle install --jobs 4 --retry 4 | Installs the gems. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | .github/workflows/ci.yml:27, .github/workflows/ci.yml:52, .github/workflows/ci.yml:104 |  |
 | prepares | docuseal |  |  | . | yarn, install | ci | dichiarato | .github/workflows/ci.yml:154 | yarn install | Installs the JavaScript packages. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | .github/workflows/ci.yml:78, .github/workflows/ci.yml:105 |  |
-| prepares | . |  |  | . | wget, -O, pdfium-linux.zip, https://github.com/docusealco/pdfium-binaries/releases/latest/download/pdfium-musl-$(uname -m).zip | ci | dichiarato | .github/workflows/ci.yml:155 | pdfium-binaries/releases/latest/download | Downloads the PDFium library; the next lines unzip it and copy libpdfium.so to /usr/lib. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  | yes |
-| prepares | . |  |  | . | unzip, -q, pdfium-linux.zip, -d, /tmp/pdfium-linux | ci | dichiarato | .github/workflows/ci.yml:156 | unzip -q pdfium-linux.zip | Unpacks the PDFium library. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | cp, /tmp/pdfium-linux/lib/libpdfium.so, /usr/lib/libpdfium.so | ci | dichiarato | .github/workflows/ci.yml:157 | cp /tmp/pdfium-linux/lib/libpdfium.so | Installs the PDFium library. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | bundle, exec, rake, db:create | ci | dichiarato | .github/workflows/ci.yml:166 | bundle exec rake db:create | Creates the test database. | `{"RAILS_ENV": "test"}` |  |  | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | bundle, exec, rake, db:migrate | ci | dichiarato | .github/workflows/ci.yml:167 | bundle exec rake db:migrate | Runs the migrations on the test database. | `{"RAILS_ENV": "test"}` |  |  | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | bin/setup | project | dichiarato | bin/setup:1 | #!/usr/bin/env ruby | The setup script of the development environment: gems, database, logs, restart. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  | bin/setup | . | bundle, check | project | dichiarato | bin/setup:17 | bundle check | Checks whether the gems are installed; bundle install runs when it fails. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  | bin/setup | . | bundle, install | project | dichiarato | bin/setup:17 | bundle install | Installs the gems. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | Dockerfile:75 |  |
-| prepares | . |  | bin/setup | . | bin/rails, db:prepare | project | dichiarato | bin/setup:25 | bin/rails db:prepare | Creates the development database and loads its schema. |  |  |  | `{"services": [{"name": "PostgreSQL", "at": "config/database.yml:2"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  | bin/setup | . | bin/rails, log:clear, tmp:clear | project | dichiarato | bin/setup:28 | bin/rails log:clear tmp:clear | Removes old logs and temporary files. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  | bin/setup | . | bin/rails, restart | project | dichiarato | bin/setup:31 | bin/rails restart | Asks a running server to restart. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | gem, install, shakapacker | project | dichiarato | Dockerfile:28 | gem install shakapacker | Installs shakapacker in the webpack stage of the image. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  | docuseal |  |  |
-| prepares | . |  |  | . | apk, --no-cache, add, wget, unzip | project | dichiarato | Dockerfile:5 | apk --no-cache add wget unzip | First command of the download stage of the image; the same RUN then fetches the fonts, the field detection model and PDFium with wget. |  |  |  |  |  | The wget lines are Dockerfile:6 to :12; :11 is the ONNX model and :12 PDFium, checked by SHA-256. | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | apk, add, --no-cache, libpq, vips, redis, onnxruntime, leptonica, jemalloc, font-liberation, font-carlito | project | dichiarato | Dockerfile:56 | apk add --no-cache libpq vips redis onnxruntime | Installs the system libraries of the image, redis-server among them. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  |  | . | wget, -O, pdfium-linux.zip, https://github.com/docusealco/pdfium-binaries/releases/latest/download/pdfium-musl-$(uname -m).zip | ci | dichiarato | .github/workflows/ci.yml:155 | pdfium-binaries/releases/latest/download | Downloads the PDFium library; the next lines unzip it and copy libpdfium.so to /usr/lib. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  | yes |
+| prepares | .@bundler |  |  | . | unzip, -q, pdfium-linux.zip, -d, /tmp/pdfium-linux | ci | dichiarato | .github/workflows/ci.yml:156 | unzip -q pdfium-linux.zip | Unpacks the PDFium library. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  |  | . | cp, /tmp/pdfium-linux/lib/libpdfium.so, /usr/lib/libpdfium.so | ci | dichiarato | .github/workflows/ci.yml:157 | cp /tmp/pdfium-linux/lib/libpdfium.so | Installs the PDFium library. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  |  | . | bundle, exec, rake, db:create | ci | dichiarato | .github/workflows/ci.yml:166 | bundle exec rake db:create | Creates the test database. | `{"RAILS_ENV": "test"}` |  |  | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  |  | . | bundle, exec, rake, db:migrate | ci | dichiarato | .github/workflows/ci.yml:167 | bundle exec rake db:migrate | Runs the migrations on the test database. | `{"RAILS_ENV": "test"}` |  |  | `{"services": [{"name": "postgres", "at": ".github/workflows/ci.yml:119"}], "env": [{"name": "DATABASE_URL", "at": ".github/workflows/ci.yml:164"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  |  | . | bin/setup | project | dichiarato | bin/setup:1 | #!/usr/bin/env ruby | The setup script of the development environment: gems, database, logs, restart. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  | bin/setup | . | bundle, check | project | dichiarato | bin/setup:17 | bundle check | Checks whether the gems are installed; bundle install runs when it fails. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  | bin/setup | . | bundle, install | project | dichiarato | bin/setup:17 | bundle install | Installs the gems. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  | Dockerfile:75 |  |
+| prepares | .@bundler |  | bin/setup | . | bin/rails, db:prepare | project | dichiarato | bin/setup:25 | bin/rails db:prepare | Creates the development database and loads its schema. |  |  |  | `{"services": [{"name": "PostgreSQL", "at": "config/database.yml:2"}]}` |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  | bin/setup | . | bin/rails, log:clear, tmp:clear | project | dichiarato | bin/setup:28 | bin/rails log:clear tmp:clear | Removes old logs and temporary files. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  | bin/setup | . | bin/rails, restart | project | dichiarato | bin/setup:31 | bin/rails restart | Asks a running server to restart. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  |  | . | gem, install, shakapacker | project | dichiarato | Dockerfile:28 | gem install shakapacker | Installs shakapacker in the webpack stage of the image. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  | docuseal |  |  |
+| prepares | .@bundler |  |  | . | apk, --no-cache, add, wget, unzip | project | dichiarato | Dockerfile:5 | apk --no-cache add wget unzip | First command of the download stage of the image; the same RUN then fetches the fonts, the field detection model and PDFium with wget. |  |  |  |  |  | The wget lines are Dockerfile:6 to :12; :11 is the ONNX model and :12 PDFium, checked by SHA-256. | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| prepares | .@bundler |  |  | . | apk, add, --no-cache, libpq, vips, redis, onnxruntime, leptonica, jemalloc, font-liberation, font-carlito | project | dichiarato | Dockerfile:56 | apk add --no-cache libpq vips redis onnxruntime | Installs the system libraries of the image, redis-server among them. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
 | prepares | docuseal |  |  | . | apk, add, --no-cache, nodejs, yarn, git, build-base | project | dichiarato | Dockerfile:27 | apk add --no-cache nodejs yarn git build-base | Installs Node.js and Yarn in the webpack stage of the image. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
 | prepares | docuseal |  |  | . | yarn, install, --network-timeout, 1000000 | project | dichiarato | Dockerfile:32 | yarn install --network-timeout 1000000 | Installs the JavaScript packages in the webpack stage of the image. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |  |  |
 
@@ -3083,85 +3085,85 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | name | what | secret | units | used_for | read_in | required | default_in | set_in | feature |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RAILS_ENV | The Rails environment; production also loads docuseal.env or the AWS secret. | no | . | tests, starts, builds, prepares | config/puma.rb:26 | no | config/puma.rb:26 | `[{"where": "dockerfile", "at": "Dockerfile:49", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:161", "how": "literal"}, {"where": "script", "at": "spec/rails_helper.rb:4", "how": "literal"}]` |  |
+| RAILS_ENV | The Rails environment; production also loads docuseal.env or the AWS secret. | no | .@bundler | tests, starts, builds, prepares | config/puma.rb:26 | no | config/puma.rb:26 | `[{"where": "dockerfile", "at": "Dockerfile:49", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:161", "how": "literal"}, {"where": "script", "at": "spec/rails_helper.rb:4", "how": "literal"}]` |  |
 | NODE_ENV | The mode of the webpack build, read by shakapacker. | no | docuseal | builds, tests | Dockerfile:23 | no |  | `[{"where": "dockerfile", "at": "Dockerfile:23", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:162", "how": "literal"}]` |  |
-| DATABASE_URL | The address of the database, with its password; empty in production means SQLite. | yes | . | tests, starts, prepares | config/database.yml:25 | no | config/database.yml:27 | `[{"where": "compose", "at": "docker-compose.yml:13", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:164", "how": "literal"}, {"where": "script", "at": "config/dotenv.rb:40", "how": "empty"}]` | PostgreSQL or MySQL instead of SQLite in production |
-| DATABASE_HOST | The host of the PostgreSQL server; it has precedence over DATABASE_URL. | no | . | starts | config/database.yml:15 | no |  | `[{"where": "script", "at": "config/dotenv.rb:94", "how": "reference"}]` | PostgreSQL by separate variables |
-| DATABASE_PORT | The port of the PostgreSQL server. | no | . | starts | config/database.yml:18 | no | config/dotenv.rb:95 | `[{"where": "script", "at": "config/dotenv.rb:95", "how": "reference"}]` | PostgreSQL by separate variables |
-| DATABASE_USER | The user of the PostgreSQL server. | no | . | starts | config/database.yml:19 | no |  | `[{"where": "script", "at": "config/dotenv.rb:96", "how": "reference"}]` | PostgreSQL by separate variables |
-| DATABASE_PASSWORD | The password of the PostgreSQL user. | yes | . | starts | config/database.yml:20 | no |  | `[{"where": "script", "at": "config/dotenv.rb:97", "how": "reference"}]` | PostgreSQL by separate variables |
-| DATABASE_NAME | The name of the PostgreSQL database. | no | . | starts | config/database.yml:21 | no |  | `[{"where": "script", "at": "config/dotenv.rb:98", "how": "reference"}]` | PostgreSQL by separate variables |
-| DATABASE_SEARCH_PATH | The schema search path of PostgreSQL. | no | . | starts | config/database.yml:22 | no |  |  | a PostgreSQL schema search path |
-| SECRET_KEY_BASE | The Rails secret; generated into docuseal.env at the first production start when it is empty and no AWS secret is used. | yes | . | starts | config/dotenv.rb:32 | no | config/dotenv.rb:41 | `[{"where": "script", "at": "config/dotenv.rb:41", "how": "reference"}]` |  |
-| ENCRYPTION_SECRET | The key material of the encrypted columns; derived from SECRET_KEY_BASE when absent. | yes | . | starts | config/environments/production.rb:131 | no | config/environments/production.rb:131 |  |  |
-| AWS_SECRET_MANAGER_ID | The id of the AWS secret that holds the environment variables. | no | . | starts | config/dotenv.rb:18 | no |  |  | environment variables read from AWS Secrets Manager |
-| RUBY_YJIT_ENABLE | Turns YJIT on after the AWS secret is loaded. | no | . | starts | config/dotenv.rb:31 | no |  |  | YJIT, when the AWS secret is used |
-| WORKDIR | The folder of docuseal.env, db.sqlite3, attachments and the Redis data. | no | . | starts | config/dotenv.rb:36 | no | config/dotenv.rb:36 | `[{"where": "dockerfile", "at": "Dockerfile:101", "how": "literal"}]` |  |
-| REDIS_URL | The address of Redis; a local redis-server is forked when it is empty. | yes | . | starts | config/dotenv.rb:103 | no | config/dotenv.rb:108 | `[{"where": "script", "at": "config/dotenv.rb:108", "how": "reference"}]` |  |
-| LOCAL_REDIS_URL | Set by the code itself when Redis is local: the Puma plugin forks redis-server. | yes | . | starts | lib/puma/plugin/redis_server.rb:8 | no | config/dotenv.rb:109 | `[{"where": "script", "at": "config/dotenv.rb:109", "how": "reference"}]` |  |
-| PORT | The port of Puma; the Procfile takes it from the platform. | no | . | starts | config/puma.rb:22 | no | config/puma.rb:22 | `[{"where": "script", "at": "Procfile.dev:1", "how": "literal"}]` |  |
-| RAILS_MAX_THREADS | The maximum of Puma threads; also part of the size of the database pool. | no | . | starts | config/puma.rb:11 | no | config/puma.rb:11 |  |  |
-| RAILS_MIN_THREADS | The minimum of Puma threads. | no | . | starts | config/puma.rb:12 | no | config/puma.rb:12 |  |  |
-| WEB_CONCURRENCY | The number of Puma workers. | no | . | starts | config/puma.rb:42 | no | config/puma.rb:42 |  |  |
-| WEB_CONCURRENCY_AUTO | Uses as many Puma workers as processors. | no | . | starts | config/puma.rb:37 | no |  |  | one Puma worker per processor |
-| SIDEKIQ_THREADS | The concurrency of the embedded Sidekiq. | no | . | starts | lib/puma/plugin/sidekiq_embed.rb:45 | no | lib/puma/plugin/sidekiq_embed.rb:45 |  |  |
-| SIDEKIQ_BASIC_AUTH_PASSWORD | The password of the Sidekiq dashboard. | yes | . | starts | config/initializers/sidekiq.rb:5 | no |  |  | basic authentication of the Sidekiq dashboard |
-| MULTITENANT | Turns on the cloud mode, whose code is outside the repository. | no | . | starts | lib/docuseal.rb:61 | no |  |  | the multitenant (cloud) mode |
-| DEMO | Turns on the demo mode. | no | . | starts | lib/docuseal.rb:69 | no |  |  | the demo mode, with an account created for each visitor |
-| HOST | The domain: compose gives it to Caddy and to FORCE_SSL and has no default for it; the application uses it for its URLs in multitenant mode. | no | . | starts | lib/docuseal.rb:17 | no | lib/docuseal.rb:17 | `[{"where": "compose", "at": "docker-compose.yml:39", "how": "variable"}, {"where": "docs", "at": "README.md:89", "how": "literal"}]` | the domain of the compose deployment |
-| FORCE_SSL | Any value except false forces HTTPS. | no | . | starts | config/environments/production.rb:63 | no |  | `[{"where": "compose", "at": "docker-compose.yml:12", "how": "reference"}]` | redirect to HTTPS |
-| APP_URL | The public address of the installation, instead of the one saved in the settings. | no | . | starts | lib/docuseal.rb:8 | no | lib/docuseal.rb:8 |  |  |
-| PRODUCT_EMAIL_URL | The product address written in the e-mails. | no | . | starts | lib/docuseal.rb:5 | no | lib/docuseal.rb:5 |  |  |
-| EMAIL_HOST | The host of the links in the e-mails. | no | . | starts | app/mailers/application_mailer.rb:21 | no | app/mailers/application_mailer.rb:21 |  |  |
-| CERTS | The signing certificates as JSON. | yes | . | starts | lib/docuseal.rb:39 | no | lib/docuseal.rb:39 |  |  |
-| TRUSTED_CERTS | The certificates trusted by the signature check. | no | . | starts | lib/docuseal.rb:103 | no |  |  | more trusted certificates of the signature check |
-| TIMESERVER_URL | The address of the timestamp server, which can hold a user and a password. | yes | . | starts | lib/docuseal.rb:40 | no |  |  | trusted timestamps in multitenant mode |
-| PDF_FORMAT | The format of the generated PDFs. | no | . | starts | lib/docuseal.rb:98 | no |  |  | another PDF format of the result |
-| ACTIVE_STORAGE_PUBLIC | Serves the files from public URLs of the storage. | no | . | starts | config/storage.yml:4 | no |  |  | public file URLs |
-| AWS_ACCESS_KEY_ID | The key id of AWS S3. | yes | . | starts | config/storage.yml:8 | no |  |  | storage on AWS S3 |
-| AWS_SECRET_ACCESS_KEY | The secret key of AWS S3. | yes | . | starts | config/storage.yml:9 | no |  |  | storage on AWS S3 |
-| AWS_REGION | The region of AWS S3. | no | . | starts | config/storage.yml:10 | no | config/storage.yml:10 |  |  |
-| S3_ATTACHMENTS_BUCKET | The S3 bucket; when set, S3 is the storage. | no | . | starts | config/environments/production.rb:41 | no |  |  | storage on AWS S3 |
-| S3_ENDPOINT | The address of an S3-compatible service. | no | . | starts | config/storage.yml:12 | no |  |  | an S3-compatible storage |
-| GCS_CREDENTIALS | The service account of Google Cloud Storage, as JSON. | yes | . | starts | config/storage.yml:22 | no | config/storage.yml:22 |  | storage on Google Cloud Storage |
-| GCS_PROJECT | The Google Cloud project. | no | . | starts | config/storage.yml:23 | no |  |  | storage on Google Cloud Storage |
-| GCS_BUCKET | The Google Cloud bucket; when set and S3 is not, it is the storage. | no | . | starts | config/environments/production.rb:43 | no |  |  | storage on Google Cloud Storage |
-| AZURE_STORAGE_ACCOUNT_NAME | The Azure storage account. | no | . | starts | config/storage.yml:30 | no |  |  | storage on Azure |
-| AZURE_STORAGE_ACCESS_KEY | The key of the Azure storage account. | yes | . | starts | config/storage.yml:31 | no |  |  | storage on Azure |
-| AZURE_CONTAINER | The Azure container; when set and the others are not, it is the storage. | no | . | starts | config/environments/production.rb:45 | no |  |  | storage on Azure |
-| PRESIGNED_URLS_EXPIRE_MINUTES | The life of the storage URLs. | no | . | starts | config/environments/production.rb:52 | no | config/environments/production.rb:52 |  |  |
-| FILE_URLS_EXPIRE_MINUTES | The life of the file links of the API. | no | . | starts | lib/accounts.rb:4 | no | lib/accounts.rb:4 |  |  |
-| SMTP_ADDRESS | The SMTP server; when absent the server saved in the settings is used. | no | . | starts | config/environments/production.rb:80 | no |  |  | outgoing e-mail from the environment |
-| SMTP_PORT | The SMTP port. | no | . | starts | config/environments/production.rb:84 | no | config/environments/production.rb:84 |  |  |
-| SMTP_DOMAIN | The HELO domain. | no | . | starts | config/environments/production.rb:85 | no |  |  | outgoing e-mail from the environment |
-| SMTP_USERNAME | The SMTP user. | no | . | starts | config/environments/production.rb:86 | no |  |  | outgoing e-mail from the environment |
-| SMTP_PASSWORD | The SMTP password. | yes | . | starts | config/environments/production.rb:87 | no |  |  | outgoing e-mail from the environment |
-| SMTP_SSL_VERIFY | Set to false it skips the check of the SMTP certificate. | no | . | starts | config/environments/production.rb:88 | no | config/environments/production.rb:88 |  |  |
-| SMTP_AUTHENTICATION | The SMTP authentication method. | no | . | starts | config/environments/production.rb:89 | no | config/environments/production.rb:89 |  |  |
-| SMTP_ENABLE_STARTTLS | Set to false it turns STARTTLS off. | no | . | starts | config/environments/production.rb:90 | no | config/environments/production.rb:90 |  |  |
-| SMTP_ENABLE_SSL | Turns SSL on. | no | . | starts | config/environments/production.rb:91 | no | config/environments/production.rb:91 |  |  |
-| SMTP_ENABLE_TLS | Turns TLS on. | no | . | starts | config/environments/production.rb:92 | no | config/environments/production.rb:92 |  |  |
-| SMTP_OPEN_TIMEOUT | The SMTP connection timeout. | no | . | starts | config/environments/production.rb:93 | no | config/environments/production.rb:93 |  |  |
-| SMTP_READ_TIMEOUT | The SMTP read timeout. | no | . | starts | config/environments/production.rb:94 | no | config/environments/production.rb:94 |  |  |
-| SMTP_FROM | The sender addresses, read without a default when the environment configures SMTP. | no | . | starts | lib/action_mailer_configs_interceptor.rb:19 | no |  |  | outgoing e-mail from the environment: with SMTP_ADDRESS every e-mail fails without it |
-| LOG_FORMATTER | json turns the JSON log format on. | no | . | starts | config/environments/production.rb:121 | no | config/environments/production.rb:121 |  | JSON logs |
-| ROLLBAR_CLIENT_TOKEN | The Rollbar client token, written in a meta tag of the pages. | yes | . | starts | app/views/layouts/application.html.erb:12 | no |  |  | browser error reporting |
-| SESSION_REMEMBER_DAYS | How long a session is remembered. | no | . | starts | config/initializers/devise.rb:194 | no | config/initializers/devise.rb:194 |  |  |
-| RUN_MIGRATIONS | Set to false it skips the migrations at boot. | no | . | starts | config/initializers/migrate.rb:4 | no | config/initializers/migrate.rb:4 |  |  |
-| VIPS_MAX_COORD | The largest image side accepted. | no | . | starts | lib/load_bmp.rb:6 | no | lib/load_bmp.rb:6 | `[{"where": "dockerfile", "at": "Dockerfile:102", "how": "literal"}]` |  |
+| DATABASE_URL | The address of the database, with its password; empty in production means SQLite. | yes | .@bundler | tests, starts, prepares | config/database.yml:25 | no | config/database.yml:27 | `[{"where": "compose", "at": "docker-compose.yml:13", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:164", "how": "literal"}, {"where": "script", "at": "config/dotenv.rb:40", "how": "empty"}]` | PostgreSQL or MySQL instead of SQLite in production |
+| DATABASE_HOST | The host of the PostgreSQL server; it has precedence over DATABASE_URL. | no | .@bundler | starts | config/database.yml:15 | no |  | `[{"where": "script", "at": "config/dotenv.rb:94", "how": "reference"}]` | PostgreSQL by separate variables |
+| DATABASE_PORT | The port of the PostgreSQL server. | no | .@bundler | starts | config/database.yml:18 | no | config/dotenv.rb:95 | `[{"where": "script", "at": "config/dotenv.rb:95", "how": "reference"}]` | PostgreSQL by separate variables |
+| DATABASE_USER | The user of the PostgreSQL server. | no | .@bundler | starts | config/database.yml:19 | no |  | `[{"where": "script", "at": "config/dotenv.rb:96", "how": "reference"}]` | PostgreSQL by separate variables |
+| DATABASE_PASSWORD | The password of the PostgreSQL user. | yes | .@bundler | starts | config/database.yml:20 | no |  | `[{"where": "script", "at": "config/dotenv.rb:97", "how": "reference"}]` | PostgreSQL by separate variables |
+| DATABASE_NAME | The name of the PostgreSQL database. | no | .@bundler | starts | config/database.yml:21 | no |  | `[{"where": "script", "at": "config/dotenv.rb:98", "how": "reference"}]` | PostgreSQL by separate variables |
+| DATABASE_SEARCH_PATH | The schema search path of PostgreSQL. | no | .@bundler | starts | config/database.yml:22 | no |  |  | a PostgreSQL schema search path |
+| SECRET_KEY_BASE | The Rails secret; generated into docuseal.env at the first production start when it is empty and no AWS secret is used. | yes | .@bundler | starts | config/dotenv.rb:32 | no | config/dotenv.rb:41 | `[{"where": "script", "at": "config/dotenv.rb:41", "how": "reference"}]` |  |
+| ENCRYPTION_SECRET | The key material of the encrypted columns; derived from SECRET_KEY_BASE when absent. | yes | .@bundler | starts | config/environments/production.rb:131 | no | config/environments/production.rb:131 |  |  |
+| AWS_SECRET_MANAGER_ID | The id of the AWS secret that holds the environment variables. | no | .@bundler | starts | config/dotenv.rb:18 | no |  |  | environment variables read from AWS Secrets Manager |
+| RUBY_YJIT_ENABLE | Turns YJIT on after the AWS secret is loaded. | no | .@bundler | starts | config/dotenv.rb:31 | no |  |  | YJIT, when the AWS secret is used |
+| WORKDIR | The folder of docuseal.env, db.sqlite3, attachments and the Redis data. | no | .@bundler | starts | config/dotenv.rb:36 | no | config/dotenv.rb:36 | `[{"where": "dockerfile", "at": "Dockerfile:101", "how": "literal"}]` |  |
+| REDIS_URL | The address of Redis; a local redis-server is forked when it is empty. | yes | .@bundler | starts | config/dotenv.rb:103 | no | config/dotenv.rb:108 | `[{"where": "script", "at": "config/dotenv.rb:108", "how": "reference"}]` |  |
+| LOCAL_REDIS_URL | Set by the code itself when Redis is local: the Puma plugin forks redis-server. | yes | .@bundler | starts | lib/puma/plugin/redis_server.rb:8 | no | config/dotenv.rb:109 | `[{"where": "script", "at": "config/dotenv.rb:109", "how": "reference"}]` |  |
+| PORT | The port of Puma; the Procfile takes it from the platform. | no | .@bundler | starts | config/puma.rb:22 | no | config/puma.rb:22 | `[{"where": "script", "at": "Procfile.dev:1", "how": "literal"}]` |  |
+| RAILS_MAX_THREADS | The maximum of Puma threads; also part of the size of the database pool. | no | .@bundler | starts | config/puma.rb:11 | no | config/puma.rb:11 |  |  |
+| RAILS_MIN_THREADS | The minimum of Puma threads. | no | .@bundler | starts | config/puma.rb:12 | no | config/puma.rb:12 |  |  |
+| WEB_CONCURRENCY | The number of Puma workers. | no | .@bundler | starts | config/puma.rb:42 | no | config/puma.rb:42 |  |  |
+| WEB_CONCURRENCY_AUTO | Uses as many Puma workers as processors. | no | .@bundler | starts | config/puma.rb:37 | no |  |  | one Puma worker per processor |
+| SIDEKIQ_THREADS | The concurrency of the embedded Sidekiq. | no | .@bundler | starts | lib/puma/plugin/sidekiq_embed.rb:45 | no | lib/puma/plugin/sidekiq_embed.rb:45 |  |  |
+| SIDEKIQ_BASIC_AUTH_PASSWORD | The password of the Sidekiq dashboard. | yes | .@bundler | starts | config/initializers/sidekiq.rb:5 | no |  |  | basic authentication of the Sidekiq dashboard |
+| MULTITENANT | Turns on the cloud mode, whose code is outside the repository. | no | .@bundler | starts | lib/docuseal.rb:61 | no |  |  | the multitenant (cloud) mode |
+| DEMO | Turns on the demo mode. | no | .@bundler | starts | lib/docuseal.rb:69 | no |  |  | the demo mode, with an account created for each visitor |
+| HOST | The domain: compose gives it to Caddy and to FORCE_SSL and has no default for it; the application uses it for its URLs in multitenant mode. | no | .@bundler | starts | lib/docuseal.rb:17 | no | lib/docuseal.rb:17 | `[{"where": "compose", "at": "docker-compose.yml:39", "how": "variable"}, {"where": "docs", "at": "README.md:89", "how": "literal"}]` | the domain of the compose deployment |
+| FORCE_SSL | Any value except false forces HTTPS. | no | .@bundler | starts | config/environments/production.rb:63 | no |  | `[{"where": "compose", "at": "docker-compose.yml:12", "how": "reference"}]` | redirect to HTTPS |
+| APP_URL | The public address of the installation, instead of the one saved in the settings. | no | .@bundler | starts | lib/docuseal.rb:8 | no | lib/docuseal.rb:8 |  |  |
+| PRODUCT_EMAIL_URL | The product address written in the e-mails. | no | .@bundler | starts | lib/docuseal.rb:5 | no | lib/docuseal.rb:5 |  |  |
+| EMAIL_HOST | The host of the links in the e-mails. | no | .@bundler | starts | app/mailers/application_mailer.rb:21 | no | app/mailers/application_mailer.rb:21 |  |  |
+| CERTS | The signing certificates as JSON. | yes | .@bundler | starts | lib/docuseal.rb:39 | no | lib/docuseal.rb:39 |  |  |
+| TRUSTED_CERTS | The certificates trusted by the signature check. | no | .@bundler | starts | lib/docuseal.rb:103 | no |  |  | more trusted certificates of the signature check |
+| TIMESERVER_URL | The address of the timestamp server, which can hold a user and a password. | yes | .@bundler | starts | lib/docuseal.rb:40 | no |  |  | trusted timestamps in multitenant mode |
+| PDF_FORMAT | The format of the generated PDFs. | no | .@bundler | starts | lib/docuseal.rb:98 | no |  |  | another PDF format of the result |
+| ACTIVE_STORAGE_PUBLIC | Serves the files from public URLs of the storage. | no | .@bundler | starts | config/storage.yml:4 | no |  |  | public file URLs |
+| AWS_ACCESS_KEY_ID | The key id of AWS S3. | yes | .@bundler | starts | config/storage.yml:8 | no |  |  | storage on AWS S3 |
+| AWS_SECRET_ACCESS_KEY | The secret key of AWS S3. | yes | .@bundler | starts | config/storage.yml:9 | no |  |  | storage on AWS S3 |
+| AWS_REGION | The region of AWS S3. | no | .@bundler | starts | config/storage.yml:10 | no | config/storage.yml:10 |  |  |
+| S3_ATTACHMENTS_BUCKET | The S3 bucket; when set, S3 is the storage. | no | .@bundler | starts | config/environments/production.rb:41 | no |  |  | storage on AWS S3 |
+| S3_ENDPOINT | The address of an S3-compatible service. | no | .@bundler | starts | config/storage.yml:12 | no |  |  | an S3-compatible storage |
+| GCS_CREDENTIALS | The service account of Google Cloud Storage, as JSON. | yes | .@bundler | starts | config/storage.yml:22 | no | config/storage.yml:22 |  | storage on Google Cloud Storage |
+| GCS_PROJECT | The Google Cloud project. | no | .@bundler | starts | config/storage.yml:23 | no |  |  | storage on Google Cloud Storage |
+| GCS_BUCKET | The Google Cloud bucket; when set and S3 is not, it is the storage. | no | .@bundler | starts | config/environments/production.rb:43 | no |  |  | storage on Google Cloud Storage |
+| AZURE_STORAGE_ACCOUNT_NAME | The Azure storage account. | no | .@bundler | starts | config/storage.yml:30 | no |  |  | storage on Azure |
+| AZURE_STORAGE_ACCESS_KEY | The key of the Azure storage account. | yes | .@bundler | starts | config/storage.yml:31 | no |  |  | storage on Azure |
+| AZURE_CONTAINER | The Azure container; when set and the others are not, it is the storage. | no | .@bundler | starts | config/environments/production.rb:45 | no |  |  | storage on Azure |
+| PRESIGNED_URLS_EXPIRE_MINUTES | The life of the storage URLs. | no | .@bundler | starts | config/environments/production.rb:52 | no | config/environments/production.rb:52 |  |  |
+| FILE_URLS_EXPIRE_MINUTES | The life of the file links of the API. | no | .@bundler | starts | lib/accounts.rb:4 | no | lib/accounts.rb:4 |  |  |
+| SMTP_ADDRESS | The SMTP server; when absent the server saved in the settings is used. | no | .@bundler | starts | config/environments/production.rb:80 | no |  |  | outgoing e-mail from the environment |
+| SMTP_PORT | The SMTP port. | no | .@bundler | starts | config/environments/production.rb:84 | no | config/environments/production.rb:84 |  |  |
+| SMTP_DOMAIN | The HELO domain. | no | .@bundler | starts | config/environments/production.rb:85 | no |  |  | outgoing e-mail from the environment |
+| SMTP_USERNAME | The SMTP user. | no | .@bundler | starts | config/environments/production.rb:86 | no |  |  | outgoing e-mail from the environment |
+| SMTP_PASSWORD | The SMTP password. | yes | .@bundler | starts | config/environments/production.rb:87 | no |  |  | outgoing e-mail from the environment |
+| SMTP_SSL_VERIFY | Set to false it skips the check of the SMTP certificate. | no | .@bundler | starts | config/environments/production.rb:88 | no | config/environments/production.rb:88 |  |  |
+| SMTP_AUTHENTICATION | The SMTP authentication method. | no | .@bundler | starts | config/environments/production.rb:89 | no | config/environments/production.rb:89 |  |  |
+| SMTP_ENABLE_STARTTLS | Set to false it turns STARTTLS off. | no | .@bundler | starts | config/environments/production.rb:90 | no | config/environments/production.rb:90 |  |  |
+| SMTP_ENABLE_SSL | Turns SSL on. | no | .@bundler | starts | config/environments/production.rb:91 | no | config/environments/production.rb:91 |  |  |
+| SMTP_ENABLE_TLS | Turns TLS on. | no | .@bundler | starts | config/environments/production.rb:92 | no | config/environments/production.rb:92 |  |  |
+| SMTP_OPEN_TIMEOUT | The SMTP connection timeout. | no | .@bundler | starts | config/environments/production.rb:93 | no | config/environments/production.rb:93 |  |  |
+| SMTP_READ_TIMEOUT | The SMTP read timeout. | no | .@bundler | starts | config/environments/production.rb:94 | no | config/environments/production.rb:94 |  |  |
+| SMTP_FROM | The sender addresses, read without a default when the environment configures SMTP. | no | .@bundler | starts | lib/action_mailer_configs_interceptor.rb:19 | no |  |  | outgoing e-mail from the environment: with SMTP_ADDRESS every e-mail fails without it |
+| LOG_FORMATTER | json turns the JSON log format on. | no | .@bundler | starts | config/environments/production.rb:121 | no | config/environments/production.rb:121 |  | JSON logs |
+| ROLLBAR_CLIENT_TOKEN | The Rollbar client token, written in a meta tag of the pages. | yes | .@bundler | starts | app/views/layouts/application.html.erb:12 | no |  |  | browser error reporting |
+| SESSION_REMEMBER_DAYS | How long a session is remembered. | no | .@bundler | starts | config/initializers/devise.rb:194 | no | config/initializers/devise.rb:194 |  |  |
+| RUN_MIGRATIONS | Set to false it skips the migrations at boot. | no | .@bundler | starts | config/initializers/migrate.rb:4 | no | config/initializers/migrate.rb:4 |  |  |
+| VIPS_MAX_COORD | The largest image side accepted. | no | .@bundler | starts | lib/load_bmp.rb:6 | no | lib/load_bmp.rb:6 | `[{"where": "dockerfile", "at": "Dockerfile:102", "how": "literal"}]` |  |
 | VIPS_BLOCK_UNTRUSTED | Read by libvips: blocks its untrusted loaders. | no |  | starts | Dockerfile:103 | no |  | `[{"where": "dockerfile", "at": "Dockerfile:103", "how": "literal"}]` |  |
-| PAGE_QUALITY | The JPEG quality of the page previews. | no | . | starts | lib/templates/process_document.rb:13 | no | lib/templates/process_document.rb:13 |  |  |
+| PAGE_QUALITY | The JPEG quality of the page previews. | no | .@bundler | starts | lib/templates/process_document.rb:13 | no | lib/templates/process_document.rb:13 |  |  |
 | OPENSSL_CONF | Read by OpenSSL: the configuration with the legacy provider. | no |  | starts | Dockerfile:51 | no |  | `[{"where": "dockerfile", "at": "Dockerfile:51", "how": "literal"}]` |  |
 | MALLOC_CONF | Read by jemalloc. | no |  | starts | Dockerfile:105 | no |  | `[{"where": "dockerfile", "at": "Dockerfile:105", "how": "literal"}]` |  |
 | HOME | The home folder in the image. | no |  | starts | Dockerfile:100 | no |  | `[{"where": "dockerfile", "at": "Dockerfile:100", "how": "literal"}]` |  |
 | BUNDLE_WITHOUT | Read by Bundler: the gem groups left out of the image. | no |  | builds | Dockerfile:50 | no |  | `[{"where": "dockerfile", "at": "Dockerfile:50", "how": "literal"}]` |  |
-| BUNDLE_GEMFILE | The Gemfile Bundler uses. | no | . | starts, tests, builds | config/boot.rb:3 | no | config/boot.rb:3 |  |  |
-| BUNDLER_VERSION | The Bundler version the binstub runs. | no | . | starts | bin/bundle:21 | no |  |  |  |
+| BUNDLE_GEMFILE | The Gemfile Bundler uses. | no | .@bundler | starts, tests, builds | config/boot.rb:3 | no | config/boot.rb:3 |  |  |
+| BUNDLER_VERSION | The Bundler version the binstub runs. | no | .@bundler | starts | bin/bundle:21 | no |  |  |  |
 | BUNDLE_ANALYZE | Adds the bundle analyzer to webpack. | no | docuseal | builds | config/webpack/webpack.config.js:37 | no |  |  | the report of the bundle sizes |
-| ANNOTATERB_SKIP_ON_DB_TASKS | Any value skips the model annotations after the database tasks. | no | . | prepares | lib/tasks/annotate_rb.rake:6 | no |  |  |  |
-| TZ | The time zone of the specs. | no | . | tests | spec/rails_helper.rb:5 | no | spec/rails_helper.rb:5 |  |  |
-| COVERAGE | Loads SimpleCov. | no | . | tests | spec/rails_helper.rb:18 | no |  | `[{"where": "ci", "at": ".github/workflows/ci.yml:163", "how": "literal"}]` | coverage report |
-| HEADLESS | Set to false it opens the browser's window in the system specs. | no | . | tests | spec/rails_helper.rb:61 | no | spec/rails_helper.rb:64 |  |  |
+| ANNOTATERB_SKIP_ON_DB_TASKS | Any value skips the model annotations after the database tasks. | no | .@bundler | prepares | lib/tasks/annotate_rb.rake:6 | no |  |  |  |
+| TZ | The time zone of the specs. | no | .@bundler | tests | spec/rails_helper.rb:5 | no | spec/rails_helper.rb:5 |  |  |
+| COVERAGE | Loads SimpleCov. | no | .@bundler | tests | spec/rails_helper.rb:18 | no |  | `[{"where": "ci", "at": ".github/workflows/ci.yml:163", "how": "literal"}]` | coverage report |
+| HEADLESS | Set to false it opens the browser's window in the system specs. | no | .@bundler | tests | spec/rails_helper.rb:61 | no | spec/rails_helper.rb:64 |  |  |
 | POSTGRES_USER | The user the Postgres image creates. | no |  | starts, tests | docker-compose.yml:20 | no |  | `[{"where": "compose", "at": "docker-compose.yml:20", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:122", "how": "literal"}]` |  |
 | POSTGRES_PASSWORD | The password the Postgres image sets; the image does not start without it. | yes |  | starts, tests | docker-compose.yml:21 | yes |  | `[{"where": "compose", "at": "docker-compose.yml:21", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:123", "how": "literal"}]` |  |
 | POSTGRES_DB | The database the Postgres image creates. | no |  | starts, tests | docker-compose.yml:22 | no |  | `[{"where": "compose", "at": "docker-compose.yml:22", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:124", "how": "literal"}]` |  |
@@ -3173,12 +3175,12 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | unit | interface | method | has | what | at | checked_at | account | needed_for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| . | Web app | form | session_path(resource_name) | E-mail and password, then a one-time code when two-factor authentication is on; the first account is made by a person in the setup form shown while no user exists, the others by an invitation. With DEMO an account is created and signed in without a form (app/controllers/application_controller.rb:130). | app/views/devise/sessions/new.html.erb:5 | config/initializers/devise.rb:40 | `{"from": "registration", "env": [], "at": "app/controllers/setup_controller.rb:31"}` | starts of ., Template creation from an uploaded document, Signature request to recipients, Storage service choice, API key rotation |
-| . | Web app | form | session_path(resource_name) | The specs create a user with a factory and sign in with Devise's test helper, or through the form in sign_in_spec.rb. | app/views/devise/sessions/new.html.erb:5 | config/initializers/devise.rb:40 | `{"from": "fixture", "env": [], "at": "spec/factories/users.rb:4"}` | tests of . |
-| . | Public signing pages | form | submit_form_email_2fa_path | A one-time code sent by e-mail, asked only when the form requires it; otherwise the secret link is enough. | app/views/submit_form/email_2fa.html.erb:34 | app/controllers/submit_form_email_2fas_controller.rb:16 | `{"from": "none", "env": [], "at": "app/mailers/submitter_mailer.rb:184"}` | E-mail code check before a form |
-| . |  | api key | X-Auth-Token | The API key of a user in the X-Auth-Token header; the key is shown in the API settings. | app/controllers/api/api_base_controller.rb:90 | app/controllers/api/api_base_controller.rb:93 | `{"from": "registration", "env": [], "at": "app/models/user.rb:85"}` | Signature request through the API, Form completion through the API, Template change through the API, Template clone through the API |
-| . |  | token | Bearer | A Bearer token made in the MCP settings, with the MCP switch of the account on. | app/controllers/mcp/mcp_base_controller.rb:72 | app/controllers/mcp/mcp_base_controller.rb:78 | `{"from": "registration", "env": [], "at": "app/controllers/mcp_settings_controller.rb:17"}` | Document sending by an AI assistant, Template creation by an AI assistant, Templates and documents search by an AI assistant |
-| . |  | basic | Rack::Auth::Basic | The Sidekiq dashboard at /jobs asks a password when the variable is set, besides the session of an administrator (config/routes.rb:7). | config/initializers/sidekiq.rb:6 | config/initializers/sidekiq.rb:7 | `{"from": "none", "env": ["SIDEKIQ_BASIC_AUTH_PASSWORD"], "at": "config/initializers/sidekiq.rb:9"}` |  |
+| .@bundler | Web app | form | session_path(resource_name) | E-mail and password, then a one-time code when two-factor authentication is on; the first account is made by a person in the setup form shown while no user exists, the others by an invitation. With DEMO an account is created and signed in without a form (app/controllers/application_controller.rb:130). | app/views/devise/sessions/new.html.erb:5 | config/initializers/devise.rb:40 | `{"from": "registration", "env": [], "at": "app/controllers/setup_controller.rb:31"}` | starts of ., Template creation from an uploaded document, Signature request to recipients, Storage service choice, API key rotation |
+| .@bundler | Web app | form | session_path(resource_name) | The specs create a user with a factory and sign in with Devise's test helper, or through the form in sign_in_spec.rb. | app/views/devise/sessions/new.html.erb:5 | config/initializers/devise.rb:40 | `{"from": "fixture", "env": [], "at": "spec/factories/users.rb:4"}` | tests of . |
+| .@bundler | Public signing pages | form | submit_form_email_2fa_path | A one-time code sent by e-mail, asked only when the form requires it; otherwise the secret link is enough. | app/views/submit_form/email_2fa.html.erb:34 | app/controllers/submit_form_email_2fas_controller.rb:16 | `{"from": "none", "env": [], "at": "app/mailers/submitter_mailer.rb:184"}` | E-mail code check before a form |
+| .@bundler |  | api key | X-Auth-Token | The API key of a user in the X-Auth-Token header; the key is shown in the API settings. | app/controllers/api/api_base_controller.rb:90 | app/controllers/api/api_base_controller.rb:93 | `{"from": "registration", "env": [], "at": "app/models/user.rb:85"}` | Signature request through the API, Form completion through the API, Template change through the API, Template clone through the API |
+| .@bundler |  | token | Bearer | A Bearer token made in the MCP settings, with the MCP switch of the account on. | app/controllers/mcp/mcp_base_controller.rb:72 | app/controllers/mcp/mcp_base_controller.rb:78 | `{"from": "registration", "env": [], "at": "app/controllers/mcp_settings_controller.rb:17"}` | Document sending by an AI assistant, Template creation by an AI assistant, Templates and documents search by an AI assistant |
+| .@bundler |  | basic | Rack::Auth::Basic | The Sidekiq dashboard at /jobs asks a password when the variable is set, besides the session of an administrator (config/routes.rb:7). | config/initializers/sidekiq.rb:6 | config/initializers/sidekiq.rb:7 | `{"from": "none", "env": ["SIDEKIQ_BASIC_AUTH_PASSWORD"], "at": "config/initializers/sidekiq.rb:9"}` |  |
 
 ## 18. Gaps
 
@@ -3232,15 +3234,15 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | unit | what | why | class |
 | --- | --- | --- | --- |
 | docuseal | the JavaScript module has no test file and no test script | package.json declares only eslint; the Vue code is covered by the RSpec system specs of the other module | no_tests |
-| . | no debug command | the gems debug and pry-rails are in the development group (Gemfile:54, Gemfile:58) and no file declares a debug start | no_debug |
+| .@bundler | no debug command | the gems debug and pry-rails are in the development group (Gemfile:54, Gemfile:58) and no file declares a debug start | no_debug |
 | docuseal | no debug command | nothing declares one and its code runs in the browser | no_debug |
-| . | bundle exec rubocop, bundle exec erb_lint ./app, bundle exec brakeman -q --exit-on-warn (.github/workflows/ci.yml:29, :54, :109); the build and push of the image (.github/workflows/docker.yml:44); the cleanup rm -rf of the CI (:158) | lint, security scan, release and cleanup | other_kind |
+| .@bundler | bundle exec rubocop, bundle exec erb_lint ./app, bundle exec brakeman -q --exit-on-warn (.github/workflows/ci.yml:29, :54, :109); the build and push of the image (.github/workflows/docker.yml:44); the cleanup rm -rf of the CI (:158) | lint, security scan, release and cleanup | other_kind |
 | docuseal | the eslint script (package.json:73) and the ESLint step of the CI (.github/workflows/ci.yml:81) | lint | other_kind |
-| . | the port of the page under test in the system specs, and the port of the Procfile | Capybara picks a free port (spec/rails_helper.rb:20) and the Procfile takes $PORT from the platform | port_not_declared |
-| . | the database password written in DATABASE_URL and POSTGRES_PASSWORD: docker-compose.yml:13, docker-compose.yml:21, .github/workflows/ci.yml:123, .github/workflows/ci.yml:164 | a literal of a local or test database | secret_in_source |
-| . | the Active Record encryption keys of development and test: config/environments/development.rb:81, config/environments/test.rb:65 | literals of the two environments; production derives them from ENCRYPTION_SECRET | secret_in_source |
-| . | no account exists for a local start of the Web app before a person fills the setup form | the project seeds no user; app/controllers/setup_controller.rb:31 makes the first one, and only DEMO=true signs a visitor in without a form (app/controllers/application_controller.rb:128), in the specs a factory does | no_test_account |
-| . | the specs, routes and jobs of the Pro and multitenant editions, and the published image the documented docker commands run | load hooks (spec/rails_helper.rb:86, config/routes.rb:132, config/routes.rb:227) and docker-compose.yml:6 | outside_repository |
-| . | a Docker Hub account to release the image | .github/workflows/docker.yml:40 takes the user and the token from the secrets of the repository | external_account_required |
-| . | how libpdfium, the ONNX model (tmp/model.onnx) and the fonts of /fonts are installed for a local start | only the Dockerfile (:5 to :12) and, for PDFium, the CI (:155) download them; no file of the project says it for development | not_established |
-| . | a start and a ui test per screen | the 29 screens of system.json are pages of the two applications Web app and Public signing pages, which have their entries; the screens have no command of their own | not_established |
+| .@bundler | the port of the page under test in the system specs, and the port of the Procfile | Capybara picks a free port (spec/rails_helper.rb:20) and the Procfile takes $PORT from the platform | port_not_declared |
+| .@bundler | the database password written in DATABASE_URL and POSTGRES_PASSWORD: docker-compose.yml:13, docker-compose.yml:21, .github/workflows/ci.yml:123, .github/workflows/ci.yml:164 | a literal of a local or test database | secret_in_source |
+| .@bundler | the Active Record encryption keys of development and test: config/environments/development.rb:81, config/environments/test.rb:65 | literals of the two environments; production derives them from ENCRYPTION_SECRET | secret_in_source |
+| .@bundler | no account exists for a local start of the Web app before a person fills the setup form | the project seeds no user; app/controllers/setup_controller.rb:31 makes the first one, and only DEMO=true signs a visitor in without a form (app/controllers/application_controller.rb:128), in the specs a factory does | no_test_account |
+| .@bundler | the specs, routes and jobs of the Pro and multitenant editions, and the published image the documented docker commands run | load hooks (spec/rails_helper.rb:86, config/routes.rb:132, config/routes.rb:227) and docker-compose.yml:6 | outside_repository |
+| .@bundler | a Docker Hub account to release the image | .github/workflows/docker.yml:40 takes the user and the token from the secrets of the repository | external_account_required |
+| .@bundler | how libpdfium, the ONNX model (tmp/model.onnx) and the fonts of /fonts are installed for a local start | only the Dockerfile (:5 to :12) and, for PDFium, the CI (:155) download them; no file of the project says it for development | not_established |
+| .@bundler | a start and a ui test per screen | the 29 screens of system.json are pages of the two applications Web app and Public signing pages, which have their entries; the screens have no command of their own | not_established |

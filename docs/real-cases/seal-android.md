@@ -831,21 +831,21 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| : | workspace | . | gradle | build.gradle.kts |  | kotlin, yaml, toml, shell, batchfile, properties | `[{"tool": "gradle", "version": "8.10.2", "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"}, {"tool": "java", "version": "21", "declared_in": ".github/workflows/android_ci.yml:18"}, {"tool": "java", "version": "21", "declared_in": ".github/workflows/android.yml:17"}]` | gradle, kotlin, android-gradle-plugin, ksp, compose-compiler, room, ktfmt, github-actions | no | Root Gradle build that declares the plugin aliases and the modules of the Seal app. |
-| :app | android | app | gradle | app/build.gradle.kts |  | kotlin, xml, json, proguard | `[{"tool": "java", "version": "21", "declared_in": "app/build.gradle.kts:159"}, {"tool": "android-sdk", "version": "35", "declared_in": "app/build.gradle.kts:29"}, {"tool": "kotlin", "version": "2.0.20", "declared_in": "gradle/libs.versions.toml:23"}]` | kotlin, android, jetpack-compose, material3, androidx-navigation-compose, androidx-room, ksp, koin, kotlinx-serialization, kotlinx-coroutines, okhttp, coil, accompanist, mmkv, youtubedl-android, ffmpeg, aria2c, junit4, espresso, ktfmt | yes | Jetpack Compose Android app that downloads video and audio with an embedded yt-dlp, FFmpeg and aria2c. |
-| :color | library | color | gradle | color/build.gradle.kts |  | kotlin, proguard | `[{"tool": "java", "version": "21", "declared_in": "color/build.gradle.kts:12"}, {"tool": "java", "version": "1.8", "declared_in": "color/build.gradle.kts:8"}, {"tool": "android-sdk", "version": "34", "declared_in": "color/build.gradle.kts:15"}]` | kotlin, android, jetpack-compose, material3, monet, material-color-utilities | no | Android library generating Material You dynamic color schemes for the app's Compose theme. |
-| :buildSrc | tooling | buildSrc | gradle | buildSrc/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "21", "declared_in": "buildSrc/build.gradle.kts:13"}]` | kotlin, gradle-kotlin-dsl | no | Gradle build logic holding the app's version definitions used at configuration time. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| : | support | workspace |  | no | . | gradle | build.gradle.kts |  | kotlin, yaml, toml, shell, batchfile, properties | `[{"tool": "gradle", "version": "8.10.2", "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"}, {"tool": "java", "version": "21", "declared_in": ".github/workflows/android_ci.yml:18"}, {"tool": "java", "version": "21", "declared_in": ".github/workflows/android.yml:17"}]` | gradle, kotlin, android-gradle-plugin, ksp, compose-compiler, room, ktfmt, github.actions | Root Gradle build that declares the plugin aliases and the modules of the Seal app. |
+| :app | module | app | android | yes | app | gradle | app/build.gradle.kts |  | kotlin, xml, json, proguard | `[{"tool": "java", "version": "21", "declared_in": "app/build.gradle.kts:159"}, {"tool": "android-sdk", "version": "35", "declared_in": "app/build.gradle.kts:29"}, {"tool": "kotlin", "version": "2.0.20", "declared_in": "gradle/libs.versions.toml:23"}]` | kotlin, android, jetpack-compose, material3, androidx-navigation-compose, androidx-room, ksp, koin, kotlinx-serialization, kotlinx-coroutines, okhttp, coil, accompanist, mmkv, youtubedl-android, ffmpeg, aria2c, junit, espresso, ktfmt | Jetpack Compose Android app that downloads video and audio with an embedded yt-dlp, FFmpeg and aria2c. |
+| :color | module | library |  | no | color | gradle | color/build.gradle.kts |  | kotlin, proguard | `[{"tool": "java", "version": "21", "declared_in": "color/build.gradle.kts:12"}, {"tool": "java", "version": "1.8", "declared_in": "color/build.gradle.kts:8"}, {"tool": "android-sdk", "version": "34", "declared_in": "color/build.gradle.kts:15"}]` | kotlin, android, jetpack-compose, material3, monet, material-color-utilities | Android library generating Material You dynamic color schemes for the app's Compose theme. |
+| :buildSrc | support | tooling |  | no | buildSrc | gradle | buildSrc/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "21", "declared_in": "buildSrc/build.gradle.kts:13"}]` | kotlin, gradle-kotlin-dsl | Gradle build logic holding the app's version definitions used at configuration time. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| gradle-workspace-member | : | :app | settings.gradle.kts:20 |
-| gradle-workspace-member | : | :color | settings.gradle.kts:21 |
-| gradle-project-dependency | :app | :color | app/build.gradle.kts:162 |
-| gradle-buildsrc-convention | :app | :buildSrc | app/build.gradle.kts:25 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| workspace-member | : | :app | settings.gradle.kts:20 | gradle-workspace-member |
+| workspace-member | : | :color | settings.gradle.kts:21 | gradle-workspace-member |
+| dependency | :app | :color | app/build.gradle.kts:162 | gradle-project-dependency |
+| config | :app | :buildSrc | app/build.gradle.kts:25 | gradle-buildsrc-convention |
 
 ## 8. External services and projects
 

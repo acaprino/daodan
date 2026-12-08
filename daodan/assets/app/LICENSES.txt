@@ -1,4 +1,4 @@
-@acaprino/imago 0.0.3 (Apache-2.0)
+@acaprino/imago 0.0.4 (Apache-2.0)
 
 Apache License
                            Version 2.0, January 2004
@@ -204,7 +204,7 @@ Apache License
 
 ----------------
 
-@acaprino/sigrid 0.0.24 (MIT)
+@acaprino/sigrid 0.0.25 (MIT)
 
 MIT License
 

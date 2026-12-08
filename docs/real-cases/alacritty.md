@@ -19,7 +19,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | nodes | 38 |
 | flows | 16 |
 | flow steps | 80 |
-| modules | 4 |
+| modules | 5 |
 | entry points | 48 |
 | routes joined to callers | 0 |
 | external calls | 6 |
@@ -581,22 +581,23 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| alacritty | desktop | alacritty | cargo | alacritty/Cargo.toml | Cargo.lock | rust, glsl, xml, windows-resource | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}, {"tool": "macos-deployment-target", "version": "10.12", "declared_in": "Makefile:39"}, {"tool": "wix", "version": "4.0.5", "declared_in": ".github/workflows/release.yml:59"}]` | rust, cargo, cargo-features, build-script, winit, glutin, opengl, glsl, egl, glx, wgl, x11, wayland, crossfont, freetype, fontconfig, clap, clap_complete, serde, serde_json, serde_yaml, toml, toml_edit, notify, polling, signal-hook, unix-socket-ipc, copypasta, xdg, png, objc2, appkit, windows-sys, win32, embed-resource, gl_generator, tempfile, log, parking_lot, unicode-width, terminfo, scdoc, make, wix, dmg, cargo-test, github-actions, sourcehut-builds | yes | The Alacritty terminal emulator: an OpenGL window on winit and glutin that runs a shell in a PTY, with its configuration, IPC and command line. |
-| alacritty_terminal | library | alacritty_terminal | cargo | alacritty_terminal/Cargo.toml | Cargo.lock | rust, json | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}]` | rust, cargo, cargo-features, vte, ansi-escape-sequences, regex-automata, parking_lot, polling, rustix, rustix-openpty, pty, conpty, windows-sys, miow, piper, signal-hook, serde, base64, unicode-width, log, serde_json, cargo-test | no | Terminal library of Alacritty: the VTE parser, grid, terminal state, selection, search and PTY handling. |
-| alacritty_config | library | alacritty_config | cargo | alacritty_config/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}]` | rust, cargo, serde, toml, log, cargo-test | no | Configuration traits of Alacritty used to replace configuration values at run time. |
-| alacritty_config_derive | plugin | alacritty_config_derive | cargo | alacritty_config_derive/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}]` | rust, cargo, proc-macro, syn, quote, proc-macro2, serde, toml, log, cargo-test | no | Procedural macros that derive the configuration deserialization and replacement of Alacritty. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | languages | technologies | description | lockfile | toolchains |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | rust |  | Cargo workspace root aggregating the crates of alacritty. |  |  |
+| alacritty | module | app | desktop | yes | alacritty | cargo | alacritty/Cargo.toml | rust, glsl, xml, windows-resource | rust, cargo, cargo-features, build-script, winit, glutin, opengl, glsl, egl, glx, wgl, x11, wayland, crossfont, freetype, fontconfig, clap, clap_complete, serde, serde_json, serde_yaml, toml, toml_edit, notify, polling, signal-hook, unix-socket-ipc, copypasta, xdg, png, objc2, appkit, windows-sys, win32, embed-resource, gl_generator, tempfile, log, parking_lot, unicode-width, terminfo, scdoc, make, wix, dmg, cargo-test, github.actions, sourcehut-builds | The Alacritty terminal emulator: an OpenGL window on winit and glutin that runs a shell in a PTY, with its configuration, IPC and command line. | Cargo.lock | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}, {"tool": "macos-deployment-target", "version": "10.12", "declared_in": "Makefile:39"}, {"tool": "wix", "version": "4.0.5", "declared_in": ".github/workflows/release.yml:59"}]` |
+| alacritty_terminal | module | library |  | no | alacritty_terminal | cargo | alacritty_terminal/Cargo.toml | rust, json | rust, cargo, cargo-features, vte, ansi-escape-sequences, regex-automata, parking_lot, polling, rustix, rustix-openpty, pty, conpty, windows-sys, miow, piper, signal-hook, serde, base64, unicode-width, log, serde_json, cargo-test | Terminal library of Alacritty: the VTE parser, grid, terminal state, selection, search and PTY handling. | Cargo.lock | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}]` |
+| alacritty_config | module | library |  | no | alacritty_config | cargo | alacritty_config/Cargo.toml | rust | rust, cargo, serde, toml, log, cargo-test | Configuration traits of Alacritty used to replace configuration values at run time. | Cargo.lock | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}]` |
+| alacritty_config_derive | module | plugin |  | no | alacritty_config_derive | cargo | alacritty_config_derive/Cargo.toml | rust | rust, cargo, proc-macro, syn, quote, proc-macro2, serde, toml, log, cargo-test | Procedural macros that derive the configuration deserialization and replacement of Alacritty. | Cargo.lock | `[{"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}]` |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | note |
-| --- | --- | --- | --- | --- |
-| dependency | alacritty | alacritty_terminal | alacritty/Cargo.toml:13 | path dependency ../alacritty_terminal |
-| dependency | alacritty | alacritty_config_derive | alacritty/Cargo.toml:17 | path dependency; the proc-macro derives ConfigDeserialize and SerdeReplace for the configuration structs |
-| dependency | alacritty | alacritty_config | alacritty/Cargo.toml:21 | path dependency; SerdeReplace applies command-line and IPC overrides (alacritty/src/cli.rs:385) |
-| dev_dependency | alacritty_config | alacritty_config_derive | alacritty_config/Cargo.toml:18 | only for the tests of alacritty_config |
-| dev_dependency | alacritty_config_derive | alacritty_config | alacritty_config_derive/Cargo.toml:20 | only for alacritty_config_derive/tests/config.rs |
+| kind | from | to | at | note | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | alacritty | alacritty_terminal | alacritty/Cargo.toml:13 | path dependency ../alacritty_terminal |  |
+| dependency | alacritty | alacritty_config_derive | alacritty/Cargo.toml:17 | path dependency; the proc-macro derives ConfigDeserialize and SerdeReplace for the configuration structs |  |
+| dependency | alacritty | alacritty_config | alacritty/Cargo.toml:21 | path dependency; SerdeReplace applies command-line and IPC overrides (alacritty/src/cli.rs:385) |  |
+| dev-dependency | alacritty_config | alacritty_config_derive | alacritty_config/Cargo.toml:18 | only for the tests of alacritty_config | dev_dependency |
+| dev-dependency | alacritty_config_derive | alacritty_config | alacritty_config_derive/Cargo.toml:20 | only for alacritty_config_derive/tests/config.rs | dev_dependency |
 
 ## 8. External services and projects
 
@@ -710,7 +711,7 @@ None.
 
 ## 11. Calls to external services
 
-| kind | method | external | url | caller | at | note |
+| kind | method | to | url | caller | at | note |
 | --- | --- | --- | --- | --- | --- | --- |
 | http | GET | GitHub | https://api.github.com/repos/$repo/releases | .github/workflows/upload_asset.sh | .github/workflows/upload_asset.sh:35 | finds the upload URL of the draft release of the current tag; authenticated with the token passed as the second argument |
 | http | POST | GitHub | https://api.github.com/repos/$repo/releases | .github/workflows/upload_asset.sh | .github/workflows/upload_asset.sh:56 | creates a draft release when none exists for the tag |

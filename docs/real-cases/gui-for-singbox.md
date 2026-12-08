@@ -22,7 +22,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | modules | 2 |
 | entry points | 11 |
 | routes joined to callers | 2 |
-| external calls | 4 |
+| external calls | 1 |
 | stores | 1 |
 | declared commands | 12 |
 | proposed commands | 1 |
@@ -32,7 +32,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | evidence | family | registry | role | mode |
+| name | type | position | inside | what | proof | members | evidence | family | role | mode | registry |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | GUI for SingBox | applicazione |  |  | Desktop application composed of a Go native host and a Vue webview. | `[{"at": "main.go:40", "has": "wails.Run"}]` | main.go, bridge, frontend |  |  |  |  |  |
 | Wails native host | funzionalità |  | GUI for SingBox | Creates the embedded webview, exposes the app binding and manages native window lifetime. | `[{"at": "main.go:77", "has": "AssetServer"}, {"at": "main.go:108", "has": "Bind: []any"}]` | main.go, bridge/bridge.go, wails.json |  |  |  |  |  |
@@ -44,10 +44,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | System tray lifecycle | funzionalità |  | GUI for SingBox | Creates the system tray and exposes show and exit menu actions. | `[{"at": "bridge/tray.go:12", "has": "systray.RunWithExternalLoop"}, {"at": "bridge/tray.go:33", "has": "addClickMenuItem(\"Exit\""}]` | bridge/tray.go |  |  |  |  |  |
 | Frontend and package build | altro |  | GUI for SingBox | Builds and packages platform binaries from common frontend artifacts. | `[{"at": ".github/workflows/release.yml:32", "has": "pnpm build-only"}, {"at": ".github/workflows/release.yml:64", "has": "wails build"}, {"at": ".github/workflows/release.yml:156", "has": "webkit2_41"}]` | .github/workflows/release.yml, .github/workflows/rolling-release.yml, build, frontend/package.json |  |  |  |  |  |
 | Desktop user | attore | external |  | Interacts with desktop navigation, preferences, close behavior and tray actions. | `[{"at": "bridge/tray.go:31", "has": "addClickMenuItem(\"Show\""}, {"at": "frontend/src/router/routes.ts:67", "has": "'/settings'"}]` |  | bridge/tray.go:31, frontend/src/router/routes.ts:67 |  |  |  |  |
-| Wails desktop runtime | servizio o API | external |  | Wails native host provides webview, event, window and notification lifecycle APIs. | `[{"at": "main.go:40", "has": "wails.Run"}, {"at": "main.go:96", "has": "runtime.InitializeNotifications"}]` |  | main.go:40, main.go:96 | provider | wails | native window and webview runtime | local Wails API |
-| Operating system tray | servizio o API | external |  | Native desktop tray integrates the application's icon and menu callbacks. | `[{"at": "bridge/tray.go:13", "has": "systray.SetIcon"}, {"at": "bridge/tray.go:26", "has": "systray.AddMenuItem"}]` |  | bridge/tray.go:13, bridge/tray.go:26 | provider |  | system tray menu and icon | local platform API via systray |
+| Wails desktop runtime | servizio o API | external |  | Wails native host provides webview, event, window and notification lifecycle APIs. | `[{"at": "main.go:40", "has": "wails.Run"}, {"at": "main.go:96", "has": "runtime.InitializeNotifications"}]` |  | main.go:40, main.go:96 | provider | native window and webview runtime | local Wails API |  |
+| Operating system tray | servizio o API | external |  | Native desktop tray integrates the application's icon and menu callbacks. | `[{"at": "bridge/tray.go:13", "has": "systray.SetIcon"}, {"at": "bridge/tray.go:26", "has": "systray.AddMenuItem"}]` |  | bridge/tray.go:13, bridge/tray.go:26 | provider | system tray menu and icon | local platform API via systray |  |
 | Local UI settings | filesystem | external |  | App-local YAML settings store under the selected data directory. | `[{"at": "frontend/src/constant/app.ts:18", "has": "UserFilePath"}, {"at": "bridge/bridge.go:59", "has": "initDataDir"}]` |  | frontend/src/constant/app.ts:18, bridge/bridge.go:59 |  |  |  |  |
-| Github Actions | servizio o API | external |  | Runs release build stages and carries the shared frontend artifact between jobs. | `[{"at": ".github/workflows/release.yml:33", "has": "actions/upload-artifact"}, {"at": ".github/workflows/release.yml:50", "has": "actions/download-artifact"}]` |  | .github/workflows/release.yml:33, .github/workflows/release.yml:50 | provider | github.actions | release packaging and shared artifacts | GitHub Actions workflow |
+| Github Actions | servizio o API | external |  | Runs release build stages and carries the shared frontend artifact between jobs. | `[{"at": ".github/workflows/release.yml:33", "has": "actions/upload-artifact"}, {"at": ".github/workflows/release.yml:50", "has": "actions/download-artifact"}]` |  | .github/workflows/release.yml:33, .github/workflows/release.yml:50 | provider | release packaging and shared artifacts | GitHub Actions workflow | github.actions |
 
 ## 4. Flows
 
@@ -248,23 +248,22 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | toolchains | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| guiforcores | webview | . | go | go.mod |  | go, json, yaml | go, wails, systray | `[{"tool": "go", "version": "1.27.3", "declared_in": "go.mod:3"}]` | yes | Wails desktop app in Go that manages a sing-box core, with a system tray, and hosts the Vue interface in a webview. |
-| frontend | webview | frontend | pnpm | frontend/package.json | frontend/pnpm-lock.yaml | typescript, vue, less, html | vue, vite, pinia, vue-router, vue-i18n, wails |  | yes | Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | toolchains | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| guiforcores | module | app | webview | yes | . | go | go.mod |  | go, json, yaml | go, wails, systray | `[{"tool": "go", "version": "1.27.3", "declared_in": "go.mod:3"}]` | Wails desktop app in Go that manages a sing-box core, with a system tray, and hosts the Vue interface in a webview. |
+| frontend | module | app | webview | yes | frontend | pnpm | frontend/package.json | frontend/pnpm-lock.yaml | typescript, vue, less, html | vue, vite, pinia, vue-router, vue-i18n, wails |  | Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| embedded-assets | guiforcores | frontend | main.go:21 |
-| wails-binding | frontend | guiforcores | frontend/src/bridge/io.ts:1 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| embeds | guiforcores | frontend | main.go:21 | embedded-assets |
+| dependency | frontend | guiforcores | frontend/src/bridge/io.ts:1 | wails-binding |
 
 ## 8. External services and projects
 
 | name | type | declared_in | registry |
 | --- | --- | --- | --- |
-| Wails desktop runtime | servizio o API | main.go:40, main.go:96 | wails |
 | Operating system tray | servizio o API | bridge/tray.go:13, bridge/tray.go:26 |  |
 | Github Actions | servizio o API | .github/workflows/release.yml:33, .github/workflows/release.yml:50 | github.actions |
 
@@ -307,9 +306,6 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | kind | to | caller | at | operation |
 | --- | --- | --- | --- | --- |
-| native lifecycle | Wails desktop runtime | main.go:40 | main.go:40 | Run |
-| native lifecycle | Wails desktop runtime | main.go:96 | main.go:96 | InitializeNotifications |
-| native event | Wails desktop runtime | main.go:105 | main.go:105 | Emit the before-exit event |
 | platform tray | Operating system tray | bridge/tray.go:12 | bridge/tray.go:12 | Initialize the system tray |
 
 ## 12. Stores

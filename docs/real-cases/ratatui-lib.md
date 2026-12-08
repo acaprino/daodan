@@ -1,4 +1,4 @@
-# Hello World example (`ratatui-lib`)
+# Ratatui (`ratatui-lib`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/ratatui-lib/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,10 +16,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 9 |
+| nodes | 10 |
 | flows | 3 |
 | flow steps | 11 |
-| modules | 44 |
+| modules | 45 |
 | entry points | 4 |
 | routes joined to callers | 0 |
 | external calls | 2 |
@@ -32,17 +32,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members | registry | family | role | mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Terminal user | attore | external | Starts an example and can press q to leave. | `[{"at": "examples/apps/hello-world/README.md:8", "has": "cargo run -p hello-world"}]` |  |  |  |  |  |
-| Hello World example | applicazione |  | Draws a greeting and checks for q. | `[{"at": "examples/apps/hello-world/src/main.rs:24", "has": "ratatui::run(run)"}]` | examples/apps/hello-world |  |  |  |  |
-| Ratatui terminal lifecycle | funzionalità |  | Initializes the default terminal and restores it after the callback. | `[{"at": "ratatui/src/init.rs:327", "has": "run_terminal(init(), f, restore)"}]` | ratatui/src/init.rs |  |  |  |  |
-| Core frame renderer | funzionalità |  | Runs frame callbacks and forwards changed cells to the backend. | `[{"at": "ratatui-core/src/terminal/buffers.rs:107", "has": "self.backend.draw(updates)"}]` | ratatui-core/src/terminal |  |  |  |  |
-| Paragraph widget | funzionalità |  | Provides the Paragraph widget drawn by the app. | `[{"at": "examples/apps/hello-world/src/main.rs:45", "has": "frame.render_widget("}]` | ratatui-widgets/src |  |  |  |  |
-| Crossterm backend | funzionalità |  | Writes changed cells using Crossterm. | `[{"at": "ratatui-crossterm/src/lib.rs:284", "has": "Print(cell.symbol())"}]` | ratatui-crossterm/src |  |  |  |  |
-| Interactive terminal | dispositivo | external | Displays output and supplies input events. | `[{"at": "ratatui-crossterm/src/lib.rs:284", "has": "Print(cell.symbol())"}]` |  |  |  |  |  |
-| Github Actions | servizio o API | external | Runs workflow tasks on repository events. | `[{"at": ".github/workflows/ci.yml:288", "has": "cargo xtask test-libs"}]` |  | github.actions | provider | continuous integration | repository events |
-| Workspace test tasks | altro |  | Defines test and build jobs and dispatches tests through xtask. | `[{"at": ".github/workflows/ci.yml:288", "has": "cargo xtask test-libs"}]` | .github/workflows/ci.yml, xtask |  |  |  |  |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ratatui | altro |  |  | Rust library for cooking up terminal user interfaces and example apps. | . | `[{"at": "examples/apps/hello-world/src/main.rs:24", "has": "ratatui::run(run)"}]` |  |  |  |  |
+| Terminal user | attore | external |  | Starts an example and can press q to leave. |  | `[{"at": "examples/apps/hello-world/README.md:8", "has": "cargo run -p hello-world"}]` |  |  |  |  |
+| Hello World example | applicazione |  | Ratatui | Draws a greeting and checks for q. | examples/apps/hello-world | `[{"at": "examples/apps/hello-world/src/main.rs:24", "has": "ratatui::run(run)"}]` |  |  |  |  |
+| Ratatui terminal lifecycle | funzionalità |  | Ratatui | Initializes the default terminal and restores it after the callback. | ratatui/src/init.rs | `[{"at": "ratatui/src/init.rs:327", "has": "run_terminal(init(), f, restore)"}]` |  |  |  |  |
+| Core frame renderer | funzionalità |  | Ratatui | Runs frame callbacks and forwards changed cells to the backend. | ratatui-core/src/terminal | `[{"at": "ratatui-core/src/terminal/buffers.rs:107", "has": "self.backend.draw(updates)"}]` |  |  |  |  |
+| Paragraph widget | funzionalità |  | Ratatui | Provides the Paragraph widget drawn by the app. | ratatui-widgets/src | `[{"at": "examples/apps/hello-world/src/main.rs:45", "has": "frame.render_widget("}]` |  |  |  |  |
+| Crossterm backend | funzionalità |  | Ratatui | Writes changed cells using Crossterm. | ratatui-crossterm/src | `[{"at": "ratatui-crossterm/src/lib.rs:284", "has": "Print(cell.symbol())"}]` |  |  |  |  |
+| Interactive terminal | dispositivo | external |  | Displays output and supplies input events. |  | `[{"at": "ratatui-crossterm/src/lib.rs:284", "has": "Print(cell.symbol())"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Runs workflow tasks on repository events. |  | `[{"at": ".github/workflows/ci.yml:288", "has": "cargo xtask test-libs"}]` | github.actions | provider | continuous integration | repository events |
+| Workspace test tasks | altro |  | Ratatui | Defines test and build jobs and dispatches tests through xtask. | .github/workflows/ci.yml, xtask | `[{"at": ".github/workflows/ci.yml:288", "has": "cargo xtask test-libs"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -156,112 +157,113 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description | toolchains |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| advanced-widget-impl | example | examples/apps/advanced-widget-impl | cargo | examples/apps/advanced-widget-impl/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app showing an advanced implementation of Ratatui widgets. |  |
-| async-github | example | examples/apps/async-github | cargo | examples/apps/async-github/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app that loads GitHub pull requests asynchronously and renders them with Ratatui. |  |
-| canvas | example | examples/apps/canvas | cargo | examples/apps/canvas/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating the Ratatui canvas widget. |  |
-| chart | example | examples/apps/chart | cargo | examples/apps/chart/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating the Ratatui chart widget. |  |
-| color-explorer | example | examples/apps/color-explorer | cargo | examples/apps/color-explorer/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app that demonstrates how to handle colors in Ratatui. |  |
-| colors-rgb | example | examples/apps/colors-rgb | cargo | examples/apps/colors-rgb/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app showing the full range of RGB colors the terminal can display. |  |
-| constraint-explorer | example | examples/apps/constraint-explorer | cargo | examples/apps/constraint-explorer/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app for exploring Ratatui layout constraints interactively. |  |
-| constraints | example | examples/apps/constraints | cargo | examples/apps/constraints/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating Ratatui layout constraints. |  |
-| custom-widget | example | examples/apps/custom-widget | cargo | examples/apps/custom-widget/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app showing how to write a custom Ratatui widget. |  |
-| demo | example | examples/apps/demo | cargo | examples/apps/demo/Cargo.toml | Cargo.lock | rust | Rust | no | The original Ratatui demo terminal app showing many widgets. |  |
-| demo2 | example | examples/apps/demo2 | cargo | examples/apps/demo2/Cargo.toml | Cargo.lock | rust | Rust | no | Second Ratatui demo terminal app showcasing widgets and styling. |  |
-| flex | example | examples/apps/flex | cargo | examples/apps/flex/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating Ratatui flex layouts. |  |
-| gauge | example | examples/apps/gauge | cargo | examples/apps/gauge/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating the Ratatui gauge widget. |  |
-| hello-world | example | examples/apps/hello-world | cargo | examples/apps/hello-world/Cargo.toml | Cargo.lock | rust | Rust | no | Minimal hello world terminal app built with Ratatui. |  |
-| hyperlink | example | examples/apps/hyperlink | cargo | examples/apps/hyperlink/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app showing hyperlinks in Ratatui. |  |
-| inline | example | examples/apps/inline | cargo | examples/apps/inline/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating the inline viewport. |  |
-| inline-resizable | example | examples/apps/inline-resizable | cargo | examples/apps/inline-resizable/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating the resizable inline viewport. |  |
-| input-form | example | examples/apps/input-form | cargo | examples/apps/input-form/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app that demonstrates input form focus handling. |  |
-| minimal | example | examples/apps/minimal | cargo | examples/apps/minimal/Cargo.toml | Cargo.lock | rust | Rust | no | A minimal example of a Ratatui application. |  |
-| modifiers | example | examples/apps/modifiers | cargo | examples/apps/modifiers/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating text style modifiers. |  |
-| mouse-drawing | example | examples/apps/mouse-drawing | cargo | examples/apps/mouse-drawing/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app that draws with mouse events. |  |
-| panic | example | examples/apps/panic | cargo | examples/apps/panic/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app showing how to restore the terminal on panic. |  |
-| popup | example | examples/apps/popup | cargo | examples/apps/popup/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app that demonstrates how to handle popups. |  |
-| release-header | tooling | examples/apps/release-header | cargo | examples/apps/release-header/Cargo.toml | Cargo.lock | rust | Rust | no | Release helper that renders the terminal banner used in Ratatui's README, docs and release materials. |  |
-| scrollbar | example | examples/apps/scrollbar | cargo | examples/apps/scrollbar/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating the Ratatui scrollbar widget. |  |
-| table | example | examples/apps/table | cargo | examples/apps/table/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating the Ratatui table widget. |  |
-| table-detail-tea | example | examples/apps/table-detail-tea | cargo | examples/apps/table-detail-tea/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app showing the Elm architecture with a table and a detail view. |  |
-| todo-list | example | examples/apps/todo-list | cargo | examples/apps/todo-list/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app implementing a todo list with Ratatui. |  |
-| tracing | example | examples/apps/tracing | cargo | examples/apps/tracing/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app showing how to use tracing with Ratatui. |  |
-| user-input | example | examples/apps/user-input | cargo | examples/apps/user-input/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating text user input. |  |
-| volatility-surface | example | examples/apps/volatility-surface | cargo | examples/apps/volatility-surface/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app demonstrating 3D perspective projection in the terminal. |  |
-| weather | example | examples/apps/weather | cargo | examples/apps/weather/Cargo.toml | Cargo.lock | rust | Rust | no | Example terminal app rendering weather data with the BarChart widget. |  |
-| widget-ref-container | example | examples/apps/widget-ref-container | cargo | examples/apps/widget-ref-container/Cargo.toml | Cargo.lock | rust | Rust | no | Example showing how to store heterogeneous widgets in a container with WidgetRef. |  |
-| ratatui-state-examples | example | examples/concepts/state | cargo | examples/concepts/state/Cargo.toml | Cargo.lock | rust | Rust | no | Examples of state management patterns in Ratatui applications. |  |
-| ratatui | library | ratatui | cargo | ratatui/Cargo.toml | Cargo.lock | rust | Rust | no | Library for building terminal user interfaces in Rust. | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:29"}]` |
-| ratatui-calendar | library | ratatui-calendar | cargo | ratatui-calendar/Cargo.toml | Cargo.lock | rust | Rust | no | A calendar widget for Ratatui terminal user interfaces. |  |
-| ratatui-core | library | ratatui-core | cargo | ratatui-core/Cargo.toml | Cargo.lock | rust | Rust | no | Core types and traits of Ratatui shared by widget and backend crates. |  |
-| ratatui-crossterm | library | ratatui-crossterm | cargo | ratatui-crossterm/Cargo.toml | Cargo.lock | rust | Rust | no | Crossterm backend for the Ratatui terminal UI library. |  |
-| ratatui-macros | library | ratatui-macros | cargo | ratatui-macros/Cargo.toml | Cargo.lock | rust | Rust | no | Macros that simplify building Ratatui layouts and text. |  |
-| ratatui-termina | library | ratatui-termina | cargo | ratatui-termina/Cargo.toml | Cargo.lock | rust | Rust | no | Termina backend for the Ratatui terminal UI library. |  |
-| ratatui-termion | library | ratatui-termion | cargo | ratatui-termion/Cargo.toml | Cargo.lock | rust | Rust | no | Termion backend for the Ratatui terminal UI library. |  |
-| ratatui-termwiz | library | ratatui-termwiz | cargo | ratatui-termwiz/Cargo.toml | Cargo.lock | rust | Rust | no | Termwiz backend for the Ratatui terminal UI library. |  |
-| ratatui-widgets | library | ratatui-widgets | cargo | ratatui-widgets/Cargo.toml | Cargo.lock | rust | Rust | no | The built-in widgets of Ratatui. |  |
-| xtask | tooling | xtask | cargo | xtask/Cargo.toml | Cargo.lock | rust | Rust | no | Development task runner of the repository for CI, linting, testing and docs. |  |
+| name | category | kind | surfaces | runnable | root | tool | manifest | languages | technologies | description | lockfile | toolchains |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | rust |  | Cargo workspace root aggregating the crates of ratatui-lib. |  |  |
+| advanced-widget-impl | support | example |  | no | examples/apps/advanced-widget-impl | cargo | examples/apps/advanced-widget-impl/Cargo.toml | rust | Rust | Example terminal app showing an advanced implementation of Ratatui widgets. | Cargo.lock |  |
+| async-github | support | example |  | no | examples/apps/async-github | cargo | examples/apps/async-github/Cargo.toml | rust | Rust | Example terminal app that loads GitHub pull requests asynchronously and renders them with Ratatui. | Cargo.lock |  |
+| canvas | support | example |  | no | examples/apps/canvas | cargo | examples/apps/canvas/Cargo.toml | rust | Rust | Example terminal app demonstrating the Ratatui canvas widget. | Cargo.lock |  |
+| chart | support | example |  | no | examples/apps/chart | cargo | examples/apps/chart/Cargo.toml | rust | Rust | Example terminal app demonstrating the Ratatui chart widget. | Cargo.lock |  |
+| color-explorer | support | example |  | no | examples/apps/color-explorer | cargo | examples/apps/color-explorer/Cargo.toml | rust | Rust | Example terminal app that demonstrates how to handle colors in Ratatui. | Cargo.lock |  |
+| colors-rgb | support | example |  | no | examples/apps/colors-rgb | cargo | examples/apps/colors-rgb/Cargo.toml | rust | Rust | Example terminal app showing the full range of RGB colors the terminal can display. | Cargo.lock |  |
+| constraint-explorer | support | example |  | no | examples/apps/constraint-explorer | cargo | examples/apps/constraint-explorer/Cargo.toml | rust | Rust | Example terminal app for exploring Ratatui layout constraints interactively. | Cargo.lock |  |
+| constraints | support | example |  | no | examples/apps/constraints | cargo | examples/apps/constraints/Cargo.toml | rust | Rust | Example terminal app demonstrating Ratatui layout constraints. | Cargo.lock |  |
+| custom-widget | support | example |  | no | examples/apps/custom-widget | cargo | examples/apps/custom-widget/Cargo.toml | rust | Rust | Example terminal app showing how to write a custom Ratatui widget. | Cargo.lock |  |
+| demo | support | example |  | no | examples/apps/demo | cargo | examples/apps/demo/Cargo.toml | rust | Rust | The original Ratatui demo terminal app showing many widgets. | Cargo.lock |  |
+| demo2 | support | example |  | no | examples/apps/demo2 | cargo | examples/apps/demo2/Cargo.toml | rust | Rust | Second Ratatui demo terminal app showcasing widgets and styling. | Cargo.lock |  |
+| flex | support | example |  | no | examples/apps/flex | cargo | examples/apps/flex/Cargo.toml | rust | Rust | Example terminal app demonstrating Ratatui flex layouts. | Cargo.lock |  |
+| gauge | support | example |  | no | examples/apps/gauge | cargo | examples/apps/gauge/Cargo.toml | rust | Rust | Example terminal app demonstrating the Ratatui gauge widget. | Cargo.lock |  |
+| hello-world | support | example |  | no | examples/apps/hello-world | cargo | examples/apps/hello-world/Cargo.toml | rust | Rust | Minimal hello world terminal app built with Ratatui. | Cargo.lock |  |
+| hyperlink | support | example |  | no | examples/apps/hyperlink | cargo | examples/apps/hyperlink/Cargo.toml | rust | Rust | Example terminal app showing hyperlinks in Ratatui. | Cargo.lock |  |
+| inline | support | example |  | no | examples/apps/inline | cargo | examples/apps/inline/Cargo.toml | rust | Rust | Example terminal app demonstrating the inline viewport. | Cargo.lock |  |
+| inline-resizable | support | example |  | no | examples/apps/inline-resizable | cargo | examples/apps/inline-resizable/Cargo.toml | rust | Rust | Example terminal app demonstrating the resizable inline viewport. | Cargo.lock |  |
+| input-form | support | example |  | no | examples/apps/input-form | cargo | examples/apps/input-form/Cargo.toml | rust | Rust | Example terminal app that demonstrates input form focus handling. | Cargo.lock |  |
+| minimal | support | example |  | no | examples/apps/minimal | cargo | examples/apps/minimal/Cargo.toml | rust | Rust | A minimal example of a Ratatui application. | Cargo.lock |  |
+| modifiers | support | example |  | no | examples/apps/modifiers | cargo | examples/apps/modifiers/Cargo.toml | rust | Rust | Example terminal app demonstrating text style modifiers. | Cargo.lock |  |
+| mouse-drawing | support | example |  | no | examples/apps/mouse-drawing | cargo | examples/apps/mouse-drawing/Cargo.toml | rust | Rust | Example terminal app that draws with mouse events. | Cargo.lock |  |
+| panic | support | example |  | no | examples/apps/panic | cargo | examples/apps/panic/Cargo.toml | rust | Rust | Example terminal app showing how to restore the terminal on panic. | Cargo.lock |  |
+| popup | support | example |  | no | examples/apps/popup | cargo | examples/apps/popup/Cargo.toml | rust | Rust | Example terminal app that demonstrates how to handle popups. | Cargo.lock |  |
+| release-header | support | tooling |  | no | examples/apps/release-header | cargo | examples/apps/release-header/Cargo.toml | rust | Rust | Release helper that renders the terminal banner used in Ratatui's README, docs and release materials. | Cargo.lock |  |
+| scrollbar | support | example |  | no | examples/apps/scrollbar | cargo | examples/apps/scrollbar/Cargo.toml | rust | Rust | Example terminal app demonstrating the Ratatui scrollbar widget. | Cargo.lock |  |
+| table | support | example |  | no | examples/apps/table | cargo | examples/apps/table/Cargo.toml | rust | Rust | Example terminal app demonstrating the Ratatui table widget. | Cargo.lock |  |
+| table-detail-tea | support | example |  | no | examples/apps/table-detail-tea | cargo | examples/apps/table-detail-tea/Cargo.toml | rust | Rust | Example terminal app showing the Elm architecture with a table and a detail view. | Cargo.lock |  |
+| todo-list | support | example |  | no | examples/apps/todo-list | cargo | examples/apps/todo-list/Cargo.toml | rust | Rust | Example terminal app implementing a todo list with Ratatui. | Cargo.lock |  |
+| tracing | support | example |  | no | examples/apps/tracing | cargo | examples/apps/tracing/Cargo.toml | rust | Rust | Example terminal app showing how to use tracing with Ratatui. | Cargo.lock |  |
+| user-input | support | example |  | no | examples/apps/user-input | cargo | examples/apps/user-input/Cargo.toml | rust | Rust | Example terminal app demonstrating text user input. | Cargo.lock |  |
+| volatility-surface | support | example |  | no | examples/apps/volatility-surface | cargo | examples/apps/volatility-surface/Cargo.toml | rust | Rust | Example terminal app demonstrating 3D perspective projection in the terminal. | Cargo.lock |  |
+| weather | support | example |  | no | examples/apps/weather | cargo | examples/apps/weather/Cargo.toml | rust | Rust | Example terminal app rendering weather data with the BarChart widget. | Cargo.lock |  |
+| widget-ref-container | support | example |  | no | examples/apps/widget-ref-container | cargo | examples/apps/widget-ref-container/Cargo.toml | rust | Rust | Example showing how to store heterogeneous widgets in a container with WidgetRef. | Cargo.lock |  |
+| ratatui-state-examples | support | example |  | no | examples/concepts/state | cargo | examples/concepts/state/Cargo.toml | rust | Rust | Examples of state management patterns in Ratatui applications. | Cargo.lock |  |
+| ratatui | module | library |  | no | ratatui | cargo | ratatui/Cargo.toml | rust | Rust | Library for building terminal user interfaces in Rust. | Cargo.lock | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:29"}]` |
+| ratatui-calendar | module | library |  | no | ratatui-calendar | cargo | ratatui-calendar/Cargo.toml | rust | Rust | A calendar widget for Ratatui terminal user interfaces. | Cargo.lock |  |
+| ratatui-core | module | library |  | no | ratatui-core | cargo | ratatui-core/Cargo.toml | rust | Rust | Core types and traits of Ratatui shared by widget and backend crates. | Cargo.lock |  |
+| ratatui-crossterm | module | library |  | no | ratatui-crossterm | cargo | ratatui-crossterm/Cargo.toml | rust | Rust | Crossterm backend for the Ratatui terminal UI library. | Cargo.lock |  |
+| ratatui-macros | module | library |  | no | ratatui-macros | cargo | ratatui-macros/Cargo.toml | rust | Rust | Macros that simplify building Ratatui layouts and text. | Cargo.lock |  |
+| ratatui-termina | module | library |  | no | ratatui-termina | cargo | ratatui-termina/Cargo.toml | rust | Rust | Termina backend for the Ratatui terminal UI library. | Cargo.lock |  |
+| ratatui-termion | module | library |  | no | ratatui-termion | cargo | ratatui-termion/Cargo.toml | rust | Rust | Termion backend for the Ratatui terminal UI library. | Cargo.lock |  |
+| ratatui-termwiz | module | library |  | no | ratatui-termwiz | cargo | ratatui-termwiz/Cargo.toml | rust | Rust | Termwiz backend for the Ratatui terminal UI library. | Cargo.lock |  |
+| ratatui-widgets | module | library |  | no | ratatui-widgets | cargo | ratatui-widgets/Cargo.toml | rust | Rust | The built-in widgets of Ratatui. | Cargo.lock |  |
+| xtask | support | tooling |  | no | xtask | cargo | xtask/Cargo.toml | rust | Rust | Development task runner of the repository for CI, linting, testing and docs. | Cargo.lock |  |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | scopes |
-| --- | --- | --- | --- | --- |
-| depends_on | advanced-widget-impl | ratatui | examples/apps/advanced-widget-impl/Cargo.toml | runtime |
-| depends_on | async-github | ratatui | examples/apps/async-github/Cargo.toml | runtime |
-| depends_on | canvas | ratatui | examples/apps/canvas/Cargo.toml | runtime |
-| depends_on | chart | ratatui | examples/apps/chart/Cargo.toml | runtime |
-| depends_on | color-explorer | ratatui | examples/apps/color-explorer/Cargo.toml | runtime |
-| depends_on | colors-rgb | ratatui | examples/apps/colors-rgb/Cargo.toml | runtime |
-| depends_on | constraint-explorer | ratatui | examples/apps/constraint-explorer/Cargo.toml | runtime |
-| depends_on | constraints | ratatui | examples/apps/constraints/Cargo.toml | runtime |
-| depends_on | custom-widget | ratatui | examples/apps/custom-widget/Cargo.toml | runtime |
-| depends_on | demo | ratatui | examples/apps/demo/Cargo.toml | runtime |
-| depends_on | demo2 | ratatui | examples/apps/demo2/Cargo.toml | runtime |
-| depends_on | flex | ratatui | examples/apps/flex/Cargo.toml | runtime |
-| depends_on | gauge | ratatui | examples/apps/gauge/Cargo.toml | runtime |
-| depends_on | hello-world | ratatui | examples/apps/hello-world/Cargo.toml | runtime |
-| depends_on | hyperlink | ratatui | examples/apps/hyperlink/Cargo.toml | runtime |
-| depends_on | inline | ratatui | examples/apps/inline/Cargo.toml | runtime |
-| depends_on | inline-resizable | ratatui | examples/apps/inline-resizable/Cargo.toml | runtime |
-| depends_on | input-form | ratatui | examples/apps/input-form/Cargo.toml | runtime |
-| depends_on | minimal | ratatui | examples/apps/minimal/Cargo.toml | runtime |
-| depends_on | modifiers | ratatui | examples/apps/modifiers/Cargo.toml | runtime |
-| depends_on | mouse-drawing | ratatui | examples/apps/mouse-drawing/Cargo.toml | runtime |
-| depends_on | panic | ratatui | examples/apps/panic/Cargo.toml | runtime |
-| depends_on | popup | ratatui | examples/apps/popup/Cargo.toml | runtime |
-| depends_on | release-header | ratatui | examples/apps/release-header/Cargo.toml | runtime |
-| depends_on | scrollbar | ratatui | examples/apps/scrollbar/Cargo.toml | runtime |
-| depends_on | table | ratatui | examples/apps/table/Cargo.toml | runtime |
-| depends_on | table-detail-tea | ratatui | examples/apps/table-detail-tea/Cargo.toml | runtime |
-| depends_on | todo-list | ratatui | examples/apps/todo-list/Cargo.toml | runtime |
-| depends_on | tracing | ratatui | examples/apps/tracing/Cargo.toml | runtime |
-| depends_on | user-input | ratatui | examples/apps/user-input/Cargo.toml | runtime |
-| depends_on | volatility-surface | ratatui | examples/apps/volatility-surface/Cargo.toml | runtime |
-| depends_on | weather | ratatui | examples/apps/weather/Cargo.toml | runtime |
-| depends_on | widget-ref-container | ratatui | examples/apps/widget-ref-container/Cargo.toml | runtime |
-| depends_on | ratatui-state-examples | ratatui | examples/concepts/state/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-calendar | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-core | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-crossterm | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-macros | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-termina | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-termwiz | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-widgets | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui | ratatui-termion | ratatui/Cargo.toml | runtime |
-| depends_on | ratatui-calendar | ratatui-core | ratatui-calendar/Cargo.toml | runtime |
-| depends_on | ratatui-calendar | ratatui-widgets | ratatui-calendar/Cargo.toml | runtime |
-| depends_on | ratatui-calendar | ratatui | ratatui-calendar/Cargo.toml | test |
-| depends_on | ratatui-crossterm | ratatui-core | ratatui-crossterm/Cargo.toml | runtime |
-| depends_on | ratatui-macros | ratatui-core | ratatui-macros/Cargo.toml | runtime |
-| depends_on | ratatui-macros | ratatui-widgets | ratatui-macros/Cargo.toml | runtime |
-| depends_on | ratatui-termina | ratatui-core | ratatui-termina/Cargo.toml | runtime |
-| depends_on | ratatui-termina | ratatui | ratatui-termina/Cargo.toml | test |
-| depends_on | ratatui-termion | ratatui-core | ratatui-termion/Cargo.toml | runtime |
-| depends_on | ratatui-termwiz | ratatui-core | ratatui-termwiz/Cargo.toml | runtime |
-| depends_on | ratatui-termwiz | ratatui | ratatui-termwiz/Cargo.toml | test |
-| depends_on | ratatui-widgets | ratatui-core | ratatui-widgets/Cargo.toml | runtime |
-| depends_on | ratatui-widgets | ratatui | ratatui-widgets/Cargo.toml | test |
+| kind | from | to | at | scopes | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | advanced-widget-impl | ratatui | examples/apps/advanced-widget-impl/Cargo.toml | runtime | depends_on |
+| dependency | async-github | ratatui | examples/apps/async-github/Cargo.toml | runtime | depends_on |
+| dependency | canvas | ratatui | examples/apps/canvas/Cargo.toml | runtime | depends_on |
+| dependency | chart | ratatui | examples/apps/chart/Cargo.toml | runtime | depends_on |
+| dependency | color-explorer | ratatui | examples/apps/color-explorer/Cargo.toml | runtime | depends_on |
+| dependency | colors-rgb | ratatui | examples/apps/colors-rgb/Cargo.toml | runtime | depends_on |
+| dependency | constraint-explorer | ratatui | examples/apps/constraint-explorer/Cargo.toml | runtime | depends_on |
+| dependency | constraints | ratatui | examples/apps/constraints/Cargo.toml | runtime | depends_on |
+| dependency | custom-widget | ratatui | examples/apps/custom-widget/Cargo.toml | runtime | depends_on |
+| dependency | demo | ratatui | examples/apps/demo/Cargo.toml | runtime | depends_on |
+| dependency | demo2 | ratatui | examples/apps/demo2/Cargo.toml | runtime | depends_on |
+| dependency | flex | ratatui | examples/apps/flex/Cargo.toml | runtime | depends_on |
+| dependency | gauge | ratatui | examples/apps/gauge/Cargo.toml | runtime | depends_on |
+| dependency | hello-world | ratatui | examples/apps/hello-world/Cargo.toml | runtime | depends_on |
+| dependency | hyperlink | ratatui | examples/apps/hyperlink/Cargo.toml | runtime | depends_on |
+| dependency | inline | ratatui | examples/apps/inline/Cargo.toml | runtime | depends_on |
+| dependency | inline-resizable | ratatui | examples/apps/inline-resizable/Cargo.toml | runtime | depends_on |
+| dependency | input-form | ratatui | examples/apps/input-form/Cargo.toml | runtime | depends_on |
+| dependency | minimal | ratatui | examples/apps/minimal/Cargo.toml | runtime | depends_on |
+| dependency | modifiers | ratatui | examples/apps/modifiers/Cargo.toml | runtime | depends_on |
+| dependency | mouse-drawing | ratatui | examples/apps/mouse-drawing/Cargo.toml | runtime | depends_on |
+| dependency | panic | ratatui | examples/apps/panic/Cargo.toml | runtime | depends_on |
+| dependency | popup | ratatui | examples/apps/popup/Cargo.toml | runtime | depends_on |
+| dependency | release-header | ratatui | examples/apps/release-header/Cargo.toml | runtime | depends_on |
+| dependency | scrollbar | ratatui | examples/apps/scrollbar/Cargo.toml | runtime | depends_on |
+| dependency | table | ratatui | examples/apps/table/Cargo.toml | runtime | depends_on |
+| dependency | table-detail-tea | ratatui | examples/apps/table-detail-tea/Cargo.toml | runtime | depends_on |
+| dependency | todo-list | ratatui | examples/apps/todo-list/Cargo.toml | runtime | depends_on |
+| dependency | tracing | ratatui | examples/apps/tracing/Cargo.toml | runtime | depends_on |
+| dependency | user-input | ratatui | examples/apps/user-input/Cargo.toml | runtime | depends_on |
+| dependency | volatility-surface | ratatui | examples/apps/volatility-surface/Cargo.toml | runtime | depends_on |
+| dependency | weather | ratatui | examples/apps/weather/Cargo.toml | runtime | depends_on |
+| dependency | widget-ref-container | ratatui | examples/apps/widget-ref-container/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-state-examples | ratatui | examples/concepts/state/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-calendar | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-core | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-crossterm | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-macros | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-termina | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-termwiz | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-widgets | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui | ratatui-termion | ratatui/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-calendar | ratatui-core | ratatui-calendar/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-calendar | ratatui-widgets | ratatui-calendar/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-calendar | ratatui | ratatui-calendar/Cargo.toml | test | depends_on |
+| dependency | ratatui-crossterm | ratatui-core | ratatui-crossterm/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-macros | ratatui-core | ratatui-macros/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-macros | ratatui-widgets | ratatui-macros/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-termina | ratatui-core | ratatui-termina/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-termina | ratatui | ratatui-termina/Cargo.toml | test | depends_on |
+| dependency | ratatui-termion | ratatui-core | ratatui-termion/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-termwiz | ratatui-core | ratatui-termwiz/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-termwiz | ratatui | ratatui-termwiz/Cargo.toml | test | depends_on |
+| dependency | ratatui-widgets | ratatui-core | ratatui-widgets/Cargo.toml | runtime | depends_on |
+| dependency | ratatui-widgets | ratatui | ratatui-widgets/Cargo.toml | test | depends_on |
 
 ## 8. External services and projects
 

@@ -466,22 +466,22 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| klaxon-root | test | . | gradle | build.gradle.kts |  | kotlin, groovy, shell, batch, yaml | `[{"tool": "gradle", "version": "7.3", "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"}, {"tool": "java", "version": "1.8", "declared_in": "build.gradle.kts:18"}, {"tool": "java", "version": "8, 9 (GitHub Actions matrix)", "declared_in": ".github/workflows/gradle.yml:15"}, {"tool": "java", "version": "openjdk8 (Travis CI)", "declared_in": ".travis.yml:3"}, {"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}]` | kotlin, java, gradle, kotlin-stdlib, kotlin-reflect, kotlin-test, testng, assertj, github-actions, travis-ci, gpg, kobalt | `{"command": "./gradlew :test", "declared_in": "build.gradle.kts:28", "runner": "testng", "source": "convention"}` | no | Gradle root of Klaxon: includes the two library subprojects and holds the TestNG suite that runs the JSON tests against both the default and the Jackson parser. |
-| klaxon | library | klaxon | gradle | klaxon/build.gradle.kts |  | kotlin, java | `[{"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}]` | kotlin, java, gradle, kotlin-stdlib, kotlin-reflect, kotlin-test, testng, assertj, maven-publish, gradle-signing | `{"command": "./gradlew :klaxon:test", "declared_in": "klaxon/build.gradle.kts:131", "runner": "testng", "source": "convention"}` | no | Klaxon, a Kotlin JSON library: a streaming lexer and parser, a JsonObject/JsonArray DSL with path queries, and reflection-based object binding with converters. |
-| klaxon-jackson | library | klaxon-jackson | gradle | klaxon-jackson/build.gradle.kts |  | kotlin | `[{"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}]` | kotlin, java, gradle, kotlin-stdlib, jackson-databind |  | no | Optional Klaxon parser backed by Jackson's streaming parser, exposed as Parser.jackson(). |
-| buildSrc | tooling | buildSrc | gradle | buildSrc/build.gradle.kts |  | kotlin | `[{"tool": "gradle", "version": "7.3", "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"}]` | kotlin, java, gradle, gradle-kotlin-dsl |  | no | Gradle buildSrc that holds the Kotlin and Klaxon version constants used by the build scripts. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| klaxon-root | support | test |  | no | . | gradle | build.gradle.kts |  | kotlin, groovy, shell, batch, yaml | `[{"tool": "gradle", "version": "7.3", "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"}, {"tool": "java", "version": "1.8", "declared_in": "build.gradle.kts:18"}, {"tool": "java", "version": "8, 9 (GitHub Actions matrix)", "declared_in": ".github/workflows/gradle.yml:15"}, {"tool": "java", "version": "openjdk8 (Travis CI)", "declared_in": ".travis.yml:3"}, {"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}]` | kotlin, java, gradle, kotlin-stdlib, kotlin-reflect, kotlin-test, testng, assertj, github.actions, travis-ci, gpg, kobalt | `{"command": "./gradlew :test", "declared_in": "build.gradle.kts:28", "runner": "testng", "source": "convention"}` | Gradle root of Klaxon: includes the two library subprojects and holds the TestNG suite that runs the JSON tests against both the default and the Jackson parser. |
+| klaxon | module | library |  | no | klaxon | gradle | klaxon/build.gradle.kts |  | kotlin, java | `[{"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}]` | kotlin, java, gradle, kotlin-stdlib, kotlin-reflect, kotlin-test, testng, assertj, maven-publish, gradle-signing | `{"command": "./gradlew :klaxon:test", "declared_in": "klaxon/build.gradle.kts:131", "runner": "testng", "source": "convention"}` | Klaxon, a Kotlin JSON library: a streaming lexer and parser, a JsonObject/JsonArray DSL with path queries, and reflection-based object binding with converters. |
+| klaxon-jackson | module | library |  | no | klaxon-jackson | gradle | klaxon-jackson/build.gradle.kts |  | kotlin | `[{"tool": "kotlin", "version": "1.6.0", "declared_in": "buildSrc/src/main/kotlin/KlaxonConfig.kt:1"}]` | kotlin, java, gradle, kotlin-stdlib, jackson-databind |  | Optional Klaxon parser backed by Jackson's streaming parser, exposed as Parser.jackson(). |
+| buildSrc | support | tooling |  | no | buildSrc | gradle | buildSrc/build.gradle.kts |  | kotlin | `[{"tool": "gradle", "version": "7.3", "declared_in": "gradle/wrapper/gradle-wrapper.properties:5"}]` | kotlin, java, gradle, gradle-kotlin-dsl |  | Gradle buildSrc that holds the Kotlin and Klaxon version constants used by the build scripts. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in | what |
-| --- | --- | --- | --- | --- |
-| implementation | klaxon-root | klaxon | build.gradle.kts:44 | root project depends on :klaxon for cross-parser tests |
-| implementation | klaxon-root | klaxon-jackson | build.gradle.kts:44 | root project depends on :klaxon-jackson for cross-parser tests |
-| implementation | klaxon-jackson | klaxon | klaxon-jackson/build.gradle.kts:16 | JacksonParser implements Parser and builds Klaxon JsonObject/JsonArray instances |
-| build-logic | klaxon-root | buildSrc | build.gradle.kts:4 | uses KOTLIN_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt |
-| build-logic | klaxon | buildSrc | klaxon/build.gradle.kts:4 | uses KLAXON_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt |
+| kind | from | to | declared_in | what | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | klaxon-root | klaxon | build.gradle.kts:44 | root project depends on :klaxon for cross-parser tests | implementation |
+| dependency | klaxon-root | klaxon-jackson | build.gradle.kts:44 | root project depends on :klaxon-jackson for cross-parser tests | implementation |
+| dependency | klaxon-jackson | klaxon | klaxon-jackson/build.gradle.kts:16 | JacksonParser implements Parser and builds Klaxon JsonObject/JsonArray instances | implementation |
+| build-dependency | klaxon-root | buildSrc | build.gradle.kts:4 | uses KOTLIN_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt | build-logic |
+| build-dependency | klaxon | buildSrc | klaxon/build.gradle.kts:4 | uses KLAXON_VERSION constant from buildSrc/src/main/kotlin/KlaxonConfig.kt | build-logic |
 
 ## 8. External services and projects
 

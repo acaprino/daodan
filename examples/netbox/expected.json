@@ -135,5 +135,37 @@
   "service-from-config",
   "saas-service",
   "framework-per-unit"
+ ],
+ "units": [
+  {
+   "name": "netbox",
+   "kind": "hatch-unit",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "netbox/project-static",
+   "kind": "npm-package",
+   "root": "netbox/project-static",
+   "manifest": "netbox/project-static/package.json",
+   "source_roots": [
+    "netbox/project-static"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "netbox-graphiql",
+   "kind": "npm-package",
+   "root": "netbox/project-static/netbox-graphiql",
+   "manifest": "netbox/project-static/netbox-graphiql/package.json",
+   "source_roots": [
+    "netbox/project-static/netbox-graphiql"
+   ],
+   "depends_on": []
+  }
  ]
 }

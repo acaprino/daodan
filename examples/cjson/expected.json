@@ -1,129 +1,393 @@
 {
  "languages": [
-  {"path": "cJSON.c", "language": "C"},
-  {"path": "cJSON.h", "language": "C"},
-  {"path": "cJSON_Utils.h", "language": "C"},
-  {"path": "CMakeLists.txt", "language": "CMake"},
-  {"path": "library_config/cJSONConfig.cmake.in", "language": "CMake"},
-  {"path": "Makefile", "language": "Makefile"},
-  {"path": "fuzzing/afl.sh", "language": "Shell"},
-  {"path": "fuzzing/ossfuzz.sh", "language": "Shell"},
-  {"path": ".github/workflows/CI.yml", "language": "YAML"},
-  {"path": "tests/inputs/test1", "language": "JSON"},
-  {"path": "README.md", "language": "Markdown"}
+  {
+   "path": "cJSON.c",
+   "language": "C"
+  },
+  {
+   "path": "cJSON.h",
+   "language": "C"
+  },
+  {
+   "path": "cJSON_Utils.h",
+   "language": "C"
+  },
+  {
+   "path": "CMakeLists.txt",
+   "language": "CMake"
+  },
+  {
+   "path": "library_config/cJSONConfig.cmake.in",
+   "language": "CMake"
+  },
+  {
+   "path": "Makefile",
+   "language": "Makefile"
+  },
+  {
+   "path": "fuzzing/afl.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "fuzzing/ossfuzz.sh",
+   "language": "Shell"
+  },
+  {
+   "path": ".github/workflows/CI.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "tests/inputs/test1",
+   "language": "JSON"
+  },
+  {
+   "path": "README.md",
+   "language": "Markdown"
+  }
  ],
  "excluded": [
-  {"path": "tests/unity/", "why": "vendored"},
-  {"path": "tests/json-patch-tests/", "why": "vendored"}
+  {
+   "path": "tests/unity/",
+   "why": "vendored"
+  },
+  {
+   "path": "tests/json-patch-tests/",
+   "why": "vendored"
+  }
  ],
  "units": [
-  {"name": "cjson", "kind": "cmake-target", "root": ".", "manifest": "CMakeLists.txt", "source_roots": ["."], "depends_on": [],
-   "config": {"type": "library", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"]}},
-  {"name": "cjson-static", "kind": "cmake-target", "root": ".", "manifest": "CMakeLists.txt", "source_roots": ["."], "depends_on": [],
-   "config": {"type": "static library", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"]}},
-  {"name": "cjson_utils", "kind": "cmake-target", "root": ".", "manifest": "CMakeLists.txt", "source_roots": ["."], "depends_on": ["cjson"],
-   "config": {"type": "library", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"]}},
-  {"name": "cjson_utils-static", "kind": "cmake-target", "root": ".", "manifest": "CMakeLists.txt", "source_roots": ["."], "depends_on": ["cjson-static"],
-   "config": {"type": "static library", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"]}},
-  {"name": "cJSON_test", "kind": "cmake-target", "root": ".", "manifest": "CMakeLists.txt", "source_roots": ["."], "depends_on": ["cjson"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["test.c"]}},
-  {"name": "unity", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests/unity/src"], "depends_on": [],
-   "config": {"type": "static library", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"]}},
-  {"name": "parse_examples", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_examples.c"]}},
-  {"name": "parse_number", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_number.c"]}},
-  {"name": "parse_hex4", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_hex4.c"]}},
-  {"name": "parse_string", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_string.c"]}},
-  {"name": "parse_array", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_array.c"]}},
-  {"name": "parse_object", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_object.c"]}},
-  {"name": "parse_value", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_value.c"]}},
-  {"name": "print_string", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/print_string.c"]}},
-  {"name": "print_number", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/print_number.c"]}},
-  {"name": "print_array", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/print_array.c"]}},
-  {"name": "print_object", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/print_object.c"]}},
-  {"name": "print_value", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/print_value.c"]}},
-  {"name": "misc_tests", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/misc_tests.c"]}},
-  {"name": "parse_with_opts", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/parse_with_opts.c"]}},
-  {"name": "compare_tests", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/compare_tests.c"]}},
-  {"name": "cjson_add", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/cjson_add.c"]}},
-  {"name": "readme_examples", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/readme_examples.c"]}},
-  {"name": "minify_tests", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/minify_tests.c"]}},
-  {"name": "json_patch_tests", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "cjson_utils", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/json_patch_tests.c"]}},
-  {"name": "old_utils_tests", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "cjson_utils", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/old_utils_tests.c"]}},
-  {"name": "misc_utils_tests", "kind": "cmake-target", "root": "tests", "manifest": "tests/CMakeLists.txt", "source_roots": ["tests"], "depends_on": ["cjson", "cjson_utils", "unity"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["tests/misc_utils_tests.c"]}},
-  {"name": "afl-main", "kind": "cmake-target", "root": "fuzzing", "manifest": "fuzzing/CMakeLists.txt", "source_roots": ["fuzzing"], "depends_on": ["cjson"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["fuzzing/afl.c"]}},
-  {"name": "fuzz_main", "kind": "cmake-target", "root": "fuzzing", "manifest": "fuzzing/CMakeLists.txt", "source_roots": ["fuzzing"], "depends_on": ["cjson"],
-   "config": {"type": "executable", "build_tags": ["CJSON_EXPORT_SYMBOLS", "CJSON_API_VISIBILITY", "ENABLE_LOCALES"], "entry_files": ["fuzzing/fuzz_main.c"]}},
-  {"name": "cJSON_test", "kind": "make-target", "root": ".", "manifest": "Makefile", "source_roots": ["."], "depends_on": [],
-   "config": {"type": "executable", "entry_files": ["test.c"], "include_dirs": ["."]}},
-  {"name": "libcjson.a", "kind": "make-target", "root": ".", "manifest": "Makefile", "source_roots": ["."], "depends_on": [],
-   "config": {"type": "static library"}},
-  {"name": "libcjson_utils.a", "kind": "make-target", "root": ".", "manifest": "Makefile", "source_roots": ["."], "depends_on": [],
-   "config": {"type": "static library"}},
-  {"name": "libcjson.so.1.7.19", "kind": "make-target", "root": ".", "manifest": "Makefile", "source_roots": ["."], "depends_on": [],
-   "config": {"type": "shared library"}},
-  {"name": "libcjson_utils.so.1.7.19", "kind": "make-target", "root": ".", "manifest": "Makefile", "source_roots": ["."], "depends_on": [],
-   "config": {"type": "shared library"}}
+  {
+   "name": "cjson",
+   "kind": "cmake-target",
+   "root": ".",
+   "manifest": "CMakeLists.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "type": "library",
+    "build_tags": [
+     "CJSON_EXPORT_SYMBOLS",
+     "CJSON_API_VISIBILITY",
+     "ENABLE_LOCALES"
+    ]
+   }
+  },
+  {
+   "name": "cjson-static",
+   "kind": "cmake-target",
+   "root": ".",
+   "manifest": "CMakeLists.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "type": "static library",
+    "build_tags": [
+     "CJSON_EXPORT_SYMBOLS",
+     "CJSON_API_VISIBILITY",
+     "ENABLE_LOCALES"
+    ]
+   }
+  },
+  {
+   "name": "cjson_utils",
+   "kind": "cmake-target",
+   "root": ".",
+   "manifest": "CMakeLists.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [
+    "cjson"
+   ],
+   "config": {
+    "type": "library",
+    "build_tags": [
+     "CJSON_EXPORT_SYMBOLS",
+     "CJSON_API_VISIBILITY",
+     "ENABLE_LOCALES"
+    ]
+   }
+  },
+  {
+   "name": "cjson_utils-static",
+   "kind": "cmake-target",
+   "root": ".",
+   "manifest": "CMakeLists.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [
+    "cjson-static"
+   ],
+   "config": {
+    "type": "static library",
+    "build_tags": [
+     "CJSON_EXPORT_SYMBOLS",
+     "CJSON_API_VISIBILITY",
+     "ENABLE_LOCALES"
+    ]
+   }
+  },
+  {
+   "name": "cJSON_test",
+   "kind": "cmake-target",
+   "root": ".",
+   "manifest": "CMakeLists.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [
+    "cjson"
+   ],
+   "config": {
+    "type": "executable",
+    "build_tags": [
+     "CJSON_EXPORT_SYMBOLS",
+     "CJSON_API_VISIBILITY",
+     "ENABLE_LOCALES"
+    ],
+    "entry_files": [
+     "test.c"
+    ]
+   }
+  },
+  {
+   "name": "cJSON_test",
+   "kind": "make-target",
+   "root": ".",
+   "manifest": "Makefile",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "type": "executable",
+    "entry_files": [
+     "test.c"
+    ],
+    "include_dirs": [
+     "."
+    ]
+   }
+  },
+  {
+   "name": "libcjson.a",
+   "kind": "make-target",
+   "root": ".",
+   "manifest": "Makefile",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "type": "static library"
+   }
+  },
+  {
+   "name": "libcjson_utils.a",
+   "kind": "make-target",
+   "root": ".",
+   "manifest": "Makefile",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "type": "static library"
+   }
+  },
+  {
+   "name": "libcjson.so.1.7.19",
+   "kind": "make-target",
+   "root": ".",
+   "manifest": "Makefile",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "type": "shared library"
+   }
+  },
+  {
+   "name": "libcjson_utils.so.1.7.19",
+   "kind": "make-target",
+   "root": ".",
+   "manifest": "Makefile",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "type": "shared library"
+   }
+  }
  ],
  "workspace": null,
  "toolchains": [
-  {"tool": "cmake", "version": "3.5", "declared_in": "CMakeLists.txt#cmake_minimum_required"},
-  {"tool": "cmake", "version": "3.5", "declared_in": "library_config/uninstall.cmake#cmake_minimum_required"},
-  {"tool": "c", "version": "c89", "declared_in": "CMakeLists.txt#custom_compiler_flags"},
-  {"tool": "c", "version": "c89", "declared_in": "Makefile#CC"},
-  {"tool": "msvc", "version": "Visual Studio 14 2015", "declared_in": "appveyor.yml#environment.matrix.GENERATOR"},
-  {"tool": "msvc", "version": "Visual Studio 12 2013", "declared_in": "appveyor.yml#environment.matrix.GENERATOR"},
-  {"tool": "msvc", "version": "Visual Studio 11 2012", "declared_in": "appveyor.yml#environment.matrix.GENERATOR"},
-  {"tool": "msvc", "version": "Visual Studio 10 2010", "declared_in": "appveyor.yml#environment.matrix.GENERATOR"},
-  {"tool": "msvc", "version": "Visual Studio 9 2008", "declared_in": "appveyor.yml#environment.matrix.GENERATOR"}
+  {
+   "tool": "cmake",
+   "version": "3.5",
+   "declared_in": "CMakeLists.txt#cmake_minimum_required"
+  },
+  {
+   "tool": "cmake",
+   "version": "3.5",
+   "declared_in": "library_config/uninstall.cmake#cmake_minimum_required"
+  },
+  {
+   "tool": "c",
+   "version": "c89",
+   "declared_in": "CMakeLists.txt#custom_compiler_flags"
+  },
+  {
+   "tool": "c",
+   "version": "c89",
+   "declared_in": "Makefile#CC"
+  },
+  {
+   "tool": "msvc",
+   "version": "Visual Studio 14 2015",
+   "declared_in": "appveyor.yml#environment.matrix.GENERATOR"
+  },
+  {
+   "tool": "msvc",
+   "version": "Visual Studio 12 2013",
+   "declared_in": "appveyor.yml#environment.matrix.GENERATOR"
+  },
+  {
+   "tool": "msvc",
+   "version": "Visual Studio 11 2012",
+   "declared_in": "appveyor.yml#environment.matrix.GENERATOR"
+  },
+  {
+   "tool": "msvc",
+   "version": "Visual Studio 10 2010",
+   "declared_in": "appveyor.yml#environment.matrix.GENERATOR"
+  },
+  {
+   "tool": "msvc",
+   "version": "Visual Studio 9 2008",
+   "declared_in": "appveyor.yml#environment.matrix.GENERATOR"
+  }
  ],
  "dependencies": [],
  "frameworks": [
-  {"name": "Unity", "unit": "parse_examples", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "parse_number", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "parse_hex4", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "parse_string", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "parse_array", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "parse_object", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "parse_value", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "print_string", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "print_number", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "print_array", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "print_object", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "print_value", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "misc_tests", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "parse_with_opts", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "compare_tests", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "cjson_add", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "readme_examples", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "minify_tests", "evidence": "tests/CMakeLists.txt#L79"},
-  {"name": "Unity", "unit": "json_patch_tests", "evidence": "tests/CMakeLists.txt#L104"},
-  {"name": "Unity", "unit": "old_utils_tests", "evidence": "tests/CMakeLists.txt#L104"},
-  {"name": "Unity", "unit": "misc_utils_tests", "evidence": "tests/CMakeLists.txt#L104"}
+  {
+   "name": "Unity",
+   "unit": "parse_examples",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "parse_number",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "parse_hex4",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "parse_string",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "parse_array",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "parse_object",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "parse_value",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "print_string",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "print_number",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "print_array",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "print_object",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "print_value",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "misc_tests",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "parse_with_opts",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "compare_tests",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "cjson_add",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "readme_examples",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "minify_tests",
+   "evidence": "tests/CMakeLists.txt#L79"
+  },
+  {
+   "name": "Unity",
+   "unit": "json_patch_tests",
+   "evidence": "tests/CMakeLists.txt#L104"
+  },
+  {
+   "name": "Unity",
+   "unit": "old_utils_tests",
+   "evidence": "tests/CMakeLists.txt#L104"
+  },
+  {
+   "name": "Unity",
+   "unit": "misc_utils_tests",
+   "evidence": "tests/CMakeLists.txt#L104"
+  }
  ],
  "services": [],
- "needs": {"container": true, "reason": "the CMake configure step runs the project's CMake code (compiler-flag checks, configure_file of the pkg-config and package files) and the tests are executables built from the project; Daodan runs builds only in a container"},
+ "needs": {
+  "container": true,
+  "reason": "the CMake configure step runs the project's CMake code (compiler-flag checks, configure_file of the pkg-config and package files) and the tests are executables built from the project; Daodan runs builds only in a container"
+ },
  "traps": [
   "the root folder holds two build systems for the same sources: CMakeLists.txt (cmake targets cjson, cjson_utils, cJSON_test, with tests/ and fuzzing/ as subdirectories) and the deprecated Makefile (make targets libcjson.a, libcjson.so.1.7.19, cJSON_test, ...), so cJSON_test is the name of a cmake target and of a make target",
   "the CMake library target is named cjson (set(CJSON_LIB cjson)) while project() says cJSON; the -static and cjson_utils targets exist only with BUILD_SHARED_AND_STATIC_LIBS and ENABLE_CJSON_UTILS (both OFF by default), afl-main only with ENABLE_FUZZING",
@@ -140,5 +404,19 @@
   "the .gitignore pattern test ignores every folder named test, yet tests/unity/test and the test folders of the Unity examples are committed",
   "cmake_minimum_required(VERSION 3.5) is a minimum: the CMake version used is in no file"
  ],
- "cases": ["shared-root", "shared-name", "targets-as-units", "build-variants", "file-in-several-units", "vendored-code", "needs-build", "test-only-framework", "ambiguous-extension", "version-matrix", "version-range", "committed-ignored", "dot-folder-facts"]
+ "cases": [
+  "shared-root",
+  "shared-name",
+  "targets-as-units",
+  "build-variants",
+  "file-in-several-units",
+  "vendored-code",
+  "needs-build",
+  "test-only-framework",
+  "ambiguous-extension",
+  "version-matrix",
+  "version-range",
+  "committed-ignored",
+  "dot-folder-facts"
+ ]
 }

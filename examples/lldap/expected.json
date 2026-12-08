@@ -217,5 +217,177 @@
   "framework-from-files",
   "service-from-config",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": ".",
+   "kind": "cargo-crate",
+   "root": ".",
+   "manifest": "Cargo.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap",
+   "kind": "cargo-crate",
+   "root": "server",
+   "manifest": "server/Cargo.toml",
+   "source_roots": [
+    "server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_app",
+   "kind": "cargo-crate",
+   "root": "app",
+   "manifest": "app/Cargo.toml",
+   "source_roots": [
+    "app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_migration_tool",
+   "kind": "cargo-crate",
+   "root": "migration-tool",
+   "manifest": "migration-tool/Cargo.toml",
+   "source_roots": [
+    "migration-tool"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_set_password",
+   "kind": "cargo-crate",
+   "root": "set-password",
+   "manifest": "set-password/Cargo.toml",
+   "source_roots": [
+    "set-password"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_access_control",
+   "kind": "cargo-crate",
+   "root": "crates/access-control",
+   "manifest": "crates/access-control/Cargo.toml",
+   "source_roots": [
+    "crates/access-control"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_auth",
+   "kind": "cargo-crate",
+   "root": "crates/auth",
+   "manifest": "crates/auth/Cargo.toml",
+   "source_roots": [
+    "crates/auth"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_domain",
+   "kind": "cargo-crate",
+   "root": "crates/domain",
+   "manifest": "crates/domain/Cargo.toml",
+   "source_roots": [
+    "crates/domain"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_domain_handlers",
+   "kind": "cargo-crate",
+   "root": "crates/domain-handlers",
+   "manifest": "crates/domain-handlers/Cargo.toml",
+   "source_roots": [
+    "crates/domain-handlers"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_domain_model",
+   "kind": "cargo-crate",
+   "root": "crates/domain-model",
+   "manifest": "crates/domain-model/Cargo.toml",
+   "source_roots": [
+    "crates/domain-model"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_frontend_options",
+   "kind": "cargo-crate",
+   "root": "crates/frontend-options",
+   "manifest": "crates/frontend-options/Cargo.toml",
+   "source_roots": [
+    "crates/frontend-options"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_graphql_server",
+   "kind": "cargo-crate",
+   "root": "crates/graphql-server",
+   "manifest": "crates/graphql-server/Cargo.toml",
+   "source_roots": [
+    "crates/graphql-server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_ldap",
+   "kind": "cargo-crate",
+   "root": "crates/ldap",
+   "manifest": "crates/ldap/Cargo.toml",
+   "source_roots": [
+    "crates/ldap"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_opaque_handler",
+   "kind": "cargo-crate",
+   "root": "crates/opaque-handler",
+   "manifest": "crates/opaque-handler/Cargo.toml",
+   "source_roots": [
+    "crates/opaque-handler"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_sql_backend_handler",
+   "kind": "cargo-crate",
+   "root": "crates/sql-backend-handler",
+   "manifest": "crates/sql-backend-handler/Cargo.toml",
+   "source_roots": [
+    "crates/sql-backend-handler"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_test_utils",
+   "kind": "cargo-crate",
+   "root": "crates/test-utils",
+   "manifest": "crates/test-utils/Cargo.toml",
+   "source_roots": [
+    "crates/test-utils"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "lldap_validation",
+   "kind": "cargo-crate",
+   "root": "crates/validation",
+   "manifest": "crates/validation/Cargo.toml",
+   "source_roots": [
+    "crates/validation"
+   ],
+   "depends_on": []
+  }
  ]
 }

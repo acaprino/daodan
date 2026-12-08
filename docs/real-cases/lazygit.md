@@ -1,4 +1,4 @@
-# LazyGit launcher (`lazygit`)
+# Lazygit (`lazygit`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/lazygit/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 9 |
+| nodes | 10 |
 | flows | 2 |
 | flow steps | 6 |
 | modules | 1 |
@@ -32,17 +32,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | family | role | mode | registry |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Repository user | attore | external |  | Starts a terminal session for a local repository. | `[{"at": "README.md:535", "has": "go run main.go"}]` |  |  |  |  |  |
-| LazyGit launcher | applicazione |  |  | Starts LazyGit and dispatches to the interactive application. | `[{"at": "main.go:23", "has": "app.Start(ldFlagsBuildInfo, nil)"}]` | main.go, pkg/app |  |  |  |  |
-| Terminal Git interface | funzionalità |  | LazyGit launcher | Renders the repository and handles interactive file selection. | `[{"at": "pkg/app/app.go:134", "has": "gui.NewGui("}]` | pkg/gui |  |  |  |  |
-| Working tree staging | funzionalità |  | LazyGit launcher | Builds and runs Git staging commands. | `[{"at": "pkg/commands/git_commands/working_tree.go:46", "has": "NewGitCmd(\"add\")"}]` | pkg/commands/git_commands/working_tree.go |  |  |  |  |
-| Git CLI | servizio o API | external |  | Executes Git operations in a local repository. | `[{"at": "pkg/commands/oscommands/cmd_obj_builder.go:48", "has": "exec.Command(args[0], args[1:]...)"}]` |  | provider | local version control CLI | child process |  |
-| Local Git index | filesystem | external |  | Holds staged changes in the current repository index. | `[{"at": "pkg/commands/git_commands/working_tree.go:46", "has": "NewGitCmd(\"add\")"}]` |  |  |  |  |  |
-| Integration harness | altro |  |  | Runs integration scenarios against temporary Git repositories. | `[{"at": "pkg/integration/clients/go_test.go:25", "has": "func TestIntegration("}]` | cmd/integration_test, pkg/integration |  |  |  |  |
-| Github Actions | servizio o API | external |  | Runs checks declared in the repository CI workflow. | `[{"at": ".github/workflows/ci.yml:38", "has": "go test ./... -short"}]` |  | provider | continuous integration | repository events | github.actions |
-| Repository checks | altro |  |  | Declares unit tests, integration jobs and cross-compilation checks. | `[{"at": ".github/workflows/ci.yml:38", "has": "go test ./... -short"}]` | .github/workflows/ci.yml |  |  |  |  |
+| Lazygit | altro |  |  | Terminal UI for Git commands, integration harness, and CI checks. | . | `[{"at": "main.go:23", "has": "app.Start(ldFlagsBuildInfo, nil)"}]` |  |  |  |  |
+| Repository user | attore | external |  | Starts a terminal session for a local repository. |  | `[{"at": "README.md:535", "has": "go run main.go"}]` |  |  |  |  |
+| LazyGit launcher | applicazione |  | Lazygit | Starts LazyGit and dispatches to the interactive application. | main.go, pkg/app | `[{"at": "main.go:23", "has": "app.Start(ldFlagsBuildInfo, nil)"}]` |  |  |  |  |
+| Terminal Git interface | funzionalità |  | LazyGit launcher | Renders the repository and handles interactive file selection. | pkg/gui | `[{"at": "pkg/app/app.go:134", "has": "gui.NewGui("}]` |  |  |  |  |
+| Working tree staging | funzionalità |  | LazyGit launcher | Builds and runs Git staging commands. | pkg/commands/git_commands/working_tree.go | `[{"at": "pkg/commands/git_commands/working_tree.go:46", "has": "NewGitCmd(\"add\")"}]` |  |  |  |  |
+| Git CLI | servizio o API | external |  | Executes Git operations in a local repository. |  | `[{"at": "pkg/commands/oscommands/cmd_obj_builder.go:48", "has": "exec.Command(args[0], args[1:]...)"}]` | provider | local version control CLI | child process |  |
+| Local Git index | filesystem | external |  | Holds staged changes in the current repository index. |  | `[{"at": "pkg/commands/git_commands/working_tree.go:46", "has": "NewGitCmd(\"add\")"}]` |  |  |  |  |
+| Integration harness | altro |  | Lazygit | Runs integration scenarios against temporary Git repositories. | cmd/integration_test, pkg/integration | `[{"at": "pkg/integration/clients/go_test.go:25", "has": "func TestIntegration("}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Runs checks declared in the repository CI workflow. |  | `[{"at": ".github/workflows/ci.yml:38", "has": "go test ./... -short"}]` | provider | continuous integration | repository events | github.actions |
+| Repository checks | altro |  | Lazygit | Declares unit tests, integration jobs and cross-compilation checks. | .github/workflows/ci.yml | `[{"at": ".github/workflows/ci.yml:38", "has": "go test ./... -short"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -121,9 +122,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/jesseduffield/lazygit | tui | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.26.x", "declared_in": ".github/workflows/ci.yml:4"}]` | Go, tcell, Git, just | yes | Terminal user interface for Git, which runs local git commands for staging, committing, branching and rebasing. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/jesseduffield/lazygit | module | app | tui | yes | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.26.x", "declared_in": ".github/workflows/ci.yml:4"}]` | Go, tcell, Git, just | Terminal user interface for Git, which runs local git commands for staging, committing, branching and rebasing. |
 
 ## 7. Edges between modules
 

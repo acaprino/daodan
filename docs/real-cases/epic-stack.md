@@ -1635,16 +1635,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| epic-stack-template | web | . | npm | package.json | package-lock.json | typescript, css, sql, markup, javascript | `[{"tool": "node", "version": "^22.18.0", "declared_in": "package.json:157"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/deploy.yml:28"}, {"tool": "node", "version": "22-bookworm-slim", "declared_in": "other/Dockerfile:4"}, {"tool": "typescript", "version": "^5.9.3", "declared_in": "package.json:151"}]` | reactrouterdom, react, express, prisma, sqlite, litefs, flyio, consul, resend, tigris, github.actions, tailwind, zod, conform, simplewebauthn, remix-auth, reactemail, openimg, sharp, sonner, bcryptjs, cachified, lru-cache, helmet, express-rate-limit, morgan, compression, dotenv, date-fns, qrcode, class-variance-authority, clsx, tailwind-merge, vite, vitest, playwright, testinglibrary, msw, faker, jsdom, radixui, shadcn, sly, sentry, esbuild, tsx, typescript, eslint, prettier, npm, nodejs, docker | `{"command": "npm run dev", "declared_in": "package.json:14", "port": 3000}` | `{"command": "npm test", "declared_in": "package.json:21"}` | yes | The Epic Stack: a full-stack React Router web app on Express with Prisma, SQLite and LiteFS, authentication, notes and user settings. |
-| remix.init | tooling | remix.init | npm | remix.init/package.json | remix.init/package-lock.json | javascript |  | npm, nodejs, inquirer, execa, toml, open, parse-github-url, flyio, github |  |  | no | Setup script the project generator runs once to turn the template into a new project and optionally configure its deployment. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| epic-stack-template | module | app | web | yes | . | npm | package.json | package-lock.json | typescript, css, sql, markup, javascript | `[{"tool": "node", "version": "^22.18.0", "declared_in": "package.json:157"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/deploy.yml:28"}, {"tool": "node", "version": "22-bookworm-slim", "declared_in": "other/Dockerfile:4"}, {"tool": "typescript", "version": "^5.9.3", "declared_in": "package.json:151"}]` | reactrouterdom, react, express, prisma, sqlite, litefs, flyio, consul, resend, tigris, github.actions, tailwind, zod, conform, simplewebauthn, remix-auth, reactemail, openimg, sharp, sonner, bcryptjs, cachified, lru-cache, helmet, express-rate-limit, morgan, compression, dotenv, date-fns, qrcode, class-variance-authority, clsx, tailwind-merge, vite, vitest, playwright, testinglibrary, msw, faker, jsdom, radixui, shadcn, sly, sentry, esbuild, tsx, typescript, eslint, prettier, npm, nodejs, docker | `{"command": "npm run dev", "declared_in": "package.json:14", "port": 3000}` | `{"command": "npm test", "declared_in": "package.json:21"}` | The Epic Stack: a full-stack React Router web app on Express with Prisma, SQLite and LiteFS, authentication, notes and user settings. |
+| remix.init | support | tooling |  | no | remix.init | npm | remix.init/package.json | remix.init/package-lock.json | javascript |  | npm, nodejs, inquirer, execa, toml, open, parse-github-url, flyio, github |  |  | Setup script the project generator runs once to turn the template into a new project and optionally configure its deployment. |
 
 ## 7. Edges between modules
 
-| kind | from | to | what | at |
-| --- | --- | --- | --- | --- |
-| runs its scripts and rewrites its files | remix.init | epic-stack-template | main runs npm run setup and npm run format in the root, rewrites fly.toml, package.json and .env and deletes some files; no import joins the two packages | remix.init/index.mjs:100 |
+| kind | from | to | what | at | via |
+| --- | --- | --- | --- | --- | --- |
+| launches | remix.init | epic-stack-template | main runs npm run setup and npm run format in the root, rewrites fly.toml, package.json and .env and deletes some files; no import joins the two packages | remix.init/index.mjs:100 | runs its scripts and rewrites its files |
 
 ## 8. External services and projects
 

@@ -1,4 +1,4 @@
-# twMerge library API (`tailwind-merge`)
+# tailwind-merge (`tailwind-merge`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/tailwind-merge/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 8 |
+| nodes | 9 |
 | flows | 1 |
 | flow steps | 3 |
 | modules | 7 |
@@ -32,16 +32,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members | registry | family | role | mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Library consumer | attore | external | Combines Tailwind CSS class strings in an application. | `[{"at": "README.md:19", "has": "twMerge('px-2"}]` |  |  |  |  |  |
-| twMerge library API | funzionalità |  | Exports twMerge using the default Tailwind class configuration. | `[{"at": "packages/tailwind-merge/src/lib/tw-merge.ts:4", "has": "createTailwindMerge(getDefaultConfig)"}]` | packages/tailwind-merge/src/lib/tw-merge.ts, packages/tailwind-merge/src/lib/create-tailwind-merge.ts |  |  |  |  |
-| Conflict resolution | funzionalità |  | Scans the class list from right to left, omitting conflicting earlier classes. | `[{"at": "packages/tailwind-merge/src/lib/merge-classlist.ts:97", "has": "classGroupsInConflict.indexOf(classId)"}]` | packages/tailwind-merge/src/lib/merge-classlist.ts |  |  |  |  |
-| Vite integration | funzionalità |  | Resolves the runtime import as a generated virtual module under Vite. | `[{"at": "packages/vite/src/index.ts:344", "has": "async resolveId(source)"}]` | packages/vite/src |  |  |  |  |
-| Next.js integration | funzionalità |  | Registers a loader that replaces the runtime module for the Next.js consumer. | `[{"at": "packages/next/src/loader.ts:32", "has": "function tailwindMergeLoader"}]` | packages/next/src |  |  |  |  |
-| Plugin runtime generation | funzionalità |  | Shared core and configurator generate the project-specific merge runtime. | `[{"at": "packages/vite/src/index.ts:11", "has": "from '@tailwind-merge/plugin-core'"}]` | packages/plugin-core/src, packages/configurator/src |  |  |  |  |
-| Github Actions | servizio o API | external | Builds packages and runs export gates in GitHub Actions. | `[{"at": ".github/workflows/test.yml:37", "has": "test:exports"}]` |  | github.actions | provider | continuous integration | repository events |
-| Built package checks | altro |  | Checks library output and plugin package tarballs against consumer import and build expectations. | `[{"at": ".github/workflows/test.yml:37", "has": "test:exports"}]` | .github/workflows/test.yml, packages/tailwind-merge/scripts, packages/vite/scripts, packages/next/scripts |  |  |  |  |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tailwind-merge | altro |  |  | Utility to merge Tailwind CSS classes without style conflicts and framework plugins. | . | `[{"at": "packages/tailwind-merge/src/lib/tw-merge.ts:4", "has": "createTailwindMerge(getDefaultConfig)"}]` |  |  |  |  |
+| Library consumer | attore | external |  | Combines Tailwind CSS class strings in an application. |  | `[{"at": "README.md:19", "has": "twMerge('px-2"}]` |  |  |  |  |
+| twMerge library API | funzionalità |  | tailwind-merge | Exports twMerge using the default Tailwind class configuration. | packages/tailwind-merge/src/lib/tw-merge.ts, packages/tailwind-merge/src/lib/create-tailwind-merge.ts | `[{"at": "packages/tailwind-merge/src/lib/tw-merge.ts:4", "has": "createTailwindMerge(getDefaultConfig)"}]` |  |  |  |  |
+| Conflict resolution | funzionalità |  | tailwind-merge | Scans the class list from right to left, omitting conflicting earlier classes. | packages/tailwind-merge/src/lib/merge-classlist.ts | `[{"at": "packages/tailwind-merge/src/lib/merge-classlist.ts:97", "has": "classGroupsInConflict.indexOf(classId)"}]` |  |  |  |  |
+| Vite integration | funzionalità |  | tailwind-merge | Resolves the runtime import as a generated virtual module under Vite. | packages/vite/src | `[{"at": "packages/vite/src/index.ts:344", "has": "async resolveId(source)"}]` |  |  |  |  |
+| Next.js integration | funzionalità |  | tailwind-merge | Registers a loader that replaces the runtime module for the Next.js consumer. | packages/next/src | `[{"at": "packages/next/src/loader.ts:32", "has": "function tailwindMergeLoader"}]` |  |  |  |  |
+| Plugin runtime generation | funzionalità |  | tailwind-merge | Shared core and configurator generate the project-specific merge runtime. | packages/plugin-core/src, packages/configurator/src | `[{"at": "packages/vite/src/index.ts:11", "has": "from '@tailwind-merge/plugin-core'"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Builds packages and runs export gates in GitHub Actions. |  | `[{"at": ".github/workflows/test.yml:37", "has": "test:exports"}]` | github.actions | provider | continuous integration | repository events |
+| Built package checks | altro |  | tailwind-merge | Checks library output and plugin package tarballs against consumer import and build expectations. | .github/workflows/test.yml, packages/tailwind-merge/scripts, packages/vite/scripts, packages/next/scripts | `[{"at": ".github/workflows/test.yml:37", "has": "test:exports"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -98,29 +99,29 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tailwind-merge-monorepo | workspace | . | pnpm | package.json | pnpm-lock.yaml | typescript | `[{"tool": "pnpm", "version": "12.21.0", "declared_in": "package.json:23"}, {"tool": "node", "version": ">=22.18.0", "declared_in": "package.json:27"}]` | pnpm, Vitest | no | pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks. |
-| metrics-report-action | tooling | .github/actions/metrics-report | pnpm | .github/actions/metrics-report/package.json | pnpm-lock.yaml | javascript |  | Node.js, Github Actions | no | Local GitHub Action that measures the bundle size of the packages and reports it on pull requests. |
-| @tailwind-merge/configurator | library | packages/configurator | pnpm | packages/configurator/package.json | pnpm-lock.yaml | typescript |  | TypeScript | no | Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint. |
-| @tailwind-merge/next | plugin | packages/next | pnpm | packages/next/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Next.js, tsdown | no | Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS. |
-| @tailwind-merge/plugin-core | library | packages/plugin-core | pnpm | packages/plugin-core/package.json | pnpm-lock.yaml | typescript |  | TypeScript | no | Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session. |
-| tailwind-merge | library | packages/tailwind-merge | pnpm | packages/tailwind-merge/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Rollup | no | Library that merges Tailwind CSS classes without style conflicts. |
-| @tailwind-merge/vite | plugin | packages/vite | pnpm | packages/vite/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Vite, tsdown | no | Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tailwind-merge-monorepo | support | workspace |  | no | . | pnpm | package.json | pnpm-lock.yaml | typescript | `[{"tool": "pnpm", "version": "12.21.0", "declared_in": "package.json:23"}, {"tool": "node", "version": ">=22.18.0", "declared_in": "package.json:27"}]` | pnpm, Vitest | pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks. |
+| metrics-report-action | support | tooling |  | no | .github/actions/metrics-report | pnpm | .github/actions/metrics-report/package.json | pnpm-lock.yaml | javascript |  | Node.js, Github Actions | Local GitHub Action that measures the bundle size of the packages and reports it on pull requests. |
+| @tailwind-merge/configurator | module | library |  | no | packages/configurator | pnpm | packages/configurator/package.json | pnpm-lock.yaml | typescript |  | TypeScript | Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint. |
+| @tailwind-merge/next | module | plugin |  | no | packages/next | pnpm | packages/next/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Next.js, tsdown | Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS. |
+| @tailwind-merge/plugin-core | module | library |  | no | packages/plugin-core | pnpm | packages/plugin-core/package.json | pnpm-lock.yaml | typescript |  | TypeScript | Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session. |
+| tailwind-merge | module | library |  | no | packages/tailwind-merge | pnpm | packages/tailwind-merge/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Rollup | Library that merges Tailwind CSS classes without style conflicts. |
+| @tailwind-merge/vite | module | plugin |  | no | packages/vite | pnpm | packages/vite/package.json | pnpm-lock.yaml | typescript |  | TypeScript, Vite, tsdown | Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | scope |
-| --- | --- | --- | --- | --- |
-| depends_on | @tailwind-merge/configurator | tailwind-merge | packages/configurator/package.json | dev |
-| depends_on | @tailwind-merge/next | tailwind-merge | packages/next/package.json | runtime |
-| depends_on | @tailwind-merge/next | @tailwind-merge/configurator | packages/next/package.json | dev |
-| depends_on | @tailwind-merge/next | @tailwind-merge/plugin-core | packages/next/package.json | dev |
-| depends_on | @tailwind-merge/plugin-core | @tailwind-merge/configurator | packages/plugin-core/package.json | runtime |
-| depends_on | @tailwind-merge/plugin-core | tailwind-merge | packages/plugin-core/package.json | dev |
-| depends_on | @tailwind-merge/vite | tailwind-merge | packages/vite/package.json | runtime |
-| depends_on | @tailwind-merge/vite | @tailwind-merge/configurator | packages/vite/package.json | dev |
-| depends_on | @tailwind-merge/vite | @tailwind-merge/plugin-core | packages/vite/package.json | dev |
+| kind | from | to | at | scope | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | @tailwind-merge/configurator | tailwind-merge | packages/configurator/package.json | dev | depends_on |
+| dependency | @tailwind-merge/next | tailwind-merge | packages/next/package.json | runtime | depends_on |
+| dependency | @tailwind-merge/next | @tailwind-merge/configurator | packages/next/package.json | dev | depends_on |
+| dependency | @tailwind-merge/next | @tailwind-merge/plugin-core | packages/next/package.json | dev | depends_on |
+| dependency | @tailwind-merge/plugin-core | @tailwind-merge/configurator | packages/plugin-core/package.json | runtime | depends_on |
+| dependency | @tailwind-merge/plugin-core | tailwind-merge | packages/plugin-core/package.json | dev | depends_on |
+| dependency | @tailwind-merge/vite | tailwind-merge | packages/vite/package.json | runtime | depends_on |
+| dependency | @tailwind-merge/vite | @tailwind-merge/configurator | packages/vite/package.json | dev | depends_on |
+| dependency | @tailwind-merge/vite | @tailwind-merge/plugin-core | packages/vite/package.json | dev | depends_on |
 
 ## 8. External services and projects
 

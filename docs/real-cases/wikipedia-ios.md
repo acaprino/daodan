@@ -1,4 +1,4 @@
-# Wikipedia iOS reader (`wikipedia-ios`)
+# Wikipedia iOS (`wikipedia-ios`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/wikipedia-ios/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 12 |
+| nodes | 13 |
 | flows | 5 |
 | flow steps | 19 |
 | modules | 12 |
@@ -32,20 +32,21 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members | registry | family | role | mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Reader | attore | external | Selects an article in the iOS app. | `[{"at": "WikipediaUITests/HomeUITests.swift:89", "has": "openResult(named: searchTerm)"}]` |  |  |  |  |  |
-| Wikipedia iOS reader | applicazione |  | The app delegate constructs the top-level controller and launches the native reader. | `[{"at": "Wikipedia/Code/AppDelegate.swift:25", "has": "WMFAppViewController()"}]` | Wikipedia |  |  |  |  |
-| Article screen | schermata |  | The article coordinator opens the UIKit screen, whose controller loads a WebKit article. | `[{"at": "Wikipedia/Code/ArticleCoordinator.swift:220", "has": "ArticleViewController(articleURL:"}]` | Wikipedia/Code/ArticleViewController.swift, Wikipedia/Code/ArticleCoordinator.swift |  |  |  |  |
-| Article request builder | funzionalità |  | Builds the title and optional revision mobile HTML request based on the configured wiki. | `[{"at": "Wikipedia/Code/ArticleFetcher.swift:288", "has": "[\"page\", \"mobile-html\", percentEncodedTitle]"}]` | Wikipedia/Code/ArticleFetcher.swift, WMF Framework/Configuration.swift |  |  |  |  |
-| Article WebKit view | funzionalità |  | WKWebView loads a custom-scheme request and renders the HTML with local CSS and JavaScript. | `[{"at": "Wikipedia/Code/ArticleViewController.swift:917", "has": "webView.load(request)"}]` | Wikipedia/assets, Wikipedia/Code/ArticleViewController.swift |  |  |  |  |
-| Article URL scheme handler | funzionalità |  | Converts the custom WebKit URL into the transport URL and streams response bytes back while the scheme task is active. | `[{"at": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268", "has": "session.dataTask(with: request, callback: callback)"}]` | Wikipedia/Code/SchemeHandler/SchemeHandler.swift |  |  |  |  |
-| Wikipedia Page Content Service | servizio o API | external | Provides rendered mobile HTML for a Wikipedia article in its language wiki. | `[{"at": "WMF Framework/Configuration.swift:244", "has": "https://en.wikipedia.org/api/rest_v1/"}]` |  | wikipedia | provider | Public Wikipedia article content | HTTPS GET |
-| iOS developer | attore | external | Opens the project and chooses a simulator and shared scheme. | `[{"at": "README.md:19", "has": "Wikipedia.xcodeproj"}]` |  |  |  |  |  |
-| Xcode project and simulator | funzionalità |  | Xcode opens the project, resolves Swift packages and builds the selected target for the simulator. | `[{"at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18", "has": "BuildableName = \"Wikipedia.app\""}]` | Wikipedia.xcodeproj |  |  |  |  |
-| Shared WMF libraries | funzionalità |  | The app imports shared UI, data, localization and support modules; extensions reuse shared functionality. | `[{"at": "Wikipedia/Code/ArticleViewController.swift:4", "has": "import WMFComponents"}]` | WMF Framework, WMFComponents, WMFData, WMFLocalizations, WMFTestKitchen |  |  |  |  |
-| Github Actions | servizio o API | external | Pinned GitHub Actions run unit tests, fixture-backed UI tests and a live smoke subset. | `[{"at": ".github/workflows/run_unit_tests.yml:1", "has": "Run Unit Tests"}]` |  | github.actions | provider | iOS simulator checks | GitHub Actions workflows |
-| XCTest plans and fixtures | funzionalità |  | Unit and UI test plans select test targets and configurations. Test builds can inject fixture transport before shared data controllers initialize. | `[{"at": "Wikipedia/Code/AppDelegate.swift:32", "has": "TestNetworkFixtureInterceptor.configureBasicServiceIfNeeded()"}]` | Test Plans, WikipediaUITests, WikipediaUnitTests |  |  |  |  |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikipedia iOS | altro |  |  | Official Wikipedia iOS reader application and supporting frameworks. | . | `[{"at": "Wikipedia/Code/AppDelegate.swift:25", "has": "WMFAppViewController()"}]` |  |  |  |  |
+| Reader | attore | external |  | Selects an article in the iOS app. |  | `[{"at": "WikipediaUITests/HomeUITests.swift:89", "has": "openResult(named: searchTerm)"}]` |  |  |  |  |
+| Wikipedia iOS reader | applicazione |  | Wikipedia iOS | The app delegate constructs the top-level controller and launches the native reader. | Wikipedia | `[{"at": "Wikipedia/Code/AppDelegate.swift:25", "has": "WMFAppViewController()"}]` |  |  |  |  |
+| Article screen | schermata |  | Wikipedia iOS | The article coordinator opens the UIKit screen, whose controller loads a WebKit article. | Wikipedia/Code/ArticleViewController.swift, Wikipedia/Code/ArticleCoordinator.swift | `[{"at": "Wikipedia/Code/ArticleCoordinator.swift:220", "has": "ArticleViewController(articleURL:"}]` |  |  |  |  |
+| Article request builder | funzionalità |  | Wikipedia iOS | Builds the title and optional revision mobile HTML request based on the configured wiki. | Wikipedia/Code/ArticleFetcher.swift, WMF Framework/Configuration.swift | `[{"at": "Wikipedia/Code/ArticleFetcher.swift:288", "has": "[\"page\", \"mobile-html\", percentEncodedTitle]"}]` |  |  |  |  |
+| Article WebKit view | funzionalità |  | Wikipedia iOS | WKWebView loads a custom-scheme request and renders the HTML with local CSS and JavaScript. | Wikipedia/assets, Wikipedia/Code/ArticleViewController.swift | `[{"at": "Wikipedia/Code/ArticleViewController.swift:917", "has": "webView.load(request)"}]` |  |  |  |  |
+| Article URL scheme handler | funzionalità |  | Wikipedia iOS | Converts the custom WebKit URL into the transport URL and streams response bytes back while the scheme task is active. | Wikipedia/Code/SchemeHandler/SchemeHandler.swift | `[{"at": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268", "has": "session.dataTask(with: request, callback: callback)"}]` |  |  |  |  |
+| Wikipedia Page Content Service | servizio o API | external |  | Provides rendered mobile HTML for a Wikipedia article in its language wiki. |  | `[{"at": "WMF Framework/Configuration.swift:244", "has": "https://en.wikipedia.org/api/rest_v1/"}]` | wikipedia | provider | Public Wikipedia article content | HTTPS GET |
+| iOS developer | attore | external |  | Opens the project and chooses a simulator and shared scheme. |  | `[{"at": "README.md:19", "has": "Wikipedia.xcodeproj"}]` |  |  |  |  |
+| Xcode project and simulator | funzionalità |  | Wikipedia iOS | Xcode opens the project, resolves Swift packages and builds the selected target for the simulator. | Wikipedia.xcodeproj | `[{"at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18", "has": "BuildableName = \"Wikipedia.app\""}]` |  |  |  |  |
+| Shared WMF libraries | funzionalità |  | Wikipedia iOS | The app imports shared UI, data, localization and support modules; extensions reuse shared functionality. | WMF Framework, WMFComponents, WMFData, WMFLocalizations, WMFTestKitchen | `[{"at": "Wikipedia/Code/ArticleViewController.swift:4", "has": "import WMFComponents"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Pinned GitHub Actions run unit tests, fixture-backed UI tests and a live smoke subset. |  | `[{"at": ".github/workflows/run_unit_tests.yml:1", "has": "Run Unit Tests"}]` | github.actions | provider | iOS simulator checks | GitHub Actions workflows |
+| XCTest plans and fixtures | funzionalità |  | Wikipedia iOS | Unit and UI test plans select test targets and configurations. Test builds can inject fixture transport before shared data controllers initialize. | Test Plans, WikipediaUITests, WikipediaUnitTests | `[{"at": "Wikipedia/Code/AppDelegate.swift:32", "has": "TestNetworkFixtureInterceptor.configureBasicServiceIfNeeded()"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -223,37 +224,37 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Wikipedia | ios | Wikipedia | xcode | Wikipedia.xcodeproj/project.pbxproj | Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, objective-c | swift, xcode, uikit, swiftui, webkit | yes | The official Wikipedia iOS app, a UIKit and SwiftUI application that reads, searches, saves and edits Wikipedia articles. |
-| WMF | library | . | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift, objective-c | swift, xcode | no | WMF framework with the app logic shared between the main app and its extensions: networking, article cache, reading lists, configuration. |
-| WikipediaUnitTests | test | WikipediaUnitTests | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode, xctest | no | XCTest bundle with the unit tests of the app and of the WMF framework. |
-| WikipediaUITests | test | WikipediaUITests | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode, xctest | no | XCUITest bundle that drives the app in the simulator through the UITests test plan. |
-| WidgetsExtension | plugin | Widgets | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode, widgetkit | no | WidgetKit extension with the app's home screen widgets (featured article, top read, on this day, picture of the day). |
-| ContinueReadingWidget | plugin | ContinueReadingWidget | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode | no | Today extension that shows the article the user was last reading. |
-| NotificationServiceExtension | plugin | NotificationServiceExtension | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode | no | Notification service extension that enriches the app's push notifications before display. |
-| Wikipedia Stickers | config | . | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode | no | iMessage sticker pack of Wikipedia stickers: an asset catalog and an Info.plist, no code. |
-| WMFComponents | library | WMFComponents | swiftpm | WMFComponents/Package.swift | Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | swift, swiftpm | no | Swift package of the app's SwiftUI and UIKit components and screens. |
-| WMFData | library | WMFData | swiftpm | WMFData/Package.swift |  | swift | swift, swiftpm | no | Swift package of the data layer: data controllers, network services and stores, with mocks and test support. |
-| WMFLocalizations | library | WMFLocalizations | swiftpm | WMFLocalizations/Package.swift |  | swift | swift, swiftpm | no | Swift package that resolves the app's localized strings, native and from translatewiki. |
-| WMFTestKitchen | library | WMFTestKitchen | swiftpm | WMFTestKitchen/Package.swift |  | swift | swift, swiftpm | no | Swift package client of Wikimedia's Test Kitchen: instrumentation events, experiments and stream configuration. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikipedia | module | app | ios | yes | Wikipedia | xcode | Wikipedia.xcodeproj/project.pbxproj | Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, objective-c | swift, xcode, uikit, swiftui, webkit | The official Wikipedia iOS app, a UIKit and SwiftUI application that reads, searches, saves and edits Wikipedia articles. |
+| WMF | module | library |  | no | . | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift, objective-c | swift, xcode | WMF framework with the app logic shared between the main app and its extensions: networking, article cache, reading lists, configuration. |
+| WikipediaUnitTests | support | test |  | no | WikipediaUnitTests | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode, xctest | XCTest bundle with the unit tests of the app and of the WMF framework. |
+| WikipediaUITests | support | test |  | no | WikipediaUITests | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode, xctest | XCUITest bundle that drives the app in the simulator through the UITests test plan. |
+| WidgetsExtension | module | plugin |  | no | Widgets | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode, widgetkit | WidgetKit extension with the app's home screen widgets (featured article, top read, on this day, picture of the day). |
+| ContinueReadingWidget | module | plugin |  | no | ContinueReadingWidget | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode | Today extension that shows the article the user was last reading. |
+| NotificationServiceExtension | module | plugin |  | no | NotificationServiceExtension | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode | Notification service extension that enriches the app's push notifications before display. |
+| Wikipedia Stickers | support | config |  | no | . | xcode | Wikipedia.xcodeproj/project.pbxproj |  | swift | swift, xcode | iMessage sticker pack of Wikipedia stickers: an asset catalog and an Info.plist, no code. |
+| WMFComponents | module | library |  | no | WMFComponents | swiftpm | WMFComponents/Package.swift | Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | swift, swiftpm | Swift package of the app's SwiftUI and UIKit components and screens. |
+| WMFData | module | library |  | no | WMFData | swiftpm | WMFData/Package.swift |  | swift | swift, swiftpm | Swift package of the data layer: data controllers, network services and stores, with mocks and test support. |
+| WMFLocalizations | module | library |  | no | WMFLocalizations | swiftpm | WMFLocalizations/Package.swift |  | swift | swift, swiftpm | Swift package that resolves the app's localized strings, native and from translatewiki. |
+| WMFTestKitchen | module | library |  | no | WMFTestKitchen | swiftpm | WMFTestKitchen/Package.swift |  | swift | swift, swiftpm | Swift package client of Wikimedia's Test Kitchen: instrumentation events, experiments and stream configuration. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| imports | Wikipedia | WMF | Wikipedia/Code/ArticleViewController.swift:1 |
-| imports | Wikipedia | WMFComponents | Wikipedia/Code/ArticleViewController.swift:4 |
-| imports | Wikipedia | WMFData | Wikipedia/Code/ArticleViewController.swift:5 |
-| imports | Wikipedia | WMFLocalizations | Wikipedia/Code/ArticleViewController.swift:6 |
-| imports | Wikipedia | WMFTestKitchen | Wikipedia/Code/ArticleViewController.swift:8 |
-| local-package | WMFComponents | WMFData | WMFComponents/Package.swift:16 |
-| local-package | WMFComponents | WMFLocalizations | WMFComponents/Package.swift:17 |
-| local-package | WMFData | WMFTestKitchen | WMFData/Package.swift:20 |
-| tests-host | WikipediaUITests | Wikipedia | Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:75 |
-| tests-host | WikipediaUnitTests | Wikipedia | Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18 |
-| imports | ContinueReadingWidget | WMF | ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:3 |
-| imports | NotificationServiceExtension | WMF | NotificationServiceExtension/NotificationService.swift:2 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | Wikipedia | WMF | Wikipedia/Code/ArticleViewController.swift:1 | imports |
+| dependency | Wikipedia | WMFComponents | Wikipedia/Code/ArticleViewController.swift:4 | imports |
+| dependency | Wikipedia | WMFData | Wikipedia/Code/ArticleViewController.swift:5 | imports |
+| dependency | Wikipedia | WMFLocalizations | Wikipedia/Code/ArticleViewController.swift:6 | imports |
+| dependency | Wikipedia | WMFTestKitchen | Wikipedia/Code/ArticleViewController.swift:8 | imports |
+| dependency | WMFComponents | WMFData | WMFComponents/Package.swift:16 | local-package |
+| dependency | WMFComponents | WMFLocalizations | WMFComponents/Package.swift:17 | local-package |
+| dependency | WMFData | WMFTestKitchen | WMFData/Package.swift:20 | local-package |
+| tests | WikipediaUITests | Wikipedia | Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:75 | tests-host |
+| tests | WikipediaUnitTests | Wikipedia | Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18 | tests-host |
+| dependency | ContinueReadingWidget | WMF | ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:3 | imports |
+| dependency | NotificationServiceExtension | WMF | NotificationServiceExtension/NotificationService.swift:2 | imports |
 
 ## 8. External services and projects
 

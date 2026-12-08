@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 364 |
 | routes joined to callers | 56 |
 | external calls | 21 |
-| stores | 37 |
+| stores | 38 |
 | declared commands | 28 |
 | proposed commands | 1 |
 | environment variables | 257 |
@@ -77,31 +77,31 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Admin diagnostics screen | schermata |  | Admin panel |  | Versions, latest releases, database, DNS, time and WebSocket checks, with a copy of the support information. | src/static/templates/admin/diagnostics.hbs, src/static/scripts/admin_diagnostics.js | `[{"at": "src/static/scripts/admin_diagnostics.js:395", "has": "/notifications/anonymous-hub"}]` |  |  |  |  |  |
 | Web Vault | applicazione | unseen |  | Browser | Bitwarden's web client, built elsewhere and downloaded, that the browser runs and that calls the /identity, /api and /notifications routes. |  | `[{"at": "docker/Dockerfile.debian:198", "has": "COPY --from=vault /web-vault ./web-vault"}, {"at": "src/main.rs:530", "has": "join(\"index.html\")"}]` | Not in this repository: the container copies it from the docker.io/vaultwarden/web-vault image (docker/Dockerfile.debian:30, :198); the server serves it from WEB_VAULT_FOLDER (src/config.rs:575, src/api/web.rs:225). |  |  |  |  |
 | Database | database |  | Vaultwarden | SQLite, MySQL or MariaDB, Postgres | Diesel schema migrated at startup in SQLite, MySQL/MariaDB or PostgreSQL, chosen by the DATABASE_URL scheme among the backends compiled in by Cargo features. | migrations, diesel.toml, src/db/mod.rs, src/db/schema.rs, src/db/models, src/db/query_logger.rs | `[{"at": "src/main.rs:90", "has": "create_db_pool()"}, {"at": "src/db/schema.rs:190", "has": "users (uuid)"}]` |  |  |  |  |  |
-| Users | entità |  | Database |  | Accounts with email, master password hash and KDF settings, encrypted keys, security stamp and API key. | store:users, store:user_signature_key_pairs | `[{"at": "src/db/schema.rs:190", "has": "users (uuid)"}]` |  |  |  |  |  |
-| Devices | entità |  | Database |  | Client devices of each user with refresh token and push registration. | store:devices | `[{"at": "src/db/schema.rs:47", "has": "devices (uuid, user_uuid)"}]` |  |  |  |  |  |
-| Vault items | entità |  | Database |  | Encrypted logins, notes, cards and identities with their collections, folders, favorites and archive marks. | store:ciphers, store:ciphers_collections, store:favorites, store:folders_ciphers, store:archives | `[{"at": "src/db/schema.rs:12", "has": "ciphers (uuid)"}]` |  |  |  |  |  |
-| Attachment records | entità |  | Database |  | Name, size and key of each file attached to a vault item. | store:attachments | `[{"at": "src/db/schema.rs:2", "has": "attachments (id)"}]` |  |  |  |  |  |
-| Folders | entità |  | Database |  | Encrypted folder names of a user. | store:folders | `[{"at": "src/db/schema.rs:91", "has": "folders (uuid)"}]` |  |  |  |  |  |
-| Collections | entità |  | Database |  | Organization collections and the access of members and groups to them. | store:collections, store:users_collections, store:collections_groups | `[{"at": "src/db/schema.rs:38", "has": "collections (uuid)"}]` |  |  |  |  |  |
-| Organization records | entità |  | Database |  | Organizations with their keys and organization API keys. | store:organizations, store:organization_api_key | `[{"at": "src/db/schema.rs:125", "has": "organizations (uuid)"}]` |  |  |  |  |  |
-| Memberships | entità |  | Database |  | Membership of a user in an organization with role, status and keys. | store:users_organizations | `[{"at": "src/db/schema.rs:253", "has": "users_organizations (uuid)"}]` |  |  |  |  |  |
-| Groups | entità |  | Database |  | Organization groups and their members. | store:groups, store:groups_users | `[{"at": "src/db/schema.rs:328", "has": "groups (uuid)"}]` |  |  |  |  |  |
-| Policies | entità |  | Database |  | Organization policies such as two-step login, master password and single organization. | store:org_policies | `[{"at": "src/db/schema.rs:114", "has": "org_policies (uuid)"}]` |  |  |  |  |  |
-| Invitations | entità |  | Database |  | Emails invited to register when signups are closed. | store:invitations | `[{"at": "src/db/schema.rs:108", "has": "invitations (email)"}]` |  |  |  |  |  |
-| Send records | entità |  | Database |  | Text or file Sends with expiry, deletion date, access count and password hash. | store:sends | `[{"at": "src/db/schema.rs:135", "has": "sends (uuid)"}]` |  |  |  |  |  |
-| Two-factor records | entità |  | Database |  | Second-factor settings of each user, sign-ins waiting for a second factor and Duo prompt contexts. | store:twofactor, store:twofactor_incomplete, store:twofactor_duo_ctx | `[{"at": "src/db/schema.rs:159", "has": "twofactor (uuid)"}]` |  |  |  |  |  |
-| Emergency access records | entità |  | Database |  | Grantor and grantee pairs with access type, wait time and request status. | store:emergency_access | `[{"at": "src/db/schema.rs:311", "has": "emergency_access (uuid)"}]` |  |  |  |  |  |
-| Event records | entità |  | Database |  | Organization and user events with device, IP and date. | store:event | `[{"at": "src/db/schema.rs:62", "has": "event (uuid)"}]` |  |  |  |  |  |
-| Auth requests | entità |  | Database |  | Login-with-device requests and their approvals. | store:auth_requests | `[{"at": "src/db/schema.rs:357", "has": "auth_requests"}]` |  |  |  |  |  |
-| SSO records | entità |  | Database |  | Pending SSO sign-in states and the link between a user and the provider subject. | store:sso_auth, store:sso_users | `[{"at": "src/db/schema.rs:289", "has": "sso_auth (state)"}]` |  |  |  |  |  |
-| Passkey credentials | entità |  | Database |  | Passkeys registered for passwordless sign-in. | store:webauthn_credentials | `[{"at": "src/db/schema.rs:385", "has": "webauthn_credentials (uuid)"}]` |  |  |  |  |  |
-| Data folder | filesystem |  | Vaultwarden |  | DATA_FOLDER (default data, may be an s3:// URI) that holds the SQLite file, config.json, the RSA key and, by default, the attachments, sends, icon cache and tmp folders. | store:data_folder | `[{"at": "src/config.rs:559", "has": "data_folder"}]` |  |  |  |  |  |
-| Attachment files | filesystem |  | Data folder |  | Encrypted attachment files under ATTACHMENTS_FOLDER, one folder per vault item. | store:attachments_folder | `[{"at": "src/config.rs:565", "has": "attachments_folder"}]` |  |  |  |  |  |
-| Send files | filesystem |  | Data folder |  | Encrypted files of file Sends under SENDS_FOLDER. | store:sends_folder | `[{"at": "src/config.rs:567", "has": "sends_folder"}]` |  |  |  |  |  |
-| Icon cache | filesystem |  | Data folder |  | Downloaded favicons and miss markers under ICON_CACHE_FOLDER, kept for ICON_CACHE_TTL. | store:icon_cache_folder | `[{"at": "src/config.rs:563", "has": "icon_cache_folder"}]` |  |  |  |  |  |
-| RSA key file | filesystem |  | Data folder |  | Private key (rsa_key.pem) that signs every JWT; created on first start. | store:rsa_key_filename | `[{"at": "src/config.rs:573", "has": "rsa_key_filename"}]` |  |  |  |  |  |
-| Configuration file | filesystem |  | Data folder |  | config.json written by the admin panel; its values override the environment. | store:config.json | `[{"at": "src/config.rs:1681", "has": "operator.write(&CONFIG_FILENAME, config_str)"}]` |  |  |  |  |  |
-| Web Vault folder | filesystem |  | Vaultwarden |  | WEB_VAULT_FOLDER (default web-vault/) holding the downloaded Web Vault build; startup stops if index.html is missing while WEB_VAULT_ENABLED. | store:web_vault_folder | `[{"at": "src/config.rs:575", "has": "web_vault_folder"}, {"at": "src/main.rs:530", "has": "index.html"}]` |  |  |  |  |  |
+| Users | entità |  | Database |  | Accounts with email, master password hash and KDF settings, encrypted keys, security stamp and API key. | store:database/users, store:database/user_signature_key_pairs | `[{"at": "src/db/schema.rs:190", "has": "users (uuid)"}]` |  |  |  |  |  |
+| Devices | entità |  | Database |  | Client devices of each user with refresh token and push registration. | store:database/devices | `[{"at": "src/db/schema.rs:47", "has": "devices (uuid, user_uuid)"}]` |  |  |  |  |  |
+| Vault items | entità |  | Database |  | Encrypted logins, notes, cards and identities with their collections, folders, favorites and archive marks. | store:database/ciphers, store:database/ciphers_collections, store:database/favorites, store:database/folders_ciphers, store:database/archives | `[{"at": "src/db/schema.rs:12", "has": "ciphers (uuid)"}]` |  |  |  |  |  |
+| Attachment records | entità |  | Database |  | Name, size and key of each file attached to a vault item. | store:database/attachments | `[{"at": "src/db/schema.rs:2", "has": "attachments (id)"}]` |  |  |  |  |  |
+| Folders | entità |  | Database |  | Encrypted folder names of a user. | store:database/folders | `[{"at": "src/db/schema.rs:91", "has": "folders (uuid)"}]` |  |  |  |  |  |
+| Collections | entità |  | Database |  | Organization collections and the access of members and groups to them. | store:database/collections, store:database/users_collections, store:database/collections_groups | `[{"at": "src/db/schema.rs:38", "has": "collections (uuid)"}]` |  |  |  |  |  |
+| Organization records | entità |  | Database |  | Organizations with their keys and organization API keys. | store:database/organizations, store:database/organization_api_key | `[{"at": "src/db/schema.rs:125", "has": "organizations (uuid)"}]` |  |  |  |  |  |
+| Memberships | entità |  | Database |  | Membership of a user in an organization with role, status and keys. | store:database/users_organizations | `[{"at": "src/db/schema.rs:253", "has": "users_organizations (uuid)"}]` |  |  |  |  |  |
+| Groups | entità |  | Database |  | Organization groups and their members. | store:database/groups, store:database/groups_users | `[{"at": "src/db/schema.rs:328", "has": "groups (uuid)"}]` |  |  |  |  |  |
+| Policies | entità |  | Database |  | Organization policies such as two-step login, master password and single organization. | store:database/org_policies | `[{"at": "src/db/schema.rs:114", "has": "org_policies (uuid)"}]` |  |  |  |  |  |
+| Invitations | entità |  | Database |  | Emails invited to register when signups are closed. | store:database/invitations | `[{"at": "src/db/schema.rs:108", "has": "invitations (email)"}]` |  |  |  |  |  |
+| Send records | entità |  | Database |  | Text or file Sends with expiry, deletion date, access count and password hash. | store:database/sends | `[{"at": "src/db/schema.rs:135", "has": "sends (uuid)"}]` |  |  |  |  |  |
+| Two-factor records | entità |  | Database |  | Second-factor settings of each user, sign-ins waiting for a second factor and Duo prompt contexts. | store:database/twofactor, store:database/twofactor_incomplete, store:database/twofactor_duo_ctx | `[{"at": "src/db/schema.rs:159", "has": "twofactor (uuid)"}]` |  |  |  |  |  |
+| Emergency access records | entità |  | Database |  | Grantor and grantee pairs with access type, wait time and request status. | store:database/emergency_access | `[{"at": "src/db/schema.rs:311", "has": "emergency_access (uuid)"}]` |  |  |  |  |  |
+| Event records | entità |  | Database |  | Organization and user events with device, IP and date. | store:database/event | `[{"at": "src/db/schema.rs:62", "has": "event (uuid)"}]` |  |  |  |  |  |
+| Auth requests | entità |  | Database |  | Login-with-device requests and their approvals. | store:database/auth_requests | `[{"at": "src/db/schema.rs:357", "has": "auth_requests"}]` |  |  |  |  |  |
+| SSO records | entità |  | Database |  | Pending SSO sign-in states and the link between a user and the provider subject. | store:database/sso_auth, store:database/sso_users | `[{"at": "src/db/schema.rs:289", "has": "sso_auth (state)"}]` |  |  |  |  |  |
+| Passkey credentials | entità |  | Database |  | Passkeys registered for passwordless sign-in. | store:database/webauthn_credentials | `[{"at": "src/db/schema.rs:385", "has": "webauthn_credentials (uuid)"}]` |  |  |  |  |  |
+| Data folder | filesystem |  | Vaultwarden |  | DATA_FOLDER (default data, may be an s3:// URI) that holds the SQLite file, config.json, the RSA key and, by default, the attachments, sends, icon cache and tmp folders. | store:files/data_folder | `[{"at": "src/config.rs:559", "has": "data_folder"}]` |  |  |  |  |  |
+| Attachment files | filesystem |  | Data folder |  | Encrypted attachment files under ATTACHMENTS_FOLDER, one folder per vault item. | store:files/attachments | `[{"at": "src/config.rs:565", "has": "attachments_folder"}]` |  |  |  |  |  |
+| Send files | filesystem |  | Data folder |  | Encrypted files of file Sends under SENDS_FOLDER. | store:files/sends | `[{"at": "src/config.rs:567", "has": "sends_folder"}]` |  |  |  |  |  |
+| Icon cache | filesystem |  | Data folder |  | Downloaded favicons and miss markers under ICON_CACHE_FOLDER, kept for ICON_CACHE_TTL. | store:files/icon_cache | `[{"at": "src/config.rs:563", "has": "icon_cache_folder"}]` |  |  |  |  |  |
+| RSA key file | filesystem |  | Data folder |  | Private key (rsa_key.pem) that signs every JWT; created on first start. | store:files/rsa_key | `[{"at": "src/config.rs:573", "has": "rsa_key_filename"}]` |  |  |  |  |  |
+| Configuration file | filesystem |  | Data folder |  | config.json written by the admin panel; its values override the environment. | store:files/config.json | `[{"at": "src/config.rs:1681", "has": "operator.write(&CONFIG_FILENAME, config_str)"}]` |  |  |  |  |  |
+| Web Vault folder | filesystem |  | Vaultwarden |  | WEB_VAULT_FOLDER (default web-vault/) holding the downloaded Web Vault build; startup stops if index.html is missing while WEB_VAULT_ENABLED. | store:files/web_vault | `[{"at": "src/config.rs:575", "has": "web_vault_folder"}, {"at": "src/main.rs:530", "has": "index.html"}]` |  |  |  |  |  |
 | Container image | altro |  | Vaultwarden |  | Debian or Alpine image built from templates with buildx bake: compiles the server, copies the Web Vault image's files and starts /vaultwarden through start.sh. | docker, Dockerfile | `[{"at": "docker/Dockerfile.debian:203", "has": "CMD [\"/start.sh\"]"}, {"at": "docker/start.sh:29", "has": "exec /vaultwarden"}]` |  |  |  |  |  |
 | Container health check | lavoro a orario |  | Container image |  | Script run by the container HEALTHCHECK that calls /alive on the configured address and port. | docker/healthcheck.sh | `[{"at": "docker/healthcheck.sh:65", "has": "/alive"}]` |  |  |  |  |  |
 | Playwright scenarios | altro |  | Vaultwarden |  | End-to-end tests that drive the Web Vault in Firefox against a server built in Docker Compose with databases, MailDev and Keycloak. | playwright | `[{"at": "playwright/playwright.config.ts:39", "has": "process.env.DOMAIN"}]` |  |  |  |  |  |
@@ -120,7 +120,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Duo Security | autenticazione | external |  |  | Duo service used as a two-step login method. |  | `[{"at": "src/api/core/two_factor/duo.rs:182", "has": "make_http_request(m, &url)"}, {"at": "src/api/core/two_factor/duo_oidc.rs:262", "has": "make_http_request(reqwest::Method::POST, &token_url)"}]` |  |  | provider | second factor by push or prompt | HTTPS calls to the Duo API host for the legacy flow and the Universal Prompt (OIDC) |
 | YubiCloud | autenticazione | external |  |  | Yubico validation service that checks YubiKey one-time passwords. |  | `[{"at": "src/api/core/two_factor/yubikey.rs:49", "has": "self.client.get(url)"}]` |  |  | provider | YubiKey OTP validation | HTTPS GET through yubico_ng with YUBICO_CLIENT_ID, optional YUBICO_SERVER |
 | OpenID Connect provider | autenticazione | external |  |  | Identity provider (Keycloak in the tests) that signs users in when SSO_ENABLED. |  | `[{"at": "src/sso_client.rs:121", "has": "discover_async"}]` |  |  | provider | single sign-on identity provider | OIDC discovery, authorization code with PKCE, token and userinfo calls to SSO_AUTHORITY |
-| Bitwarden push relay | servizio o API | external |  |  | Bitwarden's relay that forwards sync notifications to mobile apps. |  | `[{"at": "src/api/push.rs:293", "has": "/push/send"}]` |  | bitwarden | provider | mobile push notifications | HTTPS POST to PUSH_RELAY_URI /push/register, /push/delete and /push/send |
+| Bitwarden push relay | autenticazione | external |  |  | Bitwarden's relay that forwards sync notifications to mobile apps. |  | `[{"at": "src/api/push.rs:293", "has": "/push/send"}]` |  | bitwarden | provider | mobile push notifications | HTTPS POST to PUSH_RELAY_URI /push/register, /push/delete and /push/send |
 | Bitwarden identity service | autenticazione | external |  |  | Bitwarden identity server that issues the token the push relay accepts. |  | `[{"at": "src/api/push.rs:62", "has": "/connect/token"}]` |  | bitwarden | provider | token for the push relay | client credentials POST to PUSH_IDENTITY_URI /connect/token with the installation id and key |
 | GitHub API | servizio o API | external |  |  | GitHub repositories of Vaultwarden and of the Web Vault builds, read for the latest versions. |  | `[{"at": "src/api/admin.rs:712", "has": "api.github.com"}]` |  | github | provider | latest release and commit lookup | HTTPS GET from the admin diagnostics page |
 | Websites of saved logins | altro | external |  |  | Sites named by vault item URIs, from which the internal icon service downloads favicons. |  | `[{"at": "src/api/icons.rs:397", "has": "CLIENT.get(url)"}]` |  |  | provider | source of favicons | HTTP GET of the site page and of its icon, with blocked hosts and non-global IPs refused |
@@ -997,18 +997,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| vaultwarden | web | . | cargo | Cargo.toml | Cargo.lock | rust, sql, handlebars, javascript, css, scss, shell | `[{"tool": "rust", "version": "1.100.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.98.1", "declared_in": "Cargo.toml"}]` | rocket, rocket_ws, diesel, diesel_migrations, tokio, lettre, handlebars, reqwest, hickory-resolver, opendal, webauthn-rs, openidconnect, jsonwebtoken, job_scheduler_ng, argon2 | yes | Rust Rocket server that implements the Bitwarden client API, serves the Web Vault and an admin panel, and runs scheduled jobs over SQLite, MySQL or PostgreSQL. |
-| macros | plugin | macros | cargo | macros/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.100.0", "declared_in": "rust-toolchain.toml"}]` | proc-macro, syn, quote | no | Procedural macro crate that derives the conversion of UUID and id types from Rocket request parameters, used by the server. |
-| scenarios | test | playwright | npm | playwright/package.json | playwright/package-lock.json | typescript, yaml, shell |  | playwright, docker-compose, maildev, keycloak, dotenv | no | Playwright end-to-end scenarios that drive the Web Vault against the server in a Docker Compose stack with mail, SSO and databases. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| vaultwarden | module | app | web | yes | . | cargo | Cargo.toml | Cargo.lock | rust, sql, handlebars, javascript, css, scss, shell | `[{"tool": "rust", "version": "1.100.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.98.1", "declared_in": "Cargo.toml"}]` | rocket, rocket_ws, diesel, diesel_migrations, tokio, lettre, handlebars, reqwest, hickory-resolver, opendal, webauthn-rs, openidconnect, jsonwebtoken, job_scheduler_ng, argon2 | Rust Rocket server that implements the Bitwarden client API, serves the Web Vault and an admin panel, and runs scheduled jobs over SQLite, MySQL or PostgreSQL. |
+| macros | module | plugin |  | no | macros | cargo | macros/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.100.0", "declared_in": "rust-toolchain.toml"}]` | proc-macro, syn, quote | Procedural macro crate that derives the conversion of UUID and id types from Rocket request parameters, used by the server. |
+| scenarios | support | test |  | no | playwright | npm | playwright/package.json | playwright/package-lock.json | typescript, yaml, shell |  | playwright, docker-compose, maildev, keycloak, dotenv | Playwright end-to-end scenarios that drive the Web Vault against the server in a Docker Compose stack with mail, SSO and databases. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| path-dependency | vaultwarden | macros | Cargo.toml:67 |
-| builds-image | scenarios | vaultwarden | playwright/docker-compose.yml:7 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | vaultwarden | macros | Cargo.toml:67 | path-dependency |
+| embeds | scenarios | vaultwarden | playwright/docker-compose.yml:7 | builds-image |
 
 ## 8. External services and projects
 
@@ -1019,7 +1019,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | database | playwright/docker-compose.yml:68 | mariadb | playwright/playwright.config.ts |
 | database | Cargo.toml:33, playwright/docker-compose.yml:92 | postgresql | src/db/mod.rs |
 | database | Cargo.toml:41, src/storage.rs:220 | aws.s3 | src/storage.rs:220 |
-| servizio o API | src/config.rs:585, src/config.rs:587, src/config.rs:1517 | bitwarden | src/api/push.rs:62, src/api/push.rs:293 |
+| autenticazione | src/config.rs:585, src/config.rs:587, src/config.rs:1517 | bitwarden | src/api/push.rs:62, src/api/push.rs:293 |
 | servizio o API | src/api/admin.rs:712 | github | src/api/admin.rs::get_release_info |
 | servizio o API | src/config.rs:1518 | duckduckgo-icons | src/api/icons.rs:98 |
 | servizio o API | src/config.rs:1519 | google | src/api/icons.rs:98 |
@@ -1557,6 +1557,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | files/config.json | JSON file (opendal) | src/config.rs:32 | filesystem | src/config.rs:1681, src/config.rs:1753 | src/config.rs:276 |
 | files/web_vault | static files folder | src/config.rs:575, docker/Dockerfile.debian:198 | filesystem |  | src/api/web.rs:225, src/main.rs:530 |
 | files/sqlite_backup | SQLite file | src/db/mod.rs:448 | filesystem | src/db/mod.rs:453 |  |
+| files/data_folder | folder or S3 prefix (opendal) | src/config.rs:559 | filesystem |  |  |
 
 ## 13. Configuration
 

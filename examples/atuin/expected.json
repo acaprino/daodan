@@ -347,5 +347,167 @@
   "service-in-infra",
   "service-from-config",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": ".",
+   "kind": "cargo-crate",
+   "root": ".",
+   "manifest": "Cargo.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin",
+   "kind": "cargo-crate",
+   "root": "crates/atuin",
+   "manifest": "crates/atuin/Cargo.toml",
+   "source_roots": [
+    "crates/atuin"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-ai",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-ai",
+   "manifest": "crates/atuin-ai/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-ai"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-client",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-client",
+   "manifest": "crates/atuin-client/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-client"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-common",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-common",
+   "manifest": "crates/atuin-common/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-common"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-daemon",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-daemon",
+   "manifest": "crates/atuin-daemon/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-daemon"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-domain",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-domain",
+   "manifest": "crates/atuin-domain/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-domain"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-dotfiles",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-dotfiles",
+   "manifest": "crates/atuin-dotfiles/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-dotfiles"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-history",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-history",
+   "manifest": "crates/atuin-history/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-history"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-kv",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-kv",
+   "manifest": "crates/atuin-kv/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-kv"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-octavo",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-octavo",
+   "manifest": "crates/atuin-octavo/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-octavo"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-pty-proxy",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-pty-proxy",
+   "manifest": "crates/atuin-pty-proxy/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-pty-proxy"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-scripts",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-scripts",
+   "manifest": "crates/atuin-scripts/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-scripts"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-server",
+   "kind": "cargo-crate",
+   "root": "crates/atuin-server",
+   "manifest": "crates/atuin-server/Cargo.toml",
+   "source_roots": [
+    "crates/atuin-server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "axoasset",
+   "kind": "cargo-crate",
+   "root": "vendor/axoasset",
+   "manifest": "vendor/axoasset/Cargo.toml",
+   "source_roots": [
+    "vendor/axoasset"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "atuin-cli-docs",
+   "kind": "python-package",
+   "root": "docs",
+   "manifest": "docs/pyproject.toml",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  }
  ]
 }

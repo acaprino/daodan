@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 419 |
 | routes joined to callers | 168 |
 | external calls | 65 |
-| stores | 47 |
+| stores | 54 |
 | declared commands | 40 |
 | proposed commands | 0 |
 | environment variables | 246 |
@@ -3152,20 +3152,20 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | lint | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| koel/koel | web | . | composer | composer.json | composer.lock | php, blade, shell | `[{"tool": "php", "version": ">=8.3", "declared_in": "composer.json:12"}, {"tool": "php", "version": "8.3.0", "declared_in": "composer.json:147"}, {"tool": "php", "version": "8.4", "declared_in": ".github/workflows/release.yml:27"}]` | laravel, laravel sanctum, laravel scout, laravel socialite, laravel reverb, laravel ai, laravel passkeys, laravel nightwatch, laravel boost, laravel tinker, laravel prompts, laravel helpers, laravel ui, saloon, guzzle, flysystem, predis, pusher, tntsearch, algolia, meilisearch, getid3, spatie permission, spatie ray, laravel auditing, intervention image, html purifier, svg-sanitize, poddle, twofactorauth, ip-lib, crawler-detect, crontab-manager, mimemap, sentry, spotify-web-api-php, collision, faker, phpunit, paratest, mockery, php-mock, larastan, phpstan, mago, log-viewer, semver, security-advisories | `{"command": "php artisan dev", "declared_in": "composer.json:130", "port": 8000}` | `{"command": "php artisan test --parallel", "declared_in": "composer.json:123"}` | `{"command": "mago lint", "declared_in": "composer.json:126"}` | yes | Laravel back end of the Koel personal music streaming server: the REST API, authentication, media scanning, streaming, queues and the page that hosts the player. |
-| koel | web | . | pnpm | package.json | pnpm-lock.yaml | typescript, vue, css, javascript, markdown | `[{"tool": "node", "version": "^22.18.0 \|\| ^24.11.0 \|\| >=26.0.0", "declared_in": "package.json:104"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/unit-frontend.yml:36"}, {"tool": "pnpm", "version": "10.32.1", "declared_in": "package.json:106"}]` | vue, vite, vite+, vitest, vitepress, vitepress-plugin-llms, typescript, vue-tsc, tailwindcss, postcss, autoprefixer, laravel-vite-plugin, laravel-echo, pusher-js, ky, idb, tiptap, chart.js, vue-chartjs, three, projectm-wasm, fontawesome, lucide, vueuse, floating-ui, fuse.js, dompurify, marked, qrcode, nouislider, nprogress, lodash-es, zip.js, youtube-player, vue-advanced-cropper, style-observer, ismobilejs, testing-library, jsdom, factoria, faker, fake-indexeddb, commitlint, rollup-plugin-visualizer | `{"command": "vitepress dev docs", "declared_in": "package.json:26", "port": 5173}` | `{"command": "vp test", "declared_in": "package.json:21"}` | `{"command": "vp check resources/assets", "declared_in": "package.json:18"}` | yes | Vue and Vite front end of Koel (the web player and remote control) built into the Laravel app's assets, with the VitePress documentation site. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | lint | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| koel/koel | module | app | web | yes | . | composer | composer.json | composer.lock | php, blade, shell | `[{"tool": "php", "version": ">=8.3", "declared_in": "composer.json:12"}, {"tool": "php", "version": "8.3.0", "declared_in": "composer.json:147"}, {"tool": "php", "version": "8.4", "declared_in": ".github/workflows/release.yml:27"}]` | laravel, laravel sanctum, laravel scout, laravel socialite, laravel reverb, laravel ai, laravel passkeys, laravel nightwatch, laravel boost, laravel tinker, laravel prompts, laravel helpers, laravel ui, saloon, guzzle, flysystem, predis, pusher, tntsearch, algolia, meilisearch, getid3, spatie permission, spatie ray, laravel auditing, intervention image, html purifier, svg-sanitize, poddle, twofactorauth, ip-lib, crawler-detect, crontab-manager, mimemap, sentry, spotify-web-api-php, collision, faker, phpunit, paratest, mockery, php-mock, larastan, phpstan, mago, log-viewer, semver, security-advisories | `{"command": "php artisan dev", "declared_in": "composer.json:130", "port": 8000}` | `{"command": "php artisan test --parallel", "declared_in": "composer.json:123"}` | `{"command": "mago lint", "declared_in": "composer.json:126"}` | Laravel back end of the Koel personal music streaming server: the REST API, authentication, media scanning, streaming, queues and the page that hosts the player. |
+| koel | module | app | web | yes | . | pnpm | package.json | pnpm-lock.yaml | typescript, vue, css, javascript, markdown | `[{"tool": "node", "version": "^22.18.0 \|\| ^24.11.0 \|\| >=26.0.0", "declared_in": "package.json:104"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/unit-frontend.yml:36"}, {"tool": "pnpm", "version": "10.32.1", "declared_in": "package.json:106"}]` | vue, vite, vite+, vitest, vitepress, vitepress-plugin-llms, typescript, vue-tsc, tailwind, postcss, autoprefixer, laravel-vite-plugin, laravel-echo, pusher-js, ky, idb, tiptap, chart.js, vue-chartjs, three, projectm-wasm, fontawesome, lucide, vueuse, floating-ui, fuse.js, dompurify, marked, qrcode, nouislider, nprogress, lodash-es, zip.js, youtube-player, vue-advanced-cropper, style-observer, ismobilejs, testing-library, jsdom, factoria, faker, fake-indexeddb, commitlint, rollup-plugin-visualizer | `{"command": "vitepress dev docs", "declared_in": "package.json:26", "port": 5173}` | `{"command": "vp test", "declared_in": "package.json:21"}` | `{"command": "vp check resources/assets", "declared_in": "package.json:18"}` | Vue and Vite front end of Koel (the web player and remote control) built into the Laravel app's assets, with the VitePress documentation site. |
 
 ## 7. Edges between modules
 
 | kind | from | to | declared_in | at | via |
 | --- | --- | --- | --- | --- | --- |
 | http | koel | koel/koel | resources/views/base.blade.php:54 | resources/assets/js/services/http.ts:33 | window.KOEL.base_url + api |
-| websocket | koel | koel/koel | routes/channels.php:6, routes/channels.php:12 | resources/assets/js/services/broadcastSubscriber.ts:53 | Pusher or Reverb channels |
-| build output | koel/koel | koel | vite.config.ts:84 | resources/views/index.blade.php:25 | @vite of resources/assets/js/app.ts |
-| command | koel/koel | koel |  | app/Console/Commands/InitCommand.php:375 | koel:init runs pnpm install and pnpm run build |
-| command | koel/koel | koel |  | app/Providers/AppServiceProvider.php:61 | php artisan dev runs vp dev |
+| ipc | koel | koel/koel | routes/channels.php:6, routes/channels.php:12 | resources/assets/js/services/broadcastSubscriber.ts:53 | Pusher or Reverb channels |
+| build-dependency | koel/koel | koel | vite.config.ts:84 | resources/views/index.blade.php:25 | @vite of resources/assets/js/app.ts |
+| dependency | koel/koel | koel |  | app/Console/Commands/InitCommand.php:375 | koel:init runs pnpm install and pnpm run build |
+| dependency | koel/koel | koel |  | app/Providers/AppServiceProvider.php:61 | php artisan dev runs vp dev |
 
 ## 8. External services and projects
 
@@ -3993,6 +3993,13 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | indexedDB/koel-offline | IndexedDB database, store manifest | resources/assets/js/services/offlineManifest.ts:22 | database | resources/assets/js/services/offlineManifest.ts::put, resources/assets/js/services/offlineManifest.ts::remove | resources/assets/js/services/offlineManifest.ts::getAll |
 | cacheStorage/koel-audio-v1 | browser Cache Storage | resources/assets/js/service-worker.ts:5 | filesystem | resources/assets/js/service-worker.ts::cacheAudio, resources/assets/js/service-worker.ts::deleteAudioCache | resources/assets/js/service-worker.ts::handlePlayRequest, resources/assets/js/service-worker.ts::getCacheStatus |
 | cacheStorage/koel-static-v2 and koel-images-v1 | browser Cache Storage | resources/assets/js/service-worker.ts:6 | filesystem | resources/assets/js/service-worker.ts::handleJsAsset, resources/assets/js/service-worker.ts::handleOtherStaticAsset | resources/assets/js/service-worker.ts::handleOtherStaticAsset |
+| database/genre_song | table | database/migrations/2025_06_25_103531_add_genres_table.php:12 | entità |  |  |
+| database/playlist_song | table | database/migrations/2015_11_23_074723_create_playlists_table.php:11 | entità |  |  |
+| database/playlist_collaborators | table | database/migrations/2015_11_23_074723_create_playlists_table.php:11 | entità |  |  |
+| database/playlist_playlist_folder | table | database/migrations/2022_08_10_075423_support_playlist_folders.php:11 | entità |  |  |
+| database/podcast_user | table | database/migrations/2024_05_08_094243_create_podcast_related_tables.php:11 | entità |  |  |
+| database/agent_conversation_messages | table | database/migrations/2026_01_11_000001_create_agent_conversations_table.php:13 | entità |  |  |
+| database/failed_jobs | table | database/migrations/2025_07_02_085134_create_jobs_table.php:11 | entità |  |  |
 
 ## 13. Configuration
 

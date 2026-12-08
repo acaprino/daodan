@@ -41,6 +41,7 @@ import socket
 import sys
 import tempfile
 import time
+import traceback
 from collections import defaultdict
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -382,6 +383,7 @@ def _index_languages(manifest, snapshot_stamp):
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
     from daodan.core import flows
+    from daodan.core.boxes import runnable as runnable_box
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
     from daodan.core import ui_context
@@ -395,7 +397,7 @@ def inputs_stamp(run_dir: Path) -> tuple:
     stamp = [flows._links_key([], inputs, languages)]
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
             ui_context.path(manifest), manifest.with_name("flow-rules.json"),
-            card_store.default_cards_path(manifest)]
+            runnable_box.path(manifest), card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:
@@ -1025,7 +1027,8 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
 
     `routes` maps an exact path to a function of the query that returns JSON, in place of
     an export: a ValueError, a missing parameter or an unreadable file answers 400; a project
-    another helper holds (`confinement.ProjectBusy`) answers 503, busy now, as an action does.
+    another helper holds (`confinement.ProjectBusy`) answers 503, busy now, as an action does;
+    an unexpected error logs its traceback to stderr and answers 500 JSON.
     `files` maps an exact path to a function of the query that returns the file to serve, or None
     for none (404); the token may come in the query, as for the stream: an image sends no header.
     `actions` maps an exact path to a function of a POSTed JSON object of at most 16 KiB;
@@ -1068,12 +1071,7 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
             if address.path in routes:
                 if not self._authorized():
                     return self._json(403, {"error": "refused"})
-                try:
-                    return self._json(200, routes[address.path](query))
-                except confinement.ProjectBusy as error:
-                    return self._json(503, {"error": str(error)})
-                except (ValueError, KeyError, TypeError, OSError) as error:
-                    return self._json(400, {"error": str(error)})
+                return self._call(lambda: routes[address.path](query))
             if address.path in files:
                 if not self._authorized(query.get("token")):
                     return self._json(403, {"error": "refused"})
@@ -1082,6 +1080,8 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
                     body = None if found is None else found.read_bytes()
                 except (ValueError, KeyError, TypeError, OSError) as error:
                     return self._json(400, {"error": str(error)})
+                except Exception as error:
+                    return self._fail(error)
                 if body is None:
                     return self._send(404, b"not found", "text/plain; charset=utf-8")
                 return self._send(200, body, _TYPES.get(found.suffix.lower(), "application/octet-stream"))
@@ -1106,25 +1106,45 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
                     return self._json(403, {"error": "refused"})
                 if not 0 < length <= MAX_UPLOAD:
                     return self._json(400, {"error": "il file è vuoto o supera il limite di 64 MB"})
-                try:
-                    return self._json(200, uploads[address.path](self.rfile.read(length), dict(parse_qsl(address.query))))
-                except confinement.ProjectBusy as error:
-                    return self._json(503, {"error": str(error)})
-                except (ValueError, KeyError, TypeError, OSError) as error:
-                    return self._json(400, {"error": str(error)})
+                return self._call(lambda: uploads[address.path](self.rfile.read(length), dict(parse_qsl(address.query))))
             action = actions.get(address.path)
             if (action is None or self.headers.get("Origin") not in origins or not 0 < length <= 16384
                     or self.headers.get("Content-Type") != "application/json" or not self._authorized()):
                 return self._json(403, {"error": "refused"})
-            try:
+
+            def run_action():
                 body = json.loads(self.rfile.read(length))
                 if not isinstance(body, dict):
                     raise ValueError("the body is not a JSON object")
-                return self._json(200, action(body))
+                return action(body)
+
+            return self._call(run_action)
+
+        def _call(self, fn) -> None:
+            try:
+                result = fn()
             except confinement.ProjectBusy as error:
                 return self._json(503, {"error": str(error)})
             except (ValueError, KeyError, TypeError, OSError) as error:
                 return self._json(400, {"error": str(error)})
+            except Exception as error:
+                return self._fail(error)
+            try:
+                body = json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            except Exception as error:
+                return self._fail(error)
+            self._send(200, body, "application/json")
+
+        def _fail(self, error: Exception) -> None:
+            if sys.stderr is not None:
+                try:
+                    traceback.print_exc(file=sys.stderr)
+                except Exception:
+                    try:
+                        sys.stderr.write(f"{type(error).__name__}: {error}\n")
+                    except Exception:
+                        pass  # stderr unavailable: still send the 500 JSON response
+            self._json(500, {"error": f"errore interno del server ({type(error).__name__})"})
 
         def _authorized(self, query_token: str | None = None) -> bool:
             given = self.headers.get("X-Daodan-Token") or query_token or ""
@@ -1138,6 +1158,8 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
                 first_event, first_data = None, None
             except (ValueError, KeyError, TypeError, OSError) as error:
                 return self._json(400, {"error": str(error)})
+            except Exception as error:
+                return self._fail(error)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-store")

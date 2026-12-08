@@ -183,5 +183,187 @@
   "framework-per-unit",
   "framework-through-plugin",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "_localsend_workspace",
+   "kind": "dart-package",
+   "root": ".",
+   "manifest": "pubspec.yaml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ".",
+   "kind": "cargo-crate",
+   "root": ".",
+   "manifest": "Cargo.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "localsend_app",
+   "kind": "dart-package",
+   "root": "app",
+   "manifest": "app/pubspec.yaml",
+   "source_roots": [
+    "app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "localsend_isolates",
+   "kind": "dart-package",
+   "root": "packages/localsend_isolates",
+   "manifest": "packages/localsend_isolates/pubspec.yaml",
+   "source_roots": [
+    "packages/localsend_isolates"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "typed_isolates",
+   "kind": "dart-package",
+   "root": "packages/typed_isolates",
+   "manifest": "packages/typed_isolates/pubspec.yaml",
+   "source_roots": [
+    "packages/typed_isolates"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "packages/localsend_isolates/rust_builder",
+   "kind": "dart-package",
+   "root": "packages/localsend_isolates/rust_builder",
+   "manifest": "packages/localsend_isolates/rust_builder/pubspec.yaml",
+   "source_roots": [
+    "packages/localsend_isolates/rust_builder"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "build_tool",
+   "kind": "dart-package",
+   "root": "packages/localsend_isolates/rust_builder/cargokit/build_tool",
+   "manifest": "packages/localsend_isolates/rust_builder/cargokit/build_tool/pubspec.yaml",
+   "source_roots": [
+    "packages/localsend_isolates/rust_builder/cargokit/build_tool"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "localsend",
+   "kind": "cargo-crate",
+   "root": "packages/core",
+   "manifest": "packages/core/Cargo.toml",
+   "source_roots": [
+    "packages/core"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "packages/localsend_isolates/rust",
+   "kind": "cargo-crate",
+   "root": "packages/localsend_isolates/rust",
+   "manifest": "packages/localsend_isolates/rust/Cargo.toml",
+   "source_roots": [
+    "packages/localsend_isolates/rust"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "server",
+   "kind": "cargo-crate",
+   "root": "server",
+   "manifest": "server/Cargo.toml",
+   "source_roots": [
+    "server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "localsend-cli",
+   "kind": "cargo-crate",
+   "root": "cli",
+   "manifest": "cli/Cargo.toml",
+   "source_roots": [
+    "cli"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "app/android",
+   "kind": "gradle-project",
+   "root": "app/android",
+   "manifest": "app/android/settings.gradle",
+   "source_roots": [
+    "app/android"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ":app",
+   "kind": "gradle-project",
+   "root": "app/android/app",
+   "manifest": "app/android/app/build.gradle",
+   "source_roots": [
+    "app/android/app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "packages/localsend_isolates/rust_builder/android",
+   "kind": "gradle-project",
+   "root": "packages/localsend_isolates/rust_builder/android",
+   "manifest": "packages/localsend_isolates/rust_builder/android/build.gradle",
+   "source_roots": [
+    "packages/localsend_isolates/rust_builder/android"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "app/ios",
+   "kind": "xcode-project",
+   "root": "app/ios",
+   "manifest": "app/ios/Runner.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "app/ios"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "app/macos",
+   "kind": "xcode-project",
+   "root": "app/macos",
+   "manifest": "app/macos/Runner.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "app/macos"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "app/linux",
+   "kind": "cmake-project",
+   "root": "app/linux",
+   "manifest": "app/linux/CMakeLists.txt",
+   "source_roots": [
+    "app/linux"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "app/windows",
+   "kind": "cmake-project",
+   "root": "app/windows",
+   "manifest": "app/windows/CMakeLists.txt",
+   "source_roots": [
+    "app/windows"
+   ],
+   "depends_on": []
+  }
  ]
 }

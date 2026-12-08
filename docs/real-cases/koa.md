@@ -1,4 +1,4 @@
-# Koa application interface (`koa`)
+# Koa (`koa`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/koa/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 11 |
+| nodes | 12 |
 | flows | 4 |
 | flow steps | 13 |
 | modules | 1 |
@@ -32,19 +32,20 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | registry | family | role | mode | evidence |
+| name | type | position | inside | what | members | proof | registry | family | role | mode | evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Koa application interface | funzionalità |  |  | Creates the HTTP callback from the ordered middleware stack. | `[{"at": "lib/application.js:188", "has": "callback ()"}]` | lib/application.js |  |  |  |  |  |
-| HTTP request context | funzionalità |  | Koa application interface | Wraps each Node request and response with independent Koa context and state. | `[{"at": "lib/application.js:237", "has": "createContext (req, res)"}]` | lib/context.js, lib/request.js |  |  |  |  |  |
-| Application middleware | funzionalità |  | Koa application interface | Runs middleware selected by the consuming application. | `[{"at": "lib/application.js:224", "has": "fnMiddleware(ctx)"}]` | lib/application.js |  |  |  |  |  |
-| HTTP response writer | funzionalità |  | Koa application interface | Translates context status, headers and body into the Node HTTP response. | `[{"at": "lib/application.js:292", "has": "function respond (ctx)"}]` | lib/response.js |  |  |  |  |  |
-| Error handling | funzionalità |  | Koa application interface | Handles middleware rejection and forwards application error events. | `[{"at": "lib/context.js:106", "has": "onerror (err)"}]` | lib/context.js |  |  |  |  |  |
-| CI and packaging | altro |  |  | Installs locked dependencies, tests Node versions, collects coverage and builds the ESM wrapper. | `[{"at": "package.json:25", "has": "gen-esm-wrapper"}]` | .github/workflows, tests, package.json |  |  |  |  |  |
-| Calling Node application | attore | external |  | Imports Koa, registers middleware and decides how to listen for requests. | `[{"at": "Readme.md:37", "has": "app.listen(3000)"}]` |  |  |  |  |  |  |
-| HTTP client | attore | external |  | Calls the HTTP server configured by the host application. | `[{"at": "lib/application.js:193", "has": "handleRequest = (req, res)"}]` |  |  |  |  |  |  |
-| Github Actions | servizio o API | external |  | Executes the Node CI matrix. | `[{"at": ".github/workflows/node.js.yml:1", "has": "name: Node.js CI"}]` |  | github.actions | provider | continuous integration | repository workflow |  |
-| Codecov | servizio o API | external |  | Receives CI test coverage. | `[{"at": ".github/workflows/node.js.yml:41", "has": "codecov/codecov-action@v7"}]` |  | codecov | provider | coverage reporting | CI action |  |
-| Host HTTP server | servizio o API | external |  | Node HTTP server created by the host with the Koa callback. | `[{"at": "lib/application.js:136", "has": "http.createServer(this.callback())"}]` |  |  | provider | Node HTTP runtime | caller-owned server | lib/application.js:136, lib/application.js:137 |
+| Koa | altro |  |  | Expressive HTTP middleware framework for Node.js. | . | `[{"at": "lib/application.js:188", "has": "callback ()"}]` |  |  |  |  |  |
+| Koa application interface | funzionalità |  | Koa | Creates the HTTP callback from the ordered middleware stack. | lib/application.js | `[{"at": "lib/application.js:188", "has": "callback ()"}]` |  |  |  |  |  |
+| HTTP request context | funzionalità |  | Koa application interface | Wraps each Node request and response with independent Koa context and state. | lib/context.js, lib/request.js | `[{"at": "lib/application.js:237", "has": "createContext (req, res)"}]` |  |  |  |  |  |
+| Application middleware | funzionalità |  | Koa application interface | Runs middleware selected by the consuming application. | lib/application.js | `[{"at": "lib/application.js:224", "has": "fnMiddleware(ctx)"}]` |  |  |  |  |  |
+| HTTP response writer | funzionalità |  | Koa application interface | Translates context status, headers and body into the Node HTTP response. | lib/response.js | `[{"at": "lib/application.js:292", "has": "function respond (ctx)"}]` |  |  |  |  |  |
+| Error handling | funzionalità |  | Koa application interface | Handles middleware rejection and forwards application error events. | lib/context.js | `[{"at": "lib/context.js:106", "has": "onerror (err)"}]` |  |  |  |  |  |
+| CI and packaging | altro |  | Koa | Installs locked dependencies, tests Node versions, collects coverage and builds the ESM wrapper. | .github/workflows, tests, package.json | `[{"at": "package.json:25", "has": "gen-esm-wrapper"}]` |  |  |  |  |  |
+| Calling Node application | attore | external |  | Imports Koa, registers middleware and decides how to listen for requests. |  | `[{"at": "Readme.md:37", "has": "app.listen(3000)"}]` |  |  |  |  |  |
+| HTTP client | attore | external |  | Calls the HTTP server configured by the host application. |  | `[{"at": "lib/application.js:193", "has": "handleRequest = (req, res)"}]` |  |  |  |  |  |
+| Github Actions | servizio o API | external |  | Executes the Node CI matrix. |  | `[{"at": ".github/workflows/node.js.yml:1", "has": "name: Node.js CI"}]` | github.actions | provider | continuous integration | repository workflow |  |
+| Codecov | servizio o API | external |  | Receives CI test coverage. |  | `[{"at": ".github/workflows/node.js.yml:41", "has": "codecov/codecov-action@v7"}]` | codecov | provider | coverage reporting | CI action |  |
+| Host HTTP server | servizio o API | external |  | Node HTTP server created by the host with the Koa callback. |  | `[{"at": "lib/application.js:136", "has": "http.createServer(this.callback())"}]` |  | provider | Node HTTP runtime | caller-owned server | lib/application.js:136, lib/application.js:137 |
 
 ## 4. Flows
 
@@ -180,9 +181,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| koa | library | . | npm | package.json | package-lock.json | javascript | `[{"tool": "node", "version": ">=18", "declared_in": "package.json:69"}]` | Node.js, Koa, koa-compose, gen-esm-wrapper, node:test, c8 | no | Koa web app framework: an HTTP middleware library for Node.js that builds a context per request and runs an async middleware chain. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| koa | module | library |  | no | . | npm | package.json | package-lock.json | javascript | `[{"tool": "node", "version": ">=18", "declared_in": "package.json:69"}]` | Node.js, Koa, koa-compose, gen-esm-wrapper, node:test, c8 | Koa web app framework: an HTTP middleware library for Node.js that builds a context per request and runs an async middleware chain. |
 
 ## 7. Edges between modules
 

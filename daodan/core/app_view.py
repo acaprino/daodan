@@ -688,24 +688,23 @@ def _lift_system_nodes(envelope: dict, entities: dict, nodes: dict, owner: dict)
         elif member in hidden:
             children_of[group].append(member)
 
+    sorted_hidden = sorted(hidden)
     lifted: dict[str, str] = {}
     for _ in range(8):
-        changed = False
-        for ref in hidden:
-            if ref in lifted:
-                continue
+        next_lifted: dict[str, str] = {}
+        for ref in sorted_hidden:
             counts = Counter(votes.get(ref, ()))
             for child in children_of.get(ref, ()):
                 if child in lifted:
                     counts[lifted[child]] += 1
             if counts:
-                lifted[ref] = min(counts, key=lambda target: (-counts[target], target))
-                changed = True
-        if not changed:
+                next_lifted[ref] = min(counts, key=lambda target: (-counts[target], target))
+        if next_lifted == lifted:
             break
+        lifted = next_lifted
 
     # Fallback for internal system nodes with root `.` membership (no direct file member edge): lift via proof files.
-    for ref in hidden:
+    for ref in sorted_hidden:
         if ref in lifted or entities[ref].get("location") != "internal":
             continue
         ev_counts: Counter = Counter()

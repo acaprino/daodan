@@ -1,4 +1,4 @@
-# Typer wrapper command (`typer`)
+# Typer (`typer`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/typer/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 6 |
+| nodes | 7 |
 | flows | 3 |
 | flow steps | 5 |
 | modules | 1 |
@@ -32,14 +32,15 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members |
-| --- | --- | --- | --- | --- | --- |
-| CLI developer or user | attore | external | Invokes a generated CLI or opens the documentation locally. | `[{"at": "README.md:107", "has": "typer main.py run Camila"}]` |  |
-| Typer wrapper command | applicazione |  | Loads the user-selected module and mounts its generated command. | `[{"at": "typer/cli.py:146", "has": "typer.main.get_command(obj)"}]` | typer/cli.py, typer/__main__.py |
-| Typed command compiler | funzionalità |  | Maps Python function signatures to Typer arguments and options. | `[{"at": "typer/main.py:1358", "has": "get_params_from_function(callback)"}]` | typer/main.py |
-| Application callback | funzionalità |  | Runs the application callback after resolving and converting parsed parameters. | `[{"at": "typer/main.py:1445", "has": "return callback(**use_params)"}]` | docs_src/first_steps |
-| Documentation server | applicazione |  | Builds and serves project documentation through Zensical. | `[{"at": "scripts/docs.py:85", "has": "127.0.0.1:8008"}]` | docs, scripts/docs.py |
-| CI test suite | altro |  | Runs pytest to exercise the CLI wrapper and library. | `[{"at": "scripts/test.sh:13", "has": "pytest --cov"}]` | scripts/test.sh, tests |
+| name | type | position | inside | what | members | proof |
+| --- | --- | --- | --- | --- | --- | --- |
+| Typer | altro |  |  | Library and CLI wrapper for building typed command-line interfaces in Python. | . | `[{"at": "typer/cli.py:146", "has": "typer.main.get_command(obj)"}]` |
+| CLI developer or user | attore | external |  | Invokes a generated CLI or opens the documentation locally. |  | `[{"at": "README.md:107", "has": "typer main.py run Camila"}]` |
+| Typer wrapper command | applicazione |  | Typer | Loads the user-selected module and mounts its generated command. | typer/cli.py, typer/__main__.py | `[{"at": "typer/cli.py:146", "has": "typer.main.get_command(obj)"}]` |
+| Typed command compiler | funzionalità |  | Typer | Maps Python function signatures to Typer arguments and options. | typer/main.py | `[{"at": "typer/main.py:1358", "has": "get_params_from_function(callback)"}]` |
+| Application callback | funzionalità |  | Typer | Runs the application callback after resolving and converting parsed parameters. | docs_src/first_steps | `[{"at": "typer/main.py:1445", "has": "return callback(**use_params)"}]` |
+| Documentation server | applicazione |  | Typer | Builds and serves project documentation through Zensical. | docs, scripts/docs.py | `[{"at": "scripts/docs.py:85", "has": "127.0.0.1:8008"}]` |
+| CI test suite | altro |  | Typer | Runs pytest to exercise the CLI wrapper and library. | scripts/test.sh, tests | `[{"at": "scripts/test.sh:13", "has": "pytest --cov"}]` |
 
 ## 4. Flows
 
@@ -142,9 +143,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| typer | cli | . | uv | pyproject.toml | uv.lock | python | Pydantic, Rich, Shellingham, uv, pdm-backend, pytest, Zensical | yes | Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| typer | module | cli |  | yes | . | uv | pyproject.toml | uv.lock | python | Pydantic, Rich, Shellingham, uv, pdm-backend, pytest, Zensical | Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module. |
 
 ## 7. Edges between modules
 

@@ -1149,23 +1149,23 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/henrygd/beszel | web | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.27.3", "declared_in": "go.mod:3"}, {"tool": "go", "version": "stable", "declared_in": ".github/workflows/release.yml"}]` | pocketbase, sqlite, cobra, gliderlabs-ssh, cbor, shoutrrr, mcp-go-sdk, goreleaser, docker | `{"command": "go run -tags development . serve --http 0.0.0.0:8090", "declared_in": "Makefile:121", "port": 8090}` | `{"command": "go test -tags='testing no_ui' ./...", "declared_in": "Makefile:55", "runner": "go test", "source": "project"}` | yes | Go module of Beszel: the PocketBase hub that serves the monitoring dashboard and API, and the monitoring agent that reports system and container metrics. |
-| beszel | web | internal/site | bun | internal/site/package.json | internal/site/bun.lock | typescript, css |  | react, vite, tailwindcss, lingui, radix-ui, tanstack-table, recharts, nanostores, pocketbase-js-sdk, biome, bun | `{"command": "bun run dev --host 0.0.0.0", "declared_in": "Makefile:110", "port": 5173}` | `{"command": "bun test", "declared_in": "internal/site/package.json:2", "runner": "bun:test", "source": "convention"}` | yes | React, Vite and Tailwind single-page dashboard of the Beszel hub, embedded into the hub binary. |
-| beszel_lhm | worker | agent/lhm | dotnet | agent/lhm/beszel_lhm.csproj |  | csharp | `[{"tool": "dotnet", "version": "net48", "declared_in": "agent/lhm/beszel_lhm.csproj"}, {"tool": "dotnet", "version": "9.0.x", "declared_in": ".github/workflows/release.yml"}]` | librehardwaremonitor |  |  | yes | Windows .NET helper that reads hardware sensors with LibreHardwareMonitor, run by the Windows agent as a child process. |
-| beszel-agent | config | supplemental/helm/beszel-agent | helm | supplemental/helm/beszel-agent/Chart.yaml |  | yaml |  | helm, kubernetes |  |  | no | Helm chart that deploys the Beszel agent on Kubernetes. |
-| beszel-hub | config | supplemental/helm/beszel-hub | helm | supplemental/helm/beszel-hub/Chart.yaml |  | yaml |  | helm, kubernetes |  |  | no | Helm chart that deploys the Beszel hub on Kubernetes. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/henrygd/beszel | module | app | web | yes | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.27.3", "declared_in": "go.mod:3"}, {"tool": "go", "version": "stable", "declared_in": ".github/workflows/release.yml"}]` | pocketbase, sqlite, cobra, gliderlabs-ssh, cbor, shoutrrr, mcp-go-sdk, goreleaser, docker | `{"command": "go run -tags development . serve --http 0.0.0.0:8090", "declared_in": "Makefile:121", "port": 8090}` | `{"command": "go test -tags='testing no_ui' ./...", "declared_in": "Makefile:55", "runner": "go test", "source": "project"}` | Go module of Beszel: the PocketBase hub that serves the monitoring dashboard and API, and the monitoring agent that reports system and container metrics. |
+| beszel | module | app | web | yes | internal/site | bun | internal/site/package.json | internal/site/bun.lock | typescript, css |  | react, vite, tailwind, lingui, radix-ui, tanstack-table, recharts, nanostores, pocketbase-js-sdk, biome, bun | `{"command": "bun run dev --host 0.0.0.0", "declared_in": "Makefile:110", "port": 5173}` | `{"command": "bun test", "declared_in": "internal/site/package.json:2", "runner": "bun:test", "source": "convention"}` | React, Vite and Tailwind single-page dashboard of the Beszel hub, embedded into the hub binary. |
+| beszel_lhm | module | worker |  | yes | agent/lhm | dotnet | agent/lhm/beszel_lhm.csproj |  | csharp | `[{"tool": "dotnet", "version": "net48", "declared_in": "agent/lhm/beszel_lhm.csproj"}, {"tool": "dotnet", "version": "9.0.x", "declared_in": ".github/workflows/release.yml"}]` | librehardwaremonitor |  |  | Windows .NET helper that reads hardware sensors with LibreHardwareMonitor, run by the Windows agent as a child process. |
+| beszel-agent | support | config |  | no | supplemental/helm/beszel-agent | helm | supplemental/helm/beszel-agent/Chart.yaml |  | yaml |  | helm, kubernetes |  |  | Helm chart that deploys the Beszel agent on Kubernetes. |
+| beszel-hub | support | config |  | no | supplemental/helm/beszel-hub | helm | supplemental/helm/beszel-hub/Chart.yaml |  | yaml |  | helm, kubernetes |  |  | Helm chart that deploys the Beszel hub on Kubernetes. |
 
 ## 7. Edges between modules
 
 | kind | from | to | declared_in | via |
 | --- | --- | --- | --- | --- |
-| embedded-assets | beszel | github.com/henrygd/beszel | internal/site/embed.go:9, internal/hub/server_production.go:28 | the built internal/site/dist is embedded into the hub binary and served by the Web UI server |
-| embedded-binary | beszel_lhm | github.com/henrygd/beszel | agent/sensors_windows.go:45, agent/sensors_windows.go:161 | the net48 Release output is embedded into the Windows agent and run as a helper process |
-| deploys-image | beszel-hub | github.com/henrygd/beszel | supplemental/helm/beszel-hub/values.yaml:9 | the chart runs the henrygd/beszel image built from internal/dockerfile_hub |
-| deploys-image | beszel-agent | github.com/henrygd/beszel | supplemental/helm/beszel-agent/values.yaml:11 | the chart runs the henrygd/beszel-agent image built from internal/dockerfile_agent |
-| http-api | beszel | github.com/henrygd/beszel | internal/site/src/main.tsx:48, internal/site/src/lib/api.ts:60 | the dashboard calls /api/beszel/* and the PocketBase collection API through the pocketbase JS SDK |
+| embeds | beszel | github.com/henrygd/beszel | internal/site/embed.go:9, internal/hub/server_production.go:28 | the built internal/site/dist is embedded into the hub binary and served by the Web UI server |
+| embeds | beszel_lhm | github.com/henrygd/beszel | agent/sensors_windows.go:45, agent/sensors_windows.go:161 | the net48 Release output is embedded into the Windows agent and run as a helper process |
+| config | beszel-hub | github.com/henrygd/beszel | supplemental/helm/beszel-hub/values.yaml:9 | the chart runs the henrygd/beszel image built from internal/dockerfile_hub |
+| config | beszel-agent | github.com/henrygd/beszel | supplemental/helm/beszel-agent/values.yaml:11 | the chart runs the henrygd/beszel-agent image built from internal/dockerfile_agent |
+| http | beszel | github.com/henrygd/beszel | internal/site/src/main.tsx:48, internal/site/src/lib/api.ts:60 | the dashboard calls /api/beszel/* and the PocketBase collection API through the pocketbase JS SDK |
 
 ## 8. External services and projects
 

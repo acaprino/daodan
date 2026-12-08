@@ -908,51 +908,51 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bank-of-anthos | workspace | . | maven | pom.xml |  | java, xml, yaml, shell, hcl | `[{"tool": "maven", "version": "3.9.16", "declared_in": ".mvn/wrapper/maven-wrapper.properties:15"}]` | maven, jib, jacoco, skaffold, kustomize, kubernetes, istio, terraform, cloud-build, cloud-deploy, github-actions, make, bash | no | Maven aggregator and repository root with the Makefile, Skaffold, Kubernetes manifests and Terraform that build and deploy the services. |
-| frontend | web | src/frontend | uv | src/frontend/pyproject.toml | src/frontend/uv.lock | python, markup, javascript, css | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/frontend/pyproject.toml:18"}]` | python, uv, flask, jinja2, requests, urllib3, pyjwt, cryptography, gunicorn, google-auth, opentelemetry, google-cloud-trace, bootstrap-material-design, jquery, popper.js, pylint, docker, kubernetes, kustomize, skaffold | yes | Flask web front end of the bank: login, signup, balance, transaction history, deposits and payments, calling the backend services with a signed JWT. |
-| userservice | service | src/accounts/userservice | uv | src/accounts/userservice/pyproject.toml | src/accounts/userservice/uv.lock | python | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/accounts/userservice/pyproject.toml:18"}]` | python, uv, flask, jinja2, sqlalchemy, psycopg2, bcrypt, bleach, pyjwt, cryptography, pycryptodome, rsa, requests, urllib3, gunicorn, google-auth, grpcio, google-cloud-trace, opentelemetry, postgresql, sqlite, pytest, pytest-cov, unittest, pylint, docker, kubernetes, kustomize, skaffold | yes | Flask REST service that creates user accounts and signs the JWT at login, backed by accounts-db. |
-| contacts | service | src/accounts/contacts | uv | src/accounts/contacts/pyproject.toml | src/accounts/contacts/uv.lock | python | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/accounts/contacts/pyproject.toml:18"}]` | python, uv, flask, jinja2, sqlalchemy, psycopg2, bcrypt, bleach, pyjwt, cryptography, pycryptodome, rsa, requests, urllib3, gunicorn, google-auth, grpcio, google-cloud-trace, opentelemetry, postgresql, sqlite, pytest, pytest-cov, unittest, pylint, docker, kubernetes, kustomize, skaffold | yes | Flask REST service that stores and lists each user's payment contacts in accounts-db. |
-| accounts-db | service | src/accounts/accounts-db | docker | src/accounts/accounts-db/Dockerfile |  | sql, shell | `[{"tool": "postgresql", "version": "16.15-alpine", "declared_in": "src/accounts/accounts-db/Dockerfile:15"}]` | postgresql, docker, bash, kubernetes, kustomize, skaffold | yes | PostgreSQL image with the schema and demo data of user accounts and contacts. |
-| balancereader | service | src/ledger/balancereader | maven | src/ledger/balancereader/pom.xml |  | java | `[{"tool": "java", "version": "17", "declared_in": "src/ledger/balancereader/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, micrometer, stackdriver, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit5, mockito, checkstyle, jacoco, kubernetes, kustomize, skaffold | yes | Spring Boot service that serves account balances from a cache of the ledger. |
-| ledgerwriter | service | src/ledger/ledgerwriter | maven | src/ledger/ledgerwriter/pom.xml |  | java | `[{"tool": "java", "version": "17", "declared_in": "src/ledger/ledgerwriter/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, micrometer, stackdriver, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit5, mockito, checkstyle, jacoco, kubernetes, kustomize, skaffold | yes | Spring Boot service that validates and writes deposits and payments to the ledger. |
-| transactionhistory | service | src/ledger/transactionhistory | maven | src/ledger/transactionhistory/pom.xml |  | java | `[{"tool": "java", "version": "17", "declared_in": "src/ledger/transactionhistory/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, micrometer, stackdriver, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit5, mockito, checkstyle, jacoco, kubernetes, kustomize, skaffold | yes | Spring Boot service that serves each account's transaction history from a cache of the ledger. |
-| ledger-db | service | src/ledger/ledger-db | docker | src/ledger/ledger-db/Dockerfile |  | sql, shell | `[{"tool": "postgresql", "version": "16.15-alpine", "declared_in": "src/ledger/ledger-db/Dockerfile:15"}]` | postgresql, docker, bash, kubernetes, kustomize, skaffold | yes | PostgreSQL image with the schema and demo transactions of the ledger. |
-| ledgermonolith | service | src/ledgermonolith | maven | src/ledgermonolith/pom.xml |  | java, shell | `[{"tool": "java", "version": "17", "declared_in": "src/ledgermonolith/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit5, mockito, checkstyle, jacoco, bash, gcloud, gcs, systemd, gce | yes | Spring Boot monolith that joins balance reader, ledger writer and transaction history in one process for a VM deployment. |
-| loadgenerator | worker | src/loadgenerator | uv | src/loadgenerator/pyproject.toml | src/loadgenerator/uv.lock | python | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/loadgenerator/pyproject.toml:20"}]` | python, uv, locust, gevent, docker, kubernetes, kustomize, skaffold | yes | Locust load generator that plays bank users against the front end, run headless from its container. |
-|  | test | .github/workflows/ui-tests | cypress | .github/workflows/ui-tests/cypress.config.js |  | javascript, shell | `[{"tool": "cypress", "version": "13.17.0", "declared_in": ".github/workflows/ui-tests/Dockerfile:12"}]` | cypress, docker, bash, kubectl, gcloud, skaffold | no | Cypress end-to-end tests of the front end, run in a container against a deployed environment. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bank-of-anthos | support | workspace |  | no | . | maven | pom.xml |  | java, xml, yaml, shell, hcl | `[{"tool": "maven", "version": "3.9.16", "declared_in": ".mvn/wrapper/maven-wrapper.properties:15"}]` | maven, jib, jacoco, skaffold, kustomize, kubernetes, istio, terraform, cloud-build, cloud-deploy, github.actions, make, bash | Maven aggregator and repository root with the Makefile, Skaffold, Kubernetes manifests and Terraform that build and deploy the services. |
+| frontend | module | app | web | yes | src/frontend | uv | src/frontend/pyproject.toml | src/frontend/uv.lock | python, markup, javascript, css | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/frontend/pyproject.toml:18"}]` | python, uv, flask, jinja2, requests, urllib3, pyjwt, cryptography, gunicorn, google-auth, opentelemetry, google-cloud-trace, bootstrap-material-design, jquery, popper.js, pylint, docker, kubernetes, kustomize, skaffold | Flask web front end of the bank: login, signup, balance, transaction history, deposits and payments, calling the backend services with a signed JWT. |
+| userservice | module | service |  | yes | src/accounts/userservice | uv | src/accounts/userservice/pyproject.toml | src/accounts/userservice/uv.lock | python | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/accounts/userservice/pyproject.toml:18"}]` | python, uv, flask, jinja2, sqlalchemy, psycopg2, bcrypt, bleach, pyjwt, cryptography, pycryptodome, rsa, requests, urllib3, gunicorn, google-auth, grpcio, google-cloud-trace, opentelemetry, postgresql, sqlite, pytest, pytest-cov, unittest, pylint, docker, kubernetes, kustomize, skaffold | Flask REST service that creates user accounts and signs the JWT at login, backed by accounts-db. |
+| contacts | module | service |  | yes | src/accounts/contacts | uv | src/accounts/contacts/pyproject.toml | src/accounts/contacts/uv.lock | python | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/accounts/contacts/pyproject.toml:18"}]` | python, uv, flask, jinja2, sqlalchemy, psycopg2, bcrypt, bleach, pyjwt, cryptography, pycryptodome, rsa, requests, urllib3, gunicorn, google-auth, grpcio, google-cloud-trace, opentelemetry, postgresql, sqlite, pytest, pytest-cov, unittest, pylint, docker, kubernetes, kustomize, skaffold | Flask REST service that stores and lists each user's payment contacts in accounts-db. |
+| accounts-db | module | service |  | yes | src/accounts/accounts-db | docker | src/accounts/accounts-db/Dockerfile |  | sql, shell | `[{"tool": "postgresql", "version": "16.15-alpine", "declared_in": "src/accounts/accounts-db/Dockerfile:15"}]` | postgresql, docker, bash, kubernetes, kustomize, skaffold | PostgreSQL image with the schema and demo data of user accounts and contacts. |
+| balancereader | module | service |  | yes | src/ledger/balancereader | maven | src/ledger/balancereader/pom.xml |  | java | `[{"tool": "java", "version": "17", "declared_in": "src/ledger/balancereader/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, micrometer, stackdriver, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit, mockito, checkstyle, jacoco, kubernetes, kustomize, skaffold | Spring Boot service that serves account balances from a cache of the ledger. |
+| ledgerwriter | module | service |  | yes | src/ledger/ledgerwriter | maven | src/ledger/ledgerwriter/pom.xml |  | java | `[{"tool": "java", "version": "17", "declared_in": "src/ledger/ledgerwriter/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, micrometer, stackdriver, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit, mockito, checkstyle, jacoco, kubernetes, kustomize, skaffold | Spring Boot service that validates and writes deposits and payments to the ledger. |
+| transactionhistory | module | service |  | yes | src/ledger/transactionhistory | maven | src/ledger/transactionhistory/pom.xml |  | java | `[{"tool": "java", "version": "17", "declared_in": "src/ledger/transactionhistory/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, micrometer, stackdriver, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit, mockito, checkstyle, jacoco, kubernetes, kustomize, skaffold | Spring Boot service that serves each account's transaction history from a cache of the ledger. |
+| ledger-db | module | service |  | yes | src/ledger/ledger-db | docker | src/ledger/ledger-db/Dockerfile |  | sql, shell | `[{"tool": "postgresql", "version": "16.15-alpine", "declared_in": "src/ledger/ledger-db/Dockerfile:15"}]` | postgresql, docker, bash, kubernetes, kustomize, skaffold | PostgreSQL image with the schema and demo transactions of the ledger. |
+| ledgermonolith | module | service |  | yes | src/ledgermonolith | maven | src/ledgermonolith/pom.xml |  | java, shell | `[{"tool": "java", "version": "17", "declared_in": "src/ledgermonolith/pom.xml:35"}]` | java, maven, spring-boot, spring-web, spring-data-jpa, hibernate, spring-boot-actuator, spring-cloud-gcp, log4j2, postgresql, guava, jackson, lettuce, java-jwt, jib, junit, mockito, checkstyle, jacoco, bash, gcloud, gcs, systemd, gce | Spring Boot monolith that joins balance reader, ledger writer and transaction history in one process for a VM deployment. |
+| loadgenerator | module | worker |  | yes | src/loadgenerator | uv | src/loadgenerator/pyproject.toml | src/loadgenerator/uv.lock | python | `[{"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/loadgenerator/pyproject.toml:20"}]` | python, uv, locust, gevent, docker, kubernetes, kustomize, skaffold | Locust load generator that plays bank users against the front end, run headless from its container. |
+|  | support | test |  | no | .github/workflows/ui-tests | cypress | .github/workflows/ui-tests/cypress.config.js |  | javascript, shell | `[{"tool": "cypress", "version": "13.17.0", "declared_in": ".github/workflows/ui-tests/Dockerfile:12"}]` | cypress, docker, bash, kubectl, gcloud, skaffold | Cypress end-to-end tests of the front end, run in a container against a deployed environment. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| maven-module | bank-of-anthos | ledgerwriter | pom.xml:29 |
-| maven-module | bank-of-anthos | transactionhistory | pom.xml:30 |
-| maven-module | bank-of-anthos | balancereader | pom.xml:31 |
-| maven-module | bank-of-anthos | ledgermonolith | pom.xml:32 |
-| skaffold-requires | bank-of-anthos | frontend | skaffold.yaml:27 |
-| skaffold-requires | bank-of-anthos | contacts | src/accounts/skaffold.yaml:25 |
-| skaffold-requires | bank-of-anthos | userservice | src/accounts/skaffold.yaml:28 |
-| skaffold-requires | bank-of-anthos | loadgenerator | skaffold.yaml:30 |
-| skaffold-requires | bank-of-anthos | accounts-db | skaffold.yaml:33 |
-| skaffold-requires | bank-of-anthos | ledger-db | skaffold.yaml:36 |
-| skaffold-verify | bank-of-anthos | .github/workflows/ui-tests | skaffold-e2e.yaml:21 |
-| http | frontend | userservice | src/frontend/frontend.py:664 |
-| http | frontend | contacts | src/frontend/frontend.py:672 |
-| http | frontend | balancereader | src/frontend/frontend.py:666 |
-| http | frontend | ledgerwriter | src/frontend/frontend.py:662 |
-| http | frontend | transactionhistory | src/frontend/frontend.py:668 |
-| http-optional | frontend | ledgermonolith | src/ledgermonolith/config.yaml:31 |
-| http | ledgerwriter | balancereader | src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86 |
-| http | loadgenerator | frontend | src/loadgenerator/Dockerfile:49 |
-| http-e2e | .github/workflows/ui-tests | frontend | .github/workflows/ui-tests/run_for_env.sh:36 |
-| sql | userservice | accounts-db | src/accounts/userservice/userservice.py:245 |
-| sql | contacts | accounts-db | src/accounts/contacts/contacts.py:220 |
-| sql | balancereader | ledger-db | kubernetes-manifests/ledger-db.yaml:21 |
-| sql | ledgerwriter | ledger-db | kubernetes-manifests/ledger-db.yaml:21 |
-| sql | transactionhistory | ledger-db | kubernetes-manifests/ledger-db.yaml:21 |
-| sql | ledgermonolith | ledger-db | src/ledgermonolith/scripts/build-artifacts.sh:49 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| workspace-member | bank-of-anthos | ledgerwriter | pom.xml:29 | maven-module |
+| workspace-member | bank-of-anthos | transactionhistory | pom.xml:30 | maven-module |
+| workspace-member | bank-of-anthos | balancereader | pom.xml:31 | maven-module |
+| workspace-member | bank-of-anthos | ledgermonolith | pom.xml:32 | maven-module |
+| config | bank-of-anthos | frontend | skaffold.yaml:27 | skaffold-requires |
+| config | bank-of-anthos | contacts | src/accounts/skaffold.yaml:25 | skaffold-requires |
+| config | bank-of-anthos | userservice | src/accounts/skaffold.yaml:28 | skaffold-requires |
+| config | bank-of-anthos | loadgenerator | skaffold.yaml:30 | skaffold-requires |
+| config | bank-of-anthos | accounts-db | skaffold.yaml:33 | skaffold-requires |
+| config | bank-of-anthos | ledger-db | skaffold.yaml:36 | skaffold-requires |
+| config | bank-of-anthos | .github/workflows/ui-tests | skaffold-e2e.yaml:21 | skaffold-verify |
+| http | frontend | userservice | src/frontend/frontend.py:664 |  |
+| http | frontend | contacts | src/frontend/frontend.py:672 |  |
+| http | frontend | balancereader | src/frontend/frontend.py:666 |  |
+| http | frontend | ledgerwriter | src/frontend/frontend.py:662 |  |
+| http | frontend | transactionhistory | src/frontend/frontend.py:668 |  |
+| http | frontend | ledgermonolith | src/ledgermonolith/config.yaml:31 | http-optional |
+| http | ledgerwriter | balancereader | src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86 |  |
+| http | loadgenerator | frontend | src/loadgenerator/Dockerfile:49 |  |
+| http | .github/workflows/ui-tests | frontend | .github/workflows/ui-tests/run_for_env.sh:36 | http-e2e |
+| database | userservice | accounts-db | src/accounts/userservice/userservice.py:245 | sql |
+| database | contacts | accounts-db | src/accounts/contacts/contacts.py:220 | sql |
+| database | balancereader | ledger-db | kubernetes-manifests/ledger-db.yaml:21 | sql |
+| database | ledgerwriter | ledger-db | kubernetes-manifests/ledger-db.yaml:21 | sql |
+| database | transactionhistory | ledger-db | kubernetes-manifests/ledger-db.yaml:21 | sql |
+| database | ledgermonolith | ledger-db | src/ledgermonolith/scripts/build-artifacts.sh:49 | sql |
 
 ## 8. External services and projects
 

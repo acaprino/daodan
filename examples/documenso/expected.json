@@ -399,5 +399,177 @@
   "framework-from-files",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "@documenso/root",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/docs",
+   "kind": "npm-package",
+   "root": "apps/docs",
+   "manifest": "apps/docs/package.json",
+   "source_roots": [
+    "apps/docs"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/openpage-api",
+   "kind": "npm-package",
+   "root": "apps/openpage-api",
+   "manifest": "apps/openpage-api/package.json",
+   "source_roots": [
+    "apps/openpage-api"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/remix",
+   "kind": "npm-package",
+   "root": "apps/remix",
+   "manifest": "apps/remix/package.json",
+   "source_roots": [
+    "apps/remix"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/api",
+   "kind": "npm-package",
+   "root": "packages/api",
+   "manifest": "packages/api/package.json",
+   "source_roots": [
+    "packages/api"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/app-tests",
+   "kind": "npm-package",
+   "root": "packages/app-tests",
+   "manifest": "packages/app-tests/package.json",
+   "source_roots": [
+    "packages/app-tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/assets",
+   "kind": "npm-package",
+   "root": "packages/assets",
+   "manifest": "packages/assets/package.json",
+   "source_roots": [
+    "packages/assets"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/auth",
+   "kind": "npm-package",
+   "root": "packages/auth",
+   "manifest": "packages/auth/package.json",
+   "source_roots": [
+    "packages/auth"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/ee",
+   "kind": "npm-package",
+   "root": "packages/ee",
+   "manifest": "packages/ee/package.json",
+   "source_roots": [
+    "packages/ee"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/email",
+   "kind": "npm-package",
+   "root": "packages/email",
+   "manifest": "packages/email/package.json",
+   "source_roots": [
+    "packages/email"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/lib",
+   "kind": "npm-package",
+   "root": "packages/lib",
+   "manifest": "packages/lib/package.json",
+   "source_roots": [
+    "packages/lib"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/prisma",
+   "kind": "npm-package",
+   "root": "packages/prisma",
+   "manifest": "packages/prisma/package.json",
+   "source_roots": [
+    "packages/prisma"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/signing",
+   "kind": "npm-package",
+   "root": "packages/signing",
+   "manifest": "packages/signing/package.json",
+   "source_roots": [
+    "packages/signing"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/tailwind-config",
+   "kind": "npm-package",
+   "root": "packages/tailwind-config",
+   "manifest": "packages/tailwind-config/package.json",
+   "source_roots": [
+    "packages/tailwind-config"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/trpc",
+   "kind": "npm-package",
+   "root": "packages/trpc",
+   "manifest": "packages/trpc/package.json",
+   "source_roots": [
+    "packages/trpc"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/tsconfig",
+   "kind": "npm-package",
+   "root": "packages/tsconfig",
+   "manifest": "packages/tsconfig/package.json",
+   "source_roots": [
+    "packages/tsconfig"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@documenso/ui",
+   "kind": "npm-package",
+   "root": "packages/ui",
+   "manifest": "packages/ui/package.json",
+   "source_roots": [
+    "packages/ui"
+   ],
+   "depends_on": []
+  }
  ]
 }

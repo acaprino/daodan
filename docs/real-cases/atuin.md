@@ -2192,76 +2192,76 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | kind | type | root | tool | manifest | lockfile | members | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | virtual workspace | workspace | . | cargo | Cargo.toml | Cargo.lock | crates/* | shell, nix, yaml, python | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.95.0 (rust-version of the workspace package)", "declared_in": "Cargo.toml"}, {"tool": "cargo-nextest", "version": "0.9.146", "declared_in": ".buildkite/scripts/toolchain.sh"}, {"tool": "cargo-dist", "version": "0.31.0", "declared_in": "dist-workspace.toml"}]` | cargo, cargo-nextest, cargo-dist, docker, nix, devenv, buildkite, github-actions, kubernetes, systemd, cargo-deny, vale, codespell, shellcheck, git-cliff, cachix, cloudflare-pages, depot |  | `{"command": "cargo nextest run --lib --bins --tests \"$@\"", "declared_in": "devenv.nix"}` | no | Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files. |
-| atuin |  | tui | crates/atuin | cargo | crates/atuin/Cargo.toml | Cargo.lock |  | rust, shell, powershell, fish, nushell, xonsh | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, ratatui, crossterm, serde, tokio, tree-sitter, opentelemetry, i18n-embed, tracing, axoupdater, arboard, frizbee, toml_edit, rust-embed, clap-couture, wix, rstest, proptest | `{"command": "atuin <subcommand>", "declared_in": "crates/atuin/src/main.rs"}` | `{"command": "cargo nextest run -p atuin --test 'e2e_*'", "declared_in": "crates/atuin/tests/README.md"}` | yes | The atuin program: shell history with a Ratatui search interface, sync, daemon and AI subcommands. |
-| atuin-ai |  | library | crates/atuin-ai | cargo | crates/atuin-ai/Cargo.toml | Cargo.lock |  | rust, sql, shell | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, ratatui, crossterm, eye_declare, rmcp, sqlx, sqlite, serde, reqwest, eventsource-stream, tree-sitter, pulldown-cmark, i18n-embed, tracing, tokio, rstest, proptest |  | `{"command": "cargo test", "declared_in": "crates/atuin-ai/Cargo.toml"}` | no | AI integration for the Atuin CLI: the inline assistant and the thread picker its subcommands open. |
-| atuin-client |  | library | crates/atuin-client | cargo | crates/atuin-client/Cargo.toml | Cargo.lock |  | rust, sql, luau | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | sqlx, rusqlite, sqlite, sql-builder, serde, clap, prost, reqwest, reqwest-middleware, tokio, config, mlua, rusty_paseto, rusty_paserk, zstd, rmp-serde, notify, i18n-embed, tracing, rstest, proptest, wiremock |  | `{"command": "cargo test", "declared_in": "crates/atuin-client/Cargo.toml"}` | no | Client library of Atuin: settings, the local history database, records and sync. |
-| atuin-common |  | library | crates/atuin-common | cargo | crates/atuin-common/Cargo.toml | Cargo.lock |  | rust, typescript, python | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | sqlx, sqlite, serde, prost, tokio, i18n-embed, tracing, notify, rusty_paseto, rusty_paserk, crypto_secretbox, zstd, rmp, schemars, rstest, proptest |  | `{"command": "cargo test", "declared_in": "crates/atuin-common/Cargo.toml"}` | no | Common library of Atuin: shared types, records, encryption and helpers. |
-| atuin-daemon |  | library | crates/atuin-daemon | cargo | crates/atuin-daemon/Cargo.toml | Cargo.lock |  | rust, protobuf | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | tonic, prost, grpc, protobuf, sqlx, sqlite, fjall, serde, tokio, reqwest, tower, hyper-util, frizbee, tracing, daemonix, listenfd, rstest, proptest |  | `{"command": "cargo nextest run -p atuin-daemon --test nightly --run-ignored all", "declared_in": ".buildkite/pipeline.yml"}` | no | The daemon crate of Atuin: the gRPC background service that atuin daemon start runs. |
-| atuin-domain |  | library | crates/atuin-domain | cargo | crates/atuin-domain/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | axum, sqlx, serde, reqwest, reqwest-middleware, tokio, tower, rstest, proptest, wiremock |  | `{"command": "cargo test", "declared_in": "crates/atuin-domain/Cargo.toml"}` | no | Core domain and API types shared across Atuin's client, daemon and server. |
-| atuin-dotfiles |  | library | crates/atuin-dotfiles | cargo | crates/atuin-dotfiles/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | serde, tokio, crypto_secretbox, rmp, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-dotfiles/Cargo.toml"}` | no | The dotfiles crate of Atuin: synced shell aliases and variables. |
-| atuin-history |  | library | crates/atuin-history | cargo | crates/atuin-history/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | serde, crossterm, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-history/Cargo.toml"}` | no | The history crate of Atuin: statistics and sorting of the shell history. |
-| atuin-kv |  | library | crates/atuin-kv | cargo | crates/atuin-kv/Cargo.toml | Cargo.lock |  | rust, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | sqlx, sqlite, tokio, rmp, i18n-embed, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-kv/Cargo.toml"}` | no | The key-value store crate of Atuin. |
-| atuin-octavo |  | library | crates/atuin-octavo | cargo | crates/atuin-octavo/Cargo.toml | Cargo.lock |  | rust, protobuf, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | tonic, prost, grpc, protobuf, sqlx, sqlite, tokio, hyper-tls, hyper-util, native-tls, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-octavo/Cargo.toml"}` | no | Client for the Atuin hub's gRPC API. |
-| atuin-pty-proxy |  | library | crates/atuin-pty-proxy | cargo | crates/atuin-pty-proxy/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, portable-pty, crossterm, tokio, atuin-vt100, atuin-vte, i18n-embed, rstest, proptest |  | `{"command": "cargo test", "declared_in": "crates/atuin-pty-proxy/Cargo.toml"}` | no | A PTY proxy for Atuin, run by the atuin pty-proxy subcommand. |
-| atuin-scripts |  | library | crates/atuin-scripts | cargo | crates/atuin-scripts/Cargo.toml | Cargo.lock |  | rust, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | minijinja, sqlx, sqlite, sql-builder, serde, tokio, rmp, i18n-embed, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-scripts/Cargo.toml"}` | no | The scripts crate of Atuin: stored and templated shell scripts. |
-| atuin-server |  | service | crates/atuin-server | cargo | crates/atuin-server/Cargo.toml | Cargo.lock |  | rust, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | axum, tower, tower-http, sqlx, postgresql, sqlite, mysql, serde, clap, argon2, reqwest, config, tracing, i18n-embed, metrics, metrics-exporter-prometheus, tokio, rstest, proptest | `{"command": "atuin-server start", "declared_in": "systemd/atuin-server.service", "port": 8888}` | `{"command": "cargo test", "declared_in": "crates/atuin-server/Cargo.toml"}` | yes | Axum sync server of Atuin, with the atuin-server binary and its administration commands. |
-| axoasset | vendored crate, outside the workspace, patched in by the root manifest | library | vendor/axoasset | cargo | vendor/axoasset/Cargo.toml | vendor/axoasset/Cargo.lock |  | rust |  | reqwest, miette, serde, toml, toml_edit, tar, zip, zstd, flate2, xz2, wiremock |  | `{"command": "cargo test", "declared_in": "vendor/axoasset/Cargo.toml"}` | no | Vendored copy of the axoasset crate, patched in by the root manifest: reads, writes and copies local and remote assets. |
-| atuin-cli-docs |  | docs | docs | uv | docs/pyproject.toml | docs/uv.lock |  | markdown, python, markup, css | `[{"tool": "python", "version": ">=3.11", "declared_in": "docs/pyproject.toml"}, {"tool": "python", "version": "3.12", "declared_in": ".github/actions/docs-setup/action.yml"}]` | mkdocs, mkdocs-material, mike, mkdocs-macros, uv, python | `{"command": "uv run mkdocs serve", "declared_in": "CONTRIBUTING.md"}` |  | no | Atuin CLI documentation, a MkDocs Material site. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | members | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | Cargo.lock | crates/* | shell, nix, yaml, python | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.95.0 (rust-version of the workspace package)", "declared_in": "Cargo.toml"}, {"tool": "cargo-nextest", "version": "0.9.146", "declared_in": ".buildkite/scripts/toolchain.sh"}, {"tool": "cargo-dist", "version": "0.31.0", "declared_in": "dist-workspace.toml"}]` | cargo, cargo-nextest, cargo-dist, docker, nix, devenv, buildkite, github.actions, kubernetes, systemd, cargo-deny, vale, codespell, shellcheck, git-cliff, cachix, cloudflare-pages, depot |  | `{"command": "cargo nextest run --lib --bins --tests \"$@\"", "declared_in": "devenv.nix"}` | Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files. |
+| atuin | module | app | tui | yes | crates/atuin | cargo | crates/atuin/Cargo.toml | Cargo.lock |  | rust, shell, powershell, fish, nushell, xonsh | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, ratatui, crossterm, serde, tokio, tree-sitter, opentelemetry, i18n-embed, tracing, axoupdater, arboard, frizbee, toml_edit, rust-embed, clap-couture, wix, rstest, proptest | `{"command": "atuin <subcommand>", "declared_in": "crates/atuin/src/main.rs"}` | `{"command": "cargo nextest run -p atuin --test 'e2e_*'", "declared_in": "crates/atuin/tests/README.md"}` | The atuin program: shell history with a Ratatui search interface, sync, daemon and AI subcommands. |
+| atuin-ai | module | library |  | no | crates/atuin-ai | cargo | crates/atuin-ai/Cargo.toml | Cargo.lock |  | rust, sql, shell | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, ratatui, crossterm, eye_declare, rmcp, sqlx, sqlite, serde, reqwest, eventsource-stream, tree-sitter, pulldown-cmark, i18n-embed, tracing, tokio, rstest, proptest |  | `{"command": "cargo test", "declared_in": "crates/atuin-ai/Cargo.toml"}` | AI integration for the Atuin CLI: the inline assistant and the thread picker its subcommands open. |
+| atuin-client | module | library |  | no | crates/atuin-client | cargo | crates/atuin-client/Cargo.toml | Cargo.lock |  | rust, sql, luau | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | sqlx, rusqlite, sqlite, sql-builder, serde, clap, prost, reqwest, reqwest-middleware, tokio, config, mlua, rusty_paseto, rusty_paserk, zstd, rmp-serde, notify, i18n-embed, tracing, rstest, proptest, wiremock |  | `{"command": "cargo test", "declared_in": "crates/atuin-client/Cargo.toml"}` | Client library of Atuin: settings, the local history database, records and sync. |
+| atuin-common | module | library |  | no | crates/atuin-common | cargo | crates/atuin-common/Cargo.toml | Cargo.lock |  | rust, typescript, python | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | sqlx, sqlite, serde, prost, tokio, i18n-embed, tracing, notify, rusty_paseto, rusty_paserk, crypto_secretbox, zstd, rmp, schemars, rstest, proptest |  | `{"command": "cargo test", "declared_in": "crates/atuin-common/Cargo.toml"}` | Common library of Atuin: shared types, records, encryption and helpers. |
+| atuin-daemon | module | library |  | no | crates/atuin-daemon | cargo | crates/atuin-daemon/Cargo.toml | Cargo.lock |  | rust, protobuf | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | tonic, prost, grpc, protobuf, sqlx, sqlite, fjall, serde, tokio, reqwest, tower, hyper-util, frizbee, tracing, daemonix, listenfd, rstest, proptest |  | `{"command": "cargo nextest run -p atuin-daemon --test nightly --run-ignored all", "declared_in": ".buildkite/pipeline.yml"}` | The daemon crate of Atuin: the gRPC background service that atuin daemon start runs. |
+| atuin-domain | module | library |  | no | crates/atuin-domain | cargo | crates/atuin-domain/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | axum, sqlx, serde, reqwest, reqwest-middleware, tokio, tower, rstest, proptest, wiremock |  | `{"command": "cargo test", "declared_in": "crates/atuin-domain/Cargo.toml"}` | Core domain and API types shared across Atuin's client, daemon and server. |
+| atuin-dotfiles | module | library |  | no | crates/atuin-dotfiles | cargo | crates/atuin-dotfiles/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | serde, tokio, crypto_secretbox, rmp, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-dotfiles/Cargo.toml"}` | The dotfiles crate of Atuin: synced shell aliases and variables. |
+| atuin-history | module | library |  | no | crates/atuin-history | cargo | crates/atuin-history/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | serde, crossterm, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-history/Cargo.toml"}` | The history crate of Atuin: statistics and sorting of the shell history. |
+| atuin-kv | module | library |  | no | crates/atuin-kv | cargo | crates/atuin-kv/Cargo.toml | Cargo.lock |  | rust, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | sqlx, sqlite, tokio, rmp, i18n-embed, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-kv/Cargo.toml"}` | The key-value store crate of Atuin. |
+| atuin-octavo | module | library |  | no | crates/atuin-octavo | cargo | crates/atuin-octavo/Cargo.toml | Cargo.lock |  | rust, protobuf, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | tonic, prost, grpc, protobuf, sqlx, sqlite, tokio, hyper-tls, hyper-util, native-tls, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-octavo/Cargo.toml"}` | Client for the Atuin hub's gRPC API. |
+| atuin-pty-proxy | module | library |  | no | crates/atuin-pty-proxy | cargo | crates/atuin-pty-proxy/Cargo.toml | Cargo.lock |  | rust | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | clap, portable-pty, crossterm, tokio, atuin-vt100, atuin-vte, i18n-embed, rstest, proptest |  | `{"command": "cargo test", "declared_in": "crates/atuin-pty-proxy/Cargo.toml"}` | A PTY proxy for Atuin, run by the atuin pty-proxy subcommand. |
+| atuin-scripts | module | library |  | no | crates/atuin-scripts | cargo | crates/atuin-scripts/Cargo.toml | Cargo.lock |  | rust, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | minijinja, sqlx, sqlite, sql-builder, serde, tokio, rmp, i18n-embed, tracing, rstest |  | `{"command": "cargo test", "declared_in": "crates/atuin-scripts/Cargo.toml"}` | The scripts crate of Atuin: stored and templated shell scripts. |
+| atuin-server | module | service |  | yes | crates/atuin-server | cargo | crates/atuin-server/Cargo.toml | Cargo.lock |  | rust, sql | `[{"tool": "rust", "version": "1.98.0", "declared_in": "rust-toolchain.toml"}]` | axum, tower, tower-http, sqlx, postgresql, sqlite, mysql, serde, clap, argon2, reqwest, config, tracing, i18n-embed, metrics, metrics-exporter-prometheus, tokio, rstest, proptest | `{"command": "atuin-server start", "declared_in": "systemd/atuin-server.service", "port": 8888}` | `{"command": "cargo test", "declared_in": "crates/atuin-server/Cargo.toml"}` | Axum sync server of Atuin, with the atuin-server binary and its administration commands. |
+| axoasset | module | library |  | no | vendor/axoasset | cargo | vendor/axoasset/Cargo.toml | vendor/axoasset/Cargo.lock |  | rust |  | reqwest, miette, serde, toml, toml_edit, tar, zip, zstd, flate2, xz2, wiremock |  | `{"command": "cargo test", "declared_in": "vendor/axoasset/Cargo.toml"}` | Vendored copy of the axoasset crate, patched in by the root manifest: reads, writes and copies local and remote assets. |
+| atuin-cli-docs | support | docs |  | no | docs | uv | docs/pyproject.toml | docs/uv.lock |  | markdown, python, markup, css | `[{"tool": "python", "version": ">=3.11", "declared_in": "docs/pyproject.toml"}, {"tool": "python", "version": "3.12", "declared_in": ".github/actions/docs-setup/action.yml"}]` | mkdocs, mkdocs-material, mike, mkdocs-macros, uv, python | `{"command": "uv run mkdocs serve", "declared_in": "CONTRIBUTING.md"}` |  | Atuin CLI documentation, a MkDocs Material site. |
 
 ## 7. Edges between modules
 
 | kind | from | to | at | optional | via |
 | --- | --- | --- | --- | --- | --- |
-| cargo | atuin | atuin-ai | crates/atuin/Cargo.toml:93 | yes |  |
-| cargo | atuin | atuin-client | crates/atuin/Cargo.toml:97 | yes |  |
-| cargo | atuin | atuin-common | crates/atuin/Cargo.toml:98 |  |  |
-| cargo | atuin | atuin-daemon | crates/atuin/Cargo.toml:99 | yes |  |
-| cargo | atuin | atuin-domain | crates/atuin/Cargo.toml:100 |  |  |
-| cargo | atuin | atuin-dotfiles | crates/atuin/Cargo.toml:101 |  |  |
-| cargo | atuin | atuin-history | crates/atuin/Cargo.toml:102 |  |  |
-| cargo | atuin | atuin-kv | crates/atuin/Cargo.toml:104 |  |  |
-| cargo | atuin | atuin-octavo | crates/atuin/Cargo.toml:105 | yes |  |
-| cargo | atuin | atuin-pty-proxy | crates/atuin/Cargo.toml:106 | yes |  |
-| cargo | atuin | atuin-scripts | crates/atuin/Cargo.toml:107 |  |  |
-| cargo dev-dependency | atuin | atuin-server | crates/atuin/Cargo.toml:186 |  |  |
-| cargo | atuin-ai | atuin-client | crates/atuin-ai/Cargo.toml:21 |  |  |
-| cargo | atuin-ai | atuin-common | crates/atuin-ai/Cargo.toml:22 |  |  |
-| cargo | atuin-ai | atuin-daemon | crates/atuin-ai/Cargo.toml:23 |  |  |
-| cargo | atuin-ai | atuin-domain | crates/atuin-ai/Cargo.toml:24 |  |  |
-| cargo | atuin-client | atuin-common | crates/atuin-client/Cargo.toml:29 |  |  |
-| cargo | atuin-client | atuin-domain | crates/atuin-client/Cargo.toml:30 |  |  |
-| cargo | atuin-daemon | atuin-client | crates/atuin-daemon/Cargo.toml:19 |  |  |
-| cargo | atuin-daemon | atuin-common | crates/atuin-daemon/Cargo.toml:20 |  |  |
-| cargo | atuin-daemon | atuin-domain | crates/atuin-daemon/Cargo.toml:21 |  |  |
-| cargo | atuin-daemon | atuin-history | crates/atuin-daemon/Cargo.toml:22 |  |  |
-| cargo | atuin-daemon | atuin-kv | crates/atuin-daemon/Cargo.toml:23 |  |  |
-| cargo | atuin-daemon | atuin-octavo | crates/atuin-daemon/Cargo.toml:24 | yes |  |
-| cargo | atuin-daemon | atuin-scripts | crates/atuin-daemon/Cargo.toml:25 |  |  |
-| cargo | atuin-domain | atuin-common | crates/atuin-domain/Cargo.toml:15 |  |  |
-| cargo | atuin-dotfiles | atuin-client | crates/atuin-dotfiles/Cargo.toml:15 |  |  |
-| cargo | atuin-dotfiles | atuin-common | crates/atuin-dotfiles/Cargo.toml:16 |  |  |
-| cargo | atuin-dotfiles | atuin-domain | crates/atuin-dotfiles/Cargo.toml:17 |  |  |
-| cargo | atuin-history | atuin-client | crates/atuin-history/Cargo.toml:15 |  |  |
-| cargo | atuin-kv | atuin-client | crates/atuin-kv/Cargo.toml:15 |  |  |
-| cargo | atuin-kv | atuin-common | crates/atuin-kv/Cargo.toml:16 |  |  |
-| cargo | atuin-kv | atuin-domain | crates/atuin-kv/Cargo.toml:17 |  |  |
-| cargo | atuin-octavo | atuin-client | crates/atuin-octavo/Cargo.toml:16 |  |  |
-| cargo | atuin-octavo | atuin-common | crates/atuin-octavo/Cargo.toml:17 |  |  |
-| cargo | atuin-octavo | atuin-domain | crates/atuin-octavo/Cargo.toml:18 |  |  |
-| cargo, Unix only | atuin-pty-proxy | atuin-client | crates/atuin-pty-proxy/Cargo.toml:19 |  |  |
-| cargo, Unix only | atuin-pty-proxy | atuin-common | crates/atuin-pty-proxy/Cargo.toml:20 |  |  |
-| cargo | atuin-scripts | atuin-client | crates/atuin-scripts/Cargo.toml:15 |  |  |
-| cargo | atuin-scripts | atuin-common | crates/atuin-scripts/Cargo.toml:16 |  |  |
-| cargo | atuin-scripts | atuin-domain | crates/atuin-scripts/Cargo.toml:17 |  |  |
-| cargo | atuin-server | atuin-common | crates/atuin-server/Cargo.toml:33 |  |  |
-| cargo | atuin-server | atuin-domain | crates/atuin-server/Cargo.toml:34 |  |  |
-| cargo dev-dependency | atuin-server | atuin-client | crates/atuin-server/Cargo.toml:71 |  |  |
+| dependency | atuin | atuin-ai | crates/atuin/Cargo.toml:93 | yes | cargo |
+| dependency | atuin | atuin-client | crates/atuin/Cargo.toml:97 | yes | cargo |
+| dependency | atuin | atuin-common | crates/atuin/Cargo.toml:98 |  | cargo |
+| dependency | atuin | atuin-daemon | crates/atuin/Cargo.toml:99 | yes | cargo |
+| dependency | atuin | atuin-domain | crates/atuin/Cargo.toml:100 |  | cargo |
+| dependency | atuin | atuin-dotfiles | crates/atuin/Cargo.toml:101 |  | cargo |
+| dependency | atuin | atuin-history | crates/atuin/Cargo.toml:102 |  | cargo |
+| dependency | atuin | atuin-kv | crates/atuin/Cargo.toml:104 |  | cargo |
+| dependency | atuin | atuin-octavo | crates/atuin/Cargo.toml:105 | yes | cargo |
+| dependency | atuin | atuin-pty-proxy | crates/atuin/Cargo.toml:106 | yes | cargo |
+| dependency | atuin | atuin-scripts | crates/atuin/Cargo.toml:107 |  | cargo |
+| dev-dependency | atuin | atuin-server | crates/atuin/Cargo.toml:186 |  | cargo dev-dependency |
+| dependency | atuin-ai | atuin-client | crates/atuin-ai/Cargo.toml:21 |  | cargo |
+| dependency | atuin-ai | atuin-common | crates/atuin-ai/Cargo.toml:22 |  | cargo |
+| dependency | atuin-ai | atuin-daemon | crates/atuin-ai/Cargo.toml:23 |  | cargo |
+| dependency | atuin-ai | atuin-domain | crates/atuin-ai/Cargo.toml:24 |  | cargo |
+| dependency | atuin-client | atuin-common | crates/atuin-client/Cargo.toml:29 |  | cargo |
+| dependency | atuin-client | atuin-domain | crates/atuin-client/Cargo.toml:30 |  | cargo |
+| dependency | atuin-daemon | atuin-client | crates/atuin-daemon/Cargo.toml:19 |  | cargo |
+| dependency | atuin-daemon | atuin-common | crates/atuin-daemon/Cargo.toml:20 |  | cargo |
+| dependency | atuin-daemon | atuin-domain | crates/atuin-daemon/Cargo.toml:21 |  | cargo |
+| dependency | atuin-daemon | atuin-history | crates/atuin-daemon/Cargo.toml:22 |  | cargo |
+| dependency | atuin-daemon | atuin-kv | crates/atuin-daemon/Cargo.toml:23 |  | cargo |
+| dependency | atuin-daemon | atuin-octavo | crates/atuin-daemon/Cargo.toml:24 | yes | cargo |
+| dependency | atuin-daemon | atuin-scripts | crates/atuin-daemon/Cargo.toml:25 |  | cargo |
+| dependency | atuin-domain | atuin-common | crates/atuin-domain/Cargo.toml:15 |  | cargo |
+| dependency | atuin-dotfiles | atuin-client | crates/atuin-dotfiles/Cargo.toml:15 |  | cargo |
+| dependency | atuin-dotfiles | atuin-common | crates/atuin-dotfiles/Cargo.toml:16 |  | cargo |
+| dependency | atuin-dotfiles | atuin-domain | crates/atuin-dotfiles/Cargo.toml:17 |  | cargo |
+| dependency | atuin-history | atuin-client | crates/atuin-history/Cargo.toml:15 |  | cargo |
+| dependency | atuin-kv | atuin-client | crates/atuin-kv/Cargo.toml:15 |  | cargo |
+| dependency | atuin-kv | atuin-common | crates/atuin-kv/Cargo.toml:16 |  | cargo |
+| dependency | atuin-kv | atuin-domain | crates/atuin-kv/Cargo.toml:17 |  | cargo |
+| dependency | atuin-octavo | atuin-client | crates/atuin-octavo/Cargo.toml:16 |  | cargo |
+| dependency | atuin-octavo | atuin-common | crates/atuin-octavo/Cargo.toml:17 |  | cargo |
+| dependency | atuin-octavo | atuin-domain | crates/atuin-octavo/Cargo.toml:18 |  | cargo |
+| dependency | atuin-pty-proxy | atuin-client | crates/atuin-pty-proxy/Cargo.toml:19 |  | cargo, Unix only |
+| dependency | atuin-pty-proxy | atuin-common | crates/atuin-pty-proxy/Cargo.toml:20 |  | cargo, Unix only |
+| dependency | atuin-scripts | atuin-client | crates/atuin-scripts/Cargo.toml:15 |  | cargo |
+| dependency | atuin-scripts | atuin-common | crates/atuin-scripts/Cargo.toml:16 |  | cargo |
+| dependency | atuin-scripts | atuin-domain | crates/atuin-scripts/Cargo.toml:17 |  | cargo |
+| dependency | atuin-server | atuin-common | crates/atuin-server/Cargo.toml:33 |  | cargo |
+| dependency | atuin-server | atuin-domain | crates/atuin-server/Cargo.toml:34 |  | cargo |
+| dev-dependency | atuin-server | atuin-client | crates/atuin-server/Cargo.toml:71 |  | cargo dev-dependency |
 | http | atuin-client | atuin-server | crates/atuin-client/src/settings.rs:1674 |  | sync_address, api.atuin.sh by default: the edge holds when it names a server built from this repository |
-| grpc | atuin | atuin-daemon | crates/atuin/src/command/client/daemon.rs:120 |  | Unix socket, or a TCP port on Windows |
-| grpc | atuin-ai | atuin-daemon | crates/atuin-ai/src/tools/session/mod.rs:24 |  | Unix socket, or a TCP port on Windows |
+| rpc | atuin | atuin-daemon | crates/atuin/src/command/client/daemon.rs:120 |  | Unix socket, or a TCP port on Windows |
+| rpc | atuin-ai | atuin-daemon | crates/atuin-ai/src/tools/session/mod.rs:24 |  | Unix socket, or a TCP port on Windows |
 
 ## 8. External services and projects
 

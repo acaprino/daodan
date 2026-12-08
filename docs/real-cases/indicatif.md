@@ -148,9 +148,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| indicatif | library | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:5"}]` | Rust, Cargo, console, Tokio, Rayon, vt100 | no | Rust library of terminal progress bars and spinners, with grouped bars, iterator and async stream wrappers and runnable Cargo examples. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| indicatif | module | library |  | no | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:5"}]` | Rust, Cargo, console, Tokio, Rayon, vt100 | Rust library of terminal progress bars and spinners, with grouped bars, iterator and async stream wrappers and runnable Cargo examples. |
 
 ## 7. Edges between modules
 

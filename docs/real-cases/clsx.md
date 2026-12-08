@@ -235,16 +235,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| clsx | library | . | npm | package.json |  | javascript, typescript | `[{"tool": "node", "version": ">=6", "declared_in": "package.json:39"}]` | esm, javascript, node, npm, terser, typescript, uvu | no | Tiny utility library that builds className strings conditionally, with a full and a lite entry. |
-|  | benchmark | bench | npm | bench/package.json |  | javascript |  | benchmark, javascript, node, npm | no | Benchmark.js script that compares the local clsx builds with published clsx and classnames versions. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| clsx | module | library |  | no | . | npm | package.json |  | javascript, typescript | `[{"tool": "node", "version": ">=6", "declared_in": "package.json:39"}]` | esm, javascript, node, npm, terser, typescript, uvu | Tiny utility library that builds className strings conditionally, with a full and a lite entry. |
+|  | support | benchmark |  | no | bench | npm | bench/package.json |  | javascript |  | benchmark, javascript, node, npm | Benchmark.js script that compares the local clsx builds with published clsx and classnames versions. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in | at |
-| --- | --- | --- | --- | --- |
-| relative-require | bench | clsx | bench/index.js:4, bench/index.js:6 | bench/index.js:4, bench/index.js:6 |
+| kind | from | to | declared_in | at | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | bench | clsx | bench/index.js:4, bench/index.js:6 | bench/index.js:4, bench/index.js:6 | relative-require |
 
 ## 8. External services and projects
 

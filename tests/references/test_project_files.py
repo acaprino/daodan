@@ -350,3 +350,114 @@ def test_flow_steps_match_view_edges_when_system_nodes_realize_modules_or_extern
         fl_a = app_view.flow(project_rows.to_envelope(db), "flow:Purchase")
     actor_step = next(s for s in fl_a["steps"] if s["relation"]["source"] == "node:Customer")
     assert actor_step["edge"] is None and actor_step["edge_reason"] == "estremo fuori dalla vista"
+
+
+def test_lift_system_nodes_parent_uses_deterministic_majority_vote():
+    """Critical #1: parent node lifting aggregates all children synchronously so majority wins regardless of order."""
+    from daodan.core import app_view
+
+    entities = [
+        {"ref": "module:modA", "name": "modA", "species": "modulo", "location": "internal"},
+        {"ref": "module:modB", "name": "modB", "species": "modulo", "location": "internal"},
+        {"ref": "file:a/one.py", "name": "one.py", "path": "a/one.py", "species": "file", "location": "internal"},
+        {"ref": "file:b/one.py", "name": "one.py", "path": "b/one.py", "species": "file", "location": "internal"},
+        {"ref": "file:b/two.py", "name": "two.py", "path": "b/two.py", "species": "file", "location": "internal"},
+        {"ref": "node:Root", "name": "Root", "species": "altro", "location": "internal"},
+        {"ref": "node:ChildA", "name": "ChildA", "species": "funzionalità", "location": "internal"},
+        {"ref": "node:ChildB1", "name": "ChildB1", "species": "funzionalità", "location": "internal"},
+        {"ref": "node:ChildB2", "name": "ChildB2", "species": "funzionalità", "location": "internal"},
+    ]
+    memberships = [
+        {"member": "file:a/one.py", "group": "module:modA", "view": "logical"},
+        {"member": "file:b/one.py", "group": "module:modB", "view": "logical"},
+        {"member": "file:b/two.py", "group": "module:modB", "view": "logical"},
+        {"member": "file:a/one.py", "group": "node:ChildA", "view": "logical"},
+        {"member": "file:b/one.py", "group": "node:ChildB1", "view": "logical"},
+        {"member": "file:b/two.py", "group": "node:ChildB2", "view": "logical"},
+        {"member": "node:ChildA", "group": "node:Root", "view": "logical"},
+        {"member": "node:ChildB1", "group": "node:Root", "view": "logical"},
+        {"member": "node:ChildB2", "group": "node:Root", "view": "logical"},
+    ]
+    env = {"schema": "daodan/visual@1", "meta": {}, "entities": entities, "relations": [], "memberships": memberships,
+           "gaps": [], "flows": [], "technologies": []}
+    by_ref = {e["ref"]: e for e in entities}
+    visible_nodes = {"module:modA": {}, "module:modB": {}}
+    owner = {
+        "module:modA": "module:modA", "module:modB": "module:modB",
+        "file:a/one.py": "module:modA", "file:b/one.py": "module:modB", "file:b/two.py": "module:modB",
+    }
+    app_view._lift_system_nodes(env, by_ref, visible_nodes, owner)
+    assert owner["node:ChildA"] == "module:modA"
+    assert owner["node:ChildB1"] == "module:modB"
+    assert owner["node:ChildB2"] == "module:modB"
+    assert owner["node:Root"] == "module:modB"  # 2 votes for modB beat 1 vote for modA regardless of iteration order
+
+
+def test_externals_never_attach_to_internal_system_node_and_accept_canonical_unit_key():
+    """Important #2, #3, #4: externals skip internal system nodes, accept unambiguous unit_key in used_by, and reject self-loops."""
+    import pytest
+    import real_references
+
+    sys_same_name = {
+        "case": "c", "commit": "1" * 40, "made": "2026-12-08",
+        "areas": [], "packages": [], "gaps": [],
+        "nodes": [
+            {"name": "Demo", "type": "altro", "what": "Root.", "members": ["."], "proof": [{"at": "ui/build.sbt:1", "has": "x"}]},
+            {"name": "Redis", "type": "database", "inside": "Demo", "what": "Internal cache wrapper.",
+             "members": ["ui/app.ts"], "proof": [{"at": "ui/app.ts:1", "has": "x"}]},
+        ],
+        "flows": [],
+    }
+    graph = {
+        "schema": real_references.GRAPH_SCHEMA, "case": "c",
+        "modules": [
+            {"name": "ui", "root": "ui", "tool": "sbt", "manifest": "ui/build.sbt",
+             "category": "module", "kind": "library", "surfaces": [], "runnable": False,
+             "description": "Scala UI wrapper.", "languages": ["scala"], "technologies": []},
+            {"name": "bootzooka-ui", "root": "ui", "tool": "yarn", "manifest": "ui/package.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True,
+             "description": "Web UI.", "languages": ["typescript"], "technologies": []},
+        ],
+        "module_edges": [],
+        "externals": [
+            {"registry": "redis", "name": "Redis", "type": "database", "declared_in": ["ui/app.ts:1"], "used_by": ["ui"]},
+        ],
+        "entry_points": {}, "routes": [],
+        "external_calls": [{"caller": "ui/app.ts:1", "to": "Redis", "what": "cache"}],
+        "stores": {}, "config": [], "gaps": [],
+    }
+    files = frozenset({"ui/build.sbt", "ui/package.json", "ui/app.ts"})
+    rows = project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph, {}, frozenset({"ui"}),
+                                 files=files, strict=True)
+    by_key = {r["key"]: r for r in rows}
+    # Important #2: external created as external:redis, NOT wired onto internal node:Redis
+    assert "external:redis" in by_key
+    uses_edges = [r for r in rows if r["kind"] == "edge" and r["fields"]["kind"] == "uses"]
+    assert any(e["fields"]["source_id"] == "module:ui" and e["fields"]["target_id"] == "external:redis" for e in uses_edges)
+    call_edges = [r for r in rows if r["kind"] == "edge" and r["fields"]["kind"] == "calls"]
+    assert any(e["fields"]["target_id"] == "external:redis" for e in call_edges)
+
+    # Important #4: module_edges self-loop must fail in strict mode
+    graph_loop = {**graph, "module_edges": [{"from": "ui", "to": "ui", "kind": "dependency"}]}
+    with pytest.raises(ValueError, match="self-loop"):
+        project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph_loop, {}, frozenset({"ui"}),
+                              files=files, strict=True)
+
+    # Minor #4: strict=True without `files=` must reject bare module typos in externals.used_by while allowing Dockerfile
+    graph_typo = {
+        **graph,
+        "externals": [
+            {"registry": "redis", "name": "Redis", "type": "database", "declared_in": ["ui/app.ts:1"], "used_by": ["nonexistentmod"]},
+        ],
+    }
+    with pytest.raises(ValueError, match="unresolved reference 'nonexistentmod'"):
+        project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph_typo, {}, frozenset({"ui"}), strict=True)
+
+    graph_docker = {
+        **graph,
+        "externals": [
+            {"registry": "redis", "name": "Redis", "type": "database", "declared_in": ["ui/app.ts:1"], "used_by": ["Dockerfile"]},
+        ],
+    }
+    rows_docker = project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph_docker, {}, frozenset({"ui"}), strict=True)
+    assert any(r["key"] == "file:Dockerfile" for r in rows_docker)

@@ -39,8 +39,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Configuration loader | funzionalità |  | gh-dash | Loads the global YAML and merges a selected configuration plus included files. | internal/config | `[{"at": "internal/config/parser.go:870", "has": "parser.mergeConfigs"}]` |  |  |  |  |
 | GitHub data client | funzionalità |  | gh-dash | Loads pulls, issues and notifications through the configured GitHub GraphQL or REST client. | internal/data | `[{"at": "internal/data/prapi.go:580", "has": "client.Query(\"SearchPullRequests\""}]` |  |  |  |  |
 | Notification actions | funzionalità |  | gh-dash | Updates notifications through GitHub and remembers hidden and bookmarked entries in local state. | internal/tui/components/notificationssection, internal/data/donestore.go, internal/data/bookmarks.go | `[{"at": "internal/tui/components/notificationssection/commands.go:46", "has": "data.GetDoneStore().MarkDone"}]` |  |  |  |  |
-| Documentation site | applicazione |  |  | Independent Astro/Starlight documentation website with a standalone Node build. | docs | `[{"at": "docs/astro.config.mjs:122", "has": "mode: \"standalone\""}]` |  |  |  |  |
-| Build and checks | funzionalità |  |  | Runs Go build/test jobs and a separate documentation build. | .github/workflows, Taskfile.yaml, devbox.json | `[{"at": ".github/workflows/test.yaml:25", "has": "run: go test ./..."}]` |  |  |  |  |
+| Documentation site | applicazione |  | gh-dash | Independent Astro/Starlight documentation website with a standalone Node build. | docs | `[{"at": "docs/astro.config.mjs:122", "has": "mode: \"standalone\""}]` |  |  |  |  |
+| Build and checks | funzionalità |  | gh-dash | Runs Go build/test jobs and a separate documentation build. | .github/workflows, Taskfile.yaml, devbox.json | `[{"at": ".github/workflows/test.yaml:25", "has": "run: go test ./..."}]` |  |  |  |  |
 | Local Go profiler | funzionalità |  | gh-dash | Optional developer profiling listener scoped to localhost. | gh-dash.go, Taskfile.yaml | `[{"at": "gh-dash.go:19", "has": "http.ListenAndServe(\"localhost:6060\", nil)"}]` |  |  |  |  |
 | Terminal user | attore | external |  | Starts the GitHub dashboard and interacts with its terminal views. |  | `[{"at": "docs/src/content/docs/getting-started/usage.mdx:16", "has": "gh dash"}]` |  |  |  |  |
 | Documentation visitor | attore | external |  | Reads project installation and configuration guidance. |  | `[{"at": "docs/src/content/docs/getting-started/index.mdx:2", "has": "title: Installation"}]` |  |  |  |  |
@@ -243,10 +243,10 @@ None.
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/dlvhdr/gh-dash/v4 | tui | . | go | go.mod | go.sum | go, yaml | `[{"tool": "go", "version": "1.27.1", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.27.0", "declared_in": "devbox.json:11"}]` | Go, Bubble Tea, Cobra, Lip Gloss, Glamour, go-gh | yes | Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications. |
-| docs | docs | docs | pnpm | docs/package.json | docs/pnpm-lock.yaml | javascript, typescript, mdx, css | `[{"tool": "pnpm", "version": "10.14.0", "declared_in": "docs/package.json:31"}, {"tool": "node", "version": "20", "declared_in": "docs/Dockerfile:1"}]` | pnpm, Astro, Starlight, Tailwind CSS, Docker | no | Astro Starlight documentation site of gh-dash, with its own Docker image. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/dlvhdr/gh-dash/v4 | module | app | tui | yes | . | go | go.mod | go.sum | go, yaml | `[{"tool": "go", "version": "1.27.1", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.27.0", "declared_in": "devbox.json:11"}]` | Go, Bubble Tea, Cobra, Lip Gloss, Glamour, go-gh | Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications. |
+| docs | support | docs |  | no | docs | pnpm | docs/package.json | docs/pnpm-lock.yaml | javascript, typescript, mdx, css | `[{"tool": "pnpm", "version": "10.14.0", "declared_in": "docs/package.json:31"}, {"tool": "node", "version": "20", "declared_in": "docs/Dockerfile:1"}]` | pnpm, Astro, Starlight, Tailwind CSS, Docker | Astro Starlight documentation site of gh-dash, with its own Docker image. |
 
 ## 7. Edges between modules
 

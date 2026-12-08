@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 309 |
 | routes joined to callers | 228 |
 | external calls | 40 |
-| stores | 46 |
+| stores | 48 |
 | declared commands | 55 |
 | proposed commands | 2 |
 | environment variables | 35 |
@@ -2195,10 +2195,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | build | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/flipped-aurora/gin-vue-admin/server | service | server | go | server/go.mod | server/go.sum | go | `[{"tool": "go", "version": "1.26.10", "declared_in": "server/go.mod"}, {"tool": "go", "version": "1.26.10", "declared_in": ".github/workflows/ci.yaml"}, {"tool": "go", "version": "golang:1.26.10-alpine", "declared_in": "server/Dockerfile"}, {"tool": "go", "version": "golang:1.26.10", "declared_in": "Makefile"}]` | gin, gorm, qmgo, casbin, viper, zap, cron, jwt, mcp-go, swaggo, excelize, testify, docker | `{"command": "go run main.go", "declared_in": "deploy/docker/entrypoint.sh", "port": 8888}` | `{"command": "go test ./...", "declared_in": "server/go.mod"}` | `{"command": "go build -v -race", "declared_in": ".github/workflows/ci.yaml"}` | yes | Gin and GORM back end of the admin system, with role-based access through Casbin, code generation, plugins and an MCP server. |
-| gin-vue-admin | web | web | pnpm | web/package.json |  | javascript, vue, scss, markup, css | `[{"tool": "pnpm", "version": "10.34.8", "declared_in": "web/package.json"}, {"tool": "node", "version": "20.19.0", "declared_in": ".github/workflows/ci.yaml"}, {"tool": "npm", "version": "11.19.1", "declared_in": ".github/workflows/ci.yaml"}, {"tool": "node", "version": "node:20-slim", "declared_in": "web/Dockerfile"}, {"tool": "node", "version": "node:20", "declared_in": "Makefile"}]` | vue, vite, element-plus, pinia, vue-router, unocss, sass, axios, echarts, eslint, nginx, docker | `{"command": "node openDocument.js && vite --host --mode development", "declared_in": "web/package.json", "port": 8080}` |  | `{"command": "vite build --mode production", "declared_in": "web/package.json"}` | yes | Vue 3 and Element Plus admin front end built with Vite that calls the Gin server. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | build | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/flipped-aurora/gin-vue-admin/server | module | service |  | yes | server | go | server/go.mod | server/go.sum | go | `[{"tool": "go", "version": "1.26.10", "declared_in": "server/go.mod"}, {"tool": "go", "version": "1.26.10", "declared_in": ".github/workflows/ci.yaml"}, {"tool": "go", "version": "golang:1.26.10-alpine", "declared_in": "server/Dockerfile"}, {"tool": "go", "version": "golang:1.26.10", "declared_in": "Makefile"}]` | gin, gorm, qmgo, casbin, viper, zap, cron, jwt, mcp-go, swaggo, excelize, testify, docker | `{"command": "go run main.go", "declared_in": "deploy/docker/entrypoint.sh", "port": 8888}` | `{"command": "go test ./...", "declared_in": "server/go.mod"}` | `{"command": "go build -v -race", "declared_in": ".github/workflows/ci.yaml"}` | Gin and GORM back end of the admin system, with role-based access through Casbin, code generation, plugins and an MCP server. |
+| gin-vue-admin | module | app | web | yes | web | pnpm | web/package.json |  | javascript, vue, scss, markup, css | `[{"tool": "pnpm", "version": "10.34.8", "declared_in": "web/package.json"}, {"tool": "node", "version": "20.19.0", "declared_in": ".github/workflows/ci.yaml"}, {"tool": "npm", "version": "11.19.1", "declared_in": ".github/workflows/ci.yaml"}, {"tool": "node", "version": "node:20-slim", "declared_in": "web/Dockerfile"}, {"tool": "node", "version": "node:20", "declared_in": "Makefile"}]` | vue, vite, element-plus, pinia, vue-router, unocss, sass, axios, echarts, eslint, nginx, docker | `{"command": "node openDocument.js && vite --host --mode development", "declared_in": "web/package.json", "port": 8080}` |  | `{"command": "vite build --mode production", "declared_in": "web/package.json"}` | Vue 3 and Element Plus admin front end built with Vite that calls the Gin server. |
 
 ## 7. Edges between modules
 
@@ -2912,6 +2912,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | browser/AI workflow settings | local storage keys gva_ai_workflow_settings and gva_ai_workflow_active_session_ids | web/src/view/systemTools/aiWrokflow/index.vue:1012, web/src/view/systemTools/aiWrokflow/index.vue:1013 | altro | web/src/view/systemTools/aiWrokflow/index.vue:1198, web/src/view/systemTools/aiWrokflow/index.vue:1203 | web/src/view/systemTools/aiWrokflow/index.vue:1101 |
 | browser/code generator draft | session storage key autoCode | web/src/view/systemTools/autoCode/index.vue:1561 | altro | web/src/view/systemTools/autoCode/index.vue:1561, web/src/view/systemTools/autoCode/index.vue:1595 | web/src/view/systemTools/autoCode/index.vue:1566 |
 | browser/open tabs | session storage keys historys and activeValue | web/src/view/layout/tabs/index.vue:119 | altro | web/src/view/layout/tabs/index.vue:119, web/src/view/layout/tabs/index.vue:198 | web/src/view/layout/tabs/index.vue:342, web/src/view/layout/tabs/index.vue:346 |
+| system/sys_export_template_join | table | server/model/system/sys_export_template.go:9 | entità |  |  |
+| system/sys_export_template_condition | table | server/model/system/sys_export_template.go:9 | entità |  |  |
 
 ## 13. Configuration
 

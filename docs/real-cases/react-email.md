@@ -1,4 +1,4 @@
-# Email CLI (`react-email`)
+# React Email (`react-email`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/react-email/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 6 |
+| nodes | 7 |
 | flows | 3 |
 | flow steps | 6 |
 | modules | 14 |
@@ -32,14 +32,15 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members |
-| --- | --- | --- | --- | --- | --- |
-| Template developer | attore | external | Develops a template, previews it in a browser or exports HTML. | `[{"at": "apps/demo/package.json:7", "has": "email-dev dev"}]` |  |
-| Email CLI | applicazione |  | Implements dev, build, start and export command dispatch. | `[{"at": "packages/react-email/src/cli/index.ts:69", "has": ".command('dev')"}]` | packages/react-email/src/cli |
-| Template preview server | applicazione |  | Runs the hot-reloading local preview server for email templates. | `[{"at": "packages/react-email/src/cli/commands/dev.ts:31", "has": "setupHotreloading("}]` | apps/demo, playground |
-| HTML renderer | funzionalità |  | Renders React elements through streamed react-dom output and converts the resulting markup. | `[{"at": "packages/render/src/node/render.tsx:49", "has": "renderToPipeableStream"}]` | packages/render |
-| Local templates and output | filesystem |  | Local input components and rendered output files. | `[{"at": "packages/react-email/src/cli/commands/export.ts:131", "has": "writeFileSync(htmlPath, rendered)"}]` | apps/demo/emails |
-| Workspace tests | funzionalità |  | Runs the workspace test suite and browser-backed integration checks. | `[{"at": ".github/workflows/tests.yml:44", "has": "pnpm test"}]` | .github/workflows |
+| name | type | position | inside | what | members | proof |
+| --- | --- | --- | --- | --- | --- | --- |
+| React Email | altro |  |  | Components, CLI, preview server, and renderers for building emails in React. | . | `[{"at": "packages/react-email/src/cli/index.ts:69", "has": ".command('dev')"}]` |
+| Template developer | attore | external |  | Develops a template, previews it in a browser or exports HTML. |  | `[{"at": "apps/demo/package.json:7", "has": "email-dev dev"}]` |
+| Email CLI | applicazione |  | React Email | Implements dev, build, start and export command dispatch. | packages/react-email/src/cli | `[{"at": "packages/react-email/src/cli/index.ts:69", "has": ".command('dev')"}]` |
+| Template preview server | applicazione |  | React Email | Runs the hot-reloading local preview server for email templates. | apps/demo, playground | `[{"at": "packages/react-email/src/cli/commands/dev.ts:31", "has": "setupHotreloading("}]` |
+| HTML renderer | funzionalità |  | React Email | Renders React elements through streamed react-dom output and converts the resulting markup. | packages/render | `[{"at": "packages/render/src/node/render.tsx:49", "has": "renderToPipeableStream"}]` |
+| Local templates and output | filesystem |  | React Email | Local input components and rendered output files. | apps/demo/emails | `[{"at": "packages/react-email/src/cli/commands/export.ts:131", "has": "writeFileSync(htmlPath, rendered)"}]` |
+| Workspace tests | funzionalità |  | React Email | Runs the workspace test suite and browser-backed integration checks. | .github/workflows | `[{"at": ".github/workflows/tests.yml:44", "has": "pnpm test"}]` |
 
 ## 4. Flows
 
@@ -156,53 +157,53 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| react-email-monorepo | workspace | . | pnpm | package.json | pnpm-lock.yaml | typescript | pnpm, Turborepo, Vitest, Playwright, React, Next.js | no | Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release. |
-| demo | example | apps/demo | pnpm | apps/demo/package.json | pnpm-lock.yaml | typescript, javascript | React Email demo | no | Preview app of the checked-in example email templates, served by the email CLI run from source. |
-| docs | docs | apps/docs | pnpm | apps/docs/package.json | pnpm-lock.yaml | typescript, javascript | Mintlify | no | The Mintlify documentation site of React Email. |
-| web | web | apps/web | pnpm | apps/web/package.json | pnpm-lock.yaml | typescript, javascript | Next.js | yes | The react.email website, a Next.js app with the component gallery and editor examples. |
-| @benchmarks/tailwind-component | benchmark | benchmarks/tailwind | pnpm | benchmarks/tailwind/package.json | pnpm-lock.yaml | typescript, javascript | Tailwind CSS | no | tinybench benchmarks that measure the rendering cost of the Tailwind component. |
-| @benchmarks/ui | benchmark | benchmarks/ui | pnpm | benchmarks/ui/package.json | pnpm-lock.yaml | typescript, javascript | React | no | tinybench benchmarks that time email previews served by the preview server. |
-| create-email | cli | packages/create-email | pnpm | packages/create-email/package.json | pnpm-lock.yaml | typescript, javascript | Node.js | yes | Command line that scaffolds a new React Email project from a template. |
-| @react-email/editor | library | packages/editor | pnpm | packages/editor/package.json | pnpm-lock.yaml | typescript, javascript | React editor | no | A rich text editor for editing and building email templates. |
-| react-email | cli | packages/react-email | pnpm | packages/react-email/package.json | pnpm-lock.yaml | typescript, javascript | React Email CLI | yes | The email command line (dev, build, start, export of a live preview of email templates) and the React Email components. |
-| @react-email/render | library | packages/render | pnpm | packages/render/package.json | pnpm-lock.yaml | typescript, javascript | React DOM streaming | no | Transforms React components into HTML email templates. |
-| tsconfig | config | packages/tsconfig | pnpm | packages/tsconfig/package.json | pnpm-lock.yaml | typescript, javascript | TypeScript config | no | Shared TypeScript configuration files of the workspace. |
-| @react-email/ui | web | packages/ui | pnpm | packages/ui/package.json | pnpm-lock.yaml | typescript, javascript | React | yes | The Next.js preview app that shows email templates live in the browser. |
-| email-dev | tooling | packages/react-email/dev | pnpm | packages/react-email/dev/package.json | pnpm-lock.yaml | typescript, javascript | tsx | no | Private wrapper that runs the email command line from its TypeScript source with tsx. |
-| playground | example | playground | pnpm | playground/package.json | pnpm-lock.yaml | typescript, javascript | React Email preview | no | Playground to experiment with the components from source in the live preview. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| react-email-monorepo | support | workspace |  | no | . | pnpm | package.json | pnpm-lock.yaml | typescript | pnpm, Turborepo, Vitest, Playwright, React, Next.js | Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release. |
+| demo | support | example |  | no | apps/demo | pnpm | apps/demo/package.json | pnpm-lock.yaml | typescript, javascript | React Email demo | Preview app of the checked-in example email templates, served by the email CLI run from source. |
+| docs | support | docs |  | no | apps/docs | pnpm | apps/docs/package.json | pnpm-lock.yaml | typescript, javascript | Mintlify | The Mintlify documentation site of React Email. |
+| web | module | app | web | yes | apps/web | pnpm | apps/web/package.json | pnpm-lock.yaml | typescript, javascript | Next.js | The react.email website, a Next.js app with the component gallery and editor examples. |
+| @benchmarks/tailwind-component | support | benchmark |  | no | benchmarks/tailwind | pnpm | benchmarks/tailwind/package.json | pnpm-lock.yaml | typescript, javascript | Tailwind CSS | tinybench benchmarks that measure the rendering cost of the Tailwind component. |
+| @benchmarks/ui | support | benchmark |  | no | benchmarks/ui | pnpm | benchmarks/ui/package.json | pnpm-lock.yaml | typescript, javascript | React | tinybench benchmarks that time email previews served by the preview server. |
+| create-email | module | cli |  | yes | packages/create-email | pnpm | packages/create-email/package.json | pnpm-lock.yaml | typescript, javascript | Node.js | Command line that scaffolds a new React Email project from a template. |
+| @react-email/editor | module | library |  | no | packages/editor | pnpm | packages/editor/package.json | pnpm-lock.yaml | typescript, javascript | React editor | A rich text editor for editing and building email templates. |
+| react-email | module | cli |  | yes | packages/react-email | pnpm | packages/react-email/package.json | pnpm-lock.yaml | typescript, javascript | React Email CLI | The email command line (dev, build, start, export of a live preview of email templates) and the React Email components. |
+| @react-email/render | module | library |  | no | packages/render | pnpm | packages/render/package.json | pnpm-lock.yaml | typescript, javascript | React DOM streaming | Transforms React components into HTML email templates. |
+| tsconfig | support | config |  | no | packages/tsconfig | pnpm | packages/tsconfig/package.json | pnpm-lock.yaml | typescript, javascript | TypeScript config | Shared TypeScript configuration files of the workspace. |
+| @react-email/ui | module | app | web | yes | packages/ui | pnpm | packages/ui/package.json | pnpm-lock.yaml | typescript, javascript | React | The Next.js preview app that shows email templates live in the browser. |
+| email-dev | support | tooling |  | no | packages/react-email/dev | pnpm | packages/react-email/dev/package.json | pnpm-lock.yaml | typescript, javascript | tsx | Private wrapper that runs the email command line from its TypeScript source with tsx. |
+| playground | support | example |  | no | playground | pnpm | playground/package.json | pnpm-lock.yaml | typescript, javascript | React Email preview | Playground to experiment with the components from source in the live preview. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| workspace-dependency | demo | react-email | apps/demo/package.json |
-| workspace-dependency | demo | email-dev | apps/demo/package.json |
-| workspace-dependency | demo | tsconfig | apps/demo/package.json |
-| workspace-dependency | demo | @react-email/ui | apps/demo/package.json |
-| workspace-dependency | web | @react-email/editor | apps/web/package.json |
-| workspace-dependency | web | @react-email/render | apps/web/package.json |
-| workspace-dependency | web | email-dev | apps/web/package.json |
-| workspace-dependency | web | react-email | apps/web/package.json |
-| workspace-dependency | web | @react-email/ui | apps/web/package.json |
-| workspace-dependency | web | tsconfig | apps/web/package.json |
-| workspace-dependency | @benchmarks/tailwind-component | @react-email/render | benchmarks/tailwind/package.json |
-| workspace-dependency | @benchmarks/tailwind-component | react-email | benchmarks/tailwind/package.json |
-| workspace-dependency | @benchmarks/tailwind-component | tsconfig | benchmarks/tailwind/package.json |
-| workspace-dependency | @benchmarks/ui | react-email | benchmarks/ui/package.json |
-| workspace-dependency | @benchmarks/ui | tsconfig | benchmarks/ui/package.json |
-| workspace-dependency | create-email | tsconfig | packages/create-email/package.json |
-| workspace-dependency | @react-email/editor | react-email | packages/editor/package.json |
-| workspace-dependency | @react-email/editor | tsconfig | packages/editor/package.json |
-| workspace-dependency | react-email | @react-email/render | packages/react-email/package.json |
-| workspace-dependency | @react-email/render | tsconfig | packages/render/package.json |
-| workspace-dependency | @react-email/ui | react-email | packages/ui/package.json |
-| workspace-dependency | playground | react-email | playground/package.json |
-| workspace-dependency | playground | email-dev | playground/package.json |
-| workspace-dependency | playground | @react-email/ui | playground/package.json |
-| workspace-dependency | playground | tsconfig | playground/package.json |
-| workspace-dependency | react-email-monorepo | tsconfig | package.json |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | demo | react-email | apps/demo/package.json | workspace-dependency |
+| dependency | demo | email-dev | apps/demo/package.json | workspace-dependency |
+| dependency | demo | tsconfig | apps/demo/package.json | workspace-dependency |
+| dependency | demo | @react-email/ui | apps/demo/package.json | workspace-dependency |
+| dependency | web | @react-email/editor | apps/web/package.json | workspace-dependency |
+| dependency | web | @react-email/render | apps/web/package.json | workspace-dependency |
+| dependency | web | email-dev | apps/web/package.json | workspace-dependency |
+| dependency | web | react-email | apps/web/package.json | workspace-dependency |
+| dependency | web | @react-email/ui | apps/web/package.json | workspace-dependency |
+| dependency | web | tsconfig | apps/web/package.json | workspace-dependency |
+| dependency | @benchmarks/tailwind-component | @react-email/render | benchmarks/tailwind/package.json | workspace-dependency |
+| dependency | @benchmarks/tailwind-component | react-email | benchmarks/tailwind/package.json | workspace-dependency |
+| dependency | @benchmarks/tailwind-component | tsconfig | benchmarks/tailwind/package.json | workspace-dependency |
+| dependency | @benchmarks/ui | react-email | benchmarks/ui/package.json | workspace-dependency |
+| dependency | @benchmarks/ui | tsconfig | benchmarks/ui/package.json | workspace-dependency |
+| dependency | create-email | tsconfig | packages/create-email/package.json | workspace-dependency |
+| dependency | @react-email/editor | react-email | packages/editor/package.json | workspace-dependency |
+| dependency | @react-email/editor | tsconfig | packages/editor/package.json | workspace-dependency |
+| dependency | react-email | @react-email/render | packages/react-email/package.json | workspace-dependency |
+| dependency | @react-email/render | tsconfig | packages/render/package.json | workspace-dependency |
+| dependency | @react-email/ui | react-email | packages/ui/package.json | workspace-dependency |
+| dependency | playground | react-email | playground/package.json | workspace-dependency |
+| dependency | playground | email-dev | playground/package.json | workspace-dependency |
+| dependency | playground | @react-email/ui | playground/package.json | workspace-dependency |
+| dependency | playground | tsconfig | playground/package.json | workspace-dependency |
+| dependency | react-email-monorepo | tsconfig | package.json | workspace-dependency |
 
 ## 8. External services and projects
 
