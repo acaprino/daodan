@@ -643,11 +643,14 @@ def _collect_screens(
     framework_pages: list[dict],
     observed_apps: list[dict],
 ) -> dict[str, dict]:
-    """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes)."""
+    """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes).
+    A screen's `status` is a node's (confirmed, inferred, incomplete); `grade` is that of its arrows, where an
+    observed page stays `observed` (`docs/specs/architettura.md`, «Provenienza e stato»)."""
     screens: dict[str, dict] = {}
 
-    def bucket(key: str, name: str, status: str) -> dict:
-        return screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(), "handlers": set()})
+    def bucket(key: str, name: str, status: str, grade: str | None = None) -> dict:
+        return screens.setdefault(key, {"name": name, "status": status, "grade": grade or status, "evidence": [],
+                                        "flows": set(), "handlers": set()})
 
     def add_evidence(scr: dict, item: dict) -> None:
         if item.get("path") and item not in scr["evidence"]:
@@ -671,7 +674,7 @@ def _collect_screens(
         for page in obs.get("pages") or ():
             clean_url = sanitize_address(str(page.get("url") or "/"))
             page_path = urlsplit(clean_url).path or "/"
-            scr = bucket(f"route:{page_path}", str(page.get("title") or page_path), "observed")
+            scr = bucket(f"route:{page_path}", str(page.get("title") or page_path), "inferred", "observed")
             for control in observed_entries._walk(page.get("controls") or []):
                 handler_id = control.get("handler_id")
                 if isinstance(handler_id, str) and handler_id:
@@ -757,7 +760,7 @@ def _ui_nodes(
 
         screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps)
         if not screens:
-            screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred",
+            screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred", "grade": "inferred",
                                "evidence": [], "flows": set(), "handlers": set()}
         app_key = app_ref.split(":", 1)[1]
         for scr_key, scr in sorted(screens.items()):
@@ -771,10 +774,10 @@ def _ui_nodes(
                    provenance="ui", status=scr["status"], root=root, evidence=scr["evidence"][:20],
                    flows=sorted(scr["flows"]) if scr["flows"] else None)
             memberships.append({"member": scr_ref, "group": app_ref, "view": "logical"})
-            relation("contains", app_ref, scr_ref, scr["status"])
+            relation("contains", app_ref, scr_ref, scr["grade"])
             for handler_ref in sorted(scr["handlers"]):
                 if handler_ref in entities:
-                    relation("triggers", scr_ref, handler_ref, scr["status"])
+                    relation("triggers", scr_ref, handler_ref, scr["grade"])
 
 
 def validate_envelope(envelope: dict) -> None:
