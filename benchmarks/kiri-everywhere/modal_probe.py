@@ -674,14 +674,25 @@ def one_container(m: Measure, state: dict):
         f["dns"] = "pulled only after the host's resolv.conf was copied into the root"
         pinned = container.pin(run, container.PROXY_IMAGE, 600)
     state["image"] = f["image"] = pinned
-    done = m.docker(state, "run", "--rm", "--network", "none", pinned, "sh", "-c", f"echo {WORD}; ls /sys/class/net",
-                    timeout=300)
-    said = done.stdout.decode("utf-8", "replace").split()
-    f["interfaces"] = said[1:]
-    if done.returncode != 0 or said != [WORD, "lo"]:
-        return False, f"run gave {done.returncode} {said[-20:]!r}, not the word and lo alone; daemon.log: " \
+    # Each interface with its flags (IFF_UP is bit 0, netdevice(7)), then the IPv4 and IPv6 routes, whose device is
+    # the first and the last column of /proc/net/route and /proc/net/ipv6_route (proc(5)): kernel tables, no grammar.
+    listing = (f"echo {WORD}; for d in /sys/class/net/*; do [ -f \"$d/flags\" ] && echo \"${{d##*/}} $(cat $d/flags)\"; "
+               "done; echo ROUTES; tail -n +2 /proc/net/route; echo ROUTES6; cat /proc/net/ipv6_route")
+    done = m.docker(state, "run", "--rm", "--network", "none", pinned, "sh", "-c", listing, timeout=300)
+    lines = done.stdout.decode("utf-8", "replace").splitlines()
+    if done.returncode != 0 or lines[:1] != [WORD] or "ROUTES" not in lines or "ROUTES6" not in lines:
+        return False, f"run gave {done.returncode} {lines[-20:]!r}, not the word and the listing; daemon.log: " \
                       f"{daemon_log_tail(state)}"
-    return True, f"{WORD} came back, only lo in the container; {f['dns']}"
+    four, six = lines.index("ROUTES"), lines.index("ROUTES6")
+    flags = {name: int(value, 16) for name, value in (line.split() for line in lines[1:four])}
+    f["interfaces"] = {name: hex(value) for name, value in flags.items()}
+    up = sorted(name for name, value in flags.items() if value & 1)
+    routes = [line.split()[0] for line in lines[four + 1:six] if line.split()]
+    routes += [line.split()[-1] for line in lines[six + 1:] if line.split()]
+    f["interfaces_up"], f["route_devices"] = up, sorted(set(routes))
+    if up != ["lo"] or any(device != "lo" for device in routes):
+        return False, f"up {up}, routes through {f['route_devices']}: not lo alone; daemon.log: {daemon_log_tail(state)}"
+    return True, f"{WORD} came back, only lo up and routed in the container; {f['dns']}"
 
 
 # M6 ------------------------------------------------------------------------------------------------------------------

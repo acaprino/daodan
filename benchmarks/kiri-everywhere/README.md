@@ -116,8 +116,11 @@ Ogni misura registra i comandi, i codici d'uscita, l'output utile (tagliato a po
    `Server.Os` uguale a `linux`) entro 90 s.
 4. **M4, ingresso.** `docker version` con le due forme d'ingresso. Passa quando i componenti del server comprendono
    `Kiri` ≥ 0.3.0 (`KIRI_ISOLATED`) con almeno una forma; registra quale.
-5. **M5, un container.** `pin` di `PROXY_IMAGE`, poi `docker run --rm --network none` che stampa una parola e le sue
-   interfacce. Passa quando tornano la parola e solo `lo`. Registra se il pull riesce senza un `resolv.conf` scritto
+5. **M5, un container.** `pin` di `PROXY_IMAGE`, poi `docker run --rm --network none` che stampa una parola, le sue
+   interfacce con i loro flag e le sue rotte IPv4 e IPv6. Passa quando tornano la parola, `lo` è la sola interfaccia
+   accesa (`IFF_UP`) e ogni rotta passa da `lo`. Corretto dopo `pivot-leaf-1`, che chiedeva «solo `lo`» fra le
+   interfacce: Kiri esegue i container nella sua VM, il cui kernel crea in ogni namespace di rete i dispositivi di
+   ripiego dei tunnel (`gre0`, `sit0`, `tunl0`...), spenti e senza rotte; quel criterio misurava il kernel, non la rete. Registra se il pull riesce senza un `resolv.conf` scritto
    da Daodan e che cosa è servito.
 6. **M6, isolamento.** Il test di Windows (`test_own_engine_leaves_the_network_wsl_shares_as_it_was`) portato al
    namespace dell'host. Passa quando tutto questo vale:
