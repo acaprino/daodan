@@ -3,6 +3,8 @@ import { Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList } from '@acaprino/sigrid/components';
 import { Listed } from './listed.tsx';
 import type { Evidence } from './projection.ts';
+import { SiteText } from './site.tsx';
+import type { OpenSite } from './site.tsx';
 import { MORE, plural, proofLabel, relationCounts } from './words.ts';
 
 export type DetailEdge = {
@@ -21,7 +23,7 @@ export type DetailEdge = {
 
 const siteOf = (at: Evidence): string => `${at.path}${at.line ? `:${at.line}` : ''}`;
 
-export function EdgeDetailsContent({ edge, nameOf }: { edge: DetailEdge; nameOf: (id: string) => string }) {
+export function EdgeDetailsContent({ edge, nameOf, onOpenSite }: { edge: DetailEdge; nameOf: (id: string) => string; onOpenSite?: OpenSite | undefined }) {
   const through = edge.through ?? [];
   const steps = edge.steps ?? [];
   return <>
@@ -41,13 +43,13 @@ export function EdgeDetailsContent({ edge, nameOf }: { edge: DetailEdge; nameOf:
         const meta = [relationCounts(step.counts), proofLabel(step.status, step.conflict)].filter(Boolean).join(' · ');
         return <>
           <Text pre>{nameOf(step.source)} → {nameOf(step.target)}{meta && <Text variant="muted"> {meta}</Text>}</Text>
-          {step.evidence.map((at, index) => <Text key={index} variant="note" pre>{siteOf(at)}</Text>)}
+          {step.evidence.map((at, index) => <SiteText key={index} site={siteOf(at)} onOpen={onOpenSite} />)}
         </>;
       })} />
     </Section>}
     {steps.length === 0 && edge.evidence.length > 0 && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
       <Listed label="Evidenze" more={MORE.evidence}
-        items={edge.evidence.map(at => <Text variant="note" pre>{siteOf(at)}</Text>)} />
+        items={edge.evidence.map(at => <SiteText site={siteOf(at)} onOpen={onOpenSite} />)} />
     </Section>}
   </>;
 }

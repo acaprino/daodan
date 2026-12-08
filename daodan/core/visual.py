@@ -555,8 +555,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in pflow["gaps"]],
                 })
         if variants:
-            # Keep only steps reachable along profile-compatible paths (`architettura.md:158`): never cross from one
-            # profile's branch onto another profile's outgoing edge.
+            # Keep only steps reachable along profile-compatible paths (`architettura.md`, «Seguire un flusso
+            # attraverso i gruppi»): never cross from one profile's branch onto another profile's outgoing edge.
             steps = []
             seen_keys: set[tuple] = set()
             nodes_set: set[str] = {ref(entry["symbol"])}

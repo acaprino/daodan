@@ -11,29 +11,35 @@ import type { Detail } from './frame.tsx';
 import { endName, isUncertain, proofName } from './graph.ts';
 import type { Graph, GraphEdge } from './graph.ts';
 import { siteOf } from './group.ts';
+import { SiteText } from '../src/site.tsx';
+import { useOpenSite } from './group-details.tsx';
 import { model } from './use-model.ts';
 import { useColumns, useTight } from './work.tsx';
 
 const RELATION = 'relation';
+// The first place a relation is written, and how many more: «web/api.ts:4 +2».
+const whereOf = (edge: GraphEdge) => (edge.evidence.length ? `${siteOf(edge.evidence[0])}${edge.evidence.length > 1 ? ` +${edge.evidence.length - 1}` : ''}` : '');
 export const relationName = (graph: Graph, edge: GraphEdge) => `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`;
 
 function RelationDetails({ edge }: { edge: GraphEdge }) {
-  const { go } = useFrame();
+  const { go } = useFrame(), onOpenSite = useOpenSite();
   return <Column gap="lg">
     {isUncertain(edge) && <Text as="p">Il codice non basta a dire quale sia la destinazione: si vede quando il programma gira, nel passo Esecuzione.</Text>}
     <DescriptionList items={[{ name: 'Che cosa', value: relationCounts(edge.counts) }, { name: 'Prova', value: proofName(edge) }]} />
-    {edge.evidence.length > 0 && <Listed label="Dove" more={MORE.evidence} items={edge.evidence.map(at => <Text mono>{siteOf(at)}</Text>)} />}
+    {edge.evidence.length > 0 && <Listed label="Dove" more={MORE.evidence} items={edge.evidence.map(at => <SiteText site={siteOf(at)} onOpen={onOpenSite} />)} />}
     <Cluster><Button variant="outline" size="sm" onClick={() => go(() => model.showNode(edge.source))}><Icon name="graph" />Mostra nel grafo</Button></Cluster>
   </Column>;
 }
-export const relationDetail = (graph: Graph, edge: GraphEdge, key: string): Detail => ({ id: RELATION, key, title: isUncertain(edge) ? 'Collegamento incerto' : 'Collegamento',
+export const relationDetail = (graph: Graph, edge: GraphEdge, key: string): Detail => ({ id: RELATION, key, title: isUncertain(edge) ? 'Relazione incerta' : 'Relazione',
   icon: 'link', name: relationName(graph, edge), content: <RelationDetails edge={edge} /> });
 
-type Row = { id: string; from: string; to: string; what: string; proof: string; edge: GraphEdge };
+type Row = { id: string; from: string; to: string; what: string; where: string; proof: string; edge: GraphEdge };
 const COLUMNS: readonly DataColumn<Row>[] = [
   { id: 'from', header: 'Da', sortValue: row => row.from.toLowerCase(), cell: row => <Text variant="strong">{row.from}</Text> },
   { id: 'to', header: 'A', sortValue: row => row.to.toLowerCase(), cell: row => row.to },
   { id: 'what', header: 'Che cosa', sortValue: row => row.what, cell: row => <Text variant="soft">{row.what}</Text> },
+  // Where it is written: what tells apart two relations between the same groups.
+  { id: 'where', header: 'Dove', sortValue: row => row.where, cell: row => <Text variant="soft" pre>{row.where}</Text> },
   { id: 'proof', header: 'Prova', sortValue: row => row.proof, cell: row => <Text tone={isUncertain(row.edge) ? 'warning' : undefined}>{row.proof}</Text> },
 ];
 
@@ -41,9 +47,9 @@ export function RelationsTable({ graph, edges }: { graph: Graph; edges: readonly
   const { show, detail } = useFrame();
   const tight = useTight(), columns = useColumns(COLUMNS, ['from', 'to']);
   const rows = edges.map((edge, index): Row => ({ id: String(index), from: endName(graph, edge.source), to: endName(graph, edge.target),
-    what: relationCounts(edge.counts), proof: proofName(edge), edge }));
+    what: relationCounts(edge.counts), where: whereOf(edge), proof: proofName(edge), edge }));
   return <Column fill={!tight} pad="lg">
-    <Cell grow><DataTable aria-label="Collegamenti" columns={columns} rows={rows} rowId={row => row.id} fill virtual={!tight}
-      current={detail?.id === RELATION ? detail.key : null} empty={<Empty title="Nessun collegamento" />} onRowPress={row => show(relationDetail(graph, row.edge, row.id))} /></Cell>
+    <Cell grow><DataTable aria-label="Relazioni" columns={columns} rows={rows} rowId={row => row.id} fill virtual={!tight}
+      current={detail?.id === RELATION ? detail.key : null} empty={<Empty title="Nessuna relazione" />} onRowPress={row => show(relationDetail(graph, row.edge, row.id))} /></Cell>
   </Column>;
 }

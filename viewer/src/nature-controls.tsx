@@ -14,28 +14,31 @@ type NatureControlsProps = {
   onMode: (mode: NatureMode) => void;
 };
 
-export function NatureControls({ natures, mode, disabled, onToggle, onMode }: NatureControlsProps) {
-  return <>
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled}>
-          <Icon name="filter" />{natureMenuLabel(natures)}<Icon name="chevronDown" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        {NATURES.map(nature => (
-          <DropdownMenuCheckboxItem key={nature} value={nature} closeOnSelect={false}
-            checked={natures.includes(nature)} onCheckedChange={() => onToggle(nature)}>
-            {NATURE_LABEL[nature]}
-          </DropdownMenuCheckboxItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-    <ToggleGroup<NatureMode> aria-label="Modalità filtro per natura" value={mode} onValueChange={onMode}>
-      <ToggleGroupItem value="highlight" disabled={disabled}>{NATURE_MODE_LABEL.highlight}</ToggleGroupItem>
-      <ToggleGroupItem value="hide" disabled={disabled}>{NATURE_MODE_LABEL.hide}</ToggleGroupItem>
-    </ToggleGroup>
-  </>;
+// The natures to show, as a menu of checks.
+export function NatureMenu({ natures, disabled, onToggle }: Pick<NatureControlsProps, 'natures' | 'disabled' | 'onToggle'>) {
+  return <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="outline" size="sm" disabled={disabled}>
+        <Icon name="filter" />{natureMenuLabel(natures)}<Icon name="chevronDown" />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="start">
+      {NATURES.map(nature => (
+        <DropdownMenuCheckboxItem key={nature} value={nature} closeOnSelect={false}
+          checked={natures.includes(nature)} onCheckedChange={() => onToggle(nature)}>
+          {NATURE_LABEL[nature]}
+        </DropdownMenuCheckboxItem>
+      ))}
+    </DropdownMenuContent>
+  </DropdownMenu>;
+}
+
+// What the natures left out become: lit less, or gone.
+export function NatureModeToggle({ mode, disabled, onMode }: Pick<NatureControlsProps, 'mode' | 'disabled' | 'onMode'>) {
+  return <ToggleGroup<NatureMode> aria-label="Modalità filtro per natura" value={mode} onValueChange={onMode}>
+    <ToggleGroupItem value="highlight" disabled={disabled}>{NATURE_MODE_LABEL.highlight}</ToggleGroupItem>
+    <ToggleGroupItem value="hide" disabled={disabled}>{NATURE_MODE_LABEL.hide}</ToggleGroupItem>
+  </ToggleGroup>;
 }
 
 export type DensityMode = 'full' | 'compact';

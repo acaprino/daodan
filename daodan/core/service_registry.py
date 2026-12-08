@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""The registry of technologies, frameworks, tools and external services, and what the stack step reads of Step 1's facts.
+"""The registry of technologies, frameworks, tools and external services, and what the stack reads of the pre-map's facts.
 
 `load` the registry and `mark_file` the SVG of an entry, `entry_category` its category; `step1_packages` the declared
 packages and images of the pre-map's `packages`, `services` and `docker_builds` (or `premap.module_graph.package_facts`
@@ -136,7 +136,7 @@ def service_site(service: dict) -> tuple[str | None, int | None]:
 
 
 def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | None, int | None, str | None]]:
-    """(ecosystem, name, path, line, version) from Step 1's `packages`, `services` and `docker_builds`; `version`,
+    """(ecosystem, name, path, line, version) from the pre-map's `packages`, `services` and `docker_builds`; `version`,
     the package fact's (as its manifest writes it), None for none and for an image. A package a central file
     declares is also at each file that uses it (`used_in`), with the central version: the module's link to it."""
     raw = facts.get("packages")

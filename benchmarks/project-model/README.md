@@ -69,7 +69,7 @@ Scansione parallela su Modal (`ap-I7IPyTk0p7CxQWExfBYyTs`, driver [`modal_profil
   modal run benchmarks/project-model/modal_profiles.py --mode corpus \
       --out benchmarks/project-model/results/profile-mechanisms.json
   ```
-- **Regola di decisione (`T1.C.14` + `docs/specs/architettura.md:160`):**
+- **Regola di decisione (`T1.C.14` + `docs/specs/architettura.md`, «Seguire un flusso attraverso i gruppi»):**
   - Entrano sempre (caso di accettazione Bank of Anthos): **Kubernetes/Kustomize** e **Skaffold**.
   - Ogni altro meccanismo di installazione/avvio del sistema entra se dichiarato da almeno **3** progetti reali del corpus (`examples/`); gli altri restano lacune dichiarate con il conteggio.
 

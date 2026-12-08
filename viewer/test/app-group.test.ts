@@ -23,14 +23,14 @@ const graph: Graph = {
 test('a thing says what it is and how it is', () => {
   const [api, main, db] = graph.nodes, symbol = node('s', { kind: 'symbol', status: 'inferred' });
   assert.deepEqual([api, main, db, symbol, node('m', { kind: 'component' }), web].map(whatIs),
-    ['Directory selezionata', 'File selezionato', 'Nodo esterno selezionato', 'Simbolo selezionato', 'Modulo selezionato', 'Directory selezionata']);
+    ['Cartella selezionata', 'File selezionato', 'Nodo esterno selezionato', 'Simbolo selezionato', 'Modulo selezionato', 'Cartella selezionata']);
   assert.deepEqual([api, db, symbol, node('x', { location: 'external' }), web].map(stateOf),
     ['confermato', 'Dipendenza esterna · database', 'inferito', 'Dipendenza esterna', 'aperto sul posto']);
 });
 
 test('its perimeter is its files, or its lines, or what it holds open', () => {
   const values = (thing: GraphNode | OpenGroup) => perimeter(graph, thing).map(fact => [fact.name, fact.value].join(': '));
-  assert.deepEqual(values(graph.nodes[0]), ['File assegnati: 1', 'Relazioni nel grafo: 2', 'Provenienza: Directory del checkout']);
+  assert.deepEqual(values(graph.nodes[0]), ['File assegnati: 1', 'Relazioni nel grafo: 2', 'Provenienza: Cartella del checkout']);
   assert.deepEqual(values(node('s', { kind: 'symbol', lines: [1, 5], members: ['t'] })),
     ['Righe: 1–5', 'Simboli dentro: 1', 'Relazioni nel grafo: 0', 'Provenienza: Outline del file']);
   assert.deepEqual(values(node('s', { kind: 'symbol', files: [], provenance: 'scip' })), ['Righe: —', 'Relazioni nel grafo: 0', 'Provenienza: scip']);

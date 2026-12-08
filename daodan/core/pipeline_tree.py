@@ -267,7 +267,7 @@ def tree(decl: dict) -> dict:
     row("after", "pafter", "embedding", "embedding_worker.py", "strumento", "host", "onnxruntime e tokenizers, facoltativi e offline", "Ricerca per significato sulla mappa.", all=True, status="facoltativo")
 
     # servizi comuni
-    C = [("motore di container", "container.py", "Docker, Podman o Kiri (il motore di Daodan)", "Dove gira ogni comando che esegue codice del progetto. Senza motore il passo è una lacuna."),
+    C = [("motore di container", "container.py", "Kiri di Daodan (oggi su Windows; altrove una lacuna)", "Dove gira ogni comando che esegue codice del progetto. Senza motore il passo è una lacuna."),
          ("immagine di base", "preparation.py", "debian:trixie-slim, fissata per digest", "Il sistema di ogni container."),
          ("proxy e firewall di rete", "container.py, egress.py", "Proxy HTTP/HTTPS nostro su python:3.13-alpine (porta 443, solo IP pubblici)", "Ogni fase (preparazione ed esecuzione) esce solo da qui: registri in data/package-managers.json e host approvati nel .daodan passano, gli altri chiedono nell'App o si bloccano."),
          ("piano unico", "pipeline/plan.py", "Codice nostro su store, giornale ed egress", "Espone passi, azioni, alternative dei comandi, politiche e lacune per App, MCP e riga di comando."),

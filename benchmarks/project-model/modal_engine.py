@@ -1,5 +1,8 @@
 """Real-container exploration and end-to-end pipeline benchmark on a real Docker daemon inside a Modal VM Sandbox.
 
+Stopped until Daodan's Kiri runs on Linux (`STOPPED`): that Docker is not Daodan's engine, and the results it holds
+were measured on Docker 29.10.0 in a VM Sandbox.
+
 Supports three modes:
 1. `--case <name>` (e.g. `--case sveltekit-realworld`): clones `examples/<name>/source.json` at its pinned commit,
    runs the full Daodan pipeline (`snapshot.read_project` + steps 3–8 via `pipeline.run(..., run_commands="preselected")`)
@@ -29,6 +32,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz"
 FIXTURE = REPO / "tests/fixtures/benchmarks/project-model/explore-fixtures/vite-react"
+# Daodan's engine is only its own Kiri, which does not run on Linux yet (docs/backlog.md, «Kiri di Daodan su ogni
+# sistema operativo»): a Docker started here would not be Daodan's engine, so no sandbox starts until it does.
+STOPPED = "Daodan's Kiri does not run on Linux yet, and Daodan never uses Docker: no sandbox is started"
 
 image = (modal.Image.debian_slim(python_version="3.13")
          .apt_install("ca-certificates", "curl", "iptables", "xz-utils", "procps", "git")
@@ -112,6 +118,7 @@ def _corpus(out: str, only: str, parallel: int) -> None:
 @app.local_entrypoint()
 def main(out: str = "", case: str = "", commit: str = "", fixture: str = "", runner: str = "", port: int = 0,
          command: str = "", pilot: str = "", corpus: bool = False, only: str = "", parallel: int = 8):
+    raise SystemExit(STOPPED)
     if corpus:
         if not out:
             raise SystemExit("--corpus needs --out <file>")

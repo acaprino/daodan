@@ -30,7 +30,7 @@ test('how a step went is said with it: a failure, what could not be done, and wh
   assert.deepEqual(calls.map(one => [one.tone, one.title]), [['error', 'Il passo non è riuscito.'], ['warning', '1 azione non conclusa: il risultato è parziale.']]);
   assert.equal(calls[1].items?.length, 1);
   const graph = runAdvice(s(PLAN, { mapped: { state: 'done' } }), 'assemble_graph');
-  assert.match(graph[0].title, /^Il grafo ha 1 cartella e 1 collegamento: 1 incerto, \d+ informazioni mancanti\.$/);
+  assert.match(graph[0].title, /^Il grafo ha 1 cartella e 1 relazione: 1 incerta, \d+ informazioni mancanti\.$/);
   assert.deepEqual([graph[0].act?.chosen, graph[1].title], [{ tab: 'gaps' }, 'Mappa del sistema registrata']);
   assert.deepEqual(runAdvice(s(PLAN), 'list_files'), []);
 });

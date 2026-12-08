@@ -38,7 +38,7 @@ export const askReason = (s: Pick<Snapshot, 'server'> & Partial<Pick<Snapshot, '
     : isOpenedFile(s) ? 'Seleziona prima una repository: con un solo file .daodan il motore non legge i sorgenti.'
     : !s.server?.engine?.engine ? 'Scegli e salva prima un motore.'
     : s.question !== undefined && !s.question.trim() ? 'Scrivi una domanda.' : '');
-export const isAsking = (s: Pick<Snapshot, 'server' | 'asked'>) => s.asked?.state === 'running' || s.server?.asked?.state === 'running';
+export const isAsking = (s: Pick<Snapshot, 'server' | 'asked'>) => s.asked.some(item => item.state === 'running') || s.server?.asked?.state === 'running';
 
 // What is said beside the button: that the engine is at work, or why it cannot be asked.
 export const askNote = (s: Pick<Snapshot, 'server' | 'asked'> & Partial<Pick<Snapshot, 'question'>>) =>

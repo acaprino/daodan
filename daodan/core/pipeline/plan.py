@@ -207,7 +207,7 @@ def current(manifest, *, recorded=None) -> dict:
       `remedy` when failed, and `started_at` and `ended_at` where the journal has them): `list_files` and `read_code`
       from the store's header (`reading`), the others from the journal (`events.read`); `executes` is the step's
       `EXECUTES`, `stops` whether the steps after it need it (`WITHOUT is None`).
-    - `policy`: what a run may reach (`egress`) and the container engine (`DAODAN_CONTAINER`).
+    - `policy`: what a run may reach (`egress`) and the container engine (`container.unavailable`).
     - `actions`: each `{id, step, kind, target, project_code, container, state}`, `kind` one of `ACTIONS`: the nodes
       of the plan of the store (`plan(stored(store))`, `target` their `on`); those the steps 3–5 find in their fresh
       records (`_found`: `recognize`, `model` and `entries` per source, with its `tools` and `network`, `explore` per
@@ -616,15 +616,13 @@ def _policy(project: str | None) -> dict:
     """What a run may reach and where it runs: the canonical hosts of `package-managers.json` and the project's approved
     ones are open, one the project blocked is refused, every other asks (`egress.load`: the lists of its project file),
     and only the app answers (`egress.reply`); the container
-    engine is off with `DAODAN_CONTAINER=off`, else Daodan's own on Windows and the user's elsewhere
-    (`container.find_engine`, asked when a run starts)."""
-    import os
+    engine is Daodan's own, its Kiri, else off with the cause and remedy of `container.unavailable` (asked again by
+    `container.find_engine` when a run starts)."""
     from daodan.core import container
     from daodan.core import egress
     state = egress.load(project)
-    off = os.environ.get("DAODAN_CONTAINER") == "off"
+    gap = container.unavailable()
     return {"network": {"canonical": list(container.REGISTRIES), "approved": state["always"],
                         "blocked": state["block"], "other": "ask", "answered_in": "app"},
-            "container": ({"engine": "off", "cause": container.OFF_CAUSE,
-                           "remedy": "unset DAODAN_CONTAINER to run in a container"} if off else
-                          {"engine": "daodan" if os.name == "nt" else "user"})}
+            "container": ({"engine": "off", "cause": gap.cause, "remedy": gap.remedy} if gap else
+                          {"engine": "daodan"})}

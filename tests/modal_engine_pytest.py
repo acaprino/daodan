@@ -1,13 +1,16 @@
 """The tests that need a container engine (`DAODAN_<NAME>_SMOKE=1`), on Modal: pytest over the checkout in a VM
-Sandbox with Docker's daemon, as `benchmarks/egress/modal_probe.py` runs Daodan's container code there.
-`tests/modal_pytest.py` has no engine, and those tests skip there.
+Sandbox. `tests/modal_pytest.py` has no engine, and those tests skip there.
+
+Stopped: Daodan's engine is only its own Kiri, which runs only on Windows today, and on Linux
+`container.find_engine()` gives the `NO_KIRI_HERE` gap. Until Kiri runs on Linux the harness stops before it starts
+a sandbox, and the smokes run by hand on Windows. The Docker below is what it ran before and is not Daodan's engine.
 
     modal run tests/modal_engine_pytest.py --smoke CLANG --args "tests/test_codebase_map_indexers_clang.py -k smoke -q"
     modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/corsa7 --out report.json" --fetch report.json
 
 Daodan's runs go through `container.find_engine()`: the preparation behind Daodan's proxy on its internal network,
-the execution with no network, as a Linux user with Docker gets them. The output is streamed and the process exit
-code is preserved. `--keep-sandbox` leaves a successful benchmark's VM available for replay until it is terminated.
+the execution with no network. The output is streamed and the process exit code is preserved. `--keep-sandbox`
+leaves a successful benchmark's VM available for replay until it is terminated.
 """
 from __future__ import annotations
 
@@ -22,6 +25,9 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz"
 REMOTE = "/repo"
+# Daodan's engine is only its own Kiri, which does not run on Linux yet (docs/backlog.md, «Kiri di Daodan su ogni
+# sistema operativo»): a Docker started here would not be Daodan's engine, so no sandbox starts until it does.
+STOPPED = "Daodan's Kiri does not run on Linux yet, and Daodan never uses Docker: no sandbox is started"
 
 image = (modal.Image.debian_slim(python_version="3.13")
          .apt_install("ca-certificates", "curl", "iptables", "xz-utils", "procps", "git")
@@ -39,6 +45,7 @@ app = modal.App("daodan-engine-tests", image=image)
 @app.local_entrypoint()
 def main(args: str = "", smoke: str = "", report: str = "", command: str = "", fetch: str = "",
          keep_sandbox: bool = False):
+    raise SystemExit(STOPPED)
     if command and (args or smoke or report):
         raise SystemExit("--command runs independently of the pytest arguments")
     if not command and not smoke:

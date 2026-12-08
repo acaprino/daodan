@@ -16,7 +16,8 @@ callee, the call site's position) in an unprivileged container (no ptrace, perf 
   default only functions of 200 instructions or a loop. Fails on the call site.
 - `-finstrument-functions` alone (GCC's and clang's): `__cyg_profile_func_enter(this_fn, call_site)` gives both
   ends, but a recorder would be Daodan's to write, and one exists.
-- perf, the sampler, needs `perf_event_open`, which Docker's default seccomp profile blocks: no second source.
+- perf, the sampler, needs `perf_event_open`, which the engine's default seccomp profile blocks (measured on Docker,
+  not yet on Kiri): no second source.
 
 `plan` reads the pre-map alone: each top CMake folder (a CMakeLists.txt no other one's folder holds, as
 `premap.cmake` names a top) that holds a `cmake-target`, but one where CTest registers no test as the project's own

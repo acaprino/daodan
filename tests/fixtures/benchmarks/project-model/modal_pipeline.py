@@ -72,6 +72,8 @@ SCRATCH = "project-model/pipeline-scratch"  # on the volume: each run's copy, re
 FAMILIES = ("js", "py", "jvm", "sys", "mix")
 PACKED = "/tmp/daodan-outputs.tar"
 SANDBOX_CPU = 8.0  # cores a build or an indexer is given: the default share would throttle Gradle and CMake; the cost of Modal is no limit here
+# Docker here (`DOCKER`, `_docker`, `_daemon`, `engine_on_modal`) is a measurement stand-in, not Daodan's engine:
+# it never goes through `find_engine`, and moves to Daodan's Kiri with phase B3.
 DOCKER = ("https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz",
           "7c1ebadc65c716cdc6d35fc78759ed0e4317debf43c21dd12f066f2006999def")  # the services' engine in a sandbox
 ENGINE = "/daodan/engine"  # where its binaries lie in a sandbox
@@ -502,6 +504,7 @@ def engine_on_modal(container) -> None:
     """`container`, the plugin's module, with its runs on Modal Sandboxes."""
     container.run_in_container = sandbox_run  # `run_commands` and every analyzer call it by this name
     container.find_engine = lambda **_: container.Engine("modal", ())
+    container.unavailable = lambda: None  # the plan says the stand-in runs, as `find_engine` above does
 
 
 def engine_pass_on_modal(engine_pass) -> None:

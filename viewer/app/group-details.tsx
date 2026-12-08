@@ -12,6 +12,10 @@ import { isMoreBlock } from '../src/projection.ts';
 import type { FlowSummary } from '../src/projection.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { CATEGORY_LABEL, MORE, number } from '../src/words.ts';
+import { SiteText } from '../src/site.tsx';
+import type { OpenSite } from '../src/site.tsx';
+import { canRead, flowPlaces, siteOf as placeOf } from './code.ts';
+import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { endName, graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, responsibilityOf, thingById } from './graph.ts';
 import type { Graph, GraphNode, ScreenFlow, Technology, Thing } from './graph.ts';
@@ -23,8 +27,29 @@ import { short } from './repository.ts';
 import { analysisNameOf } from './project.ts';
 import { NodeProject } from './project-screen.tsx';
 import { iconOf } from './scene.ts';
-import { ctx } from './snapshot.ts';
+import { ctx, isOpenedFile } from './snapshot.ts';
 import { model, useModel, useModelSlice, useSymbols } from './use-model.ts';
+
+// The way from a place the run names to its line on the code screen: only where the source can be read (a checkout, not a file opened alone).
+export function useOpenSite(): OpenSite | undefined {
+  const { go } = useFrame(), readable = useModelSlice(s => ctx(s) !== null && !isOpenedFile(s)), premap = useModelSlice(s => s.premap);
+  return readable ? {
+    open: text => { const site = placeOf(text); if (site) go(() => model.openCode(site.file, site.line)); },
+    can: text => { const site = placeOf(text); return site !== null && canRead({ premap }, site.file); },
+  } : undefined;
+}
+
+// A flow is followed through the code from its first step written somewhere.
+function FlowToCode({ flow }: { flow: string }) {
+  const detail = useModelSlice(s => (s.activeFlow && s.activeFlow.flow === flow ? s.activeFlow : null)), onOpenSite = useOpenSite();
+  const loading = useModelSlice(s => s.flowLoading), { go } = useFrame();
+  const premap = useModelSlice(s => s.premap);
+  const first = flowPlaces(detail).find(place => canRead({ premap }, place.site.file));
+  if (!onOpenSite) return null;
+  return <Button variant="outline" size="sm" loading={loading && !detail} disabled={!first}
+    disabledReason={detail ? 'Nessun passo di questo flusso è scritto in un file di questo run.' : 'Lettura del flusso…'}
+    onClick={() => first && go(() => model.openCode(first.site.file, first.site.line))}><Icon name="code" />Segui nel codice</Button>;
+}
 
 const muted = (text: string): ReactNode => <Text as="p" variant="muted">{text}</Text>;
 const GONE = 'Non è più nel grafo di questo run.';
@@ -34,7 +59,7 @@ function GroupFacts({ id }: { id: string }) {
   const c = ctx(s), n = s.graph?.nodes.find(item => item.id === id);
   if (!c || !n) return muted(GONE);
   return <Column>
-    {muted(`${s.graph?.grouping === 'modules' ? 'Modulo' : 'Directory'} del grafo di questo run.`)}
+    {muted(`${s.graph?.grouping === 'modules' ? 'Modulo' : 'Cartella'} del grafo di questo run.`)}
     <Text as="p">{responsibilityOf(n)}</Text>
     <Text as="p" variant="note">{nodeFacts(n)}{c.commit ? ` · commit ${short(c.commit)}` : ''}</Text>
   </Column>;
@@ -44,6 +69,7 @@ const line = ({ name, about }: Row): ReactNode => <><Text pre>{name}</Text>{abou
 
 // The frameworks and the libraries a group declares, and where.
 function Stack({ projects, others = 0 }: { projects: Technology[]; others?: number }) {
+  const onOpenSite = useOpenSite();
   return <Section title="Tecnologie" level={3} icon={<Icon name="labels" />}>
     {projects.length > 0 ? <List label="Tecnologie" items={projects.map(project => <>
       <Cluster>
@@ -51,7 +77,7 @@ function Stack({ projects, others = 0 }: { projects: Technology[]; others?: numb
         <Text variant="strong">{project.name}</Text>
         <Badge variant="secondary">{CATEGORY_LABEL[project.category] ?? project.category}</Badge>
       </Cluster>
-      {project.evidence.map((at, index) => <Text key={index} variant="note" pre>{siteOf(at)}</Text>)}
+      {project.evidence.map((at, index) => <SiteText key={index} site={siteOf(at)} onOpen={onOpenSite} />)}
     </>)} /> : muted('Nessun framework o libreria riconosciuti dal registro.')}
     {others > 0 && <Text as="p" variant="note">Altre dipendenze dichiarate: {number(others)}</Text>}
   </Section>;
@@ -78,11 +104,10 @@ function FileSymbols({ file }: { file: string }) {
 
 // A file of the group, with the relations recorded in it.
 function FileRow({ graph, path }: { graph: Graph; path: string }) {
-  const rows = recordedIn(graph, path);
+  const rows = recordedIn(graph, path), onOpenSite = useOpenSite();
   return <Fold label={shortPath(path)}>
     <Column>
-      <Text pre>{path}</Text>
-      <Text as="p" variant="note">La pagina mostra la provenienza registrata, senza aprire o eseguire il sorgente.</Text>
+      <SiteText site={path} onOpen={onOpenSite} />
       <Text variant="strong">Relazioni registrate</Text>
       {rows.length > 0
         ? <Listed label={`Relazioni registrate di ${path}`} items={rows.map(line)} more={MORE.relations} />
@@ -93,11 +118,12 @@ function FileRow({ graph, path }: { graph: Graph; path: string }) {
 
 const FILES = 4;  // how many files of a group are in sight at first
 function Files({ graph, n }: { graph: Graph; n: GraphNode }) {
+  const onOpenSite = useOpenSite();
   return <Section title="File del gruppo" level={3} icon={<Icon name="file" />}>
     {n.files.slice(0, FILES).map(path => <FileRow key={path} graph={graph} path={path} />)}
     {!n.files.length && muted(n.location === 'external' ? 'Gruppo esterno: nessun file locale.' : 'Nessun file assegnato.')}
     {n.files.length > FILES
-      && <FoldedList label={`Tutti i ${number(n.files.length)} file`} items={n.files.map(path => <Text variant="note" pre>{path}</Text>)} />}
+      && <FoldedList label={`Tutti i ${number(n.files.length)} file`} items={n.files.map(path => <SiteText site={path} onOpen={onOpenSite} />)} />}
   </Section>;
 }
 
@@ -118,6 +144,7 @@ function GroupDetails({ id }: { id: string }) {
   const n = isOpenGroup(thing) ? null : thing, evidence = n?.evidence ?? [];
   const originalName = analysisNameOf(project, id, thing.name, thing.analysis_name);
   const related = relationsOf(graph, id), proven = related.filter(isProven);
+  const onOpenSite = useOpenSite();
   return <>
     <Column>
       <Cluster>
@@ -140,7 +167,7 @@ function GroupDetails({ id }: { id: string }) {
     {thing.kind === 'file' && <FileSymbols file={id} />}
     {n && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
       {evidence.length > 0
-        ? <Listed label="Evidenze" items={evidence.map(at => <Text variant="note" pre>{siteOf(at)}</Text>)}
+        ? <Listed label="Evidenze" items={evidence.map(at => <SiteText site={siteOf(at)} onOpen={onOpenSite} />)}
             more={MORE.evidence} />
         : muted('Nessuna evidenza dichiarata.')}
     </Section>}
@@ -175,10 +202,10 @@ export const graphDetail = (thing: Thing): Detail =>
 export const groupOf = (detail: Detail | null): string | null => (detail?.id === GROUP ? detail.key ?? null : null);
 
 function EdgeDetails({ id }: { id: string }) {
-  const graph = useModelSlice(s => s.graph);
+  const graph = useModelSlice(s => s.graph), onOpenSite = useOpenSite();
   const edge = graph?.edges.find((item, index) => graphEdgeId(item, index) === id);
   if (!graph || !edge) return muted(GONE);
-  return <EdgeDetailsContent edge={edge} nameOf={ref => endName(graph, ref)} />;
+  return <EdgeDetailsContent edge={edge} nameOf={ref => endName(graph, ref)} onOpenSite={onOpenSite} />;
 }
 
 const EDGE = 'graph.edge';
@@ -197,7 +224,7 @@ function AppFlowDetails({ summary }: { summary: FlowSummary }) {
   const graph = useModelSlice(s => s.graph);
   const activeFlow = useModelSlice(s => s.activeFlow);
   const flowEdge = useModelSlice(s => s.flowEdge);
-  const graphProfile = useModelSlice(s => s.kept.graphProfile);
+  const graphProfile = useModelSlice(s => s.kept.graphProfile), onOpenSite = useOpenSite();
   const detail = activeFlow && activeFlow.flow === summary.ref ? activeFlow : null;
   const nameOf = (id: string) => {
     const thing = thingById(graph, id);
@@ -215,12 +242,13 @@ function AppFlowDetails({ summary }: { summary: FlowSummary }) {
     }}
     activeProfile={graphProfile}
     onSelectProfile={profile => model.keep({ graphProfile: profile })}
+    onOpenSite={onOpenSite}
   />;
 }
 
 const FLOW = 'graph.flow';
 export const flowDetail = (summary: FlowSummary): Detail => ({
   id: FLOW, key: summary.ref, title: 'Flusso', icon: FLOW_ICON, name: summary.name,
-  content: <AppFlowDetails summary={summary} />,
+  content: <AppFlowDetails summary={summary} />, footer: <FlowToCode flow={summary.ref} />,
 });
 export const flowOf = (detail: Detail | null): string | null => (detail?.id === FLOW ? detail.key ?? null : null);

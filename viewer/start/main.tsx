@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { AppWindow, startApp, useNotify, useWindow } from '@acaprino/imago';
 import type { AppView } from '@acaprino/imago';
 import { Badge, Column, Text } from '@acaprino/sigrid/primitives';
-import { Note } from '@acaprino/sigrid/components';
+import { FieldDefaults, Note } from '@acaprino/sigrid/components';
 import { Panel } from '@acaprino/sigrid/layout';
 import '@acaprino/sigrid/styles.css';
 import { DAODAN } from '../src/page.ts';
@@ -46,4 +46,4 @@ function Start() {
   </AppWindow>;
 }
 
-startApp(DAODAN, document.getElementById('app')!, <Start />);
+startApp(DAODAN, document.getElementById('app')!, <FieldDefaults variant="soft"><Start /></FieldDefaults>);

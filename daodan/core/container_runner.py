@@ -391,5 +391,5 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
         with egress.asking(commands[0]["tool"] if commands else ""):  # the tool's hosts are asked about together
             return run(commands, toolchains, refused)
 
-    by_tool.uses_default_container = engine is None
+    by_tool.uses_default_container = engine in (None, "daodan")  # "daodan" is the default engine too
     return by_tool

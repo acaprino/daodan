@@ -32,6 +32,9 @@ fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
         dark: DARK_GROUND,
         light: LIGHT_GROUND,
     };
+    // Glass from the first start, until the person chooses otherwise («Glass» in the palette); the
+    // opaque grounds above are what the window is made of when they turn it off.
+    options.glass = true;
     options.data_dir = Some(data.clone());
     options.reload_label = "Ricarica l'interfaccia".into();
     options.stopped_message = "L'interfaccia non risponde. Ricaricarla?".into();

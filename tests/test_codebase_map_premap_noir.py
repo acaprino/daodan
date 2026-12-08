@@ -79,8 +79,9 @@ def test_only_a_repeat_of_the_same_disabled_container_skips_the_premap(tmp_path,
     entry_points.write(manifest, sources, pipeline._runner(manifest))
     calls, run = recorder(state="gap")
     with patch.object(container, "run_commands", run):
-        # An explicitly supplied engine does not use the default engine setting.
-        entry_points.ensure(manifest, sources, container_runner.runner(manifest, engine="daodan"))
+        # An engine the caller supplies is not the default one, which DAODAN_CONTAINER=off turns off: its runner runs.
+        supplied = container.Engine("fake", ("x",))
+        entry_points.ensure(manifest, sources, container_runner.runner(manifest, engine=supplied))
     assert len(calls) == 1
     entry_points.write(manifest, sources, pipeline._runner(manifest))
     def custom(commands):

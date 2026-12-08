@@ -45,7 +45,7 @@ function Uncertain({ graph }: { graph: Graph }) {
   return <Section title="Collegamenti incerti" level={3} icon={<Icon name="alert" />}>
     <ItemList aria-label="Collegamenti incerti">{edges.slice(0, FIRST).map((edge, index) =>
       <ItemRow key={index} title={relationName(graph, edge)} wrapTitle description={relationWords(edge)} onClick={() => show(relationDetail(graph, edge, String(index)))} />)}</ItemList>
-    {rest > 0 && <Text as="p" variant="note">{MORE.uncertain(rest)} sul grafo, tratteggiati.</Text>}
+    {rest > 0 && <Text as="p" variant="note">{MORE.uncertain(rest)} sul grafo, tratteggiate.</Text>}
   </Section>;
 }
 

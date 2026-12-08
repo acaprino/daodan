@@ -47,8 +47,9 @@ def test_a_program_is_found_on_absolute_path_entries_only(tmp_path, monkeypatch)
     assert container.wsl_executable() in (None, str(Path(os.environ.get("SystemRoot", r"C:\Windows"))
                                                     / "System32" / "wsl.exe"))
     monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
+    monkeypatch.setenv("SystemRoot", str(tmp_path))  # no wsl.exe of the system either: a gap on every system
     with pytest.raises(container.Gap):
-        container.user_engine()  # no docker, no podman: the project's are never started
+        container.find_engine()  # never the project's docker, podman or wsl, nor the user's engine
     tool = _planted(tools, "npm")
     monkeypatch.setenv("PATH", os.pathsep.join([".", str(tools)]))
     assert tree_scope.program("npm") == str(tool)
