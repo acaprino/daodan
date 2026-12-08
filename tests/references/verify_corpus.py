@@ -439,8 +439,14 @@ def _collect_veracity_checks(system: dict, graph: dict, commands: dict | None) -
             if arrow.get("cite"):
                 citations.append((f"flow {fl.get('name')}[{idx}]", arrow["cite"], arrow.get("has")))
 
-    for place in real_references._places(graph):
+    graph_places_fields = real_references.PLACES - {"used_by"}
+    for place in real_references._places(graph, None, graph_places_fields):
         citations.append(("graph", place, None))
+    modules = graph.get("modules") or []
+    for ext in graph.get("externals") or ():
+        for user in project_files._as_list(ext.get("used_by")):
+            if isinstance(user, str) and real_references._resolve_unit_key(user, modules) is None:
+                citations.append((f"graph external {ext.get('registry') or ext.get('name')} used_by", user, None))
     for route in (graph.get("entry_points") or {}).get("route", []):
         if route.get("at"):
             lit = route.get("literal")

@@ -70,7 +70,7 @@ class Project:
             return [f"{where}: {at} is outside the file ({len(lines)} lines)"]
         if has and has not in "\n".join(lines[max(0, int(line) - 1 - NEAR):int(line) + NEAR]):
             return [f"{where}: «{has}» is not within {NEAR} lines of {at}"]
-        if not lines[int(line) - 1].strip():
+        if has and not lines[int(line) - 1].strip():
             return [f"{where}: {at} points to an empty line"]
         return []
 
